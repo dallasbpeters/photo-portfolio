@@ -1,15 +1,41 @@
-import { ImagePlus, Library, X } from "lucide-react";
+import { ImagePlus, Library, Sparkles, X } from "lucide-react";
 import { type DragEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { BrandKitDoc } from "../../../../config/brandKit.js";
+import {
+  cleanStudio,
+  type SectionStudio,
+} from "../../../../config/pageSectionStyle.js";
 import { ImagePickerDialog } from "../../../components/admin/ImagePickerDialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "../../../components/ui/dialog";
 import { portfolioService } from "../../../services/portfolioService";
+import { StudioImagePick } from "../../studio/StudioImagePick";
+import { IMAGE_TOOLS } from "../../studio/tools";
 
 /**
  * A CMS image field: the picture, chosen from the brand's images (and the
- * photos, this board, collections and the rest of the picker), uploaded from
- * a file or dropped onto it, or typed in as an address.
+ * photos, this board, collections and the rest of the picker), made in the
+ * Studio, uploaded from a file or dropped onto it, or typed in as an
+ * address. A picture made in the Studio keeps how it was made
+ * (cmsModel.ts imageStudioKey), so "Edit in Studio" opens it again.
  */
+
+/** The stored recipe, read back; none when there isn't one. */
+const recipeOf = (json: string | undefined): SectionStudio | undefined => {
+  if (!json) {
+    return;
+  }
+  try {
+    return cleanStudio(JSON.parse(json));
+  } catch {
+    // Not JSON: the picture is kept, its recipe isn't.
+  }
+};
 
 const IMAGE_FILE = /^image\//;
 
@@ -17,14 +43,27 @@ export function CmsImageField({
   brandDoc,
   label,
   onChange,
+  onStudio,
+  studio: studioJson,
   value,
 }: {
   brandDoc?: BrandKitDoc | null;
   label: string;
   onChange: (url: string | null) => void;
+  /** How a Studio picture was made, as JSON; null once it is replaced. */
+  onStudio?: (json: string | null) => void;
+  studio?: string;
   value: string;
 }) {
   const [picking, setPicking] = useState(false);
+  const [making, setMaking] = useState(false);
+  const studio = value ? recipeOf(studioJson) : undefined;
+  const toolName = IMAGE_TOOLS.find((t) => t.id === studio?.tool)?.name;
+  // Any other picture is no longer the one the Studio made.
+  const change = (url: string | null) => {
+    onChange(url);
+    onStudio?.(null);
+  };
   const [uploading, setUploading] = useState(false);
   const [over, setOver] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -43,7 +82,7 @@ export function CmsImageField({
         undefined,
         "site-cms/images"
       );
-      onChange(url);
+      change(url);
     } catch (e) {
       toast.error(
         e instanceof Error ? e.message : `Couldn't upload ${chosen.name}`
@@ -90,6 +129,18 @@ export function CmsImageField({
             <Library aria-hidden size={14} />
             {value ? "Replace" : "Choose"}
           </button>
+          {onStudio ? (
+            <button
+              className="cms-button"
+              onClick={() => setMaking(true)}
+              type="button"
+            >
+              <Sparkles aria-hidden size={14} />
+              {studio
+                ? `Edit in Studio (${toolName ?? studio.tool})`
+                : "Make in Studio"}
+            </button>
+          ) : null}
           <button
             className="cms-button"
             disabled={uploading}
@@ -103,7 +154,7 @@ export function CmsImageField({
             <button
               aria-label={`Remove ${label}`}
               className="cms-button cms-button--icon"
-              onClick={() => onChange(null)}
+              onClick={() => change(null)}
               type="button"
             >
               <X aria-hidden size={14} />
@@ -113,7 +164,7 @@ export function CmsImageField({
         <input
           aria-label={label}
           className="cms-item__input"
-          onChange={(e) => onChange(e.target.value || null)}
+          onChange={(e) => change(e.target.value || null)}
           placeholder="https://"
           value={value}
         />
@@ -134,10 +185,29 @@ export function CmsImageField({
         brandDoc={brandDoc}
         current={value || null}
         onClose={() => setPicking(false)}
-        onPick={(url) => onChange(url)}
+        onPick={change}
         open={picking}
         title={`Choose ${label}`}
       />
+      <Dialog onOpenChange={setMaking} open={making}>
+        <DialogContent size="full">
+          <DialogHeader>
+            <DialogTitle>{label}: make it in the Studio</DialogTitle>
+          </DialogHeader>
+          {making ? (
+            <StudioImagePick
+              onPick={(url, recipe) => {
+                onChange(url);
+                onStudio?.(
+                  JSON.stringify({ tool: recipe.tool, values: recipe.values })
+                );
+                setMaking(false);
+              }}
+              start={studio}
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

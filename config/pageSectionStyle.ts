@@ -134,7 +134,8 @@ const cleanStudioValue = (value: unknown) => {
   return typeof value === "boolean" || value === null ? value : undefined;
 };
 
-const cleanStudio = (raw: unknown): SectionStudio | undefined => {
+/** How a Studio picture was made, keeping only well-formed settings. */
+export const cleanStudio = (raw: unknown): SectionStudio | undefined => {
   if (!raw || typeof raw !== "object") {
     return;
   }

@@ -1,11 +1,12 @@
 import { Copy, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { BrandKitDoc } from "../../../../config/brandKit.js";
-import type {
-  CmsCollection,
-  CmsField,
-  CmsItem,
-  CmsValue,
+import {
+  type CmsCollection,
+  type CmsField,
+  type CmsItem,
+  type CmsValue,
+  imageStudioKey,
 } from "../../../../config/cmsModel.js";
 import { slugify } from "../../../../config/pageRoute.js";
 import { IconPicker } from "../../../cms/IconPicker";
@@ -35,6 +36,8 @@ export function FieldInput({
   items,
   onAddOption,
   onChange,
+  onStudio,
+  studio,
   value,
 }: {
   brandDoc?: BrandKitDoc | null;
@@ -43,6 +46,9 @@ export function FieldInput({
   /** A Select's new option, added to the field from the item. */
   onAddOption?: (option: string) => void;
   onChange: (value: CmsValue) => void;
+  /** An image field's Studio recipe (cmsModel.ts imageStudioKey). */
+  onStudio?: (json: string | null) => void;
+  studio?: CmsValue;
   value: CmsValue;
 }) {
   const text = typeof value === "string" ? value : "";
@@ -123,6 +129,8 @@ export function FieldInput({
           brandDoc={brandDoc}
           label={field.name}
           onChange={onChange}
+          onStudio={onStudio}
+          studio={typeof studio === "string" ? studio : undefined}
           value={text}
         />
       );
@@ -413,6 +421,16 @@ export function CmsItemForm({
                         : undefined
                     }
                     onChange={(value) => setValue(field, value)}
+                    onStudio={(json) =>
+                      setDraft((d) => ({
+                        ...d,
+                        values: {
+                          ...d.values,
+                          [imageStudioKey(field.id)]: json,
+                        },
+                      }))
+                    }
+                    studio={draft.values[imageStudioKey(field.id)]}
                     value={draft.values[field.id] ?? null}
                   />
                   {field.type === "link" ? (

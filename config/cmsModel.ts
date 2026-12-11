@@ -1,5 +1,6 @@
 import { cleanHref } from "./conceptLink.js";
 import { slugify } from "./pageRoute.js";
+import { cleanStudio } from "./pageSectionStyle.js";
 
 /**
  * A site's content, Framer CMS style: collections of items, each item a set
@@ -247,6 +248,34 @@ export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
   }
 };
 
+/**
+ * What a field keeps beside its value: a link's words and title, and how an
+ * image made in the Studio was made.
+ */
+const besideValue = (
+  field: CmsField,
+  raw: Record<string, unknown>,
+  value: CmsValue
+): Record<string, string> => {
+  const kept: Record<string, string> = {};
+  if (field.type === "link") {
+    for (const key of [linkTextKey(field.id), linkTitleKey(field.id)]) {
+      const words = text(raw[key], MAX_NAME * 2).trim();
+      if (words) {
+        kept[key] = words;
+      }
+    }
+  }
+  const studio =
+    field.type === "image" && value !== null
+      ? studioJson(raw[imageStudioKey(field.id)])
+      : null;
+  if (studio) {
+    kept[imageStudioKey(field.id)] = studio;
+  }
+  return kept;
+};
+
 export const cleanItem = (
   collection: CmsCollection,
   value: unknown
@@ -265,15 +294,7 @@ export const cleanItem = (
     if (clean !== null) {
       values[field.id] = clean;
     }
-    // A link's words and title, kept beside its address.
-    if (field.type === "link") {
-      for (const key of [linkTextKey(field.id), linkTitleKey(field.id)]) {
-        const words = text(raw[key], MAX_NAME * 2).trim();
-        if (words) {
-          values[key] = words;
-        }
-      }
-    }
+    Object.assign(values, besideValue(field, raw, clean));
   }
   return {
     collectionId: collection.id,
@@ -296,6 +317,28 @@ export const cleanItem = (
  */
 export const linkTextKey = (fieldId: string): string => `${fieldId}.text`;
 export const linkTitleKey = (fieldId: string): string => `${fieldId}.title`;
+
+/**
+ * An image made in the Studio keeps how it was made (its tool and every
+ * setting, as JSON) beside its address, under the field's id with
+ * ".studio", so "Edit in Studio" opens it again as it was left.
+ */
+export const imageStudioKey = (fieldId: string): string => `${fieldId}.studio`;
+
+const MAX_STUDIO_JSON = 60_000;
+
+/** A Studio recipe as stored JSON, or null when it isn't one. */
+const studioJson = (value: unknown): string | null => {
+  if (typeof value !== "string" || value.length > MAX_STUDIO_JSON) {
+    return null;
+  }
+  try {
+    const studio = cleanStudio(JSON.parse(value));
+    return studio ? JSON.stringify(studio) : null;
+  } catch {
+    return null;
+  }
+};
 
 /** A field's value on an item, with the built-in title and slug. */
 export const fieldValue = (item: CmsItem, fieldId: string): CmsValue => {
