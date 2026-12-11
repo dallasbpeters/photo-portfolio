@@ -1,5 +1,5 @@
 import { act } from "react";
-import { expect, it } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import {
   createConcept,
@@ -7,6 +7,7 @@ import {
 } from "../../../../config/conceptDefaults.js";
 import { cleanPageSections } from "../../../../config/pageSections.js";
 import {
+  cleanup,
   host,
   kit,
   latest,
@@ -19,6 +20,10 @@ import { stageCardMarkup } from "../../../../src/components/review/stageCardMark
  * A section's slot sits where its place says: after the words (as before),
  * before them, or in place of the heading — a logo where "Pretext" was.
  */
+
+afterEach(async () => {
+  await cleanup();
+});
 
 const logo = () => ({
   ...createConceptElement("logo"),
