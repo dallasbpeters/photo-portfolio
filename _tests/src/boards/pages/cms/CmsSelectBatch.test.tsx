@@ -116,8 +116,10 @@ it("picks an item's option from a menu", async () => {
   const select = page.getByRole("combobox", { name: "Pile" });
   await expect.element(select).toBeInTheDocument();
   await userEvent.selectOptions(select, "Know this exists");
-  await page.getByRole("button", { name: "Save item" }).click();
-  expect(savedItems.at(-1)?.values).toEqual({ pile: "Know this exists" });
+  // It saves by itself.
+  await expect
+    .poll(() => savedItems.at(-1)?.values)
+    .toEqual({ pile: "Know this exists" });
 });
 
 it("adds a new option from the item itself, to the field and the item", async () => {
@@ -137,8 +139,9 @@ it("adds a new option from the item itself, to the field and the item", async ()
     ],
   });
   // And this item picks it.
-  await page.getByRole("button", { name: "Save item" }).click();
-  expect(savedItems.at(-1)?.values).toEqual({ pile: "Use in your content" });
+  await expect
+    .poll(() => savedItems.at(-1)?.values)
+    .toEqual({ pile: "Use in your content" });
 });
 
 it("adds and renames a select's options in Settings, renaming it on items", async () => {

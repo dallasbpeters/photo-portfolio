@@ -100,7 +100,7 @@ it("searches and filters the items", async () => {
   await expect.element(items.getByText("Digit 5")).toBeVisible();
 });
 
-it("writes bold words with the toolbar and saves them with ⌘S", async () => {
+it("writes bold words with the toolbar, and saves them by itself", async () => {
   await page.viewport(1400, 900);
   await show();
   await page.getByRole("button", { name: ATLAS }).click();
@@ -108,8 +108,7 @@ it("writes bold words with the toolbar and saves them with ⌘S", async () => {
   await userEvent.click(body);
   await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
   await page.getByRole("button", { name: "Bold" }).click();
-  await expect.element(page.getByText("Unsaved changes")).toBeVisible();
-  await userEvent.keyboard("{ControlOrMeta>}s{/ControlOrMeta}");
+  // No Save to press: it saves a moment after the change.
   await expect
     .poll(
       () =>
@@ -119,25 +118,41 @@ it("writes bold words with the toolbar and saves them with ⌘S", async () => {
     .toContain("<strong>Old words</strong>");
 });
 
-it("makes a new item's slug from its title, and warns before leaving unsaved", async () => {
+it("adds a new item once it has a title, then keeps saving that one", async () => {
   await page.viewport(1400, 900);
   await show();
   await page.getByRole("button", { name: "New item" }).click();
-  await userEvent.fill(
-    page.getByRole("textbox", { name: "Title" }),
-    "Robot hands, again"
-  );
+  const title = page.getByRole("textbox", { name: "Title" });
+  await userEvent.fill(title, "Robot hands, again");
   await expect
     .element(page.getByRole("textbox", { name: "Slug" }))
     .toHaveValue("robot-hands-again");
+  await expect
+    .poll(() => saved.at(-1))
+    .toMatchObject({ slug: "robot-hands-again", title: "Robot hands, again" });
+  expect(saved.at(-1)).not.toHaveProperty("id");
+  // Typed on: the same item changes, and the title box keeps its words.
+  await userEvent.type(title, "!");
+  await expect
+    .poll(() => saved.at(-1))
+    .toMatchObject({ id: "new-id", title: "Robot hands, again!" });
+  await expect.element(title).toHaveValue("Robot hands, again!");
+  expect(saved.filter((x) => !(x as { id?: string }).id)).toHaveLength(1);
+});
+
+it("warns before leaving an item that can't save without a title", async () => {
+  await page.viewport(1400, 900);
+  await show();
+  await page.getByRole("button", { name: "New item" }).click();
+  await userEvent.fill(page.getByRole("textbox", { name: "Slug" }), "draft");
   await page.getByRole("button", { name: DIGIT }).click();
   await expect
     .element(page.getByRole("alert"))
-    .toHaveTextContent("This item has unsaved changes.");
+    .toHaveTextContent("can't save until it has a title");
   await page.getByRole("button", { name: "Keep editing" }).click();
   await expect
-    .element(page.getByRole("textbox", { name: "Title" }))
-    .toHaveValue("Robot hands, again");
+    .element(page.getByRole("textbox", { name: "Slug" }))
+    .toHaveValue("draft");
 });
 
 it("duplicates an item as a new draft", async () => {

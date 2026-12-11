@@ -96,9 +96,9 @@ it("links a CMS item to another, found by searching the link field, as Framer's 
     page.getByRole("textbox", { name: "Read next · title" }),
     "Start free"
   );
-  await act(() => page.getByRole("button", { name: "Save item" }).click());
-  await expect.poll(() => save.mock.calls.length).toBe(1);
-  const saved = save.mock.calls[0]?.[1].values;
+  // It saves by itself.
+  await expect.poll(() => save.mock.calls.length).toBeGreaterThan(0);
+  const saved = save.mock.calls.at(-1)?.[1].values;
   expect(saved?.more).toBe(`cms:${LAUNCH}`);
   expect(saved?.["more.text"]).toBe("Sign up");
   expect(saved?.["more.title"]).toBe("Start free");
@@ -272,9 +272,8 @@ it("picks an icon for an item's Icon field from the page's icon set", async () =
   const name =
     first?.getAttribute("title") ?? first?.getAttribute("aria-label");
   await act(() => first?.click());
-  await act(() => page.getByRole("button", { name: "Save item" }).click());
-  await expect.poll(() => save.mock.calls.length).toBe(1);
-  expect(typeof save.mock.calls[0]?.[1].values.glyph).toBe("string");
+  await expect.poll(() => save.mock.calls.length).toBeGreaterThan(0);
+  expect(typeof save.mock.calls.at(-1)?.[1].values.glyph).toBe("string");
   expect(name).toBeTruthy();
 });
 

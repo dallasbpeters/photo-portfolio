@@ -23,11 +23,13 @@ import { LinkPicker } from "./LinkPicker";
  * One item, edited as a document: a large title, the slug it is served at
  * (made from the title until it is typed), each field in its own row, and
  * an action bar that says whether it is published and whether it is saved.
- * Changes stay here until Save (or ⌘S), so a half-typed slug never reaches
- * the site.
+ * It saves itself a moment after the typing stops (⌘S saves at once), and
+ * when another item is opened; a new item is added once it has a title.
  */
 
 const NONE = "";
+/** How long after the last change the item saves itself. */
+const AUTOSAVE_MS = 800;
 
 /** One field's control, by its type. */
 export function FieldInput({
@@ -202,6 +204,14 @@ const titleOf = (draft: NewItem, collection: CmsCollection): string => {
   return typeof value === "string" ? value.trim() : "";
 };
 
+/** What the bar says: saving now, saved, or not yet (no title). */
+const saveState = (saving: boolean, saved: boolean, dirty: boolean) => {
+  if (saving) {
+    return "Saving…";
+  }
+  return saved && !dirty ? "Saved" : "Not saved yet";
+};
+
 const same = (a: NewItem, b: NewItem) =>
   JSON.stringify(a) === JSON.stringify(b);
 
@@ -230,9 +240,11 @@ export function CmsItemForm({
   onRichText?: (fieldId: string) => void;
   /** A Select field's new option, typed in the item: added to the field. */
   onAddOption?: (fieldId: string, option: string) => void;
-  onSave: (item: NewItem) => Promise<unknown>;
+  /** Saves the item; the saved item, with its id, or null. */
+  onSave: (item: NewItem) => Promise<{ id: string } | null | undefined>;
 }) {
-  const [start] = useState<NewItem>(
+  // What was last saved: changes are measured from it.
+  const [start, setStart] = useState<NewItem>(
     () => item ?? blank(collection, items.length)
   );
   const [draft, setDraft] = useState<NewItem>(start);
@@ -240,30 +252,62 @@ export function CmsItemForm({
   const [slugTyped, setSlugTyped] = useState(Boolean(item?.slug));
   const [busy, setBusy] = useState(false);
   const dirty = !same(draft, start);
-  useEffect(() => {
-    onDirty?.(dirty);
-  }, [dirty, onDirty]);
   const title = titleOf(draft, collection);
   const canSave = Boolean(title) && !busy;
+  // Only changes that can't save themselves (no title yet) hold a switch.
+  const stuck = dirty && !title;
+  useEffect(() => {
+    onDirty?.(stuck);
+  }, [stuck, onDirty]);
   const save = async () => {
     if (!canSave) {
       return;
     }
+    const sent = draft;
     setBusy(true);
-    await onSave({
-      ...draft,
-      slug: draft.slug || slugify(title),
+    const saved = await onSave({
+      ...sent,
+      slug: sent.slug || slugify(title),
       title,
     });
     setBusy(false);
+    if (saved) {
+      // A new item has an id now: later saves change it, not add another.
+      const kept = sent.id ? sent : { ...sent, id: saved.id };
+      setStart(kept);
+      setDraft((d) => (d.id ? d : { ...d, id: saved.id }));
+    }
   };
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  // Saves a moment after the last change: each change starts the wait again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: draft restarts the wait
+  useEffect(() => {
+    if (!(dirty && canSave)) {
+      return;
+    }
+    const timer = window.setTimeout(() => void saveRef.current(), AUTOSAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [draft, dirty, canSave]);
+  // Closed (another item opened) with a change not yet saved: save it.
+  // Deleted, nothing is saved on the way out, or it would come back.
+  const leaving = useRef({ deleted: false, pending: false });
+  leaving.current.pending = dirty && canSave;
+  useEffect(
+    () => () => {
+      const { deleted, pending } = leaving.current;
+      // biome-ignore lint/suspicious/noUnnecessaryConditions: set by Delete before this runs
+      if (pending && !deleted) {
+        void saveRef.current();
+      }
+    },
+    []
+  );
   const setValue = (field: CmsField, value: CmsValue) =>
     setDraft((d) => ({ ...d, values: { ...d.values, [field.id]: value } }));
   // ⌘S / Ctrl+S saves from anywhere in the form. A native listener, because
   // a form is not an interactive element and takes no React key handler.
   const formRef = useRef<HTMLFormElement>(null);
-  const saveRef = useRef(save);
-  saveRef.current = save;
   useEffect(() => {
     const form = formRef.current;
     if (!form) {
@@ -294,18 +338,9 @@ export function CmsItemForm({
           {published ? "Published" : "Draft"}
         </span>
         <span aria-live="polite" className="cms-item__saved">
-          {dirty ? "Unsaved changes" : "Saved"}
+          {saveState(busy || (dirty && Boolean(title)), Boolean(item), dirty)}
         </span>
         <span className="cms-item__spacer" />
-        {dirty && item ? (
-          <button
-            className="cms-button cms-button--quiet"
-            onClick={() => setDraft(start)}
-            type="button"
-          >
-            Discard
-          </button>
-        ) : null}
         {item && onDuplicate ? (
           <button
             aria-label="Duplicate item"
@@ -321,7 +356,10 @@ export function CmsItemForm({
           <button
             aria-label="Delete item"
             className="cms-button cms-button--icon"
-            onClick={onDelete}
+            onClick={() => {
+              leaving.current.deleted = true;
+              onDelete();
+            }}
             title="Delete"
             type="button"
           >
@@ -346,14 +384,6 @@ export function CmsItemForm({
             Give it a title to {item ? "save" : "add"} it
           </span>
         )}
-        <button
-          className="cms-button cms-button--primary"
-          disabled={!(canSave && (dirty || !item))}
-          title="Save (⌘S)"
-          type="submit"
-        >
-          {item ? "Save item" : "Add item"}
-        </button>
       </div>
       <div className="cms-item__doc">
         <textarea

@@ -179,6 +179,9 @@ export function CmsCollectionView({
     collection?.fields.length ? "items" : "settings"
   );
   const [editing, setEditing] = useState<string | "new" | null>(null);
+  // A new form for each item opened; not when a new item is first saved,
+  // so the typing in it carries on.
+  const [opened, setOpened] = useState(0);
   const [dirty, setDirty] = useState(false);
   // An item asked for while another has unsaved changes.
   const [waiting, setWaiting] = useState<string | "new" | null>(null);
@@ -221,13 +224,14 @@ export function CmsCollectionView({
     }
     setWaiting(null);
     setEditing(next);
+    setOpened((n) => n + 1);
   };
   const save = async (draft: NewItem) => {
     const saved = await cms.saveItem(draft);
     if (saved) {
-      setDirty(false);
-      setEditing(saved.id);
+      setEditing((now) => (now === "new" ? saved.id : now));
     }
+    return saved;
   };
   return (
     <section
@@ -277,17 +281,18 @@ export function CmsCollectionView({
           <div className="cms__editor">
             {waiting ? (
               <div className="cms__unsaved" role="alert">
-                <span>This item has unsaved changes.</span>
+                <span>This item can't save until it has a title.</span>
                 <button
                   className="cms-button cms-button--quiet"
                   onClick={() => {
                     setDirty(false);
                     setEditing(waiting);
+                    setOpened((n) => n + 1);
                     setWaiting(null);
                   }}
                   type="button"
                 >
-                  Discard them
+                  Leave it
                 </button>
                 <button
                   className="cms-button cms-button--quiet"
@@ -313,7 +318,7 @@ export function CmsCollectionView({
                 collection={collection}
                 item={open}
                 items={allItems}
-                key={editing}
+                key={opened}
                 // A Select's option typed in the item joins the field.
                 onAddOption={(fieldId, option) =>
                   void cms.saveCollection({
@@ -335,7 +340,14 @@ export function CmsCollectionView({
                     : undefined
                 }
                 onDirty={setDirty}
-                onDuplicate={(draft) => void save(copyOf(draft, items.length))}
+                onDuplicate={async (draft) => {
+                  // The copy opens, as an item picked from the list does.
+                  const copy = await cms.saveItem(copyOf(draft, items.length));
+                  if (copy) {
+                    setEditing(copy.id);
+                    setOpened((n) => n + 1);
+                  }
+                }}
                 // A Text field made Rich text from the item itself: one
                 // press, rather than a trip to Settings.
                 onRichText={(fieldId) =>
