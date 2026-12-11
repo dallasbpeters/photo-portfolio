@@ -335,3 +335,46 @@
   + svg {
   color: var(--board-panel);
 }
+
+/* ---- A selected section's or item's settings (SectionPopover, docked):
+   the panel's side room and spacing, as every group has. */
+
+.page-builder .page-builder__inspector .section-dock {
+  display: grid;
+  gap: 0.875rem;
+  padding: 0 1.25rem 1.5rem;
+}
+.page-builder .page-builder__inspector .section-dock > .section-popover__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-inline: -1.25rem;
+}
+/* Its groups run edge to edge, as the panel's own do. */
+.page-builder .page-builder__inspector .section-dock > .page-builder__section {
+  margin-inline: -1.25rem;
+}
+/* The panel's actions fill its width. */
+.page-builder .page-builder__inspector .section-dock .page-builder__button {
+  width: 100%;
+}
+/* A hint sits close under the control it explains. */
+.page-builder .page-builder__inspector .section-dock .page-builder__hint {
+  margin-top: -0.5rem;
+}
+
+/* ---- A sky's colors: one row, each swatch named under it. */
+
+.sky-colors {
+  display: flex;
+  gap: 0.75rem;
+}
+.sky-colors__stop {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+.sky-colors__stop > small {
+  font-size: 0.6875rem;
+  color: var(--sidebar-muted, currentColor);
+}
