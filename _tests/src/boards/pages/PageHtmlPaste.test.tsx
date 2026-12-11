@@ -16,6 +16,7 @@ import {
   latest,
   mount,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
+import type { BoardItem } from "../../../../src/types";
 
 afterEach(async () => {
   if (host?.isConnected) {
@@ -150,12 +151,12 @@ it("pastes HTML into the page frame selected on the board", async () => {
     x: 0,
     y: 0,
     z: 0,
-  } as never;
-  let saved: { config?: { pageDesign?: PageDesign } }[] = [];
+  } as unknown as BoardItem;
+  let saved: BoardItem[] = [];
   const live = {
     current: {
-      items: [frame],
-      onChange: (next: never[]) => {
+      items: [frame] as BoardItem[],
+      onChange: (next: BoardItem[]) => {
         saved = next;
       },
       selection: new Set(["f"]),
@@ -169,7 +170,9 @@ it("pastes HTML into the page frame selected on the board", async () => {
   });
   expect(pasteHtmlOnBoard(event, live)).toBe(true);
   await new Promise((done) => setTimeout(done, 400));
-  const elements = saved[0]?.config?.pageDesign?.concept.elements ?? [];
+  const elements =
+    (saved[0]?.config?.pageDesign as PageDesign | undefined)?.concept
+      .elements ?? [];
   expect(elements).toHaveLength(1);
   // Words alone, with nothing selected, stay the board's to handle.
   const words = new DataTransfer();
