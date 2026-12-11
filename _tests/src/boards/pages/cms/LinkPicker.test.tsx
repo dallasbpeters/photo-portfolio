@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { CmsContent } from "../../../../../config/cmsBinding.js";
 import { createConcept } from "../../../../../config/conceptDefaults.js";
+import { cleanPageSections } from "../../../../../config/pageSections.js";
 import {
   cleanup,
   host,
@@ -121,4 +122,38 @@ it("makes a Text field Rich text from the item itself, and the editor opens in p
   await expect
     .element(page.getByRole("textbox", { name: "Summary" }))
     .toHaveAttribute("contenteditable", "true");
+});
+
+it("lists a field for each part of a Stage header's card when it shows a CMS item", async () => {
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      cms: {
+        bindings: {},
+        lists: {},
+        sections: { menu: { collectionId: ARTICLES, fields: {}, pick: FIRST } },
+      },
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: cleanPageSections([
+        { anchor: "menu", id: "menu", placement: "stage", stage: {} },
+      ]),
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  await expect
+    .element(page.getByRole("combobox", { name: "Title from" }))
+    .toBeInTheDocument();
+  for (const name of [
+    "Body from",
+    "Card image from",
+    "Button text from",
+    "Button link from",
+  ]) {
+    expect(page.getByRole("combobox", { name }).query()).not.toBeNull();
+  }
 });

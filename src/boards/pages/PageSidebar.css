@@ -391,3 +391,21 @@
   font-size: 0.6875rem;
   color: var(--sidebar-muted, currentColor);
 }
+
+/* A slot's list name ("In the slot") and its Add component: the panel's
+   quiet names, and the menu under the name, full width. */
+.page-builder .page-builder__inspector .review-concepts__element-head > label,
+.page-builder
+  .page-builder__inspector
+  .review-concepts__element-head
+  > :first-child {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: color-mix(in oklch, var(--board-ink) 82%, transparent);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__inspector .review-concepts__element-head {
+  display: grid;
+  gap: 0.4375rem;
+}
