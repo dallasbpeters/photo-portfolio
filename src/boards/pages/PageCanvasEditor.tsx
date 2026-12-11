@@ -2,6 +2,7 @@ import { initialState } from "../../../config/componentStates.js";
 import { everyElement } from "../../../config/conceptSlots.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import { useSanityPageSync } from "./cms/useSanityPageSync";
+import { insertValue } from "./pageInsertValue";
 import { insertSection } from "./sectionInsert";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
@@ -14,10 +15,6 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import {
-  framerModuleUrl,
-  framerName,
-} from "../../../config/framerComponent.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { KitStyleSyncProvider } from "../../components/admin/kitStyleSync";
@@ -28,11 +25,6 @@ import { openComponentEditor } from "../components/componentEditorEvents";
 import { rememberComponents } from "../components/store";
 import { PanelEdge } from "../creative/PanelEdge";
 import { usePanelWidths } from "../creative/usePanelWidths";
-import {
-  ALL_SHADERS,
-  newLayerId,
-  newShaderConfig,
-} from "../shaders/shaderConfig";
 import { CanvasLayerPick } from "./CanvasVariantLayerFields";
 import { CmsCollectionView } from "./cms/CmsCollectionView";
 import { CmsPreviewPage } from "./cms/cmsPreview";
@@ -43,8 +35,6 @@ import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasMenu } from "./PageCanvasMenu";
 import { PageCanvasStage } from "./PageCanvasStage";
 import { PageComponentEditor } from "./PageComponentEditor";
-import { FRAMER_INSERT } from "./PageFramerFields";
-import { KIT_SHADER, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLeftPanel } from "./PageLeftPanel";
 import { useTextTyping } from "./PageTextEdit";
@@ -123,52 +113,6 @@ const mainView = (
     return "cms";
   }
   return component && !playing ? "component" : "page";
-};
-
-/** Adds a tile's layer: a kit or stock shader, or a plain kind. */
-const insertValue = (
-  editor: ReturnType<typeof usePageCanvas>,
-  value: string,
-  placement?: LibraryPlacement,
-  onSection?: (id: string) => void
-) => {
-  if (insertSection(editor, value, onSection)) {
-    return;
-  }
-  const { add, doc } = editor;
-  if (value.startsWith(KIT_SHADER)) {
-    const saved = doc?.shaders.find(
-      (shader) => shader.id === value.slice(KIT_SHADER.length)
-    );
-    if (saved) {
-      add("shader", saved, placement);
-    }
-    return;
-  }
-  if (value.startsWith(STOCK_SHADER)) {
-    const name = value.slice(STOCK_SHADER.length);
-    if (ALL_SHADERS.some((shader) => shader.name === name)) {
-      add(
-        "shader",
-        { id: newLayerId(), name, ...newShaderConfig(name) },
-        placement
-      );
-    }
-    return;
-  }
-  if (value.startsWith(FRAMER_INSERT)) {
-    const url = framerModuleUrl(value.slice(FRAMER_INSERT.length));
-    if (url) {
-      const name = framerName(url);
-      add("framer", undefined, placement, {
-        canvasSize: { height: 240, width: 360 },
-        framer: { name, props: {}, url },
-        text: name,
-      });
-    }
-    return;
-  }
-  add(value, undefined, placement);
 };
 
 /**

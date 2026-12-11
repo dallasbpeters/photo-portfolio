@@ -383,7 +383,6 @@ function BoardEditorBody({
               wires={wires}
             />
           </BoardImagesContext.Provider>
-
           <BoardToolPanel
             onAddFrame={addFrame}
             onAddNode={addNode}
@@ -395,6 +394,7 @@ function BoardEditorBody({
               setPickAt(at);
               setIsPicking((open) => Boolean(at) || !open);
             }}
+            pageDock={frameDesign.pageDock}
           />
           {/* Frame actions, and its link once published (nothing to open). */}
           <FrameOpenProvider
