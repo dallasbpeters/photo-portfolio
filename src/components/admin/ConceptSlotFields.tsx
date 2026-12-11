@@ -109,7 +109,6 @@ const AFTER = "after";
 const SLOT_PLACE_OPTIONS = [
   { label: "After the words", value: AFTER },
   { label: "Before the words", value: "before" },
-  { label: "In place of the heading", value: "heading" },
 ];
 
 /** A section's own slot (depth -1): where it sits among the words. */
@@ -277,11 +276,14 @@ export function SlotFields({
   ownerId,
   name = "body",
   onChange,
+  placeable = true,
   showSlotProp,
   slot,
 }: {
   brandDoc?: BrandKitDoc | null;
   depth: number;
+  /** A section's slot can sit before its words; a heading slot cannot. */
+  placeable?: boolean;
   /** A group's settings: it can span its row (Full width). */
   group?: boolean;
   navbar?: boolean;
@@ -354,7 +356,7 @@ export function SlotFields({
           group={group}
           label={label}
           name={name}
-          section={depth === -1}
+          section={depth === -1 && placeable}
           set={set}
           slot={slot}
         />

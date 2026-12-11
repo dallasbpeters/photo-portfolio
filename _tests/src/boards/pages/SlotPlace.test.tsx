@@ -103,7 +103,12 @@ it("puts a Stage card's slot in place of its title", () => {
   expect(html).toContain("Research, faster.");
 });
 
-it("swaps the heading for the logo from under the heading's own field", async () => {
+it("swaps the heading for the logo in a slot of its own, the section's cards left where they are", async () => {
+  const card = {
+    ...createConceptElement("card"),
+    id: "kept-card",
+    text: "Card\nbody",
+  };
   const [section] = cleanPageSections([
     {
       anchor: "pretext",
@@ -111,6 +116,7 @@ it("swaps the heading for the logo from under the heading's own field", async ()
       heading: "Pretext",
       id: "pretext",
       placement: "section",
+      slot: { elements: [card] },
     },
   ]);
   await page.viewport(1440, 900);
@@ -128,18 +134,72 @@ it("swaps the heading for the logo from under the heading's own field", async ()
   );
   await pickSection("Pretext");
   const swap = [...document.querySelectorAll<HTMLLabelElement>("label")].find(
-    (l) => l.textContent?.includes("Show components in place of the heading")
+    (l) => l.textContent?.includes("Components in place of the heading")
   );
   expect(swap).toBeTruthy();
   await act(() => swap?.querySelector("input")?.click());
-  await expect.poll(() => latest?.sections?.[0]?.slot?.place).toBe("heading");
-  await act(() =>
-    [...document.querySelectorAll<HTMLButtonElement>("button")]
-      .find((b) => b.textContent === "Add the logo")
-      ?.click()
-  );
   await expect
-    .poll(() => latest?.sections?.[0]?.slot?.elements[0]?.kind)
+    .poll(() => latest?.sections?.[0]?.headingSlot?.elements[0]?.kind)
     .toBe("logo");
-  expect(latest?.sections?.[0]?.slot?.place).toBe("heading");
+  // The section's own slot keeps its card.
+  expect(latest?.sections?.[0]?.slot?.elements.map((e) => e.id)).toEqual([
+    "kept-card",
+  ]);
+  // On the canvas: no heading words; the logo in their place, the card after.
+  await expect
+    .poll(() =>
+      [...host.querySelectorAll("h1, h2")].some(
+        (h) => h.textContent === "Pretext"
+      )
+    )
+    .toBe(false);
+  const copy = host.querySelector(".site-section__copy");
+  expect(copy?.querySelector('[data-place="heading"]')).toBeTruthy();
+  expect(copy?.querySelector('[data-element-id="kept-card"]')).toBeNull();
+  expect(host.querySelector('[data-element-id="kept-card"]')).toBeTruthy();
+});
+
+it("keeps a chapter's heading slot and a Stage card's through saving, and draws the card's in place of its title", () => {
+  const [stage, story] = cleanPageSections([
+    {
+      anchor: "menu",
+      id: "menu",
+      placement: "stage",
+      stage: {
+        frontCard: {
+          sectionHeadingSlot: { elements: [logo()] },
+          sectionText: "Research, faster.",
+          sectionTitle: "Pretext",
+        },
+        links: [],
+      },
+    },
+    {
+      anchor: "story",
+      id: "story",
+      placement: "story",
+      story: {
+        chapters: [
+          {
+            body: "",
+            heading: "Pretext",
+            headingSlot: { elements: [logo()] },
+            id: "chapter-1",
+          },
+        ],
+      },
+    },
+  ]);
+  expect(story?.story?.chapters[0]?.headingSlot?.elements[0]?.kind).toBe(
+    "logo"
+  );
+  const front = stage?.stage?.frontCard as Record<string, unknown> | undefined;
+  expect(front?.sectionHeadingSlot).toBeTruthy();
+  const html =
+    stageCardMarkup({
+      props: { frontCard: front ?? {}, links: [] },
+      url: "https://example.com/modules/stage-menu/StageMenu.js",
+    } as never)?.front ?? "";
+  expect(html).not.toContain(">Pretext<");
+  expect(html).toContain("Research, faster.");
 });

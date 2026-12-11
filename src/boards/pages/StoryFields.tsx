@@ -382,8 +382,8 @@ function ChapterFields({
       </CmsBoundField>
       <HeadingSlotSwitch
         brandDoc={editor.doc}
-        onChange={(slot) => setChapter({ slot })}
-        slot={chapter.slot}
+        onChange={(headingSlot) => setChapter({ headingSlot })}
+        slot={chapter.headingSlot}
       />
       <CmsBoundField {...bound("body", "Section text")}>
         <SectionTextField

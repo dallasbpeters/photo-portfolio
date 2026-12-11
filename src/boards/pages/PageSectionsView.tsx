@@ -30,7 +30,7 @@ import {
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
 import { PageView } from "./pageView";
-import { placed } from "./placedSlot";
+import { headingInstead, placed } from "./placedSlot";
 import { SkySection } from "./SkySection";
 import { StorySection } from "./StorySection";
 import { fontStyle } from "./sectionFontStyle";
@@ -281,7 +281,7 @@ export function PageSectionsView({
               {placed(section.slot, "before", drawElement)}
               <SectionCopy
                 heading={Heading}
-                headingSlot={placed(section.slot, "heading", drawElement)}
+                headingSlot={headingInstead(section, drawElement)}
                 section={section}
               />
               {placed(section.slot, undefined, drawElement)}

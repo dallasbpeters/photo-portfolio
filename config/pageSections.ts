@@ -18,6 +18,8 @@ export interface PageContentSection extends SectionStyle {
   eyebrowFont?: SectionFont;
   heading: string;
   headingFont?: SectionFont;
+  /** Components drawn in place of the heading (a logo for the words). */
+  headingSlot?: ConceptSlot;
   href: string;
   id: string;
   linkLabel: string;
@@ -68,6 +70,15 @@ const slotOf = (raw: unknown, placement: PageContentSection["placement"]) =>
     ? { slot: cleanSlot(raw, -1, cleanElement) }
     : {};
 
+/** A section's heading slot, kept while it holds something. */
+const headingSlotOf = (raw: unknown) => {
+  const slot =
+    raw && typeof raw === "object"
+      ? cleanSlot(raw, -1, cleanElement)
+      : undefined;
+  return slot?.elements.length ? { headingSlot: slot } : {};
+};
+
 export function cleanPageSections(value: unknown): PageContentSection[] {
   if (!Array.isArray(value)) {
     return [];
@@ -116,6 +127,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
       ...(placement === "sky" ? { sky: cleanSky(item.sky) } : {}),
       ...cleanSectionStyle(item),
       ...slotOf(item.slot, placement),
+      ...headingSlotOf(item.headingSlot),
       ...(shader
         ? {
             shader,

@@ -14,7 +14,7 @@ import { ReviewConceptElementView } from "../../components/review/ReviewConceptE
 import { runStory } from "../../sites/storyRuntime";
 import { PageSectionShader } from "./PageSectionShader";
 import { PageView, valueAtView } from "./pageView";
-import { placed } from "./placedSlot";
+import { headingInstead, placed } from "./placedSlot";
 import { fontStyle } from "./sectionFontStyle";
 import "./StorySection.css";
 
@@ -187,7 +187,7 @@ export function StorySection({
                   {chapter.eyebrow}
                 </p>
               ) : null}
-              {placed(chapter.slot, "heading", drawElement) ??
+              {headingInstead(chapter, drawElement) ??
                 (chapter.heading ? (
                   <Heading
                     style={chapterFont(

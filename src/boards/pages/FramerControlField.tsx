@@ -426,13 +426,24 @@ function ObjectFields({
       {card && "sectionSlot" in controls ? (
         <HeadingSlotSwitch
           brandDoc={kit}
-          onChange={(slot) =>
-            onChange({
-              ...obj,
-              sectionSlot: JSON.parse(JSON.stringify(slot)) as FramerValue,
-            })
+          onChange={(slot) => {
+            const { sectionHeadingSlot: _old, ...rest } = obj;
+            onChange(
+              slot
+                ? {
+                    ...rest,
+                    sectionHeadingSlot: JSON.parse(
+                      JSON.stringify(slot)
+                    ) as FramerValue,
+                  }
+                : rest
+            );
+          }}
+          slot={
+            obj.sectionHeadingSlot
+              ? cleanSlot(obj.sectionHeadingSlot, -1, cleanElement)
+              : undefined
           }
-          slot={cleanSlot(obj.sectionSlot ?? {}, -1, cleanElement)}
         />
       ) : null}
     </PageSection>

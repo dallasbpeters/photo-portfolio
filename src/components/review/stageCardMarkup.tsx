@@ -355,10 +355,12 @@ function markup(value: FramerValue | undefined, opening = false): string {
   const words = title
     ? `<${tag} style="${fontCss(heading, "title")}">${titleHtml(title, heading2, value.sectionTitleWords)}</${tag}>`
     : "";
+  // The card's heading slot stands for its title (a logo for the words).
+  const headingSlot = slotMarkup(value.sectionHeadingSlot);
   const { before, after, titleMarkup } = slotAround(
     slotPlaceOf(value.sectionSlot),
     slot,
-    words
+    headingSlot || words
   );
   return `<article class="stage-card-content"${alignAt(value)} style="${surface}">${sheets}${background}${before}<div class="stage-card-copy">${titleMarkup}${body ? `<p style="${fontCss(bodyFont, "body")}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${after}</article>`;
 }

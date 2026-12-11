@@ -122,8 +122,8 @@ export function SectionFields({
           </div>
           <HeadingSlotSwitch
             brandDoc={editor.doc}
-            onChange={(slot) => change({ slot })}
-            slot={section.slot}
+            onChange={(headingSlot) => change({ headingSlot })}
+            slot={section.headingSlot}
           />
           <div className="stage-cms">
             <SectionTextField

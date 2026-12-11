@@ -55,6 +55,8 @@ export interface StoryChapter {
   formation: StoryFormation;
   heading: string;
   headingFont?: SectionFont;
+  /** Components drawn in place of the heading (a logo for the words). */
+  headingSlot?: ConceptSlot;
   /** The chapter's height, in % of the screen's: how long it is scrolled. */
   height: number;
   /** The chapter's link, as on any section: where it goes, and its words. */
@@ -160,6 +162,10 @@ const cleanChapter = (raw: unknown, index: number): StoryChapter | null => {
     item.slot && typeof item.slot === "object"
       ? cleanSlot(item.slot, -1, cleanElement)
       : undefined;
+  const headingSlot =
+    item.headingSlot && typeof item.headingSlot === "object"
+      ? cleanSlot(item.headingSlot, -1, cleanElement)
+      : undefined;
   const eyebrow = text(item.eyebrow, 160);
   const href = sectionHref(text(item.href, 2000));
   const linkLabel = text(item.linkLabel, 160);
@@ -178,6 +184,7 @@ const cleanChapter = (raw: unknown, index: number): StoryChapter | null => {
     ...(bodyWords?.length ? { bodyWords } : {}),
     formation,
     heading: text(item.heading, 300),
+    ...(headingSlot?.elements.length ? { headingSlot } : {}),
     id,
     ...(slot && slot.elements.length > 0 ? { slot } : {}),
     align: edge(item.align, "start"),

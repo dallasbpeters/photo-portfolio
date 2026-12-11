@@ -19,3 +19,20 @@ export const placed = (
       <Slot draw={drawElement} name="body" slot={slot} />
     </div>
   ) : null;
+
+/**
+ * A section's or chapter's heading slot (headingSlot), drawn where its
+ * heading goes; else its slot, when that is placed there. Nothing when
+ * neither is.
+ */
+export const headingInstead = (
+  owner: { headingSlot?: ConceptSlot; slot?: ConceptSlot },
+  drawElement: (element: ReviewConceptElement) => ReactNode
+): ReactNode =>
+  owner.headingSlot?.elements.length ? (
+    <div className="site-section__slot" data-place="heading">
+      <Slot draw={drawElement} name="body" slot={owner.headingSlot} />
+    </div>
+  ) : (
+    placed(owner.slot, "heading", drawElement)
+  );

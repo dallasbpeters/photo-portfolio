@@ -370,15 +370,26 @@ const withChapterItems = (
       binding && shown
         ? fillChapter(chapter, section, binding, shown, readerFor(shown))
         : chapter;
-    return filled.slot
-      ? {
-          ...filled,
-          slot: {
-            ...filled.slot,
-            elements: fillSlot(filled.slot.elements, shown ?? fallback),
-          },
-        }
-      : filled;
+    const reads = shown ?? fallback;
+    return {
+      ...filled,
+      ...(filled.slot
+        ? {
+            slot: {
+              ...filled.slot,
+              elements: fillSlot(filled.slot.elements, reads),
+            },
+          }
+        : {}),
+      ...(filled.headingSlot
+        ? {
+            headingSlot: {
+              ...filled.headingSlot,
+              elements: fillSlot(filled.headingSlot.elements, reads),
+            },
+          }
+        : {}),
+    };
   });
   return { ...section, story: { ...story, chapters } };
 };
@@ -412,7 +423,7 @@ const withoutChapterSlots = (
         story: {
           ...section.story,
           chapters: section.story.chapters.map(
-            ({ slot: _slot, ...chapter }) => chapter
+            ({ headingSlot: _heading, slot: _slot, ...chapter }) => chapter
           ),
         },
       }
