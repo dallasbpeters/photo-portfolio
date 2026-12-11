@@ -7,6 +7,7 @@ import { SectionCmsFields } from "./cms/CmsLayerFields";
 import { SectionFieldCms } from "./cms/SectionFieldCms";
 import { SectionItemFields } from "./cms/SectionItemFields";
 import { SiteLinkSelect } from "./cms/SiteLinkSelect";
+import { SlotCmsFill } from "./cms/SlotCmsFill";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageSelect } from "./PageFields";
@@ -176,6 +177,10 @@ export function SectionFields({
               )}
             />
           </PageSection>
+          <SlotCmsFill
+            editor={editor}
+            slot={section.slot ?? { elements: [] }}
+          />
           <SlotFields
             brandDoc={editor.doc}
             depth={-1}

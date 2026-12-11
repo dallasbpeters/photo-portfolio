@@ -391,6 +391,7 @@ function ElementList({
               </button>
             }
             initiallyOpen={initiallyOpen}
+            listed
             onChange={(patch) => update(element.id, patch)}
             onDuplicate={() =>
               onChange(duplicateConceptElement(elements, element.id))

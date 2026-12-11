@@ -448,6 +448,7 @@ export function ReviewConceptElementFields({
   showAllProps = false,
   initiallyOpen = false,
   folded = false,
+  listed = false,
   onChange,
   onDuplicate,
   onLink,
@@ -589,10 +590,10 @@ export function ReviewConceptElementFields({
         ) : null}
         {open || lookOnly ? (
           <div className="review-concepts__element-body" id={bodyId}>
-            {/* A component in a slot: the editor's own fields for it first
-                (its CMS place in the page builder). A layer's own panel
-                draws these itself (depth 0). */}
-            {depth > 0 && extras && !lookOnly ? extras(element.id) : null}
+            {/* A component in a slot's list: the editor's own fields for it
+                first (its CMS place in the page builder). A layer's own
+                panel draws these itself. */}
+            {listed && extras && !lookOnly ? extras(element.id) : null}
             {!lookOnly &&
             element.kind !== "tooltip" &&
             canEditProp("tooltip") ? (

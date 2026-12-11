@@ -31,6 +31,7 @@ import {
   chapterFromDesign,
 } from "./chapterDesigns";
 import { SectionItemFields } from "./cms/SectionItemFields";
+import { SlotCmsFill } from "./cms/SlotCmsFill";
 import { CmsBoundField } from "./cms/StageCardCms";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
@@ -421,6 +422,7 @@ function ChapterFields({
         busy={writer.busy}
         onWrite={(note) => writeFor(chapter, "", note)}
       />
+      <SlotCmsFill editor={editor} slot={chapter.slot ?? { elements: [] }} />
       <SlotFields
         brandDoc={editor.doc}
         depth={-1}

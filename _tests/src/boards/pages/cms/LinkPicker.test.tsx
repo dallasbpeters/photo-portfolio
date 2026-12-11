@@ -302,7 +302,10 @@ it("repeats a card in a chapter's slot for each CMS item, set from the slot's ow
     ),
   ].find((b) => b.textContent?.toLowerCase().includes("card"));
   await act(() => toggle?.click());
-  await page.getByRole("combobox", { name: "Repeat for each item in" }).click();
+  await page
+    .getByRole("combobox", { name: "Repeat for each item in" })
+    .first()
+    .click();
   await page.getByRole("option", { exact: true, name: "Articles" }).click();
   await expect
     .poll(() => Object.values(latest?.cms?.lists ?? {})[0]?.collectionId)
@@ -310,4 +313,68 @@ it("repeats a card in a chapter's slot for each CMS item, set from the slot's ow
   const slot = latest?.sections?.[0]?.story?.chapters[0]?.slot?.elements[0];
   expect(slot?.kind).toBe("group");
   expect(slot?.group?.elements[0]?.id).toBe("promo");
+});
+
+it("fills a chapter's slot from the CMS: the first card the template, one per item", async () => {
+  const cards = ["a", "b", "c"].map((id) => ({
+    ...createConceptElement("card"),
+    id: `card-${id}`,
+    text: `Card ${id}\nBody`,
+  }));
+  const [story] = cleanPageSections([
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: story
+        ? [
+            {
+              ...story,
+              story: {
+                ...(story.story as NonNullable<typeof story.story>),
+                chapters: chapters.map((c, i) =>
+                  i === 0
+                    ? {
+                        ...c,
+                        slot: {
+                          columnMin: 400,
+                          elements: cards,
+                          layout: "grid" as const,
+                        },
+                      }
+                    : c
+                ),
+              },
+            },
+          ]
+        : [],
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  await expect
+    .element(page.getByText("the other 2 go", { exact: false }))
+    .toBeInTheDocument();
+  await page.getByRole("combobox", { name: "Fill from the CMS" }).click();
+  await page
+    .getByRole("option", { exact: true, name: "One per item of Articles" })
+    .click();
+  await expect
+    .poll(() => Object.values(latest?.cms?.lists ?? {})[0]?.collectionId)
+    .toBe(ARTICLES);
+  const slot = latest?.sections?.[0]?.story?.chapters[0]?.slot;
+  expect(slot?.elements).toHaveLength(1);
+  expect(slot?.layout).toBe("column");
+  // The list keeps the grid, holding the first card as its template.
+  expect(slot?.elements[0]?.group?.layout).toBe("grid");
+  expect(slot?.elements[0]?.group?.elements.map((e) => e.id)).toEqual([
+    "card-a",
+  ]);
 });
