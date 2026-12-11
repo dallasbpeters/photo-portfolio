@@ -49,6 +49,12 @@ Copy any part of any web page into a page, as Paper's extension does.
   new page section at the end of the page: its background on the section,
   its content in the section's slot. Its content column narrows and its
   grids stack on a phone. A card or a button lands as layers.
+- **BYQ:** two ways. In BYQ, Copy → **Copy HTML**, then ⌘V in the page
+  builder. Or use **Copy an element** on BYQ's own page: the picker works
+  inside the frames BYQ draws its sections in. A copy from a frame goes on
+  the clipboard as HTML text, which the builder pastes the same way.
+- A wrapper that draws nothing is taken out, so deep sections keep their
+  boxes. What still nests past four groups is set in the group above.
 - Icons drawn as SVG aren't brought in yet. A section's background picture
   is; a picture behind a smaller box isn't.
 

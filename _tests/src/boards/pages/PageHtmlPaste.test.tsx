@@ -227,3 +227,38 @@ it("pastes a whole section into the page builder as a new section", async () => 
   expect(latest?.sections).toHaveLength(1);
   expect(latest?.concept.elements).toHaveLength(0);
 });
+
+/** A Webflow export as BYQ's Copy HTML gives it: a <style>, classes, deep nesting. */
+const DEEP = `<!DOCTYPE html><html><head><style>
+.section{background:#16201c;padding:80px 0}
+.container{max-width:1200px;margin:0 auto;padding:0 32px}
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.menu{display:flex;flex-direction:column;gap:8px}
+.tab{display:block;padding:12px 16px;border-radius:8px}
+.tab.current{background:#3a443f}
+.tile{display:flex;align-items:center;gap:12px}
+.title{color:#fff;font-size:16px}
+.placeholder{height:400px}
+</style></head><body><section class="section"><div class="container"><div class="halves">
+<div class="left"><div class="menu">
+<a class="tab current" href="#"><div class="tile"><div class="title">Scalable Design</div></div></a>
+<a class="tab" href="#"><div class="tile"><div class="title">Eco development</div></div></a>
+</div></div>
+<div class="placeholder"></div>
+</div></div></section><script>window.bad=1</script></body></html>`;
+
+it("pastes a Webflow export: wrappers out, nesting kept, a held column kept", async () => {
+  const clip = await htmlToLayers(DEEP, 1200);
+  const slot = clip?.section?.slot;
+  // The content column, drawing nothing, is taken out: its padding kept.
+  expect(slot?.layout).toBe("grid");
+  expect(slot?.paddingLeft).toBe(32);
+  // The empty column holding the grid's second half stays.
+  expect(slot?.elements).toHaveLength(2);
+  const all = everyElement(slot?.elements ?? []);
+  const current = all.find((el) => el.background === "#3a443f");
+  expect(current?.kind).toBe("group");
+  expect(
+    everyElement([current as never]).some((el) => el.text === "Scalable Design")
+  ).toBe(true);
+});

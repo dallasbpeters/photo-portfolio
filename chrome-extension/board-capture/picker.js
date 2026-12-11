@@ -8,6 +8,10 @@
  * inline, pictures and links get full addresses, and scripts are left out,
  * so the copy looks the same wherever it is drawn. The page builder reads
  * it back as layers (src/boards/pages/htmlImport.ts).
+ *
+ * It runs in each frame of the page as well (background.js): a section
+ * library such as BYQ draws its sections in frames from another site. The
+ * frame's own picker picks inside it; a copy made in one frame stops them all.
  */
 (() => {
   if (window.__boardCopyPicker) {
@@ -82,6 +86,7 @@
     "visibility",
   ];
   const DROP = "script, noscript, iframe, object, embed, template, link, style";
+  const FRAMES = new Set(["IFRAME", "FRAME"]);
 
   const box = document.createElement("div");
   box.style.cssText =
@@ -160,25 +165,65 @@
     };
   };
 
-  const copy = (el) => {
-    const { html, text } = serialize(el);
-    const onCopy = (event) => {
-      event.preventDefault();
-      event.clipboardData.setData("text/html", html);
-      event.clipboardData.setData("text/plain", text);
-    };
-    document.addEventListener("copy", onCopy, true);
-    const ok = document.execCommand("copy");
-    document.removeEventListener("copy", onCopy, true);
+  const framed = window.top !== window;
+  /** Tells the other frames' pickers to stop. */
+  const done = () => {
+    try {
+      chrome.runtime.sendMessage({ to: "picker-done" });
+    } catch {
+      // The extension was reloaded: nothing else to stop.
+    }
+  };
+  const said = (ok) =>
     notice(
       ok
         ? "Copied. Paste it into the page builder with ⌘V."
         : "Couldn't copy here. Try another element."
     );
+
+  const copy = (el) => {
+    const { html, text } = serialize(el);
+    let wrote = false;
+    const onCopy = (event) => {
+      event.preventDefault();
+      event.clipboardData.setData("text/html", html);
+      event.clipboardData.setData("text/plain", text);
+      wrote = true;
+    };
+    document.addEventListener("copy", onCopy, true);
+    const ok = document.execCommand("copy") && wrote;
+    document.removeEventListener("copy", onCopy, true);
+    if (ok) {
+      said(true);
+      done();
+      return;
+    }
+    // A frame from another site may not write the clipboard: the extension
+    // does, with the HTML as text, which the page builder reads the same.
+    chrome.runtime
+      .sendMessage({ text: html, to: "picker-copy" })
+      .then((answer) => {
+        said(Boolean(answer?.ok));
+        done();
+      })
+      .catch(() => said(false));
   };
 
+  /** Out of sight while the pointer is elsewhere (another frame). */
+  const hide = () => {
+    box.style.display = "none";
+    tag.style.display = "none";
+    current = null;
+  };
   const onMove = (event) => {
     const el = document.elementFromPoint(event.clientX, event.clientY);
+    // A frame is picked from inside, by its own picker.
+    if (el && FRAMES.has(el.tagName)) {
+      hide();
+      return;
+    }
+    box.style.display = "";
+    tag.style.display = "";
     if (el && el !== box && el !== tag && el !== current) {
       trail.length = 0;
       show(el);
@@ -199,6 +244,7 @@
     if (event.key === "Escape") {
       swallow(event);
       stop();
+      done();
     } else if (event.key === "ArrowUp" && current?.parentElement) {
       swallow(event);
       if (current.parentElement !== document.documentElement) {
@@ -220,17 +266,25 @@
     document.removeEventListener("mousedown", swallow, true);
     document.removeEventListener("mouseup", swallow, true);
     document.removeEventListener("keydown", onKey, true);
+    document.documentElement.removeEventListener("mouseleave", hide);
     box.remove();
     tag.remove();
     window.__boardCopyPicker = false;
+    window.__boardCopyStop = undefined;
   }
+  window.__boardCopyStop = stop;
 
   document.addEventListener("mousemove", onMove, true);
   document.addEventListener("click", onClick, true);
   document.addEventListener("mousedown", swallow, true);
   document.addEventListener("mouseup", swallow, true);
   document.addEventListener("keydown", onKey, true);
-  tag.textContent =
-    "Point at what to copy. Click to copy, ↑ parent, Esc to stop";
-  Object.assign(tag.style, { left: "12px", top: "12px" });
+  document.documentElement.addEventListener("mouseleave", hide);
+  if (framed) {
+    hide();
+  } else {
+    tag.textContent =
+      "Point at what to copy. Click to copy, ↑ parent, Esc to stop";
+    Object.assign(tag.style, { left: "12px", top: "12px" });
+  }
 })();

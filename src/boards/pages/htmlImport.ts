@@ -1,9 +1,5 @@
 import { createConceptElement } from "../../../config/conceptDefaults.js";
-import {
-  type ConceptSlot,
-  MAX_GROUP_DEPTH,
-  MAX_SLOT_ELEMENTS,
-} from "../../../config/conceptSlots.js";
+import type { ConceptSlot } from "../../../config/conceptSlots.js";
 import { stepsOf, withStep } from "../../../config/conceptSteps.js";
 import { type LayerClip, pasteLayers } from "../../../config/pageClipboard.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
@@ -13,6 +9,7 @@ import type {
   ReviewConceptElementKind,
 } from "../../../config/reviewConcept.js";
 import { isSectionBox, sectionOf } from "./htmlSection";
+import { flattenDeep, isShown, onlyChild } from "./htmlTree";
 
 /**
  * HTML and CSS, pasted into the page builder, made into its own layers, as
@@ -41,6 +38,8 @@ const WINDOW_WIDTH = /data-board-window="(\d+)"/;
 const UNSAFE_TAGS =
   "script, noscript, iframe, object, embed, frame, frameset, meta, base";
 const LOAD_MS = 2500;
+/** How deep the walk reads before it stops making groups. */
+const MAX_READ_DEPTH = 12;
 
 /** HTML on the clipboard worth making layers of, else null. */
 export const clipboardHtml = (data: DataTransfer | null): string | null => {
@@ -339,7 +338,7 @@ const group = (
       align: centers
         ? "center"
         : (align(s.alignItems) ?? (row ? "start" : "stretch")),
-      elements: elements.slice(0, MAX_SLOT_ELEMENTS),
+      elements,
       gap,
       justify: justify(s.justifyContent),
       layout,
@@ -382,12 +381,7 @@ const toLayers = (
 ): ReviewConceptElement[] => {
   const s = walk.win.getComputedStyle(el);
   const rect = el.getBoundingClientRect();
-  if (
-    s.display === "none" ||
-    s.visibility === "hidden" ||
-    rect.width < 1 ||
-    rect.height < 1
-  ) {
+  if (!isShown(el, walk.win)) {
     return [];
   }
   const own = media(el, s, rect);
@@ -397,7 +391,18 @@ const toLayers = (
   const boxes = [...el.children].some((child) => isBox(child, walk.win));
   if (!boxes) {
     const made = words(el as HTMLElement, s, rect, room);
-    return made ? [made] : [];
+    return made ? [made] : spacer(el, s, rect, walk.win);
+  }
+  const plain =
+    !drawn(s) &&
+    px(s.paddingTop) + px(s.paddingLeft) === 0 &&
+    depth > 0 &&
+    rect.width >= room - 2;
+  // A wrapper round one thing is left out before going in, so it costs
+  // the thing inside no level of nesting.
+  const only = plain ? onlyChild(el, walk.win) : null;
+  if (only) {
+    return toLayers(only, depth, room, walk);
   }
   const inner = rect.width - px(s.paddingLeft) - px(s.paddingRight);
   const children = [...el.childNodes].flatMap((node) => {
@@ -406,16 +411,48 @@ const toLayers = (
     }
     return isElement(node) ? toLayers(node, depth + 1, inner, walk) : [];
   });
-  const plain =
-    !drawn(s) && px(s.paddingTop) + px(s.paddingLeft) === 0 && depth > 0;
-  // Past the deepest group (the first layer is depth 1), or a wrapper round
-  // one thing: its children.
-  if (depth > MAX_GROUP_DEPTH || (plain && children.length <= 1)) {
+  // Far too deep to be anything but noise, or a wrapper whose other parts
+  // drew nothing: its children. How deep groups may go is settled once the
+  // whole is read (flattenDeep), after wrappers are taken out.
+  if (depth > MAX_READ_DEPTH || (plain && children.length <= 1)) {
     return children;
   }
   return children.length || drawn(s)
     ? [group(s, rect, room, children, isCentered(el, rect))]
     : [];
+};
+
+/**
+ * An empty box that holds a place in a grid or row (a column kept open for
+ * a picture laid over it): an empty group its size, so the columns stay.
+ */
+const spacer = (
+  el: Element,
+  s: CSSStyleDeclaration,
+  rect: DOMRect,
+  win: Window
+): ReviewConceptElement[] => {
+  const parent = el.parentElement && win.getComputedStyle(el.parentElement);
+  const holdsPlace =
+    parent &&
+    (parent.display.endsWith("grid") ||
+      (parent.display.endsWith("flex") &&
+        parent.flexDirection.startsWith("row")));
+  if (!holdsPlace || s.position === "absolute") {
+    return [];
+  }
+  return [
+    layer("group", {
+      ...surface(s),
+      group: { elements: [], gap: 0, layout: "column" },
+      layoutItem: {
+        height: { mode: "fixed", value: Math.round(rect.height) },
+        width: { mode: "fixed", value: Math.round(rect.width) },
+      },
+      paddingX: 0,
+      paddingY: 0,
+    }),
+  ];
 };
 
 /** Takes out what could run or reach out: scripts, frames, handlers. */
@@ -431,6 +468,11 @@ const cleaned = (html: string): { body: string; head: string } => {
         el.removeAttribute(attr.name);
       }
     }
+  }
+  // Drawn off screen, a lazy picture would never load, and a box sized by
+  // it would be read as empty (a Webflow export's, a BYQ section's).
+  for (const img of doc.querySelectorAll("img")) {
+    img.setAttribute("loading", "eager");
   }
   const styles = [...doc.querySelectorAll("style, link[rel='stylesheet']")].map(
     (el) => el.outerHTML
@@ -520,7 +562,10 @@ export const htmlToLayers = async (
       layers: [
         {
           box: { ...box, x: Math.round((pageWidth - box.width) / 2), y: 40 },
-          element: { ...element, layoutItem: undefined },
+          element: {
+            ...(flattenDeep([element], 0)[0] ?? element),
+            layoutItem: undefined,
+          },
         },
       ],
       section,

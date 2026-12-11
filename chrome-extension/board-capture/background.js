@@ -290,10 +290,65 @@ const pickElement = async () => {
   } catch (e) {
     return { error: `Couldn't start here: ${e?.message ?? e}`, ok: false };
   }
+  // Into each frame of the page too: a section library (BYQ) draws its
+  // sections in frames from another site. One at a time, so a frame it may
+  // not reach (an ad, a tracker) doesn't stop the rest.
+  const frames =
+    (await chrome.webNavigation.getAllFrames({ tabId: tab.id })) ?? [];
+  await Promise.all(
+    frames
+      .filter((frame) => frame.frameId !== 0 && WEB_PAGE.test(frame.url))
+      .map((frame) =>
+        chrome.scripting
+          .executeScript({
+            files: ["picker.js"],
+            target: { frameIds: [frame.frameId], tabId: tab.id },
+          })
+          // A frame the extension may not read: the picker skips it.
+          .catch(() => undefined)
+      )
+  );
   return { ok: true };
 };
 
-chrome.runtime.onMessage.addListener((message, _sender, respond) => {
+/** Stops the picker in every frame of the tab, once one has copied. */
+const stopPickers = (tabId) =>
+  chrome.scripting
+    .executeScript({
+      func: () => window.__boardCopyStop?.(),
+      target: { allFrames: true, tabId },
+    })
+    .catch(() => undefined);
+
+/**
+ * Words onto the clipboard from the extension's own hidden page: a frame from
+ * another site may not write to it. The HTML goes as text, which the page
+ * builder reads as HTML all the same.
+ */
+const copyText = async (text) => {
+  const has = await chrome.offscreen.hasDocument?.();
+  if (!has) {
+    await chrome.offscreen.createDocument({
+      justification: "Copy an element picked in a frame to the clipboard",
+      reasons: ["CLIPBOARD"],
+      url: "offscreen.html",
+    });
+  }
+  return chrome.runtime.sendMessage({ text, to: "offscreen-copy" });
+};
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.to === "picker-done" && sender.tab?.id) {
+    stopPickers(sender.tab.id);
+    return;
+  }
+  if (message?.to === "picker-copy") {
+    copyText(message.text).then(
+      (ok) => respond({ ok: ok !== false }),
+      () => respond({ ok: false })
+    );
+    return true;
+  }
   if (message?.to !== "picker") {
     return;
   }

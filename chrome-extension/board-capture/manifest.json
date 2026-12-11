@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Board Capture",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Screenshots the page you're on onto your open board, copies any part of a page as HTML and CSS to paste into the page builder, and saves any image you right-click to one of your collections.",
   "action": {
     "default_popup": "popup.html",
@@ -10,12 +10,23 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["activeTab", "tabs", "scripting", "contextMenus", "storage"],
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "scripting",
+    "contextMenus",
+    "storage",
+    "webNavigation",
+    "offscreen"
+  ],
   "host_permissions": [
     "https://www.dallaspeters.com/*",
     "https://dallaspeters.com/*",
     "https://app.dallaspeters.com/*",
-    "http://localhost/*"
+    "http://localhost/*",
+    "https://*.byq.supply/*",
+    "https://byq.supply/*",
+    "https://byqsupply-components.netlify.app/*"
   ],
   "content_scripts": [
     {

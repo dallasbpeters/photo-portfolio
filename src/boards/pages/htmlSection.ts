@@ -1,7 +1,9 @@
+import type { ConceptSlot } from "../../../config/conceptSlots.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { DEFAULT_SECTION_LAYOUT } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { flattenDeep } from "./htmlTree";
 
 /**
  * A whole section of a web page, pasted (a BYQ section's Copy HTML, or the
@@ -36,15 +38,46 @@ export const isSectionBox = (
   );
 };
 
+const SIDES = [
+  "paddingTop",
+  "paddingRight",
+  "paddingBottom",
+  "paddingLeft",
+] as const;
+
+/**
+ * The slot with a wrapper that draws nothing (a page's content column) taken
+ * out, its padding kept: one level of nesting freed for what it holds.
+ * A column narrower than the section, kept to its width, stays.
+ */
+const unwrapped = (slot: ConceptSlot): ConceptSlot => {
+  const [only] = slot.elements;
+  const inner = only?.group;
+  const bare =
+    slot.elements.length === 1 &&
+    inner &&
+    !only.layoutItem?.maxWidth &&
+    only.background === "transparent" &&
+    !only.borderWidth;
+  if (!bare) {
+    return slot;
+  }
+  const padding = Object.fromEntries(
+    SIDES.map((side) => [side, (slot[side] ?? 0) + (inner[side] ?? 0)])
+  );
+  return unwrapped({ ...inner, ...padding });
+};
+
 /** The pasted group as a page section, its look on the section itself. */
 export const sectionOf = (
   element: ReviewConceptElement,
   style: CSSStyleDeclaration
 ): PageContentSection | null => {
-  const slot = element.group;
-  if (!slot?.elements.length) {
+  if (!element.group?.elements.length) {
     return null;
   }
+  const opened = unwrapped(element.group);
+  const slot = { ...opened, elements: flattenDeep(opened.elements, 0) };
   const { background } = element;
   const image = IMAGE_URL.exec(style.backgroundImage)?.[1];
   return {
