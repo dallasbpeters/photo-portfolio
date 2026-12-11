@@ -35,6 +35,14 @@ const pick = (c, depth=0) => {
     controls: c.controls && Object.fromEntries(Object.entries(c.controls).map(([k,v])=>[k,pick(v,depth+1)]))};
 };
 let stage = "Loading React";
+// A CDN fetch that fails once (esm.sh drops one now and then) is tried
+// again, twice, before the component says it couldn't load.
+const load = async (get, tries = 3) => {
+  for (let i = 1; ; i++) {
+    try { return await get(); }
+    catch (error) { if (i >= tries) throw error; await new Promise((done) => setTimeout(done, 700 * i)); }
+  }
+};
 const report = (status, details = {}) => standalone && parent.postMessage({type:"${FRAMER_CONTROLS_MESSAGE}",url:data.url,status,...details}, "*");
 const fail = (error) => {
   const message = stage + ": " + (error?.message || String(error));
@@ -43,9 +51,9 @@ const fail = (error) => {
   report("failed", {message});
 };
 try {
-  const [React, {createRoot}] = await Promise.all([import("react"), import("react-dom/client")]);
+  const [React, {createRoot}] = await Promise.all([load(() => import("react")), load(() => import("react-dom/client"))]);
   stage = "Loading component module";
-  const mod = await import(data.url);
+  const mod = await load(() => import(data.url));
   stage = "Reading component exports";
   const Component = mod.default ?? Object.values(mod).find(v => typeof v === "function");
   if (!Component) throw new Error("No React component was exported.");
