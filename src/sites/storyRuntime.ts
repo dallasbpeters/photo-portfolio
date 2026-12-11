@@ -387,6 +387,9 @@ export function runStory(section: HTMLElement): () => void {
   const SHAPE_DUST = 0.02;
   const SHAPE_SWIRL = 0.25;
   const SHAPE_GROW = 0.45;
+  /** How much of its speed a particle keeps each frame: loose, in a shape. */
+  const LOOSE_DAMPING = 0.9;
+  const SHAPE_DAMPING = 0.83;
   const target = [0, 0];
   /** Where particle i belongs now: its shape's place, swirling. */
   const aim = (i: number, from: number, to: number, mix: number, t: number) => {
@@ -450,7 +453,12 @@ export function runStory(section: HTMLElement): () => void {
     // The change happens mid-scroll between chapters, each chapter held around it.
     const mix = smooth((p - from - 0.2) / 0.6);
     const reach = Math.max(90, Math.min(width, height) * 0.16);
-    const damping = 0.9 ** (dt * 60);
+    const grown = shapeIn(from, to, mix);
+    // Loose, the swarm springs and sways; forming a word or logo, it settles
+    // without overshoot (about critically damped for the spring's pull of 38:
+    // 0.83 a frame overshoots by 0.01px), so the shape glides in, no bounce.
+    const settle = LOOSE_DAMPING + (SHAPE_DAMPING - LOOSE_DAMPING) * grown;
+    const damping = settle ** (dt * 60);
     for (let i = 0; i < count; i += 1) {
       aim(i, from, to, mix, t);
       if (!placed || reduced) {
@@ -464,7 +472,6 @@ export function runStory(section: HTMLElement): () => void {
     ctx.clearRect(0, 0, width, height);
     // Fine dots, about a pixel, as in Skein; a word or logo grows to its
     // denser dots as it forms, so its letters read solid.
-    const grown = shapeIn(from, to, mix);
     const dot = (width < 640 ? 1.5 : 1.4) * (1 + SHAPE_GROW * grown);
     for (const batch of batches) {
       ctx.fillStyle = colors[batch.color] ?? colors[0];
