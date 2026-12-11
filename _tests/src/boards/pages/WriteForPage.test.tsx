@@ -11,8 +11,12 @@ import {
   pickSection,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 
-const asked: { before: string[]; note: string; words: { text: string }[] }[] =
-  [];
+const asked: {
+  after: string[];
+  before: string[];
+  note: string;
+  words: { text: string }[];
+}[] = [];
 
 vi.mock("../../../../src/services/brandKitService", async (original) => {
   const real =
@@ -101,4 +105,52 @@ it("writes a new section in a design for the page as it is added", async () => {
     .poll(() => latest?.sections?.[1]?.heading)
     .toBe("Written: Questions, answered");
   expect(asked[0]?.before).toEqual(["Our work"]);
+});
+
+it("writes a Stage header's opening card for the page: its title, words and button", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "menu",
+        id: "menu",
+        placement: "stage",
+        stage: {
+          frontCard: {
+            sectionCtaLabel: "Start",
+            sectionCtaUrl: "/start",
+            sectionText: "Words under it",
+            sectionTitle: "Pretext",
+          },
+          links: [],
+        },
+      },
+      { ...base, anchor: "work", heading: "Our work", id: "work" },
+    ]),
+    version: 1 as const,
+    width: 900,
+  });
+  await pickSection("Stage header");
+  await page.getByRole("button", { name: "Write for this page" }).click();
+  await expect
+    .poll(
+      () =>
+        (
+          latest?.sections?.[0]?.stage?.frontCard as
+            | Record<string, unknown>
+            | undefined
+        )?.sectionTitle
+    )
+    .toBe("Written: Pretext");
+  const card = latest?.sections?.[0]?.stage?.frontCard as Record<
+    string,
+    unknown
+  >;
+  expect(card.sectionText).toBe("Written: Words under it");
+  expect(card.sectionCtaLabel).toBe("Written: Start");
+  // The page after it goes with the request.
+  expect(asked[0]?.after).toEqual(["Our work"]);
 });

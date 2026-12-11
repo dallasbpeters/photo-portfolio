@@ -9,6 +9,12 @@ import { FramerBrandContext } from "./FramerImageField";
 import { CardWidth } from "./stageCardWidth";
 import { stageControls } from "./stageControls";
 import type { usePageCanvas } from "./usePageCanvas";
+import {
+  intoStageCard,
+  stageCardWords,
+  useWriteForPage,
+} from "./useWriteForPage";
+import { WriteForPage } from "./WriteForPage";
 
 /**
  * The Stage header's settings (stageHeader.ts): every one the Stage Menu
@@ -27,6 +33,7 @@ export function StageHeaderFields({
   sections: PageContentSection[];
 }) {
   const props = section.stage ?? {};
+  const writer = useWriteForPage(editor);
   const fields = editableControls(stageControls());
   const set = (name: string, value: FramerValue) =>
     change({ stage: { ...props, [name]: value } });
@@ -46,6 +53,23 @@ export function StageHeaderFields({
       {/* A card's font Align in Phone or Tablet view is that width's own. */}
       <CardWidth.Provider value={editor.breakpoint}>
         {linkButton}
+        {/* Its opening card's words, written for the page around it. */}
+        <WriteForPage
+          busy={writer.busy}
+          onWrite={(note) => {
+            const at = sections.findIndex((s) => s.id === section.id);
+            void writer.write(
+              stageCardWords(section),
+              {
+                after: sections.slice(at + 1),
+                before: sections.slice(0, at),
+              },
+              intoStageCard(section.id),
+              "Stage header: the page's opening card (its title, words and button)",
+              note
+            );
+          }}
+        />
         {fields.map(([name, control]) => (
           // The opening card's fields can each come from the CMS item the
           // header shows (StageCardCms.tsx).
