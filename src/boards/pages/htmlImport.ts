@@ -9,7 +9,18 @@ import type {
   ReviewConceptElementKind,
 } from "../../../config/reviewConcept.js";
 import { isSectionBox, sectionOf } from "./htmlSection";
-import { flattenDeep, isShown, onlyChild } from "./htmlTree";
+import { align, family, hex, justify, px, weight } from "./htmlStyle";
+import {
+  columnMinOf,
+  dissolveBare,
+  flattenDeep,
+  inLine,
+  isCentered,
+  isShown,
+  laidOver,
+  onlyChild,
+  pinned,
+} from "./htmlTree";
 
 /**
  * HTML and CSS, pasted into the page builder, made into its own layers, as
@@ -30,7 +41,6 @@ export const BOARD_COPY = "data-board-copy";
 /** What ⌘C in the builder puts on the clipboard: paste its own layers. */
 export const LAYERS_MARK = "board-page-layers";
 
-const WEIGHTS = [400, 500, 600, 700] as const;
 const WEB = /^https?:\/\//i;
 const SPACES = /\s+/;
 const COPIED_WIDTH = /data-board-width="(\d+)"/;
@@ -38,6 +48,8 @@ const WINDOW_WIDTH = /data-board-window="(\d+)"/;
 const UNSAFE_TAGS =
   "script, noscript, iframe, object, embed, frame, frameset, meta, base";
 const LOAD_MS = 2500;
+/** The window a copy is drawn in: a laptop's, as a section is designed for. */
+const WINDOW_HEIGHT = 900;
 /** How deep the walk reads before it stops making groups. */
 const MAX_READ_DEPTH = 12;
 
@@ -60,73 +72,6 @@ export const clipboardHtml = (data: DataTransfer | null): string | null => {
 /** An element, from the hidden frame's own window as well as this one. */
 const isElement = (node: Node): node is Element =>
   node.nodeType === Node.ELEMENT_NODE;
-
-const px = (value: string) => Number.parseFloat(value) || 0;
-
-let pen: CanvasRenderingContext2D | null = null;
-
-/**
- * A computed color as hex; transparent when it draws nothing. Any color the
- * browser draws is read, oklch and color() as well as rgb: one pixel is
- * painted in it and read back.
- */
-const hex = (value: string): string | null => {
-  pen ??= document
-    .createElement("canvas")
-    .getContext("2d", { willReadFrequently: true });
-  if (!(pen && value)) {
-    return null;
-  }
-  pen.clearRect(0, 0, 1, 1);
-  pen.fillStyle = "#000000";
-  pen.fillStyle = value;
-  pen.fillRect(0, 0, 1, 1);
-  const [r = 0, g = 0, b = 0, a = 0] = pen.getImageData(0, 0, 1, 1).data;
-  if (a === 0) {
-    return "transparent";
-  }
-  const part = (n: number) => n.toString(16).padStart(2, "0");
-  return `#${part(r)}${part(g)}${part(b)}${a < 255 ? part(a) : ""}`;
-};
-
-const weight = (value: string) => {
-  const n = Number(value) || 400;
-  return WEIGHTS.reduce((best, w) =>
-    Math.abs(w - n) < Math.abs(best - n) ? w : best
-  );
-};
-
-const family = (value: string): ReviewConceptElement["fontFamily"] => {
-  const v = value.toLowerCase();
-  if (v.includes("mono")) {
-    return "mono";
-  }
-  return v.includes("serif") && !v.includes("sans-serif") ? "serif" : "sans";
-};
-
-const align = (value: string) =>
-  (
-    ({
-      center: "center",
-      end: "end",
-      "flex-end": "end",
-      "flex-start": "start",
-      start: "start",
-      stretch: "stretch",
-    }) as Record<string, ConceptSlot["align"]>
-  )[value];
-
-const justify = (value: string) =>
-  (
-    ({
-      center: "center",
-      end: "end",
-      "flex-end": "end",
-      "space-around": "around",
-      "space-between": "between",
-      "space-evenly": "evenly",
-    }) as Record<string, ConceptSlot["justify"]>
-  )[value] ?? "start";
 
 /** The surface every box keeps: fill, corners and border. */
 const surface = (s: CSSStyleDeclaration) => {
@@ -178,9 +123,11 @@ const widthIn = (
   rect: DOMRect,
   room: number,
   fixed: boolean,
-  centered = false
+  centered = false,
+  /** Set to grow (flex-grow): it takes the room its row leaves. */
+  grows = false
 ): Pick<ReviewConceptElement, "layoutItem"> => {
-  if (rect.width >= room - 2) {
+  if (grows || rect.width >= room - 2) {
     return { layoutItem: { width: { mode: "fill" } } };
   }
   if (centered) {
@@ -200,6 +147,7 @@ const widthIn = (
 };
 
 const CONTROL_TAGS = new Set(["a", "button"]);
+const CLIPS = new Set(["hidden", "clip"]);
 const BLOCK_TAGS = new Set(["img", "svg", "video", "input", "textarea", "hr"]);
 
 /** Whether an element lays out as a box among others, not words in a line. */
@@ -293,32 +241,27 @@ interface Walk {
   win: Window;
 }
 
-/** Whether a box sits in the middle of its parent, with room on each side. */
-const isCentered = (el: Element, rect: DOMRect) => {
-  const parent = el.parentElement?.getBoundingClientRect();
-  if (!parent) {
-    return false;
-  }
-  const left = rect.left - parent.left;
-  const right = parent.right - rect.right;
-  return left > 8 && Math.abs(left - right) <= 2;
-};
-
-/** A grid's least column width: its columns fold onto a phone's screen. */
-const columnMinOf = (rect: DOMRect, columns: number, gap: number) =>
-  Math.floor(((rect.width - gap * (columns - 1)) / columns) * 0.85);
-
 /** A box of boxes: a row, column or grid group, with its own surface. */
 const group = (
   s: CSSStyleDeclaration,
   rect: DOMRect,
   room: number,
   elements: ReviewConceptElement[],
-  centered = false
+  {
+    centered = false,
+    inRow = false,
+    sideBySide = false,
+  }: {
+    centered?: boolean;
+    /** Set in a row: a slide as wide as its slider keeps that width. */
+    inRow?: boolean;
+    /** Boxes a block sets side by side (inline-block slides): a row. */
+    sideBySide?: boolean;
+  } = {}
 ): ReviewConceptElement => {
   const flex = s.display.endsWith("flex");
   const grid = s.display.endsWith("grid");
-  const row = flex && s.flexDirection.startsWith("row");
+  const row = (flex && s.flexDirection.startsWith("row")) || sideBySide;
   const columns = grid
     ? s.gridTemplateColumns.split(SPACES).filter(Boolean).length
     : 0;
@@ -354,10 +297,18 @@ const group = (
           }
         : {}),
       ...(grid && px(s.rowGap) ? { rowGap: Math.round(px(s.rowGap)) } : {}),
+      // A slider's mask: what runs past its edge stays hidden.
+      ...(CLIPS.has(s.overflowX) ? { clip: true } : {}),
     },
     paddingX: 0,
     paddingY: 0,
-    ...widthIn(rect, room, true, centered),
+    ...(inRow && rect.width >= room - 2 && !(Number(s.flexGrow) > 0)
+      ? {
+          layoutItem: {
+            width: { mode: "fixed", value: Math.round(rect.width) },
+          },
+        }
+      : widthIn(rect, room, true, centered, Number(s.flexGrow) > 0)),
   });
 };
 
@@ -377,7 +328,9 @@ const toLayers = (
   el: Element,
   depth: number,
   room: number,
-  walk: Walk
+  walk: Walk,
+  /** Its parent sets it in a row: as wide as the row is its own width. */
+  inRow = false
 ): ReviewConceptElement[] => {
   const s = walk.win.getComputedStyle(el);
   const rect = el.getBoundingClientRect();
@@ -402,24 +355,63 @@ const toLayers = (
   // the thing inside no level of nesting.
   const only = plain ? onlyChild(el, walk.win) : null;
   if (only) {
-    return toLayers(only, depth, room, walk);
+    return toLayers(only, depth, room, walk, inRow);
   }
   const inner = rect.width - px(s.paddingLeft) - px(s.paddingRight);
+  const sideBySide = !s.display.endsWith("flex") && inLine(el, walk.win);
+  const row =
+    sideBySide ||
+    (s.display.endsWith("flex") && s.flexDirection.startsWith("row"));
+  // Laid over the rest (a caption on a picture, tab panels stacked in one
+  // place): pinned where it sits, and one of a stack of the same size.
+  const stacked = new Set<string>();
+  let overlays = false;
   const children = [...el.childNodes].flatMap((node) => {
     if (node.nodeType === Node.TEXT_NODE) {
       return looseText(node, s);
     }
-    return isElement(node) ? toLayers(node, depth + 1, inner, walk) : [];
+    if (!isElement(node)) {
+      return [];
+    }
+    const made = toLayers(node, depth + 1, inner, walk, row);
+    const over = laidOver(node, walk.win, stacked);
+    if (over === "repeat") {
+      return [];
+    }
+    if (over && made.length) {
+      overlays = true;
+      return pinned(made, node.getBoundingClientRect(), rect, (inside) =>
+        group(s, rect, inner, inside)
+      );
+    }
+    return made;
   });
   // Far too deep to be anything but noise, or a wrapper whose other parts
   // drew nothing: its children. How deep groups may go is settled once the
   // whole is read (flattenDeep), after wrappers are taken out.
-  if (depth > MAX_READ_DEPTH || (plain && children.length <= 1)) {
+  if (depth > MAX_READ_DEPTH || (plain && !overlays && children.length <= 1)) {
     return children;
   }
-  return children.length || drawn(s)
-    ? [group(s, rect, room, children, isCentered(el, rect))]
-    : [];
+  if (!(children.length || drawn(s))) {
+    return [];
+  }
+  const made = group(s, rect, room, children, {
+    centered: isCentered(el, rect),
+    inRow,
+    sideBySide,
+  });
+  // What is laid over takes no room: the group keeps the height it had.
+  return overlays
+    ? [
+        {
+          ...made,
+          layoutItem: {
+            ...made.layoutItem,
+            height: { mode: "fixed", value: Math.round(rect.height) },
+          },
+        },
+      ]
+    : [made];
 };
 
 /**
@@ -512,7 +504,9 @@ export const htmlToLayers = async (
   frame.tabIndex = -1;
   const copied = COPIED_WIDTH.exec(body)?.[1];
   const width = Math.min(pageWidth, Number(copied) || pageWidth);
-  frame.style.cssText = `position:fixed;left:-20000px;top:0;width:${width}px;height:4000px;border:0;opacity:0;pointer-events:none`;
+  // A window's height: a section sized to the screen (100vh) reads as tall
+  // as it would be seen, not as tall as the frame.
+  frame.style.cssText = `position:fixed;left:-20000px;top:0;width:${width}px;height:${WINDOW_HEIGHT}px;border:0;opacity:0;pointer-events:none`;
   document.body.append(frame);
   try {
     const doc = frame.contentDocument;
@@ -563,7 +557,7 @@ export const htmlToLayers = async (
         {
           box: { ...box, x: Math.round((pageWidth - box.width) / 2), y: 40 },
           element: {
-            ...(flattenDeep([element], 0)[0] ?? element),
+            ...(flattenDeep(dissolveBare([element]), 0)[0] ?? element),
             layoutItem: undefined,
           },
         },

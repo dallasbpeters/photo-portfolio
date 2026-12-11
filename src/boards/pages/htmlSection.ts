@@ -3,7 +3,7 @@ import type { PageDesign } from "../../../config/pageDesign.js";
 import { DEFAULT_SECTION_LAYOUT } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
-import { flattenDeep } from "./htmlTree";
+import { dissolveBare, flattenDeep, isPinned } from "./htmlTree";
 
 /**
  * A whole section of a web page, pasted (a BYQ section's Copy HTML, or the
@@ -51,10 +51,13 @@ const SIDES = [
  * A column narrower than the section, kept to its width, stays.
  */
 const unwrapped = (slot: ConceptSlot): ConceptSlot => {
-  const [only] = slot.elements;
+  // A background pinned behind it (a blurred picture) is no reason to stay.
+  const pins = slot.elements.filter(isPinned);
+  const flow = slot.elements.filter((e) => !isPinned(e));
+  const [only] = flow;
   const inner = only?.group;
   const bare =
-    slot.elements.length === 1 &&
+    flow.length === 1 &&
     inner &&
     !only.layoutItem?.maxWidth &&
     only.background === "transparent" &&
@@ -65,7 +68,23 @@ const unwrapped = (slot: ConceptSlot): ConceptSlot => {
   const padding = Object.fromEntries(
     SIDES.map((side) => [side, (slot[side] ?? 0) + (inner[side] ?? 0)])
   );
-  return unwrapped({ ...inner, ...padding });
+  // What the wrapper pinned is pinned in the slot now: moved by its padding.
+  const moved = (e: ReviewConceptElement): ReviewConceptElement =>
+    isPinned(e) && e.layoutItem
+      ? {
+          ...e,
+          layoutItem: {
+            ...e.layoutItem,
+            left: (e.layoutItem.left ?? 0) + (slot.paddingLeft ?? 0),
+            top: (e.layoutItem.top ?? 0) + (slot.paddingTop ?? 0),
+          },
+        }
+      : e;
+  return unwrapped({
+    ...inner,
+    ...padding,
+    elements: [...pins, ...inner.elements.map(moved)],
+  });
 };
 
 /** The pasted group as a page section, its look on the section itself. */
@@ -77,7 +96,10 @@ export const sectionOf = (
     return null;
   }
   const opened = unwrapped(element.group);
-  const slot = { ...opened, elements: flattenDeep(opened.elements, 0) };
+  const slot = {
+    ...opened,
+    elements: flattenDeep(dissolveBare(opened.elements), 0),
+  };
   const { background } = element;
   const image = IMAGE_URL.exec(style.backgroundImage)?.[1];
   return {

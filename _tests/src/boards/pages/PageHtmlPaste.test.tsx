@@ -262,3 +262,35 @@ it("pastes a Webflow export: wrappers out, nesting kept, a held column kept", as
     everyElement([current as never]).some((el) => el.text === "Scalable Design")
   ).toBe(true);
 });
+
+/** Tab panels stacked in one place, a caption laid over a picture, a slider. */
+const LAYERED = `<section style="background:#111;padding:40px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:40px">
+<div style="position:relative;height:500px">
+  <div style="position:absolute;inset:0;background:#333"><p style="position:absolute;left:20px;bottom:20px;margin:0;color:#fff">Caption one</p></div>
+  <div style="position:absolute;inset:0;background:#333"><p style="margin:0;color:#fff">Caption two</p></div>
+</div>
+<div style="overflow:hidden;white-space:nowrap">
+  <div style="display:inline-block;width:100%;height:200px;background:#555;white-space:normal"><p style="margin:0;color:#fff">Slide one</p></div><div style="display:inline-block;width:100%;height:200px;background:#666;white-space:normal"><p style="margin:0;color:#fff">Slide two</p></div>
+</div>
+</div></section>`;
+
+it("pins what is laid over, keeps one of a stack, and sets slides in a row", async () => {
+  const clip = await htmlToLayers(LAYERED, 1200);
+  const all = everyElement(clip?.section?.slot?.elements ?? []);
+  // Only one of the stacked panels: the section isn't two panels tall.
+  expect(all.some((el) => el.text === "Caption two")).toBe(false);
+  const panel = all.find((el) => el.background === "#333333");
+  expect(panel?.layoutItem?.position).toBe("absolute");
+  // The column the panels sat in keeps its height.
+  const holder = all.find((el) =>
+    el.group?.elements.some((e) => e.background === "#333333")
+  );
+  expect(holder?.layoutItem?.height).toEqual({ mode: "fixed", value: 500 });
+  // The slides: side by side, each its slider's width, past its edge hidden.
+  const slider = all.find((el) =>
+    el.group?.elements.some((e) => e.background === "#555555")
+  );
+  expect(slider?.group?.layout).toBe("row");
+  expect(slider?.group?.clip).toBe(true);
+  expect(slider?.group?.elements[0]?.layoutItem?.width?.mode).toBe("fixed");
+});
