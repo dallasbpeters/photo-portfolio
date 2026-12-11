@@ -1,8 +1,10 @@
+import { type CmsList, MAX_LIST_ITEMS } from "../../../../config/cmsBinding.js";
+import type { CmsCollection } from "../../../../config/cmsModel.js";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import type { ConceptSlot } from "../../../../config/conceptSlots.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
-import { PageSelect } from "../PageFields";
+import { PageNumber, PageSelect } from "../PageFields";
 import type { usePageCanvas } from "../usePageCanvas";
 import { withList } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
@@ -18,6 +20,7 @@ import { useSiteCms } from "./SiteCms";
 type Editor = ReturnType<typeof usePageCanvas>;
 
 const HAND = "__hand";
+const ANY = "__any";
 
 /** The page's sections with one slot (found by its first component) replaced. */
 const withSlot = (
@@ -130,6 +133,18 @@ export function SlotCmsFill({
         ]}
         value={filling?.collectionId ?? HAND}
       />
+      {filling ? (
+        <FillOptions
+          collection={content.collections.find(
+            (c) => c.id === filling.collectionId
+          )}
+          list={filling}
+          save={(next) => {
+            const cms = withList(editor.resolved.cms, first.id, next);
+            editor.write({ ...editor.resolved, ...(cms ? { cms } : {}) });
+          }}
+        />
+      ) : null}
       {filling ? null : (
         <p className="page-builder__hint">
           The first component becomes the template, repeated for each item
@@ -137,5 +152,43 @@ export function SlotCmsFill({
         </p>
       )}
     </>
+  );
+}
+
+/** Which items fill the slot: those with a toggle on, and how many. */
+function FillOptions({
+  collection,
+  list,
+  save,
+}: {
+  collection: CmsCollection | undefined;
+  list: CmsList;
+  save: (list: CmsList) => void;
+}) {
+  const toggles = (collection?.fields ?? []).filter((f) => f.type === "toggle");
+  return (
+    <div className="page-builder__numbers">
+      {toggles.length ? (
+        <PageSelect
+          label="Only items where"
+          onChange={(field) => {
+            const { onlyWhere: _old, ...rest } = list;
+            save(field === ANY ? rest : { ...rest, onlyWhere: field });
+          }}
+          options={[
+            { label: "Any item", value: ANY },
+            ...toggles.map((f) => ({ label: `${f.name} is on`, value: f.id })),
+          ]}
+          value={list.onlyWhere ?? ANY}
+        />
+      ) : null}
+      <PageNumber
+        label="Show at most"
+        max={MAX_LIST_ITEMS}
+        min={1}
+        onChange={(limit) => save({ ...list, limit })}
+        value={list.limit}
+      />
+    </div>
   );
 }

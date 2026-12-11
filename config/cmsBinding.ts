@@ -301,6 +301,30 @@ const bindOne = (
   return element;
 };
 
+/**
+ * A card's corner circle, on or off by a toggle field: off takes it away;
+ * on keeps the designed one, or draws the default where none was designed.
+ */
+const cornerCircle = (
+  element: ReviewConceptElement,
+  value: CmsValue
+): ReviewConceptElement => {
+  if (typeof value !== "boolean") {
+    return element;
+  }
+  const expand = value
+    ? (element.cardLook?.expand ??
+      cleanCardLook({ expand: { color: "currentColor" } })?.expand)
+    : undefined;
+  return {
+    ...element,
+    cardLook: withCardLook(element.cardLook, "expand", expand),
+    overrides: [
+      ...new Set([...(element.overrides ?? []), "cardLook" as const]),
+    ],
+  };
+};
+
 /** One prop of a component filled from an item's field. */
 const bindProp = (
   element: ReviewConceptElement,
@@ -313,6 +337,9 @@ const bindProp = (
   const words = () => valueAsText(value, fieldType(collection, field));
   if (prop === "text") {
     return { ...element, text: words() };
+  }
+  if (prop === "expand") {
+    return cornerCircle(element, value);
   }
   if (prop === "icon") {
     // An icon by its name, its drawing found where the page is drawn.
@@ -333,9 +360,20 @@ const bindProp = (
   if (!(typeof value === "string" && WEB_URL.test(value))) {
     return element;
   }
-  if (prop === "media") {
+  if (prop === "media" || prop === "background") {
     const media = cleanCardLook({
-      media: { ...element.cardLook?.media, url: value },
+      media: {
+        ...element.cardLook?.media,
+        // Behind its words, darkened so they read, unless the design says.
+        ...(prop === "background"
+          ? {
+              dim: element.cardLook?.media?.dim ?? 35,
+              fit: "cover",
+              placement: "background",
+            }
+          : {}),
+        url: value,
+      },
     })?.media;
     return {
       ...element,

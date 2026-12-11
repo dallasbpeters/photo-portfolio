@@ -55,7 +55,14 @@ const page = (cms: PageDesign["cms"]): PageDesign => ({
 });
 
 it("offers each kind its own props", () => {
-  expect(cmsPropsOf("card")).toEqual(["title", "body", "media"]);
+  expect(cmsPropsOf("card")).toEqual([
+    "title",
+    "body",
+    "media",
+    "background",
+    "icon",
+    "expand",
+  ]);
   expect(cmsPropsOf("image")).toEqual(["image"]);
   // A button's words and its icon; an icon layer its icon alone.
   expect(cmsPropsOf("button")).toEqual(["text", "icon"]);
@@ -127,4 +134,51 @@ it("starts a list at its second item with an offset of 1", () => {
       new Set([list.id])
     )?.lists[list.id]
   ).toEqual({ collectionId: "wire", limit: 10 });
+});
+
+it("fills a card's background picture, its icon and its corner circle per item", () => {
+  const promos: CmsCollection = {
+    fields: [
+      { id: "photo", name: "Photo", type: "image" },
+      { id: "mark", name: "Mark", type: "icon" },
+      { id: "circle", name: "Has circle", type: "toggle" },
+    ],
+    id: "promos",
+    name: "Promos",
+    slug: "promos",
+  };
+  const item = (n: number, circle: boolean): CmsItem => ({
+    collectionId: "promos",
+    id: `p${n}`,
+    slug: `p-${n}`,
+    sortOrder: n,
+    status: "published",
+    title: `Promo ${n}`,
+    values: { circle, mark: "Rocket01", photo: `https://x.test/${n}.jpg` },
+  });
+  let cms = withProp(undefined, card.id, "background", "photo");
+  cms = withProp(cms, card.id, "icon", "mark");
+  cms = withProp(cms, card.id, "expand", "circle");
+  cms = {
+    ...(cms as NonNullable<typeof cms>),
+    lists: { [list.id]: { collectionId: "promos", limit: 10 } },
+  };
+  const kept = cleanPageCms(cms, new Set([list.id, card.id]));
+  const bound = bindPage(
+    page(kept ?? undefined),
+    { collections: [promos], items: [item(1, true), item(2, false)] },
+    null
+  );
+  const copies = bound.concept.elements[0]?.group?.elements ?? [];
+  expect(copies.map((c) => c.cardLook?.media?.placement)).toEqual([
+    "background",
+    "background",
+  ]);
+  expect(copies.map((c) => c.cardLook?.media?.url)).toEqual([
+    "https://x.test/1.jpg",
+    "https://x.test/2.jpg",
+  ]);
+  expect(copies.map((c) => c.iconName)).toEqual(["Rocket01", "Rocket01"]);
+  // On draws a circle; off takes it away.
+  expect(copies.map((c) => Boolean(c.cardLook?.expand))).toEqual([true, false]);
 });
