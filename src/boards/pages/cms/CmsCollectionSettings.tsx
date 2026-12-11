@@ -21,7 +21,8 @@ export const TYPE_LABEL: Record<CmsFieldType, string> = {
   date: "Date",
   icon: "Icon",
   image: "Image",
-  link: "Link",
+  // A link holds its words and title beside its address.
+  link: "Link + text",
   number: "Number",
   reference: "Reference",
   richText: "Rich text",
