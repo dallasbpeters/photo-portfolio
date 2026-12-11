@@ -155,7 +155,7 @@
     clone.style.setProperty("margin", "0");
     const width = Math.round(el.getBoundingClientRect().width);
     return {
-      html: `<div data-board-copy="1" data-board-width="${width}" data-board-url="${location.href.replace(/"/g, "&quot;")}">${clone.outerHTML}</div>`,
+      html: `<div data-board-copy="1" data-board-width="${width}" data-board-window="${document.documentElement.clientWidth}" data-board-url="${location.href.replace(/"/g, "&quot;")}">${clone.outerHTML}</div>`,
       text: el.innerText ?? "",
     };
   };

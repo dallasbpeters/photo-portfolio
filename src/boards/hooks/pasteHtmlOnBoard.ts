@@ -8,6 +8,7 @@ import {
   htmlToLayers,
   withPastedLayers,
 } from "../pages/htmlImport";
+import { withPastedSection } from "../pages/htmlSection";
 
 /**
  * HTML pasted on the board, with a page frame selected, goes into that page
@@ -48,7 +49,9 @@ export const pasteHtmlOnBoard = (
   e.preventDefault();
   htmlToLayers(html, design.width)
     .then((clip) => {
-      const next = clip && withPastedLayers(design, clip);
+      const next =
+        (clip?.section && withPastedSection(design, clip.section)) ||
+        (clip && withPastedLayers(design, clip));
       if (!next) {
         toast.error("Nothing in that HTML could be added to the page.");
         return;

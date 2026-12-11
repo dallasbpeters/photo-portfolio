@@ -7,10 +7,12 @@ import {
 import { stepsOf, withStep } from "../../../config/conceptSteps.js";
 import { type LayerClip, pasteLayers } from "../../../config/pageClipboard.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
+import type { PageContentSection } from "../../../config/pageSections.js";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
 } from "../../../config/reviewConcept.js";
+import { isSectionBox, sectionOf } from "./htmlSection";
 
 /**
  * HTML and CSS, pasted into the page builder, made into its own layers, as
@@ -35,6 +37,7 @@ const WEIGHTS = [400, 500, 600, 700] as const;
 const WEB = /^https?:\/\//i;
 const SPACES = /\s+/;
 const COPIED_WIDTH = /data-board-width="(\d+)"/;
+const WINDOW_WIDTH = /data-board-window="(\d+)"/;
 const UNSAFE_TAGS =
   "script, noscript, iframe, object, embed, frame, frameset, meta, base";
 const LOAD_MS = 2500;
@@ -167,14 +170,27 @@ const layer = (
   patch: Partial<ReviewConceptElement>
 ): ReviewConceptElement => ({ ...createConceptElement(kind), ...patch });
 
-/** A box's width in its parent: the parent's full width, or its own. */
+/**
+ * A box's width in its parent: the parent's full width, or its own. A box
+ * set in the middle of a wider one (a page's content column) keeps its
+ * width as a most, so it narrows with a phone's screen.
+ */
 const widthIn = (
   rect: DOMRect,
   room: number,
-  fixed: boolean
+  fixed: boolean,
+  centered = false
 ): Pick<ReviewConceptElement, "layoutItem"> => {
   if (rect.width >= room - 2) {
     return { layoutItem: { width: { mode: "fill" } } };
+  }
+  if (centered) {
+    return {
+      layoutItem: {
+        maxWidth: Math.round(rect.width),
+        width: { mode: "relative", value: 100 },
+      },
+    };
   }
   // Narrower than its parent: its own width, so a column can't stretch it.
   return fixed
@@ -278,12 +294,28 @@ interface Walk {
   win: Window;
 }
 
+/** Whether a box sits in the middle of its parent, with room on each side. */
+const isCentered = (el: Element, rect: DOMRect) => {
+  const parent = el.parentElement?.getBoundingClientRect();
+  if (!parent) {
+    return false;
+  }
+  const left = rect.left - parent.left;
+  const right = parent.right - rect.right;
+  return left > 8 && Math.abs(left - right) <= 2;
+};
+
+/** A grid's least column width: its columns fold onto a phone's screen. */
+const columnMinOf = (rect: DOMRect, columns: number, gap: number) =>
+  Math.floor(((rect.width - gap * (columns - 1)) / columns) * 0.85);
+
 /** A box of boxes: a row, column or grid group, with its own surface. */
 const group = (
   s: CSSStyleDeclaration,
   rect: DOMRect,
   room: number,
-  elements: ReviewConceptElement[]
+  elements: ReviewConceptElement[],
+  centered = false
 ): ReviewConceptElement => {
   const flex = s.display.endsWith("flex");
   const grid = s.display.endsWith("grid");
@@ -298,10 +330,15 @@ const group = (
     layout = "row";
   }
   const gap = Math.round(px(grid ? s.columnGap : s.gap) || px(s.rowGap));
+  // A column holding a centred box centres it, as its margins did.
+  const centers =
+    layout === "column" && elements.some((e) => e.layoutItem?.maxWidth);
   return layer("group", {
     ...surface(s),
     group: {
-      align: align(s.alignItems) ?? (row ? "start" : "stretch"),
+      align: centers
+        ? "center"
+        : (align(s.alignItems) ?? (row ? "start" : "stretch")),
       elements: elements.slice(0, MAX_SLOT_ELEMENTS),
       gap,
       justify: justify(s.justifyContent),
@@ -311,12 +348,17 @@ const group = (
       paddingRight: Math.round(px(s.paddingRight)),
       paddingTop: Math.round(px(s.paddingTop)),
       wrap: s.flexWrap === "wrap",
-      ...(layout === "grid" ? { columns: Math.min(columns, 12) } : {}),
+      ...(layout === "grid"
+        ? {
+            columnMin: columnMinOf(rect, columns, gap),
+            columns: Math.min(columns, 12),
+          }
+        : {}),
       ...(grid && px(s.rowGap) ? { rowGap: Math.round(px(s.rowGap)) } : {}),
     },
     paddingX: 0,
     paddingY: 0,
-    ...widthIn(rect, room, true),
+    ...widthIn(rect, room, true, centered),
   });
 };
 
@@ -366,11 +408,14 @@ const toLayers = (
   });
   const plain =
     !drawn(s) && px(s.paddingTop) + px(s.paddingLeft) === 0 && depth > 0;
-  // Past the deepest group, or a wrapper round one thing: its children.
-  if (depth >= MAX_GROUP_DEPTH || (plain && children.length <= 1)) {
+  // Past the deepest group (the first layer is depth 1), or a wrapper round
+  // one thing: its children.
+  if (depth > MAX_GROUP_DEPTH || (plain && children.length <= 1)) {
     return children;
   }
-  return children.length || drawn(s) ? [group(s, rect, room, children)] : [];
+  return children.length || drawn(s)
+    ? [group(s, rect, room, children, isCentered(el, rect))]
+    : [];
 };
 
 /** Takes out what could run or reach out: scripts, frames, handlers. */
@@ -404,14 +449,20 @@ const loaded = (doc: Document) =>
     new Promise((done) => setTimeout(done, LOAD_MS)),
   ]);
 
+/** Pasted HTML: one layer, and the page section it is when it is one. */
+export interface PastedHtml extends LayerClip {
+  section: PageContentSection | null;
+}
+
 /**
  * The HTML as one layer to paste: drawn at the width it was copied at (or
- * the page's), read back, and boxed where it lands on the page.
+ * the page's), read back, and boxed where it lands on the page. A whole
+ * section of a web page is a page section as well (htmlSection.ts).
  */
 export const htmlToLayers = async (
   html: string,
   pageWidth: number
-): Promise<LayerClip | null> => {
+): Promise<PastedHtml | null> => {
   const { body, head } = cleaned(html);
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-same-origin");
@@ -434,8 +485,14 @@ export const htmlToLayers = async (
     doc.close();
     await loaded(doc);
     const root = doc.querySelector(`[${BOARD_COPY}]`) ?? doc.body;
+    const first = root.firstElementChild;
+    // A copy spans the page when it was as wide as the window it came from.
+    const from = Number(WINDOW_WIDTH.exec(body)?.[1]) || 0;
+    const spans = copied ? from > 0 && Number(copied) >= from - 2 : true;
+    const whole = Boolean(first && isSectionBox(first, width, spans));
+    // A section is no layer itself: what it holds may nest one level more.
     const made = [...root.childNodes].flatMap((node) =>
-      isElement(node) ? toLayers(node, 1, width, { win }) : []
+      isElement(node) ? toLayers(node, whole ? 0 : 1, width, { win }) : []
     );
     if (!made.length) {
       return null;
@@ -449,9 +506,10 @@ export const htmlToLayers = async (
             width,
             made
           );
-    const rect = (
-      root === doc.body ? doc.body : (root.firstElementChild ?? root)
-    ).getBoundingClientRect();
+    const top = root === doc.body ? doc.body : (root.firstElementChild ?? root);
+    const rect = top.getBoundingClientRect();
+    const section =
+      first && whole ? sectionOf(element, win.getComputedStyle(first)) : null;
     const box = {
       height: Math.max(40, Math.round(doc.body.scrollHeight || rect.height)),
       width: Math.round(Math.min(pageWidth, Math.max(rect.width, 40))),
@@ -465,6 +523,7 @@ export const htmlToLayers = async (
           element: { ...element, layoutItem: undefined },
         },
       ],
+      section,
     };
   } finally {
     frame.remove();

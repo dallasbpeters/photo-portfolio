@@ -2,6 +2,7 @@ import type { ClipboardEvent, KeyboardEvent } from "react";
 import { useRef } from "react";
 import { toast } from "sonner";
 import { clipboardHtml, htmlToLayers, LAYERS_MARK } from "./htmlImport";
+import { withPastedSection } from "./htmlSection";
 import { typing } from "./pageShortcuts";
 import type { usePageCanvas } from "./usePageCanvas";
 
@@ -11,7 +12,8 @@ import type { usePageCanvas } from "./usePageCanvas";
  * ⌘C and ⌘X mark the clipboard as the builder's own layers. ⌘V pastes
  * those, or, when the clipboard holds HTML from anywhere else (the Board
  * Capture extension's Copy element, a web page, HTML and CSS as code), makes
- * it into layers (htmlImport.ts). When no paste event comes (a key sent by
+ * it into layers (htmlImport.ts); a whole section of a web page becomes a
+ * page section (htmlSection.ts). When no paste event comes (a key sent by
  * a script), ⌘V still pastes the builder's own layers.
  */
 export const usePagePaste = (editor: ReturnType<typeof usePageCanvas>) => {
@@ -63,7 +65,12 @@ export const usePagePaste = (editor: ReturnType<typeof usePageCanvas>) => {
     }
     htmlToLayers(html, editor.layout.width)
       .then((clip) => {
-        if (clip) {
+        const page =
+          clip?.section && withPastedSection(editor.resolved, clip.section);
+        if (page) {
+          editor.write(page);
+          toast.success("Pasted as a new section at the end of the page");
+        } else if (clip) {
           editor.paste(clip);
           toast.success("Pasted the HTML as layers");
         } else {

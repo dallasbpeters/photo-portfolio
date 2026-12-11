@@ -42,9 +42,15 @@ Copy any part of any web page into a page, as Paper's extension does.
 
 - The copy keeps each box's computed styles, written inline, so it looks
   the same in the builder. Scripts, frames and class names are left out.
-- HTML from anywhere else pastes too: copied from a browser, or HTML with a
-  `<style>` pasted as text.
-- Icons drawn as SVG and background pictures aren't brought in yet.
+- HTML from anywhere else pastes too: copied from a browser, a section
+  library's Copy HTML (BYQ and the like), or HTML with a `<style>` pasted
+  as text.
+- A whole section (a `<section>`, or a band as wide as the page) lands as a
+  new page section at the end of the page: its background on the section,
+  its content in the section's slot. Its content column narrows and its
+  grids stack on a phone. A card or a button lands as layers.
+- Icons drawn as SVG aren't brought in yet. A section's background picture
+  is; a picture behind a smaller box isn't.
 
 ## Save images to a collection
 

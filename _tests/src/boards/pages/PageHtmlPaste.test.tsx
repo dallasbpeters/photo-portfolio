@@ -48,6 +48,8 @@ it("makes a copied element into the page's own layers", async () => {
   const clip = await htmlToLayers(CARD, 1200);
   const root = clip?.layers[0];
   expect(root?.box.width).toBe(480);
+  // A card, not a whole section of a page.
+  expect(clip?.section).toBeNull();
   expect(root?.element.kind).toBe("group");
   expect(root?.element.background).toBe("#102030");
   expect(root?.element.radius).toBe(16);
@@ -184,4 +186,44 @@ it("pastes HTML into the page frame selected on the board", async () => {
       live
     )
   ).toBe(false);
+});
+
+/** A section as BYQ's Copy HTML gives it: a full-width band, content centred. */
+const BAND = `<section style="background:#0b1020;padding:96px 24px"><div style="max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:24px"><h2 style="color:#fff;font-size:48px;margin:0">Features</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px"><div style="padding:24px;background:#1a2040">One</div><div style="padding:24px;background:#1a2040">Two</div><div style="padding:24px;background:#1a2040">Three</div></div></div></section>`;
+
+it("makes a whole section of a web page into a page section", async () => {
+  const clip = await htmlToLayers(BAND, 1200);
+  const section = clip?.section;
+  expect(section?.placement).toBe("section");
+  expect(section?.fill?.colors).toEqual(["#0b1020"]);
+  expect(section?.slot?.paddingTop).toBe(96);
+  const all = everyElement(section?.slot?.elements ?? []);
+  // The content column keeps its width as a most, centred: it narrows on a phone.
+  const column = all.find((el) => el.layoutItem?.maxWidth === 1000);
+  expect(column?.layoutItem?.width).toEqual({ mode: "relative", value: 100 });
+  expect(section?.slot?.align).toBe("center");
+  // The grid folds onto a phone's screen.
+  const grid = all.find((el) => el.group?.layout === "grid");
+  expect(grid?.group?.columnMin).toBeGreaterThan(200);
+  expect(all.some((el) => el.text === "Features")).toBe(true);
+});
+
+it("pastes a whole section into the page builder as a new section", async () => {
+  await page.viewport(1440, 1000);
+  await mount(empty);
+  const builder = host.querySelector<HTMLElement>(".page-builder");
+  const data = new DataTransfer();
+  data.setData("text/html", BAND);
+  await act(async () => {
+    builder?.dispatchEvent(
+      new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: data,
+      })
+    );
+    await new Promise((done) => setTimeout(done, 400));
+  });
+  expect(latest?.sections).toHaveLength(1);
+  expect(latest?.concept.elements).toHaveLength(0);
 });
