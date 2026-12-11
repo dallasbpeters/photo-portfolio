@@ -503,3 +503,69 @@ it("turns a card's corner circle on with a switch, or leaves it to a CMS toggle"
     )
     .toBe("top-right");
 });
+
+it("offers a list's own Toggle fields for the corner circle of the card inside it", async () => {
+  store = {
+    ...store,
+    collections: [
+      {
+        ...(store.collections[0] as CmsContent["collections"][number]),
+        fields: [{ id: "circle", name: "Has circle", type: "toggle" }],
+      },
+    ],
+  };
+  const card = {
+    ...createConceptElement("card"),
+    id: "inside-card",
+    text: "A\nB",
+  };
+  const list = {
+    ...createConceptElement("group"),
+    group: { ...createConceptElement("group").group, elements: [card] },
+    id: "inside-list",
+  } as ReturnType<typeof createConceptElement>;
+  const [story] = cleanPageSections([
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      cms: {
+        bindings: {},
+        lists: { "inside-list": { collectionId: ARTICLES, limit: 10 } },
+      },
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: story
+        ? [
+            {
+              ...story,
+              story: {
+                ...(story.story as NonNullable<typeof story.story>),
+                chapters: chapters.map((c, i) =>
+                  i === 0 ? { ...c, slot: { elements: [list] } } : c
+                ),
+              },
+            },
+          ]
+        : [],
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  const toggle = [
+    ...host.querySelectorAll<HTMLButtonElement>(
+      ".review-concepts__element-toggle"
+    ),
+  ].find((b) => b.textContent?.toLowerCase().includes("group"));
+  await act(() => toggle?.click());
+  const circle = page.getByRole("combobox", { name: "corner circle" }).first();
+  await circle.click();
+  await expect
+    .element(page.getByRole("option", { exact: true, name: "Has circle" }))
+    .toBeInTheDocument();
+});

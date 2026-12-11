@@ -223,7 +223,13 @@ function CmsFields({
   // The group it repeats in: its list's settings show here too, so how many,
   // from which item and in what order are found from the card itself.
   const owner = listOwnerAround(spot.tops, element.id, own?.lists ?? {});
-  const around = inList?.collectionId ?? spot.sectionSource ?? own?.pageOf;
+  // A list reads its own collection, for everything inside it; a layer in
+  // a list, that list's; else its section's (or chapter's), else the page's.
+  const around =
+    list?.collectionId ??
+    inList?.collectionId ??
+    spot.sectionSource ??
+    own?.pageOf;
   const source = collections.find((c) => c.id === around);
   return (
     <PageSection open title="CMS">
