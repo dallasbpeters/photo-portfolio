@@ -19,6 +19,7 @@ import { CANVAS_TOOLS } from "./mcpCanvasTools.js";
 import { KIT_NODE_MCP_TOOLS } from "./mcpKitNodeTools.js";
 import { LIBRARY_TOOLS } from "./mcpLibraryTools.js";
 import { PAGE_TOOLS } from "./mcpPageTools.js";
+import { REVIEW_TOOLS } from "./mcpReviewTools.js";
 import { notify } from "./notify.js";
 import {
   cleanEmail,
@@ -353,6 +354,7 @@ export const SITE_TOOLS: McpTool<ToolCtx>[] = [
   listInvoices,
   draftInvoice,
   listReviews,
+  ...REVIEW_TOOLS,
   recentActivity,
   searchPhotos,
   ...BRAND_TOOLS,
