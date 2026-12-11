@@ -4,6 +4,8 @@ import {
   SECTION_CMS_PARTS,
   type SectionCms,
   type SectionCmsPart,
+  STAGE_CMS_LABELS,
+  STAGE_CMS_PROPS,
 } from "../../../../config/cmsSections.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
 import { PageSelect } from "../PageFields";
@@ -22,6 +24,16 @@ type Editor = ReturnType<typeof usePageCanvas>;
 
 const NONE = "__none";
 const PAGE = "__page";
+
+/** The parts connected here, rather than under their own fields. */
+const partsHere = (section: PageContentSection): SectionCmsPart[] =>
+  section.placement === "stage"
+    ? SECTION_CMS_PARTS.filter((part) => STAGE_CMS_PROPS[part])
+    : SECTION_CMS_PARTS.filter((part) => part === "image");
+
+const partLabel = (section: PageContentSection, part: SectionCmsPart) =>
+  (section.placement === "stage" && STAGE_CMS_LABELS[part]) ||
+  SECTION_CMS_LABELS[part];
 
 const withSectionCms = (
   cms: PageCms | undefined,
@@ -113,12 +125,13 @@ export function SectionItemFields({
         />
       ) : null}
       {binding && source
-        ? // The words and link connect under their own fields above; the
-          // background picture has no field of its own there.
-          SECTION_CMS_PARTS.filter((part) => part === "image").map((part) => (
+        ? // A section's words and link connect under their own fields above,
+          // so only its background picture is here; a Stage header's card
+          // has no such connections, so each of its parts is (cmsSections.ts).
+          partsHere(section).map((part) => (
             <PageSelect
               key={part}
-              label={`${SECTION_CMS_LABELS[part]} from`}
+              label={`${partLabel(section, part)} from`}
               onChange={(field) => setPart(part, field)}
               options={[{ label: "Designed", value: NONE }, ...choices(part)]}
               value={binding.fields[part] ?? NONE}

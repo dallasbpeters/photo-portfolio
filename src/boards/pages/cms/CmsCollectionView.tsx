@@ -325,6 +325,16 @@ export function CmsCollectionView({
                 }
                 onDirty={setDirty}
                 onDuplicate={(draft) => void save(copyOf(draft, items.length))}
+                // A Text field made Rich text from the item itself: one
+                // press, rather than a trip to Settings.
+                onRichText={(fieldId) =>
+                  void cms.saveCollection({
+                    ...collection,
+                    fields: collection.fields.map((f) =>
+                      f.id === fieldId ? { ...f, type: "richText" } : f
+                    ),
+                  })
+                }
                 onSave={save}
               />
             ) : null}

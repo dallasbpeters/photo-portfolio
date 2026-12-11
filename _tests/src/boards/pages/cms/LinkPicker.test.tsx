@@ -81,3 +81,44 @@ it("links a CMS item to another, found by searching the link field, as Framer's 
   await expect.poll(() => save.mock.calls.length).toBe(1);
   expect(save.mock.calls[0]?.[1].values.more).toBe(`cms:${LAUNCH}`);
 });
+
+it("makes a Text field Rich text from the item itself, and the editor opens in place", async () => {
+  store = {
+    ...store,
+    collections: [
+      {
+        ...store.collections[0],
+        fields: [{ id: "summary", name: "Summary", type: "text" }],
+      },
+    ],
+  };
+  const saveCollection = vi
+    .spyOn(siteCmsApi, "saveCollection")
+    .mockImplementation((_b, collection) => {
+      const saved = { ...collection, id: collection.id ?? ARTICLES };
+      store = { ...store, collections: [saved] };
+      return Promise.resolve(saved);
+    });
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  await page.getByRole("tab", { name: "CMS" }).click();
+  await page.getByRole("button", { name: ARTICLES_ROW }).click();
+  await page.getByRole("button", { name: WHY_ROW }).click();
+  await page.getByRole("button", { name: "Make rich text" }).click();
+  await expect.poll(() => saveCollection.mock.calls.length).toBe(1);
+  expect(saveCollection.mock.calls[0]?.[1].fields[0]?.type).toBe("richText");
+  // The Tiptap editor, with its toolbar, where the plain box was.
+  await expect
+    .element(page.getByRole("textbox", { name: "Summary" }))
+    .toHaveAttribute("contenteditable", "true");
+});

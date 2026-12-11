@@ -350,9 +350,22 @@
   z-index: 1;
   margin-inline: -1.25rem;
 }
-/* Its groups run edge to edge, as the panel's own do. */
-.page-builder .page-builder__inspector .section-dock > .page-builder__section {
-  margin-inline: -1.25rem;
+/* Its groups, however deep, line up with its other fields: the dock's
+   own side room is theirs, so none adds more (a group in a group stepped
+   20px in, and Section type and the fields under it no longer lined up). */
+.page-builder .page-builder__inspector .section-dock .page-builder__section {
+  margin-inline: 0;
+}
+.page-builder
+  .page-builder__inspector
+  .section-dock
+  .page-builder__section
+  > summary,
+.page-builder
+  .page-builder__inspector
+  .section-dock
+  .page-builder__section-body {
+  padding-inline: 0;
 }
 /* The panel's actions fill its width. */
 .page-builder .page-builder__inspector .section-dock .page-builder__button {

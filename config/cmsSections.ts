@@ -111,6 +111,52 @@ export const sectionItem = (
 
 const HTTPS_URL = /^https:\/\//i;
 
+/**
+ * The Stage header draws its card from its own settings, not the section's
+ * words (stageHeader.ts): which setting each part fills.
+ */
+export const STAGE_CMS_PROPS: Partial<Record<SectionCmsPart, string>> = {
+  body: "sectionText",
+  heading: "sectionTitle",
+  image: "sectionImage",
+  link: "sectionCtaUrl",
+  linkLabel: "sectionCtaLabel",
+};
+
+/** Each part's name on a Stage header's card. */
+export const STAGE_CMS_LABELS: Partial<Record<SectionCmsPart, string>> = {
+  body: "Body",
+  heading: "Title",
+  image: "Card image",
+  link: "Button link",
+  linkLabel: "Button text",
+};
+
+/** A Stage header's card settings with the filled parts put in. */
+const filledStage = (
+  section: PageContentSection,
+  filled: PageContentSection,
+  fields: SectionCms["fields"]
+): PageContentSection["stage"] => {
+  const stage = { ...section.stage };
+  for (const [part, prop] of Object.entries(STAGE_CMS_PROPS)) {
+    if (!(prop && fields[part as SectionCmsPart])) {
+      continue;
+    }
+    const value = {
+      body: filled.body,
+      heading: filled.heading,
+      image: filled.image?.url ?? "",
+      link: filled.href,
+      linkLabel: filled.linkLabel,
+    }[part];
+    if (value) {
+      stage[prop] = value;
+    }
+  }
+  return stage;
+};
+
 /** The section with its parts filled from the item's fields. */
 export const fillSection = (
   section: PageContentSection,
@@ -153,6 +199,9 @@ export const fillSection = (
     next.href = target.url;
   } else if (target?.kind === "page" && pageHref) {
     next.href = pageHref(target.slug);
+  }
+  if (section.placement === "stage") {
+    next.stage = filledStage(section, next, fields);
   }
   return item ? next : section;
 };

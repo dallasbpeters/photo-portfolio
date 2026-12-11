@@ -195,6 +195,7 @@ export function CmsItemForm({
   onDelete,
   onDirty,
   onDuplicate,
+  onRichText,
   onSave,
 }: {
   /** The page's brand kit: its images first in the image picker. */
@@ -206,6 +207,8 @@ export function CmsItemForm({
   /** Told whenever the item has (or no longer has) unsaved changes. */
   onDirty?: (dirty: boolean) => void;
   onDuplicate?: (draft: NewItem) => void;
+  /** Makes a Text field of the collection Rich text. */
+  onRichText?: (fieldId: string) => void;
   onSave: (item: NewItem) => Promise<unknown>;
 }) {
   const [start] = useState<NewItem>(
@@ -373,7 +376,19 @@ export function CmsItemForm({
                 data-wide={field.type === "richText" || undefined}
                 key={field.id}
               >
-                <dt>{field.name}</dt>
+                <dt>
+                  {field.name}
+                  {field.type === "text" && onRichText ? (
+                    <button
+                      className="cms-item__make-rich"
+                      onClick={() => onRichText(field.id)}
+                      title="Give this field headings, bold, lists and links, in every item"
+                      type="button"
+                    >
+                      Make rich text
+                    </button>
+                  ) : null}
+                </dt>
                 <dd>
                   <FieldInput
                     brandDoc={brandDoc}
