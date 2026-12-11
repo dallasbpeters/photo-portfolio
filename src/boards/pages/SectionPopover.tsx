@@ -30,6 +30,8 @@ type Editor = ReturnType<typeof usePageCanvas>;
 
 /** What a click on the canvas picked, and where, in the window. */
 export interface SectionPick {
+  /** A Story chapter clicked: the Story's panel opens on it. */
+  chapterId?: string;
   /** An item inside the section (a card in its slot, a chapter's button). */
   elementId?: string;
   id: string;
@@ -60,7 +62,11 @@ const sectionOf = (target: Element, sections: PageContentSection[]) => {
 export const sectionAt = (
   target: EventTarget | null,
   sections: PageContentSection[]
-): { elementId?: string; section: PageContentSection } | null => {
+): {
+  chapterId?: string;
+  elementId?: string;
+  section: PageContentSection;
+} | null => {
   if (
     !(target instanceof Element) ||
     target.closest(".page-design__component")
@@ -76,9 +82,14 @@ export const sectionAt = (
     .closest("[data-element-id]")
     ?.getAttribute("data-element-id");
   const elementId = drawnId ? templateId(drawnId) : undefined;
-  return elementId && findSectionElement([section], elementId)
-    ? { elementId, section }
-    : { section };
+  if (elementId && findSectionElement([section], elementId)) {
+    return { elementId, section };
+  }
+  // A Story chapter's own words or space: that chapter.
+  const chapterId =
+    target.closest("[data-chapter-id]")?.getAttribute("data-chapter-id") ??
+    undefined;
+  return chapterId ? { chapterId, section } : { section };
 };
 
 /**
@@ -109,7 +120,7 @@ export function SectionPopover({
         docked={docked}
         editor={editor}
         // A new click starts from what it hit.
-        key={`${pick.id}:${pick.elementId}:${pick.x}:${pick.y}`}
+        key={`${pick.id}:${pick.elementId}:${pick.chapterId}:${pick.x}:${pick.y}`}
         onClose={onClose}
         pick={pick}
       />

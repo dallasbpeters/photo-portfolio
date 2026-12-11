@@ -42,6 +42,7 @@ import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
 import { StoryChapterList } from "./StoryChapterList";
+import { useSectionSelection } from "./sectionSelection";
 import type { usePageCanvas } from "./usePageCanvas";
 import { intoChapter, useWriteForPage } from "./useWriteForPage";
 import { WriteForPage } from "./WriteForPage";
@@ -82,7 +83,10 @@ export function StoryFields({
   section: PageContentSection;
 }) {
   const story = section.story ?? defaultStory();
-  const [selected, select] = useState("");
+  // Clicked on the canvas: that chapter, first in the panel.
+  const { pick } = useSectionSelection();
+  const fromCanvas = pick?.id === section.id ? pick.chapterId : undefined;
+  const [selected, select] = useState(fromCanvas ?? "");
   const [design, setDesign] = useState<SectionDesignId>("blank");
   const index = Math.max(
     0,
@@ -107,78 +111,82 @@ export function StoryFields({
   }));
   return (
     <>
-      <DraftField
-        label="Section anchor"
-        onCommit={(anchor) => change({ anchor })}
-        value={section.anchor}
-      />
-      <PageNumber
-        label="Particles (desktop)"
-        max={STORY_COUNT.max}
-        min={STORY_COUNT.min}
-        onChange={(count) => set({ count })}
-        value={story.count}
-      />
-      {colorRows.map(({ color, i, key }) => (
-        <ColorWell
-          key={key}
-          label={`Particle color ${i + 1}`}
-          noVars
-          onChange={(next) =>
-            set({
-              colors: next
-                ? story.colors.map((c, j) => (j === i ? next : c))
-                : story.colors.filter((_, j) => j !== i),
-            })
-          }
-          value={color}
+      {/* The Story's own settings, folded when a chapter was clicked: that
+          chapter is what the click was for. */}
+      <PageSection open={!fromCanvas} title="Story settings">
+        <DraftField
+          label="Section anchor"
+          onCommit={(anchor) => change({ anchor })}
+          value={section.anchor}
         />
-      ))}
-      <div className="page-builder__numbers">
-        {story.colors.length < MAX_STORY_COLORS ? (
-          <button
-            className="page-builder__button"
-            onClick={() =>
+        <PageNumber
+          label="Particles (desktop)"
+          max={STORY_COUNT.max}
+          min={STORY_COUNT.min}
+          onChange={(count) => set({ count })}
+          value={story.count}
+        />
+        {colorRows.map(({ color, i, key }) => (
+          <ColorWell
+            key={key}
+            label={`Particle color ${i + 1}`}
+            noVars
+            onChange={(next) =>
               set({
-                colors: [
-                  ...story.colors,
-                  palette[story.colors.length] ?? editor.page.concept.color,
-                ],
+                colors: next
+                  ? story.colors.map((c, j) => (j === i ? next : c))
+                  : story.colors.filter((_, j) => j !== i),
               })
             }
-            type="button"
-          >
-            Add color
-          </button>
-        ) : null}
-        {palette.length > 0 ? (
-          <button
-            className="page-builder__button"
-            onClick={() => set({ colors: palette })}
-            type="button"
-          >
-            Use brand colors
-          </button>
-        ) : null}
-        {story.colors.length > 0 ? (
-          <button
-            className="page-builder__button"
-            onClick={() => set({ colors: story.colors.slice(0, -1) })}
-            type="button"
-          >
-            Remove last color
-          </button>
-        ) : null}
-      </div>
-      <PageSelect
-        label="Logo for the Logo shape"
-        onChange={(logo) => set({ logo: logo === "none" ? "" : logo })}
-        options={[
-          { label: "None (spell the word)", value: "none" },
-          ...logos.map((l) => ({ label: l.label || l.url, value: l.url })),
-        ]}
-        value={story.logo || "none"}
-      />
+            value={color}
+          />
+        ))}
+        <div className="page-builder__numbers">
+          {story.colors.length < MAX_STORY_COLORS ? (
+            <button
+              className="page-builder__button"
+              onClick={() =>
+                set({
+                  colors: [
+                    ...story.colors,
+                    palette[story.colors.length] ?? editor.page.concept.color,
+                  ],
+                })
+              }
+              type="button"
+            >
+              Add color
+            </button>
+          ) : null}
+          {palette.length > 0 ? (
+            <button
+              className="page-builder__button"
+              onClick={() => set({ colors: palette })}
+              type="button"
+            >
+              Use brand colors
+            </button>
+          ) : null}
+          {story.colors.length > 0 ? (
+            <button
+              className="page-builder__button"
+              onClick={() => set({ colors: story.colors.slice(0, -1) })}
+              type="button"
+            >
+              Remove last color
+            </button>
+          ) : null}
+        </div>
+        <PageSelect
+          label="Logo for the Logo shape"
+          onChange={(logo) => set({ logo: logo === "none" ? "" : logo })}
+          options={[
+            { label: "None (spell the word)", value: "none" },
+            ...logos.map((l) => ({ label: l.label || l.url, value: l.url })),
+          ]}
+          value={story.logo || "none"}
+        />
+      </PageSection>
       <PageSelect
         label="New chapter design"
         onChange={(next) => setDesign(next as SectionDesignId)}

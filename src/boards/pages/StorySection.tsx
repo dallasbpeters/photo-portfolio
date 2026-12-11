@@ -157,6 +157,7 @@ export function StorySection({
         {story.chapters.map((chapter) => (
           <article
             className="site-story__chapter"
+            data-chapter-id={chapter.id}
             {...chapterEdges(chapter, view)}
             key={chapter.id}
             style={

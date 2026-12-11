@@ -214,6 +214,9 @@ const pickOnCanvas = (
     hit
       ? {
           ...(hit.elementId ? { elementId: hit.elementId } : {}),
+          ...("chapterId" in hit && hit.chapterId
+            ? { chapterId: hit.chapterId }
+            : {}),
           id: hit.section.id,
           x: event.clientX,
           y: event.clientY,
