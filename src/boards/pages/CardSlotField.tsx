@@ -2,8 +2,14 @@ import { useContext } from "react";
 import { cleanSlot } from "../../../config/conceptSlots.js";
 import type { FramerValue } from "../../../config/framerComponent.js";
 import { cleanElement } from "../../../config/reviewConcept.js";
+import {
+  SLOTTABLE_DESIGNS,
+  sectionAsGroup,
+} from "../../../config/sectionAsGroup.js";
+import type { SectionDesignId } from "../../../config/sectionDesigns.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { FramerBrandContext } from "./FramerImageField";
+import { PageSelect } from "./PageFields";
 
 /**
  * A Stage Menu card's slot: any page component (cards, buttons, images,
@@ -22,14 +28,46 @@ export function CardSlotField({
 }) {
   const kit = useContext(FramerBrandContext);
   const slot = cleanSlot(value ?? {}, -1, cleanElement);
+  const save = (next: typeof slot) =>
+    onChange(JSON.parse(JSON.stringify(next)));
   return (
-    <SlotFields
-      brandDoc={kit}
-      depth={-1}
-      label={label}
-      listLabel={label === "Card slot" ? "In the card" : "In the slot"}
-      onChange={(next) => onChange(JSON.parse(JSON.stringify(next)))}
-      slot={slot}
-    />
+    <>
+      <SlotFields
+        brandDoc={kit}
+        depth={-1}
+        label={label}
+        listLabel={label === "Card slot" ? "In the card" : "In the slot"}
+        onChange={save}
+        slot={slot}
+      />
+      {/* A whole section, as one group: its words and its parts. */}
+      <PageSelect
+        label="Add a section"
+        onChange={(design) => {
+          if (design !== NONE) {
+            save({
+              ...slot,
+              elements: [
+                ...slot.elements,
+                ...sectionAsGroup(
+                  design as Exclude<SectionDesignId, "blank">,
+                  kit
+                ),
+              ],
+            });
+          }
+        }}
+        options={[
+          { label: "Pick a section design", value: NONE },
+          ...SLOTTABLE_DESIGNS.map((d) => ({
+            label: d.label,
+            value: d.id,
+          })),
+        ]}
+        value={NONE}
+      />
+    </>
   );
 }
+
+const NONE = "__none";

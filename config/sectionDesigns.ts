@@ -17,6 +17,12 @@ import {
   words,
 } from "./sectionDesignParts.js";
 import {
+  BOLD_DESIGNS,
+  BOLD_SECTION_DESIGNS,
+  type BoldDesignId,
+  boldColors,
+} from "./sectionDesignsBold.js";
+import {
   MORE_DESIGNS,
   MORE_SECTION_DESIGNS,
   type MoreDesignId,
@@ -53,6 +59,7 @@ export const SECTION_DESIGNS = [
   { id: "cta", label: "Call to action" },
   { id: "contact", label: "Contact form" },
   ...MORE_SECTION_DESIGNS.slice(3),
+  ...BOLD_SECTION_DESIGNS,
 ] as const;
 
 export type SectionDesignId = (typeof SECTION_DESIGNS)[number]["id"];
@@ -62,7 +69,10 @@ type Words = Pick<PageContentSection, "body" | "eyebrow" | "heading">;
 /** A design: its words, what fills its slot, and how it sits on the page. */
 type Design = Words & {
   slot: ConceptSlot;
-  style?: Pick<PageContentSection, "layout">;
+  style?: Pick<
+    PageContentSection,
+    "bodyFont" | "fill" | "headingFont" | "layout"
+  >;
 };
 
 /** Centered words, for a section that is one statement and its actions. */
@@ -178,7 +188,7 @@ const QUOTES = [
 ];
 
 const DESIGNS: Record<
-  Exclude<SectionDesignId, "blank" | MoreDesignId>,
+  Exclude<SectionDesignId, "blank" | MoreDesignId | BoldDesignId>,
   (el: Make) => Design
 > = {
   contact: (el) => ({
@@ -442,6 +452,23 @@ const DESIGNS: Record<
   }),
 };
 
+/** A design's words, slot and look, from whichever set it is in. */
+const built = (
+  design: Exclude<SectionDesignId, "blank">,
+  brand?: BrandKitDoc | null
+): Design => {
+  const el = make(brand);
+  if (design in BOLD_DESIGNS) {
+    return BOLD_DESIGNS[design as BoldDesignId](el, boldColors(brand));
+  }
+  if (design in MORE_DESIGNS) {
+    return MORE_DESIGNS[design as MoreDesignId](el);
+  }
+  return DESIGNS[
+    design as Exclude<SectionDesignId, "blank" | MoreDesignId | BoldDesignId>
+  ](el);
+};
+
 /**
  * A new section in a design: the section the builder would add, with the
  * design's words, its slot filled, and its own layout where it has one.
@@ -455,10 +482,6 @@ export const designedSection = (
   if (design === "blank") {
     return base;
   }
-  const build =
-    design in MORE_DESIGNS
-      ? MORE_DESIGNS[design as MoreDesignId]
-      : DESIGNS[design as Exclude<SectionDesignId, "blank" | MoreDesignId>];
-  const { slot, style, ...said } = build(make(brand));
+  const { slot, style, ...said } = built(design, brand);
   return { ...base, ...style, ...said, slot };
 };
