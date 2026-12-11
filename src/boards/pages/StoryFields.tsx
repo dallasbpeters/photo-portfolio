@@ -1,4 +1,8 @@
 import { useState } from "react";
+import {
+  chapterCmsKey,
+  type SectionCmsPart,
+} from "../../../config/cmsSections.js";
 import { createConceptElement } from "../../../config/conceptDefaults.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import {
@@ -26,6 +30,8 @@ import {
   chapterContent,
   chapterFromDesign,
 } from "./chapterDesigns";
+import { SectionItemFields } from "./cms/SectionItemFields";
+import { CmsBoundField } from "./cms/StageCardCms";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageNumber, PageSelect } from "./PageFields";
@@ -255,6 +261,15 @@ function ChapterFields({
   setChapter: (patch: Partial<StoryChapter>) => void;
 }) {
   const writer = useWriteForPage(editor);
+  // Its CMS connection, kept under the Story and the chapter together.
+  const cmsKey = chapterCmsKey(section.id, chapter.id);
+  const bound = (part: SectionCmsPart, label: string) => ({
+    bindingKey: cmsKey,
+    editor,
+    label,
+    part,
+    section,
+  });
   // The page around the chapter: the other sections, and the chapters
   // before and after it in this Story.
   const writeFor = (target: StoryChapter, design = "", note = "") => {
@@ -333,21 +348,34 @@ function ChapterFields({
         chapter={chapter}
         setChapter={setChapter}
       />
-      <DraftField
-        label="Eyebrow"
-        onCommit={(eyebrow) => setChapter({ eyebrow })}
-        placeholder="A short line over the heading"
-        value={chapter.eyebrow ?? ""}
+      {/* The chapter's own CMS item, and each of its words from it. */}
+      <SectionItemFields
+        bindingKey={cmsKey}
+        editor={editor}
+        section={section}
+        title="Chapter shows a CMS item"
       />
-      <DraftField
-        label="Chapter heading"
-        onCommit={(heading) => setChapter({ heading })}
-        value={chapter.heading}
-      />
-      <SectionTextField
-        save={(body) => setChapter({ body })}
-        value={chapter.body}
-      />
+      <CmsBoundField {...bound("eyebrow", "Eyebrow")}>
+        <DraftField
+          label="Eyebrow"
+          onCommit={(eyebrow) => setChapter({ eyebrow })}
+          placeholder="A short line over the heading"
+          value={chapter.eyebrow ?? ""}
+        />
+      </CmsBoundField>
+      <CmsBoundField {...bound("heading", "Chapter heading")}>
+        <DraftField
+          label="Chapter heading"
+          onCommit={(heading) => setChapter({ heading })}
+          value={chapter.heading}
+        />
+      </CmsBoundField>
+      <CmsBoundField {...bound("body", "Section text")}>
+        <SectionTextField
+          save={(body) => setChapter({ body })}
+          value={chapter.body}
+        />
+      </CmsBoundField>
       {chapter.body ? (
         // The body's words in two fonts, painted as on any text or card.
         <WordStyleFields
@@ -361,18 +389,22 @@ function ChapterFields({
           onChange={({ wordStyles }) => setChapter({ bodyWords: wordStyles })}
         />
       ) : null}
-      <DraftField
-        label="Link text"
-        onCommit={(linkLabel) => setChapter({ linkLabel })}
-        placeholder="Learn more"
-        value={chapter.linkLabel ?? ""}
-      />
-      <DraftField
-        label="Link address"
-        onCommit={(href) => setChapter({ href })}
-        placeholder="#contact or https://…"
-        value={chapter.href ?? ""}
-      />
+      <CmsBoundField {...bound("linkLabel", "Link text")}>
+        <DraftField
+          label="Link text"
+          onCommit={(linkLabel) => setChapter({ linkLabel })}
+          placeholder="Learn more"
+          value={chapter.linkLabel ?? ""}
+        />
+      </CmsBoundField>
+      <CmsBoundField {...bound("link", "Link address")}>
+        <DraftField
+          label="Link address"
+          onCommit={(href) => setChapter({ href })}
+          placeholder="#contact or https://…"
+          value={chapter.href ?? ""}
+        />
+      </CmsBoundField>
       <PageSection open={false} title="This chapter's own fonts">
         <FramerBrandContext.Provider value={editor.doc ?? null}>
           {CHAPTER_FONTS.map((key) => (

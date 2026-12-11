@@ -213,3 +213,51 @@ export const fillSection = (
   }
   return item ? next : section;
 };
+
+/**
+ * A Story chapter's CMS connection is kept with the sections' (PageCms
+ * sections), under the section and chapter together: chapter ids repeat
+ * from one Story to another ("chapter-1").
+ */
+export const chapterCmsKey = (sectionId: string, chapterId: string): string =>
+  `${sectionId}/${chapterId}`;
+
+/** A chapter's words, picture-less, filled from its item as a section's are. */
+export const fillChapter = <
+  C extends {
+    body: string;
+    eyebrow?: string;
+    heading: string;
+    href?: string;
+    linkLabel?: string;
+  },
+>(
+  chapter: C,
+  section: PageContentSection,
+  binding: SectionCms,
+  item: CmsItem,
+  read: Parameters<typeof fillSection>[3]
+): C => {
+  const filled = fillSection(
+    {
+      ...section,
+      body: chapter.body,
+      eyebrow: chapter.eyebrow ?? "",
+      heading: chapter.heading,
+      href: chapter.href ?? "",
+      linkLabel: chapter.linkLabel ?? "",
+      placement: "section",
+    },
+    binding,
+    item,
+    read
+  );
+  return {
+    ...chapter,
+    body: filled.body,
+    eyebrow: filled.eyebrow,
+    heading: filled.heading,
+    href: filled.href,
+    linkLabel: filled.linkLabel,
+  };
+};

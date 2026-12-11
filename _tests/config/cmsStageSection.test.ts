@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { bindPage } from "../../config/cmsBinding.js";
 import { createConcept } from "../../config/conceptDefaults.js";
-import type { PageDesign } from "../../config/pageDesign.js";
+import { cleanPageDesign, type PageDesign } from "../../config/pageDesign.js";
 import { cleanPageSections } from "../../config/pageSections.js";
 
 const C = "00000000-0000-4000-8000-000000000001";
@@ -72,4 +72,68 @@ it("fills a Stage header's opening card from the CMS item it shows", () => {
   expect(stage?.sectionTitle).toBe("Where knowledge becomes action.");
   expect(stage?.sectionText).toBe("AI tools for life science workers.");
   expect(stage?.sectionImage).toBe("https://example.com/hero.jpg");
+});
+
+it("fills a Story chapter from the CMS item it shows, leaving the others as typed", () => {
+  const page: PageDesign & { cms: NonNullable<PageDesign["cms"]> } = {
+    boxes: {},
+    cms: {
+      bindings: {},
+      lists: {},
+      sections: {
+        "story/chapter-2": {
+          collectionId: C,
+          fields: { body: "body", heading: "headline" },
+          pick: HERO,
+        },
+      },
+    },
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      { anchor: "story", id: "story", placement: "story" },
+    ]),
+    version: 1,
+    width: 1000,
+  };
+  const content = {
+    collections: [
+      {
+        fields: [
+          { id: "headline", name: "Headline", type: "text" as const },
+          { id: "body", name: "Body", type: "text" as const },
+        ],
+        id: C,
+        name: "Page Sections",
+        slug: "sections",
+      },
+    ],
+    items: [
+      {
+        collectionId: C,
+        id: HERO,
+        slug: "mission",
+        sortOrder: 1,
+        status: "published" as const,
+        title: "Mission",
+        values: {
+          body: "Between research and decisions.",
+          headline: "Mission",
+        },
+      },
+    ],
+  };
+  // Kept when the page is stored: the server drops connections to nothing.
+  expect(cleanPageDesign(page)?.cms?.sections?.["story/chapter-2"]).toEqual(
+    page.cms.sections?.["story/chapter-2"]
+  );
+  const before = page.sections?.[0]?.story?.chapters ?? [];
+  const chapters = bindPage(page, content, null).sections?.[0]?.story?.chapters;
+  const second = chapters?.find((c) => c.id === "chapter-2");
+  expect(second?.heading).toBe("Mission");
+  expect(second?.body).toBe("Between research and decisions.");
+  expect(chapters?.find((c) => c.id === "chapter-1")?.heading).toBe(
+    before.find((c) => c.id === "chapter-1")?.heading
+  );
 });

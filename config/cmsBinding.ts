@@ -18,7 +18,9 @@ import {
 } from "./cmsModel.js";
 import { type CmsProp, type CmsPropFields, cleanCmsProps } from "./cmsProps.js";
 import {
+  chapterCmsKey,
   cleanSectionCms,
+  fillChapter,
   fillSection,
   type SectionCms,
   sectionItem,
@@ -26,6 +28,7 @@ import {
 import { mapChildren } from "./conceptSlots.js";
 import type { PageDesign } from "./pageDesign.js";
 import type { PageLink } from "./pageRoute.js";
+import type { PageContentSection } from "./pageSections.js";
 import {
   joinCardText,
   type ReviewConceptElement,
@@ -462,6 +465,28 @@ const linkOfField = (
     : null;
 };
 
+/** A Story's chapters, each filled from the CMS item it shows, if any. */
+const withChapterItems = (
+  section: PageContentSection,
+  cms: PageCms,
+  content: CmsContent,
+  item: CmsItem | null,
+  readerFor: (shown: CmsItem) => Parameters<typeof fillSection>[3]
+): PageContentSection => {
+  const { story } = section;
+  if (!(story && cms.sections)) {
+    return section;
+  }
+  const chapters = story.chapters.map((chapter) => {
+    const binding = cms.sections?.[chapterCmsKey(section.id, chapter.id)];
+    const shown = binding ? sectionItem(binding, content, item) : null;
+    return binding && shown
+      ? fillChapter(chapter, section, binding, shown, readerFor(shown))
+      : chapter;
+  });
+  return { ...section, story: { ...story, chapters } };
+};
+
 /**
  * The page as a visitor sees it: bindings filled from `item` (on a
  * collection page) and every collection list repeated over its items.
@@ -577,36 +602,30 @@ export const bindPage = (
   };
   // Components in sections' slots and Story chapters read the CMS too: the
   // section's own item when it shows one (cmsSections.ts), else the page's.
+  // How a section (or a Story chapter) reads the item it shows.
+  const readerFor = (shown: CmsItem) => ({
+    link: (field: string) =>
+      linkFor(field, shown, collectionOf(shown.collectionId), options.itemSlug),
+    pageHref: options.pageHref,
+    value: (field: string) => fieldValue(shown, field),
+    words: (field: string) =>
+      valueAsText(
+        fieldValue(
+          withReferenceTitles(shown, collectionOf(shown.collectionId), content),
+          field
+        ),
+        fieldType(collectionOf(shown.collectionId), field)
+      ),
+  });
   const sections = page.sections?.map((section) => {
     const binding = cms.sections?.[section.id];
     const shown = binding ? sectionItem(binding, content, item) : item;
     const filled =
       binding && shown
-        ? fillSection(section, binding, shown, {
-            link: (field) =>
-              linkFor(
-                field,
-                shown,
-                collectionOf(shown.collectionId),
-                options.itemSlug
-              ),
-            pageHref: options.pageHref,
-            value: (field) => fieldValue(shown, field),
-            words: (field) =>
-              valueAsText(
-                fieldValue(
-                  withReferenceTitles(
-                    shown,
-                    collectionOf(shown.collectionId),
-                    content
-                  ),
-                  field
-                ),
-                fieldType(collectionOf(shown.collectionId), field)
-              ),
-          })
+        ? fillSection(section, binding, shown, readerFor(shown))
         : section;
-    return mapSectionElements(filled, (el) => fill(el, shown, ""));
+    const told = withChapterItems(filled, cms, content, item, readerFor);
+    return mapSectionElements(told, (el) => fill(el, shown, ""));
   });
   return resolveCmsLinks(
     {

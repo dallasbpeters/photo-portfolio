@@ -43,12 +43,48 @@ export function StageCardCmsField({
   prop: string;
 }) {
   const at = useContext(StageCardCmsContext);
-  const content = useSiteCms()?.content;
   const part = partOf(prop);
-  if (!(at && part && content?.collections.length)) {
+  if (!(at && part)) {
     return <>{children}</>;
   }
-  const binding = at.editor.page.cms?.sections?.[at.section.id];
+  return (
+    <CmsBoundField
+      editor={at.editor}
+      label={STAGE_CMS_LABELS[part] ?? part}
+      part={part}
+      section={at.section}
+    >
+      {children}
+    </CmsBoundField>
+  );
+}
+
+/**
+ * Any field a CMS item can fill (a Stage card's, a Story chapter's): the
+ * field, or once connected the item's value, and under it where it comes
+ * from.
+ */
+export function CmsBoundField({
+  bindingKey,
+  children,
+  editor,
+  label,
+  part,
+  section,
+}: {
+  /** Where its connection is kept: the section's id, or a chapter's key. */
+  bindingKey?: string;
+  children: ReactNode;
+  editor: ReturnType<typeof usePageCanvas>;
+  label: string;
+  part: SectionCmsPart;
+  section: PageContentSection;
+}) {
+  const content = useSiteCms()?.content;
+  if (!content?.collections.length) {
+    return <>{children}</>;
+  }
+  const binding = editor.page.cms?.sections?.[bindingKey ?? section.id];
   const field = binding?.fields[part];
   const item = binding && field ? sectionItem(binding, content, null) : null;
   const shown = item ? fieldValue(item, field ?? "") : null;
@@ -63,12 +99,12 @@ export function StageCardCmsField({
       {field ? (
         // Connected: the item's value, not the typed words it replaces.
         <div className="page-builder__field stage-cms__bound">
-          <span>{STAGE_CMS_LABELS[part]}</span>
+          <span>{label}</span>
           <p className="stage-cms__value">
             <Database aria-hidden size={13} />
             <span>
               {typeof shown === "string" && shown
-                ? shown
+                ? plainText(shown)
                 : `${fieldName} is empty in ${item?.title ?? "the item"}`}
             </span>
           </p>
@@ -77,11 +113,18 @@ export function StageCardCmsField({
         children
       )}
       <SectionFieldCms
-        editor={at.editor}
-        label={`${STAGE_CMS_LABELS[part]} from the CMS`}
+        bindingKey={bindingKey}
+        editor={editor}
+        label={`${label} from the CMS`}
         part={part}
-        section={at.section}
+        section={section}
       />
     </div>
   );
 }
+
+/** Rich text's words, without its markup, for the connected field's box. */
+const TAGS = /<[^>]+>/g;
+const SPACES = /\s+/g;
+const plainText = (html: string) =>
+  html.replace(TAGS, " ").replace(SPACES, " ").trim();

@@ -47,11 +47,14 @@ const withBinding = (
 };
 
 export function SectionFieldCms({
+  bindingKey,
   editor,
   label: named,
   part,
   section,
 }: {
+  /** Where its connection is kept: the section's id, or a chapter's key. */
+  bindingKey?: string;
   editor: Editor;
   /** Its name, where the part has another (a Stage card's Title). */
   label?: string;
@@ -64,13 +67,14 @@ export function SectionFieldCms({
     return null;
   }
   const own = editor.page.cms;
-  const binding = own?.sections?.[section.id];
+  const key = bindingKey ?? section.id;
+  const binding = own?.sections?.[key];
   const pageOf = own?.pageOf;
   const sourceId = binding ? (binding.collectionId ?? pageOf) : undefined;
   const source = collections.find((c) => c.id === sourceId);
   const label = named ?? `${SECTION_CMS_LABELS[part]} from CMS`;
   const save = (next: SectionCms | null) =>
-    editor.setCms(withBinding(own, section.id, next));
+    editor.setCms(withBinding(own, key, next));
 
   if (binding && source) {
     return (

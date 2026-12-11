@@ -166,3 +166,41 @@ it("connects each of a Stage header's opening card fields to the CMS under the f
     "Why evidence wins"
   );
 });
+
+it("connects a Story chapter to a CMS item, its heading shown from the item", async () => {
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      cms: {
+        bindings: {},
+        lists: {},
+        sections: {
+          "story/chapter-1": {
+            collectionId: ARTICLES,
+            fields: {},
+            pick: LAUNCH,
+          },
+        },
+      },
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: cleanPageSections([
+        { anchor: "story", id: "story", placement: "story" },
+      ]),
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  await page
+    .getByRole("combobox", { name: "Chapter heading from the CMS" })
+    .click();
+  await page.getByRole("option", { exact: true, name: "Title" }).click();
+  await expect
+    .poll(() =>
+      [...host.querySelectorAll(".stage-cms__value")].map((e) => e.textContent)
+    )
+    .toContain("Launch notes");
+});
