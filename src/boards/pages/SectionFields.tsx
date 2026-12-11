@@ -104,41 +104,55 @@ export function SectionFields({
             onCommit={(anchor) => change({ anchor })}
             value={section.anchor}
           />
-          <DraftField
-            label="Eyebrow"
-            onCommit={(eyebrow) => change({ eyebrow })}
-            value={section.eyebrow}
-          />
-          <SectionFieldCms editor={editor} part="eyebrow" section={section} />
-          <DraftField
-            label="Section heading"
-            onCommit={(heading) => change({ heading })}
-            value={section.heading}
-          />
-          <SectionFieldCms editor={editor} part="heading" section={section} />
+          <div className="stage-cms">
+            <DraftField
+              label="Eyebrow"
+              onCommit={(eyebrow) => change({ eyebrow })}
+              value={section.eyebrow}
+            />
+            <SectionFieldCms editor={editor} part="eyebrow" section={section} />
+          </div>
+          <div className="stage-cms">
+            <DraftField
+              label="Section heading"
+              onCommit={(heading) => change({ heading })}
+              value={section.heading}
+            />
+            <SectionFieldCms editor={editor} part="heading" section={section} />
+          </div>
           <HeadingSlotSwitch
             brandDoc={editor.doc}
             onChange={(slot) => change({ slot })}
             slot={section.slot}
           />
-          <SectionTextField
-            key={section.id}
-            save={(body) => change({ body })}
-            value={section.body}
-          />
-          <SectionFieldCms editor={editor} part="body" section={section} />
-          <DraftField
-            label="Link text"
-            onCommit={(linkLabel) => change({ linkLabel })}
-            value={section.linkLabel}
-          />
-          <SectionFieldCms editor={editor} part="linkLabel" section={section} />
-          <DraftField
-            label="Link destination"
-            onCommit={(href) => change({ href })}
-            value={section.href}
-          />
-          <SectionFieldCms editor={editor} part="link" section={section} />
+          <div className="stage-cms">
+            <SectionTextField
+              key={section.id}
+              save={(body) => change({ body })}
+              value={section.body}
+            />
+            <SectionFieldCms editor={editor} part="body" section={section} />
+          </div>
+          <div className="stage-cms">
+            <DraftField
+              label="Link text"
+              onCommit={(linkLabel) => change({ linkLabel })}
+              value={section.linkLabel}
+            />
+            <SectionFieldCms
+              editor={editor}
+              part="linkLabel"
+              section={section}
+            />
+          </div>
+          <div className="stage-cms">
+            <DraftField
+              label="Link destination"
+              onCommit={(href) => change({ href })}
+              value={section.href}
+            />
+            <SectionFieldCms editor={editor} part="link" section={section} />
+          </div>
           <SiteLinkSelect
             label="Or link to a page or CMS item"
             onChange={(href) => change({ href: href ?? "" })}

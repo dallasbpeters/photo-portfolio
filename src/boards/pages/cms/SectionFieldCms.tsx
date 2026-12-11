@@ -6,8 +6,8 @@ import {
   type SectionCmsPart,
 } from "../../../../config/cmsSections.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
-import { PageSelect } from "../PageFields";
 import type { usePageCanvas } from "../usePageCanvas";
+import { CmsChip } from "./CmsChip";
 import { bindableFields, linkFields } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
 
@@ -78,7 +78,7 @@ export function SectionFieldCms({
 
   if (binding && source) {
     return (
-      <PageSelect
+      <CmsChip
         label={label}
         onChange={(field) => {
           const { [part]: _old, ...fields } = binding.fields;
@@ -87,10 +87,8 @@ export function SectionFieldCms({
             fields: field === TYPED ? fields : { ...fields, [part]: field },
           });
         }}
-        options={[
-          { label: "Typed above", value: TYPED },
-          ...fieldsFor(source, part),
-        ]}
+        options={[{ label: "Typed", value: TYPED }, ...fieldsFor(source, part)]}
+        typed={TYPED}
         value={binding.fields[part] ?? TYPED}
       />
     );
@@ -98,7 +96,7 @@ export function SectionFieldCms({
   // No item yet: each choice names where the item comes from as well.
   const pageCollection = collections.find((c) => c.id === pageOf);
   const options = [
-    { label: "Typed above", value: TYPED },
+    { label: "Typed", value: TYPED },
     ...(pageCollection
       ? fieldsFor(pageCollection, part).map((f) => ({
           label: `This page's item: ${f.label}`,
@@ -113,7 +111,7 @@ export function SectionFieldCms({
     ),
   ];
   return (
-    <PageSelect
+    <CmsChip
       label={label}
       onChange={(choice) => {
         if (choice === TYPED) {
@@ -127,6 +125,7 @@ export function SectionFieldCms({
         );
       }}
       options={options}
+      typed={TYPED}
       value={TYPED}
     />
   );
