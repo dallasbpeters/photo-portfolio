@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Board Capture",
-  "version": "1.4.1",
-  "description": "Screenshots the page you're on onto your open board, and saves any image you right-click to one of your collections.",
+  "version": "1.5.0",
+  "description": "Screenshots the page you're on onto your open board, copies any part of a page as HTML and CSS to paste into the page builder, and saves any image you right-click to one of your collections.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Capture to board"
@@ -35,6 +35,12 @@
         "default": "Alt+Shift+S"
       },
       "description": "Capture the whole page to the board"
+    },
+    "copy-element": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Pick part of the page and copy it as HTML and CSS"
     }
   }
 }

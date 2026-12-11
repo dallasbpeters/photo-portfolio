@@ -423,8 +423,10 @@ export const usePageCanvas = (
   const copySelected = () => {
     clipboard = copyLayers(page, elements, selection) ?? clipboard;
   };
-  const paste = () => {
-    const pasted = step && clipboard && pasteLayers(page, elements, clipboard);
+  /** Pastes what ⌘C took, or the layers given (HTML pasted in). */
+  const paste = (from?: LayerClip) => {
+    const clip = from ?? clipboard;
+    const pasted = step && clip && pasteLayers(page, elements, clip);
     if (!pasted) {
       return;
     }

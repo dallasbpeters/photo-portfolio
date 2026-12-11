@@ -30,6 +30,22 @@ The picture lands near the middle of what the board is showing.
 - The board must be open in Chrome. The desktop app can't hear a Chrome
   extension; it has its own live Browser node instead.
 
+## Copy to the page builder
+
+Copy any part of any web page into a page, as Paper's extension does.
+
+1. On the page, click the extension → **Copy an element** (or Alt+Shift+C).
+2. Point at what you want. ↑ picks the parent, ↓ goes back in. Click (or
+   Enter) to copy it. Esc stops.
+3. In the page builder, press ⌘V. It lands as the page's own layers: groups
+   for rows, columns and grids, text, buttons, links and images.
+
+- The copy keeps each box's computed styles, written inline, so it looks
+  the same in the builder. Scripts, frames and class names are left out.
+- HTML from anywhere else pastes too: copied from a browser, or HTML with a
+  `<style>` pasted as text.
+- Icons drawn as SVG and background pictures aren't brought in yet.
+
 ## Save images to a collection
 
 Right-click any image on any site → **Save image to collection** → pick one.

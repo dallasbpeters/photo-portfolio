@@ -75,6 +75,7 @@
       font-size: 12px;
     }
 
+    #pick-status[data-bad],
     #collection-status[data-bad],
     #status[data-bad] {
       color: #c0392b;
@@ -92,6 +93,15 @@
     <button class="primary" id="whole" type="button">Whole page</button>
     <button id="view" type="button">What's on screen</button>
     <p id="status" role="status"></p>
+    <hr style="margin:0.875rem 0;border:0;border-top:1px solid #ffffff22">
+    <h1>Copy to the page builder</h1>
+    <label for="pick"
+      >Point at any part of this page and click it. It's copied as HTML and CSS:
+      paste it into a page with ⌘V. ↑ picks the parent, Esc stops. Shortcut:
+      Alt+Shift+C.</label
+    >
+    <button id="pick" type="button">Copy an element</button>
+    <p id="pick-status" role="status"></p>
     <hr style="margin:0.875rem 0;border:0;border-top:1px solid #ffffff22">
     <h1>Save images to a collection</h1>
     <label for="collection"

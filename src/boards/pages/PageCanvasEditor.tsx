@@ -54,6 +54,7 @@ import { sectionShortcut } from "./sectionShortcuts";
 import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
+import { usePagePaste } from "./usePagePaste";
 import "./PageCanvasEditor.css";
 // Last: the sidebars' look sits over the rules above.
 import "./PageSidebar.css";
@@ -285,7 +286,11 @@ export function PageCanvasEditor({
       : insertValue(editor, value, placement, (id) =>
           setSectionPick({ id, x: 0, y: 0 })
         );
+  const clipboard = usePagePaste(editor);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!component) {
+      clipboard.onKeyDown(event);
+    }
     if (component && event.key === "Escape") {
       event.preventDefault();
       setComponentId(null);
@@ -314,7 +319,10 @@ export function PageCanvasEditor({
       data-surface="board"
       // The CMS takes the page settings' room (PageCanvasEditor.css).
       data-view={view}
+      onCopy={clipboard.onCopy}
+      onCut={clipboard.onCut}
       onKeyDown={onKeyDown}
+      onPaste={component ? undefined : clipboard.onPaste}
       ref={dialog.ref}
       role="dialog"
       style={

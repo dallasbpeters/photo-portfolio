@@ -269,8 +269,52 @@ chrome.runtime.onMessage.addListener((message, _sender, respond) => {
   return true;
 });
 
-// The keyboard shortcut: the whole page, to the first open board.
+/**
+ * Copy element: starts the picker in the tab you're on (picker.js). Pick a
+ * part of the page and it's copied as HTML and CSS, to paste into the page
+ * builder with ⌘V.
+ */
+const pickElement = async () => {
+  const [tab] = await chrome.tabs.query({
+    active: true,
+    lastFocusedWindow: true,
+  });
+  if (!(tab?.id && WEB_PAGE.test(tab.url ?? ""))) {
+    return { error: "This page can't be copied from.", ok: false };
+  }
+  try {
+    await chrome.scripting.executeScript({
+      files: ["picker.js"],
+      target: { tabId: tab.id },
+    });
+  } catch (e) {
+    return { error: `Couldn't start here: ${e?.message ?? e}`, ok: false };
+  }
+  return { ok: true };
+};
+
+chrome.runtime.onMessage.addListener((message, _sender, respond) => {
+  if (message?.to !== "picker") {
+    return;
+  }
+  pickElement().then(respond, (e) =>
+    respond({ error: String(e?.message ?? e), ok: false })
+  );
+  return true;
+});
+
+// The keyboard shortcuts: the whole page to the first open board, or the
+// element picker.
 chrome.commands.onCommand.addListener((command) => {
+  if (command === "copy-element") {
+    pickElement().then((result) => {
+      if (!result.ok) {
+        chrome.action.setBadgeText({ text: "!" });
+        setTimeout(() => chrome.action.setBadgeText({ text: "" }), 2500);
+      }
+    });
+    return;
+  }
   if (command === "capture-full") {
     captureToBoard({ whole: true }).then((result) => {
       chrome.action.setBadgeText({ text: result.ok ? "✓" : "!" });

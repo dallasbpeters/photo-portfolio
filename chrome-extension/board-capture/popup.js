@@ -110,3 +110,15 @@ document
   .getElementById("refresh")
   .addEventListener("click", () => void refreshCollections());
 refreshCollections();
+
+// Copy element: the picker runs in the page, so the popup closes for it.
+const pickStatus = document.getElementById("pick-status");
+document.getElementById("pick").addEventListener("click", async () => {
+  const result = await chrome.runtime.sendMessage({ to: "picker" });
+  if (result?.ok) {
+    window.close();
+    return;
+  }
+  pickStatus.textContent = result?.error ?? "That didn't work.";
+  pickStatus.toggleAttribute("data-bad", true);
+});
