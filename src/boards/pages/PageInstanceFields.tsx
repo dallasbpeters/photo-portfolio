@@ -42,12 +42,20 @@ function ShowLayer({
 /**
  * A selected instance of a site component, or a layer inside one: which
  * component it copies, a way to edit that component or detach, and each
- * component layer's text and visibility for this instance only.
+ * component layer's text and visibility for this instance only. `id` names
+ * one in a section's slot (and so one the CMS repeats), else the selection.
  */
-export function PageInstanceFields({ editor }: { editor: Editor }) {
+export function PageInstanceFields({
+  editor,
+  id,
+}: {
+  editor: Editor;
+  id?: string;
+}) {
   const actions = useSiteComponentActions(editor);
-  const found = actions?.around(editor.selected);
-  if (!(actions && found)) {
+  const found = actions?.around(id ?? editor.selected);
+  // In a slot's list, only on the instance itself, not each layer in it.
+  if (!(actions && found) || (id && found.instance.id !== id)) {
     return null;
   }
   const { component, instance } = found;

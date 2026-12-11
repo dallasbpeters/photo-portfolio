@@ -117,15 +117,17 @@ it("builds a collection, adds an item, and shows it on a collection page", async
     "Words from the CMS"
   );
   await act(() => page.getByRole("checkbox", { name: "Published" }).click());
-  await click("button", "Add item");
-  expect(store.items).toMatchObject([
-    {
-      slug: "first-post",
-      status: "published",
-      title: "First post",
-      values: { summary: "Words from the CMS" },
-    },
-  ]);
+  // It adds itself once it has a title, and saves each change after.
+  await expect
+    .poll(() => store.items)
+    .toMatchObject([
+      {
+        slug: "first-post",
+        status: "published",
+        title: "First post",
+        values: { summary: "Words from the CMS" },
+      },
+    ]);
 
   // Back on the page: make it the collection's page and bind the headline.
   await click("button", "Back to page");

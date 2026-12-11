@@ -21,6 +21,10 @@ import {
   remapInteractions,
 } from "../../../config/pageInteractions.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import {
+  mapSectionElements,
+  patchSectionElement,
+} from "../../../config/sectionElements.js";
 import { newItemId } from "../io/newItemId";
 import type { usePageCanvas } from "./usePageCanvas";
 
@@ -80,6 +84,18 @@ export const instanceAround = (
     }
   }
   return null;
+};
+
+/** Every top layer in the page's sections: slots, chapters, the Stage. */
+const sectionTops = (page: PageDesign) => {
+  const tops: ReviewConceptElement[] = [];
+  for (const section of page.sections ?? []) {
+    mapSectionElements(section, (element) => {
+      tops.push(element);
+      return element;
+    });
+  }
+  return tops;
 };
 
 /** The component layers an instance can override: those with text. */
@@ -208,7 +224,31 @@ export const useSiteComponentActions = (editor: Editor) => {
   ) => {
     const visit = (element: ReviewConceptElement): ReviewConceptElement =>
       element.id === instanceId ? change(element) : mapChildren(element, visit);
-    writeElements(elements.map(visit));
+    if (!step) {
+      return;
+    }
+    // On the canvas, or in a section's slot (one the CMS fills as well).
+    write(
+      syncInstances(
+        {
+          ...resolved,
+          concept: withStep(concept, at, {
+            ...step,
+            elements: elements.map(visit),
+          }),
+          ...(resolved.sections
+            ? {
+                sections: patchSectionElement(
+                  resolved.sections,
+                  instanceId,
+                  change
+                ),
+              }
+            : {}),
+        },
+        site.components
+      )
+    );
   };
   const setOverride = (
     instanceId: string,
@@ -247,7 +287,11 @@ export const useSiteComponentActions = (editor: Editor) => {
     changeInstance(instanceId, ({ instance: _gone, ...rest }) => rest);
   return {
     around: (id: string | null) =>
-      instanceAround(elements, site.components, id),
+      instanceAround(
+        [...elements, ...sectionTops(resolved)],
+        site.components,
+        id
+      ),
     canMake: fitsInInstance(roots) && !editor.playing,
     components: site.components,
     detach,

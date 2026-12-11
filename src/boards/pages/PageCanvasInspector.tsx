@@ -510,8 +510,12 @@ export function PageCanvasInspector({
     editor.page.cms,
     siteCms?.content?.collections ?? []
   );
+  // A site component in the slot keeps its own text and Show per copy.
   const slotCms = (elementId: string) => (
-    <CmsSectionFields editor={editor} elementId={elementId} />
+    <>
+      <PageInstanceFields editor={editor} id={elementId} />
+      <CmsSectionFields editor={editor} elementId={elementId} />
+    </>
   );
   // One thing at a time, as Framer's panel: a layer, else a section, else the page.
   const section =

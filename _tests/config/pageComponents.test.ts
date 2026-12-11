@@ -203,3 +203,31 @@ it("hides a layer in a card's slot, and refuses a selection too big for one inst
   }
   expect(fitsInInstance([deep])).toBe(false);
 });
+
+it("refills an instance in a section's slot, the CMS's lists too, with its overrides", () => {
+  const instance = {
+    ...createInstance(component, "slotted"),
+    instance: { of: "card", overrides: { title: { text: "From the slot" } } },
+  };
+  const page: PageDesign = {
+    ...card,
+    component: undefined,
+    concept: { ...card.concept, elements: [] },
+    sections: [
+      {
+        anchor: "list",
+        body: "",
+        eyebrow: "",
+        heading: "",
+        href: "",
+        id: "s",
+        linkLabel: "",
+        placement: "section",
+        slot: { elements: [instance] },
+      },
+    ],
+  };
+  const [slotted] =
+    syncInstances(page, [component]).sections?.[0]?.slot?.elements ?? [];
+  expect(slotted?.group?.elements[0]?.text).toBe("From the slot");
+});
