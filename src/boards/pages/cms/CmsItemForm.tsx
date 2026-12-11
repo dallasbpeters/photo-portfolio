@@ -413,6 +413,7 @@ export function CmsItemForm({
                   {field.type === "link" ? (
                     <CmsLinkWords
                       fieldId={field.id}
+                      fieldName={field.name}
                       onChange={(key, value) =>
                         setDraft((d) => ({
                           ...d,

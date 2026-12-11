@@ -10,10 +10,12 @@ import {
  */
 export function CmsLinkWords({
   fieldId,
+  fieldName,
   onChange,
   values,
 }: {
   fieldId: string;
+  fieldName: string;
   onChange: (key: string, value: string) => void;
   values: Record<string, CmsValue>;
 }) {
@@ -33,6 +35,7 @@ export function CmsLinkWords({
           <label className="cms-item__link-word" key={part.key}>
             <span>{part.label}</span>
             <input
+              aria-label={`${fieldName} · ${part.label.toLowerCase()}`}
               className="cms-item__input"
               onChange={(e) => onChange(part.key, e.target.value)}
               placeholder={part.hint}

@@ -132,6 +132,21 @@ const cornerCircle = (
   };
 };
 
+const BUILT_IN = new Set(["title", "slug"]);
+const LINK_PART = /^(.+)\.(text|title)$/;
+
+/** Whether the collection has this field (a link's text or title counts). */
+const fieldOf = (
+  collection: CmsCollection | undefined,
+  field: string
+): boolean => {
+  if (!collection || BUILT_IN.has(field)) {
+    return true;
+  }
+  const id = LINK_PART.exec(field)?.[1] ?? field;
+  return collection.fields.some((f) => f.id === id);
+};
+
 /** One prop of a component filled from an item's field. */
 const bindProp = (
   element: ReviewConceptElement,
@@ -142,6 +157,11 @@ const bindProp = (
 ): ReviewConceptElement => {
   const value = fieldValue(item, field);
   const words = () => valueAsText(value, fieldType(collection, field));
+  // A field the item's collection doesn't have (one picked from another
+  // collection) leaves the layer as designed rather than blanking it.
+  if (!fieldOf(collection, field)) {
+    return element;
+  }
   if (prop === "text") {
     return withWords(element, words());
   }

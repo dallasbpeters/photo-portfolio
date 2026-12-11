@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 import type { CmsList } from "../../../../config/cmsBinding.js";
 import type { CmsCollection } from "../../../../config/cmsModel.js";
+import { chapterCmsKey } from "../../../../config/cmsSections.js";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import { layerText } from "../../../../config/conceptKinds.js";
 import { everyElement } from "../../../../config/conceptSlots.js";
@@ -98,8 +99,16 @@ export function CmsSectionFields({
   const tops = sectionTops(sections);
   const isTop = tops.some((el) => el.id === elementId);
   const holder = sections.find((s) => findSectionElement([s], elementId));
+  // A component in a Story chapter reads the item its chapter shows; any
+  // other, its section's (config/cmsBinding.ts fills them the same way).
+  const chapter = holder?.story?.chapters.find((c) =>
+    everyElement(c.slot?.elements ?? []).some((el) => el.id === elementId)
+  );
+  const bound = editor.page.cms?.sections;
   const sectionSource = holder
-    ? editor.page.cms?.sections?.[holder.id]?.collectionId
+    ? ((chapter
+        ? bound?.[chapterCmsKey(holder.id, chapter.id)]?.collectionId
+        : undefined) ?? bound?.[holder.id]?.collectionId)
     : undefined;
   const repeat = (collectionId: string) => {
     const group = createConceptElement("group", editor.doc);

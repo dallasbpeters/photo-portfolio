@@ -41,6 +41,7 @@ import { StyleLink, StylePicker } from "./ConceptStyleLink";
 import { ConceptTableFields } from "./ConceptTableFields";
 import { ConceptTooltipFields } from "./ConceptTooltipFields";
 import { TypeGroup } from "./ConceptTypeGroup";
+import { EditableContent } from "./EditableContent";
 import { ElementExtras } from "./elementExtras";
 import type { ElementFieldsProps } from "./elementFieldsProps";
 import { useElementFocus } from "./elementFocus";
@@ -96,35 +97,6 @@ const summaryOf = (element: ReviewConceptElement): string => {
     ? `${text.slice(0, SUMMARY_LENGTH)}…`
     : text;
 };
-
-function EditableContent({
-  canEditProp,
-  element,
-  onChange,
-}: {
-  canEditProp: (prop: ConceptStyleProp) => boolean;
-  element: ReviewConceptElement;
-  onChange: (patch: Patch) => void;
-}) {
-  const titled = element.kind === "card" || element.kind === "alert";
-  const showCardTitle = titled && (canEditProp("title") || canEditProp("text"));
-  const showCardBody = titled && (canEditProp("body") || canEditProp("text"));
-  let showText = canEditProp("text");
-  if (titled) {
-    showText = showCardTitle || showCardBody;
-  } else if (element.kind === "panel") {
-    showText = canEditProp("headerText");
-  }
-  return showText ? (
-    <ReviewConceptContentField
-      element={element}
-      onChange={onChange}
-      showBody={showCardBody}
-      showTitle={showCardTitle}
-      showWords={canEditProp("wordStyles")}
-    />
-  ) : null;
-}
 
 function ContentGroup({
   canEditProp,

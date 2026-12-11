@@ -227,6 +227,14 @@ it("leaves out a button its item gives no words", () => {
   });
   const [empty] = bindPage(page, content(""), item("")).concept.elements;
   expect(empty?.cmsEmpty).toBe(true);
+  // A field from another collection leaves it as designed, not hidden.
+  const elsewhere = {
+    ...page,
+    cms: { ...page.cms, props: { go: { text: "other" } } },
+  };
+  const [kept] = bindPage(elsewhere, content(""), item("")).concept.elements;
+  expect(kept?.cmsEmpty).toBeUndefined();
+  expect(kept?.text).toBe("Designed");
   const [said] = bindPage(page, content("Read more"), item("Read more")).concept
     .elements;
   expect(said?.cmsEmpty).toBeUndefined();

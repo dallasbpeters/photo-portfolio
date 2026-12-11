@@ -86,9 +86,21 @@ it("links a CMS item to another, found by searching the link field, as Framer's 
   expect(list?.closest(".cms-item")).toBeNull();
   await option.click();
   await expect.element(field).toHaveValue("Articles · Launch notes");
+  // The link's own words and title, under its address.
+  await userEvent.fill(
+    page.getByRole("textbox", { name: "Read next · text" }),
+    "Sign up"
+  );
+  await userEvent.fill(
+    page.getByRole("textbox", { name: "Read next · title" }),
+    "Start free"
+  );
   await act(() => page.getByRole("button", { name: "Save item" }).click());
   await expect.poll(() => save.mock.calls.length).toBe(1);
-  expect(save.mock.calls[0]?.[1].values.more).toBe(`cms:${LAUNCH}`);
+  const saved = save.mock.calls[0]?.[1].values;
+  expect(saved?.more).toBe(`cms:${LAUNCH}`);
+  expect(saved?.["more.text"]).toBe("Sign up");
+  expect(saved?.["more.title"]).toBe("Start free");
 });
 
 it("makes a Text field Rich text from the item itself, and the editor opens in place", async () => {
@@ -377,4 +389,58 @@ it("fills a chapter's slot from the CMS: the first card the template, one per it
   expect(slot?.elements[0]?.group?.elements.map((e) => e.id)).toEqual([
     "card-a",
   ]);
+});
+
+it("shows a slot button's CMS words where they come from, not a box to type in", async () => {
+  const go = { ...createConceptElement("button"), id: "go", text: "Start now" };
+  const [story] = cleanPageSections([
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      cms: {
+        bindings: {},
+        lists: {},
+        props: { go: { text: "more.text" } },
+      },
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: story
+        ? [
+            {
+              ...story,
+              story: {
+                ...(story.story as NonNullable<typeof story.story>),
+                chapters: chapters.map((c, i) =>
+                  i === 0 ? { ...c, slot: { elements: [go] } } : c
+                ),
+              },
+            },
+          ]
+        : [],
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  const toggle = [
+    ...host.querySelectorAll<HTMLButtonElement>(
+      ".review-concepts__element-toggle"
+    ),
+  ].find((b) => b.textContent?.toLowerCase().includes("button"));
+  await act(() => toggle?.click());
+  await expect
+    .element(page.getByText("From the CMS · Read next · text"))
+    .toBeInTheDocument();
+  expect(
+    [
+      ...host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        "input, textarea"
+      ),
+    ].some((field) => field.value === "Start now")
+  ).toBe(false);
 });

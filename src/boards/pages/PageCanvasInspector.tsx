@@ -17,13 +17,15 @@ import { NestedGridPlacement } from "./NestedGridPlacement";
 import { PageContentFields } from "./PageContentFields";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { layerText } from "../../../config/conceptKinds.js";
-import { ElementExtras } from "../../components/admin/elementExtras";
+import { CmsWords, ElementExtras } from "../../components/admin/elementExtras";
 import { CanvasVariantLayerFields } from "./CanvasVariantLayerFields";
 import {
   CmsLayerFields,
   CmsPageOf,
   CmsSectionFields,
 } from "./cms/CmsLayerFields";
+import { cmsWordsFrom } from "./cms/cmsWordsFrom";
+import { useSiteCms } from "./cms/SiteCms";
 import { KitComponentSave } from "./KitComponentSave";
 import {
   PageBreakpointHeight,
@@ -503,6 +505,11 @@ export function PageCanvasInspector({
   sectionsOnCanvas?: boolean;
 }) {
   const { pick, setPick } = useSectionSelection();
+  const siteCms = useSiteCms();
+  const wordsFrom = cmsWordsFrom(
+    editor.page.cms,
+    siteCms?.content?.collections ?? []
+  );
   const slotCms = (elementId: string) => (
     <CmsSectionFields editor={editor} elementId={elementId} />
   );
@@ -521,43 +528,45 @@ export function PageCanvasInspector({
       {/* Each component in a slot gets its CMS place: repeat it for a
           collection's items, and each property from a field. */}
       <ElementExtras.Provider value={slotCms}>
-        <VariantsEditedElsewhere.Provider value>
-          <StackEditedElsewhere.Provider value>
-            {editor.selection.length > 1 ? (
-              <p className="page-builder__hint" role="status">
-                {editor.selection.length} layers selected. Dragging, arrow keys,
-                ⌘D and Delete act on all of them; the fields below edit the
-                first.
-              </p>
-            ) : null}
-            {editor.element && inInstance ? (
-              <PageInstanceFields editor={editor} />
-            ) : null}
-            {editor.element && !inInstance ? (
-              <ElementSettings
-                editor={editor}
-                onEditComponent={onEditComponent}
-              />
-            ) : null}
-            {section ? (
-              <SectionPopover
-                docked
-                editor={editor}
-                onCanvas
-                onClose={() => setPick(null)}
-                pick={section}
-              />
-            ) : null}
-            {editor.element || section ? null : (
-              <StackEditedElsewhere.Provider value={false}>
-                <PageSettings
+        <CmsWords.Provider value={wordsFrom}>
+          <VariantsEditedElsewhere.Provider value>
+            <StackEditedElsewhere.Provider value>
+              {editor.selection.length > 1 ? (
+                <p className="page-builder__hint" role="status">
+                  {editor.selection.length} layers selected. Dragging, arrow
+                  keys, ⌘D and Delete act on all of them; the fields below edit
+                  the first.
+                </p>
+              ) : null}
+              {editor.element && inInstance ? (
+                <PageInstanceFields editor={editor} />
+              ) : null}
+              {editor.element && !inInstance ? (
+                <ElementSettings
                   editor={editor}
                   onEditComponent={onEditComponent}
                 />
-              </StackEditedElsewhere.Provider>
-            )}
-          </StackEditedElsewhere.Provider>
-        </VariantsEditedElsewhere.Provider>
+              ) : null}
+              {section ? (
+                <SectionPopover
+                  docked
+                  editor={editor}
+                  onCanvas
+                  onClose={() => setPick(null)}
+                  pick={section}
+                />
+              ) : null}
+              {editor.element || section ? null : (
+                <StackEditedElsewhere.Provider value={false}>
+                  <PageSettings
+                    editor={editor}
+                    onEditComponent={onEditComponent}
+                  />
+                </StackEditedElsewhere.Provider>
+              )}
+            </StackEditedElsewhere.Provider>
+          </VariantsEditedElsewhere.Provider>
+        </CmsWords.Provider>
       </ElementExtras.Provider>
     </aside>
   );
