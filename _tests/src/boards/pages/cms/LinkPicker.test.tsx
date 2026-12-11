@@ -2,12 +2,16 @@ import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { CmsContent } from "../../../../../config/cmsBinding.js";
-import { createConcept } from "../../../../../config/conceptDefaults.js";
+import {
+  createConcept,
+  createConceptElement,
+} from "../../../../../config/conceptDefaults.js";
 import { cleanPageSections } from "../../../../../config/pageSections.js";
 import {
   cleanup,
   host,
   kit,
+  latest,
   mount,
 } from "../../../../../src/boards/pages/pageCanvasTestHarness";
 import { siteCmsApi } from "../../../../../src/services/siteCmsService";
@@ -254,4 +258,56 @@ it("picks an icon for an item's Icon field from the page's icon set", async () =
   await expect.poll(() => save.mock.calls.length).toBe(1);
   expect(typeof save.mock.calls[0]?.[1].values.glyph).toBe("string");
   expect(name).toBeTruthy();
+});
+
+it("repeats a card in a chapter's slot for each CMS item, set from the slot's own list", async () => {
+  const card = {
+    ...createConceptElement("card"),
+    id: "promo",
+    text: "Title\nBody",
+  };
+  const [story] = cleanPageSections([
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: story
+        ? [
+            {
+              ...story,
+              story: {
+                ...(story.story as NonNullable<typeof story.story>),
+                chapters: chapters.map((c, i) =>
+                  i === 0 ? { ...c, slot: { elements: [card] } } : c
+                ),
+              },
+            },
+          ]
+        : [],
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  // Open the card in the chapter's slot list.
+  const toggle = [
+    ...host.querySelectorAll<HTMLButtonElement>(
+      ".review-concepts__element-toggle"
+    ),
+  ].find((b) => b.textContent?.toLowerCase().includes("card"));
+  await act(() => toggle?.click());
+  await page.getByRole("combobox", { name: "Repeat for each item in" }).click();
+  await page.getByRole("option", { exact: true, name: "Articles" }).click();
+  await expect
+    .poll(() => Object.values(latest?.cms?.lists ?? {})[0]?.collectionId)
+    .toBe(ARTICLES);
+  const slot = latest?.sections?.[0]?.story?.chapters[0]?.slot?.elements[0];
+  expect(slot?.kind).toBe("group");
+  expect(slot?.group?.elements[0]?.id).toBe("promo");
 });

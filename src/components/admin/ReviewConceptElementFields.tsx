@@ -41,6 +41,7 @@ import { StyleLink, StylePicker } from "./ConceptStyleLink";
 import { ConceptTableFields } from "./ConceptTableFields";
 import { ConceptTooltipFields } from "./ConceptTooltipFields";
 import { TypeGroup } from "./ConceptTypeGroup";
+import { ElementExtras } from "./elementExtras";
 import type { ElementFieldsProps } from "./elementFieldsProps";
 import { useElementFocus } from "./elementFocus";
 import { PanelHeaderFields } from "./PanelHeaderFields";
@@ -466,6 +467,7 @@ export function ReviewConceptElementFields({
       ? [...componentPropsOf(linkedStyle), ...alwaysEditable(element.kind)]
       : componentPropOptionsForKind(element.kind)
   );
+  const extras = useContext(ElementExtras);
   const canEditProp = (prop: ConceptStyleProp) =>
     lookOnly || showAllProps || allowedProps.has(prop);
   const canEditAnyProp = (...props: ConceptStyleProp[]) =>
@@ -587,6 +589,10 @@ export function ReviewConceptElementFields({
         ) : null}
         {open || lookOnly ? (
           <div className="review-concepts__element-body" id={bodyId}>
+            {/* A component in a slot: the editor's own fields for it first
+                (its CMS place in the page builder). A layer's own panel
+                draws these itself (depth 0). */}
+            {depth > 0 && extras && !lookOnly ? extras(element.id) : null}
             {!lookOnly &&
             element.kind !== "tooltip" &&
             canEditProp("tooltip") ? (
