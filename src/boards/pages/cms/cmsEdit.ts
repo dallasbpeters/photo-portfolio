@@ -6,6 +6,10 @@ import {
   ITEM_LINK,
   type PageCms,
 } from "../../../../config/cmsBinding.js";
+import {
+  CARD_SETTING_FIELD_TYPES,
+  type CardSettingField,
+} from "../../../../config/cmsCardSettings.js";
 import type {
   CmsCollection,
   CmsFieldType,
@@ -172,13 +176,16 @@ const TEXT_TYPES: CmsFieldType[] = [
 /** The fields a layer can show, as choices for a select. */
 export const bindableFields = (
   collection: CmsCollection,
-  to: CmsBindTarget | "icon" | "toggle"
-): { label: string; value: string }[] =>
-  to === "icon" || to === "toggle"
-    ? collection.fields
-        .filter((f) => f.type === to)
-        .map((f) => ({ label: f.name, value: f.id }))
-    : bindableFieldsOf(collection, to);
+  to: CmsBindTarget | "icon" | CardSettingField
+): { label: string; value: string }[] => {
+  if (to === "text" || to === "image") {
+    return bindableFieldsOf(collection, to);
+  }
+  const types = to === "icon" ? ["icon"] : (CARD_SETTING_FIELD_TYPES[to] ?? []);
+  return collection.fields
+    .filter((f) => types.includes(f.type))
+    .map((f) => ({ label: f.name, value: f.id }));
+};
 
 const bindableFieldsOf = (
   collection: CmsCollection,

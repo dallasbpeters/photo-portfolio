@@ -55,7 +55,7 @@ const page = (cms: PageDesign["cms"]): PageDesign => ({
 });
 
 it("offers each kind its own props", () => {
-  expect(cmsPropsOf("card")).toEqual([
+  expect(cmsPropsOf("card").slice(0, 6)).toEqual([
     "title",
     "body",
     "media",
@@ -63,10 +63,12 @@ it("offers each kind its own props", () => {
     "icon",
     "expand",
   ]);
+  expect(cmsPropsOf("card")).toContain("iconColor");
   expect(cmsPropsOf("image")).toEqual(["image"]);
   // A button's words and its icon; an icon layer its icon alone.
-  expect(cmsPropsOf("button")).toEqual(["text", "icon"]);
-  expect(cmsPropsOf("icon")).toEqual(["icon"]);
+  expect(cmsPropsOf("button").slice(0, 2)).toEqual(["text", "icon"]);
+  expect(cmsPropsOf("button")).toContain("iconColor");
+  expect(cmsPropsOf("icon")).toEqual(["icon", "iconColor", "iconSize"]);
   expect(cmsPropsOf("group")).toEqual([]);
 });
 
@@ -181,4 +183,50 @@ it("fills a card's background picture, its icon and its corner circle per item",
   expect(copies.map((c) => c.iconName)).toEqual(["Rocket01", "Rocket01"]);
   // On draws a circle; off takes it away.
   expect(copies.map((c) => Boolean(c.cardLook?.expand))).toEqual([true, false]);
+});
+
+it("fills a card's colors, ring and gradient from Color and Number fields", () => {
+  const looks: CmsCollection = {
+    fields: [
+      { id: "tint", name: "Tint", type: "color" },
+      { id: "ink", name: "Ink", type: "color" },
+      { id: "round", name: "Round", type: "number" },
+      { id: "ringed", name: "Ringed", type: "toggle" },
+    ],
+    id: "looks",
+    name: "Looks",
+    slug: "looks",
+  };
+  const entry: CmsItem = {
+    collectionId: "looks",
+    id: "l1",
+    slug: "l-1",
+    sortOrder: 1,
+    status: "published",
+    title: "Look",
+    values: { ink: "#ff0000", ringed: true, round: 24, tint: "#041045" },
+  };
+  let cms = withProp(undefined, card.id, "cardColor", "tint");
+  cms = withProp(cms, card.id, "iconColor", "ink");
+  cms = withProp(cms, card.id, "radius", "round");
+  cms = withProp(cms, card.id, "ring", "ringed");
+  cms = withProp(cms, card.id, "ringFrom", "ink");
+  cms = withProp(cms, card.id, "gradientFrom", "tint");
+  cms = withProp(cms, card.id, "gradientTo", "ink");
+  cms = {
+    ...(cms as NonNullable<typeof cms>),
+    lists: { [list.id]: { collectionId: "looks", limit: 10 } },
+  };
+  const kept = cleanPageCms(cms, new Set([list.id, card.id]));
+  const [copy] =
+    bindPage(
+      page(kept ?? undefined),
+      { collections: [looks], items: [entry] },
+      null
+    ).concept.elements[0]?.group?.elements ?? [];
+  expect(copy?.background).toBe("#041045");
+  expect(copy?.iconColor).toBe("#ff0000");
+  expect(copy?.radius).toBe(24);
+  expect(copy?.cardLook?.ring?.colors[0]).toBe("#ff0000");
+  expect(copy?.cardLook?.fill?.colors).toEqual(["#041045", "#ff0000"]);
 });

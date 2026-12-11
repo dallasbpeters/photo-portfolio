@@ -1,4 +1,5 @@
 import { cleanCardLook, withCardLook } from "./cardLook.js";
+import { CARD_SETTINGS, isCardSetting } from "./cmsCardSettings.js";
 import {
   CMS_HREF,
   cmsHref,
@@ -16,7 +17,12 @@ import {
   type CmsValue,
   fieldValue,
 } from "./cmsModel.js";
-import { type CmsProp, type CmsPropFields, cleanCmsProps } from "./cmsProps.js";
+import {
+  CMS_PROPS,
+  type CmsProp,
+  type CmsPropFields,
+  cleanCmsProps,
+} from "./cmsProps.js";
 import {
   chapterCmsKey,
   cleanSectionCms,
@@ -355,6 +361,9 @@ const bindProp = (
   if (prop === "expand") {
     return cornerCircle(element, value);
   }
+  if (isCardSetting(prop)) {
+    return CARD_SETTINGS[prop].set(element, value);
+  }
   if (prop === "icon") {
     // An icon by its name, its drawing found where the page is drawn.
     return typeof value === "string" && value
@@ -409,11 +418,11 @@ const bindProps = (
   item: CmsItem,
   collection: CmsCollection | undefined
 ): ReviewConceptElement =>
-  Object.entries(props ?? {}).reduce(
-    (next, [prop, field]) =>
-      field ? bindProp(next, prop as CmsProp, field, item, collection) : next,
-    element
-  );
+  // In CMS_PROPS order: a card's media before the settings that shape it.
+  CMS_PROPS.reduce((next, prop) => {
+    const field = props?.[prop];
+    return field ? bindProp(next, prop, field, item, collection) : next;
+  }, element);
 
 /** An item's link target: a URL field, or the item's own page. */
 const linkFor = (

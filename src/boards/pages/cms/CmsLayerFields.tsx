@@ -1,11 +1,6 @@
 import { type ReactNode, useState } from "react";
 import type { CmsList } from "../../../../config/cmsBinding.js";
 import type { CmsCollection } from "../../../../config/cmsModel.js";
-import {
-  CMS_PROP_LABELS,
-  cmsPropsOf,
-  cmsPropTarget,
-} from "../../../../config/cmsProps.js";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import { layerText } from "../../../../config/conceptKinds.js";
 import { everyElement } from "../../../../config/conceptSlots.js";
@@ -21,17 +16,15 @@ import { PageNumber, PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";
 import { InsideFields, shortName, TabsFilterFields } from "./CmsInsideFields";
+import { CmsPropSelects } from "./CmsPropSelects";
 import {
-  bindableFields,
   itemLinkOptions,
   linkFields,
   listAround,
   listOwnerAround,
-  propField,
   withLink,
   withList,
   withPageOf,
-  withProp,
 } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
 import { usePageLinkOptions } from "./SiteLinkSelect";
@@ -249,22 +242,12 @@ function CmsFields({
       ) : null}
       {source ? (
         <>
-          {cmsPropsOf(element.kind).map((prop) => (
-            <PageSelect
-              key={prop}
-              label={`${CMS_PROP_LABELS[prop]} from`}
-              onChange={(field) =>
-                setCms(
-                  withProp(own, element.id, prop, field === NONE ? null : field)
-                )
-              }
-              options={[
-                { label: "Designed", value: NONE },
-                ...bindableFields(source, cmsPropTarget(prop)),
-              ]}
-              value={propField(own, element.id, prop) ?? NONE}
-            />
-          ))}
+          <CmsPropSelects
+            element={element}
+            own={own}
+            setCms={setCms}
+            source={source}
+          />
           <PageSelect
             label="Links to"
             onChange={(field) =>

@@ -1,3 +1,10 @@
+import {
+  CARD_SETTING_KEYS,
+  CARD_SETTINGS,
+  type CardSettingField,
+  type CardSettingKey,
+  isCardSetting,
+} from "./cmsCardSettings.js";
 import type { ReviewConceptElementKind } from "./reviewConcept.js";
 
 /**
@@ -8,7 +15,7 @@ import type { ReviewConceptElementKind } from "./reviewConcept.js";
  * inside a collection list, its copy's item (config/cmsBinding.ts).
  */
 
-export const CMS_PROPS = [
+const BASE_PROPS = [
   "text",
   "title",
   "body",
@@ -18,10 +25,16 @@ export const CMS_PROPS = [
   "icon",
   "expand",
 ] as const;
-export type CmsProp = (typeof CMS_PROPS)[number];
+/** Every prop, in the order they are filled: a card's settings last, so
+ *  they shape the picture its media prop has just put in. */
+export const CMS_PROPS = [...BASE_PROPS, ...CARD_SETTING_KEYS] as const;
+export type CmsProp = (typeof BASE_PROPS)[number] | CardSettingKey;
 
 /** Each prop's name in the inspector. */
 export const CMS_PROP_LABELS: Record<CmsProp, string> = {
+  ...(Object.fromEntries(
+    CARD_SETTING_KEYS.map((key) => [key, CARD_SETTINGS[key].label])
+  ) as Record<CardSettingKey, string>),
   background: "Background picture",
   body: "Body",
   expand: "Corner circle",
@@ -35,7 +48,10 @@ export const CMS_PROP_LABELS: Record<CmsProp, string> = {
 /** Whether a prop shows a field as words, a picture or an icon. */
 export const cmsPropTarget = (
   prop: CmsProp
-): "icon" | "image" | "text" | "toggle" => {
+): "icon" | "image" | "text" | "toggle" | CardSettingField => {
+  if (isCardSetting(prop)) {
+    return CARD_SETTINGS[prop].reads;
+  }
   if (prop === "icon") {
     return "icon";
   }
@@ -46,6 +62,19 @@ export const cmsPropTarget = (
     ? "image"
     : "text";
 };
+
+/** A button's look a field can set (cmsCardSettings.ts, shared with cards). */
+const BUTTON_SETTINGS: CardSettingKey[] = [
+  "cardColor",
+  "textColor",
+  "borderColor",
+  "iconColor",
+  "borderWidth",
+  "radius",
+  "paddingX",
+  "paddingY",
+  "iconSize",
+];
 
 /** Kinds that draw an icon a CMS Icon field can set. */
 const ICONS = new Set<ReviewConceptElementKind>(["icon", "button"]);
@@ -68,18 +97,28 @@ export const cmsPropsOf = (kind: ReviewConceptElementKind): CmsProp[] => {
   if (kind === "card") {
     // Its words, a picture across the top or behind them, its icon, and
     // whether its corner circle shows.
-    return ["title", "body", "media", "background", "icon", "expand"];
+    // ...and every other setting of its look (cmsCardSettings.ts).
+    return [
+      "title",
+      "body",
+      "media",
+      "background",
+      "icon",
+      "expand",
+      ...CARD_SETTING_KEYS,
+    ];
   }
   if (PICTURES.has(kind)) {
     return ["image"];
   }
   if (kind === "icon") {
-    return ["icon"];
+    return ["icon", "iconColor", "iconSize"];
   }
   if (NO_PROPS.has(kind)) {
     return [];
   }
-  return ICONS.has(kind) ? ["text", "icon"] : ["text"];
+  // A button: its words, its icon, and its colors and size.
+  return ICONS.has(kind) ? ["text", "icon", ...BUTTON_SETTINGS] : ["text"];
 };
 
 export type CmsPropFields = Partial<Record<CmsProp, string>>;
