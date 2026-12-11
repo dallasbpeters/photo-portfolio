@@ -50,15 +50,16 @@ export function CardStudioField({
   const toolName = IMAGE_TOOLS.find((t) => t.id === studio?.tool)?.name;
   return (
     <>
-      <div className="page-builder__numbers">
+      {/* Two to a row only when there are two; one alone takes the row. */}
+      <div className={studio ? "page-builder__numbers" : undefined}>
         <button
           className="page-builder__button"
           onClick={() => setOpen(true)}
           type="button"
         >
           {studio
-            ? `Edit card background in Studio (${toolName ?? studio.tool})`
-            : "Make the card background in the Studio"}
+            ? `Edit in the Studio (${toolName ?? studio.tool})`
+            : "Make a background in the Studio"}
         </button>
         {studio ? (
           <button
@@ -66,7 +67,7 @@ export function CardStudioField({
             onClick={() => onChange(null)}
             type="button"
           >
-            Remove Studio background
+            Remove it
           </button>
         ) : null}
       </div>

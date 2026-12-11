@@ -570,3 +570,34 @@
   width: 1.5rem;
   height: 1.5rem;
 }
+
+/* ---- What folds shows what it holds: each component in a slot's list,
+   and each group folded inside another, sits on a lighter ground from its
+   name to its last setting. A component inside one steps lighter again,
+   so the nesting reads without a box drawn round it. */
+.page-builder .page-builder__inspector .review-concepts__element {
+  padding: 0.25rem 0.5rem 0.5rem;
+  background: color-mix(in oklch, var(--board-ink) 4%, transparent);
+  border: 0;
+  border-radius: 0.375rem;
+}
+.page-builder
+  .page-builder__inspector
+  .page-builder__section
+  .page-builder__section,
+.page-builder
+  .page-builder__inspector
+  .review-concepts__element
+  .page-builder__section {
+  padding-inline: 0.5rem;
+  background: color-mix(in oklch, var(--board-ink) 4%, transparent);
+  border-radius: 0.375rem;
+}
+.page-builder
+  .page-builder__inspector
+  .page-builder__section
+  .page-builder__section
+  + .page-builder__section {
+  margin-top: 0.25rem;
+  border-top: 0;
+}

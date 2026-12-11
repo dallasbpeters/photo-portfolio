@@ -1,10 +1,12 @@
-import { useContext, useId, useState } from "react";
+import { createContext, useContext, useId, useState } from "react";
+import { STAGE_FRONT_CARD } from "../../../config/cmsSections.js";
 import { cleanSlot } from "../../../config/conceptSlots.js";
 import type {
   FramerControl,
   FramerValue,
 } from "../../../config/framerComponent.js";
 import { cleanElement } from "../../../config/reviewConcept.js";
+import { sectionHref } from "../../../config/sectionHref.js";
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
@@ -12,12 +14,14 @@ import { CardShaderField } from "./CardShaderField";
 import { CardSlotField } from "./CardSlotField";
 import { CardStudioField } from "./CardStudioField";
 import { CardTitleWords } from "./CardTitleWords";
+import { LinkPicker } from "./cms/LinkPicker";
 import { StageCardCmsField } from "./cms/StageCardCms";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext, FramerImageField } from "./FramerImageField";
 import { HeadingSlotSwitch } from "./HeadingSlotSwitch";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
+import { StageCardGroups } from "./StageCardGroups";
 import {
   CardWidth,
   cardFieldAt,
@@ -107,13 +111,14 @@ function ArrayField({
   current: FramerValue | undefined;
   onChange: (v: FramerValue) => void;
 }) {
+  const fold = useContext(FoldGroups);
   const rows = Array.isArray(current) ? current : [];
   const item = control.control;
   if (!item) {
     return <StructuredValue label={label} onChange={onChange} value={rows} />;
   }
   return (
-    <PageSection title={label}>
+    <PageSection open={!fold} title={label}>
       {rows.map((row, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: Framer array values are positional and may be identical primitives.
         <div className="page-builder__framer-item" key={index}>
@@ -248,6 +253,7 @@ export function ControlField({
       control={control}
       current={current}
       label={label}
+      name={name}
       onChange={onChange}
     />
   );
@@ -257,10 +263,12 @@ function ComplexField({
   control,
   label,
   current,
+  name,
   onChange,
 }: {
   control: FramerControl;
   label: string;
+  name: string;
   current: FramerValue | undefined;
   onChange: (v: FramerValue) => void;
 }) {
@@ -289,6 +297,7 @@ function ComplexField({
         control={control}
         current={current}
         label={label}
+        name={name}
         onChange={onChange}
       />
     );
@@ -331,12 +340,23 @@ function ComplexField({
       />
     );
   }
-  const address = [
-    "link",
-    "file",
-    "componentinstance",
-    "eventhandler",
-  ].includes(control.type);
+  if (control.type === "link") {
+    // A link as every link is picked: a page, a CMS item, or a typed
+    // address (a bare domain becomes https://), never a box that drops what
+    // it doesn't recognise.
+    return (
+      <PageField label={label}>
+        <LinkPicker
+          label={label}
+          onChange={(href) => onChange(href ?? "")}
+          value={typeof current === "string" ? current : ""}
+        />
+      </PageField>
+    );
+  }
+  const address = ["file", "componentinstance", "eventhandler"].includes(
+    control.type
+  );
   if (
     !(address || ["string", "date"].includes(control.type)) &&
     typeof current !== "string"
@@ -368,14 +388,28 @@ function ComplexField({
  * An object's fields. A Stage card's are shown at the width being edited:
  * its font Align in Phone or Tablet view is that width's own (stageCardWidth).
  */
+/**
+ * Set around a long list of settings (the Stage header's): every group of
+ * them starts folded but the opening card's, the one most often edited.
+ */
+export const FoldGroups = createContext(false);
+
+/** A card with button words but no link it can use: its button is hidden. */
+const buttonWaits = (card: Record<string, FramerValue>) =>
+  typeof card.sectionCtaLabel === "string" &&
+  card.sectionCtaLabel.trim() !== "" &&
+  !(typeof card.sectionCtaUrl === "string" && sectionHref(card.sectionCtaUrl));
+
 function ObjectFields({
   control,
   label,
   current,
+  name,
   onChange,
 }: {
   control: FramerControl;
   label: string;
+  name: string;
   current: FramerValue | undefined;
   onChange: (v: FramerValue) => void;
 }) {
@@ -391,61 +425,77 @@ function ObjectFields({
     ),
     ...asObject(current),
   };
-  return (
-    <PageSection title={label}>
-      {Object.entries(controls)
-        // A card's per-width values are edited through its own fields.
-        .filter(([k]) => !(card && HIDDEN_CARD_KEYS.has(k)))
-        .map(([k, c]) =>
-          card && c.type === "cardwords" ? (
-            <CardTitleWords
-              key={k}
-              onChange={(v) => onChange(changeCardAt(obj, k, v, width))}
-              title={
-                typeof obj.sectionTitle === "string" ? obj.sectionTitle : ""
-              }
-              value={obj[k]}
-            />
-          ) : (
-            // On the opening card, a field the CMS can fill says so under it.
-            <StageCardCmsField key={k} prop={k}>
-              <ControlField
-                control={c}
-                name={k}
-                onChange={(v) =>
-                  onChange(
-                    card ? changeCardAt(obj, k, v, width) : { ...obj, [k]: v }
-                  )
-                }
-                value={card ? cardFieldAt(obj, k, width) : obj[k]}
-              />
-            </StageCardCmsField>
-          )
-        )}
-      {/* A card's slot can stand where its title is (a logo for the words). */}
-      {card && "sectionSlot" in controls ? (
-        <HeadingSlotSwitch
-          brandDoc={kit}
-          onChange={(slot) => {
-            const { sectionHeadingSlot: _old, ...rest } = obj;
-            onChange(
-              slot
-                ? {
-                    ...rest,
-                    sectionHeadingSlot: JSON.parse(
-                      JSON.stringify(slot)
-                    ) as FramerValue,
-                  }
-                : rest
-            );
-          }}
-          slot={
-            obj.sectionHeadingSlot
-              ? cleanSlot(obj.sectionHeadingSlot, -1, cleanElement)
-              : undefined
+  const fieldOf = (k: string, c: FramerControl) =>
+    card && c.type === "cardwords" ? (
+      <CardTitleWords
+        key={k}
+        onChange={(v) => onChange(changeCardAt(obj, k, v, width))}
+        title={typeof obj.sectionTitle === "string" ? obj.sectionTitle : ""}
+        value={obj[k]}
+      />
+    ) : (
+      // On the opening card, a field the CMS can fill says so under it.
+      <StageCardCmsField key={k} prop={k}>
+        <ControlField
+          control={c}
+          name={k}
+          onChange={(v) =>
+            onChange(card ? changeCardAt(obj, k, v, width) : { ...obj, [k]: v })
           }
+          value={card ? cardFieldAt(obj, k, width) : obj[k]}
         />
-      ) : null}
+      </StageCardCmsField>
+    );
+  const headingSwitch = (
+    <HeadingSlotSwitch
+      brandDoc={kit}
+      onChange={(slot) => {
+        const { sectionHeadingSlot: _old, ...rest } = obj;
+        onChange(
+          slot
+            ? {
+                ...rest,
+                sectionHeadingSlot: JSON.parse(
+                  JSON.stringify(slot)
+                ) as FramerValue,
+              }
+            : rest
+        );
+      }}
+      slot={
+        obj.sectionHeadingSlot
+          ? cleanSlot(obj.sectionHeadingSlot, -1, cleanElement)
+          : undefined
+      }
+    />
+  );
+  const fold = useContext(FoldGroups);
+  return (
+    <PageSection open={!fold || name === STAGE_FRONT_CARD} title={label}>
+      {card ? (
+        <StageCardGroups
+          after={{
+            Words: (
+              <>
+                {/* Its button shows only with both: say so, rather than
+                    draw nothing. */}
+                {buttonWaits(obj) ? (
+                  <p className="page-builder__hint">
+                    The button shows once it has a link: pick a page or paste an
+                    address in Button link.
+                  </p>
+                ) : null}
+                {/* Its slot can stand where its title is (a logo). */}
+                {"sectionSlot" in controls ? headingSwitch : null}
+              </>
+            ),
+          }}
+          field={(k) => fieldOf(k, controls[k] as FramerControl)}
+          keys={Object.keys(controls).filter((k) => !HIDDEN_CARD_KEYS.has(k))}
+        />
+      ) : (
+        Object.entries(controls).map(([k, c]) => fieldOf(k, c))
+      )}
     </PageSection>
   );
 }

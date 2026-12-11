@@ -88,10 +88,15 @@ it("offers the Studio for every Stage Menu card's background", async () => {
     version: 1,
     width: 900,
   });
+  // The card's picture settings are folded under its words: open them.
+  await page
+    .getByText("Picture and background", { exact: true })
+    .first()
+    .click();
   await expect
     .element(
       page
-        .getByRole("button", { name: "Make the card background in the Studio" })
+        .getByRole("button", { name: "Make a background in the Studio" })
         .first()
     )
     .toBeInTheDocument();

@@ -4,8 +4,9 @@ import { editableControls } from "../../../config/framerComponent.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { linksToContent } from "../../../config/stageHeader.js";
 import { StageCardCmsContext } from "./cms/StageCardCms";
-import { ControlField } from "./FramerControlField";
+import { ControlField, FoldGroups } from "./FramerControlField";
 import { FramerBrandContext } from "./FramerImageField";
+import { PageSection } from "./PageSection";
 import { CardWidth } from "./stageCardWidth";
 import { stageControls } from "./stageControls";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -48,11 +49,25 @@ export function StageHeaderFields({
         Point the menu's links at the {content.length} Content sections
       </button>
     ) : null;
+  const field = (name: string, control: (typeof fields)[number][1]) => (
+    // The opening card's fields can each come from the CMS item the
+    // header shows (StageCardCms.tsx).
+    <StageCardCmsContext.Provider
+      key={name}
+      value={name === STAGE_FRONT_CARD ? { editor, section } : null}
+    >
+      <ControlField
+        control={control}
+        name={name}
+        onChange={(value) => set(name, value)}
+        value={props[name]}
+      />
+    </StageCardCmsContext.Provider>
+  );
   return (
     <FramerBrandContext.Provider value={editor.doc ?? null}>
       {/* A card's font Align in Phone or Tablet view is that width's own. */}
       <CardWidth.Provider value={editor.breakpoint}>
-        {linkButton}
         {/* Its opening card's words, written for the page around it. */}
         <WriteForPage
           busy={writer.busy}
@@ -70,21 +85,23 @@ export function StageHeaderFields({
             );
           }}
         />
-        {fields.map(([name, control]) => (
-          // The opening card's fields can each come from the CMS item the
-          // header shows (StageCardCms.tsx).
-          <StageCardCmsContext.Provider
-            key={name}
-            value={name === STAGE_FRONT_CARD ? { editor, section } : null}
-          >
-            <ControlField
-              control={control}
-              name={name}
-              onChange={(value) => set(name, value)}
-              value={props[name]}
-            />
-          </StageCardCmsContext.Provider>
-        ))}
+        <FoldGroups.Provider value>
+          {fields
+            .filter(([, control]) => control.type !== "cardslot")
+            .map(([name, control]) => field(name, control))}
+          {/* The menu's own four slots, together and folded: rarely used. */}
+          <PageSection open={false} title="Menu slots">
+            <p className="page-builder__hint">
+              The panel slots show inside the open menu: open it with ☰ on the
+              page, or in Preview, to see what they hold.
+            </p>
+            {fields
+              .filter(([, control]) => control.type === "cardslot")
+              .map(([name, control]) => field(name, control))}
+          </PageSection>
+        </FoldGroups.Provider>
+        {/* Rarely needed, so last: the menu's links set from the page. */}
+        {linkButton}
       </CardWidth.Provider>
     </FramerBrandContext.Provider>
   );

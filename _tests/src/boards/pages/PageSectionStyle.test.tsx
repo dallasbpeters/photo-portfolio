@@ -296,7 +296,8 @@ it("draws the Stage Menu's header slots on the canvas, with fields for all four"
       "Panel bottom slot",
     ].map((label) =>
       expect
-        .element(page.getByText(label, { exact: true }).first())
+        // Each named with where it shows ("… (beside the logo)").
+        .element(page.getByText(label, { exact: false }).first())
         .toBeInTheDocument()
     )
   );

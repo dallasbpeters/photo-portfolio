@@ -169,6 +169,11 @@ it("connects each of a Stage header's opening card fields to the CMS under the f
   await expect
     .element(page.getByRole("combobox", { name: "Title from the CMS" }))
     .toBeInTheDocument();
+  // The card's picture settings are folded under its words: open them.
+  await page
+    .getByText("Picture and background", { exact: true })
+    .first()
+    .click();
   for (const name of [
     "Body from the CMS",
     "Card image from the CMS",

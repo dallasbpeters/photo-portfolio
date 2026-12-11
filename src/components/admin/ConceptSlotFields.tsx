@@ -131,7 +131,7 @@ function SlotPlaceField({
     return null;
   }
   return (
-    <ConceptField label="Place">
+    <ConceptField label="Place" wide>
       <ConceptSelect
         label={`${label} place`}
         onChange={(place) =>

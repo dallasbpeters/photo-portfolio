@@ -38,6 +38,8 @@ export function CardSlotField({
         label={label}
         listLabel={label === "Card slot" ? "In the card" : "In the slot"}
         onChange={save}
+        // A card's slot sits among its words; the menu's slots have none.
+        placeable={label === "Card slot"}
         slot={slot}
       />
       {/* A whole section, as one group: its words and its parts. */}
