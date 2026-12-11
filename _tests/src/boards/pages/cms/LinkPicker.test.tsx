@@ -76,6 +76,10 @@ it("links a CMS item to another, found by searching the link field, as Framer's 
   const option = page.getByRole("option", { name: LAUNCH_ROW });
   await expect.element(option).toBeVisible();
   expect(host.textContent).toContain("/articles/launch");
+  // On the window, over the form: nothing around the field clips it.
+  const list = host.querySelector<HTMLElement>(".link-picker__list");
+  expect(list && getComputedStyle(list).position).toBe("fixed");
+  expect(list?.closest(".cms-item")).toBeNull();
   await option.click();
   await expect.element(field).toHaveValue("Articles · Launch notes");
   await act(() => page.getByRole("button", { name: "Save item" }).click());

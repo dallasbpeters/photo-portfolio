@@ -33,6 +33,12 @@
   background: none;
   border: 0;
 }
+/* The field around it shows the focus; the input draws none of its own. */
+.link-picker__input:focus,
+.link-picker__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 .link-picker__input::placeholder {
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
 }
@@ -53,12 +59,11 @@
   color: var(--color-board-ink);
   background: color-mix(in oklch, var(--color-board-ink) 8%, transparent);
 }
+/* Placed on the window by LinkPicker.tsx (useListPlace), so no form or
+   panel around the field clips it. */
 .link-picker__list {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(100% + 0.25rem);
   z-index: var(--z-menu);
-  max-height: 18rem;
+  box-sizing: border-box;
   padding: 0.25rem;
   margin: 0;
   overflow: auto;

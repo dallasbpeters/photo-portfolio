@@ -1,5 +1,15 @@
 import { FileText, Globe, Hash, Link2, Mail, X } from "lucide-react";
-import { type KeyboardEvent, useId, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type RefObject,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import {
   CMS_HREF,
   cmsHref,
@@ -91,6 +101,54 @@ const nameOf = (href: string, choices: Choice[]): string => {
 /** `example.com` or `www.example.com/path`: a host with a dot, no scheme. */
 const BARE_DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/\S*)?$/i;
 
+/** The room kept between the list and the window's edge. */
+const EDGE = 8;
+const LIST_MAX = 288;
+
+/**
+ * Where the open list sits: on the window, over whatever holds the field (a
+ * form or panel that clips what sticks out of it), under the field, or over
+ * it when there is more room above. Followed as the page scrolls.
+ */
+const useListPlace = (
+  field: RefObject<HTMLDivElement | null>,
+  open: boolean
+): CSSProperties | null => {
+  const [place, setPlace] = useState<CSSProperties | null>(null);
+  useLayoutEffect(() => {
+    if (!open) {
+      setPlace(null);
+      return;
+    }
+    const measure = () => {
+      const box = field.current?.getBoundingClientRect();
+      if (!box) {
+        return;
+      }
+      const below = window.innerHeight - box.bottom - EDGE;
+      const above = box.top - EDGE;
+      const up = below < Math.min(LIST_MAX, 160) && above > below;
+      setPlace({
+        left: box.left,
+        maxHeight: Math.min(LIST_MAX, (up ? above : below) - 4),
+        position: "fixed",
+        width: box.width,
+        ...(up
+          ? { bottom: window.innerHeight - box.top + 4 }
+          : { top: box.bottom + 4 }),
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+    };
+  }, [field, open]);
+  return place;
+};
+
 /** A typed link, if it is one: an address, a path, #section, mail or phone. */
 const typedLink = (text: string): string => {
   const trimmed = text.trim();
@@ -161,9 +219,13 @@ export function LinkPicker({
     }
   };
   const Icon = href ? icon(href) : Link2;
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const place = useListPlace(fieldRef, open && rows.length > 0);
+  // Drawn where the field's colors are set (data-surface), on the window.
+  const host = fieldRef.current?.closest<HTMLElement>("[data-surface]");
   return (
     <div className="link-picker">
-      <div className="link-picker__field">
+      <div className="link-picker__field" ref={fieldRef}>
         <Icon aria-hidden className="link-picker__icon" size={14} />
         <input
           aria-activedescendant={
@@ -209,40 +271,49 @@ export function LinkPicker({
           </button>
         ) : null}
       </div>
-      {open && rows.length ? (
-        <div className="link-picker__list" id={listId} role="listbox">
-          {rows.map((row, index) => {
-            const RowIcon = icon(row.href);
-            const first = index === 0 || rows[index - 1]?.group !== row.group;
-            return (
-              <div key={`${row.group}:${row.href}`}>
-                {first ? (
-                  <span className="link-picker__group">{row.group}</span>
-                ) : null}
-                <button
-                  aria-selected={index === active}
-                  className="link-picker__option"
-                  id={`${listId}-${index}`}
-                  onClick={() => pick(row.href)}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onMouseEnter={() => setActive(index)}
-                  role="option"
-                  type="button"
-                >
-                  <RowIcon aria-hidden size={13} />
-                  <span className="link-picker__label">{row.label}</span>
-                  {row.draft ? (
-                    <span className="link-picker__note">Draft</span>
-                  ) : null}
-                  {row.more ? (
-                    <span className="link-picker__path">{row.more}</span>
-                  ) : null}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
+      {open && rows.length && place && host
+        ? createPortal(
+            <div
+              className="link-picker__list"
+              id={listId}
+              role="listbox"
+              style={place}
+            >
+              {rows.map((row, index) => {
+                const RowIcon = icon(row.href);
+                const first =
+                  index === 0 || rows[index - 1]?.group !== row.group;
+                return (
+                  <div key={`${row.group}:${row.href}`}>
+                    {first ? (
+                      <span className="link-picker__group">{row.group}</span>
+                    ) : null}
+                    <button
+                      aria-selected={index === active}
+                      className="link-picker__option"
+                      id={`${listId}-${index}`}
+                      onClick={() => pick(row.href)}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onMouseEnter={() => setActive(index)}
+                      role="option"
+                      type="button"
+                    >
+                      <RowIcon aria-hidden size={13} />
+                      <span className="link-picker__label">{row.label}</span>
+                      {row.draft ? (
+                        <span className="link-picker__note">Draft</span>
+                      ) : null}
+                      {row.more ? (
+                        <span className="link-picker__path">{row.more}</span>
+                      ) : null}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>,
+            host
+          )
+        : null}
     </div>
   );
 }
