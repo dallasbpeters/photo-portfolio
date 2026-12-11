@@ -36,6 +36,8 @@ const NONE = "__none";
 
 /** A layer to wire to the CMS, wherever on the page it sits. */
 interface CmsSpot {
+  /** Writes the layer back: a setting set by hand in the CMS group. */
+  change?: (next: ReviewConceptElement) => void;
   element: ReviewConceptElement;
   /** Puts it in a new collection list; null where that can't be done. */
   repeat: ((collectionId: string) => void) | null;
@@ -44,6 +46,17 @@ interface CmsSpot {
   /** The top layers around it, to find the collection list it sits in. */
   tops: readonly ReviewConceptElement[];
 }
+
+/** Only what a change made differ, to patch the layer with. */
+const changed = (
+  was: ReviewConceptElement,
+  next: ReviewConceptElement
+): Partial<ReviewConceptElement> =>
+  Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) => was[key as keyof ReviewConceptElement] !== value
+    )
+  );
 
 /** The selected canvas layer's place in the CMS (CmsFields). */
 export function CmsLayerFields({ editor }: { editor: Editor }) {
@@ -56,6 +69,7 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
     <CmsFields
       editor={editor}
       spot={{
+        change: (next) => editor.patchElement(changed(element, next)),
         element,
         repeat:
           isRoot && element.kind !== "group" ? editor.repeatSelected : null,
@@ -131,6 +145,11 @@ export function CmsSectionFields({
       editor={editor}
       lead={lead}
       spot={{
+        change: (next) =>
+          editor.write({
+            ...editor.resolved,
+            sections: patchSectionElement(sections, elementId, () => next),
+          }),
         element,
         repeat: isTop && element.kind !== "group" ? repeat : null,
         sectionSource,
@@ -256,6 +275,7 @@ function CmsFields({
         <>
           <CmsPropSelects
             element={element}
+            onElement={spot.change}
             own={own}
             setCms={setCms}
             source={source}

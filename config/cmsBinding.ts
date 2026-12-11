@@ -32,6 +32,7 @@ import {
   type SectionCms,
   sectionItem,
 } from "./cmsSections.js";
+import { withStateAliases } from "./cmsStateAliases.js";
 import { mapChildren } from "./conceptSlots.js";
 import type { PageDesign } from "./pageDesign.js";
 import type { PageLink } from "./pageRoute.js";
@@ -440,11 +441,12 @@ export const bindPage = (
   item: CmsItem | null,
   options: BindOptions = {}
 ): PageDesign => {
-  const { cms } = page;
-  if (!cms) {
+  if (!page.cms) {
     // No bindings, but links to CMS items still find their pages.
     return resolveCmsLinks(page, content, options);
   }
+  // A Hover or Pressed state reads what its Default state reads.
+  const cms = withStateAliases(page.cms, page);
   const links: Record<string, PageLink> = { ...page.links };
   // Each tabs component's lists to filter, by the tabs' id.
   const tabsFilter = new Map<string, string[]>();
