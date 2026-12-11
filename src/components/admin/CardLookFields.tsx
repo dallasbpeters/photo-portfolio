@@ -4,6 +4,7 @@ import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
   CARD_EXPAND_LIMITS,
   CARD_MEDIA_LIMITS,
+  CARD_MEDIA_POSITIONS,
   CARD_RING_LIMITS,
   type CardExpand,
   type CardFill,
@@ -24,6 +25,7 @@ import {
 } from "./ConceptControls";
 import { CmsWords } from "./elementExtras";
 import { ImagePickerDialog } from "./ImagePickerDialog";
+import { NinePointPicker } from "./NinePointPicker";
 import { ConceptColorField } from "./ReviewConceptBrand";
 import "./CardLookFields.css";
 
@@ -301,6 +303,12 @@ function MediaFields({
               value={media.fit}
             />
           </ConceptField>
+          <NinePointPicker
+            label="Picture position"
+            onChange={(position) => set({ ...media, position })}
+            points={CARD_MEDIA_POSITIONS}
+            value={media.position}
+          />
         </>
       ) : null}
       <ImagePickerDialog

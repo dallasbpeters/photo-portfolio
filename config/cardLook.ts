@@ -39,9 +39,24 @@ export interface CardMedia {
   height: number;
   kind: "image" | "video";
   placement: CardMediaPlacement;
-  position: "center" | "top" | "bottom";
+  /** Where the picture sits in its box, as CSS object-position words. */
+  position: CardMediaPosition;
   url: string;
 }
+
+/** The nine places a picture can sit in its box, row by row. */
+export const CARD_MEDIA_POSITIONS = [
+  "top left",
+  "top",
+  "top right",
+  "left",
+  "center",
+  "right",
+  "bottom left",
+  "bottom",
+  "bottom right",
+] as const;
+export type CardMediaPosition = (typeof CARD_MEDIA_POSITIONS)[number];
 
 export const CARD_EXPAND_CORNERS = [
   "top-right",
@@ -165,11 +180,7 @@ const cleanMedia = (raw: unknown): CardMedia | undefined => {
     height: Math.round(within(media.height, CARD_MEDIA_LIMITS.height, 180)),
     kind: cardMediaKind(url),
     placement: oneOf(["top", "background"] as const, media.placement, "top"),
-    position: oneOf(
-      ["center", "top", "bottom"] as const,
-      media.position,
-      "center"
-    ),
+    position: oneOf(CARD_MEDIA_POSITIONS, media.position, "center"),
     url: url.slice(0, 2000),
   };
 };
