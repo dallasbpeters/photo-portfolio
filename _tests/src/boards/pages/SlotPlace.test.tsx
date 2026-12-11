@@ -1,3 +1,4 @@
+import { act } from "react";
 import { expect, it } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -8,7 +9,9 @@ import { cleanPageSections } from "../../../../config/pageSections.js";
 import {
   host,
   kit,
+  latest,
   mount,
+  pickSection,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 import { stageCardMarkup } from "../../../../src/components/review/stageCardMarkup";
 
@@ -93,4 +96,45 @@ it("puts a Stage card's slot in place of its title", () => {
     } as never)?.front ?? "";
   expect(html).not.toContain(">Pretext<");
   expect(html).toContain("Research, faster.");
+});
+
+it("swaps the heading for the logo from under the heading's own field", async () => {
+  const [section] = cleanPageSections([
+    {
+      anchor: "pretext",
+      body: "Research, faster.",
+      heading: "Pretext",
+      id: "pretext",
+      placement: "section",
+    },
+  ]);
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: section ? [section] : [],
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  await pickSection("Pretext");
+  const swap = [...document.querySelectorAll<HTMLLabelElement>("label")].find(
+    (l) => l.textContent?.includes("Show components in place of the heading")
+  );
+  expect(swap).toBeTruthy();
+  await act(() => swap?.querySelector("input")?.click());
+  await expect.poll(() => latest?.sections?.[0]?.slot?.place).toBe("heading");
+  await act(() =>
+    [...document.querySelectorAll<HTMLButtonElement>("button")]
+      .find((b) => b.textContent === "Add the logo")
+      ?.click()
+  );
+  await expect
+    .poll(() => latest?.sections?.[0]?.slot?.elements[0]?.kind)
+    .toBe("logo");
+  expect(latest?.sections?.[0]?.slot?.place).toBe("heading");
 });

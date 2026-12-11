@@ -10,6 +10,7 @@ import { SiteLinkSelect } from "./cms/SiteLinkSelect";
 import { SlotCmsFill } from "./cms/SlotCmsFill";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
+import { HeadingSlotSwitch } from "./HeadingSlotSwitch";
 import { PageSelect } from "./PageFields";
 import { LayerDragScope } from "./PageLayerDrag";
 import { PageSection } from "./PageSection";
@@ -115,6 +116,11 @@ export function SectionFields({
             value={section.heading}
           />
           <SectionFieldCms editor={editor} part="heading" section={section} />
+          <HeadingSlotSwitch
+            brandDoc={editor.doc}
+            onChange={(slot) => change({ slot })}
+            slot={section.slot}
+          />
           <SectionTextField
             key={section.id}
             save={(body) => change({ body })}

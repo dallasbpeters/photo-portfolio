@@ -35,6 +35,7 @@ import { SlotCmsFill } from "./cms/SlotCmsFill";
 import { CmsBoundField } from "./cms/StageCardCms";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
+import { HeadingSlotSwitch } from "./HeadingSlotSwitch";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
@@ -371,6 +372,11 @@ function ChapterFields({
           value={chapter.heading}
         />
       </CmsBoundField>
+      <HeadingSlotSwitch
+        brandDoc={editor.doc}
+        onChange={(slot) => setChapter({ slot })}
+        slot={chapter.slot}
+      />
       <CmsBoundField {...bound("body", "Section text")}>
         <SectionTextField
           save={(body) => setChapter({ body })}

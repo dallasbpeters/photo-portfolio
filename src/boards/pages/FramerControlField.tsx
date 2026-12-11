@@ -1,8 +1,10 @@
 import { useContext, useId, useState } from "react";
+import { cleanSlot } from "../../../config/conceptSlots.js";
 import type {
   FramerControl,
   FramerValue,
 } from "../../../config/framerComponent.js";
+import { cleanElement } from "../../../config/reviewConcept.js";
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
@@ -12,7 +14,8 @@ import { CardStudioField } from "./CardStudioField";
 import { CardTitleWords } from "./CardTitleWords";
 import { StageCardCmsField } from "./cms/StageCardCms";
 import { FramerFontField } from "./FramerFontField";
-import { FramerImageField } from "./FramerImageField";
+import { FramerBrandContext, FramerImageField } from "./FramerImageField";
+import { HeadingSlotSwitch } from "./HeadingSlotSwitch";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import {
@@ -377,6 +380,7 @@ function ObjectFields({
   onChange: (v: FramerValue) => void;
 }) {
   const width = useContext(CardWidth);
+  const kit = useContext(FramerBrandContext);
   const controls = control.controls ?? {};
   const card = "sectionAlignPhone" in controls;
   const obj = {
@@ -418,6 +422,19 @@ function ObjectFields({
             </StageCardCmsField>
           )
         )}
+      {/* A card's slot can stand where its title is (a logo for the words). */}
+      {card && "sectionSlot" in controls ? (
+        <HeadingSlotSwitch
+          brandDoc={kit}
+          onChange={(slot) =>
+            onChange({
+              ...obj,
+              sectionSlot: JSON.parse(JSON.stringify(slot)) as FramerValue,
+            })
+          }
+          slot={cleanSlot(obj.sectionSlot ?? {}, -1, cleanElement)}
+        />
+      ) : null}
     </PageSection>
   );
 }
