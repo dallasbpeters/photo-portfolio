@@ -4,7 +4,9 @@ import {
   MAX_GROUP_DEPTH,
   MAX_SLOT_ELEMENTS,
 } from "../../../config/conceptSlots.js";
-import type { LayerClip } from "../../../config/pageClipboard.js";
+import { stepsOf, withStep } from "../../../config/conceptSteps.js";
+import { type LayerClip, pasteLayers } from "../../../config/pageClipboard.js";
+import type { PageDesign } from "../../../config/pageDesign.js";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
@@ -30,10 +32,8 @@ export const BOARD_COPY = "data-board-copy";
 export const LAYERS_MARK = "board-page-layers";
 
 const WEIGHTS = [400, 500, 600, 700] as const;
-const RGB = /rgba?\(([^)]+)\)/;
 const WEB = /^https?:\/\//i;
 const SPACES = /\s+/;
-const RGB_PARTS = /[\s,/]+/;
 const COPIED_WIDTH = /data-board-width="(\d+)"/;
 const UNSAFE_TAGS =
   "script, noscript, iframe, object, embed, frame, frameset, meta, base";
@@ -61,24 +61,30 @@ const isElement = (node: Node): node is Element =>
 
 const px = (value: string) => Number.parseFloat(value) || 0;
 
-/** A computed color as hex; transparent when it draws nothing. */
+let pen: CanvasRenderingContext2D | null = null;
+
+/**
+ * A computed color as hex; transparent when it draws nothing. Any color the
+ * browser draws is read, oklch and color() as well as rgb: one pixel is
+ * painted in it and read back.
+ */
 const hex = (value: string): string | null => {
-  const match = RGB.exec(value);
-  if (!match?.[1]) {
+  pen ??= document
+    .createElement("canvas")
+    .getContext("2d", { willReadFrequently: true });
+  if (!(pen && value)) {
     return null;
   }
-  const [r = 0, g = 0, b = 0, a = 1] = match[1]
-    .split(RGB_PARTS)
-    .filter(Boolean)
-    .map(Number);
+  pen.clearRect(0, 0, 1, 1);
+  pen.fillStyle = "#000000";
+  pen.fillStyle = value;
+  pen.fillRect(0, 0, 1, 1);
+  const [r = 0, g = 0, b = 0, a = 0] = pen.getImageData(0, 0, 1, 1).data;
   if (a === 0) {
     return "transparent";
   }
-  const part = (n: number) =>
-    Math.round(Math.max(0, Math.min(255, n)))
-      .toString(16)
-      .padStart(2, "0");
-  return `#${part(r)}${part(g)}${part(b)}${a < 1 ? part(a * 255) : ""}`;
+  const part = (n: number) => n.toString(16).padStart(2, "0");
+  return `#${part(r)}${part(g)}${part(b)}${a < 255 ? part(a) : ""}`;
 };
 
 const weight = (value: string) => {
@@ -170,13 +176,15 @@ const widthIn = (
   if (rect.width >= room - 2) {
     return { layoutItem: { width: { mode: "fill" } } };
   }
+  // Narrower than its parent: its own width, so a column can't stretch it.
   return fixed
     ? {
         layoutItem: { width: { mode: "fixed", value: Math.round(rect.width) } },
       }
-    : {};
+    : { layoutItem: { width: { mode: "fit" } } };
 };
 
+const CONTROL_TAGS = new Set(["a", "button"]);
 const BLOCK_TAGS = new Set(["img", "svg", "video", "input", "textarea", "hr"]);
 
 /** Whether an element lays out as a box among others, not words in a line. */
@@ -184,8 +192,12 @@ const isBox = (el: Element, win: Window) => {
   if (BLOCK_TAGS.has(el.tagName.toLowerCase())) {
     return true;
   }
-  const { display } = win.getComputedStyle(el);
-  return !(display.startsWith("inline") || display === "contents");
+  const s = win.getComputedStyle(el);
+  // A button-like link or chip, set in a line, is a box of its own.
+  if (s.display !== "inline" && s.display !== "contents") {
+    return true;
+  }
+  return CONTROL_TAGS.has(el.tagName.toLowerCase()) && drawn(s);
 };
 
 /** Words, a button or a link: an element holding only a line of words. */
@@ -218,7 +230,7 @@ const words = (
     paddingX: Math.round(px(s.paddingLeft)),
     paddingY: Math.round(px(s.paddingTop)),
     text,
-    ...(kind === "text" ? widthIn(rect, room, false) : {}),
+    ...widthIn(rect, room, false),
   });
 };
 
@@ -457,4 +469,23 @@ export const htmlToLayers = async (
   } finally {
     frame.remove();
   }
+};
+
+/** The page with the clip's layers added to its first state, or null. */
+export const withPastedLayers = (
+  page: PageDesign,
+  clip: LayerClip
+): PageDesign | null => {
+  const [step] = stepsOf(page.concept);
+  const pasted = step && pasteLayers(page, step.elements, clip);
+  return pasted
+    ? {
+        ...page,
+        boxes: { ...page.boxes, ...pasted.boxes },
+        concept: withStep(page.concept, 0, {
+          ...step,
+          elements: pasted.elements,
+        }),
+      }
+    : null;
 };

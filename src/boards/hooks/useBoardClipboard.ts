@@ -11,11 +11,12 @@ import {
 } from "../io/itemClipboard";
 import { isPictureAt } from "../io/looksLikePicture";
 import { isTyping } from "./isTyping";
+import { pasteHtmlOnBoard } from "./pasteHtmlOnBoard";
 
 /** A pasted address worth treating as an image. No whitespace: one URL, not prose. */
 const HTTP_URL = /^https?:\/\/\S+$/i;
 
-interface BoardClipboard {
+export interface BoardClipboard {
   /** Off on a published board and while a node is being edited. */
   enabled: boolean;
   items: BoardItem[];
@@ -47,6 +48,29 @@ const forTheBoard = (): boolean => {
   }
   const picked = window.getSelection();
   return !picked || picked.isCollapsed;
+};
+
+/**
+ * No bitmap, but an address is the other way an image gets copied: "copy
+ * image address" puts only text on the clipboard. Plenty of image URLs have
+ * no extension, so the address is loaded to see: a picture goes on the
+ * board; a web page (a Linear issue, a doc) does not, where it used to land
+ * as a broken picture, hidden behind a design.
+ */
+const pasteAddress = (e: ClipboardEvent, p: BoardClipboard) => {
+  const text = e.clipboardData?.getData("text/plain")?.trim();
+  const drop = p.onDropImage;
+  if (text && drop && HTTP_URL.test(text)) {
+    e.preventDefault();
+    const at = p.viewCentre();
+    void isPictureAt(text).then((ok) => {
+      if (ok) {
+        drop({ url: text }, at);
+      } else {
+        toast.message("That link isn't a picture, so it wasn't added");
+      }
+    });
+  }
 };
 
 /**
@@ -101,6 +125,10 @@ export const useBoardClipboard = (props: BoardClipboard): void => {
         p.setSelection(new Set(pasted.items.map((i) => i.id)));
         return;
       }
+      // HTML (the extension's Copy element): into the selected page frame.
+      if (pasteHtmlOnBoard(e, live)) {
+        return;
+      }
       const files = [...(e.clipboardData?.files ?? [])].filter((file) =>
         isBoardDrop(file)
       );
@@ -109,24 +137,7 @@ export const useBoardClipboard = (props: BoardClipboard): void => {
         p.onDropFiles(files, p.viewCentre());
         return;
       }
-      // No bitmap, but an address is the other way an image gets copied:
-      // "copy image address" puts only text on the clipboard. Plenty of image
-      // URLs have no extension, so the address is loaded to see: a picture
-      // goes on the board; a web page (a Linear issue, a doc) does not, where
-      // it used to land as a broken picture, hidden behind a design.
-      const text = e.clipboardData?.getData("text/plain")?.trim();
-      const drop = p.onDropImage;
-      if (text && drop && HTTP_URL.test(text)) {
-        e.preventDefault();
-        const at = p.viewCentre();
-        void isPictureAt(text).then((ok) => {
-          if (ok) {
-            drop({ url: text }, at);
-          } else {
-            toast.message("That link isn't a picture, so it wasn't added");
-          }
-        });
-      }
+      pasteAddress(e, p);
     };
     window.addEventListener("copy", onCopy);
     window.addEventListener("cut", onCut);

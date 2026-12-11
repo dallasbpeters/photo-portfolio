@@ -123,3 +123,62 @@ it("pastes HTML into the page builder with ⌘V", async () => {
     true
   );
 });
+
+it("keeps oklch colors and a button set in a line", async () => {
+  const html = `<div style="display:flex;flex-direction:column;gap:16px;padding:40px;background:oklch(0.3 0.1 260);width:600px"><h1 style="color:oklch(0.98 0 0);font-size:40px;margin:0">Hello</h1><div><a href="https://x.com" style="display:inline-block;background:#ff5500;color:white;padding:12px 20px;border-radius:999px">Go</a></div></div>`;
+  const clip = await htmlToLayers(html, 1200);
+  const all = everyElement([clip?.layers[0]?.element ?? ({} as never)]);
+  expect(clip?.layers[0]?.element.background).not.toBe("transparent");
+  expect(all.find((el) => el.text === "Hello")?.color).toBe("#f8f8f8");
+  const go = all.find((el) => el.text === "Go");
+  expect(go).toMatchObject({ background: "#ff5500", kind: "button" });
+  // As wide as its words, not stretched across the column.
+  expect(go?.layoutItem?.width?.mode).toBe("fit");
+});
+
+it("pastes HTML into the page frame selected on the board", async () => {
+  const { pasteHtmlOnBoard } = await import(
+    "../../../../src/boards/hooks/pasteHtmlOnBoard"
+  );
+  const frame = {
+    body: "Home",
+    config: { pageDesign: empty },
+    height: 600,
+    id: "f",
+    kind: "frame",
+    width: 800,
+    x: 0,
+    y: 0,
+    z: 0,
+  } as never;
+  let saved: { config?: { pageDesign?: PageDesign } }[] = [];
+  const live = {
+    current: {
+      items: [frame],
+      onChange: (next: never[]) => {
+        saved = next;
+      },
+      selection: new Set(["f"]),
+    },
+  };
+  const data = new DataTransfer();
+  data.setData("text/html", CARD);
+  const event = new ClipboardEvent("paste", {
+    cancelable: true,
+    clipboardData: data,
+  });
+  expect(pasteHtmlOnBoard(event, live)).toBe(true);
+  await new Promise((done) => setTimeout(done, 400));
+  const elements = saved[0]?.config?.pageDesign?.concept.elements ?? [];
+  expect(elements).toHaveLength(1);
+  // Words alone, with nothing selected, stay the board's to handle.
+  const words = new DataTransfer();
+  words.setData("text/html", "<span>hi</span>");
+  live.current.selection = new Set();
+  expect(
+    pasteHtmlOnBoard(
+      new ClipboardEvent("paste", { clipboardData: words }),
+      live
+    )
+  ).toBe(false);
+});
