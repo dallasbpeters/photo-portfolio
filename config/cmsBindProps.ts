@@ -147,6 +147,21 @@ const fieldOf = (
   return collection.fields.some((f) => f.id === id);
 };
 
+/**
+ * A field's value on an item. A Toggle never switched on has nothing saved,
+ * and the item shows it as Off: it reads as off, not as no value.
+ */
+const valueIn = (
+  item: CmsItem,
+  field: string,
+  collection: CmsCollection | undefined
+): CmsValue => {
+  const saved = fieldValue(item, field);
+  return saved === null && fieldType(collection, field) === "toggle"
+    ? false
+    : saved;
+};
+
 /** One prop of a component filled from an item's field. */
 const bindProp = (
   element: ReviewConceptElement,
@@ -155,7 +170,7 @@ const bindProp = (
   item: CmsItem,
   collection: CmsCollection | undefined
 ): ReviewConceptElement => {
-  const value = fieldValue(item, field);
+  const value = valueIn(item, field, collection);
   const words = () => valueAsText(value, fieldType(collection, field));
   // A field the item's collection doesn't have (one picked from another
   // collection) leaves the layer as designed rather than blanking it.

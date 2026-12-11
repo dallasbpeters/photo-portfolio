@@ -163,7 +163,20 @@ it("turns each repeated card's corner circle on or off from its item's toggle", 
     title: `Promo ${n}`,
     values: { circle },
   });
-  const card = { ...createConceptElement("card"), id: "promo", text: "A\nB" };
+  // Designed with its circle on: an item turns it off.
+  const card = {
+    ...createConceptElement("card"),
+    cardLook: {
+      expand: {
+        color: "#c7f19d",
+        corner: "top-right" as const,
+        icon: "#111111",
+        size: 52,
+      },
+    },
+    id: "promo",
+    text: "A\nB",
+  };
   const list = {
     ...createConceptElement("group"),
     group: { ...createConceptElement("group").group, elements: [card] },
@@ -197,13 +210,22 @@ it("turns each repeated card's corner circle on or off from its item's toggle", 
     version: 1,
     width: 1000,
   };
+  // The third item never had its toggle touched: nothing saved, shown as Off.
+  const untouched = { ...item(3, false), values: {} };
   const bound = bindPage(
     page,
-    { collections: [promos], items: [item(1, true), item(2, false)] },
+    {
+      collections: [promos],
+      items: [item(1, true), item(2, false), untouched],
+    },
     null
   );
   const copies =
     bound.sections?.[0]?.story?.chapters[0]?.slot?.elements[0]?.group
       ?.elements ?? [];
-  expect(copies.map((c) => Boolean(c.cardLook?.expand))).toEqual([true, false]);
+  expect(copies.map((c) => Boolean(c.cardLook?.expand))).toEqual([
+    true,
+    false,
+    false,
+  ]);
 });
