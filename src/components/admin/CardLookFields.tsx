@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Database } from "lucide-react";
+import { useContext, useId, useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
   CARD_EXPAND_LIMITS,
@@ -14,12 +15,14 @@ import {
 } from "../../../config/cardLook.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import {
   ConceptField,
   ConceptGroup,
   ConceptSelect,
   NumberField,
 } from "./ConceptControls";
+import { CmsWords } from "./elementExtras";
 import { ImagePickerDialog } from "./ImagePickerDialog";
 import { ConceptColorField } from "./ReviewConceptBrand";
 import "./CardLookFields.css";
@@ -322,35 +325,55 @@ const CORNERS: { label: string; value: CardExpand["corner"] }[] = [
 /** The corner circle that fills the card under the pointer. */
 function ExpandFields({
   brandDoc,
+  elementId,
   expand,
   set,
 }: {
   brandDoc?: BrandKitDoc | null;
+  elementId: string;
   expand?: CardExpand;
   set: (expand: CardExpand | undefined) => void;
 }) {
+  const id = useId();
+  // On or off from a CMS Toggle field, item by item (cmsCardSettings.ts):
+  // then the switch is the item's, and here the circle is only designed.
+  const fromCms = useContext(CmsWords)?.(elementId)?.expand;
+  const made = (corner: CardExpand["corner"]): CardExpand => ({
+    color: expand?.color ?? starter(brandDoc)[0] ?? "#c7f19d",
+    corner,
+    icon: expand?.icon ?? "#111111",
+    ...(expand?.ink ? { ink: expand.ink } : {}),
+    size: expand?.size ?? 52,
+  });
   return (
     <ConceptGroup compact name="Corner circle">
-      <ConceptField label="Circle">
-        <ConceptSelect
-          label="Card corner circle"
-          onChange={(corner) =>
-            set(
-              corner === NONE
-                ? undefined
-                : {
-                    color: expand?.color ?? starter(brandDoc)[0] ?? "#c7f19d",
-                    corner: corner as CardExpand["corner"],
-                    icon: expand?.icon ?? "#111111",
-                    ...(expand?.ink ? { ink: expand.ink } : {}),
-                    size: expand?.size ?? 52,
-                  }
-            )
-          }
-          options={[{ label: "None", value: NONE }, ...CORNERS]}
-          value={expand?.corner ?? NONE}
-        />
-      </ConceptField>
+      {fromCms ? (
+        <p className="stage-cms__value">
+          <Database aria-hidden size={13} />
+          <span>On or off from the CMS · {fromCms}</span>
+        </p>
+      ) : (
+        <label className="review-concepts__check" htmlFor={id}>
+          <Checkbox
+            checked={Boolean(expand)}
+            id={id}
+            onChange={(event) =>
+              set(event.target.checked ? made("top-right") : undefined)
+            }
+          />
+          Corner circle
+        </label>
+      )}
+      {expand || fromCms ? (
+        <ConceptField label="Corner">
+          <ConceptSelect
+            label="Card corner circle"
+            onChange={(corner) => set(made(corner as CardExpand["corner"]))}
+            options={CORNERS}
+            value={expand?.corner ?? "top-right"}
+          />
+        </ConceptField>
+      ) : null}
       {expand ? (
         <>
           <ConceptColorField
@@ -415,6 +438,7 @@ export function CardLookFields({
       <RingFields brandDoc={brandDoc} ring={look?.ring} set={set("ring")} />
       <ExpandFields
         brandDoc={brandDoc}
+        elementId={element.id}
         expand={look?.expand}
         set={set("expand")}
       />

@@ -30,7 +30,7 @@ export const cmsWordsFrom =
     const props = cms?.props?.[elementId];
     const binding = cms?.bindings[elementId];
     const out: CmsWordsFrom = {};
-    for (const part of ["text", "title", "body"] as const) {
+    for (const part of ["text", "title", "body", "expand"] as const) {
       const field =
         props?.[part] ??
         (part === "text" && binding?.to === "text" ? binding.field : undefined);

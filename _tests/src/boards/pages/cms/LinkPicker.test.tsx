@@ -6,6 +6,7 @@ import {
   createConcept,
   createConceptElement,
 } from "../../../../../config/conceptDefaults.js";
+import type { PageDesign } from "../../../../../config/pageDesign.js";
 import { cleanPageSections } from "../../../../../config/pageSections.js";
 import {
   cleanup,
@@ -443,4 +444,62 @@ it("shows a slot button's CMS words where they come from, not a box to type in",
       ),
     ].some((field) => field.value === "Start now")
   ).toBe(false);
+});
+
+it("turns a card's corner circle on with a switch, or leaves it to a CMS toggle", async () => {
+  const promo = {
+    ...createConceptElement("card"),
+    id: "circled",
+    text: "A\nB",
+  };
+  const [story] = cleanPageSections([
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  const design = (cms?: PageDesign["cms"]): PageDesign => ({
+    boxes: {},
+    ...(cms ? { cms } : {}),
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: kit.id,
+    sections: story
+      ? [
+          {
+            ...story,
+            story: {
+              ...(story.story as NonNullable<typeof story.story>),
+              chapters: chapters.map((c, i) =>
+                i === 0 ? { ...c, slot: { elements: [promo] } } : c
+              ),
+            },
+          },
+        ]
+      : [],
+    version: 1,
+    width: 1000,
+  });
+  const openCard = async () => {
+    const toggle = [
+      ...host.querySelectorAll<HTMLButtonElement>(
+        ".review-concepts__element-toggle"
+      ),
+    ].find((b) => b.textContent?.toLowerCase().includes("card"));
+    await act(() => toggle?.click());
+  };
+  await page.viewport(1440, 900);
+  await mount(design(), { boardId: "b" });
+  await openCard();
+  // A direct click: a locator's click on a nested group times out here.
+  const circle = [...host.querySelectorAll<HTMLLabelElement>("label")].find(
+    (l) => l.textContent?.trim() === "Corner circle"
+  );
+  expect(circle).toBeTruthy();
+  await act(() => circle?.querySelector("input")?.click());
+  await expect
+    .poll(
+      () =>
+        latest?.sections?.[0]?.story?.chapters[0]?.slot?.elements[0]?.cardLook
+          ?.expand?.corner
+    )
+    .toBe("top-right");
 });

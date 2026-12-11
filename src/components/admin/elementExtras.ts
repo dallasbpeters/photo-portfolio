@@ -10,7 +10,9 @@ export const ElementExtras = createContext<
 >(null);
 
 /** Which of a layer's words a field fills, by the field's name. */
-export type CmsWordsFrom = Partial<Record<"body" | "text" | "title", string>>;
+export type CmsWordsFrom = Partial<
+  Record<"body" | "expand" | "text" | "title", string>
+>;
 
 /**
  * The words of a layer the CMS fills (the page builder's connections):
