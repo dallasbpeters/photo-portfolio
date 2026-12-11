@@ -16,7 +16,7 @@ import { kindLabel } from "../../../components/admin/ConceptControls";
 import { PageNumber, PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";
-import { InsideFields, shortName, TabsFilterFields } from "./CmsInsideFields";
+import { shortName, TabsFilterFields } from "./CmsInsideFields";
 import { CmsPropSelects } from "./CmsPropSelects";
 import {
   itemLinkOptions,
@@ -235,17 +235,14 @@ function CmsFields({
     <PageSection open title="CMS">
       {lead}
       {owner && inList && owner !== element.id ? (
-        <>
-          <p className="page-builder__hint">
-            It repeats once per item in this list:
-          </p>
-          <CollectionList
-            collections={collections}
-            list={inList}
-            save={(next) => setCms(withList(own, owner, next))}
-            tabs={tabs}
-          />
-        </>
+        // The list's own settings are the list's, set on the list: here,
+        // only which it is (they showed twice, on the list and in it).
+        <p className="page-builder__hint">
+          Repeats once per item of{" "}
+          {collections.find((c) => c.id === inList.collectionId)?.name ??
+            "its collection"}
+          . How many, which and in what order are set on the list.
+        </p>
       ) : null}
       {element.kind === "group" ? (
         <CollectionList
@@ -276,7 +273,6 @@ function CmsFields({
             ]}
             value={own?.links?.[element.id] ?? NONE}
           />
-          <InsideFields editor={editor} element={element} source={source} />
           {/* On a collection page, a component can still list items. */}
           {inList ? null : (
             <RepeatOrHint

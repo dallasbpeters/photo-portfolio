@@ -243,15 +243,16 @@ it("repeats a card in a section for each item, its title from the CMS", async ()
   await expect.element(page.getByText("Story 1")).toBeVisible();
   await expect.element(page.getByText("Story 2")).toBeVisible();
   await click("button", "Edit page");
-  // The card's own CMS shows its list's settings: skip the first item.
-  const skip = popover.getByRole("spinbutton", { name: "Skip first" });
-  await userEvent.fill(skip, "1");
-  await userEvent.keyboard("{Tab}");
-  const listId = latest?.sections?.[0]?.slot?.elements[0]?.id ?? "";
-  expect(latest?.cms?.lists[listId]?.offset).toBe(1);
+  // The card names its list; the list's settings are the list's alone,
+  // not shown again on the card (they showed twice).
   await expect
-    .poll(() => host.querySelector(".site-section#wire")?.textContent ?? "")
-    .not.toContain("Story 1");
+    .element(
+      popover.getByText("Repeats once per item of The Wire", { exact: false })
+    )
+    .toBeInTheDocument();
+  await expect
+    .element(popover.getByRole("spinbutton", { name: "Skip first" }))
+    .not.toBeInTheDocument();
 });
 
 it("wires a section's component to the CMS from the right panel", async () => {
@@ -445,7 +446,20 @@ it("puts a card's Category into the badge inside it", async () => {
     { boardId: "board" }
   );
   const inspector = page.getByRole("complementary", { name: "Properties" });
-  await choose("Badge “Designed badge”", "Category", inspector);
+  // The badge is set from its own CMS group, in the card's slot list.
+  const open = (kind: string) =>
+    act(() =>
+      [
+        ...host.querySelectorAll<HTMLButtonElement>(
+          ".review-concepts__element-toggle"
+        ),
+      ]
+        .find((b) => b.textContent?.toLowerCase().includes(kind))
+        ?.click()
+    );
+  await open("card");
+  await open("badge");
+  await choose("Words from", "Category", inspector);
   expect(latest?.cms?.props?.["kind-badge"]).toEqual({ text: "category" });
   // The canvas shows the referenced item's title, not its id.
   await expect

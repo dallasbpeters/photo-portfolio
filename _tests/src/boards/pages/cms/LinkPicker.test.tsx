@@ -557,13 +557,23 @@ it("offers a list's own Toggle fields for the corner circle of the card inside i
     },
     { boardId: "b" }
   );
-  const toggle = [
-    ...host.querySelectorAll<HTMLButtonElement>(
-      ".review-concepts__element-toggle"
-    ),
-  ].find((b) => b.textContent?.toLowerCase().includes("group"));
-  await act(() => toggle?.click());
-  const circle = page.getByRole("combobox", { name: "corner circle" }).first();
+  // Open the list, then the card in it: its own CMS group lists the
+  // list's collection's fields.
+  const open = (kind: string) =>
+    act(() =>
+      [
+        ...host.querySelectorAll<HTMLButtonElement>(
+          ".review-concepts__element-toggle"
+        ),
+      ]
+        .find((b) => b.textContent?.toLowerCase().includes(kind))
+        ?.click()
+    );
+  await open("group");
+  await open("card");
+  const circle = page
+    .getByRole("combobox", { name: "Corner circle from" })
+    .first();
   await circle.click();
   await expect
     .element(page.getByRole("option", { exact: true, name: "Has circle" }))
