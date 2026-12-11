@@ -4,8 +4,6 @@ import {
   SECTION_CMS_PARTS,
   type SectionCms,
   type SectionCmsPart,
-  STAGE_CMS_LABELS,
-  STAGE_CMS_PROPS,
 } from "../../../../config/cmsSections.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
 import { PageSelect } from "../PageFields";
@@ -27,13 +25,11 @@ const PAGE = "__page";
 
 /** The parts connected here, rather than under their own fields. */
 const partsHere = (section: PageContentSection): SectionCmsPart[] =>
+  // A Stage header's card connects each part under its own field
+  // (StageCardCms.tsx), as a section's words do.
   section.placement === "stage"
-    ? SECTION_CMS_PARTS.filter((part) => STAGE_CMS_PROPS[part])
+    ? []
     : SECTION_CMS_PARTS.filter((part) => part === "image");
-
-const partLabel = (section: PageContentSection, part: SectionCmsPart) =>
-  (section.placement === "stage" && STAGE_CMS_LABELS[part]) ||
-  SECTION_CMS_LABELS[part];
 
 const withSectionCms = (
   cms: PageCms | undefined,
@@ -131,7 +127,7 @@ export function SectionItemFields({
           partsHere(section).map((part) => (
             <PageSelect
               key={part}
-              label={`${partLabel(section, part)} from`}
+              label={`${SECTION_CMS_LABELS[part]} from`}
               onChange={(field) => setPart(part, field)}
               options={[{ label: "Designed", value: NONE }, ...choices(part)]}
               value={binding.fields[part] ?? NONE}

@@ -7,7 +7,7 @@ import { cleanPageSections } from "../../config/pageSections.js";
 const C = "00000000-0000-4000-8000-000000000001";
 const HERO = "00000000-0000-4000-8000-000000000101";
 
-it("fills a Stage header's card from the CMS item it shows", () => {
+it("fills a Stage header's opening card from the CMS item it shows", () => {
   const page: PageDesign & { cms: NonNullable<PageDesign["cms"]> } = {
     boxes: {},
     cms: {
@@ -29,7 +29,9 @@ it("fills a Stage header's card from the CMS item it shows", () => {
         anchor: "menu",
         id: "menu",
         placement: "stage",
-        stage: { sectionText: "Designed body", sectionTitle: "Designed" },
+        stage: {
+          frontCard: { sectionText: "Designed body", sectionTitle: "Designed" },
+        },
       },
     ]),
     version: 1,
@@ -64,7 +66,9 @@ it("fills a Stage header's card from the CMS item it shows", () => {
       },
     ],
   };
-  const stage = bindPage(page, content, null).sections?.[0]?.stage;
+  const stage = bindPage(page, content, null).sections?.[0]?.stage?.frontCard as
+    | Record<string, unknown>
+    | undefined;
   expect(stage?.sectionTitle).toBe("Where knowledge becomes action.");
   expect(stage?.sectionText).toBe("AI tools for life science workers.");
   expect(stage?.sectionImage).toBe("https://example.com/hero.jpg");

@@ -124,7 +124,7 @@ it("makes a Text field Rich text from the item itself, and the editor opens in p
     .toHaveAttribute("contenteditable", "true");
 });
 
-it("lists a field for each part of a Stage header's card when it shows a CMS item", async () => {
+it("connects each of a Stage header's opening card fields to the CMS under the field", async () => {
   await page.viewport(1440, 900);
   await mount(
     {
@@ -146,14 +146,23 @@ it("lists a field for each part of a Stage header's card when it shows a CMS ite
     { boardId: "b" }
   );
   await expect
-    .element(page.getByRole("combobox", { name: "Title from" }))
+    .element(page.getByRole("combobox", { name: "Title from the CMS" }))
     .toBeInTheDocument();
   for (const name of [
-    "Body from",
-    "Card image from",
-    "Button text from",
-    "Button link from",
+    "Body from the CMS",
+    "Card image from the CMS",
+    "Button text from the CMS",
+    "Button link from the CMS",
   ]) {
     expect(page.getByRole("combobox", { name }).query()).not.toBeNull();
   }
+  // Connected, the field shows the item's title, not typed words.
+  await page.getByRole("combobox", { name: "Title from the CMS" }).click();
+  await page.getByRole("option", { exact: true, name: "Title" }).click();
+  await expect
+    .element(page.getByText("Why evidence wins").first())
+    .toBeInTheDocument();
+  expect(host.querySelector(".stage-cms__value")?.textContent).toBe(
+    "Why evidence wins"
+  );
 });

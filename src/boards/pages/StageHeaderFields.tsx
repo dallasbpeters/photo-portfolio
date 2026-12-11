@@ -1,7 +1,9 @@
+import { STAGE_FRONT_CARD } from "../../../config/cmsSections.js";
 import type { FramerValue } from "../../../config/framerComponent.js";
 import { editableControls } from "../../../config/framerComponent.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { linksToContent } from "../../../config/stageHeader.js";
+import { StageCardCmsContext } from "./cms/StageCardCms";
 import { ControlField } from "./FramerControlField";
 import { FramerBrandContext } from "./FramerImageField";
 import { CardWidth } from "./stageCardWidth";
@@ -45,13 +47,19 @@ export function StageHeaderFields({
       <CardWidth.Provider value={editor.breakpoint}>
         {linkButton}
         {fields.map(([name, control]) => (
-          <ControlField
-            control={control}
+          // The opening card's fields can each come from the CMS item the
+          // header shows (StageCardCms.tsx).
+          <StageCardCmsContext.Provider
             key={name}
-            name={name}
-            onChange={(value) => set(name, value)}
-            value={props[name]}
-          />
+            value={name === STAGE_FRONT_CARD ? { editor, section } : null}
+          >
+            <ControlField
+              control={control}
+              name={name}
+              onChange={(value) => set(name, value)}
+              value={props[name]}
+            />
+          </StageCardCmsContext.Provider>
         ))}
       </CardWidth.Provider>
     </FramerBrandContext.Provider>

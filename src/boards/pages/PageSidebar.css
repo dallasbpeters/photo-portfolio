@@ -409,3 +409,33 @@
   display: grid;
   gap: 0.4375rem;
 }
+
+/* A card field's CMS connection (StageCardCms.tsx): the field, or the
+   item's value once connected, and under it where it comes from. */
+.stage-cms {
+  display: grid;
+  gap: 0.5rem;
+}
+.stage-cms__value {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: color-mix(in oklch, var(--board-ink, currentColor) 75%, transparent);
+  background: color-mix(
+    in oklch,
+    var(--board-ink, currentColor) 4%,
+    transparent
+  );
+  border: 1px dashed
+    color-mix(in oklch, var(--board-ink, currentColor) 18%, transparent);
+  border-radius: 0.5rem;
+}
+.stage-cms__value > svg {
+  flex: none;
+  margin-top: 0.1875rem;
+  color: var(--color-selection-bright);
+}

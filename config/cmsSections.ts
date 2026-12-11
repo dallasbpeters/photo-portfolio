@@ -1,4 +1,5 @@
 import type { CmsCollection, CmsItem, CmsValue } from "./cmsModel.js";
+import type { FramerValue } from "./framerComponent.js";
 import type { PageLink } from "./pageRoute.js";
 import type { PageContentSection } from "./pageSections.js";
 
@@ -132,13 +133,20 @@ export const STAGE_CMS_LABELS: Partial<Record<SectionCmsPart, string>> = {
   linkLabel: "Button text",
 };
 
-/** A Stage header's card settings with the filled parts put in. */
+/** Where the opening card's settings live in a Stage header's (stageControls.ts). */
+export const STAGE_FRONT_CARD = "frontCard";
+
+/** A Stage header's settings with its opening card's filled parts put in. */
 const filledStage = (
   section: PageContentSection,
   filled: PageContentSection,
   fields: SectionCms["fields"]
 ): PageContentSection["stage"] => {
-  const stage = { ...section.stage };
+  const front = section.stage?.[STAGE_FRONT_CARD];
+  const stage: Record<string, FramerValue> =
+    front && typeof front === "object" && !Array.isArray(front)
+      ? { ...(front as Record<string, FramerValue>) }
+      : {};
   for (const [part, prop] of Object.entries(STAGE_CMS_PROPS)) {
     if (!(prop && fields[part as SectionCmsPart])) {
       continue;
@@ -154,7 +162,7 @@ const filledStage = (
       stage[prop] = value;
     }
   }
-  return stage;
+  return { ...section.stage, [STAGE_FRONT_CARD]: stage };
 };
 
 /** The section with its parts filled from the item's fields. */

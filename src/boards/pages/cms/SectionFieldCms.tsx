@@ -48,10 +48,13 @@ const withBinding = (
 
 export function SectionFieldCms({
   editor,
+  label: named,
   part,
   section,
 }: {
   editor: Editor;
+  /** Its name, where the part has another (a Stage card's Title). */
+  label?: string;
   part: SectionCmsPart;
   section: PageContentSection;
 }) {
@@ -65,7 +68,7 @@ export function SectionFieldCms({
   const pageOf = own?.pageOf;
   const sourceId = binding ? (binding.collectionId ?? pageOf) : undefined;
   const source = collections.find((c) => c.id === sourceId);
-  const label = `${SECTION_CMS_LABELS[part]} from CMS`;
+  const label = named ?? `${SECTION_CMS_LABELS[part]} from CMS`;
   const save = (next: SectionCms | null) =>
     editor.setCms(withBinding(own, section.id, next));
 

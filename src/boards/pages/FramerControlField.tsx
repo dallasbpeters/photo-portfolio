@@ -10,6 +10,7 @@ import { CardShaderField } from "./CardShaderField";
 import { CardSlotField } from "./CardSlotField";
 import { CardStudioField } from "./CardStudioField";
 import { CardTitleWords } from "./CardTitleWords";
+import { StageCardCmsField } from "./cms/StageCardCms";
 import { FramerFontField } from "./FramerFontField";
 import { FramerImageField } from "./FramerImageField";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
@@ -402,17 +403,19 @@ function ObjectFields({
               value={obj[k]}
             />
           ) : (
-            <ControlField
-              control={c}
-              key={k}
-              name={k}
-              onChange={(v) =>
-                onChange(
-                  card ? changeCardAt(obj, k, v, width) : { ...obj, [k]: v }
-                )
-              }
-              value={card ? cardFieldAt(obj, k, width) : obj[k]}
-            />
+            // On the opening card, a field the CMS can fill says so under it.
+            <StageCardCmsField key={k} prop={k}>
+              <ControlField
+                control={c}
+                name={k}
+                onChange={(v) =>
+                  onChange(
+                    card ? changeCardAt(obj, k, v, width) : { ...obj, [k]: v }
+                  )
+                }
+                value={card ? cardFieldAt(obj, k, width) : obj[k]}
+              />
+            </StageCardCmsField>
           )
         )}
     </PageSection>
