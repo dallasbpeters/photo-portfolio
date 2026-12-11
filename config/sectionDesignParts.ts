@@ -1,6 +1,8 @@
 import type { BrandKitDoc } from "./brandKit.js";
 import { createConceptElement } from "./conceptDefaults.js";
 import type { ConceptSlot } from "./conceptSlots.js";
+import { DEFAULT_SECTION_LAYOUT } from "./pageSectionStyle.js";
+import type { PageContentSection } from "./pageSections.js";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
@@ -149,3 +151,64 @@ export const ghost = (el: Make, text: string): ReviewConceptElement => {
 
 /** A thin rule across the block it sits in. */
 export const rule = (el: Make): ReviewConceptElement => el("divider");
+
+export const layout = (
+  patch: Partial<NonNullable<PageContentSection["layout"]>>
+): Pick<PageContentSection, "layout"> => ({
+  layout: { ...DEFAULT_SECTION_LAYOUT, ...patch },
+});
+
+/** Blocks stacked and centered, under centered words. */
+export const centered = (
+  elements: ReviewConceptElement[],
+  gap = 20
+): ConceptSlot => ({
+  align: "center",
+  elements,
+  gap,
+  layout: "column",
+});
+
+/** Two columns of set shares, as "1fr 1fr" or "2fr 3fr". */
+export const halves = (
+  elements: ReviewConceptElement[],
+  columnWidths = "1fr 1fr",
+  gap = 48
+): ConceptSlot => ({
+  align: "center",
+  columns: 2,
+  columnWidths,
+  elements,
+  gap,
+  layout: "grid",
+});
+
+export const icon = (el: Make, iconName: string, size = 20) =>
+  el("icon", {
+    iconName: iconName as ReviewConceptElement["iconName"],
+    iconSize: size,
+  });
+
+/**
+ * A box holding blocks: a card in the kit's own look (its fill, corners
+ * and padding), with no title of its own, its blocks in its body.
+ */
+export const panel = (
+  el: Make,
+  elements: ReviewConceptElement[],
+  { group, ...patch }: Partial<ReviewConceptElement> = {}
+): ReviewConceptElement =>
+  el("card", {
+    radius: 16,
+    text: "",
+    ...patch,
+    slots: {
+      body: {
+        align: "start",
+        gap: 12,
+        layout: "column",
+        ...group,
+        elements,
+      },
+    },
+  });

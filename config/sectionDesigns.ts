@@ -16,6 +16,11 @@ import {
   ticked,
   words,
 } from "./sectionDesignParts.js";
+import {
+  MORE_DESIGNS,
+  MORE_SECTION_DESIGNS,
+  type MoreDesignId,
+} from "./sectionDesignsMore.js";
 
 /**
  * Ready-made page sections for the page builder: the common ones a website
@@ -33,6 +38,8 @@ import {
 
 export const SECTION_DESIGNS = [
   { id: "blank", label: "Blank" },
+  // The heroes first: a page opens with one.
+  ...MORE_SECTION_DESIGNS.slice(0, 3),
   { id: "features", label: "Features (pictures and words)" },
   { id: "steps", label: "How it works (numbered steps)" },
   { id: "stats", label: "Numbers (big figures)" },
@@ -45,6 +52,7 @@ export const SECTION_DESIGNS = [
   { id: "split", label: "Picture and words" },
   { id: "cta", label: "Call to action" },
   { id: "contact", label: "Contact form" },
+  ...MORE_SECTION_DESIGNS.slice(3),
 ] as const;
 
 export type SectionDesignId = (typeof SECTION_DESIGNS)[number]["id"];
@@ -170,7 +178,7 @@ const QUOTES = [
 ];
 
 const DESIGNS: Record<
-  Exclude<SectionDesignId, "blank">,
+  Exclude<SectionDesignId, "blank" | MoreDesignId>,
   (el: Make) => Design
 > = {
   contact: (el) => ({
@@ -447,6 +455,10 @@ export const designedSection = (
   if (design === "blank") {
     return base;
   }
-  const { slot, style, ...said } = DESIGNS[design](make(brand));
+  const build =
+    design in MORE_DESIGNS
+      ? MORE_DESIGNS[design as MoreDesignId]
+      : DESIGNS[design as Exclude<SectionDesignId, "blank" | MoreDesignId>];
+  const { slot, style, ...said } = build(make(brand));
   return { ...base, ...style, ...said, slot };
 };

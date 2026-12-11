@@ -67,7 +67,7 @@ it("adds a section right after the one under the pointer, from its +", async () 
   await page
     .getByRole("button", { name: "Add a section after this one" })
     .click();
-  await page.getByRole("menuitem", { name: FAQ }).click();
+  await page.getByRole("menuitem", { name: FAQ }).first().click();
   expect(latest?.sections?.map((s) => s.id).at(0)).toBe("mission");
   expect(latest?.sections?.at(2)?.id).toBe("pretext");
   expect(latest?.sections).toHaveLength(3);
