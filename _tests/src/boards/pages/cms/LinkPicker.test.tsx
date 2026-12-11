@@ -1,0 +1,83 @@
+import { act } from "react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import type { CmsContent } from "../../../../../config/cmsBinding.js";
+import { createConcept } from "../../../../../config/conceptDefaults.js";
+import {
+  cleanup,
+  host,
+  kit,
+  mount,
+} from "../../../../../src/boards/pages/pageCanvasTestHarness";
+import { siteCmsApi } from "../../../../../src/services/siteCmsService";
+
+vi.mock("../../../../../src/boards/brand/ActiveBrand", async (o) => ({
+  ...(await o<typeof import("../../../../../src/boards/brand/ActiveBrand")>()),
+  useActiveBrand: () => ({ kit, kits: [kit] }),
+}));
+
+const ARTICLES_ROW = /Articles/;
+const WHY_ROW = /Why evidence wins/;
+const LAUNCH_ROW = /Launch notes/;
+const ARTICLES = "00000000-0000-4000-8000-000000000001";
+const FIRST = "00000000-0000-4000-8000-000000000101";
+const LAUNCH = "00000000-0000-4000-8000-000000000102";
+let store: CmsContent;
+beforeEach(() => {
+  store = {
+    collections: [
+      {
+        fields: [{ id: "more", name: "Read next", type: "link" }],
+        id: ARTICLES,
+        name: "Articles",
+        slug: "articles",
+      },
+    ],
+    items: [
+      { id: FIRST, slug: "why", sortOrder: 1, title: "Why evidence wins" },
+      { id: LAUNCH, slug: "launch", sortOrder: 2, title: "Launch notes" },
+    ].map((i) => ({
+      ...i,
+      collectionId: ARTICLES,
+      status: "published" as const,
+      values: {},
+    })),
+  };
+  vi.spyOn(siteCmsApi, "load").mockImplementation(() => Promise.resolve(store));
+});
+afterEach(cleanup);
+
+it("links a CMS item to another, found by searching the link field, as Framer's does", async () => {
+  const save = vi
+    .spyOn(siteCmsApi, "saveItem")
+    .mockImplementation((_b, item) =>
+      Promise.resolve({ ...item, id: item.id ?? FIRST, slug: item.slug })
+    );
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  await page.getByRole("tab", { name: "CMS" }).click();
+  await page.getByRole("button", { name: ARTICLES_ROW }).click();
+  await page.getByRole("button", { name: WHY_ROW }).click();
+  const field = page.getByRole("combobox", { name: "Read next" });
+  await field.click();
+  await userEvent.type(field, "launch");
+  // The item, under its collection, with its address beside it.
+  const option = page.getByRole("option", { name: LAUNCH_ROW });
+  await expect.element(option).toBeVisible();
+  expect(host.textContent).toContain("/articles/launch");
+  await option.click();
+  await expect.element(field).toHaveValue("Articles · Launch notes");
+  await act(() => page.getByRole("button", { name: "Save item" }).click());
+  await expect.poll(() => save.mock.calls.length).toBe(1);
+  expect(save.mock.calls[0]?.[1].values.more).toBe(`cms:${LAUNCH}`);
+});

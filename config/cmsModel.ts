@@ -1,3 +1,4 @@
+import { cleanHref } from "./conceptLink.js";
 import { slugify } from "./pageRoute.js";
 
 /**
@@ -106,6 +107,9 @@ export const fieldIdOf = (name: string): string => {
 };
 
 /** Only web addresses and site-relative paths reach a page. */
+/** A link field's value, or null when it isn't a link (conceptLink.ts). */
+const cleanLink = (value: unknown): string | null => cleanHref(value) || null;
+
 const safeUrl = (value: unknown): string | null => {
   if (typeof value !== "string" || !value || value.length > MAX_URL) {
     return null;
@@ -208,8 +212,11 @@ export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
     case "richText":
       return text(value, MAX_RICH_TEXT) || null;
     case "image":
-    case "link":
       return safeUrl(value);
+    case "link":
+      // Anywhere a link may go (conceptLink.ts): an address or path, a
+      // #section, mail or phone, or a site page or CMS item, kept by name.
+      return cleanLink(value);
     case "date":
       return typeof value === "string" && DATE.test(value) ? value : null;
     case "number":

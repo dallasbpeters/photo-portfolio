@@ -1,8 +1,12 @@
 import { cleanCardLook, withCardLook } from "./cardLook.js";
 import {
+  CMS_HREF,
   cmsHref,
+  cmsHrefItem,
   fixedLink,
   holdsLinks,
+  PAGE_HREF,
+  pageHrefSlug,
   resolveCmsLinks,
   withReferenceTitles,
 } from "./cmsLinks.js";
@@ -226,6 +230,8 @@ const LINE_BREAK = /<br\s*\/?>/gi;
 const ANY_TAG = /<[^>]*>/g;
 const BLANK_LINES = /\n{3,}/g;
 const WEB_URL = /^https?:\/\//;
+/** A path on the site, a #section, or a phone number. */
+const LOCAL_LINK = /^(\/(?!\/)|#|tel:)/;
 
 const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
@@ -360,7 +366,24 @@ const linkFor = (
     return slug ? { kind: "page", slug } : null;
   }
   const value = fieldValue(item, field);
-  return typeof value === "string" && WEB_URL.test(value)
+  return typeof value === "string" ? pageLinkOf(value) : null;
+};
+
+/**
+ * A link field's value as a page link: a site page or a CMS item kept by
+ * name (LinkPicker), mail, or an address, path or #section as it is.
+ */
+const pageLinkOf = (value: string): PageLink | null => {
+  if (PAGE_HREF.test(value)) {
+    return { kind: "page", slug: pageHrefSlug(value) };
+  }
+  if (CMS_HREF.test(value)) {
+    return { itemId: cmsHrefItem(value), kind: "item" };
+  }
+  if (value.startsWith("mailto:")) {
+    return { email: value.slice(7), kind: "email" };
+  }
+  return WEB_URL.test(value) || LOCAL_LINK.test(value)
     ? { kind: "url", url: value }
     : null;
 };
@@ -380,6 +403,7 @@ const boundMarks = (
   ...(link?.kind === "page" && pageHref ? { href: pageHref(link.slug) } : {}),
   // One CMS item's page: found as the page is drawn (cmsLinks.ts).
   ...(link?.kind === "item" ? { href: cmsHref(link.itemId) } : {}),
+  ...(link?.kind === "email" ? { href: `mailto:${link.email}` } : {}),
 });
 
 /** The items a list shows, in its order. */

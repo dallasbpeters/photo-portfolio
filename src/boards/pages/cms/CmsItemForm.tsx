@@ -13,6 +13,7 @@ import { ColorWell } from "../../ColorWell";
 import { isTransparent } from "../../drawing/drawing";
 import { CmsImageField } from "./CmsImageField";
 import { CmsRichEditor } from "./CmsRichEditor";
+import { LinkPicker } from "./LinkPicker";
 
 /**
  * One item, edited as a document: a large title, the slug it is served at
@@ -137,13 +138,20 @@ export function FieldInput({
           value={text}
         />
       );
+    case "link":
+      return (
+        <LinkPicker
+          label={field.name}
+          onChange={(href) => onChange(href)}
+          value={text}
+        />
+      );
     default:
       return (
         <input
           aria-label={field.name}
           className="cms-item__input"
           onChange={(e) => onChange(e.target.value || null)}
-          placeholder={field.type === "link" ? "https://" : undefined}
           type={field.type === "date" ? "date" : "text"}
           value={field.type === "date" ? text.slice(0, 10) : text}
         />
