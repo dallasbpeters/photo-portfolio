@@ -230,3 +230,55 @@ it("fills a card's colors, ring and gradient from Color and Number fields", () =
   expect(copy?.cardLook?.ring?.colors[0]).toBe("#ff0000");
   expect(copy?.cardLook?.fill?.colors).toEqual(["#041045", "#ff0000"]);
 });
+
+it("places a card's picture from a Select, however its option is worded", () => {
+  const things: CmsCollection = {
+    fields: [
+      { id: "pic", name: "Picture", type: "image" },
+      {
+        id: "where",
+        name: "Where",
+        options: ["Top", "Background image", "Somewhere else"],
+        type: "select",
+      },
+    ],
+    id: "things",
+    name: "Things",
+    slug: "things",
+  };
+  const item = (n: number, where: string): CmsItem => ({
+    collectionId: "things",
+    id: `t${n}`,
+    slug: `t-${n}`,
+    sortOrder: n,
+    status: "published",
+    title: `Thing ${n}`,
+    values: { pic: `https://x.test/${n}.jpg`, where },
+  });
+  let cms = withProp(undefined, card.id, "media", "pic");
+  cms = withProp(cms, card.id, "mediaPlace", "where");
+  cms = {
+    ...(cms as NonNullable<typeof cms>),
+    lists: { [list.id]: { collectionId: "things", limit: 10 } },
+  };
+  const kept = cleanPageCms(cms, new Set([list.id, card.id]));
+  const copies =
+    bindPage(
+      page(kept ?? undefined),
+      {
+        collections: [things],
+        items: [
+          item(1, "Top"),
+          item(2, "Background image"),
+          item(3, "Somewhere else"),
+        ],
+      },
+      null
+    ).concept.elements[0]?.group?.elements ?? [];
+  // A word that names no choice leaves the card as designed (top).
+  expect(copies.map((c) => c.cardLook?.media?.placement)).toEqual([
+    "top",
+    "background",
+    "top",
+  ]);
+});

@@ -154,6 +154,20 @@ it("adds and renames a select's options in Settings, renaming it on items", asyn
       { options: ["Read deeply", "Know this exists", "Use in your content"] },
     ],
   });
+  // Several at once, split at their commas (this test's saves don't feed
+  // back, so the field still holds its first two).
+  await userEvent.fill(
+    page.getByRole("textbox", { name: "New Pile option" }),
+    "top, background"
+  );
+  await page.getByRole("button", { name: "Add option" }).click();
+  expect(savedCollections.at(-1)).toMatchObject({
+    fields: [
+      {
+        options: ["Read deeply", "Know this exists", "top", "background"],
+      },
+    ],
+  });
   const first = page.getByRole("textbox", { name: "Pile option 1" });
   await userEvent.fill(first, "Read Deeply");
   await userEvent.keyboard("{Enter}");

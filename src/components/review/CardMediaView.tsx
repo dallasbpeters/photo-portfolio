@@ -139,9 +139,13 @@ export const cardLookStyle = (
   if (!look) {
     return style;
   }
-  const { expand, fill, ring } = look;
+  const { expand, fill, media, ring } = look;
+  const behind = media?.placement === "background";
   return {
     ...style,
+    // A picture behind the words: light words on it (it is darkened), and
+    // the card as tall as the picture is set, not shrunk to its words.
+    ...(behind ? { color: "#ffffff", minHeight: media.height } : {}),
     ...(expand?.ink
       ? ({ "--card-expand-ink": expand.ink } as CSSProperties)
       : {}),

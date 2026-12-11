@@ -2,6 +2,16 @@ import { useState } from "react";
 import type { CmsField } from "../../../../config/cmsModel.js";
 
 const NONE = "__none";
+
+/** Options typed in one go: split at commas, trimmed, each once. */
+export const splitOptions = (typed: string): string[] => [
+  ...new Set(
+    typed
+      .split(",")
+      .map((o) => o.trim())
+      .filter(Boolean)
+  ),
+];
 const NEW = "__new";
 
 /**
@@ -26,12 +36,14 @@ export function CmsSelectField({
   const [adding, setAdding] = useState(false);
   const [typed, setTyped] = useState("");
   const add = () => {
-    const option = typed.trim();
-    if (option) {
-      if (!options.includes(option)) {
-        onAddOption?.(option);
-      }
-      onChange(option);
+    // "top, background" is two options, not one with a comma in it.
+    const typedOptions = splitOptions(typed);
+    for (const option of typedOptions.filter((o) => !options.includes(o))) {
+      onAddOption?.(option);
+    }
+    const [first] = typedOptions;
+    if (first) {
+      onChange(first);
     }
     setTyped("");
     setAdding(false);

@@ -38,10 +38,27 @@ const asNumber = (value: CmsValue): number | null => {
   return typeof n === "number" && Number.isFinite(n) ? n : null;
 };
 
-const asChoice = (value: CmsValue): string | null =>
-  typeof value === "string" && value.trim()
-    ? value.trim().toLowerCase().replace(/\s+/g, "-")
-    : null;
+const SPACES = /[\s_]+/g;
+
+/**
+ * An option's words as one of a setting's choices: the choice itself
+ * ("Background", "top"), or the first choice its words hold ("Background
+ * image", "in the top-right corner"); null when they hold none, so a value
+ * that names no choice leaves the card as designed.
+ */
+const choiceOf =
+  (choices: readonly string[]) =>
+  (value: CmsValue): string | null => {
+    if (typeof value !== "string") {
+      return null;
+    }
+    const said = value.trim().toLowerCase().replace(SPACES, "-");
+    return (
+      choices.find((c) => c === said) ??
+      choices.find((c) => said.includes(c)) ??
+      null
+    );
+  };
 
 /** The element with one of its own style values changed, kept over its kit style. */
 const own = <K extends keyof ReviewConceptElement>(
@@ -174,7 +191,11 @@ export const CARD_SETTINGS = {
     group: "Corner circle",
     label: "Circle corner",
     reads: "choice",
-    set: lookValue("expand", "corner", asChoice),
+    set: lookValue(
+      "expand",
+      "corner",
+      choiceOf(["top-right", "top-left", "bottom-right", "bottom-left"])
+    ),
   },
   circleSize: {
     group: "Corner circle",
@@ -228,7 +249,7 @@ export const CARD_SETTINGS = {
     group: "Media",
     label: "Media fit",
     reads: "choice",
-    set: lookValue("media", "fit", asChoice),
+    set: lookValue("media", "fit", choiceOf(["cover", "contain"])),
   },
   mediaHeight: {
     group: "Media",
@@ -240,7 +261,7 @@ export const CARD_SETTINGS = {
     group: "Media",
     label: "Media place",
     reads: "choice",
-    set: lookValue("media", "placement", asChoice),
+    set: lookValue("media", "placement", choiceOf(["top", "background"])),
   },
   paddingX: {
     group: "Size",
@@ -271,7 +292,7 @@ export const CARD_SETTINGS = {
     group: "Ring",
     label: "Ring shows",
     reads: "choice",
-    set: lookValue("ring", "show", asChoice),
+    set: lookValue("ring", "show", choiceOf(["always", "hover"])),
   },
   ringSpin: {
     group: "Ring",
