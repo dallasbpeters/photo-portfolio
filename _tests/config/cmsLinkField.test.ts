@@ -11,6 +11,7 @@ import {
   createConceptElement,
 } from "../../config/conceptDefaults.js";
 import type { PageDesign } from "../../config/pageDesign.js";
+import { cleanPageSections } from "../../config/pageSections.js";
 
 const link = { id: "more", name: "Read next", type: "link" as const };
 
@@ -86,4 +87,123 @@ it("gives a button that takes a link field's link that link's text", () => {
     item
   ).concept.elements;
   expect(button?.text).toBe("Sign up");
+});
+
+it("turns a picked page into its address on Stage cards and Story chapters", () => {
+  const [stage, story] = cleanPageSections([
+    {
+      anchor: "menu",
+      id: "menu",
+      placement: "stage",
+      stage: {
+        frontCard: { sectionCtaUrl: "page:pricing", sectionTitle: "Hi" },
+        links: [
+          {
+            label: "About",
+            link: "page:about",
+            sectionCtaUrl: "page:about",
+            sectionTitle: "About",
+          },
+        ],
+      },
+    },
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  const page: PageDesign = {
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: [
+      stage as NonNullable<typeof stage>,
+      {
+        ...(story as NonNullable<typeof story>),
+        story: {
+          ...(story?.story as NonNullable<NonNullable<typeof story>["story"]>),
+          chapters: chapters.map((c, i) =>
+            i === 0 ? { ...c, href: "page:contact" } : c
+          ),
+        },
+      },
+    ],
+    version: 1,
+    width: 1000,
+  };
+  const bound = bindPage(page, { collections: [], items: [] }, null);
+  const front = bound.sections?.[0]?.stage?.frontCard as Record<
+    string,
+    unknown
+  >;
+  const [first] = (bound.sections?.[0]?.stage?.links ?? []) as Record<
+    string,
+    unknown
+  >[];
+  expect(front.sectionCtaUrl).toBe("/pricing/");
+  expect(first?.sectionCtaUrl).toBe("/about/");
+  expect(first?.link).toBe("/about/");
+  expect(bound.sections?.[1]?.story?.chapters[0]?.href).toBe("/contact/");
+});
+
+it("turns each repeated card's corner circle on or off from its item's toggle", () => {
+  const promos = {
+    fields: [
+      { id: "circle", name: "Card corner circle", type: "toggle" as const },
+    ],
+    id: C,
+    name: "Promos",
+    slug: "promos",
+  };
+  const item = (n: number, circle: boolean) => ({
+    collectionId: C,
+    id: `p${n}`,
+    slug: `p-${n}`,
+    sortOrder: n,
+    status: "published" as const,
+    title: `Promo ${n}`,
+    values: { circle },
+  });
+  const card = { ...createConceptElement("card"), id: "promo", text: "A\nB" };
+  const list = {
+    ...createConceptElement("group"),
+    group: { ...createConceptElement("group").group, elements: [card] },
+    id: "list",
+  } as ReturnType<typeof createConceptElement>;
+  const [story] = cleanPageSections([
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  const page: PageDesign & { cms: NonNullable<PageDesign["cms"]> } = {
+    boxes: {},
+    cms: {
+      bindings: {},
+      lists: { list: { collectionId: C, limit: 10 } },
+      props: { promo: { expand: "circle" } },
+    },
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: [
+      {
+        ...(story as NonNullable<typeof story>),
+        story: {
+          ...(story?.story as NonNullable<NonNullable<typeof story>["story"]>),
+          chapters: chapters.map((c, i) =>
+            i === 0 ? { ...c, slot: { elements: [list] } } : c
+          ),
+        },
+      },
+    ],
+    version: 1,
+    width: 1000,
+  };
+  const bound = bindPage(
+    page,
+    { collections: [promos], items: [item(1, true), item(2, false)] },
+    null
+  );
+  const copies =
+    bound.sections?.[0]?.story?.chapters[0]?.slot?.elements[0]?.group
+      ?.elements ?? [];
+  expect(copies.map((c) => Boolean(c.cardLook?.expand))).toEqual([true, false]);
 });
