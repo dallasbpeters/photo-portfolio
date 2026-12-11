@@ -19,7 +19,12 @@ it("fills a Stage header's opening card from the CMS item it shows", () => {
       sections: {
         menu: {
           collectionId: C,
-          fields: { body: "body", heading: "headline", image: "image" },
+          fields: {
+            body: "body",
+            heading: "headline",
+            image: "image",
+            linkLabel: "cta",
+          },
           pick: HERO,
         },
       },
@@ -33,7 +38,11 @@ it("fills a Stage header's opening card from the CMS item it shows", () => {
         id: "menu",
         placement: "stage",
         stage: {
-          frontCard: { sectionText: "Designed body", sectionTitle: "Designed" },
+          frontCard: {
+            sectionCtaLabel: "Designed button",
+            sectionText: "Designed body",
+            sectionTitle: "Designed",
+          },
         },
       },
     ]),
@@ -47,6 +56,7 @@ it("fills a Stage header's opening card from the CMS item it shows", () => {
           { id: "headline", name: "Headline", type: "text" as const },
           { id: "body", name: "Body", type: "text" as const },
           { id: "image", name: "Image", type: "image" as const },
+          { id: "cta", name: "Link text", type: "text" as const },
         ],
         id: C,
         name: "Page Sections",
@@ -75,6 +85,8 @@ it("fills a Stage header's opening card from the CMS item it shows", () => {
   expect(stage?.sectionTitle).toBe("Where knowledge becomes action.");
   expect(stage?.sectionText).toBe("AI tools for life science workers.");
   expect(stage?.sectionImage).toBe("https://example.com/hero.jpg");
+  // The item has no link text: the designed button goes.
+  expect(stage?.sectionCtaLabel).toBe("");
 });
 
 it("fills a Story chapter from the CMS item it shows, leaving the others as typed", () => {
@@ -180,4 +192,43 @@ it("sets an icon layer's icon from an item's Icon field", () => {
   expect(bindPage(page, content, item).concept.elements[0]?.iconName).toBe(
     "Rocket01Icon"
   );
+});
+
+it("leaves out a button its item gives no words", () => {
+  const go = { ...createConceptElement("button"), id: "go", text: "Designed" };
+  const page: PageDesign & { cms: NonNullable<PageDesign["cms"]> } = {
+    boxes: { go: { height: 40, width: 120, x: 0, y: 0 } },
+    cms: { bindings: {}, lists: {}, pageOf: C, props: { go: { text: "cta" } } },
+    concept: { ...createConcept(), elements: [go] },
+    height: 600,
+    kitId: null,
+    version: 1,
+    width: 1000,
+  };
+  const item = (cta: string) => ({
+    collectionId: C,
+    id: HERO,
+    slug: "x",
+    sortOrder: 1,
+    status: "published" as const,
+    title: "X",
+    values: { cta },
+  });
+  const content = (cta: string) => ({
+    collections: [
+      {
+        fields: [{ id: "cta", name: "Link text", type: "text" as const }],
+        id: C,
+        name: "Features",
+        slug: "features",
+      },
+    ],
+    items: [item(cta)],
+  });
+  const [empty] = bindPage(page, content(""), item("")).concept.elements;
+  expect(empty?.cmsEmpty).toBe(true);
+  const [said] = bindPage(page, content("Read more"), item("Read more")).concept
+    .elements;
+  expect(said?.cmsEmpty).toBeUndefined();
+  expect(said?.text).toBe("Read more");
 });

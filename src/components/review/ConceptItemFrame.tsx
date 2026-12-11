@@ -124,7 +124,7 @@ const cmsAttrs = (element: ReviewConceptElement) =>
     ? { "data-cms-list": element.cmsList, "data-cms-tag": element.cmsTag ?? "" }
     : {};
 
-export function ConceptItemFrame({
+function ItemFrame({
   children,
   element,
   fillGroup,
@@ -200,4 +200,13 @@ export function ConceptItemFrame({
       </FrameContent>
     </div>
   );
+}
+
+/** A layer in its box; a CMS button its item gave no words is not drawn. */
+export function ConceptItemFrame(props: {
+  children: ReactNode;
+  element: ReviewConceptElement;
+  fillGroup: boolean;
+}) {
+  return props.element.cmsEmpty ? null : <ItemFrame {...props} />;
 }

@@ -57,6 +57,8 @@ import { mapSectionElements } from "./sectionElements.js";
  */
 declare module "./reviewConcept.js" {
   interface ReviewConceptElement {
+    /** A button whose words come from an item that has none: not drawn. */
+    cmsEmpty?: boolean;
     cmsFilters?: string;
     cmsList?: string;
     cmsTag?: string;
@@ -302,6 +304,18 @@ const bindOne = (
 };
 
 /**
+ * An element's words from its item. A button with none (and no icon) is
+ * left out, not drawn with its designed words or a "Button" stand-in.
+ */
+const withWords = (
+  element: ReviewConceptElement,
+  text: string
+): ReviewConceptElement =>
+  element.kind === "button" && !text.trim() && !element.iconName
+    ? { ...element, cmsEmpty: true, text }
+    : { ...element, text };
+
+/**
  * A card's corner circle, on or off by a toggle field: off takes it away;
  * on keeps the designed one, or draws the default where none was designed.
  */
@@ -336,7 +350,7 @@ const bindProp = (
   const value = fieldValue(item, field);
   const words = () => valueAsText(value, fieldType(collection, field));
   if (prop === "text") {
-    return { ...element, text: words() };
+    return withWords(element, words());
   }
   if (prop === "expand") {
     return cornerCircle(element, value);

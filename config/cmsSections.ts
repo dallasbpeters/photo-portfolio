@@ -158,8 +158,15 @@ const filledStage = (
       link: filled.href,
       linkLabel: filled.linkLabel,
     }[part];
-    if (value) {
-      stage[prop] = value;
+    // A connected text part is the item's, empty or not: an empty link text
+    // takes the designed button away. A picture or link only when there is one.
+    if (
+      value ||
+      part === "linkLabel" ||
+      part === "heading" ||
+      part === "body"
+    ) {
+      stage[prop] = value ?? "";
     }
   }
   return { ...section.stage, [STAGE_FRONT_CARD]: stage };
