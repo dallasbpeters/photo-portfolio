@@ -15,6 +15,7 @@ import { isTransparent } from "../../drawing/drawing";
 import { CmsImageField } from "./CmsImageField";
 import { CmsLinkWords } from "./CmsLinkWords";
 import { CmsRichEditor } from "./CmsRichEditor";
+import { CmsSelectField } from "./CmsSelectField";
 import { LinkPicker } from "./LinkPicker";
 
 /**
@@ -32,12 +33,15 @@ export function FieldInput({
   brandDoc,
   field,
   items,
+  onAddOption,
   onChange,
   value,
 }: {
   brandDoc?: BrandKitDoc | null;
   field: CmsField;
   items: readonly CmsItem[];
+  /** A Select's new option, added to the field from the item. */
+  onAddOption?: (option: string) => void;
   onChange: (value: CmsValue) => void;
   value: CmsValue;
 }) {
@@ -91,19 +95,12 @@ export function FieldInput({
       );
     case "select":
       return (
-        <select
-          aria-label={field.name}
-          className="cms-item__input"
-          onChange={(e) => onChange(e.target.value || null)}
-          value={text || NONE}
-        >
-          <option value={NONE}>None</option>
-          {(field.options ?? []).map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
+        <CmsSelectField
+          field={field}
+          onAddOption={onAddOption}
+          onChange={onChange}
+          value={text}
+        />
       );
     case "color":
       // The builder's own picker, with the brand's swatches. A plain color,
@@ -207,6 +204,7 @@ export function CmsItemForm({
   items,
   onDelete,
   onDirty,
+  onAddOption,
   onDuplicate,
   onRichText,
   onSave,
@@ -222,6 +220,8 @@ export function CmsItemForm({
   onDuplicate?: (draft: NewItem) => void;
   /** Makes a Text field of the collection Rich text. */
   onRichText?: (fieldId: string) => void;
+  /** A Select field's new option, typed in the item: added to the field. */
+  onAddOption?: (fieldId: string, option: string) => void;
   onSave: (item: NewItem) => Promise<unknown>;
 }) {
   const [start] = useState<NewItem>(
@@ -407,6 +407,11 @@ export function CmsItemForm({
                     brandDoc={brandDoc}
                     field={field}
                     items={items}
+                    onAddOption={
+                      onAddOption
+                        ? (option) => onAddOption(field.id, option)
+                        : undefined
+                    }
                     onChange={(value) => setValue(field, value)}
                     value={draft.values[field.id] ?? null}
                   />

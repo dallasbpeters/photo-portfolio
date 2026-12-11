@@ -35,7 +35,16 @@ export function CmsPropSelects({
   setCms: (cms: PageCms | undefined) => void;
   source: CmsCollection;
 }) {
-  const props = cmsPropsOf(element.kind);
+  const all = cmsPropsOf(element.kind);
+  // Only what this collection can fill: a setting with no field of its
+  // kind offers nothing but "Designed", so it isn't shown (one already
+  // connected stays, to be changed).
+  const fieldsFor = (prop: CmsProp) =>
+    bindableFields(source, cmsPropTarget(prop));
+  const props = all.filter(
+    (prop) => fieldsFor(prop).length > 0 || propField(own, element.id, prop)
+  );
+  const hidden = all.length - props.length;
   const select = (prop: CmsProp) => (
     <PageSelect
       key={prop}
@@ -43,10 +52,7 @@ export function CmsPropSelects({
       onChange={(field) =>
         setCms(withProp(own, element.id, prop, field === NONE ? null : field))
       }
-      options={[
-        { label: "Designed", value: NONE },
-        ...bindableFields(source, cmsPropTarget(prop)),
-      ]}
+      options={[{ label: "Designed", value: NONE }, ...fieldsFor(prop)]}
       value={propField(own, element.id, prop) ?? NONE}
     />
   );
@@ -69,6 +75,12 @@ export function CmsPropSelects({
           {inGroup.map(select)}
         </PageSection>
       ))}
+      {hidden > 0 ? (
+        <p className="page-builder__hint">
+          More of its settings can come from the CMS once {source.name} has
+          Color, Number, Toggle or Select fields to fill them.
+        </p>
+      ) : null}
     </>
   );
 }

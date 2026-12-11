@@ -172,7 +172,7 @@ export const CARD_SETTINGS = {
   },
   circleCorner: {
     group: "Corner circle",
-    label: "Circle corner (top-right, bottom-left…)",
+    label: "Circle corner",
     reads: "choice",
     set: lookValue("expand", "corner", asChoice),
   },
@@ -226,7 +226,7 @@ export const CARD_SETTINGS = {
   },
   mediaFit: {
     group: "Media",
-    label: "Media fit (cover, contain)",
+    label: "Media fit",
     reads: "choice",
     set: lookValue("media", "fit", asChoice),
   },
@@ -238,7 +238,7 @@ export const CARD_SETTINGS = {
   },
   mediaPlace: {
     group: "Media",
-    label: "Media place (top, background)",
+    label: "Media place",
     reads: "choice",
     set: lookValue("media", "placement", asChoice),
   },
@@ -269,7 +269,7 @@ export const CARD_SETTINGS = {
   },
   ringShow: {
     group: "Ring",
-    label: "Ring shows (always, hover)",
+    label: "Ring shows",
     reads: "choice",
     set: lookValue("ring", "show", asChoice),
   },
@@ -308,8 +308,10 @@ export const isCardSetting = (prop: string): prop is CardSettingKey =>
 
 /** The CMS field types a setting can read. */
 export const CARD_SETTING_FIELD_TYPES: Record<CardSettingField, string[]> = {
-  choice: ["select", "text"],
-  color: ["color", "text"],
+  // A choice reads a Select field only: its options are the choices. A
+  // Text field (a title, a body) is never a place or a fit.
+  choice: ["select"],
+  color: ["color"],
   number: ["number"],
   toggle: ["toggle"],
 };

@@ -314,6 +314,17 @@ export function CmsCollectionView({
                 item={open}
                 items={allItems}
                 key={editing}
+                // A Select's option typed in the item joins the field.
+                onAddOption={(fieldId, option) =>
+                  void cms.saveCollection({
+                    ...collection,
+                    fields: collection.fields.map((f) =>
+                      f.id === fieldId
+                        ? { ...f, options: [...(f.options ?? []), option] }
+                        : f
+                    ),
+                  })
+                }
                 onDelete={
                   open
                     ? async () => {

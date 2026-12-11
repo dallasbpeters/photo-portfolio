@@ -120,6 +120,27 @@ it("picks an item's option from a menu", async () => {
   expect(savedItems.at(-1)?.values).toEqual({ pile: "Know this exists" });
 });
 
+it("adds a new option from the item itself, to the field and the item", async () => {
+  await show();
+  await page.getByRole("button", { name: "Digit 5" }).click();
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Pile" }),
+    "+ New option…"
+  );
+  const typed = page.getByRole("textbox", { name: "New Pile option" });
+  await userEvent.fill(typed, "Use in your content");
+  await userEvent.keyboard("{Enter}");
+  // The field gains it, for every item.
+  expect(savedCollections.at(-1)).toMatchObject({
+    fields: [
+      { options: ["Read deeply", "Know this exists", "Use in your content"] },
+    ],
+  });
+  // And this item picks it.
+  await page.getByRole("button", { name: "Save item" }).click();
+  expect(savedItems.at(-1)?.values).toEqual({ pile: "Use in your content" });
+});
+
 it("adds and renames a select's options in Settings, renaming it on items", async () => {
   await show();
   await page.getByRole("tab", { name: "Settings" }).click();

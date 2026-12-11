@@ -584,3 +584,85 @@ it("offers a list's own Toggle fields for the corner circle of the card inside i
     .element(page.getByRole("option", { exact: true, name: "Has circle" }))
     .toBeInTheDocument();
 });
+
+it("offers a card's settings only the fields that can fill them", async () => {
+  store = {
+    ...store,
+    collections: [
+      {
+        ...(store.collections[0] as CmsContent["collections"][number]),
+        fields: [
+          { id: "headline", name: "Title", type: "text" },
+          {
+            id: "where",
+            name: "Placement",
+            options: ["top", "background"],
+            type: "select",
+          },
+        ],
+      },
+    ],
+  };
+  const card = {
+    ...createConceptElement("card"),
+    id: "fit-card",
+    text: "A\nB",
+  };
+  const list = {
+    ...createConceptElement("group"),
+    group: { ...createConceptElement("group").group, elements: [card] },
+    id: "fit-list",
+  } as ReturnType<typeof createConceptElement>;
+  const [section] = cleanPageSections([
+    { anchor: "s", id: "s", placement: "section", slot: { elements: [list] } },
+  ]);
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      cms: {
+        bindings: {},
+        lists: { "fit-list": { collectionId: ARTICLES, limit: 10 } },
+      },
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: section ? [section] : [],
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  const open = (kind: string) =>
+    act(() =>
+      [
+        ...host.querySelectorAll<HTMLButtonElement>(
+          ".review-concepts__element-toggle"
+        ),
+      ]
+        .find((b) => b.textContent?.toLowerCase().includes(kind))
+        ?.click()
+    );
+  await open("group");
+  await open("card");
+  // A place is read from a Select, never from a Text field such as Title.
+  await page.getByText("Media from the CMS", { exact: true }).first().click();
+  await page
+    .getByRole("combobox", { name: "Media place from" })
+    .first()
+    .click();
+  await expect
+    .element(page.getByRole("option", { exact: true, name: "Placement" }))
+    .toBeInTheDocument();
+  expect(
+    page.getByRole("option", { exact: true, name: "Title" }).query()
+  ).toBeNull();
+  await userEvent.keyboard("{Escape}");
+  // No Color field: no color settings, and a line says what would add them.
+  expect(
+    page.getByRole("combobox", { name: "Edge color from" }).query()
+  ).toBeNull();
+  await expect
+    .element(page.getByText("once Articles has", { exact: false }).first())
+    .toBeInTheDocument();
+});
