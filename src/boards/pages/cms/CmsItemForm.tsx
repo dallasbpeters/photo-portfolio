@@ -13,6 +13,7 @@ import type { NewItem } from "../../../services/siteCmsService";
 import { ColorWell } from "../../ColorWell";
 import { isTransparent } from "../../drawing/drawing";
 import { CmsImageField } from "./CmsImageField";
+import { CmsLinkWords } from "./CmsLinkWords";
 import { CmsRichEditor } from "./CmsRichEditor";
 import { LinkPicker } from "./LinkPicker";
 
@@ -409,6 +410,18 @@ export function CmsItemForm({
                     onChange={(value) => setValue(field, value)}
                     value={draft.values[field.id] ?? null}
                   />
+                  {field.type === "link" ? (
+                    <CmsLinkWords
+                      fieldId={field.id}
+                      onChange={(key, value) =>
+                        setDraft((d) => ({
+                          ...d,
+                          values: { ...d.values, [key]: value || null },
+                        }))
+                      }
+                      values={draft.values}
+                    />
+                  ) : null}
                 </dd>
               </div>
             ))}

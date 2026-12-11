@@ -265,6 +265,15 @@ export const cleanItem = (
     if (clean !== null) {
       values[field.id] = clean;
     }
+    // A link's words and title, kept beside its address.
+    if (field.type === "link") {
+      for (const key of [linkTextKey(field.id), linkTitleKey(field.id)]) {
+        const words = text(raw[key], MAX_NAME * 2).trim();
+        if (words) {
+          values[key] = words;
+        }
+      }
+    }
   }
   return {
     collectionId: collection.id,
@@ -279,6 +288,14 @@ export const cleanItem = (
     values,
   };
 };
+
+/**
+ * A link field holds an address, and beside it the words it shows (a
+ * button's "Sign up") and its title (the hover note): kept in the item's
+ * values under the field's id with ".text" and ".title".
+ */
+export const linkTextKey = (fieldId: string): string => `${fieldId}.text`;
+export const linkTitleKey = (fieldId: string): string => `${fieldId}.title`;
 
 /** A field's value on an item, with the built-in title and slug. */
 export const fieldValue = (item: CmsItem, fieldId: string): CmsValue => {

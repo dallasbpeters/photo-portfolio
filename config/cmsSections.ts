@@ -1,4 +1,5 @@
 import type { CmsCollection, CmsItem, CmsValue } from "./cmsModel.js";
+import { linkTextKey } from "./cmsModel.js";
 import type { FramerValue } from "./framerComponent.js";
 import type { PageLink } from "./pageRoute.js";
 import type { PageContentSection } from "./pageSections.js";
@@ -198,6 +199,12 @@ export const fillSection = (
   }
   if (fields.linkLabel) {
     next.linkLabel = words(fields.linkLabel);
+  } else if (fields.link && fields.link !== "slug") {
+    // A link field's own words, when no other field gives the link text.
+    const own = words(linkTextKey(fields.link));
+    if (own) {
+      next.linkLabel = own;
+    }
   }
   const picture = fields.image ? value(fields.image) : null;
   if (typeof picture === "string" && HTTPS_URL.test(picture)) {

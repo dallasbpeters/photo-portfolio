@@ -232,3 +232,67 @@ it("leaves out a button its item gives no words", () => {
   expect(said?.cmsEmpty).toBeUndefined();
   expect(said?.text).toBe("Read more");
 });
+
+it("fills a button in a chapter's slot from the chapter's own item", () => {
+  const go = { ...createConceptElement("button"), id: "go", text: "Designed" };
+  const [story] = cleanPageSections([
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  const first = chapters[0]?.id ?? "";
+  const page: PageDesign & { cms: NonNullable<PageDesign["cms"]> } = {
+    boxes: {},
+    cms: {
+      bindings: {},
+      lists: {},
+      props: { go: { text: "cta" } },
+      sections: {
+        [`story/${first}`]: { collectionId: C, fields: {}, pick: HERO },
+      },
+    },
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: story
+      ? [
+          {
+            ...story,
+            story: {
+              ...(story.story as NonNullable<typeof story.story>),
+              chapters: chapters.map((c, i) =>
+                i === 0 ? { ...c, slot: { elements: [go] } } : c
+              ),
+            },
+          },
+        ]
+      : [],
+    version: 1,
+    width: 1000,
+  };
+  const content = {
+    collections: [
+      {
+        fields: [{ id: "cta", name: "Link Text", type: "text" as const }],
+        id: C,
+        name: "Chapters",
+        slug: "chapters",
+      },
+    ],
+    items: [
+      {
+        collectionId: C,
+        id: HERO,
+        slug: "one",
+        sortOrder: 1,
+        status: "published" as const,
+        title: "One",
+        values: { cta: "Sign up" },
+      },
+    ],
+  };
+  const [button] =
+    bindPage(page, content, null).sections?.[0]?.story?.chapters[0]?.slot
+      ?.elements ?? [];
+  expect(button?.text).toBe("Sign up");
+  expect(button?.cmsEmpty).toBeUndefined();
+});

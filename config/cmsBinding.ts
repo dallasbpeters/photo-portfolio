@@ -1,5 +1,11 @@
-import { cleanCardLook, withCardLook } from "./cardLook.js";
-import { CARD_SETTINGS, isCardSetting } from "./cmsCardSettings.js";
+import {
+  bindOne,
+  bindProps,
+  fieldType,
+  LOCAL_LINK,
+  valueAsText,
+  WEB_URL,
+} from "./cmsBindProps.js";
 import {
   CMS_HREF,
   cmsHref,
@@ -14,15 +20,10 @@ import {
 import {
   type CmsCollection,
   type CmsItem,
-  type CmsValue,
   fieldValue,
+  linkTextKey,
 } from "./cmsModel.js";
-import {
-  CMS_PROPS,
-  type CmsProp,
-  type CmsPropFields,
-  cleanCmsProps,
-} from "./cmsProps.js";
+import { type CmsPropFields, cleanCmsProps } from "./cmsProps.js";
 import {
   chapterCmsKey,
   cleanSectionCms,
@@ -35,11 +36,7 @@ import { mapChildren } from "./conceptSlots.js";
 import type { PageDesign } from "./pageDesign.js";
 import type { PageLink } from "./pageRoute.js";
 import type { PageContentSection } from "./pageSections.js";
-import {
-  joinCardText,
-  type ReviewConceptElement,
-  splitCardText,
-} from "./reviewConcept.js";
+import type { ReviewConceptElement } from "./reviewConcept.js";
 import { mapSectionElements } from "./sectionElements.js";
 
 /**
@@ -236,194 +233,6 @@ export const cleanPageCms = (
   };
 };
 
-const BLOCK_END = /<\/(p|h\d|li|blockquote)>/gi;
-const LINE_BREAK = /<br\s*\/?>/gi;
-const ANY_TAG = /<[^>]*>/g;
-const BLANK_LINES = /\n{3,}/g;
-const WEB_URL = /^https?:\/\//;
-/** A path on the site, a #section, or a phone number. */
-const LOCAL_LINK = /^(\/(?!\/)|#|tel:)/;
-
-const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-  year: "numeric",
-});
-
-/** A value as words on a page. Rich text is shown as its plain text. */
-export const valueAsText = (value: CmsValue, type?: string): string => {
-  if (value === null) {
-    return "";
-  }
-  if (typeof value === "boolean") {
-    return value ? "Yes" : "No";
-  }
-  if (type === "date" && typeof value === "string") {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : DATE_FORMAT.format(date);
-  }
-  if (type === "richText" && typeof value === "string") {
-    return value
-      .replace(BLOCK_END, "\n")
-      .replace(LINE_BREAK, "\n")
-      .replace(ANY_TAG, "")
-      .replace(BLANK_LINES, "\n\n")
-      .trim();
-  }
-  return String(value);
-};
-
-const fieldType = (collection: CmsCollection | undefined, field: string) =>
-  collection?.fields.find((f) => f.id === field)?.type ??
-  (field === "title" || field === "slug" ? "text" : undefined);
-
-/** One element with its own binding filled from an item. */
-const bindOne = (
-  element: ReviewConceptElement,
-  binding: CmsBinding,
-  item: CmsItem,
-  collection: CmsCollection | undefined
-): ReviewConceptElement => {
-  const value = fieldValue(item, binding.field);
-  if (binding.to === "text") {
-    return {
-      ...element,
-      text: valueAsText(value, fieldType(collection, binding.field)),
-    };
-  }
-  // A picture is drawn as an <img src>: only a web address goes in.
-  if (
-    binding.to === "image" &&
-    typeof value === "string" &&
-    WEB_URL.test(value)
-  ) {
-    if (element.kind === "avatar") {
-      return { ...element, avatarUrl: value };
-    }
-    if (element.kind === "image") {
-      return { ...element, imageUrl: value };
-    }
-    return { ...element, logoUrl: value };
-  }
-  return element;
-};
-
-/**
- * An element's words from its item. A button with none (and no icon) is
- * left out, not drawn with its designed words or a "Button" stand-in.
- */
-const withWords = (
-  element: ReviewConceptElement,
-  text: string
-): ReviewConceptElement =>
-  element.kind === "button" && !text.trim() && !element.iconName
-    ? { ...element, cmsEmpty: true, text }
-    : { ...element, text };
-
-/**
- * A card's corner circle, on or off by a toggle field: off takes it away;
- * on keeps the designed one, or draws the default where none was designed.
- */
-const cornerCircle = (
-  element: ReviewConceptElement,
-  value: CmsValue
-): ReviewConceptElement => {
-  if (typeof value !== "boolean") {
-    return element;
-  }
-  const expand = value
-    ? (element.cardLook?.expand ??
-      cleanCardLook({ expand: { color: "currentColor" } })?.expand)
-    : undefined;
-  return {
-    ...element,
-    cardLook: withCardLook(element.cardLook, "expand", expand),
-    overrides: [
-      ...new Set([...(element.overrides ?? []), "cardLook" as const]),
-    ],
-  };
-};
-
-/** One prop of a component filled from an item's field. */
-const bindProp = (
-  element: ReviewConceptElement,
-  prop: CmsProp,
-  field: string,
-  item: CmsItem,
-  collection: CmsCollection | undefined
-): ReviewConceptElement => {
-  const value = fieldValue(item, field);
-  const words = () => valueAsText(value, fieldType(collection, field));
-  if (prop === "text") {
-    return withWords(element, words());
-  }
-  if (prop === "expand") {
-    return cornerCircle(element, value);
-  }
-  if (isCardSetting(prop)) {
-    return CARD_SETTINGS[prop].set(element, value);
-  }
-  if (prop === "icon") {
-    // An icon by its name, its drawing found where the page is drawn.
-    return typeof value === "string" && value
-      ? { ...element, iconName: value, iconSvg: undefined }
-      : element;
-  }
-  if (prop === "title" || prop === "body") {
-    const card = splitCardText(element.text);
-    return {
-      ...element,
-      text:
-        prop === "title"
-          ? joinCardText(words(), card.body)
-          : joinCardText(card.title, words()),
-    };
-  }
-  if (!(typeof value === "string" && WEB_URL.test(value))) {
-    return element;
-  }
-  if (prop === "media" || prop === "background") {
-    const media = cleanCardLook({
-      media: {
-        ...element.cardLook?.media,
-        // Behind its words, darkened so they read, unless the design says.
-        ...(prop === "background"
-          ? {
-              dim: element.cardLook?.media?.dim ?? 35,
-              fit: "cover",
-              placement: "background",
-            }
-          : {}),
-        url: value,
-      },
-    })?.media;
-    return {
-      ...element,
-      cardLook: withCardLook(element.cardLook, "media", media),
-      // The item's picture is this card's own: a kit style it follows keeps
-      // it rather than putting its designed picture back (conceptStyle.ts).
-      overrides: [
-        ...new Set([...(element.overrides ?? []), "cardLook" as const]),
-      ],
-    };
-  }
-  return bindOne(element, { field, to: "image" }, item, collection);
-};
-
-/** Every prop a component reads from the CMS, filled from an item. */
-const bindProps = (
-  element: ReviewConceptElement,
-  props: CmsPropFields | undefined,
-  item: CmsItem,
-  collection: CmsCollection | undefined
-): ReviewConceptElement =>
-  // In CMS_PROPS order: a card's media before the settings that shape it.
-  CMS_PROPS.reduce((next, prop) => {
-    const field = props?.[prop];
-    return field ? bindProp(next, prop, field, item, collection) : next;
-  }, element);
-
 /** An item's link target: a URL field, or the item's own page. */
 const linkFor = (
   field: string,
@@ -532,27 +341,82 @@ const linkOfField = (
     : null;
 };
 
-/** A Story's chapters, each filled from the CMS item it shows, if any. */
+/**
+ * A Story's chapters, each filled from the CMS item it shows, if any, and
+ * the components in its slot read that same item: a button in a chapter
+ * shows its chapter's link text, not the section's. A chapter with no item
+ * of its own reads the section's (`fallback`).
+ */
 const withChapterItems = (
   section: PageContentSection,
   cms: PageCms,
   content: CmsContent,
   item: CmsItem | null,
-  readerFor: (shown: CmsItem) => Parameters<typeof fillSection>[3]
+  readerFor: (shown: CmsItem) => Parameters<typeof fillSection>[3],
+  fillSlot: (
+    elements: ReviewConceptElement[],
+    shown: CmsItem | null
+  ) => ReviewConceptElement[],
+  fallback: CmsItem | null
 ): PageContentSection => {
   const { story } = section;
-  if (!(story && cms.sections)) {
+  if (!story) {
     return section;
   }
   const chapters = story.chapters.map((chapter) => {
     const binding = cms.sections?.[chapterCmsKey(section.id, chapter.id)];
     const shown = binding ? sectionItem(binding, content, item) : null;
-    return binding && shown
-      ? fillChapter(chapter, section, binding, shown, readerFor(shown))
-      : chapter;
+    const filled =
+      binding && shown
+        ? fillChapter(chapter, section, binding, shown, readerFor(shown))
+        : chapter;
+    return filled.slot
+      ? {
+          ...filled,
+          slot: {
+            ...filled.slot,
+            elements: fillSlot(filled.slot.elements, shown ?? fallback),
+          },
+        }
+      : filled;
   });
   return { ...section, story: { ...story, chapters } };
 };
+
+/**
+ * A button that takes a link field's link, and reads no words of its own
+ * from the CMS, says the link's own text ("Sign up").
+ */
+const linkWords = (
+  element: ReviewConceptElement,
+  linkField: string | undefined,
+  item: CmsItem | null,
+  props: CmsPropFields | undefined
+): ReviewConceptElement => {
+  if (!(element.kind === "button" && linkField && item) || props?.text) {
+    return element;
+  }
+  const words = fieldValue(item, linkTextKey(linkField));
+  return typeof words === "string" && words
+    ? { ...element, text: words }
+    : element;
+};
+
+/** The section with its chapters' slots set aside (their own items fill them). */
+const withoutChapterSlots = (
+  section: PageContentSection
+): PageContentSection =>
+  section.story
+    ? {
+        ...section,
+        story: {
+          ...section.story,
+          chapters: section.story.chapters.map(
+            ({ slot: _slot, ...chapter }) => chapter
+          ),
+        },
+      }
+    : section;
 
 /**
  * The page as a visitor sees it: bindings filled from `item` (on a
@@ -648,8 +512,9 @@ export const bindPage = (
       links[id] = link;
     }
     const filters = tabsFilter.get(element.id);
+    const worded = linkWords(next, linkField, current, cms.props?.[element.id]);
     return {
-      ...mapChildren(next, (child) => fill(child, current, suffix)),
+      ...mapChildren(worded, (child) => fill(child, current, suffix)),
       ...boundMarks(filters, link, options.pageHref),
       id,
     };
@@ -691,8 +556,21 @@ export const bindPage = (
       binding && shown
         ? fillSection(section, binding, shown, readerFor(shown))
         : section;
-    const told = withChapterItems(filled, cms, content, item, readerFor);
-    return mapSectionElements(told, (el) => fill(el, shown, ""));
+    const told = withChapterItems(
+      filled,
+      cms,
+      content,
+      item,
+      readerFor,
+      (elements, its) => elements.map((el) => fill(el, its, "")),
+      shown
+    );
+    // The rest of the section's components read its item; the chapters'
+    // slots, filled above, are left as they are.
+    const rest = mapSectionElements(withoutChapterSlots(told), (el) =>
+      fill(el, shown, "")
+    );
+    return told.story ? { ...rest, story: told.story } : rest;
   });
   return resolveCmsLinks(
     {

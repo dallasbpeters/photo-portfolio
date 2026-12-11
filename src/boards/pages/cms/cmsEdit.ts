@@ -10,9 +10,11 @@ import {
   CARD_SETTING_FIELD_TYPES,
   type CardSettingField,
 } from "../../../../config/cmsCardSettings.js";
-import type {
-  CmsCollection,
-  CmsFieldType,
+import {
+  type CmsCollection,
+  type CmsFieldType,
+  linkTextKey,
+  linkTitleKey,
 } from "../../../../config/cmsModel.js";
 import { type CmsProp, cmsPropTarget } from "../../../../config/cmsProps.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
@@ -196,7 +198,16 @@ const bindableFieldsOf = (
         { label: "Title", value: "title" },
         ...collection.fields
           .filter((f) => TEXT_TYPES.includes(f.type))
-          .map((f) => ({ label: f.name, value: f.id })),
+          .flatMap((f) =>
+            f.type === "link"
+              ? // A link's words and title, before its address.
+                [
+                  { label: `${f.name} · text`, value: linkTextKey(f.id) },
+                  { label: `${f.name} · title`, value: linkTitleKey(f.id) },
+                  { label: `${f.name} · address`, value: f.id },
+                ]
+              : [{ label: f.name, value: f.id }]
+          ),
       ]
     : collection.fields
         .filter((f) => f.type === "image")

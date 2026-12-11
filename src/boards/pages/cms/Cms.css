@@ -987,3 +987,21 @@
   color: var(--color-board-ink);
   text-transform: none;
 }
+
+/* A link field's words and title, side by side under its address. */
+.cms-item__link-words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.cms-item__link-word {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.cms-item__link-word > span {
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+}

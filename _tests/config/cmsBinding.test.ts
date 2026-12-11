@@ -1,9 +1,6 @@
 import { expect, it } from "vitest";
-import {
-  bindPage,
-  cleanPageCms,
-  valueAsText,
-} from "../../config/cmsBinding.js";
+import { bindPage, cleanPageCms } from "../../config/cmsBinding.js";
+import { valueAsText } from "../../config/cmsBindProps.js";
 import type { CmsCollection, CmsItem } from "../../config/cmsModel.js";
 import { expandCmsPages } from "../../config/cmsSite.js";
 import {
