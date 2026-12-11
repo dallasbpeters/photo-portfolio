@@ -208,6 +208,29 @@ const drawn = new Map<string, string>();
 const MAX_DRAWN = 200;
 
 /** A card's slot: its components drawn as static markup, the slot's layout kept. */
+/**
+ * The card's slot where its place says: in place of the title (a logo
+ * where the words were), before the words, or after them.
+ */
+const slotAround = (
+  place: "before" | "heading" | undefined,
+  slot: string,
+  title: string
+) => ({
+  after: place ? "" : slot,
+  before: place === "before" ? slot : "",
+  titleMarkup: place === "heading" && slot ? slot : title,
+});
+
+/** Where a card's slot sits (ConceptSlot place); none: after the words. */
+const slotPlaceOf = (value: FramerValue | undefined) => {
+  const place =
+    value && typeof value === "object" && !Array.isArray(value)
+      ? value.place
+      : undefined;
+  return place === "before" || place === "heading" ? place : undefined;
+};
+
 function slotMarkup(value: FramerValue | undefined, box = CARD_BOX) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return "";
@@ -329,7 +352,15 @@ function markup(value: FramerValue | undefined, opening = false): string {
     href && string("sectionCtaLabel")
       ? `<a href="${escapeCardHtml(href)}">${escapeCardHtml(string("sectionCtaLabel"))}</a>`
       : "";
-  return `<article class="stage-card-content"${alignAt(value)} style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading, "title")}">${titleHtml(title, heading2, value.sectionTitleWords)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont, "body")}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${slot}</article>`;
+  const words = title
+    ? `<${tag} style="${fontCss(heading, "title")}">${titleHtml(title, heading2, value.sectionTitleWords)}</${tag}>`
+    : "";
+  const { before, after, titleMarkup } = slotAround(
+    slotPlaceOf(value.sectionSlot),
+    slot,
+    words
+  );
+  return `<article class="stage-card-content"${alignAt(value)} style="${surface}">${sheets}${background}${before}<div class="stage-card-copy">${titleMarkup}${body ? `<p style="${fontCss(bodyFont, "body")}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${after}</article>`;
 }
 export function stageCardMarkup(
   component: FramerComponent

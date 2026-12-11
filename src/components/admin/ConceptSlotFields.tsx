@@ -14,6 +14,7 @@ import {
   SLOT_LIMITS,
   SLOT_NAMES,
   type SlideSide,
+  type SlotPlace,
   type SlotStyleField,
   slotStyleProp,
 } from "../../../config/conceptSlots.js";
@@ -102,6 +103,48 @@ function slotDestination(
 }
 
 /** How a slot or group lays out what it holds: direction, align, gap, padding. */
+const AFTER = "after";
+
+/** Where a section's slot sits among its words (ConceptSlot place). */
+const SLOT_PLACE_OPTIONS = [
+  { label: "After the words", value: AFTER },
+  { label: "Before the words", value: "before" },
+  { label: "In place of the heading", value: "heading" },
+];
+
+/** A section's own slot (depth -1): where it sits among the words. */
+function SlotPlaceField({
+  group,
+  label,
+  name,
+  section,
+  set,
+  slot,
+}: {
+  group: boolean;
+  label: string;
+  name: ConceptSlotName;
+  section: boolean;
+  set: (patch: Partial<ConceptSlot>) => void;
+  slot: ConceptSlot;
+}) {
+  if (!section || group || name !== "body") {
+    return null;
+  }
+  return (
+    <ConceptField label="Place">
+      <ConceptSelect
+        label={`${label} place`}
+        onChange={(place) =>
+          set({ place: place === AFTER ? undefined : (place as SlotPlace) })
+        }
+        options={SLOT_PLACE_OPTIONS}
+        value={slot.place ?? AFTER}
+      />
+    </ConceptField>
+  );
+}
+
 /** Where a header's title sits against its items (ConceptSlot leadPlace). */
 const LEAD_PLACE_OPTIONS = [
   { label: "Beside the items", value: "beside" },
@@ -307,6 +350,14 @@ export function SlotFields({
             />
           </ConceptField>
         ) : null}
+        <SlotPlaceField
+          group={group}
+          label={label}
+          name={name}
+          section={depth === -1}
+          set={set}
+          slot={slot}
+        />
       </ConceptGroup>
       {navbar && show("flex") ? (
         <ConceptFlexFields

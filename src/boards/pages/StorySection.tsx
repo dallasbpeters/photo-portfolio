@@ -9,12 +9,12 @@ import {
   optimizedAbsoluteSrc,
   PAGE_IMAGE_WIDTH,
 } from "../../components/OptimizedImage";
-import { Slot } from "../../components/review/ConceptSlotsView";
 import { ConceptWords } from "../../components/review/ConceptWords";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { runStory } from "../../sites/storyRuntime";
 import { PageSectionShader } from "./PageSectionShader";
 import { PageView, valueAtView } from "./pageView";
+import { placed } from "./placedSlot";
 import { fontStyle } from "./sectionFontStyle";
 import "./StorySection.css";
 
@@ -166,6 +166,7 @@ export function StorySection({
               } as CSSProperties
             }
           >
+            {placed(chapter.slot, "before", drawElement)}
             <div
               className="site-story__copy"
               // The eyebrow and link in the body's face, as on any section.
@@ -185,16 +186,17 @@ export function StorySection({
                   {chapter.eyebrow}
                 </p>
               ) : null}
-              {chapter.heading ? (
-                <Heading
-                  style={chapterFont(
-                    own(section, chapter, "headingFont"),
-                    "heading"
-                  )}
-                >
-                  {chapter.heading}
-                </Heading>
-              ) : null}
+              {placed(chapter.slot, "heading", drawElement) ??
+                (chapter.heading ? (
+                  <Heading
+                    style={chapterFont(
+                      own(section, chapter, "headingFont"),
+                      "heading"
+                    )}
+                  >
+                    {chapter.heading}
+                  </Heading>
+                ) : null)}
               {chapter.body ? (
                 <p
                   style={chapterFont(own(section, chapter, "bodyFont"), "body")}
@@ -215,11 +217,7 @@ export function StorySection({
                 </a>
               ) : null}
             </div>
-            {chapter.slot?.elements.length ? (
-              <div className="site-section__slot">
-                <Slot draw={drawElement} name="body" slot={chapter.slot} />
-              </div>
-            ) : null}
+            {placed(chapter.slot, undefined, drawElement)}
           </article>
         ))}
       </div>
