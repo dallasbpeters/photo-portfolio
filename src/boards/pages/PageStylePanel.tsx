@@ -23,6 +23,7 @@ import {
   StretchHorizontal,
   StretchVertical,
 } from "lucide-react";
+import type { BrandKitDoc } from "../../../config/brandKit.js";
 import type { GridPlacement } from "../../../config/conceptGridItem.js";
 import {
   type ConceptSlot,
@@ -30,7 +31,7 @@ import {
 } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { PageStyleLook } from "./PageStyleLook";
-import { Choice, Group, Pixels, Row } from "./PageStyleParts";
+import { Choice, Group, Pixels, Row, StyleBrand } from "./PageStyleParts";
 import { PositionGroup, SizeGroup } from "./PageStyleSize";
 import "./PageStylePanel.css";
 
@@ -428,12 +429,15 @@ export function PageStylePanel({
   showSize = true,
   look = false,
   slots,
+  brandDoc,
 }: {
   element: ReviewConceptElement;
   /** The page's layers, to find the grid this one sits in. */
   layers: readonly ReviewConceptElement[];
   /** Slots that are no layer's: a section's own, a Story chapter's. */
   slots?: readonly ConceptSlot[];
+  /** The page's brand kit: its colours, offered as variables. */
+  brandDoc?: BrandKitDoc | null;
   onChange: (patch: Patch) => void;
   /** Off for a layer its box on the page sizes. */
   showSize?: boolean;
@@ -456,7 +460,11 @@ export function PageStylePanel({
       {showSize ? (
         <PositionGroup element={element} onChange={onChange} />
       ) : null}
-      {look ? <PageStyleLook element={element} onChange={onChange} /> : null}
+      {look ? (
+        <StyleBrand.Provider value={brandDoc ?? null}>
+          <PageStyleLook element={element} onChange={onChange} />
+        </StyleBrand.Provider>
+      ) : null}
     </section>
   );
 }

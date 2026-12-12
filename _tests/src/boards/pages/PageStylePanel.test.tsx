@@ -6,6 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
 import { PageStylePanel } from "../../../../src/boards/pages/PageStylePanel";
+import { kit } from "../../../../src/boards/pages/pageCanvasTestHarness";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -115,6 +116,50 @@ it("places an item in its grid by column, and sets a grid's own columns", async 
   await userEvent.fill(page.getByLabelText("Columns spanned"), "2");
   await userEvent.fill(page.getByLabelText("Start column"), "2");
   expect(latest?.gridPlacement).toMatchObject({ column: 2, columnSpan: 2 });
+  await act(() => root.unmount());
+  host.remove();
+});
+
+it("offers the page's brand colours as variables, and keeps a colour tied to one", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const words = {
+    ...createConceptElement("text"),
+    id: "words",
+    text: "Hello",
+  } as ReviewConceptElement;
+  function Branded() {
+    const [element, setElement] = useState(words);
+    return (
+      <div className="page-builder" data-surface="board">
+        <PageStylePanel
+          brandDoc={kit.resolvedDoc}
+          element={element}
+          layers={[]}
+          look
+          onChange={(patch) =>
+            setElement((was) => {
+              latest = { ...was, ...patch };
+              return latest;
+            })
+          }
+        />
+      </div>
+    );
+  }
+  await act(() => root.render(<Branded />));
+  await page.getByRole("button", { name: "Text colour" }).click();
+  // The kit's Harbor, by name, among the picker's swatches.
+  const harbor = [...document.querySelectorAll<HTMLElement>("[title]")].find(
+    (el) => el.title.startsWith("Harbor") && el.tagName === "BUTTON"
+  );
+  expect(harbor).toBeTruthy();
+  await act(() => harbor?.click());
+  // Saved as the kit's variable, not a loose hex: it follows the kit.
+  expect(latest?.color).not.toBe("#114477");
+  expect(latest?.color).toContain("#114477");
+  await expect.element(page.getByText("Harbor · Accent")).toBeInTheDocument();
   await act(() => root.unmount());
   host.remove();
 });

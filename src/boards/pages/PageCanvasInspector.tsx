@@ -402,6 +402,7 @@ function ElementSettings({
         </PageSection>
       )}
       <PageStylePanel
+        brandDoc={doc}
         element={element}
         layers={editor.all}
         look={ownLook}

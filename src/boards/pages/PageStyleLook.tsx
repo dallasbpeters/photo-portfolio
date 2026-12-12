@@ -1,11 +1,14 @@
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight } from "lucide-react";
+import { useContext } from "react";
 import { takesBox } from "../../../config/conceptKinds.js";
 import { SHADOW_PRESETS } from "../../../config/conceptShadow.js";
 import { withTextOwn } from "../../../config/conceptTextStyle.js";
+import { parsePaletteToken } from "../../../config/paletteBinding.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { ConceptFontField } from "../../components/admin/ConceptFontField";
+import { paletteSwatches } from "../brand/ActiveBrand";
 import { ColorWell } from "../ColorWell";
-import { Choice, Group, Pixels, Row } from "./PageStyleParts";
+import { Choice, Group, Pixels, Row, StyleBrand } from "./PageStyleParts";
 
 /**
  * How a layer looks, in the Style panel's own short groups, as BYQ's
@@ -76,7 +79,16 @@ function Colour({
   onChange: (color: string) => void;
   value: string;
 }) {
-  const shown = value === "transparent" ? "None" : value;
+  // The page's kit colours as variables, as the layer's own fields offer.
+  const swatches = paletteSwatches(useContext(StyleBrand)?.palette, "");
+  const bound = parsePaletteToken(value);
+  const named = bound
+    ? swatches?.find(
+        (s) => s.token && parsePaletteToken(s.token)?.[1] === bound[1]
+      )?.title
+    : undefined;
+  const shown =
+    value === "transparent" ? "None" : (named ?? bound?.[2] ?? value);
   return (
     <div className="style-panel__colour">
       <ColorWell
@@ -84,6 +96,7 @@ function Colour({
         bindPalette
         label={label}
         onChange={onChange}
+        swatches={swatches}
         value={value}
       />
       <span>{shown}</span>

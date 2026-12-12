@@ -176,6 +176,7 @@ function ItemHead({
             styles={editor.doc?.componentStyles}
           />
           <PageStylePanel
+            brandDoc={editor.doc}
             element={element}
             layers={layers}
             look={ownLook(element)}

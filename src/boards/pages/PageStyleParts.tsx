@@ -1,5 +1,12 @@
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { createContext, type ReactNode } from "react";
+import type { BrandKitDoc } from "../../../config/brandKit.js";
+
+/**
+ * The page's brand kit, for the panel's colour pickers: its palette is
+ * offered as the kit's own variables, so a colour picked stays tied to it.
+ */
+export const StyleBrand = createContext<BrandKitDoc | null>(null);
 
 /**
  * What the Style panel is made of (PageStylePanel.tsx): a labelled row,
