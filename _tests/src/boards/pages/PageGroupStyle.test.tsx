@@ -64,21 +64,32 @@ it("gives a layout group every style setting, even when it follows a kit style",
   await act(() => layers?.click());
   const row = host.querySelector<HTMLElement>(`[data-layer-id="${group.id}"]`);
   await act(() => row?.click());
-  const groups = [...host.querySelectorAll(".review-concepts__group-name")].map(
+  // The Style panel a group always has, whatever it follows: its layout,
+  // spacing, fill, corners, border and shadow, each once.
+  const style = host.querySelector(".style-panel");
+  const titles = [...(style?.querySelectorAll("summary") ?? [])].map((t) =>
+    t.textContent?.trim()
+  );
+  expect(titles).toEqual(
+    expect.arrayContaining([
+      "Layout",
+      "Spacing",
+      "Fill",
+      "Corners & border",
+      "Effects",
+    ])
+  );
+  // No second, older set of the same fields, and no empty Box heading.
+  const older = [...host.querySelectorAll(".review-concepts__group-name")].map(
     (h) => h.textContent
   );
-  expect(groups).toEqual(
-    expect.arrayContaining(["Box", "Shadow", "Color", "Border"])
-  );
-  const fields = [
-    ...host.querySelectorAll(".review-concepts__field > span"),
-  ].map((h) => h.textContent);
-  expect(fields).toEqual(expect.arrayContaining(["Radius", "Fill"]));
+  expect(older).not.toContain("Box");
+  expect(older).not.toContain("Border");
 
   // A change made here is the group's own: kept over the kit style.
-  const radius = [...host.querySelectorAll(".review-concepts__field")]
-    .find((f) => f.querySelector("span")?.textContent === "Radius")
-    ?.querySelector("input");
+  const radius = style?.querySelector<HTMLInputElement>(
+    'input[aria-label="Radius"]'
+  );
   if (!radius) {
     throw new Error("no radius field");
   }

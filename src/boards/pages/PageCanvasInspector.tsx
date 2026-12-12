@@ -12,7 +12,9 @@ import { ConceptColorField } from "../../components/admin/ReviewConceptBrand";
 import { HoverGroup } from "../../components/admin/ReviewConceptCardFields";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import {
+  ListedLayerStyle,
   LookEditedElsewhere,
+  lookInStylePanel,
   StackEditedElsewhere,
   WordsEditedElsewhere,
 } from "../../components/admin/stackPanel";
@@ -27,6 +29,7 @@ import { CmsPageOf, CmsSectionFields } from "./cms/CmsLayerFields";
 import { cmsWordsFrom } from "./cms/cmsWordsFrom";
 import { useSiteCms } from "./cms/SiteCms";
 import { KitComponentSave } from "./KitComponentSave";
+import { listedLayerStyle } from "./listedLayerStyle";
 import {
   PageBreakpointHeight,
   PageBreakpointLayer,
@@ -338,11 +341,11 @@ function ElementSettings({
         )
       : null;
   const name = layerText(element);
-  // Its look in Style's own groups: a layer that follows no kit style, and
-  // is no card (whose look has parts of its own) or artwork.
+  // Its look in Style's own groups: every group's; another layer's when it
+  // follows no kit style and is no card, artwork or variant.
   const ownLook =
-    !(element.styleId || isArtwork || isVariant) && element.kind !== "card";
-  // A variant's layer saves the whole component around it.
+    element.kind === "group" ||
+    (lookInStylePanel(element) && !(isArtwork || isVariant));
   const whole = owner?.component ?? element;
   return (
     <>
@@ -404,10 +407,8 @@ function ElementSettings({
         layers={editor.all}
         look={ownLook}
         onChange={patchElement}
-        // A layer placed on the page is sized by its box (above).
         showSize={sizedInStyle(editor, isVariant)}
       />
-      {/* What it is and how it looks, then how it behaves, as Framer orders it. */}
       {isArtwork ? (
         <PageSection title="Layout and tooltip">
           <ConceptFlexFields
@@ -447,7 +448,6 @@ function ElementSettings({
           </WordsEditedElsewhere.Provider>
         </LookEditedElsewhere.Provider>
       )}
-      {/* A layer with no kit style has Hover among its own fields. */}
       {takesHover(element.kind) && element.styleId ? (
         <PageSection title="Hover">
           <HoverGroup
@@ -534,7 +534,6 @@ export function PageCanvasInspector({
   );
   const section =
     !editor.element && sectionsOnCanvas && !editor.playing ? pick : null;
-  // A layer inside an instance is the component's: only its overrides edit.
   const inInstance = insideInstance(editor, useSiteComponentActions(editor));
   // Content mode: a layer's words, links and CMS only (artwork has none).
   const contentMode =
@@ -547,50 +546,54 @@ export function PageCanvasInspector({
       // Its own colors (PageSidebar.css), and every color made from them.
       data-surface="board"
     >
-      <ElementExtras.Provider value={slotCms}>
-        <CmsWords.Provider value={wordsFrom}>
-          <VariantsEditedElsewhere.Provider value>
-            <StackEditedElsewhere.Provider value>
-              {editor.selection.length > 1 ? (
-                <p className="page-builder__hint" role="status">
-                  {editor.selection.length} layers selected. Dragging, arrow
-                  keys, ⌘D and Delete act on all of them; the fields below edit
-                  the first.
-                </p>
-              ) : null}
-              {editor.element && inInstance ? (
-                <PageInstanceFields editor={editor} />
-              ) : null}
-              {editor.element && !inInstance && contentMode ? (
-                <PageContentSettings editor={editor} />
-              ) : null}
-              {editor.element && !inInstance && !contentMode ? (
-                <ElementSettings
-                  editor={editor}
-                  onEditComponent={onEditComponent}
-                />
-              ) : null}
-              {section ? (
-                <SectionPopover
-                  docked
-                  editor={editor}
-                  onCanvas
-                  onClose={() => setPick(null)}
-                  pick={section}
-                />
-              ) : null}
-              {editor.element || section ? null : (
-                <StackEditedElsewhere.Provider value={false}>
-                  <PageSettings
+      <ListedLayerStyle.Provider
+        value={mode === "design" ? listedLayerStyle(editor) : null}
+      >
+        <ElementExtras.Provider value={slotCms}>
+          <CmsWords.Provider value={wordsFrom}>
+            <VariantsEditedElsewhere.Provider value>
+              <StackEditedElsewhere.Provider value>
+                {editor.selection.length > 1 ? (
+                  <p className="page-builder__hint" role="status">
+                    {editor.selection.length} layers selected. Dragging, arrow
+                    keys, ⌘D and Delete act on all of them; the fields below
+                    edit the first.
+                  </p>
+                ) : null}
+                {editor.element && inInstance ? (
+                  <PageInstanceFields editor={editor} />
+                ) : null}
+                {editor.element && !inInstance && contentMode ? (
+                  <PageContentSettings editor={editor} />
+                ) : null}
+                {editor.element && !inInstance && !contentMode ? (
+                  <ElementSettings
                     editor={editor}
                     onEditComponent={onEditComponent}
                   />
-                </StackEditedElsewhere.Provider>
-              )}
-            </StackEditedElsewhere.Provider>
-          </VariantsEditedElsewhere.Provider>
-        </CmsWords.Provider>
-      </ElementExtras.Provider>
+                ) : null}
+                {section ? (
+                  <SectionPopover
+                    docked
+                    editor={editor}
+                    onCanvas
+                    onClose={() => setPick(null)}
+                    pick={section}
+                  />
+                ) : null}
+                {editor.element || section ? null : (
+                  <StackEditedElsewhere.Provider value={false}>
+                    <PageSettings
+                      editor={editor}
+                      onEditComponent={onEditComponent}
+                    />
+                  </StackEditedElsewhere.Provider>
+                )}
+              </StackEditedElsewhere.Provider>
+            </VariantsEditedElsewhere.Provider>
+          </CmsWords.Provider>
+        </ElementExtras.Provider>
+      </ListedLayerStyle.Provider>
     </aside>
   );
 }

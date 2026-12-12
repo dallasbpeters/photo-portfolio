@@ -460,7 +460,8 @@ export function PageStylePanel({
       {showSize ? (
         <PositionGroup element={element} onChange={onChange} />
       ) : null}
-      {look ? (
+      {/* A group always has its fill, corners, border and shadow here. */}
+      {look || element.kind === "group" ? (
         <StyleBrand.Provider value={brandDoc ?? null}>
           <PageStyleLook element={element} onChange={onChange} />
         </StyleBrand.Provider>

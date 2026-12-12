@@ -64,6 +64,15 @@ export const useLayerModes = (
     contentOnly ||
     (element.kind !== "card" &&
       ((lookInStyle && depth === 0) ||
-        (Boolean(listedStyle) && !element.styleId)));
+        (Boolean(listedStyle) && lookInStylePanel(element))));
   return { contentOnly, listedStyle, lookElsewhere, wordsElsewhere };
 };
+
+/**
+ * Whether a layer's look (fill, corners, border, shadow, type) is set in the
+ * Style panel. Every group's is, whatever it follows and wherever it is
+ * opened: a group always has the same controls. Another layer's is when it
+ * follows no kit style and is no card (whose look has parts of its own).
+ */
+export const lookInStylePanel = (element: ReviewConceptElement): boolean =>
+  element.kind === "group" || !(element.styleId || element.kind === "card");

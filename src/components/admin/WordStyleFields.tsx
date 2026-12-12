@@ -61,6 +61,8 @@ export function WordStyleFields({
   const words = wordsOf(element.kind, element.text);
   const order = words.map((w) => w.word);
   const styles = element.wordStyles ?? [];
+  // Off until asked for: most text has one font, and the panel stays short.
+  const [on, setOn] = useState(styles.length > 0);
   const painted = new Set(styles.map((s) => s.word));
   // Font 2's look: the words' (they share it), or one set before any word.
   const [draft, setDraft] = useState<Look>({});
@@ -129,109 +131,126 @@ export function WordStyleFields({
     : font1;
   return (
     <div className="word-styles">
-      <div className="word-styles__fonts">
-        <span className="word-styles__label">
-          Font 2 (Font 1 is the text's own)
-        </span>
-        <ConceptFontField
-          brandDoc={brandDoc}
-          family={face2?.fontFamily ?? element.fontFamily}
-          fontId={face2?.fontId ?? element.fontId}
-          fontRef={face2?.fontRef ?? element.fontRef}
-          fontVar={face2?.fontVar}
-          label="Font 2 typeface"
-          onChange={(next) => setLook({ face: next })}
+      <label className="review-concepts__check">
+        <input
+          aria-checked={on}
+          aria-label="Second font for some words"
+          checked={on}
+          onChange={(event) => setOn(event.target.checked)}
+          role="switch"
+          type="checkbox"
         />
-        <ConceptField label="Font 2 weight">
-          <ConceptSelect
-            label="Font 2 weight"
-            onChange={(v) => setLook({ fontWeight: v ? Number(v) : undefined })}
-            options={WEIGHT_OPTIONS}
-            value={String(look.fontWeight ?? "")}
-          />
-        </ConceptField>
-        <NumberField
-          label="Font 2 size"
-          max={400}
-          onChange={(fontSize) => setLook({ fontSize })}
-          value={look.fontSize ?? element.fontSize}
-        />
-        <ConceptColorField
-          ariaLabel="Font 2 color"
-          brandDoc={brandDoc}
-          label="Font 2 color"
-          onChange={(color) => setLook({ color })}
-          value={look.color ?? element.color}
-        />
-        <label className="review-concepts__check" htmlFor={italicId}>
-          <Checkbox
-            checked={Boolean(look.italic)}
-            id={italicId}
-            onChange={(event) =>
-              setLook({ italic: event.target.checked || undefined })
-            }
-          />
-          <span>Italic</span>
-        </label>
-      </div>
-      <fieldset className="word-styles__brush">
-        <legend className="word-styles__label">
-          Paint words with (click, drag, or Shift-click for a run)
-        </legend>
-        {([1, 2] as const).map((n) => (
-          <button
-            aria-pressed={brush === n}
-            className="word-styles__brush-button"
-            key={n}
-            onClick={() => setBrush(n)}
-            style={{ fontFamily: n === 1 ? font1 : font2 }}
-            type="button"
+        Second font for some words
+      </label>
+      {on ? (
+        <>
+          <div className="word-styles__fonts">
+            <span className="word-styles__label">
+              Font 2 (Font 1 is the text's own)
+            </span>
+            <ConceptFontField
+              brandDoc={brandDoc}
+              family={face2?.fontFamily ?? element.fontFamily}
+              fontId={face2?.fontId ?? element.fontId}
+              fontRef={face2?.fontRef ?? element.fontRef}
+              fontVar={face2?.fontVar}
+              label="Font 2 typeface"
+              onChange={(next) => setLook({ face: next })}
+            />
+            <ConceptField label="Font 2 weight">
+              <ConceptSelect
+                label="Font 2 weight"
+                onChange={(v) =>
+                  setLook({ fontWeight: v ? Number(v) : undefined })
+                }
+                options={WEIGHT_OPTIONS}
+                value={String(look.fontWeight ?? "")}
+              />
+            </ConceptField>
+            <NumberField
+              label="Font 2 size"
+              max={400}
+              onChange={(fontSize) => setLook({ fontSize })}
+              value={look.fontSize ?? element.fontSize}
+            />
+            <ConceptColorField
+              ariaLabel="Font 2 color"
+              brandDoc={brandDoc}
+              label="Font 2 color"
+              onChange={(color) => setLook({ color })}
+              value={look.color ?? element.color}
+            />
+            <label className="review-concepts__check" htmlFor={italicId}>
+              <Checkbox
+                checked={Boolean(look.italic)}
+                id={italicId}
+                onChange={(event) =>
+                  setLook({ italic: event.target.checked || undefined })
+                }
+              />
+              <span>Italic</span>
+            </label>
+          </div>
+          <fieldset className="word-styles__brush">
+            <legend className="word-styles__label">
+              Paint words with (click, drag, or Shift-click for a run)
+            </legend>
+            {([1, 2] as const).map((n) => (
+              <button
+                aria-pressed={brush === n}
+                className="word-styles__brush-button"
+                key={n}
+                onClick={() => setBrush(n)}
+                style={{ fontFamily: n === 1 ? font1 : font2 }}
+                type="button"
+              >
+                Font {n}
+              </button>
+            ))}
+          </fieldset>
+          <div
+            className="word-styles__words"
+            onPointerLeave={() => {
+              painting.current.down = false;
+            }}
+            onPointerUp={() => {
+              painting.current.down = false;
+            }}
           >
-            Font {n}
-          </button>
-        ))}
-      </fieldset>
-      <div
-        className="word-styles__words"
-        onPointerLeave={() => {
-          painting.current.down = false;
-        }}
-        onPointerUp={() => {
-          painting.current.down = false;
-        }}
-      >
-        {words.map((w) => (
-          <button
-            aria-label={`${w.text}: Font ${painted.has(w.word) ? 2 : 1}`}
-            className="word-styles__word"
-            data-font={painted.has(w.word) ? 2 : 1}
-            key={w.word}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                paint([w.word]);
-                last.current = w.word;
-              }
-            }}
-            onPointerDown={(event) => {
-              event.preventDefault();
-              painting.current.down = true;
-              paint(event.shiftKey ? between(w.word) : [w.word]);
-              last.current = w.word;
-            }}
-            onPointerEnter={() => {
-              if (painting.current.down) {
-                paint([w.word]);
-                last.current = w.word;
-              }
-            }}
-            style={{ fontFamily: painted.has(w.word) ? font2 : font1 }}
-            type="button"
-          >
-            {w.text}
-          </button>
-        ))}
-      </div>
+            {words.map((w) => (
+              <button
+                aria-label={`${w.text}: Font ${painted.has(w.word) ? 2 : 1}`}
+                className="word-styles__word"
+                data-font={painted.has(w.word) ? 2 : 1}
+                key={w.word}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    paint([w.word]);
+                    last.current = w.word;
+                  }
+                }}
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  painting.current.down = true;
+                  paint(event.shiftKey ? between(w.word) : [w.word]);
+                  last.current = w.word;
+                }}
+                onPointerEnter={() => {
+                  if (painting.current.down) {
+                    paint([w.word]);
+                    last.current = w.word;
+                  }
+                }}
+                style={{ fontFamily: painted.has(w.word) ? font2 : font1 }}
+                type="button"
+              >
+                {w.text}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

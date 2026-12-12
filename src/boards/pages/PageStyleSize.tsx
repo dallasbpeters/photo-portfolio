@@ -109,6 +109,7 @@ const POSITIONS = [
   { label: "In the flow", value: "relative" as const },
   { label: "Pinned", value: "absolute" as const },
   { label: "Sticky", value: "sticky" as const },
+  { label: "Fixed", value: "fixed" as const },
 ];
 const PINS = ["top", "right", "bottom", "left"] as const;
 

@@ -22,6 +22,7 @@ import {
   ContentOnly,
   ListedLayerStyle,
   LookEditedElsewhere,
+  lookInStylePanel,
   StackEditedElsewhere,
   WordsEditedElsewhere,
 } from "../../components/admin/stackPanel";
@@ -30,6 +31,7 @@ import { useBuilderMode } from "./builderMode";
 import { CmsSectionFields } from "./cms/CmsLayerFields";
 import { templateId } from "./cms/cmsEdit";
 import { KitComponentSave } from "./KitComponentSave";
+import { listedLayerStyle } from "./listedLayerStyle";
 import { LayerDragScope } from "./PageLayerDrag";
 import { PageStylePanel } from "./PageStylePanel";
 import { SectionFields } from "./SectionFields";
@@ -139,10 +141,6 @@ export function SectionPopover({
   ) : null;
 }
 
-/** A layer that follows no kit style, and is no card: its look is in Style. */
-const ownLook = (element: ReviewConceptElement) =>
-  !element.styleId && element.kind !== "card";
-
 /**
  * An item's CMS binding first; then, in Design mode, Save to brand kit and
  * the Style panel a canvas layer has: its layout, spacing, size, position,
@@ -183,7 +181,7 @@ function ItemHead({
             brandDoc={editor.doc}
             element={element}
             layers={layers}
-            look={ownLook(element)}
+            look={lookInStylePanel(element)}
             onChange={onPatch}
             slots={slots}
           />
@@ -283,25 +281,7 @@ function PickPanel({
     ...(s.slot ? [s.slot] : []),
     ...(s.story?.chapters ?? []).flatMap((c) => (c.slot ? [c.slot] : [])),
   ]);
-  // A layer opened in a list (a card in a group, a group in the section)
-  // has the Style panel a picked one has: every group is set the same way.
-  const listedStyle = (listed: ReviewConceptElement) => (
-    <PageStylePanel
-      brandDoc={editor.doc}
-      element={listed}
-      layers={layers}
-      look={ownLook(listed)}
-      onChange={(next) =>
-        save(
-          patchSectionElement(sections, listed.id, (el) => ({
-            ...el,
-            ...withOverrides(el, next),
-          }))
-        )
-      }
-      slots={slots}
-    />
-  );
+  const listedStyle = listedLayerStyle(editor);
   const title = element
     ? element.layerName || element.text.split("\n")[0] || element.kind
     : sectionLabel(section);
@@ -371,7 +351,7 @@ function PickPanel({
             <LayerDragScope>
               <ContentOnly.Provider value={!design}>
                 <LookEditedElsewhere.Provider
-                  value={design && ownLook(element)}
+                  value={design && lookInStylePanel(element)}
                 >
                   <ReviewConceptElementFields
                     brandDoc={editor.doc}
