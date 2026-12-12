@@ -407,7 +407,7 @@
   --button-ghost-dark-font-size: 14px;
   --button-ghost-dark-font-weight: 600;
   --button-ghost-dark-line-height: 1.25;
-  --button-ghost-dark-padding: 9px 16px;
+  --button-ghost-dark-padding: 8px 16px;
   --button-ghost-dark-radius: 8px;
   --button-ghost-dark-border: 1px solid #fdfdfd;
   --button-ghost-dark-border-top-width: 1px;
@@ -4667,7 +4667,7 @@
   --navbar-primary__footer-1-font-size: 14px;
   --navbar-primary__footer-1-font-weight: 600;
   --navbar-primary__footer-1-line-height: 1.25;
-  --navbar-primary__footer-1-padding: 9px 16px;
+  --navbar-primary__footer-1-padding: 8px 16px;
   --navbar-primary__footer-1-radius: 8px;
   --navbar-primary__footer-1-border: 1px solid var(--kit-border, #d7d4cd);
   --navbar-primary__footer-1-border-top-width: 1px;
@@ -14492,7 +14492,6 @@
   --card-landing-page-title-weight: 600;
   --card-landing-page-title-line-height: 1.75;
   --card-landing-page-title-color: var(--kit-background, #faf8f1);
-  --card-landing-page-hover-color: var(--kit-background, #faf8f1);
   --card-landing-page-hover-shadow: none;
   --card-landing-page-focus-ring-color: currentColor;
   --card-landing-page-focus-ring-width: 2px;
