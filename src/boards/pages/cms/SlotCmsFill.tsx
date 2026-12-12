@@ -1,4 +1,9 @@
-import { type CmsList, MAX_LIST_ITEMS } from "../../../../config/cmsBinding.js";
+import { useState } from "react";
+import {
+  type CmsList,
+  MAX_LIST_ITEMS,
+  type PageCms,
+} from "../../../../config/cmsBinding.js";
 import type { CmsCollection } from "../../../../config/cmsModel.js";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import type { ConceptSlot } from "../../../../config/conceptSlots.js";
@@ -6,6 +11,7 @@ import type { PageContentSection } from "../../../../config/pageSections.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
 import { PageNumber, PageSelect } from "../PageFields";
 import type { usePageCanvas } from "../usePageCanvas";
+import { CmsConnectDialog } from "./CmsConnectDialog";
 import { withList } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
 
@@ -19,7 +25,6 @@ import { useSiteCms } from "./SiteCms";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 
-const HAND = "__hand";
 const ANY = "__any";
 
 /** The page's sections with one slot (found by its first component) replaced. */
@@ -54,8 +59,10 @@ export function SlotCmsFill({
   slot: ConceptSlot;
 }) {
   const content = useSiteCms()?.content;
+  const [connecting, setConnecting] = useState(false);
   const [first] = slot.elements;
-  if (!(content?.collections.length && first)) {
+  // With no collection yet, the cards can still make the first.
+  if (!(content && first)) {
     return null;
   }
   const lists = editor.page.cms?.lists ?? {};
@@ -63,7 +70,10 @@ export function SlotCmsFill({
   const filling =
     slot.elements.length === 1 && lists[first.id] ? lists[first.id] : null;
   const sections = editor.page.sections ?? [];
-  const fill = (collectionId: string) => {
+  const fill = (
+    collectionId: string,
+    connect: (cms: PageCms | undefined) => PageCms | undefined = (c) => c
+  ) => {
     const group = createConceptElement("group", editor.doc);
     const list: ReviewConceptElement = {
       ...group,
@@ -80,10 +90,12 @@ export function SlotCmsFill({
       },
       layoutItem: { width: { mode: "fill" } },
     };
-    const cms = withList(editor.resolved.cms, group.id, {
-      collectionId,
-      limit: 12,
-    });
+    const cms = connect(
+      withList(editor.resolved.cms, group.id, {
+        collectionId,
+        limit: 12,
+      })
+    );
     editor.write({
       ...editor.resolved,
       ...(cms ? { cms } : {}),
@@ -119,20 +131,55 @@ export function SlotCmsFill({
     });
   };
   const others = slot.elements.length - 1;
+  const named = content.collections.find(
+    (c) => c.id === filling?.collectionId
+  )?.name;
   return (
     <>
-      <PageSelect
-        label="Fill from the CMS"
-        onChange={(value) => (value === HAND ? byHand() : fill(value))}
-        options={[
-          { label: "By hand", value: HAND },
-          ...content.collections.map((c) => ({
-            label: `One per item of ${c.name}`,
-            value: c.id,
-          })),
-        ]}
-        value={filling?.collectionId ?? HAND}
-      />
+      <div className="page-builder__row">
+        {filling ? (
+          <span className="page-builder__hint">
+            Repeats for each item of {named ?? "its collection"}.
+          </span>
+        ) : null}
+        <button
+          className="page-builder__button"
+          onClick={() => setConnecting(true)}
+          type="button"
+        >
+          {filling ? "Edit connection" : "Connect to CMS"}
+        </button>
+        {filling ? (
+          <button
+            className="page-builder__button"
+            onClick={byHand}
+            type="button"
+          >
+            Disconnect
+          </button>
+        ) : null}
+      </div>
+      {connecting ? (
+        <CmsConnectDialog
+          connected={filling?.collectionId}
+          onClose={() => setConnecting(false)}
+          onConnect={(collectionId, connect) => {
+            if (filling) {
+              const cms = connect(
+                withList(editor.resolved.cms, first.id, {
+                  ...filling,
+                  collectionId,
+                })
+              );
+              editor.write({ ...editor.resolved, ...(cms ? { cms } : {}) });
+            } else {
+              fill(collectionId, connect);
+            }
+          }}
+          open
+          slot={slot}
+        />
+      ) : null}
       {filling ? (
         <FillOptions
           collection={content.collections.find(
@@ -148,7 +195,10 @@ export function SlotCmsFill({
       {filling ? null : (
         <p className="page-builder__hint">
           The first component becomes the template, repeated for each item
-          {others > 0 ? `; the other ${others} go (⌘Z brings them back)` : ""}.
+          {others > 0
+            ? `; the other ${others} become items of a new collection, or go (⌘Z brings them back)`
+            : ""}
+          .
         </p>
       )}
     </>

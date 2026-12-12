@@ -377,12 +377,18 @@ it("fills a chapter's slot from the CMS: the first card the template, one per it
     { boardId: "b" }
   );
   await expect
-    .element(page.getByText("the other 2 go", { exact: false }))
+    .element(page.getByText("the other 2 become items", { exact: false }))
     .toBeInTheDocument();
-  await page.getByRole("combobox", { name: "Fill from the CMS" }).click();
-  await page
-    .getByRole("option", { exact: true, name: "One per item of Articles" })
-    .click();
+  // Connect to CMS: an existing collection, its parts read by field.
+  await page.getByRole("button", { name: "Connect to CMS" }).click();
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Collection" }),
+    ARTICLES
+  );
+  const connect = [...document.querySelectorAll("button")].find(
+    (b) => b.textContent === "Connect"
+  );
+  await act(() => connect?.click());
   await expect
     .poll(() => Object.values(latest?.cms?.lists ?? {})[0]?.collectionId)
     .toBe(ARTICLES);
@@ -664,4 +670,77 @@ it("offers a card's settings only the fields that can fill them", async () => {
   await expect
     .element(page.getByText("once Articles has", { exact: false }).first())
     .toBeInTheDocument();
+});
+
+it("makes a new collection from a slot's cards: each card an item, each part a field", async () => {
+  const cards = ["Design", "Build", "Host"].map((title, i) => ({
+    ...createConceptElement("card"),
+    id: `card-${i}`,
+    text: `${title}\nWhat ${title.toLowerCase()} gives you.`,
+  }));
+  const made = vi
+    .spyOn(siteCmsApi, "saveCollection")
+    .mockImplementation((_b, c) => Promise.resolve({ ...c, id: "services" }));
+  const items = vi
+    .spyOn(siteCmsApi, "saveItem")
+    .mockImplementation((_b, item) =>
+      Promise.resolve({ ...item, id: item.id ?? item.slug })
+    );
+  const [story] = cleanPageSections([
+    { anchor: "story", id: "story", placement: "story" },
+  ]);
+  const chapters = story?.story?.chapters ?? [];
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      sections: story
+        ? [
+            {
+              ...story,
+              story: {
+                ...(story.story as NonNullable<typeof story.story>),
+                chapters: chapters.map((c, i) =>
+                  i === 0 ? { ...c, slot: { elements: cards } } : c
+                ),
+              },
+            },
+          ]
+        : [],
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  await page.getByRole("button", { name: "Connect to CMS" }).click();
+  await userEvent.fill(page.getByPlaceholder("Services").first(), "Services");
+  const connect = [...document.querySelectorAll("button")].find(
+    (b) => b.textContent === "Connect"
+  );
+  await act(() => connect?.click());
+  await expect.poll(() => items.mock.calls.length).toBe(3);
+  // The title is the item's own; the words below it a field.
+  expect(made.mock.calls[0]?.[1]).toMatchObject({
+    fields: [{ name: "Details", type: "text" }],
+    name: "Services",
+  });
+  expect(items.mock.calls.map((c) => c[1].title)).toEqual([
+    "Design",
+    "Build",
+    "Host",
+  ]);
+  expect(items.mock.calls[1]?.[1].values).toEqual({
+    details: "What build gives you.",
+  });
+  // The first card repeats for each item, its parts reading the fields.
+  await expect
+    .poll(() => Object.values(latest?.cms?.lists ?? {})[0]?.collectionId)
+    .toBe("services");
+  expect(latest?.cms?.props?.["card-0"]).toEqual({
+    body: "details",
+    title: "title",
+  });
 });

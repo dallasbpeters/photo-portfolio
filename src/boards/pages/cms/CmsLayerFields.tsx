@@ -39,6 +39,11 @@ interface CmsSpot {
   /** Writes the layer back: a setting set by hand in the CMS group. */
   change?: (next: ReviewConceptElement) => void;
   element: ReviewConceptElement;
+  /**
+   * The section's own list (its slot connected to the CMS): set there, with
+   * Connect to CMS, so not set again here.
+   */
+  listSetAbove?: boolean;
   /** Puts it in a new collection list; null where that can't be done. */
   repeat: ((collectionId: string) => void) | null;
   /** The collection its section shows an item of, if any (cmsSections.ts). */
@@ -151,6 +156,10 @@ export function CmsSectionFields({
             sections: patchSectionElement(sections, elementId, () => next),
           }),
         element,
+        listSetAbove:
+          Boolean(editor.page.cms?.lists[elementId]) &&
+          holder?.slot?.elements.length === 1 &&
+          holder.slot.elements[0]?.id === elementId,
         repeat: isTop && element.kind !== "group" ? repeat : null,
         sectionSource,
         tops,
@@ -263,7 +272,7 @@ function CmsFields({
           . How many, which and in what order are set on the list.
         </p>
       ) : null}
-      {element.kind === "group" ? (
+      {element.kind === "group" && !spot.listSetAbove ? (
         <CollectionList
           collections={collections}
           list={list ?? null}
@@ -383,10 +392,10 @@ function CollectionList({
   const toggles = (collection?.fields ?? []).filter((f) => f.type === "toggle");
   // The item around it naming items of this list's collection: a project's
   // services, in a list of services inside a list of projects.
+  // Every field of the item around it that names other items: picking one
+  // lists the items it names, from the collection it points into.
   const naming = (outer?.fields ?? []).filter(
-    (f) =>
-      (f.type === "references" || f.type === "reference") &&
-      f.collectionId === list?.collectionId
+    (f) => f.type === "references" || f.type === "reference"
   );
   return (
     <>
@@ -415,7 +424,17 @@ function CollectionList({
               label="Show items"
               onChange={(field) => {
                 const { from: _old, ...rest } = list;
-                save(field === NONE ? rest : { ...rest, from: field });
+                const target = naming.find((f) => f.id === field)?.collectionId;
+                save(
+                  field === NONE
+                    ? rest
+                    : {
+                        ...rest,
+                        // The list shows the collection the field points into.
+                        ...(target ? { collectionId: target } : {}),
+                        from: field,
+                      }
+                );
               }}
               options={[
                 {
