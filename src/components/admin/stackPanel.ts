@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext } from "react";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { CmsWords } from "./elementExtras";
 
 /**
  * True where a group's stack is set in its own inspector section (the page
@@ -28,9 +29,9 @@ export const LookEditedElsewhere = createContext(false);
 export const ContentOnly = createContext(false);
 
 /**
- * A layer's words are edited elsewhere: the page builder's Design mode
- * leaves them to Content mode, so what a page says can't be changed while
- * its look is.
+ * Design mode: a layer's words that the CMS fills are left to Content mode,
+ * so an item's words can't be changed while the look is. Words typed by
+ * hand, and links, stay in both modes.
  */
 export const WordsEditedElsewhere = createContext(false);
 
@@ -56,7 +57,12 @@ export const useLayerModes = (
   listed: boolean
 ) => {
   const contentOnly = useContext(ContentOnly);
-  const wordsElsewhere = useContext(WordsEditedElsewhere);
+  // Design mode leaves out the words the CMS fills: they are the item's,
+  // not the design's. Words typed by hand stay, with their link.
+  const fromCms = useContext(CmsWords)?.(element.id);
+  const wordsElsewhere =
+    useContext(WordsEditedElsewhere) &&
+    Boolean(fromCms && Object.keys(fromCms).length > 0);
   const lookInStyle = useContext(LookEditedElsewhere);
   const panel = useContext(ListedLayerStyle);
   const listedStyle = panel && listed && !contentOnly ? panel : null;

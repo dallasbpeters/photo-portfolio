@@ -49,6 +49,8 @@ export function SectionFields({
   // Content mode: its words and links only; its type, fonts, slot layout
   // and look are Design's.
   const design = useBuilderMode() === "design";
+  // In Design, words the CMS fills are left out; typed ones stay.
+  const cmsWords = design && Boolean(editor.page.cms?.sections?.[section.id]);
   const change = (patch: Partial<PageContentSection>) =>
     save(sections.map((s) => (s.id === section.id ? { ...s, ...patch } : s)));
   return (
@@ -112,7 +114,8 @@ export function SectionFields({
               onChange={(headingSlot) => change({ headingSlot })}
               slot={section.headingSlot}
             />
-          ) : (
+          ) : null}
+          {cmsWords ? null : (
             <SectionWordFields
               change={change}
               editor={editor}

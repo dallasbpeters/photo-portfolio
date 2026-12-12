@@ -149,6 +149,14 @@ it("gives a button in a section's slot a Link field", async () => {
       '.page-builder__inspector [aria-label="button style"]'
     )
   ).toBeNull();
+  // Design mode has the link and the words too: this button's are typed by
+  // hand, and only what the CMS fills is left to Content mode.
+  await act(() => setBuilderMode("design"));
+  await expect
+    .poll(() =>
+      document.querySelector('.page-builder__inspector [aria-label="Link"]')
+    )
+    .toBeTruthy();
 });
 
 it("draws each Story chapter at its own height and width", async () => {

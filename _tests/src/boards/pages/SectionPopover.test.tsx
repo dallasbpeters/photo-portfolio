@@ -191,9 +191,9 @@ it("opens a card inside a section in its own panel, and the canvas shows each ed
     )
     .toBe("Our mission");
   // Its width, as any layer's, in the Style panel's Size: typed in px.
-  // Design mode has it, and no words to change with it.
+  // Design mode has it, beside the words typed by hand (the CMS fills none).
   await act(() => setBuilderMode("design"));
-  expect(panel()?.querySelector('[aria-label="Card title"]')).toBeNull();
+  expect(panel()?.querySelector('[aria-label="Card title"]')).toBeTruthy();
   const width = panel()?.querySelector<HTMLInputElement>(
     'input[aria-label="Width"]'
   );
