@@ -79,6 +79,16 @@ it("gives a layout group every style setting, even when it follows a kit style",
       "Effects",
     ])
   );
+  // It keeps the panel's side room, as every group of fields does.
+  expect(
+    Number.parseFloat(getComputedStyle(style as Element).paddingLeft)
+  ).toBeGreaterThan(8);
+  // A border may be one side only: a rule under a header, say.
+  for (const side of ["top", "right", "bottom", "left"]) {
+    expect(
+      style?.querySelector(`input[aria-label="Border ${side}"]`)
+    ).toBeTruthy();
+  }
   // No second, older set of the same fields, and no empty Box heading.
   const older = [...host.querySelectorAll(".review-concepts__group-name")].map(
     (h) => h.textContent

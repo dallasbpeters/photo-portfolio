@@ -43,6 +43,11 @@
   padding: 0;
 }
 
+/* The Style panel straight in the inspector keeps the panel's side room. */
+.page-builder .page-builder__inspector > .style-panel {
+  padding-inline: 0.75rem;
+}
+
 /* ---- Groups: a quiet title, room inside, a hairline between. */
 
 .page-builder .page-builder__inspector .page-builder__section,

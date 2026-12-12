@@ -3,7 +3,10 @@ import { useContext } from "react";
 import { takesBox } from "../../../config/conceptKinds.js";
 import { SHADOW_PRESETS } from "../../../config/conceptShadow.js";
 import { withTextOwn } from "../../../config/conceptTextStyle.js";
-import { parsePaletteToken } from "../../../config/paletteBinding.js";
+import {
+  paintFallback,
+  parsePaletteToken,
+} from "../../../config/paletteBinding.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { ConceptFontField } from "../../components/admin/ConceptFontField";
 import { paletteSwatches } from "../brand/ActiveBrand";
@@ -29,6 +32,7 @@ const NO_WORDS = new Set([
   "icon",
   "image",
   "logo",
+  "navbar",
   "progress",
   "shader",
   "skeleton",
@@ -53,6 +57,14 @@ const SHADOWS = [
   { label: "Soft", value: "soft" as const },
   { label: "Strong", value: "strong" as const },
 ];
+
+/** A border's own width on each side; a side left empty takes the one above. */
+const SIDES = [
+  ["borderTopWidth", "top", "T"],
+  ["borderRightWidth", "right", "R"],
+  ["borderBottomWidth", "bottom", "B"],
+  ["borderLeftWidth", "left", "L"],
+] as const;
 
 /** Which preset a shadow is, or none of them. */
 const shadowPreset = (element: ReviewConceptElement) => {
@@ -82,13 +94,19 @@ function Colour({
   // The page's kit colours as variables, as the layer's own fields offer.
   const swatches = paletteSwatches(useContext(StyleBrand)?.palette, "");
   const bound = parsePaletteToken(value);
+  // A kit colour by its name. A token saved from another kit carries that
+  // kit's id before the colour's own, so the end of it is what matches.
   const named = bound
-    ? swatches?.find(
-        (s) => s.token && parsePaletteToken(s.token)?.[1] === bound[1]
-      )?.title
+    ? swatches?.find((s) => {
+        const id = s.token && parsePaletteToken(s.token)?.[1];
+        return Boolean(id) && (bound[1] === id || bound[1].endsWith(`-${id}`));
+      })?.title
     : undefined;
+  // Never the variable's own code: its name, else its colour.
   const shown =
-    value === "transparent" ? "None" : (named ?? bound?.[2] ?? value);
+    value === "transparent"
+      ? "None"
+      : paintFallback(named ?? bound?.[2] ?? value);
   return (
     <div className="style-panel__colour">
       <ColorWell
@@ -260,6 +278,23 @@ export function PageStyleLook({
                 onChange={(borderColor) => onChange({ borderColor })}
                 value={element.borderColor ?? "transparent"}
               />
+            </div>
+          </Row>
+          <Row
+            label="Sides"
+            set={SIDES.some(([key]) => element[key] !== undefined)}
+          >
+            <div className="style-panel__sides">
+              {SIDES.map(([key, name, unit]) => (
+                <Pixels
+                  key={key}
+                  label={`Border ${name}`}
+                  onChange={(width) => onChange({ [key]: width })}
+                  placeholder={String(border)}
+                  unit={unit}
+                  value={element[key]}
+                />
+              ))}
             </div>
           </Row>
         </Group>

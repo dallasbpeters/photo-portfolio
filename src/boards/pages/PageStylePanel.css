@@ -108,6 +108,13 @@
   gap: 0.375rem;
 }
 
+/* A border's four sides, in one row. */
+.style-panel__sides {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
 .style-panel__px {
   display: flex;
   align-items: center;
