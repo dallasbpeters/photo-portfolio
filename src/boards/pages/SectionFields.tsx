@@ -3,11 +3,9 @@ import { MAX_STORY_COLORS } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
-import { SectionCmsFields } from "./cms/CmsLayerFields";
+import { SectionContentLine } from "./cms/SectionContentLine";
 import { SectionFieldCms } from "./cms/SectionFieldCms";
-import { SectionItemFields } from "./cms/SectionItemFields";
 import { SiteLinkSelect } from "./cms/SiteLinkSelect";
-import { SlotCmsFill } from "./cms/SlotCmsFill";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { HeadingSlotSwitch } from "./HeadingSlotSwitch";
@@ -80,9 +78,9 @@ export function SectionFields({
         ]}
         value={section.placement}
       />
-      {/* First, so it is found: wiring a component to the CMS. */}
-      <SectionItemFields editor={editor} section={section} />
-      <SectionCmsFields editor={editor} section={section} />
+      {/* Where its content comes from: set in one place (Layers' CMS
+          button, or here), the fields below showing the values. */}
+      <SectionContentLine editor={editor} section={section} />
       {section.placement === "story" ? (
         <StoryFields change={change} editor={editor} section={section} />
       ) : null}
@@ -197,10 +195,6 @@ export function SectionFields({
               )}
             />
           </PageSection>
-          <SlotCmsFill
-            editor={editor}
-            slot={section.slot ?? { elements: [] }}
-          />
           <SlotFields
             brandDoc={editor.doc}
             depth={-1}

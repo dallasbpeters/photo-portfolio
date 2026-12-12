@@ -64,3 +64,26 @@ it("sets a group's layout, padding and size, and marks what is set", async () =>
   await act(() => root.unmount());
   host.remove();
 });
+
+it("shows a group's across and down padding on each side, and keeps the rest when one changes", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const group = {
+    ...createConceptElement("group"),
+    group: { elements: [], paddingX: 20, paddingY: 10 },
+    id: "padded",
+  } as ReviewConceptElement;
+  await act(() => root.render(<Panel start={group} />));
+  await expect.element(page.getByLabelText("Padding top")).toHaveValue(10);
+  await expect.element(page.getByLabelText("Padding right")).toHaveValue(20);
+  await userEvent.fill(page.getByLabelText("Padding left"), "48");
+  expect(latest?.group).toMatchObject({
+    paddingBottom: 10,
+    paddingLeft: 48,
+    paddingRight: 20,
+    paddingTop: 10,
+  });
+  await act(() => root.unmount());
+  host.remove();
+});

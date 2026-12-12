@@ -28,6 +28,7 @@ import { usePanelWidths } from "../creative/usePanelWidths";
 import { CanvasLayerPick } from "./CanvasVariantLayerFields";
 import { CmsCollectionView } from "./cms/CmsCollectionView";
 import { CmsPreviewPage } from "./cms/cmsPreview";
+import { SectionContentHost } from "./cms/SectionContentHost";
 import { useSiteCms } from "./cms/SiteCms";
 import { PagePlayback } from "./FramerPagePreview";
 import { PageBuilderHeader } from "./PageBuilderHeader";
@@ -481,7 +482,7 @@ export function PageCanvasEditor({
             picked,
           }}
         >
-          {builder}
+          <SectionContentHost editor={editor}>{builder}</SectionContentHost>
         </CanvasLayerPick.Provider>
         {menu && editor.selected ? (
           <PageCanvasMenu

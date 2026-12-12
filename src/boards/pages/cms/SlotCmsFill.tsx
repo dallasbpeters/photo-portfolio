@@ -5,15 +5,13 @@ import {
   type PageCms,
 } from "../../../../config/cmsBinding.js";
 import type { CmsCollection } from "../../../../config/cmsModel.js";
-import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import type { ConceptSlot } from "../../../../config/conceptSlots.js";
-import type { PageContentSection } from "../../../../config/pageSections.js";
-import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
 import { PageNumber, PageSelect } from "../PageFields";
 import type { usePageCanvas } from "../usePageCanvas";
 import { CmsConnectDialog } from "./CmsConnectDialog";
 import { withList } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
+import { fillSlot, slotList, unfillSlot } from "./slotFill";
 
 /**
  * A slot filled from the CMS, as Framer's Collection List fills a stack: its
@@ -26,30 +24,6 @@ import { useSiteCms } from "./SiteCms";
 type Editor = ReturnType<typeof usePageCanvas>;
 
 const ANY = "__any";
-
-/** The page's sections with one slot (found by its first component) replaced. */
-const withSlot = (
-  sections: PageContentSection[],
-  slot: ConceptSlot,
-  next: ConceptSlot
-): PageContentSection[] => {
-  const first = slot.elements[0]?.id;
-  const swap = (s?: ConceptSlot) => (s?.elements[0]?.id === first ? next : s);
-  return sections.map((section) => ({
-    ...section,
-    ...(section.slot ? { slot: swap(section.slot) } : {}),
-    ...(section.story
-      ? {
-          story: {
-            ...section.story,
-            chapters: section.story.chapters.map((chapter) =>
-              chapter.slot ? { ...chapter, slot: swap(chapter.slot) } : chapter
-            ),
-          },
-        }
-      : {}),
-  }));
-};
 
 export function SlotCmsFill({
   editor,
@@ -65,71 +39,13 @@ export function SlotCmsFill({
   if (!(content && first)) {
     return null;
   }
-  const lists = editor.page.cms?.lists ?? {};
   // Already filled: one collection list, holding the template.
-  const filling =
-    slot.elements.length === 1 && lists[first.id] ? lists[first.id] : null;
-  const sections = editor.page.sections ?? [];
+  const filling = slotList(editor, slot);
   const fill = (
     collectionId: string,
     connect: (cms: PageCms | undefined) => PageCms | undefined = (c) => c
-  ) => {
-    const group = createConceptElement("group", editor.doc);
-    const list: ReviewConceptElement = {
-      ...group,
-      group: {
-        ...(group.group ?? { elements: [] }),
-        // Laid out as the slot lays its components: a grid stays a grid.
-        align: slot.align,
-        columnMin: slot.columnMin,
-        columns: slot.columns,
-        elements: [first],
-        gap: slot.gap,
-        layout: slot.layout,
-        wrap: slot.wrap,
-      },
-      layoutItem: { width: { mode: "fill" } },
-    };
-    const cms = connect(
-      withList(editor.resolved.cms, group.id, {
-        collectionId,
-        limit: 12,
-      })
-    );
-    editor.write({
-      ...editor.resolved,
-      ...(cms ? { cms } : {}),
-      // The list lays the copies out as the slot did; the slot now holds the
-      // list alone, stacked, so a grid of copies isn't squeezed in one cell.
-      sections: withSlot(sections, slot, {
-        ...slot,
-        elements: [list],
-        layout: "column",
-      }),
-    });
-  };
-  const byHand = () => {
-    const template = first.group?.elements[0];
-    if (!(filling && template)) {
-      return;
-    }
-    const cms = withList(editor.resolved.cms, first.id, null);
-    editor.write({
-      ...editor.resolved,
-      ...(cms ? { cms } : {}),
-      // Back as it was laid out: the list's own layout.
-      sections: withSlot(sections, slot, {
-        ...slot,
-        align: first.group?.align,
-        columnMin: first.group?.columnMin,
-        columns: first.group?.columns,
-        elements: [template],
-        gap: first.group?.gap,
-        layout: first.group?.layout,
-        wrap: first.group?.wrap,
-      }),
-    });
-  };
+  ) => fillSlot(editor, slot, { collectionId, limit: 12 }, connect);
+  const byHand = () => unfillSlot(editor, slot);
   const others = slot.elements.length - 1;
   const named = content.collections.find(
     (c) => c.id === filling?.collectionId
@@ -163,19 +79,11 @@ export function SlotCmsFill({
         <CmsConnectDialog
           connected={filling?.collectionId}
           onClose={() => setConnecting(false)}
-          onConnect={(collectionId, connect) => {
-            if (filling) {
-              const cms = connect(
-                withList(editor.resolved.cms, first.id, {
-                  ...filling,
-                  collectionId,
-                })
-              );
-              editor.write({ ...editor.resolved, ...(cms ? { cms } : {}) });
-            } else {
-              fill(collectionId, connect);
-            }
-          }}
+          onConnect={(collectionId, connect) =>
+            filling
+              ? fillSlot(editor, slot, { ...filling, collectionId }, connect)
+              : fill(collectionId, connect)
+          }
           open
           slot={slot}
         />

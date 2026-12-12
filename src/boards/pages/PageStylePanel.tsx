@@ -381,13 +381,18 @@ const SIDES = [
 type Side = (typeof SIDES)[number][0];
 
 /** The padding of a group (each side) or of a layer (across and down). */
-const paddingOf = (element: ReviewConceptElement, side: Side) => {
-  if (element.group) {
-    return element.group[side] ?? 0;
+const down = (side: Side) => side === "paddingTop" || side === "paddingBottom";
+
+/**
+ * The padding of a group (each side its own, or the one value across or
+ * down behind it) or of a layer (across and down).
+ */
+const paddingOf = (element: ReviewConceptElement, side: Side): number => {
+  const slot = element.group;
+  if (slot) {
+    return slot[side] ?? (down(side) ? slot.paddingY : slot.paddingX) ?? 0;
   }
-  return side === "paddingTop" || side === "paddingBottom"
-    ? element.paddingY
-    : element.paddingX;
+  return down(side) ? element.paddingY : element.paddingX;
 };
 
 const withPadding = (
@@ -396,11 +401,13 @@ const withPadding = (
   value: number
 ): Patch => {
   if (element.group) {
-    return { group: { ...element.group, [side]: value } };
+    // Every side written out, so the three not typed keep what they show.
+    const sides = Object.fromEntries(
+      SIDES.map(([each]) => [each, paddingOf(element, each)])
+    );
+    return { group: { ...element.group, ...sides, [side]: value } };
   }
-  return side === "paddingTop" || side === "paddingBottom"
-    ? { paddingY: value }
-    : { paddingX: value };
+  return down(side) ? { paddingY: value } : { paddingX: value };
 };
 
 function SpacingGroup({
@@ -410,7 +417,7 @@ function SpacingGroup({
   element: ReviewConceptElement;
   onChange: (patch: Patch) => void;
 }) {
-  const set = SIDES.some(([side]) => (paddingOf(element, side) ?? 0) > 0);
+  const set = SIDES.some(([side]) => paddingOf(element, side) > 0);
   return (
     <Group set={set} title="Spacing">
       <div className="style-panel__box">
@@ -434,7 +441,7 @@ function SpacingGroup({
               )
             }
             type="number"
-            value={paddingOf(element, side) ?? 0}
+            value={paddingOf(element, side)}
           />
         ))}
         <span aria-hidden className="style-panel__box-core" />

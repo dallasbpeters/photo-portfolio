@@ -24,6 +24,7 @@ function LayersTab({ editor }: { editor: ReturnType<typeof usePageCanvas> }) {
   return (
     <div className="page-builder__layers">
       <PageSectionLayers
+        editor={editor}
         onReorder={(next) =>
           editor.write({ ...editor.resolved, sections: next })
         }
