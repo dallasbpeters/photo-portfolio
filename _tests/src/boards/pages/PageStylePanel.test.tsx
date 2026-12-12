@@ -87,3 +87,34 @@ it("shows a group's across and down padding on each side, and keeps the rest whe
   await act(() => root.unmount());
   host.remove();
 });
+
+it("places an item in its grid by column, and sets a grid's own columns", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  // A grid as pasted HTML makes it: as many columns as fit a least width.
+  const grid = {
+    ...createConceptElement("group"),
+    group: {
+      columnMin: 300,
+      columns: 3,
+      elements: [],
+      layout: "grid" as const,
+    },
+    id: "inner",
+  } as ReviewConceptElement;
+  await act(() => root.render(<Panel start={grid} />));
+  // The count typed wins over the least width, which is cleared.
+  await userEvent.fill(page.getByLabelText("Columns", { exact: true }), "4");
+  expect(latest?.group).toMatchObject({ columnMin: 0, columns: 4 });
+  const widths = page.getByLabelText("Column widths");
+  await userEvent.fill(widths, "2fr 1fr");
+  await userEvent.tab();
+  expect(latest?.group?.columnWidths).toBe("2fr 1fr");
+  // In the grid of three around it: across two columns, from the second.
+  await userEvent.fill(page.getByLabelText("Columns spanned"), "2");
+  await userEvent.fill(page.getByLabelText("Start column"), "2");
+  expect(latest?.gridPlacement).toMatchObject({ column: 2, columnSpan: 2 });
+  await act(() => root.unmount());
+  host.remove();
+});

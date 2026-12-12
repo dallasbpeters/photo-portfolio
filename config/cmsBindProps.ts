@@ -162,6 +162,38 @@ const valueIn = (
     : saved;
 };
 
+/**
+ * A layer's tooltip saying the item's words; with none, no tooltip, not an
+ * empty one. A layer designed without a tooltip stays without.
+ */
+const withTooltipWords = (
+  element: ReviewConceptElement,
+  text: string
+): ReviewConceptElement => {
+  if (!element.tooltip) {
+    return element;
+  }
+  return text.trim()
+    ? { ...element, tooltip: { ...element.tooltip, text } }
+    : { ...element, tooltip: undefined };
+};
+
+/** The props set straight from a value: words, a tooltip, the corner circle. */
+const plainProp = (
+  element: ReviewConceptElement,
+  prop: CmsProp,
+  value: CmsValue,
+  words: () => string
+): ReviewConceptElement | null => {
+  if (prop === "text") {
+    return withWords(element, words());
+  }
+  if (prop === "tooltip") {
+    return withTooltipWords(element, words());
+  }
+  return prop === "expand" ? cornerCircle(element, value) : null;
+};
+
 /** One prop of a component filled from an item's field. */
 const bindProp = (
   element: ReviewConceptElement,
@@ -177,11 +209,9 @@ const bindProp = (
   if (!fieldOf(collection, field)) {
     return element;
   }
-  if (prop === "text") {
-    return withWords(element, words());
-  }
-  if (prop === "expand") {
-    return cornerCircle(element, value);
+  const plain = plainProp(element, prop, value, words);
+  if (plain) {
+    return plain;
   }
   if (isCardSetting(prop)) {
     return CARD_SETTINGS[prop].set(element, value);

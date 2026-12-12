@@ -24,6 +24,8 @@ const BASE_PROPS = [
   "background",
   "icon",
   "expand",
+  // The words of the layer's tooltip, when it has one.
+  "tooltip",
 ] as const;
 /** Every prop, in the order they are filled: a card's settings last, so
  *  they shape the picture its media prop has just put in. */
@@ -43,6 +45,7 @@ export const CMS_PROP_LABELS: Record<CmsProp, string> = {
   media: "Media",
   text: "Words",
   title: "Title",
+  tooltip: "Tooltip",
 };
 
 /** Whether a prop shows a field as words, a picture or an icon. */
@@ -92,8 +95,17 @@ const NO_PROPS = new Set<ReviewConceptElementKind>([
   "skeleton",
 ]);
 
-/** The props a layer of this kind offers. */
+/**
+ * The props a layer of this kind offers: its own, and its tooltip's words
+ * (shown for a layer that has a tooltip).
+ */
 export const cmsPropsOf = (kind: ReviewConceptElementKind): CmsProp[] => {
+  const own = ownProps(kind);
+  // A layer that reads nothing else (a group, artwork) reads no tooltip.
+  return kind === "tooltip" || own.length === 0 ? own : [...own, "tooltip"];
+};
+
+const ownProps = (kind: ReviewConceptElementKind): CmsProp[] => {
   if (kind === "card") {
     // Its words, a picture across the top or behind them, its icon, and
     // whether its corner circle shows.

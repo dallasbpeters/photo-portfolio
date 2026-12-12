@@ -24,10 +24,6 @@ import {
   StretchVertical,
 } from "lucide-react";
 import type { GridPlacement } from "../../../config/conceptGridItem.js";
-import type {
-  ItemSize,
-  LayoutItem,
-} from "../../../config/conceptLayoutItem.js";
 import {
   type ConceptSlot,
   SLOT_DEFAULTS,
@@ -35,6 +31,7 @@ import {
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { PageStyleLook } from "./PageStyleLook";
 import { Choice, Group, Pixels, Row } from "./PageStyleParts";
+import { PositionGroup, SizeGroup } from "./PageStyleSize";
 import "./PageStylePanel.css";
 
 /**
@@ -47,6 +44,9 @@ import "./PageStylePanel.css";
 
 type Patch = Partial<ReviewConceptElement>;
 type Slot = ConceptSlot;
+
+const clamp = (n: number, min: number, max: number) =>
+  Math.max(min, Math.min(max, Math.round(n)));
 
 type Kind = "block" | "stack" | "grid";
 
@@ -112,15 +112,21 @@ function LayoutGroup({
   element,
   layers,
   onChange,
+  slots = [],
 }: {
   element: ReviewConceptElement;
   layers: readonly ReviewConceptElement[];
   onChange: (patch: Patch) => void;
+  slots?: readonly ConceptSlot[];
 }) {
   const slot = element.group;
-  const parent = layers
-    .flatMap((layer) => [layer.group, ...Object.values(layer.slots ?? {})])
-    .find((s) => s?.elements.some((child) => child.id === element.id));
+  const parent = [
+    ...layers.flatMap((layer) => [
+      layer.group,
+      ...Object.values(layer.slots ?? {}),
+    ]),
+    ...slots,
+  ].find((s) => s?.elements.some((child) => child.id === element.id));
   const inGrid = parent?.layout === "grid";
   if (!(slot || inGrid)) {
     return null;
@@ -140,24 +146,71 @@ function LayoutGroup({
       {inGrid ? (
         <>
           <Row label="Span" set={(cell.columnSpan ?? 1) > 1}>
-            <Choice
-              label="Span"
-              onChange={(columnSpan) => place({ columnSpan })}
-              options={[
-                { label: "1", value: 1 },
-                { label: "2", value: Math.min(2, columns) },
-                { label: "All", value: columns },
-              ]}
-              value={cell.columnSpan ?? 1}
-            />
+            <div className="style-panel__pair">
+              <Choice
+                label="Span"
+                onChange={(columnSpan) => place({ columnSpan })}
+                options={[
+                  { label: "1", value: 1 },
+                  { label: "2", value: Math.min(2, columns) },
+                  { label: "All", value: columns },
+                ]}
+                value={cell.columnSpan ?? 1}
+              />
+              <Pixels
+                label="Columns spanned"
+                onChange={(n) =>
+                  place({ columnSpan: clamp(n ?? 1, 1, columns) })
+                }
+                placeholder="1"
+                unit="col"
+                value={cell.columnSpan}
+              />
+            </div>
           </Row>
           <Row label="Row span" set={(cell.rowSpan ?? 1) > 1}>
-            <Choice
-              label="Row span"
-              onChange={(rowSpan) => place({ rowSpan })}
-              options={[1, 2, 3].map((n) => ({ label: String(n), value: n }))}
-              value={cell.rowSpan ?? 1}
-            />
+            <div className="style-panel__pair">
+              <Choice
+                label="Row span"
+                onChange={(rowSpan) => place({ rowSpan })}
+                options={[1, 2, 3].map((n) => ({
+                  label: String(n),
+                  value: n,
+                }))}
+                value={cell.rowSpan ?? 1}
+              />
+              <Pixels
+                label="Rows spanned"
+                onChange={(n) => place({ rowSpan: clamp(n ?? 1, 1, 256) })}
+                placeholder="1"
+                unit="row"
+                value={cell.rowSpan}
+              />
+            </div>
+          </Row>
+          <Row label="Start" set={Boolean(cell.column || cell.row)}>
+            <div className="style-panel__pair">
+              <Pixels
+                label="Start column"
+                onChange={(n) =>
+                  place({
+                    column: n === undefined ? undefined : clamp(n, 1, columns),
+                  })
+                }
+                placeholder="Auto"
+                unit="col"
+                value={cell.column}
+              />
+              <Pixels
+                label="Start row"
+                onChange={(n) =>
+                  place({ row: n === undefined ? undefined : clamp(n, 1, 256) })
+                }
+                placeholder="Auto"
+                unit="row"
+                value={cell.row}
+              />
+            </div>
           </Row>
         </>
       ) : null}
@@ -218,15 +271,36 @@ function SlotLayoutFields({
         </Row>
       ) : null}
       {kind === "grid" ? (
-        <Row label="Columns" set>
-          <Pixels
-            label="Columns"
-            onChange={(n) =>
-              set({ columns: Math.max(1, Math.min(12, n ?? 1)) })
-            }
-            value={slot.columns}
-          />
-        </Row>
+        <>
+          <Row label="Columns" set>
+            <Pixels
+              label="Columns"
+              // A count set here wins: a least column width (a pasted or
+              // auto-fit grid's) would decide the count instead.
+              onChange={(n) =>
+                set({ columnMin: 0, columns: clamp(n ?? 1, 1, 12) })
+              }
+              unit="col"
+              value={slot.columns}
+            />
+          </Row>
+          <Row label="Widths" set={Boolean(slot.columnWidths)}>
+            <input
+              aria-label="Column widths"
+              className="style-panel__select"
+              defaultValue={slot.columnWidths ?? ""}
+              key={slot.columnWidths ?? ""}
+              onBlur={(e) =>
+                set({
+                  columnMin: 0,
+                  columnWidths: e.target.value.trim() || undefined,
+                })
+              }
+              placeholder="Even, or 2fr 1fr"
+              title="Each column's width: 2fr 1fr, 320px 1fr, 40% 60%"
+            />
+          </Row>
+        </>
       ) : null}
       {kind === "block" ? null : (
         <Row label="Gap" set={Boolean(slot.gap)}>
@@ -347,189 +421,19 @@ function SpacingGroup({
   );
 }
 
-const SIZE_MODES = [
-  { label: "Fill", value: "fill" as const },
-  { label: "Fit", value: "fit" as const },
-];
-
-function SizeRow({
-  label,
-  onChange,
-  size,
-}: {
-  label: string;
-  onChange: (size: ItemSize | undefined) => void;
-  size: ItemSize | undefined;
-}) {
-  return (
-    <Row label={label} set={Boolean(size)}>
-      <div className="style-panel__pair">
-        <Choice
-          label={label}
-          onChange={(mode) =>
-            onChange(size?.mode === mode ? undefined : { mode })
-          }
-          options={SIZE_MODES}
-          value={
-            size?.mode === "fill" || size?.mode === "fit"
-              ? size.mode
-              : undefined
-          }
-        />
-        <Pixels
-          label={label}
-          onChange={(value) =>
-            onChange(value === undefined ? undefined : { mode: "fixed", value })
-          }
-          placeholder="Auto"
-          value={size?.mode === "fixed" ? size.value : undefined}
-        />
-      </div>
-    </Row>
-  );
-}
-
-function SizeGroup({
-  element,
-  onChange,
-}: {
-  element: ReviewConceptElement;
-  onChange: (patch: Patch) => void;
-}) {
-  const item: LayoutItem = element.layoutItem ?? {};
-  const set = (patch: Partial<LayoutItem>) => {
-    const next = Object.fromEntries(
-      Object.entries({ ...item, ...patch }).filter(([, v]) => v !== undefined)
-    ) as LayoutItem;
-    onChange({ layoutItem: Object.keys(next).length ? next : undefined });
-  };
-  return (
-    <Group
-      set={Boolean(
-        item.width || item.height || item.maxWidth || item.minHeight
-      )}
-      title="Size"
-    >
-      <SizeRow
-        label="Width"
-        onChange={(width) => set({ width })}
-        size={item.width}
-      />
-      <SizeRow
-        label="Height"
-        onChange={(height) => set({ height })}
-        size={item.height}
-      />
-      <Row label="Max width" set={item.maxWidth !== undefined}>
-        <Pixels
-          label="Max width"
-          onChange={(maxWidth) => set({ maxWidth })}
-          placeholder="None"
-          value={item.maxWidth}
-        />
-      </Row>
-      <Row label="Min height" set={item.minHeight !== undefined}>
-        <Pixels
-          label="Min height"
-          onChange={(minHeight) => set({ minHeight })}
-          value={item.minHeight}
-        />
-      </Row>
-    </Group>
-  );
-}
-
-const POSITIONS = [
-  { label: "In the flow", value: "relative" as const },
-  { label: "Pinned", value: "absolute" as const },
-  { label: "Sticky", value: "sticky" as const },
-];
-const PINS = ["top", "right", "bottom", "left"] as const;
-
-/** Where a layer in a stack sits: in the flow, pinned in its group, sticky. */
-function PositionGroup({
-  element,
-  onChange,
-}: {
-  element: ReviewConceptElement;
-  onChange: (patch: Patch) => void;
-}) {
-  const item: LayoutItem = element.layoutItem ?? {};
-  const type = item.position ?? "relative";
-  const set = (patch: Partial<LayoutItem>) => {
-    const next = Object.fromEntries(
-      Object.entries({ ...item, ...patch }).filter(([, v]) => v !== undefined)
-    ) as LayoutItem;
-    onChange({ layoutItem: Object.keys(next).length ? next : undefined });
-  };
-  return (
-    <Group set={type !== "relative" || Boolean(item.z)} title="Position">
-      <Row label="Type" set={type !== "relative"}>
-        <Choice
-          label="Position type"
-          onChange={(position) =>
-            set(
-              position === "relative"
-                ? {
-                    bottom: undefined,
-                    left: undefined,
-                    position: undefined,
-                    right: undefined,
-                    top: undefined,
-                  }
-                : { position, top: item.top ?? 0 }
-            )
-          }
-          options={POSITIONS}
-          value={type}
-        />
-      </Row>
-      {type === "relative" ? null : (
-        <Row label="Pins" set>
-          <div className="style-panel__pins">
-            {PINS.map((pin) => (
-              <input
-                aria-label={`Pin ${pin}`}
-                key={pin}
-                onChange={(e) =>
-                  set({
-                    [pin]:
-                      e.target.value === ""
-                        ? undefined
-                        : e.target.valueAsNumber,
-                  })
-                }
-                placeholder="auto"
-                title={pin}
-                type="number"
-                value={item[pin] ?? ""}
-              />
-            ))}
-          </div>
-        </Row>
-      )}
-      <Row label="Z-index" set={Boolean(item.z)}>
-        <Pixels
-          label="Z-index"
-          onChange={(z) => set({ z: z || undefined })}
-          unit="z"
-          value={item.z}
-        />
-      </Row>
-    </Group>
-  );
-}
-
 export function PageStylePanel({
   element,
   layers,
   onChange,
   showSize = true,
   look = false,
+  slots,
 }: {
   element: ReviewConceptElement;
   /** The page's layers, to find the grid this one sits in. */
   layers: readonly ReviewConceptElement[];
+  /** Slots that are no layer's: a section's own, a Story chapter's. */
+  slots?: readonly ConceptSlot[];
   onChange: (patch: Patch) => void;
   /** Off for a layer its box on the page sizes. */
   showSize?: boolean;
@@ -541,7 +445,12 @@ export function PageStylePanel({
 }) {
   return (
     <section aria-label="Style" className="style-panel">
-      <LayoutGroup element={element} layers={layers} onChange={onChange} />
+      <LayoutGroup
+        element={element}
+        layers={layers}
+        onChange={onChange}
+        slots={slots}
+      />
       <SpacingGroup element={element} onChange={onChange} />
       {showSize ? <SizeGroup element={element} onChange={onChange} /> : null}
       {showSize ? (

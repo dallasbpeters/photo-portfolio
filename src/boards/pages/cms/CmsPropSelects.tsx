@@ -41,7 +41,10 @@ export function CmsPropSelects({
   setCms: (cms: PageCms | undefined) => void;
   source: CmsCollection;
 }) {
-  const all = cmsPropsOf(element.kind);
+  // A tooltip's words only where the layer has a tooltip to say them.
+  const all = cmsPropsOf(element.kind).filter(
+    (prop) => prop !== "tooltip" || Boolean(element.tooltip)
+  );
   // Only what this collection can fill: a setting with no field of its
   // kind offers nothing but "Designed", so it isn't shown (one already
   // connected stays, to be changed).

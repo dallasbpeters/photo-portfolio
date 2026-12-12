@@ -1,6 +1,9 @@
 import { ArrowUpLeft, GripVertical, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { everyElement } from "../../../config/conceptSlots.js";
+import {
+  type ConceptSlot,
+  everyElement,
+} from "../../../config/conceptSlots.js";
 import {
   type ConceptStyle,
   linkStyle,
@@ -150,12 +153,15 @@ function ItemHead({
   layers,
   onLink,
   onPatch,
+  slots,
 }: {
   design: boolean;
   editor: Editor;
   element: ReviewConceptElement;
   /** The page's section layers, to find the grid this one sits in. */
   layers: readonly ReviewConceptElement[];
+  /** The sections' own slots: a part straight in one sits in its grid. */
+  slots: readonly ConceptSlot[];
   onLink: (style: ConceptStyle) => void;
   onPatch: (patch: Partial<ReviewConceptElement>) => void;
 }) {
@@ -174,6 +180,7 @@ function ItemHead({
             layers={layers}
             look={ownLook(element)}
             onChange={onPatch}
+            slots={slots}
           />
         </>
       ) : null}
@@ -326,6 +333,12 @@ function PickPanel({
           layers={sectionLayers(sections)}
           onLink={link}
           onPatch={(next) => patch(next)}
+          slots={sections.flatMap((s) => [
+            ...(s.slot ? [s.slot] : []),
+            ...(s.story?.chapters ?? []).flatMap((c) =>
+              c.slot ? [c.slot] : []
+            ),
+          ])}
         />
       ) : null}
       {element ? (

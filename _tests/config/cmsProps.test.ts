@@ -64,11 +64,17 @@ it("offers each kind its own props", () => {
     "expand",
   ]);
   expect(cmsPropsOf("card")).toContain("iconColor");
-  expect(cmsPropsOf("image")).toEqual(["image"]);
+  // Each with its tooltip's words last, for a layer that has a tooltip.
+  expect(cmsPropsOf("image")).toEqual(["image", "tooltip"]);
   // A button's words and its icon; an icon layer its icon alone.
   expect(cmsPropsOf("button").slice(0, 2)).toEqual(["text", "icon"]);
   expect(cmsPropsOf("button")).toContain("iconColor");
-  expect(cmsPropsOf("icon")).toEqual(["icon", "iconColor", "iconSize"]);
+  expect(cmsPropsOf("icon")).toEqual([
+    "icon",
+    "iconColor",
+    "iconSize",
+    "tooltip",
+  ]);
   expect(cmsPropsOf("group")).toEqual([]);
 });
 

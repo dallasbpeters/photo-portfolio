@@ -5,6 +5,7 @@ import { bindPage, type CmsContent } from "../../../config/cmsBinding.js";
 import { hasCmsLinks } from "../../../config/cmsLinks.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { renderSitePage } from "../../sites/renderSitePage";
+import { previewPageHref } from "./cms/cmsPreview";
 
 /**
  * Opens the page in a new browser tab, drawn as it publishes (the same HTML
@@ -32,7 +33,7 @@ const filled = (page: PageDesign, content: CmsContent | null): PageDesign => {
         (i) => i.collectionId === of && i.status === "published"
       ) ?? null)
     : null;
-  return bindPage(page, content, item);
+  return bindPage(page, content, item, { pageHref: previewPageHref(page) });
 };
 
 interface Props {
@@ -56,7 +57,7 @@ const draw = ({ content, page, paletteStyle, textFontRef, title }: Props) =>
       },
     },
     {
-      pageHref: () => "#",
+      pageHref: previewPageHref(page),
       paletteStyle,
       quickPreview: true,
       siteName: "",
