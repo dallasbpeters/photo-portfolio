@@ -14,6 +14,7 @@ type Look =
   | "fullWidth"
   | "hoverColor"
   | "hoverFill"
+  | "indicator"
   | "link"
   | "padding"
   | "radius";
@@ -29,7 +30,21 @@ export interface LookCode {
   lines: string[];
 }
 
+/** The arrow an accordion starts with: Hugeicons' arrow-down-01. */
+const ARROW =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" color="currentColor" fill="none"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+
+/**
+ * The wrapper's lines for a pasted SVG: scripts and event attributes taken
+ * out, its own size dropped so it fills the box the size control sets.
+ */
+const INDICATOR_LINES = [
+  String.raw`const iconSvg = String(props.iconSvg || "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, "").replace(/<svg\b([^>]*)>/i, (_all: string, attrs: string) => "<svg" + attrs.replace(/\s(width|height)="[^"]*"/gi, "") + ' width="100%" height="100%">')`,
+  'if (iconSvg) inner.icon = <span aria-hidden="true" style={{ display: "inline-flex", width: props.iconSize, height: props.iconSize, color: props.iconColor || undefined }} dangerouslySetInnerHTML={{ __html: iconSvg }} />',
+];
+
 const LOOKS: Record<string, Look[]> = {
+  accordion: ["indicator"],
   badge: ["fill", "color", "border", "radius", "padding", "font"],
   button: [
     "link",
@@ -95,6 +110,15 @@ const one = (look: Look, kind: string, rest: Style, hover: Style): LookCode => {
         ],
       };
     }
+    case "indicator":
+      return {
+        controls: [
+          `    iconSvg: { type: ControlType.String, title: "Icon SVG", displayTextArea: true, defaultValue: ${text(ARROW)}, description: "The open and close icon, as SVG code. Paste any icon's SVG here. It turns when the accordion opens." },`,
+          '    iconSize: { type: ControlType.Number, title: "Icon Size", defaultValue: 24, min: 8, max: 96, step: 1, unit: "px", displayStepper: true, description: "The icon\'s width and height." },',
+          '    iconColor: { type: ControlType.Color, title: "Icon Color", optional: true, description: "The icon\'s color. With none, it has the text color." },',
+        ],
+        lines: INDICATOR_LINES,
+      };
     case "disabled":
       return {
         controls: [

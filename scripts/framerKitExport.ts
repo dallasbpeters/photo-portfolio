@@ -275,11 +275,13 @@ export default function ${source.name}Framer(props: any) {
     const hover: any = {}
     const attrs: any = {}
     let as: any
+    // Props the wrapper gives the component itself: an icon made here.
+    const inner: any = {}
 ${look.lines.map((line) => `    ${line}`).join("\n")}
     return (
         <KitOverride.Provider value={{ as, attrs, hover, style }}>
             <style>{KIT_CSS}</style>
-            <${source.name} {...props} />
+            <${source.name} {...props} {...inner} />
         </KitOverride.Provider>
     )
 }
