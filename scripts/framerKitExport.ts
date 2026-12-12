@@ -270,11 +270,11 @@ ${INLINE_RUNTIME}
  * @framerSupportedLayoutWidth ${hug ? "auto" : "any-prefer-fixed"}
  * @framerSupportedLayoutHeight auto
  */
-export default function ${source.name}Framer(props) {
-    const style = { ...props.style }
-    const hover = {}
-    const attrs = {}
-    let as
+export default function ${source.name}Framer(props: any) {
+    const style: any = { ...props.style }
+    const hover: any = {}
+    const attrs: any = {}
+    let as: any
 ${look.lines.map((line) => `    ${line}`).join("\n")}
     return (
         <KitOverride.Provider value={{ as, attrs, hover, style }}>

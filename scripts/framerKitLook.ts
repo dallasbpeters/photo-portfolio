@@ -87,7 +87,7 @@ const one = (look: Look, kind: string, rest: Style, hover: Style): LookCode => {
       return {
         controls: [
           '    link: { type: ControlType.Link, title: "Link", description: "Where it goes when it is clicked." },',
-          '    newTab: { type: ControlType.Boolean, title: "New Tab", defaultValue: false, hidden: props => !props.link, description: "Opens the link in a new tab." },',
+          '    newTab: { type: ControlType.Boolean, title: "New Tab", defaultValue: false, hidden: (props: any) => !props.link, description: "Opens the link in a new tab." },',
         ],
         lines: [
           `if (props.link) {${tag} attrs.href = props.link; style.textDecoration = "none";${display} }`,
@@ -166,7 +166,7 @@ const one = (look: Look, kind: string, rest: Style, hover: Style): LookCode => {
       return {
         controls: [
           '    customFont: { type: ControlType.Boolean, title: "Custom Font", defaultValue: false, description: "Use a font chosen here, not the kit\'s." },',
-          '    font: { type: ControlType.Font, title: "Font", controls: "extended", defaultFontType: "sans-serif", hidden: props => !props.customFont, description: "The font, size and spacing of its words." },',
+          '    font: { type: ControlType.Font, title: "Font", controls: "extended", defaultFontType: "sans-serif", hidden: (props: any) => !props.customFont, description: "The font, size and spacing of its words." },',
         ],
         lines: [
           "if (props.customFont && props.font) Object.assign(style, props.font)",

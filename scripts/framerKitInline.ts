@@ -142,8 +142,8 @@ const toStyle = (
 };
 
 const RUNTIME = `/** Styles joined in order; a later one wins, as in a stylesheet. */
-function sx(...parts) {
-    const out = {}
+function sx(...parts: any[]): any {
+    const out: any = {}
     for (const part of parts) {
         if (!part) continue
         for (const key in part) {
@@ -155,11 +155,11 @@ function sx(...parts) {
 }
 
 /** What a stylesheet's :hover and :focus would know, held as state. */
-function useKitStates() {
-    const [held, setHeld] = React.useState({})
-    const put = (key, value) =>
+function useKitStates(): [Record<string, boolean>, (id: string) => any] {
+    const [held, setHeld] = React.useState<Record<string, boolean>>({})
+    const put = (key: string, value: boolean) =>
         setHeld(prev => (Boolean(prev[key]) === value ? prev : { ...prev, [key]: value }))
-    const on = id => ({
+    const on = (id: string) => ({
         onMouseEnter: () => put(id + ":hover", true),
         onMouseLeave: () => {
             put(id + ":hover", false)
@@ -167,7 +167,7 @@ function useKitStates() {
         },
         onMouseDown: () => put(id + ":active", true),
         onMouseUp: () => put(id + ":active", false),
-        onFocus: event => {
+        onFocus: (event: any) => {
             let seen = true
             try {
                 seen = event.target.matches(":focus-visible")
@@ -177,7 +177,7 @@ function useKitStates() {
             put(id + ":focus", true)
             put(id + ":focus-visible", seen)
         },
-        onBlur: event => {
+        onBlur: (event: any) => {
             if (event.currentTarget.contains(event.relatedTarget)) return
             put(id + ":focus", false)
             put(id + ":focus-visible", false)
@@ -187,7 +187,7 @@ function useKitStates() {
 }
 
 /** What the Framer wrapper changes on the root: its style, tag and attributes. */
-const KitOverride = React.createContext({})`;
+const KitOverride = React.createContext<any>({})`;
 
 export const INLINE_RUNTIME = RUNTIME;
 

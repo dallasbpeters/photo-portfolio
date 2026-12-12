@@ -107,6 +107,8 @@ const panel = (tsx: string): string =>
       "<div data-panel-open={String(open)} "
     )
     .replace("</Collapsible.Root>", "</div>")
+    // React's types of some versions do not know `inert`.
+    .replace("<div inert ", '<div {...({ inert: "" } as any)} ')
     .replace("<Collapsible.Panel className=", "{open ? <div className=")
     .replace("</Collapsible.Panel>", "</div> : null}")
     .replace(

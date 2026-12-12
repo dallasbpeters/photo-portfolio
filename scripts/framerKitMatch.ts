@@ -102,7 +102,7 @@ const matchAttr = (el: El, name: string, value?: string): Conds => {
   if (attr.expr !== undefined) {
     return [
       value === undefined
-        ? `(${attr.expr}) != null && (${attr.expr}) !== false`
+        ? `((${attr.expr}) as any) != null && ((${attr.expr}) as any) !== false`
         : `String(${attr.expr}) === ${JSON.stringify(value)}`,
     ];
   }
