@@ -24,6 +24,9 @@ import {
   applyConceptStyle,
   type ConceptStyle,
 } from "../config/conceptStyle.js";
+import { INLINE_RUNTIME, inlineStyles } from "./framerKitInline.js";
+import { lookOf } from "./framerKitLook.js";
+import { withoutBaseUi } from "./framerKitNative.js";
 
 interface KitFile {
   doc: {
@@ -64,7 +67,8 @@ const HUGS = new Set([
 
 const SIGNATURE = /export function (\w+)\(\{([\s\S]*?)\}: \w+Props\)/;
 const PROPS = /interface \w+Props \{([\s\S]*?)\n\}/;
-const PROP_LINE = /^(\w+)\??: (.+);$/;
+const PROPS_TYPE = /type \w+Props = \{([^\n]*)\};/;
+const PROP_LINE = /^(\w+)\??: (.+?);?$/;
 const CSS_IMPORT = /^import "\.\/\w+\.css";\n/m;
 const TYPE_REACT = /^import type \* as React from "react";\n/m;
 const GOOGLE = /^g:(.+)$/;
@@ -136,54 +140,65 @@ const titleOf = (prop: string): string =>
 
 const literal = (value: unknown): string => JSON.stringify(value);
 
+const UNION = /^"[^"]*"(?: \| "[^"]*")+$/;
+
 /** One prop's property control, or null for a prop Framer has no use for. */
 const controlOf = (
   prop: string,
   type: string,
   fallback: unknown
 ): string | null => {
-  const withDefault = (kind: string, extra = "") =>
-    `{ type: ControlType.${kind}, title: ${literal(prop === "children" ? "Text" : titleOf(prop))}${
-      fallback === undefined ? "" : `, defaultValue: ${literal(fallback)}`
-    }${extra}, description: ${literal(descriptionOf(prop))} }`;
+  const title = literal(prop === "children" ? "Text" : titleOf(prop));
+  const about = `description: ${literal(descriptionOf(prop))}`;
+  const start =
+    fallback === undefined ? "" : `, defaultValue: ${literal(fallback)}`;
+  const plain = (kind: string, extra = "") =>
+    `{ type: ControlType.${kind}, title: ${title}${start}${extra}, ${about} }`;
   if (type.includes("=>")) {
-    return `{ type: ControlType.EventHandler, description: ${literal(descriptionOf(prop))} }`;
+    return `{ type: ControlType.EventHandler, ${about} }`;
   }
   if (type === "React.ReactNode" || type === "ReactNode") {
     // Words typed in the panel; a layer cannot be passed where words go.
     return typeof fallback === "string" || fallback === undefined
-      ? withDefault("String", ", displayTextArea: true")
+      ? plain("String", ", displayTextArea: true")
       : null;
   }
-  if (type === "string" || type === "string | null") {
-    return withDefault("String");
-  }
-  if (type === "boolean") {
-    return withDefault("Boolean");
-  }
-  if (type === "number") {
-    return withDefault("Number");
+  if (UNION.test(type)) {
+    const options = type.split(" | ").map((o) => JSON.parse(o) as string);
+    return `{ type: ControlType.Enum, title: ${title}, options: ${literal(options)}, optionTitles: ${literal(options.map(titleOf))}${start}, ${about} }`;
   }
   if (type === "string[]") {
-    return `{ type: ControlType.Array, title: ${literal(titleOf(prop))}, control: { type: ControlType.String, description: "One of them." }${
-      Array.isArray(fallback) ? `, defaultValue: ${literal(fallback)}` : ""
-    }, description: ${literal(descriptionOf(prop))} }`;
+    return `{ type: ControlType.Array, title: ${title}, control: { type: ControlType.String, description: "One of them." }${
+      Array.isArray(fallback) ? start : ""
+    }, ${about} }`;
   }
-  return null;
+  const kinds: Record<string, string> = {
+    boolean: "Boolean",
+    number: "Number",
+    string: "String",
+    "string | null": "String",
+  };
+  return kinds[type] ? plain(kinds[type]) : null;
 };
 
 const DESCRIPTIONS: Record<string, string> = {
   accept: "The file types it takes, as an input's accept: image/*, .pdf.",
+  alt: "What a screen reader says for it.",
   children: "The words it shows.",
+  defaultOpen: "Open when the page loads.",
+  initials: "The letters shown when there is no picture.",
   multiple: "More than one file may be chosen.",
   onChange: "Runs when its value changes.",
   onClick: "Runs when it is clicked.",
   onFilesSelected: "Runs with the files chosen.",
+  onOpenChange: "Runs when it opens or closes.",
   onValueChange: "Runs with the value picked.",
   options: "What it offers to pick from.",
   placeholder: "The words shown while it is empty.",
+  src: "The picture's address.",
   tabs: "Its tabs, in order.",
   title: "Its title.",
+  toggleSide: "The side its hide control sits on.",
   value: "What it shows as picked.",
 };
 
@@ -191,42 +206,61 @@ function descriptionOf(prop: string): string {
   return DESCRIPTIONS[prop] ?? `Its ${titleOf(prop).toLowerCase()}.`;
 }
 
+/** Props the panel does not offer: Framer's own, or held by the component. */
+const NO_CONTROL = new Set(["className", "open"]);
+
+/** The component's props as `name: type` pairs, from either way it types them. */
+const propsOf = (tsx: string): [string, string][] => {
+  const body = PROPS.exec(tsx)?.[1] ?? PROPS_TYPE.exec(tsx)?.[1] ?? "";
+  return splitTop(body.replaceAll("\n", " ").replaceAll(";", ","))
+    .map((line) => PROP_LINE.exec(`${line.trim()};`))
+    .filter((found): found is RegExpExecArray => found !== null)
+    .map((found) => [found[1], found[2]]);
+};
+
 /** The component's source as a Framer code component. */
 const framerCode = (
   source: ComponentSource,
   kind: string,
   styleName: string
-): string => {
-  const interfaceBody = PROPS.exec(source.tsx)?.[1] ?? "";
-  const defaults = defaultsOf(SIGNATURE.exec(source.tsx)?.[2] ?? "");
+): { code: string; warnings: string[] } => {
+  const native = withoutBaseUi(source.tsx, source.className);
+  const inlined = inlineStyles(native, source.css, source.name, {
+    rootAs: kind === "button",
+  });
+  const defaults = defaultsOf(SIGNATURE.exec(native)?.[2] ?? "");
   const controls: string[] = [];
-  for (const line of interfaceBody.split("\n")) {
-    const found = PROP_LINE.exec(line.trim());
-    if (!found || found[1] === "className") {
-      continue;
-    }
-    const control = controlOf(found[1], found[2], defaults.get(found[1]));
+  for (const [prop, type] of propsOf(native)) {
+    const control = NO_CONTROL.has(prop)
+      ? null
+      : controlOf(prop, type, defaults.get(prop));
     if (control) {
-      controls.push(`    ${found[1]}: ${control},`);
+      controls.push(`    ${prop}: ${control},`);
     }
   }
-  const body = source.tsx
+  const look = lookOf(kind, inlined.rootStyle, inlined.rootHover);
+  const body = inlined.tsx
     .replace(CSS_IMPORT, "")
     .replace(TYPE_REACT, "")
     .trimEnd();
-  const css = `${fontImport()}${source.css}`
+  const css = `${fontImport()}${inlined.leftover}`
     .replaceAll("\\", "\\\\")
     .replaceAll("`", "\\`")
     .replaceAll("${", "\\${");
   const hug = HUGS.has(kind);
-  return `// Made from the ${kit.name} brand kit (${kind}: ${styleName}). Do not edit:
+  const code = `// Made from the ${kit.name} brand kit (${kind}: ${styleName}). Do not edit:
 // change the kit and sync again.
 import * as React from "react"
 import { addPropertyControls, ControlType } from "framer"
 
+// The kit's fonts, and the few rules a style attribute cannot say.
 const KIT_CSS = \`${css}\`
 
 ${body}
+
+${inlined.styles}
+
+${INLINE_RUNTIME}
 
 /**
  * ${styleName} ${kind}, from the ${kit.name} brand kit.
@@ -235,18 +269,24 @@ ${body}
  * @framerSupportedLayoutHeight auto
  */
 export default function ${source.name}Framer(props) {
+    const style = { ...props.style }
+    const hover = {}
+    const attrs = {}
+    let as
+${look.lines.map((line) => `    ${line}`).join("\n")}
     return (
-        <>
+        <KitOverride.Provider value={{ as, attrs, hover, style }}>
             <style>{KIT_CSS}</style>
             <${source.name} {...props} />
-        </>
+        </KitOverride.Provider>
     )
 }
 
 addPropertyControls(${source.name}Framer, {
-${controls.join("\n")}
+${[...controls, ...look.controls].join("\n")}
 })
 `;
+  return { code, warnings: inlined.warnings };
 };
 
 /** Hugeicons by name, when the set can be read here; else icons by name stay out. */
@@ -265,6 +305,7 @@ const iconLookup = async () => {
 const lookup = await iconLookup();
 const files: FramerFile[] = [];
 const failed: string[] = [];
+const notes: string[] = [];
 for (const style of kit.doc.componentStyles ?? []) {
   try {
     const element = withIconDrawings(
@@ -278,10 +319,11 @@ for (const style of kit.doc.componentStyles ?? []) {
       lookup
     );
     const source = componentSource(element, style.name);
-    files.push({
-      code: framerCode(source, style.kind, style.name),
-      path: `${FOLDER}/${source.name}.tsx`,
-    });
+    const made = framerCode(source, style.kind, style.name);
+    files.push({ code: made.code, path: `${FOLDER}/${source.name}.tsx` });
+    for (const warning of made.warnings) {
+      notes.push(`${source.name}: ${warning}`);
+    }
   } catch (error) {
     failed.push(`${style.kind} ${style.name}: ${String(error).slice(0, 120)}`);
   }
@@ -304,5 +346,5 @@ writeFileSync(
   `${JSON.stringify({ files, folder: FOLDER, kit: kit.name }, null, 1)}\n`
 );
 process.stdout.write(
-  `${files.length} files written to ${outPath}${failed.length ? `; ${failed.length} failed:\n${failed.join("\n")}` : ""}\n`
+  `${files.length} files written to ${outPath}${failed.length ? `; ${failed.length} failed:\n${failed.join("\n")}` : ""}${notes.length ? `\nNotes:\n${notes.join("\n")}` : ""}\n`
 );
