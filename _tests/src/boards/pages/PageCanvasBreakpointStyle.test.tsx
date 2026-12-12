@@ -83,20 +83,29 @@ it("sets a heading's type size for phone alone, then matches desktop again", asy
   expect(drawnSize()).toBe("48px");
 });
 
-it("sets a stack's direction under its size, and stacks it differently on phone", async () => {
+it("sets a stack's direction in Style, and stacks it differently on phone", async () => {
   await page.viewport(1440, 900);
   await mount(design);
   await pick(stack.id);
+  // Style's Layout comes after the layer's position and size.
   const inspector = host.querySelector(".page-builder__inspector");
-  const titles = [
-    ...(inspector?.querySelectorAll(".page-builder__section > summary") ?? []),
+  const order = [
+    ...(inspector?.querySelectorAll(
+      ".page-builder__section > summary, .style-panel__group > summary"
+    ) ?? []),
   ].map((title) => title.textContent?.trim());
-  expect(titles.indexOf("Stack")).toBe(titles.indexOf("Position and size") + 1);
+  expect(order.indexOf("Layout")).toBeGreaterThan(
+    order.indexOf("Position and size")
+  );
+  // A group with a gap is a stack, its direction set here.
+  await userEvent.click(
+    page.getByRole("button", { exact: true, name: "Stack" })
+  );
   // The group's own fields don't repeat the stack controls or its layers.
   expect(
     page.getByRole("combobox", { name: "Group layout" }).query()
   ).toBeNull();
-  await userEvent.click(page.getByRole("button", { name: "Horizontal" }));
+  await userEvent.click(page.getByRole("button", { name: "Across" }));
   expect(latest?.concept.elements[1]?.group?.layout).toBe("row");
   const items = () =>
     host.querySelector<HTMLElement>(
@@ -107,9 +116,9 @@ it("sets a stack's direction under its size, and stacks it differently on phone"
   await userEvent.click(widths.getByRole("button", { name: "Phone" }));
   await pick(stack.id);
   await expect
-    .element(page.getByRole("button", { name: "Horizontal" }))
+    .element(page.getByRole("button", { name: "Across" }))
     .toHaveAttribute("aria-pressed", "true");
-  await userEvent.click(page.getByRole("button", { name: "Vertical" }));
+  await userEvent.click(page.getByRole("button", { name: "Down" }));
   expect(items()).toBe("column");
   expect(latest?.concept.elements[1]?.group?.layout).toBe("row");
   expect(latest?.breakpoints?.phone?.styles?.[stack.id]).toEqual({

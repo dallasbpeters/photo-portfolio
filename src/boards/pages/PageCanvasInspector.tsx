@@ -46,8 +46,8 @@ import { PageLayoutItemFields } from "./PageLayoutItemFields";
 import { PageSection } from "./PageSection";
 import { PageShaderFields } from "./PageShaderFields";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
-import { PageStackFields } from "./PageStackFields";
 import { StateInteraction } from "./PageStateInteraction";
+import { PageStylePanel } from "./PageStylePanel";
 import { PageTooltipFields } from "./PageTooltipFields";
 import { PageVariantFields, selectedComponent } from "./PageVariantFields";
 import { SectionPopover } from "./SectionPopover";
@@ -307,6 +307,12 @@ function CanvasSettings({
   );
 }
 
+/** A layer in a stack: sized in Style, not by a box on the page. */
+const sizedInStyle = (
+  editor: ReturnType<typeof usePageCanvas>,
+  isVariant: boolean
+) => !(editor.layoutBox || isVariant);
+
 function ElementSettings({
   editor,
   onEditComponent,
@@ -391,14 +397,22 @@ function ElementSettings({
             save={(gridPlacement) => patchElement({ gridPlacement })}
           />
           {editor.layoutBox ? null : (
+            // Its width and height are in Style's Size, just below.
             <PageLayoutItemFields
               element={element}
               onChange={(layoutItem) => patchElement({ layoutItem })}
+              positionOnly
             />
           )}
         </PageSection>
       )}
-      <PageStackFields element={element} onChange={patchElement} />
+      <PageStylePanel
+        element={element}
+        layers={editor.all}
+        onChange={patchElement}
+        // A layer placed on the page is sized by its box (above).
+        showSize={sizedInStyle(editor, isVariant)}
+      />
       {/* What it is and how it looks, then how it behaves, as Framer orders it. */}
       {isArtwork ? (
         <PageSection title="Layout and tooltip">

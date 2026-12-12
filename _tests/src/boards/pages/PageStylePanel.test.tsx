@@ -1,0 +1,66 @@
+import "../../../../src/index.css";
+import { act, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { createConceptElement } from "../../../../config/conceptDefaults.js";
+import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
+import { PageStylePanel } from "../../../../src/boards/pages/PageStylePanel";
+
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+let latest: ReviewConceptElement | null = null;
+
+function Panel({ start }: { start: ReviewConceptElement }) {
+  const [element, setElement] = useState(start);
+  const grid = {
+    ...createConceptElement("group"),
+    group: { columns: 3, elements: [element], layout: "grid" as const },
+    id: "grid",
+  } as ReviewConceptElement;
+  return (
+    <div className="page-builder" data-surface="board">
+      <PageStylePanel
+        element={element}
+        layers={[grid]}
+        onChange={(patch) =>
+          setElement((was) => {
+            latest = { ...was, ...patch };
+            return latest;
+          })
+        }
+      />
+    </div>
+  );
+}
+
+it("sets a group's layout, padding and size, and marks what is set", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const group = {
+    ...createConceptElement("group"),
+    group: { elements: [], gap: 12, layout: "column" as const },
+    id: "box",
+  } as ReviewConceptElement;
+  await act(() => root.render(<Panel start={group} />));
+  // A stack with a gap: its Type and Gap are marked as set.
+  const type = page.getByText("Type", { exact: true });
+  await expect.element(type).toHaveAttribute("data-set");
+  await page.getByRole("button", { name: "Across" }).click();
+  expect(latest?.group?.layout).toBe("row");
+  await page.getByRole("button", { exact: true, name: "Block" }).click();
+  expect(latest?.group).toMatchObject({ gap: 0, layout: "column" });
+  await expect.element(type).not.toHaveAttribute("data-set");
+  await userEvent.fill(page.getByLabelText("Padding left"), "32");
+  expect(latest?.group?.paddingLeft).toBe(32);
+  await page.getByRole("button", { exact: true, name: "Fill" }).first().click();
+  expect(latest?.layoutItem?.width).toEqual({ mode: "fill" });
+  // In a grid of three: span every column.
+  await page.getByRole("button", { exact: true, name: "All" }).click();
+  expect(latest?.gridPlacement?.columnSpan).toBe(3);
+  await act(() => root.unmount());
+  host.remove();
+});

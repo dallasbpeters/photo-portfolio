@@ -95,11 +95,17 @@ export function PageLayoutItemFields({
   element,
   onChange,
   sizeOnly = false,
+  positionOnly = false,
 }: {
   element: ReviewConceptElement;
   onChange: (layoutItem: LayoutItem | undefined) => void;
   /** Width, height and their limits only: an item in a section's flow. */
   sizeOnly?: boolean;
+  /**
+   * No width or height, nor the limits the Style panel's Size sets (max
+   * width, min height): set there (PageStylePanel).
+   */
+  positionOnly?: boolean;
 }) {
   const item = element.layoutItem ?? {};
   const set = (patch: Partial<LayoutItem>) =>
@@ -107,18 +113,25 @@ export function PageLayoutItemFields({
   const positioned = item.position && item.position !== "relative";
   return (
     <>
-      <SizeField
-        label="Width"
-        onChange={(width) => set({ width })}
-        size={item.width}
-      />
-      <SizeField
-        label="Height"
-        onChange={(height) => set({ height })}
-        size={item.height}
-      />
+      {positionOnly ? null : (
+        <>
+          <SizeField
+            label="Width"
+            onChange={(width) => set({ width })}
+            size={item.width}
+          />
+          <SizeField
+            label="Height"
+            onChange={(height) => set({ height })}
+            size={item.height}
+          />
+        </>
+      )}
       <div className="page-builder__numbers">
-        {LIMITS.map(([key, label]) => (
+        {LIMITS.filter(
+          ([key]) =>
+            !(positionOnly && (key === "maxWidth" || key === "minHeight"))
+        ).map(([key, label]) => (
           <PageNumber
             key={key}
             label={label}
