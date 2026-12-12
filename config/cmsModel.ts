@@ -21,13 +21,15 @@ export const CMS_FIELD_TYPES = [
   "toggle",
   "color",
   "reference",
+  /** Several items of another collection, as their ids (referencedIds). */
+  "references",
   "select",
   "icon",
 ] as const;
 export type CmsFieldType = (typeof CMS_FIELD_TYPES)[number];
 
 export interface CmsField {
-  /** For a reference: the collection it points into. */
+  /** For a reference or multi-reference: the collection it points into. */
   collectionId?: string;
   /** Stable key the values are stored under; survives a rename. */
   id: string;
@@ -87,6 +89,20 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const text = (value: unknown, max: number): string =>
   typeof value === "string" ? value.slice(0, max) : "";
+
+const ITEM_ID = /^[\w-]{1,64}$/;
+const MAX_REFERENCES = 100;
+
+/**
+ * The items a multi-reference field names, in its order: stored as their
+ * ids joined by commas, as a field's value is one plain value.
+ */
+export const referencedIds = (value: unknown): string[] => {
+  const ids = (typeof value === "string" ? value.split(",") : [])
+    .map((id) => id.trim())
+    .filter((id) => ITEM_ID.test(id));
+  return [...new Set(ids)].slice(0, MAX_REFERENCES);
+};
 
 /** A field key from its name: "Cover image" becomes "coverImage". */
 export const fieldIdOf = (name: string): string => {
@@ -162,7 +178,8 @@ export const cleanField = (value: unknown): CmsField | null => {
       ? value.id
       : fieldIdOf(name);
   const collectionId =
-    type === "reference" && typeof value.collectionId === "string"
+    (type === "reference" || type === "references") &&
+    typeof value.collectionId === "string"
       ? value.collectionId.slice(0, 64)
       : undefined;
   const options = type === "select" ? cleanOptions(value.options) : undefined;
@@ -211,6 +228,14 @@ export const cleanCollection = (value: unknown): CmsCollection | null => {
   };
 };
 
+/** One item's id, or several joined (a multi-reference): null for none. */
+const referenceValue = (type: CmsFieldType, value: unknown): CmsValue => {
+  if (type === "references") {
+    return referencedIds(value).join(",") || null;
+  }
+  return typeof value === "string" ? value.slice(0, 64) || null : null;
+};
+
 /** One field's value as its type allows, or null when it doesn't fit. */
 export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
   switch (field.type) {
@@ -237,7 +262,8 @@ export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
         ? value.toLowerCase()
         : null;
     case "reference":
-      return typeof value === "string" ? value.slice(0, 64) || null : null;
+    case "references":
+      return referenceValue(field.type, value);
     case "select":
       // One of its options, or none: a removed option leaves items blank.
       return typeof value === "string" && field.options?.includes(value)

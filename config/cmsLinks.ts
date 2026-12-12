@@ -1,4 +1,4 @@
-import type { CmsCollection, CmsItem } from "./cmsModel.js";
+import { type CmsCollection, type CmsItem, referencedIds } from "./cmsModel.js";
 import { mapChildren } from "./conceptSlots.js";
 import { stepsOf } from "./conceptSteps.js";
 import type { FramerValue } from "./framerComponent.js";
@@ -239,13 +239,26 @@ export const withReferenceTitles = (
   collection: CmsCollection | undefined,
   content: CmsLinkContent
 ): CmsItem => {
-  const refs = collection?.fields.filter((f) => f.type === "reference") ?? [];
+  const refs =
+    collection?.fields.filter(
+      (f) => f.type === "reference" || f.type === "references"
+    ) ?? [];
   if (refs.length === 0) {
     return item;
   }
   const values = { ...item.values };
   for (const field of refs) {
     const id = values[field.id];
+    if (field.type === "references") {
+      // Several items: their titles, in the field's order.
+      const titles = referencedIds(id)
+        .map((one) => content.items.find((other) => other.id === one)?.title)
+        .filter(Boolean);
+      if (titles.length) {
+        values[field.id] = titles.join(", ");
+      }
+      continue;
+    }
     const target =
       typeof id === "string"
         ? content.items.find((other) => other.id === id)

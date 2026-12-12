@@ -267,6 +267,12 @@ function CmsFields({
         <CollectionList
           collections={collections}
           list={list ?? null}
+          // The item around it: its list's, its section's or the page's.
+          outer={collections.find(
+            (c) =>
+              c.id ===
+              (inList?.collectionId ?? spot.sectionSource ?? own?.pageOf)
+          )}
           save={(next) => setCms(withList(own, element.id, next))}
           tabs={tabs}
         />
@@ -354,11 +360,14 @@ function RepeatOrHint({
 function CollectionList({
   collections,
   list,
+  outer,
   save,
   tabs = [],
 }: {
   collections: readonly CmsCollection[];
   list: CmsList | null;
+  /** The collection of the item around the list, when there is one. */
+  outer?: CmsCollection;
   save: (list: CmsList | null) => void;
   /** The page's tabs components, to filter the list with. */
   tabs?: { label: string; value: string }[];
@@ -372,6 +381,13 @@ function CollectionList({
       .map((f) => ({ label: f.name, value: f.id })),
   ];
   const toggles = (collection?.fields ?? []).filter((f) => f.type === "toggle");
+  // The item around it naming items of this list's collection: a project's
+  // services, in a list of services inside a list of projects.
+  const naming = (outer?.fields ?? []).filter(
+    (f) =>
+      (f.type === "references" || f.type === "reference") &&
+      f.collectionId === list?.collectionId
+  );
   return (
     <>
       <PageSelect
@@ -394,6 +410,26 @@ function CollectionList({
           <p className="page-builder__hint">
             This group's layers repeat once per published item.
           </p>
+          {naming.length || list.from ? (
+            <PageSelect
+              label="Show items"
+              onChange={(field) => {
+                const { from: _old, ...rest } = list;
+                save(field === NONE ? rest : { ...rest, from: field });
+              }}
+              options={[
+                {
+                  label: `All of ${collection?.name ?? "the collection"}`,
+                  value: NONE,
+                },
+                ...naming.map((f) => ({
+                  label: `The ${outer?.name ?? "item"}'s ${f.name}`,
+                  value: f.id,
+                })),
+              ]}
+              value={list.from ?? NONE}
+            />
+          ) : null}
           <div className="page-builder__numbers">
             <PageNumber
               label="Show at most"

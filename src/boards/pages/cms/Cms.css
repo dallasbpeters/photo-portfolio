@@ -1005,3 +1005,32 @@
   font-size: 0.75rem;
   color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
 }
+
+/* A multi-reference field: the items it names, then a menu to add one. */
+.cms-refs {
+  display: grid;
+  gap: 0.375rem;
+}
+.cms-refs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.cms-refs__item {
+  display: inline-flex;
+  gap: 0.125rem;
+  align-items: center;
+  min-height: 1.75rem;
+  padding-left: 0.5rem;
+  font-size: 0.8125rem;
+  background: var(--color-board-surface);
+  border: 1px solid var(--cms-line);
+  border-radius: 0.375rem;
+}
+.cms-refs__item .cms-button--icon {
+  width: 1.5rem;
+  min-height: 1.5rem;
+}

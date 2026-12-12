@@ -25,6 +25,8 @@ export const TYPE_LABEL: Record<CmsFieldType, string> = {
   link: "Link + text",
   number: "Number",
   reference: "Reference",
+  // Several items of another collection: a project's services.
+  references: "Multi-reference",
   richText: "Rich text",
   select: "Select",
   text: "Text",
@@ -125,6 +127,10 @@ function FieldRow({
   );
 }
 
+/** Whether a field type points into another collection. */
+const pointsInto = (type: CmsFieldType) =>
+  type === "reference" || type === "references";
+
 /** A new field: its name, its type, and for a reference what it points to. */
 function AddField({
   collection,
@@ -139,7 +145,7 @@ function AddField({
   const [type, setType] = useState<CmsFieldType>("text");
   const [target, setTarget] = useState(others[0]?.id ?? "");
   const types = CMS_FIELD_TYPES.filter(
-    (t) => t !== "reference" || others.length > 0
+    (t) => !pointsInto(t) || others.length > 0
   );
   return (
     <form
@@ -150,7 +156,7 @@ function AddField({
         if (!name.trim()) {
           return;
         }
-        const ref = type === "reference" ? target || others[0]?.id : undefined;
+        const ref = pointsInto(type) ? target || others[0]?.id : undefined;
         save({
           fields: [
             ...collection.fields,
@@ -185,7 +191,7 @@ function AddField({
           </option>
         ))}
       </select>
-      {type === "reference" ? (
+      {pointsInto(type) ? (
         <select
           aria-label="Points to"
           className="cms-item__input"
@@ -319,7 +325,7 @@ export function CmsCollectionSettings({
                   save({ fields: withField(field.id, { type }) })
                 }
                 refName={
-                  field.type === "reference"
+                  pointsInto(field.type)
                     ? others.find((c) => c.id === field.collectionId)?.name
                     : undefined
                 }

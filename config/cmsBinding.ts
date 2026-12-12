@@ -17,6 +17,7 @@ import {
   resolveCmsLinks,
   withReferenceTitles,
 } from "./cmsLinks.js";
+import { listItems } from "./cmsListItems.js";
 import {
   type CmsCollection,
   type CmsItem,
@@ -91,6 +92,12 @@ export interface CmsList {
    * `filterField` reads as its name; a tab named "All…" shows them all.
    */
   filterTabs?: string;
+  /**
+   * In a list inside another list (or on a collection page): a reference or
+   * multi-reference field of the item around it, by id. Only the items that
+   * field names are shown, in its order: a project's own services.
+   */
+  from?: string;
   limit: number;
   /** How many items to skip first: 1 starts the list at its second item. */
   offset?: number;
@@ -156,6 +163,9 @@ const cleanList = (raw: unknown): CmsList | null => {
       : 0;
   return {
     collectionId: raw.collectionId.slice(0, 64),
+    ...(typeof raw.from === "string" && raw.from
+      ? { from: raw.from.slice(0, 40) }
+      : {}),
     limit,
     ...(offset ? { offset } : {}),
     ...(typeof raw.onlyWhere === "string" && raw.onlyWhere
@@ -285,30 +295,6 @@ const boundMarks = (
   ...(link?.kind === "item" ? { href: cmsHref(link.itemId) } : {}),
   ...(link?.kind === "email" ? { href: `mailto:${link.email}` } : {}),
 });
-
-/** The items a list shows, in its order. */
-export const listItems = (list: CmsList, content: CmsContent): CmsItem[] => {
-  const shown = content.items.filter(
-    (item) =>
-      item.collectionId === list.collectionId &&
-      item.status === "published" &&
-      (!list.onlyWhere || fieldValue(item, list.onlyWhere) === true)
-  );
-  const { sort } = list;
-  const ordered = sort
-    ? [...shown].sort((a, b) => {
-        const x = fieldValue(a, sort.field);
-        const y = fieldValue(b, sort.field);
-        const cmp =
-          typeof x === "number" && typeof y === "number"
-            ? x - y
-            : String(x ?? "").localeCompare(String(y ?? ""));
-        return sort.direction === "desc" ? -cmp : cmp;
-      })
-    : [...shown].sort((a, b) => a.sortOrder - b.sortOrder);
-  const skip = list.offset ?? 0;
-  return ordered.slice(skip, skip + list.limit);
-};
 
 export interface BindOptions {
   /** The route slug of an item's own page, for links bound to its slug. */
@@ -478,7 +464,7 @@ export const bindPage = (
     if (list && element.group) {
       const template = element.group.elements;
       const collection = collectionOf(list.collectionId);
-      const copies = listItems(list, content).flatMap((entry, i) =>
+      const copies = listItems(list, content, current).flatMap((entry, i) =>
         template.map((child) => {
           // The list's link, unless something inside the copy links on its
           // own: a link may not hold another link.

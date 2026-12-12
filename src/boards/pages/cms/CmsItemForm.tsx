@@ -15,6 +15,7 @@ import { ColorWell } from "../../ColorWell";
 import { isTransparent } from "../../drawing/drawing";
 import { CmsImageField } from "./CmsImageField";
 import { CmsLinkWords } from "./CmsLinkWords";
+import { CmsReferencesField } from "./CmsReferencesField";
 import { CmsRichEditor } from "./CmsRichEditor";
 import { CmsSelectField } from "./CmsSelectField";
 import { LinkPicker } from "./LinkPicker";
@@ -81,6 +82,15 @@ export function FieldInput({
           }
           type="number"
           value={typeof value === "number" ? value : ""}
+        />
+      );
+    case "references":
+      return (
+        <CmsReferencesField
+          field={field}
+          items={items}
+          onChange={onChange}
+          value={value}
         />
       );
     case "reference":
