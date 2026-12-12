@@ -20,7 +20,9 @@ import {
  * words and pictures to every setting of a card's look.
  */
 
-const BLOCK_END = /<\/(p|h\d|li|blockquote)>/gi;
+/** A paragraph or heading ends with a blank line; a list item with a break. */
+const PARAGRAPH_END = /<\/(p|h\d|blockquote)>/gi;
+const ITEM_END = /<\/li>/gi;
 const LINE_BREAK = /<br\s*\/?>/gi;
 const ANY_TAG = /<[^>]*>/g;
 const BLANK_LINES = /\n{3,}/g;
@@ -49,7 +51,8 @@ export const valueAsText = (value: CmsValue, type?: string): string => {
   }
   if (type === "richText" && typeof value === "string") {
     return value
-      .replace(BLOCK_END, "\n")
+      .replace(PARAGRAPH_END, "\n\n")
+      .replace(ITEM_END, "\n")
       .replace(LINE_BREAK, "\n")
       .replace(ANY_TAG, "")
       .replace(BLANK_LINES, "\n\n")
