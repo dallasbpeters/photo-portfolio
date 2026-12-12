@@ -273,8 +273,6 @@ function ShaderFields({
 }
 
 const PX_PER_REM = 16;
-/** Words that line up as the section sits. */
-const SAME = "same";
 
 /** Content widths by name, in rem: a column of words to the page's width. */
 const WIDTHS = [
@@ -342,6 +340,18 @@ function LayoutFields({
       />
       <PageSelect
         label="Section position"
+        onChange={(position) =>
+          set({ position: position as SectionLayout["align"] })
+        }
+        options={options([
+          ["left", "Left"],
+          ["center", "Center"],
+          ["right", "Right"],
+        ])}
+        value={layout.position ?? "center"}
+      />
+      <PageSelect
+        label="Text align"
         onChange={(align) => set({ align: align as SectionLayout["align"] })}
         options={options([
           ["left", "Left"],
@@ -349,24 +359,6 @@ function LayoutFields({
           ["right", "Right"],
         ])}
         value={layout.align}
-      />
-      <PageSelect
-        label="Text align"
-        onChange={(textAlign) =>
-          set({
-            textAlign:
-              textAlign === SAME
-                ? undefined
-                : (textAlign as SectionLayout["align"]),
-          })
-        }
-        options={options([
-          [SAME, "Same as the section"],
-          ["left", "Left"],
-          ["center", "Center"],
-          ["right", "Right"],
-        ])}
-        value={layout.textAlign ?? SAME}
       />
       <PageSelect
         label="Vertical position"

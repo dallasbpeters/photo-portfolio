@@ -52,10 +52,11 @@ const layoutStyle = (layout?: SectionLayout): CSSProperties | undefined =>
         ...(layout.paddingY === undefined
           ? {}
           : { paddingBlock: layout.paddingY }),
+        // The column sits in the middle; its words line up by `align`.
+        "--section-side": SIDE[layout.position ?? "center"],
         alignContent: EDGE[layout.valign],
-        justifyItems: SIDE[layout.align],
         minHeight: layout.minHeight ? `${layout.minHeight}vh` : 0,
-        textAlign: layout.textAlign ?? layout.align,
+        textAlign: layout.align,
         // A fixed height: the words scroll inside when they run longer.
         ...(layout.height
           ? { height: `${layout.height}vh`, minHeight: 0, overflowY: "auto" }

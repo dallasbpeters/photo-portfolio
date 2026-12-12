@@ -56,7 +56,7 @@ it("lays out the hero and gives a section a gradient fill from the builder", asy
   );
   expect(after).toBeLessThan(before);
 
-  await choose("Section position", "Center");
+  await choose("Text align", "Center");
   const hero = host.querySelector<HTMLElement>(".site-section--hero");
   expect(hero && getComputedStyle(hero).textAlign).toBe("center");
 

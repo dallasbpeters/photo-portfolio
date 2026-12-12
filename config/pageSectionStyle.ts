@@ -64,10 +64,10 @@ export interface SectionLayout {
   /** Its top and bottom padding in px, in place of the named padding's. */
   paddingY?: number;
   /**
-   * How its words line up, apart from where the section sits (`align`): a
-   * centred section may keep its words left. Unset: as the section sits.
+   * Where its content column sits across the page, apart from how its words
+   * line up (`align`): in the middle unless set, as a page's container is.
    */
-  textAlign?: (typeof SECTION_ALIGNS)[number];
+  position?: (typeof SECTION_ALIGNS)[number];
   valign: (typeof SECTION_VALIGNS)[number];
 }
 
@@ -224,8 +224,8 @@ const cleanLayout = (raw: unknown): SectionLayout | undefined => {
     maxWidth: widthOf(layout.maxWidth, d.maxWidth),
     minHeight: numberIn(layout.minHeight, 0, 100, d.minHeight),
     padding: oneOf(SECTION_SPACINGS, layout.padding, d.padding),
-    ...(SECTION_ALIGNS.includes(layout.textAlign as never)
-      ? { textAlign: layout.textAlign }
+    ...(SECTION_ALIGNS.includes(layout.position as never)
+      ? { position: layout.position }
       : {}),
     ...paddingOf("paddingX", layout.paddingX),
     ...paddingOf("paddingY", layout.paddingY),
