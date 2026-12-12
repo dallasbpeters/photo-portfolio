@@ -184,13 +184,11 @@ it("opens a card inside a section in its own panel, and the canvas shows each ed
         )?.textContent
     )
     .toBe("Our mission");
-  // Its width, as any layer's: fixed (200px to start), saved on the card.
-  const px = [
-    ...(open?.querySelectorAll<HTMLButtonElement>(
-      'fieldset[aria-label="Width"] button'
-    ) ?? []),
-  ].find((button) => button.textContent === "px");
-  await act(() => px?.click());
+  // Its width, as any layer's, in the Style panel's Size: typed in px.
+  const width = open?.querySelector<HTMLInputElement>(
+    'input[aria-label="Width"]'
+  );
+  await userEvent.fill(width as HTMLInputElement, "200");
   expect(latest?.sections?.[0]?.slot?.elements[0]?.layoutItem?.width).toEqual({
     mode: "fixed",
     value: 200,
@@ -249,4 +247,50 @@ it("drags a component to a new place in a section's list", async () => {
     "second-card",
     "first-card",
   ]);
+});
+
+it("gives a section's part the whole Style panel in Design, and only its content in Content", async () => {
+  await page.viewport(1440, 900);
+  const words = {
+    ...createConceptElement("text"),
+    id: "mission-words",
+    text: "Our mission",
+  };
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    route: { description: "", home: true, slug: "home", title: "Home" },
+    sections: [{ ...section("about", "About"), slot: { elements: [words] } }],
+    version: 1,
+    width: 900,
+  });
+  const drawn = host.querySelector<HTMLElement>(
+    '.site-section#about [data-element-id="mission-words"]'
+  );
+  if (!drawn) {
+    throw new Error("The words are not marked on the canvas");
+  }
+  drawn.scrollIntoView();
+  const box = drawn.getBoundingClientRect();
+  await press(drawn, box.left + 4, box.top + 4);
+  const groups = () =>
+    [...(panel()?.querySelectorAll(".style-panel__group > summary") ?? [])].map(
+      (title) => title.textContent ?? ""
+    );
+  // Design: its spacing, size, position, type and fill, as a canvas layer's.
+  for (const group of ["Spacing", "Size", "Position", "Text", "Fill"]) {
+    expect(groups().some((title) => title.startsWith(group))).toBe(true);
+  }
+  await page.getByRole("button", { exact: true, name: "Content" }).click();
+  try {
+    // Content: what it says, and nothing of its look.
+    expect(groups()).toEqual([]);
+    await expect
+      .element(page.getByRole("textbox", { name: "Text content" }))
+      .toHaveValue("Our mission");
+  } finally {
+    await page.getByRole("button", { exact: true, name: "Design" }).click();
+  }
 });

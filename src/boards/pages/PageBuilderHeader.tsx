@@ -3,6 +3,7 @@ import { type CSSProperties, useContext } from "react";
 import { kitTextFontRef } from "../../../config/conceptDefaults.js";
 import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
+import { BuilderModeSwitch } from "./builderMode";
 import type { useSiteCms } from "./cms/SiteCms";
 import type { SanitySyncStatus } from "./cms/useSanityPageSync";
 import { PageBreakpointBar } from "./PageBreakpointBar";
@@ -62,6 +63,7 @@ export function PageBuilderHeader({
           <small role="status">{SANITY_STATUS[sanity]}</small>
         )}
       </div>
+      <BuilderModeSwitch />
       <PageBreakpointBar editor={editor} />
       <button
         aria-label={

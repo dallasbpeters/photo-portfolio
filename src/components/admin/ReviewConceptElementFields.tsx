@@ -58,7 +58,11 @@ import {
   ToastGroup,
 } from "./ReviewConceptCardFields";
 import { ReviewConceptContentField } from "./ReviewConceptContentField";
-import { LookEditedElsewhere, StackEditedElsewhere } from "./stackPanel";
+import {
+  ContentOnly,
+  LookEditedElsewhere,
+  StackEditedElsewhere,
+} from "./stackPanel";
 
 type Patch = Partial<ReviewConceptElement>;
 
@@ -436,8 +440,10 @@ export function ReviewConceptElementFields({
   const sizedElsewhere = useContext(StackEditedElsewhere);
   // In the page builder's Style panel instead (never a card's: its look
   // has parts of its own).
+  const contentOnly = useContext(ContentOnly);
+  const lookInStyle = useContext(LookEditedElsewhere);
   const lookElsewhere =
-    useContext(LookEditedElsewhere) && depth === 0 && element.kind !== "card";
+    contentOnly || (lookInStyle && depth === 0 && element.kind !== "card");
   // A linked layer: what its style lets change, and alwaysEditable.
   const allowedProps = new Set<ConceptStyleProp>(
     linkedStyle
@@ -570,7 +576,7 @@ export function ReviewConceptElementFields({
                 first (its CMS place in the page builder). A layer's own
                 panel draws these itself. */}
             {listed && extras && !lookOnly ? extras(element.id) : null}
-            {!lookOnly &&
+            {!(lookOnly || contentOnly) &&
             element.kind !== "tooltip" &&
             canEditProp("tooltip") ? (
               <ConceptTooltipFields
@@ -579,13 +585,13 @@ export function ReviewConceptElementFields({
                 onChange={onChange}
               />
             ) : null}
-            {canEditProp("flex") && !sizedElsewhere ? (
+            {canEditProp("flex") && !(sizedElsewhere || contentOnly) ? (
               <ConceptFlexFields
                 flex={element.flex}
                 onChange={(flex) => onChange({ flex })}
               />
             ) : null}
-            {gridColumns ? (
+            {gridColumns && !contentOnly ? (
               <ConceptGridItemFields
                 columns={gridColumns}
                 onChange={(gridPlacement) => onChange({ gridPlacement })}
@@ -609,16 +615,18 @@ export function ReviewConceptElementFields({
                 onChange={onChange}
               />
             )}
-            <BoxGroup
-              brandDoc={brandDoc}
-              element={element}
-              onChange={onChange}
-              showContentAlign={canEditProp("contentAlign")}
-              showFullHeight={canEditProp("fullHeight")}
-              showPaddingX={!lookElsewhere && canEditProp("paddingX")}
-              showPaddingY={!lookElsewhere && canEditProp("paddingY")}
-              showRadius={!lookElsewhere && canEditProp("radius")}
-            />
+            {contentOnly ? null : (
+              <BoxGroup
+                brandDoc={brandDoc}
+                element={element}
+                onChange={onChange}
+                showContentAlign={canEditProp("contentAlign")}
+                showFullHeight={canEditProp("fullHeight")}
+                showPaddingX={!lookElsewhere && canEditProp("paddingX")}
+                showPaddingY={!lookElsewhere && canEditProp("paddingY")}
+                showRadius={!lookElsewhere && canEditProp("radius")}
+              />
+            )}
             {!lookElsewhere &&
             takesBox(element.kind) &&
             canEditProp("shadow") ? (

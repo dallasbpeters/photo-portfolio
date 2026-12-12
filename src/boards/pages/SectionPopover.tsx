@@ -1,5 +1,6 @@
 import { ArrowUpLeft, GripVertical, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { everyElement } from "../../../config/conceptSlots.js";
 import {
   type ConceptStyle,
   linkStyle,
@@ -10,17 +11,22 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import {
   findSectionElement,
   findSectionParent,
+  mapSectionElements,
   patchSectionElement,
 } from "../../../config/sectionElements.js";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
-import { StackEditedElsewhere } from "../../components/admin/stackPanel";
+import {
+  ContentOnly,
+  LookEditedElsewhere,
+  StackEditedElsewhere,
+} from "../../components/admin/stackPanel";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
+import { useBuilderMode } from "./builderMode";
 import { CmsSectionFields } from "./cms/CmsLayerFields";
 import { templateId } from "./cms/cmsEdit";
 import { KitComponentSave } from "./KitComponentSave";
 import { LayerDragScope } from "./PageLayerDrag";
-import { PageLayoutItemFields } from "./PageLayoutItemFields";
-import { PageSection } from "./PageSection";
+import { PageStylePanel } from "./PageStylePanel";
 import { SectionFields } from "./SectionFields";
 import { sectionLabel } from "./sectionSelection";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -128,33 +134,64 @@ export function SectionPopover({
   ) : null;
 }
 
-/** An item's CMS binding, Save to brand kit, and its size, first in its panel. */
+/** A layer that follows no kit style, and is no card: its look is in Style. */
+const ownLook = (element: ReviewConceptElement) =>
+  !element.styleId && element.kind !== "card";
+
+/**
+ * An item's CMS binding first; then, in Design mode, Save to brand kit and
+ * the Style panel a canvas layer has: its layout, spacing, size, position,
+ * type, fill, border and shadow.
+ */
 function ItemHead({
+  design,
   editor,
   element,
+  layers,
   onLink,
-  onSize,
+  onPatch,
 }: {
+  design: boolean;
   editor: Editor;
   element: ReviewConceptElement;
+  /** The page's section layers, to find the grid this one sits in. */
+  layers: readonly ReviewConceptElement[];
   onLink: (style: ConceptStyle) => void;
-  onSize: (layoutItem: ReviewConceptElement["layoutItem"]) => void;
+  onPatch: (patch: Partial<ReviewConceptElement>) => void;
 }) {
   return (
     <>
       <CmsSectionFields editor={editor} elementId={element.id} />
-      <KitComponentSave
-        component={element}
-        onLinked={onLink}
-        styles={editor.doc?.componentStyles}
-      />
-      {/* Its size in the section's flow, first, as Framer's panel opens. */}
-      <PageSection title="Size">
-        <PageLayoutItemFields element={element} onChange={onSize} sizeOnly />
-      </PageSection>
+      {design ? (
+        <>
+          <KitComponentSave
+            component={element}
+            onLinked={onLink}
+            styles={editor.doc?.componentStyles}
+          />
+          <PageStylePanel
+            element={element}
+            layers={layers}
+            look={ownLook(element)}
+            onChange={onPatch}
+          />
+        </>
+      ) : null}
     </>
   );
 }
+
+/** Every layer in the page's sections, top ones and what they hold. */
+const sectionLayers = (sections: PageContentSection[]) => {
+  const tops: ReviewConceptElement[] = [];
+  for (const section of sections) {
+    mapSectionElements(section, (el) => {
+      tops.push(el);
+      return el;
+    });
+  }
+  return everyElement(tops);
+};
 
 function PickPanel({
   docked,
@@ -175,6 +212,7 @@ function PickPanel({
   // What the panel shows: the item clicked, or one that holds it (Select
   // parent), to reach a card's own variant from a word in it.
   const [chosen, setChosen] = useState(pick.elementId);
+  const design = useBuilderMode() === "design";
   const element = chosen ? findSectionElement(sections, chosen) : null;
   const parent = chosen ? findSectionParent(sections, chosen) : null;
   // Beside the click, kept inside the window, unless it was dragged
@@ -282,28 +320,34 @@ function PickPanel({
       </header>
       {element ? (
         <ItemHead
+          design={design}
           editor={editor}
           element={element}
+          layers={sectionLayers(sections)}
           onLink={link}
-          onSize={(layoutItem) => patch({ layoutItem })}
+          onPatch={(next) => patch(next)}
         />
       ) : null}
       {element ? (
         <LayerDragScope>
-          <ReviewConceptElementFields
-            brandDoc={editor.doc}
-            element={element}
-            initiallyOpen
-            key={element.id}
-            onChange={(next) => patch(next)}
-            onLink={link}
-            // As in the sidebar: a linked item shows what its kit style lets
-            // a copy change; one that follows none, everything.
-            showAllProps={element.kind === "group" || !element.styleId}
-            styles={editor.doc?.componentStyles.filter(
-              (style) => style.kind === element.kind
-            )}
-          />
+          <ContentOnly.Provider value={!design}>
+            <LookEditedElsewhere.Provider value={design && ownLook(element)}>
+              <ReviewConceptElementFields
+                brandDoc={editor.doc}
+                element={element}
+                initiallyOpen
+                key={element.id}
+                onChange={(next) => patch(next)}
+                onLink={link}
+                // As in the sidebar: a linked item shows what its kit style lets
+                // a copy change; one that follows none, everything.
+                showAllProps={element.kind === "group" || !element.styleId}
+                styles={editor.doc?.componentStyles.filter(
+                  (style) => style.kind === element.kind
+                )}
+              />
+            </LookEditedElsewhere.Provider>
+          </ContentOnly.Provider>
         </LayerDragScope>
       ) : (
         <SectionFields

@@ -18,3 +18,10 @@ export const StackEditedElsewhere = createContext(false);
  * groups (PageStyleLook), so the layer's own fields leave those out.
  */
 export const LookEditedElsewhere = createContext(false);
+
+/**
+ * Only what a layer says: its words, pictures, links and what reads the
+ * CMS. The page builder's Content mode sets it, so nothing of a layer's
+ * look can be changed while its content is.
+ */
+export const ContentOnly = createContext(false);

@@ -20,6 +20,7 @@ import { PageContentFields } from "./PageContentFields";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { layerText } from "../../../config/conceptKinds.js";
 import { CmsWords, ElementExtras } from "../../components/admin/elementExtras";
+import { useBuilderMode } from "./builderMode";
 import { CanvasVariantLayerFields } from "./CanvasVariantLayerFields";
 import {
   CmsLayerFields,
@@ -34,6 +35,7 @@ import {
   PageBreakpointLayer,
 } from "./PageBreakpointFields";
 import { PageCanvasPropFields } from "./PageCanvasPropFields";
+import { PageContentSettings } from "./PageContentSettings";
 import { PageEffectsFields } from "./PageEffectsFields";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
@@ -532,6 +534,10 @@ export function PageCanvasInspector({
     !editor.element && sectionsOnCanvas && !editor.playing ? pick : null;
   // A layer inside an instance is the component's: only its overrides edit.
   const inInstance = insideInstance(editor, useSiteComponentActions(editor));
+  // Content mode: a layer's words, links and CMS only (artwork has none).
+  const contentMode =
+    useBuilderMode() === "content" &&
+    !["canvas", "shader", "framer"].includes(editor.element?.kind ?? "");
   return (
     <aside
       aria-label="Properties"
@@ -555,7 +561,10 @@ export function PageCanvasInspector({
               {editor.element && inInstance ? (
                 <PageInstanceFields editor={editor} />
               ) : null}
-              {editor.element && !inInstance ? (
+              {editor.element && !inInstance && contentMode ? (
+                <PageContentSettings editor={editor} />
+              ) : null}
+              {editor.element && !inInstance && !contentMode ? (
                 <ElementSettings
                   editor={editor}
                   onEditComponent={onEditComponent}
