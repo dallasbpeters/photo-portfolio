@@ -3,6 +3,7 @@ import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import type { ConceptSlot } from "../../../../config/conceptSlots.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
+import { patchSectionElement } from "../../../../config/sectionElements.js";
 import type { usePageCanvas } from "../usePageCanvas";
 import { withList } from "./cmsEdit";
 
@@ -116,4 +117,47 @@ export const unfillSlot = (editor: Editor, slot: ConceptSlot) => {
       wrap: first.group?.wrap,
     }),
   });
+};
+
+/**
+ * Repeat a group inside a section for a list's items: its first component
+ * is the template, as a slot's is, and the group keeps its own layout (its
+ * grid, its gap). The cards designed after the first give way to the items.
+ */
+export const fillGroup = (
+  editor: Editor,
+  group: ReviewConceptElement,
+  list: CmsList,
+  connect: Connect = (c) => c
+) => {
+  const listed = Boolean(editor.page.cms?.lists[group.id]);
+  const cms = connect(withList(editor.resolved.cms, group.id, list));
+  editor.write({
+    ...editor.resolved,
+    ...(cms ? { cms } : {}),
+    ...(listed
+      ? {}
+      : {
+          sections: patchSectionElement(
+            editor.page.sections ?? [],
+            group.id,
+            (el) =>
+              el.group
+                ? {
+                    ...el,
+                    group: {
+                      ...el.group,
+                      elements: el.group.elements.slice(0, 1),
+                    },
+                  }
+                : el
+          ),
+        }),
+  });
+};
+
+/** A group back by hand: its template stays, read from the CMS no more. */
+export const unfillGroup = (editor: Editor, group: ReviewConceptElement) => {
+  const cms = withList(editor.resolved.cms, group.id, null);
+  editor.write({ ...editor.resolved, ...(cms ? { cms } : {}) });
 };

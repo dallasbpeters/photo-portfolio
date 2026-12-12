@@ -8,7 +8,12 @@ import {
   type SectionCmsPart,
   sectionItem,
 } from "../../../../config/cmsSections.js";
+import {
+  type ConceptSlot,
+  everyElement,
+} from "../../../../config/conceptSlots.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
+import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +24,13 @@ import type { usePageCanvas } from "../usePageCanvas";
 import { CmsConnectDialog } from "./CmsConnectDialog";
 import { bindableFields, linkFields } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
-import { fillSlot, slotList, unfillSlot } from "./slotFill";
+import {
+  fillGroup,
+  fillSlot,
+  slotList,
+  unfillGroup,
+  unfillSlot,
+} from "./slotFill";
 import "./CmsConnectDialog.css";
 
 /**
@@ -36,6 +47,7 @@ const NONE = "__none";
 const PAGE = "__page";
 const EACH = "each:";
 const NAMED = "named:";
+const SLOT = "__slot";
 
 const withSectionCms = (
   cms: PageCms | undefined,
@@ -58,6 +70,72 @@ const partFields = (collection: CmsCollection, part: SectionCmsPart) => {
   }
   return bindableFields(collection, part === "image" ? "image" : "text");
 };
+
+/**
+ * What repeats in a section: everything in it, or one group inside it (a
+ * grid of cards under a heading), whose own layout the copies then keep.
+ */
+const useCardsTarget = (editor: Editor, slot: ConceptSlot) => {
+  const own = editor.page.cms;
+  const whole = slotList(editor, slot);
+  const groups = everyElement(slot.elements).filter(
+    (el) =>
+      el.group &&
+      el.group.elements.length > 0 &&
+      !(whole && el === slot.elements[0])
+  );
+  const [picked, setPicked] = useState<string | null>(null);
+  const listed = groups.find((g) => own?.lists[g.id])?.id;
+  const targetId = picked ?? (whole ? SLOT : (listed ?? SLOT));
+  const target = groups.find((g) => g.id === targetId);
+  const list = target ? (own?.lists[target.id] ?? null) : whole;
+  const fill = (
+    next: Parameters<typeof fillSlot>[2],
+    connect?: Parameters<typeof fillSlot>[3]
+  ) =>
+    target
+      ? fillGroup(editor, target, next, connect)
+      : fillSlot(editor, slot, next, connect);
+  const unfill = () =>
+    target ? unfillGroup(editor, target) : unfillSlot(editor, slot);
+  // The cards the Connect dialog maps: the group's, or the section's.
+  const mapSlot: ConceptSlot = target ? { elements: [target] } : slot;
+  return { fill, groups, list, mapSlot, setPicked, targetId, unfill };
+};
+
+/** Which part of the section repeats: all of it, or one group inside. */
+function RepeatTarget({
+  groups,
+  onPick,
+  targetId,
+}: {
+  groups: readonly ReviewConceptElement[];
+  onPick: (id: string) => void;
+  targetId: string;
+}) {
+  if (!groups.length) {
+    return null;
+  }
+  return (
+    <label className="cms-connect__field">
+      <span>What repeats</span>
+      <select
+        aria-label="What repeats"
+        className="cms-connect__input"
+        onChange={(e) => onPick(e.target.value)}
+        value={targetId}
+      >
+        <option value={SLOT}>Everything in the section</option>
+        {groups.map((g, i) => (
+          <option key={g.id} value={g.id}>
+            {g.layerName || `Group ${i + 1}`}: the {g.group?.elements.length}{" "}
+            inside it
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 /** The item a connected section shows now, when the CMS is loaded. */
 const shownItem = (
@@ -108,7 +186,8 @@ export function SectionCmsDialog({
   const save = (next: SectionCms | null) =>
     editor.setCms(withSectionCms(editor.resolved.cms, section.id, next));
   const slot = section.slot ?? { elements: [] };
-  const list = slotList(editor, slot);
+  const { fill, groups, list, mapSlot, setPicked, targetId, unfill } =
+    useCardsTarget(editor, slot);
   // The item it shows now: a part reading a field that item leaves empty
   // (a background picture it has none of) stays as designed, said here.
   const shown = shownItem(binding, site?.content);
@@ -130,13 +209,13 @@ export function SectionCmsDialog({
   }
   const setCards = (value: string) => {
     if (value === NONE) {
-      unfillSlot(editor, slot);
+      unfill();
       return;
     }
     if (value.startsWith(NAMED)) {
       const field = naming.find((f) => f.id === value.slice(NAMED.length));
       if (field?.collectionId) {
-        fillSlot(editor, slot, {
+        fill({
           collectionId: field.collectionId,
           from: field.id,
           limit: list?.limit ?? 12,
@@ -144,7 +223,7 @@ export function SectionCmsDialog({
       }
       return;
     }
-    fillSlot(editor, slot, {
+    fill({
       collectionId: value.slice(EACH.length),
       limit: list?.limit ?? 12,
     });
@@ -261,6 +340,11 @@ export function SectionCmsDialog({
             ) : null}
             {slot.elements.length ? (
               <>
+                <RepeatTarget
+                  groups={groups}
+                  onPick={setPicked}
+                  targetId={targetId}
+                />
                 <label className="cms-connect__field">
                   <span>Its cards</span>
                   <select
@@ -313,15 +397,10 @@ export function SectionCmsDialog({
           connected={list?.collectionId}
           onClose={() => setMapping(false)}
           onConnect={(collectionId, connect) =>
-            fillSlot(
-              editor,
-              slot,
-              { ...(list ?? { limit: 12 }), collectionId },
-              connect
-            )
+            fill({ ...(list ?? { limit: 12 }), collectionId }, connect)
           }
           open
-          slot={slot}
+          slot={mapSlot}
         />
       ) : null}
     </>

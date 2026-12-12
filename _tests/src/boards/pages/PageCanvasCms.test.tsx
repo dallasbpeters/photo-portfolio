@@ -313,6 +313,63 @@ it("repeats a section's cards for a collection, from its Section content", async
   expect(latest?.cms?.lists[group?.id ?? ""]?.collectionId).toBe("wire");
 });
 
+it("repeats one group inside a section, keeping the section's own heading row", async () => {
+  await page.viewport(1440, 1000);
+  store = {
+    collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
+    items: [],
+  };
+  const cards = ["one", "two", "three"].map((id) => ({
+    ...createConceptElement("card"),
+    id: `card-${id}`,
+    text: `Card ${id}\nWords`,
+  }));
+  const grid = {
+    ...createConceptElement("group"),
+    group: { columns: 2, elements: cards, gap: 25, layout: "grid" as const },
+    id: "card-grid",
+  };
+  const lead = { ...createConceptElement("text"), id: "lead", text: "Lead" };
+  await mount(
+    {
+      ...design,
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "desk",
+          body: "",
+          eyebrow: "",
+          heading: "The Desk",
+          href: "",
+          id: "desk",
+          linkLabel: "",
+          placement: "section",
+          slot: { elements: [lead, grid] },
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  await sectionContent();
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "What repeats" }),
+    "card-grid"
+  );
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Its cards" }),
+    "One for each item of The Wire"
+  );
+  // The grid itself is the list: its first card the template, its layout
+  // kept, and the text beside it left alone.
+  const slot = latest?.sections?.[0]?.slot;
+  expect(slot?.elements.map((e) => e.id)).toEqual(["lead", "card-grid"]);
+  expect(latest?.cms?.lists["card-grid"]?.collectionId).toBe("wire");
+  const kept = slot?.elements[1]?.group;
+  expect(kept?.elements.map((e) => e.id)).toEqual(["card-one"]);
+  expect(kept?.layout).toBe("grid");
+  expect(kept?.columns).toBe(2);
+});
+
 it("adds a section of any design from the Insert tab", async () => {
   await page.viewport(1440, 900);
   await mount(design, { boardId: "board" });
