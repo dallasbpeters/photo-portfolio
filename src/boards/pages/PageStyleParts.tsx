@@ -1,5 +1,11 @@
 import type { LucideIcon } from "lucide-react";
-import { createContext, type ReactNode } from "react";
+import {
+  createContext,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useRef,
+} from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 
 /**
@@ -64,6 +70,28 @@ export function Choice<T extends string | number>({
 }
 
 /** A number in pixels; empty clears it. */
+/** How far Shift moves a number with an arrow key: ten steps at once. */
+const BIG_STEP = 10;
+
+/**
+ * A number field's arrow keys. Up and Down move it by one (the field's own
+ * doing); with Shift, by ten. An empty field starts from nothing.
+ */
+export const bumpKey = (
+  event: KeyboardEvent<HTMLInputElement>,
+  onChange: (value: number) => void,
+  min = 0
+) => {
+  const up = event.key === "ArrowUp";
+  if (!((up || event.key === "ArrowDown") && event.shiftKey)) {
+    return;
+  }
+  event.preventDefault();
+  const now = event.currentTarget.valueAsNumber;
+  const from = Number.isFinite(now) ? now : 0;
+  onChange(Math.max(min, from + (up ? BIG_STEP : -BIG_STEP)));
+};
+
 export function Pixels({
   label,
   onChange,
@@ -77,6 +105,14 @@ export function Pixels({
   unit?: string;
   value: number | undefined;
 }) {
+  // Dragged by its unit, as a design tool's number is: a pixel a pixel.
+  const drag = useRef<{ from: number; x: number } | null>(null);
+  const scrub = (event: PointerEvent<HTMLSpanElement>) => {
+    if (drag.current) {
+      const moved = Math.round(event.clientX - drag.current.x);
+      onChange(Math.max(0, drag.current.from + moved));
+    }
+  };
   return (
     <label className="style-panel__px">
       <input
@@ -85,11 +121,28 @@ export function Pixels({
         onChange={(e) =>
           onChange(e.target.value === "" ? undefined : e.target.valueAsNumber)
         }
+        onKeyDown={(e) => bumpKey(e, onChange)}
         placeholder={placeholder}
+        step={1}
         type="number"
         value={value ?? ""}
       />
-      <span aria-hidden>{unit}</span>
+      <span
+        aria-hidden
+        className="style-panel__scrub"
+        onPointerDown={(event) => {
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = { from: value ?? 0, x: event.clientX };
+        }}
+        onPointerMove={scrub}
+        onPointerUp={() => {
+          drag.current = null;
+        }}
+        title="Drag to change"
+      >
+        {unit}
+      </span>
     </label>
   );
 }

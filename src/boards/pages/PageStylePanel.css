@@ -207,9 +207,22 @@
   border-radius: 0.25rem;
 }
 
+/* The steppers stay out of the way until the field is pointed at. */
 .style-panel__box-side::-webkit-inner-spin-button,
 .style-panel__px > input::-webkit-inner-spin-button {
   appearance: none;
+}
+
+.style-panel__px:hover > input::-webkit-inner-spin-button,
+.style-panel__px > input:focus::-webkit-inner-spin-button {
+  appearance: auto;
+}
+
+/* The unit is a handle: dragged left or right, it changes the number. */
+.style-panel__scrub {
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
 }
 
 /* Read out, not seen: what the dot means. */

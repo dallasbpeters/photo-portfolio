@@ -3,7 +3,7 @@ import type {
   LayoutItem,
 } from "../../../config/conceptLayoutItem.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
-import { Choice, Group, Pixels, Row } from "./PageStyleParts";
+import { bumpKey, Choice, Group, Pixels, Row } from "./PageStyleParts";
 
 /**
  * The Style panel's Size and Position groups (PageStylePanel.tsx): how a
@@ -112,6 +112,8 @@ const POSITIONS = [
   { label: "Fixed", value: "fixed" as const },
 ];
 const PINS = ["top", "right", "bottom", "left"] as const;
+/** A pin may be negative: a layer hung past its group's edge. */
+const MAX_PIN = 10_000;
 
 /** Where a layer in a stack sits: in the flow, pinned in its group, sticky. */
 export function PositionGroup({
@@ -166,7 +168,11 @@ export function PositionGroup({
                         : e.target.valueAsNumber,
                   })
                 }
+                onKeyDown={(e) =>
+                  bumpKey(e, (n) => set({ [pin]: n }), -MAX_PIN)
+                }
                 placeholder="auto"
+                step={1}
                 title={pin}
                 type="number"
                 value={item[pin] ?? ""}

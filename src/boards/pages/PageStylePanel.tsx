@@ -31,7 +31,14 @@ import {
 } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { PageStyleLook } from "./PageStyleLook";
-import { Choice, Group, Pixels, Row, StyleBrand } from "./PageStyleParts";
+import {
+  bumpKey,
+  Choice,
+  Group,
+  Pixels,
+  Row,
+  StyleBrand,
+} from "./PageStyleParts";
 import { PositionGroup, SizeGroup } from "./PageStyleSize";
 import "./PageStylePanel.css";
 
@@ -412,6 +419,10 @@ function SpacingGroup({
                 )
               )
             }
+            onKeyDown={(e) =>
+              bumpKey(e, (n) => onChange(withPadding(element, side, n)))
+            }
+            step={1}
             type="number"
             value={paddingOf(element, side)}
           />
