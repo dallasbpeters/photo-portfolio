@@ -242,6 +242,8 @@ const framerCode = (
   const body = inlined.tsx
     .replace(CSS_IMPORT, "")
     .replace(TYPE_REACT, "")
+    // One component for Framer's Insert panel: the wrapper, which has the controls.
+    .replace(`export function ${source.name}(`, `function ${source.name}(`)
     .trimEnd();
   const css = `${fontImport()}${inlined.leftover}`
     .replaceAll("\\", "\\\\")
