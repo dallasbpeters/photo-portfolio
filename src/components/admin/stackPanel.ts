@@ -11,3 +11,10 @@ import { createContext } from "react";
  * slot lists its own contents there.
  */
 export const StackEditedElsewhere = createContext(false);
+
+/**
+ * A layer's look (its type, fill, corners, border and shadow) is edited
+ * elsewhere: the page builder's Style panel shows it in its own short
+ * groups (PageStyleLook), so the layer's own fields leave those out.
+ */
+export const LookEditedElsewhere = createContext(false);

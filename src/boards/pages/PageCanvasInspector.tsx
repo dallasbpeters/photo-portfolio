@@ -1,4 +1,3 @@
-import { Trash2 } from "lucide-react";
 import { stateLabel } from "../../../config/componentStates.js";
 import { editsEverything } from "../../../config/conceptAllProps.js";
 import { takesHover } from "../../../config/conceptHover.js";
@@ -12,7 +11,10 @@ import { ConceptFlexFields } from "../../components/admin/ConceptFlexFields";
 import { ConceptColorField } from "../../components/admin/ReviewConceptBrand";
 import { HoverGroup } from "../../components/admin/ReviewConceptCardFields";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
-import { StackEditedElsewhere } from "../../components/admin/stackPanel";
+import {
+  LookEditedElsewhere,
+  StackEditedElsewhere,
+} from "../../components/admin/stackPanel";
 import { NestedGridPlacement } from "./NestedGridPlacement";
 import { PageContentFields } from "./PageContentFields";
 import "../../components/admin/ReviewConceptsEditor.css";
@@ -44,6 +46,7 @@ import {
 import { PageInteractionFields } from "./PageInteractionFields";
 import { PageLayoutItemFields } from "./PageLayoutItemFields";
 import { PageSection } from "./PageSection";
+import { PageSelectedHead } from "./PageSelectedHead";
 import { PageShaderFields } from "./PageShaderFields";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { StateInteraction } from "./PageStateInteraction";
@@ -336,23 +339,21 @@ function ElementSettings({
         )
       : null;
   const name = layerText(element);
+  // Its look in Style's own groups: a layer that follows no kit style, and
+  // is no card (whose look has parts of its own) or artwork.
+  const ownLook =
+    !(element.styleId || isArtwork || isVariant) && element.kind !== "card";
   // A variant's layer saves the whole component around it.
   const whole = owner?.component ?? element;
   return (
     <>
-      <div className="page-builder__selected">
-        <strong>{kindLabel(element.kind)}</strong>
-        {name ? <span>{name}</span> : null}
-        <button
-          aria-label={box ? "Remove component" : "Remove item"}
-          className="page-builder__icon-button"
-          onClick={removeSelected}
-          title="Delete (Backspace)"
-          type="button"
-        >
-          <Trash2 size={14} />
-        </button>
-      </div>
+      <PageSelectedHead
+        kind={kindLabel(element.kind)}
+        name={name}
+        onDuplicate={() => editor.duplicateSelected()}
+        onRemove={removeSelected}
+        removeLabel={box ? "Remove component" : "Remove item"}
+      />
       <KitComponentSave
         component={whole}
         onLinked={(style) =>
@@ -396,19 +397,12 @@ function ElementSettings({
             layers={editor.all}
             save={(gridPlacement) => patchElement({ gridPlacement })}
           />
-          {editor.layoutBox ? null : (
-            // Its width and height are in Style's Size, just below.
-            <PageLayoutItemFields
-              element={element}
-              onChange={(layoutItem) => patchElement({ layoutItem })}
-              positionOnly
-            />
-          )}
         </PageSection>
       )}
       <PageStylePanel
         element={element}
         layers={editor.all}
+        look={ownLook}
         onChange={patchElement}
         // A layer placed on the page is sized by its box (above).
         showSize={sizedInStyle(editor, isVariant)}
@@ -427,27 +421,29 @@ function ElementSettings({
           />
         </PageSection>
       ) : (
-        <ReviewConceptElementFields
-          brandDoc={doc}
-          element={element}
-          initiallyOpen
-          key={element.id}
-          onChange={patchElement}
-          onLink={(style) =>
-            patchElement(
-              {
-                ...linkStyle(element, style),
-                overrides: [],
-                styleId: style?.id,
-              },
-              true
-            )
-          }
-          showAllProps={isVariant || editsEverything(element)}
-          styles={doc?.componentStyles.filter(
-            (style) => style.kind === element.kind
-          )}
-        />
+        <LookEditedElsewhere.Provider value={ownLook}>
+          <ReviewConceptElementFields
+            brandDoc={doc}
+            element={element}
+            initiallyOpen
+            key={element.id}
+            onChange={patchElement}
+            onLink={(style) =>
+              patchElement(
+                {
+                  ...linkStyle(element, style),
+                  overrides: [],
+                  styleId: style?.id,
+                },
+                true
+              )
+            }
+            showAllProps={isVariant || editsEverything(element)}
+            styles={doc?.componentStyles.filter(
+              (style) => style.kind === element.kind
+            )}
+          />
+        </LookEditedElsewhere.Provider>
       )}
       {/* A layer with no kit style has Hover among its own fields. */}
       {takesHover(element.kind) && element.styleId ? (

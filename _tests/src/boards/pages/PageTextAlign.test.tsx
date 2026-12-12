@@ -68,8 +68,17 @@ const words = (text: string) =>
 /** Picks Center for a layer, and checks it is saved and its words centred. */
 const centre = async (id: string, text: string) => {
   await openLayer(id);
-  await page.getByRole("combobox", { name: "Text align" }).click();
-  await page.getByRole("option", { exact: true, name: "Center" }).click();
+  // A layer with no kit style has Style's Text group (icon buttons); one
+  // linked to a style keeps the menu its style allows.
+  const own = host.querySelector<HTMLButtonElement>(
+    'fieldset[aria-label="Text align"] button[aria-label="Center"]'
+  );
+  if (own) {
+    await act(() => own.click());
+  } else {
+    await page.getByRole("combobox", { name: "Text align" }).click();
+    await page.getByRole("option", { exact: true, name: "Center" }).click();
+  }
   const saved = latest?.concept.elements.find((e) => e.id === id);
   expect(saved?.textAlign).toBe("center");
   const drawn = words(text);

@@ -58,7 +58,7 @@ import {
   ToastGroup,
 } from "./ReviewConceptCardFields";
 import { ReviewConceptContentField } from "./ReviewConceptContentField";
-import { StackEditedElsewhere } from "./stackPanel";
+import { LookEditedElsewhere, StackEditedElsewhere } from "./stackPanel";
 
 type Patch = Partial<ReviewConceptElement>;
 
@@ -434,6 +434,10 @@ export function ReviewConceptElementFields({
   const bodyId = useId();
   const linkedStyle = styles.find((style) => style.id === element.styleId);
   const sizedElsewhere = useContext(StackEditedElsewhere);
+  // In the page builder's Style panel instead (never a card's: its look
+  // has parts of its own).
+  const lookElsewhere =
+    useContext(LookEditedElsewhere) && depth === 0 && element.kind !== "card";
   // A linked layer: what its style lets change, and alwaysEditable.
   const allowedProps = new Set<ConceptStyleProp>(
     linkedStyle
@@ -596,31 +600,35 @@ export function ReviewConceptElementFields({
               lookOnly={lookOnly}
               onChange={onChange}
             />
-            <TypeGroup
-              brandDoc={brandDoc}
-              canEditAnyProp={canEditAnyProp}
-              canEditProp={canEditProp}
-              element={element}
-              onChange={onChange}
-            />
+            {lookElsewhere ? null : (
+              <TypeGroup
+                brandDoc={brandDoc}
+                canEditAnyProp={canEditAnyProp}
+                canEditProp={canEditProp}
+                element={element}
+                onChange={onChange}
+              />
+            )}
             <BoxGroup
               brandDoc={brandDoc}
               element={element}
               onChange={onChange}
               showContentAlign={canEditProp("contentAlign")}
               showFullHeight={canEditProp("fullHeight")}
-              showPaddingX={canEditProp("paddingX")}
-              showPaddingY={canEditProp("paddingY")}
-              showRadius={canEditProp("radius")}
+              showPaddingX={!lookElsewhere && canEditProp("paddingX")}
+              showPaddingY={!lookElsewhere && canEditProp("paddingY")}
+              showRadius={!lookElsewhere && canEditProp("radius")}
             />
-            {takesBox(element.kind) && canEditProp("shadow") ? (
+            {!lookElsewhere &&
+            takesBox(element.kind) &&
+            canEditProp("shadow") ? (
               <ShadowGroup
                 brandDoc={brandDoc}
                 element={element}
                 onChange={onChange}
               />
             ) : null}
-            {canEditAnyProp("color", "background") ? (
+            {!lookElsewhere && canEditAnyProp("color", "background") ? (
               <ConceptGroup compact name="Color">
                 {canEditProp("color") && element.kind !== "card" ? (
                   <ConceptColorField
@@ -643,7 +651,8 @@ export function ReviewConceptElementFields({
                 ) : null}
               </ConceptGroup>
             ) : null}
-            {takesBox(element.kind) &&
+            {!lookElsewhere &&
+            takesBox(element.kind) &&
             canEditAnyProp(
               "borderColor",
               "borderWidth",

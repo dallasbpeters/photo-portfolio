@@ -57,7 +57,10 @@ it("sets a heading's type size for phone alone, then matches desktop again", asy
   await mount(design);
   await userEvent.click(widths.getByRole("button", { name: "Phone" }));
   await pick(heading.id);
-  const size = page.getByRole("spinbutton", { exact: true, name: "Size" });
+  const size = page.getByRole("spinbutton", {
+    exact: true,
+    name: "Font size",
+  });
   await expect.element(size).toHaveValue(48);
   await userEvent.fill(size, "28");
   // Phone draws its own size; desktop keeps 48.

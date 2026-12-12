@@ -47,7 +47,7 @@ it("sets a group's layout, padding and size, and marks what is set", async () =>
   } as ReviewConceptElement;
   await act(() => root.render(<Panel start={group} />));
   // A stack with a gap: its Type and Gap are marked as set.
-  const type = page.getByText("Type", { exact: true });
+  const type = page.getByText("Type", { exact: true }).first();
   await expect.element(type).toHaveAttribute("data-set");
   await page.getByRole("button", { name: "Across" }).click();
   expect(latest?.group?.layout).toBe("row");

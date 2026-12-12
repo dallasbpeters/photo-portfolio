@@ -70,7 +70,14 @@ it("leads with size, then gives a custom layer its type, box and fill", async ()
   );
   expect(sizeAt).toBeGreaterThan(-1);
   expect(fields).toBeGreaterThan(sizeAt);
-  expect(groups()).toContain("Type");
+  // Its type is in Style's Text group, not repeated among its own fields.
+  expect(groups()).not.toContain("Type");
+  const style = [...host.querySelectorAll(".style-panel__group > summary")].map(
+    (title) => title.textContent ?? ""
+  );
+  for (const group of ["Text", "Fill", "Corners & border", "Effects"]) {
+    expect(style.some((title) => title.startsWith(group))).toBe(true);
+  }
 });
 
 it("shows no type controls for a layer that draws no words", async () => {

@@ -23,7 +23,6 @@ import {
   StretchHorizontal,
   StretchVertical,
 } from "lucide-react";
-import type { ReactNode } from "react";
 import type { GridPlacement } from "../../../config/conceptGridItem.js";
 import type {
   ItemSize,
@@ -34,6 +33,8 @@ import {
   SLOT_DEFAULTS,
 } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { PageStyleLook } from "./PageStyleLook";
+import { Choice, Group, Pixels, Row } from "./PageStyleParts";
 import "./PageStylePanel.css";
 
 /**
@@ -46,110 +47,6 @@ import "./PageStylePanel.css";
 
 type Patch = Partial<ReviewConceptElement>;
 type Slot = ConceptSlot;
-
-/** One labelled row; `set` marks the label as changed from its default. */
-function Row({
-  children,
-  label,
-  set = false,
-}: {
-  children: ReactNode;
-  label: string;
-  set?: boolean;
-}) {
-  return (
-    <div className="style-panel__row">
-      <span className="style-panel__label" data-set={set || undefined}>
-        {label}
-      </span>
-      <div className="style-panel__control">{children}</div>
-    </div>
-  );
-}
-
-/** Choices side by side, as words or icons. */
-function Choice<T extends string | number>({
-  label,
-  onChange,
-  options,
-  value,
-}: {
-  label: string;
-  onChange: (value: T) => void;
-  options: { icon?: LucideIcon; label: string; value: T }[];
-  value: T | undefined;
-}) {
-  return (
-    <fieldset aria-label={label} className="style-panel__choice">
-      {options.map(({ icon: Icon, label: name, value: v }) => (
-        <button
-          aria-label={Icon ? name : undefined}
-          aria-pressed={v === value}
-          key={String(v)}
-          onClick={() => onChange(v)}
-          title={name}
-          type="button"
-        >
-          {Icon === undefined ? name : <Icon aria-hidden size={14} />}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
-
-/** A number in pixels; empty clears it. */
-function Pixels({
-  label,
-  onChange,
-  placeholder = "0",
-  value,
-}: {
-  label: string;
-  onChange: (value: number | undefined) => void;
-  placeholder?: string;
-  value: number | undefined;
-}) {
-  return (
-    <label className="style-panel__px">
-      <input
-        aria-label={label}
-        min={0}
-        onChange={(e) =>
-          onChange(e.target.value === "" ? undefined : e.target.valueAsNumber)
-        }
-        placeholder={placeholder}
-        type="number"
-        value={value ?? ""}
-      />
-      <span aria-hidden>px</span>
-    </label>
-  );
-}
-
-/** A group in the panel, its title dotted when something in it is set. */
-function Group({
-  children,
-  set,
-  title,
-}: {
-  children: ReactNode;
-  set: boolean;
-  title: string;
-}) {
-  return (
-    <details className="style-panel__group" open>
-      <summary>
-        {title}
-        {set ? (
-          <span className="style-panel__dot">
-            <span className="style-panel__hidden">Changed</span>
-          </span>
-        ) : null}
-      </summary>
-      <div className="style-panel__rows">{children}</div>
-    </details>
-  );
-}
 
 type Kind = "block" | "stack" | "grid";
 
@@ -542,11 +439,93 @@ function SizeGroup({
   );
 }
 
+const POSITIONS = [
+  { label: "In the flow", value: "relative" as const },
+  { label: "Pinned", value: "absolute" as const },
+  { label: "Sticky", value: "sticky" as const },
+];
+const PINS = ["top", "right", "bottom", "left"] as const;
+
+/** Where a layer in a stack sits: in the flow, pinned in its group, sticky. */
+function PositionGroup({
+  element,
+  onChange,
+}: {
+  element: ReviewConceptElement;
+  onChange: (patch: Patch) => void;
+}) {
+  const item: LayoutItem = element.layoutItem ?? {};
+  const type = item.position ?? "relative";
+  const set = (patch: Partial<LayoutItem>) => {
+    const next = Object.fromEntries(
+      Object.entries({ ...item, ...patch }).filter(([, v]) => v !== undefined)
+    ) as LayoutItem;
+    onChange({ layoutItem: Object.keys(next).length ? next : undefined });
+  };
+  return (
+    <Group set={type !== "relative" || Boolean(item.z)} title="Position">
+      <Row label="Type" set={type !== "relative"}>
+        <Choice
+          label="Position type"
+          onChange={(position) =>
+            set(
+              position === "relative"
+                ? {
+                    bottom: undefined,
+                    left: undefined,
+                    position: undefined,
+                    right: undefined,
+                    top: undefined,
+                  }
+                : { position, top: item.top ?? 0 }
+            )
+          }
+          options={POSITIONS}
+          value={type}
+        />
+      </Row>
+      {type === "relative" ? null : (
+        <Row label="Pins" set>
+          <div className="style-panel__pins">
+            {PINS.map((pin) => (
+              <input
+                aria-label={`Pin ${pin}`}
+                key={pin}
+                onChange={(e) =>
+                  set({
+                    [pin]:
+                      e.target.value === ""
+                        ? undefined
+                        : e.target.valueAsNumber,
+                  })
+                }
+                placeholder="auto"
+                title={pin}
+                type="number"
+                value={item[pin] ?? ""}
+              />
+            ))}
+          </div>
+        </Row>
+      )}
+      <Row label="Z-index" set={Boolean(item.z)}>
+        <Pixels
+          label="Z-index"
+          onChange={(z) => set({ z: z || undefined })}
+          unit="z"
+          value={item.z}
+        />
+      </Row>
+    </Group>
+  );
+}
+
 export function PageStylePanel({
   element,
   layers,
   onChange,
   showSize = true,
+  look = false,
 }: {
   element: ReviewConceptElement;
   /** The page's layers, to find the grid this one sits in. */
@@ -554,12 +533,21 @@ export function PageStylePanel({
   onChange: (patch: Patch) => void;
   /** Off for a layer its box on the page sizes. */
   showSize?: boolean;
+  /**
+   * Its type, fill, corners, border and shadow too: for a layer that
+   * follows no kit style (one that does is set by what its style allows).
+   */
+  look?: boolean;
 }) {
   return (
     <section aria-label="Style" className="style-panel">
       <LayoutGroup element={element} layers={layers} onChange={onChange} />
       <SpacingGroup element={element} onChange={onChange} />
       {showSize ? <SizeGroup element={element} onChange={onChange} /> : null}
+      {showSize ? (
+        <PositionGroup element={element} onChange={onChange} />
+      ) : null}
+      {look ? <PageStyleLook element={element} onChange={onChange} /> : null}
     </section>
   );
 }

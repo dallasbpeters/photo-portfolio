@@ -214,3 +214,52 @@
   white-space: nowrap;
   clip-path: inset(50%);
 }
+
+/* Four pins in a row: top, right, bottom, left. */
+.style-panel__pins {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.125rem;
+}
+
+.style-panel__pins > input,
+.style-panel__select {
+  width: 100%;
+  min-width: 0;
+  height: 1.75rem;
+  padding: 0 0.375rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+  border: 0;
+  border-radius: 0.375rem;
+}
+
+.style-panel__pins > input {
+  text-align: center;
+}
+
+.style-panel__pins > input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+/* A colour: its well, then its value. */
+.style-panel__colour {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  height: 1.75rem;
+  padding: 0 0.375rem;
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+  border-radius: 0.375rem;
+}
+
+.style-panel__colour > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+  white-space: nowrap;
+}
