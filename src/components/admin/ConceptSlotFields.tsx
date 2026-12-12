@@ -40,7 +40,11 @@ import {
   SlotPaddingFields,
 } from "./SlotLayoutExtras";
 import { SlotOwnFields } from "./SlotOwnFields";
-import { ContentOnly, StackEditedElsewhere } from "./stackPanel";
+import {
+  ContentOnly,
+  ListedLayerStyle,
+  StackEditedElsewhere,
+} from "./stackPanel";
 
 const LAYOUTS = optionsOf([
   ["column", "Column"],
@@ -254,6 +258,8 @@ export function SlotFields({
   const layout = slot.layout ?? "column";
   const show = showSlotProp ?? (() => true);
   const elsewhere = useContext(StackEditedElsewhere) && group;
+  // A listed group's layout is in the Style panel drawn above it.
+  const styled = Boolean(useContext(ListedLayerStyle)) && group;
   // Content mode: what the slot holds, not how it lays them out.
   const contentOnly = useContext(ContentOnly);
   return (
@@ -261,7 +267,7 @@ export function SlotFields({
       {contentOnly ? null : (
         <SlotOwnFields
           depth={depth}
-          elsewhere={elsewhere}
+          elsewhere={elsewhere || styled}
           group={group}
           label={label}
           name={name}

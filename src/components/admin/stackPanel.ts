@@ -1,4 +1,5 @@
-import { createContext } from "react";
+import { createContext, type ReactNode, useContext } from "react";
+import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 
 /**
  * True where a group's stack is set in its own inspector section (the page
@@ -32,3 +33,37 @@ export const ContentOnly = createContext(false);
  * its look is.
  */
 export const WordsEditedElsewhere = createContext(false);
+
+/**
+ * The page builder's Style panel for a layer listed inside another (a card
+ * in a group, a group in a section): the same layout, spacing, size, fill,
+ * border and shadow controls a layer picked on the canvas has, so every
+ * group is set the same way wherever it is opened. Null outside the builder.
+ */
+export const ListedLayerStyle = createContext<
+  ((element: ReviewConceptElement) => ReactNode) | null
+>(null);
+
+/**
+ * What a layer's own fields leave out where they are shown: its look, when
+ * a Style panel holds it (never a card's, whose look has parts of its own;
+ * a listed layer that follows a kit style keeps what the style allows); its
+ * words in Design mode; everything but its content in Content mode.
+ */
+export const useLayerModes = (
+  element: ReviewConceptElement,
+  depth: number,
+  listed: boolean
+) => {
+  const contentOnly = useContext(ContentOnly);
+  const wordsElsewhere = useContext(WordsEditedElsewhere);
+  const lookInStyle = useContext(LookEditedElsewhere);
+  const panel = useContext(ListedLayerStyle);
+  const listedStyle = panel && listed && !contentOnly ? panel : null;
+  const lookElsewhere =
+    contentOnly ||
+    (element.kind !== "card" &&
+      ((lookInStyle && depth === 0) ||
+        (Boolean(listedStyle) && !element.styleId)));
+  return { contentOnly, listedStyle, lookElsewhere, wordsElsewhere };
+};

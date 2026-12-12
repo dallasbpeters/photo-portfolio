@@ -303,3 +303,44 @@ it("gives a section's part the whole Style panel in Design, and only its content
     await page.getByRole("button", { exact: true, name: "Design" }).click();
   }
 });
+
+it("gives a group listed in a section the Style panel a picked one has", async () => {
+  await page.viewport(1440, 1000);
+  const group = {
+    ...createConceptElement("group"),
+    group: { elements: [], gap: 8, layout: "column" as const },
+    id: "row-group",
+  };
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 400,
+    kitId: null,
+    route: { description: "", home: true, slug: "home", title: "Home" },
+    sections: [{ ...section("about", "Pretext"), slot: { elements: [group] } }],
+    version: 1,
+    width: 900,
+  });
+  const drawn = host.querySelector(".site-section#about") as HTMLElement;
+  drawn.scrollIntoView();
+  const box = drawn.getBoundingClientRect();
+  await press(drawn, box.left + 40, box.top + 20);
+  // Opened from the section's own list, not picked on the canvas.
+  const row = [
+    ...(panel()?.querySelectorAll<HTMLButtonElement>(
+      ".review-concepts__element-toggle"
+    ) ?? []),
+  ].find((b) => b.textContent?.toLowerCase().includes("group"));
+  if (row?.getAttribute("aria-expanded") !== "true") {
+    await act(() => row?.click());
+  }
+  // The same Layout and Fill groups, with no second set of layout controls.
+  const style = panel()?.querySelector(".style-panel");
+  expect(style?.textContent).toContain("Layout");
+  expect(style?.textContent).toContain("Fill");
+  const radius = style?.querySelector<HTMLInputElement>(
+    'input[aria-label="Radius"]'
+  );
+  await userEvent.fill(radius as HTMLInputElement, "12");
+  expect(latest?.sections?.[0]?.slot?.elements[0]?.radius).toBe(12);
+});

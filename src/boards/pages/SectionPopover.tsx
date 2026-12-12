@@ -20,6 +20,7 @@ import {
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import {
   ContentOnly,
+  ListedLayerStyle,
   LookEditedElsewhere,
   StackEditedElsewhere,
   WordsEditedElsewhere,
@@ -277,6 +278,30 @@ function PickPanel({
         styleId: style?.id,
       }))
     );
+  const layers = sectionLayers(sections);
+  const slots = sections.flatMap((s) => [
+    ...(s.slot ? [s.slot] : []),
+    ...(s.story?.chapters ?? []).flatMap((c) => (c.slot ? [c.slot] : [])),
+  ]);
+  // A layer opened in a list (a card in a group, a group in the section)
+  // has the Style panel a picked one has: every group is set the same way.
+  const listedStyle = (listed: ReviewConceptElement) => (
+    <PageStylePanel
+      brandDoc={editor.doc}
+      element={listed}
+      layers={layers}
+      look={ownLook(listed)}
+      onChange={(next) =>
+        save(
+          patchSectionElement(sections, listed.id, (el) => ({
+            ...el,
+            ...withOverrides(el, next),
+          }))
+        )
+      }
+      slots={slots}
+    />
+  );
   const title = element
     ? element.layerName || element.text.split("\n")[0] || element.kind
     : sectionLabel(section);
@@ -334,54 +359,53 @@ function PickPanel({
           design={design}
           editor={editor}
           element={element}
-          layers={sectionLayers(sections)}
+          layers={layers}
           onLink={link}
           onPatch={(next) => patch(next)}
-          slots={sections.flatMap((s) => [
-            ...(s.slot ? [s.slot] : []),
-            ...(s.story?.chapters ?? []).flatMap((c) =>
-              c.slot ? [c.slot] : []
-            ),
-          ])}
+          slots={slots}
         />
       ) : null}
-      {element ? (
-        <LayerDragScope>
-          <ContentOnly.Provider value={!design}>
-            <LookEditedElsewhere.Provider value={design && ownLook(element)}>
-              <WordsEditedElsewhere.Provider value={design}>
-                <ReviewConceptElementFields
-                  brandDoc={editor.doc}
-                  element={element}
-                  initiallyOpen
-                  key={element.id}
-                  onChange={(next) => patch(next)}
-                  onLink={link}
-                  // As in the sidebar: a linked item shows what its kit style lets
-                  // a copy change; one that follows none, everything.
-                  showAllProps={element.kind === "group" || !element.styleId}
-                  styles={editor.doc?.componentStyles.filter(
-                    (style) => style.kind === element.kind
-                  )}
-                />
-              </WordsEditedElsewhere.Provider>
-            </LookEditedElsewhere.Provider>
-          </ContentOnly.Provider>
-        </LayerDragScope>
-      ) : (
-        <SectionFields
-          editor={editor}
-          // Removing the section closes its panel.
-          save={(all) => {
-            save(all);
-            if (!all.some((s) => s.id === section.id)) {
-              onClose();
-            }
-          }}
-          section={section}
-          sections={sections}
-        />
-      )}
+      <WordsEditedElsewhere.Provider value={design}>
+        <ListedLayerStyle.Provider value={design ? listedStyle : null}>
+          {element ? (
+            <LayerDragScope>
+              <ContentOnly.Provider value={!design}>
+                <LookEditedElsewhere.Provider
+                  value={design && ownLook(element)}
+                >
+                  <ReviewConceptElementFields
+                    brandDoc={editor.doc}
+                    element={element}
+                    initiallyOpen
+                    key={element.id}
+                    onChange={(next) => patch(next)}
+                    onLink={link}
+                    // As in the sidebar: a linked item shows what its kit style lets
+                    // a copy change; one that follows none, everything.
+                    showAllProps={element.kind === "group" || !element.styleId}
+                    styles={editor.doc?.componentStyles.filter(
+                      (style) => style.kind === element.kind
+                    )}
+                  />
+                </LookEditedElsewhere.Provider>
+              </ContentOnly.Provider>
+            </LayerDragScope>
+          ) : (
+            <SectionFields
+              editor={editor}
+              // Removing the section closes its panel.
+              save={(all) => {
+                save(all);
+                if (!all.some((s) => s.id === section.id)) {
+                  onClose();
+                }
+              }}
+              section={section}
+              sections={sections}
+            />
+          )}
+        </ListedLayerStyle.Provider>
+      </WordsEditedElsewhere.Provider>
     </aside>
   );
 }

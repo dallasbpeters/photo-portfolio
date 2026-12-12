@@ -58,12 +58,7 @@ import {
   ToastGroup,
 } from "./ReviewConceptCardFields";
 import { ReviewConceptContentField } from "./ReviewConceptContentField";
-import {
-  ContentOnly,
-  LookEditedElsewhere,
-  StackEditedElsewhere,
-  WordsEditedElsewhere,
-} from "./stackPanel";
+import { StackEditedElsewhere, useLayerModes } from "./stackPanel";
 
 type Patch = Partial<ReviewConceptElement>;
 
@@ -446,13 +441,8 @@ export function ReviewConceptElementFields({
   const bodyId = useId();
   const linkedStyle = styles.find((style) => style.id === element.styleId);
   const sizedElsewhere = useContext(StackEditedElsewhere);
-  // In the page builder's Style panel instead (never a card's: its look
-  // has parts of its own).
-  const contentOnly = useContext(ContentOnly);
-  const wordsElsewhere = useContext(WordsEditedElsewhere);
-  const lookInStyle = useContext(LookEditedElsewhere);
-  const lookElsewhere =
-    contentOnly || (lookInStyle && depth === 0 && element.kind !== "card");
+  const { contentOnly, listedStyle, lookElsewhere, wordsElsewhere } =
+    useLayerModes(element, depth, listed);
   // A linked layer: what its style lets change, and alwaysEditable.
   const allowedProps = new Set<ConceptStyleProp>(
     linkedStyle
@@ -587,6 +577,7 @@ export function ReviewConceptElementFields({
             {/* A component in a slot's list: the editor's own fields for it
                 first (its CMS place in the page builder). A layer's own
                 panel draws these itself. */}
+            {listedStyle?.(element)}
             {listed && extras && !(lookOnly || wordsElsewhere)
               ? extras(element.id)
               : null}

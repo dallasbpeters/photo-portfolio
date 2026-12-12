@@ -15,6 +15,7 @@ import {
   type PageDesign,
   pageDesignOf,
 } from "../../../../config/pageDesign.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import { PageCanvasEditor } from "../../../../src/boards/pages/PageCanvasEditor";
 import { kit } from "../../../../src/boards/pages/pageCanvasTestHarness";
 import { SiteComponentsContext } from "../../../../src/boards/pages/siteComponents";
@@ -124,11 +125,14 @@ function Board() {
 const host = document.createElement("div");
 const root = createRoot(host);
 afterEach(async () => {
+  setBuilderMode("design");
   await act(() => root.unmount());
   host.remove();
 });
 
 it("edits a site component's text in a section's slot, without a CMS field", async () => {
+  // A copy's own words are Content mode's.
+  setBuilderMode("content");
   await page.viewport(1440, 900);
   document.body.append(host);
   await act(() => root.render(<Board />));
