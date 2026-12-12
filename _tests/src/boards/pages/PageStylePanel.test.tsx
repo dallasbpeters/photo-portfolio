@@ -3,6 +3,7 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import type { BrandKitDoc } from "../../../../config/brandKit.js";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
 import { PageStylePanel } from "../../../../src/boards/pages/PageStylePanel";
@@ -134,7 +135,7 @@ it("offers the page's brand colours as variables, and keeps a colour tied to one
     return (
       <div className="page-builder" data-surface="board">
         <PageStylePanel
-          brandDoc={kit.resolvedDoc}
+          brandDoc={kit.resolvedDoc as unknown as BrandKitDoc}
           element={element}
           layers={[]}
           look

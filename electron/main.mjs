@@ -59,6 +59,14 @@ const START_PATH = "/admin";
 // shows it. The packaged app gets it from electron-builder; this covers dev.
 app.setName(APP_NAME);
 
+// More room for what Chromium has drawn. A long page in the page builder, at
+// a Retina screen's two pixels a point, with full-width pictures, went past
+// the default budget: the console filled with "tile memory limits exceeded,
+// some content may not draw", and section backgrounds were left blank. Set
+// before the app is ready, as command-line switches must be.
+app.commandLine.appendSwitch("force-gpu-mem-available-mb", "4096");
+app.commandLine.appendSwitch("force-gpu-mem-discardable-limit-mb", "2048");
+
 /** Where each site lives. Keys match VITE_SITE / SITE. */
 const SITE_URLS = {
   addison: "https://addisonsphotos.com",

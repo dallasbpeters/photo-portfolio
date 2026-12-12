@@ -1,11 +1,12 @@
 import { useState } from "react";
-import type { PageCms } from "../../../../config/cmsBinding.js";
-import type { CmsCollection } from "../../../../config/cmsModel.js";
+import type { CmsContent, PageCms } from "../../../../config/cmsBinding.js";
+import { type CmsCollection, fieldValue } from "../../../../config/cmsModel.js";
 import {
   SECTION_CMS_LABELS,
   SECTION_CMS_PARTS,
   type SectionCms,
   type SectionCmsPart,
+  sectionItem,
 } from "../../../../config/cmsSections.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
 import {
@@ -58,6 +59,12 @@ const partFields = (collection: CmsCollection, part: SectionCmsPart) => {
   return bindableFields(collection, part === "image" ? "image" : "text");
 };
 
+/** The item a connected section shows now, when the CMS is loaded. */
+const shownItem = (
+  binding: SectionCms | undefined,
+  content: CmsContent | null | undefined
+) => (binding && content ? sectionItem(binding, content, null) : null);
+
 /** What the section's Layers row says it shows. */
 export const sectionCmsSummary = (
   page: Editor["page"],
@@ -102,6 +109,13 @@ export function SectionCmsDialog({
     editor.setCms(withSectionCms(editor.resolved.cms, section.id, next));
   const slot = section.slot ?? { elements: [] };
   const list = slotList(editor, slot);
+  // The item it shows now: a part reading a field that item leaves empty
+  // (a background picture it has none of) stays as designed, said here.
+  const shown = shownItem(binding, site?.content);
+  const emptyIn = (part: SectionCmsPart) => {
+    const field = binding?.fields[part];
+    return Boolean(field && shown && !fieldValue(shown, field));
+  };
   const shows = binding ? (binding.collectionId ?? PAGE) : NONE;
   // The fields of the item it shows that name other items: its cards can
   // repeat for just those.
@@ -211,6 +225,12 @@ export function SectionCmsDialog({
                       </span>
                       <span className="cms-connect__now">
                         {SECTION_CMS_LABELS[part]}
+                        {emptyIn(part) ? (
+                          <small className="cms-connect__empty">
+                            {" "}
+                            Empty in “{shown?.title}”: shows as designed
+                          </small>
+                        ) : null}
                       </span>
                       <select
                         aria-label={`${SECTION_CMS_LABELS[part]} from`}
