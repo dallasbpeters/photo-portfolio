@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { SWRConfig } from "swr";
 import "./lib/posthog.ts";
 /*
  * The stylesheet before the app, and the order is load-bearing.
@@ -27,7 +28,19 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    {/* Read once and kept: coming back to the window (from another app,
+        from the terminal) asked for every list again, the kits, photos,
+        settings and recipes at once. A hook that must follow the server
+        says so itself (revalidateOnFocus: true). */}
+    <SWRConfig
+      value={{
+        dedupingInterval: 10_000,
+        revalidateOnFocus: false,
+        revalidateOnReconnect: false,
+      }}
+    >
+      <App />
+    </SWRConfig>
   </StrictMode>
 );
 
