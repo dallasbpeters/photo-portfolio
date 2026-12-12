@@ -1,0 +1,80 @@
+{
+  "title": "Add Your Study Data",
+  "subtitle": "Project setup, part two",
+  "end": "Next: Results & Findings",
+  "endNote": "Turn tables into findings",
+  "start": "/#/project/RF-0569/ingestion",
+  "before": [
+    {
+      "named": "Dismiss"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Project setup holds the source material for the whole project.",
+      "do": [
+        {
+          "hover": {
+            "role": "heading",
+            "name": "Project setup"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 1800
+    },
+    {
+      "caption": "Your uploaded documents are listed here.",
+      "do": [
+        {
+          "hover": {
+            "role": "heading",
+            "name": "Your documents"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 1800
+    },
+    {
+      "caption": "Pretext prepares a study digest from your protocol.",
+      "do": [
+        {
+          "click": {
+            "named": "View digest"
+          },
+          "wait": 1500
+        }
+      ],
+      "hold": 2600
+    },
+    {
+      "caption": "It reads each table and figure from your files.",
+      "do": [
+        {
+          "key": "Escape",
+          "wait": 600
+        },
+        {
+          "click": {
+            "named": "Table 1"
+          },
+          "wait": 1400
+        }
+      ],
+      "hold": 2400
+    },
+    {
+      "caption": "Check each one against your source, then review it in Results & Findings.",
+      "do": [
+        {
+          "hover": {
+            "named": "Review in Results & Findings"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 2800
+    }
+  ]
+}

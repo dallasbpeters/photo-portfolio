@@ -1,0 +1,74 @@
+{
+  "title": "Full Text Review",
+  "subtitle": "Read the papers and link the evidence",
+  "end": "Next: Manuscript Drafting",
+  "endNote": "Write the manuscript",
+  "start": "/#/project/RF-0569/full-text",
+  "before": [
+    {
+      "named": "Dismiss"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Full Text Review is where you read your shortlisted papers.",
+      "do": [
+        {
+          "hover": {
+            "named": "Papers (3)"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 1800
+    },
+    {
+      "caption": "Move from one paper to the next.",
+      "do": [
+        {
+          "click": {
+            "named": "Next paper"
+          },
+          "wait": 1200
+        }
+      ],
+      "hold": 2000
+    },
+    {
+      "caption": "Scan a paper for passages that bear on your findings.",
+      "do": [
+        {
+          "click": {
+            "named": "Scan for relevant passages"
+          },
+          "wait": 1800
+        }
+      ],
+      "hold": 2800
+    },
+    {
+      "caption": "The Findings tab shows the evidence linked to each Key finding.",
+      "do": [
+        {
+          "click": {
+            "named": "Findings (2)"
+          },
+          "wait": 1300
+        }
+      ],
+      "hold": 2600
+    },
+    {
+      "caption": "Continue when a Key finding has approved evidence and an Interpretation.",
+      "do": [
+        {
+          "hover": {
+            "named": "Continue to Manuscript Drafting"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 2600
+    }
+  ]
+}

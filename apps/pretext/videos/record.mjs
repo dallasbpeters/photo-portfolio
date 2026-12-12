@@ -49,6 +49,9 @@ const FPS = 30;
 const out = resolve(here, "out");
 mkdirSync(out, { recursive: true });
 
+const CONTROLS =
+  'button, [role="button"], a[href], [role="tab"], [role="radio"], [role="option"], [role="menuitem"], summary';
+const SPECIAL = /[.*+?^${}()|[\]\\]/g;
 const EMAIL_LABEL = /email/i;
 const PASSWORD_LABEL = /password/i;
 const SIGN_IN_NAME = /sign in/i;
@@ -119,6 +122,16 @@ const find = (tab, t) => {
   const pick = (loc) => (t.nth === undefined ? loc.first() : loc.nth(t.nth));
   if (t.css) {
     return pick(tab.locator(t.css));
+  }
+  if (t.named) {
+    // A control by the name it shows or is labelled with, whatever kind it is.
+    const controls = tab.locator(CONTROLS);
+    const exact = new RegExp(`^\\s*${t.named.replace(SPECIAL, "\\$&")}\\s*$`);
+    return pick(
+      controls
+        .filter({ hasText: exact })
+        .or(controls.and(tab.getByLabel(t.named, { exact: true })))
+    );
   }
   if (t.role) {
     return pick(tab.getByRole(t.role, { exact: t.exact, name: t.name }));
@@ -444,6 +457,13 @@ const f = film(stage, clock);
 try {
   await stage.goto(`${base}${script.start ?? "/"}`);
   await stage.waitForLoadState("networkidle");
+  // Done before the title card, and so not in the video: a tips note closed, say.
+  await inTurn(script.before ?? [], async (target) => {
+    const el = find(stage, target);
+    if (await el.isVisible().catch(() => false)) {
+      await el.click();
+    }
+  });
   if (!look) {
     await f.card(script.title, script.subtitle);
     lead = clock() + 0.6;
