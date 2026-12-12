@@ -1,9 +1,11 @@
+import { act } from "react";
 import "../../../../src/index.css";
 import { afterEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { createConcept } from "../../../../config/conceptDefaults.js";
 import { cleanPageSections } from "../../../../config/pageSections.js";
 import { defaultStory } from "../../../../config/pageStory.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   host,
@@ -11,10 +13,8 @@ import {
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 import { siteDocument } from "../../../../src/sites/siteDocument";
 
-const BUTTON_ROW = /button/i;
-const BUTTON_TEXT = /Book a call|button/i;
-
 afterEach(async () => {
+  setBuilderMode("design");
   await cleanup();
 });
 
@@ -120,15 +120,35 @@ it("gives a button in a section's slot a Link field", async () => {
     version: 1,
     width: 900,
   });
-  const toggle = page.getByRole("button", { name: BUTTON_ROW }).filter({
-    hasText: BUTTON_TEXT,
-  });
-  if (!document.querySelector('[aria-label="Link"]')) {
-    await toggle.first().click();
+  // Words, links and what reads the CMS are Content mode's: the button
+  // clicked on the canvas shows its own.
+  await act(() => setBuilderMode("content"));
+  const button = document.querySelector<HTMLElement>('[data-element-id="b"]');
+  if (!button) {
+    throw new Error("The button is not drawn");
   }
+  const at = button.getBoundingClientRect();
+  await act(() => {
+    button.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        button: 0,
+        clientX: at.left + 4,
+        clientY: at.top + 4,
+      })
+    );
+  });
   await expect
-    .element(page.getByRole("textbox", { name: "Link" }).first())
-    .toBeInTheDocument();
+    .poll(() =>
+      document.querySelector('.page-builder__inspector [aria-label="Link"]')
+    )
+    .toBeTruthy();
+  // And nothing of its look: no fonts, no kit style to pick.
+  expect(
+    document.querySelector(
+      '.page-builder__inspector [aria-label="button style"]'
+    )
+  ).toBeNull();
 });
 
 it("draws each Story chapter at its own height and width", async () => {

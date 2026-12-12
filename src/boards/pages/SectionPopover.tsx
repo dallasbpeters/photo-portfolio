@@ -22,6 +22,7 @@ import {
   ContentOnly,
   LookEditedElsewhere,
   StackEditedElsewhere,
+  WordsEditedElsewhere,
 } from "../../components/admin/stackPanel";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { useBuilderMode } from "./builderMode";
@@ -167,7 +168,9 @@ function ItemHead({
 }) {
   return (
     <>
-      <CmsSectionFields editor={editor} elementId={element.id} />
+      {design ? null : (
+        <CmsSectionFields editor={editor} elementId={element.id} />
+      )}
       {design ? (
         <>
           <KitComponentSave
@@ -346,20 +349,22 @@ function PickPanel({
         <LayerDragScope>
           <ContentOnly.Provider value={!design}>
             <LookEditedElsewhere.Provider value={design && ownLook(element)}>
-              <ReviewConceptElementFields
-                brandDoc={editor.doc}
-                element={element}
-                initiallyOpen
-                key={element.id}
-                onChange={(next) => patch(next)}
-                onLink={link}
-                // As in the sidebar: a linked item shows what its kit style lets
-                // a copy change; one that follows none, everything.
-                showAllProps={element.kind === "group" || !element.styleId}
-                styles={editor.doc?.componentStyles.filter(
-                  (style) => style.kind === element.kind
-                )}
-              />
+              <WordsEditedElsewhere.Provider value={design}>
+                <ReviewConceptElementFields
+                  brandDoc={editor.doc}
+                  element={element}
+                  initiallyOpen
+                  key={element.id}
+                  onChange={(next) => patch(next)}
+                  onLink={link}
+                  // As in the sidebar: a linked item shows what its kit style lets
+                  // a copy change; one that follows none, everything.
+                  showAllProps={element.kind === "group" || !element.styleId}
+                  styles={editor.doc?.componentStyles.filter(
+                    (style) => style.kind === element.kind
+                  )}
+                />
+              </WordsEditedElsewhere.Provider>
             </LookEditedElsewhere.Provider>
           </ContentOnly.Provider>
         </LayerDragScope>

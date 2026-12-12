@@ -2,11 +2,10 @@ import type { PageContentSection } from "../../../config/pageSections.js";
 import { MAX_STORY_COLORS } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
+import { ContentOnly } from "../../components/admin/stackPanel";
 import { ColorWell } from "../ColorWell";
 import { useBuilderMode } from "./builderMode";
 import { SectionContentLine } from "./cms/SectionContentLine";
-import { SectionFieldCms } from "./cms/SectionFieldCms";
-import { SiteLinkSelect } from "./cms/SiteLinkSelect";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { HeadingSlotSwitch } from "./HeadingSlotSwitch";
@@ -15,14 +14,12 @@ import { LayerDragScope } from "./PageLayerDrag";
 import { PageSection } from "./PageSection";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
-import { SectionTextField } from "./SectionTextField";
+import { SectionWordFields } from "./SectionWordFields";
 import { SkyFields } from "./SkyFields";
 import { StageHeaderFields } from "./StageHeaderFields";
 import { StoryFields } from "./StoryFields";
 import { placedAs } from "./sectionInsert";
 import type { usePageCanvas } from "./usePageCanvas";
-import { intoSection, useWriteForPage } from "./useWriteForPage";
-import { WriteForPage } from "./WriteForPage";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 
@@ -49,7 +46,6 @@ export function SectionFields({
   section: PageContentSection;
   sections: PageContentSection[];
 }) {
-  const writer = useWriteForPage(editor);
   // Content mode: its words and links only; its type, fonts, slot layout
   // and look are Design's.
   const design = useBuilderMode() === "design";
@@ -110,78 +106,32 @@ export function SectionFields({
               value={section.anchor}
             />
           ) : null}
-          <div className="stage-cms">
-            <DraftField
-              label="Eyebrow"
-              onCommit={(eyebrow) => change({ eyebrow })}
-              value={section.eyebrow}
-            />
-            <SectionFieldCms editor={editor} part="eyebrow" section={section} />
-          </div>
-          <div className="stage-cms">
-            <DraftField
-              label="Section heading"
-              onCommit={(heading) => change({ heading })}
-              value={section.heading}
-            />
-            <SectionFieldCms editor={editor} part="heading" section={section} />
-          </div>
           {design ? (
             <HeadingSlotSwitch
               brandDoc={editor.doc}
               onChange={(headingSlot) => change({ headingSlot })}
               slot={section.headingSlot}
             />
-          ) : null}
-          <div className="stage-cms">
-            <SectionTextField
-              key={section.id}
-              save={(body) => change({ body })}
-              value={section.body}
-            />
-            <SectionFieldCms editor={editor} part="body" section={section} />
-          </div>
-          <div className="stage-cms">
-            <DraftField
-              label="Link text"
-              onCommit={(linkLabel) => change({ linkLabel })}
-              value={section.linkLabel}
-            />
-            <SectionFieldCms
+          ) : (
+            <SectionWordFields
+              change={change}
               editor={editor}
-              part="linkLabel"
               section={section}
+              sections={sections}
             />
-          </div>
-          <div className="stage-cms">
-            <DraftField
-              label="Link destination"
-              onCommit={(href) => change({ href })}
-              value={section.href}
+          )}
+          {/* What the section holds, in both modes: Content shows each
+              item's words and what it reads; Design, its layout too. */}
+          <ContentOnly.Provider value={!design}>
+            <SlotFields
+              brandDoc={editor.doc}
+              depth={-1}
+              label="Section slot"
+              listLabel="In the section"
+              onChange={(slot) => change({ slot })}
+              slot={section.slot ?? { elements: [] }}
             />
-            <SectionFieldCms editor={editor} part="link" section={section} />
-          </div>
-          <SiteLinkSelect
-            label="Or link to a page or CMS item"
-            onChange={(href) => change({ href: href ?? "" })}
-            value={section.href}
-          />
-          <WriteForPage
-            busy={writer.busy}
-            onWrite={(note) => {
-              const at = sections.findIndex((s) => s.id === section.id);
-              void writer.write(
-                section,
-                {
-                  after: sections.slice(at + 1),
-                  before: sections.slice(0, at),
-                },
-                intoSection(section.id),
-                "",
-                note
-              );
-            }}
-          />
+          </ContentOnly.Provider>
           {design ? (
             <>
               <PageSection
@@ -210,14 +160,6 @@ export function SectionFields({
                   )}
                 />
               </PageSection>
-              <SlotFields
-                brandDoc={editor.doc}
-                depth={-1}
-                label="Section slot"
-                listLabel="In the section"
-                onChange={(slot) => change({ slot })}
-                slot={section.slot ?? { elements: [] }}
-              />
               <PageSectionStyleFields
                 brandDoc={editor.doc}
                 change={change}

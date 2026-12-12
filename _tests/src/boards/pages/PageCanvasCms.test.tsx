@@ -7,6 +7,7 @@ import {
   createConceptElement,
 } from "../../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../../config/pageDesign.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   host,
@@ -62,7 +63,12 @@ beforeEach(() => {
     return Promise.resolve(saved);
   });
 });
-afterEach(cleanup);
+// What reads the CMS is Content mode's: these tests work there.
+beforeEach(() => setBuilderMode("content"));
+afterEach(async () => {
+  setBuilderMode("design");
+  await cleanup();
+});
 
 const headline = { ...createConceptElement("text"), text: "Designed words" };
 const design: PageDesign = {

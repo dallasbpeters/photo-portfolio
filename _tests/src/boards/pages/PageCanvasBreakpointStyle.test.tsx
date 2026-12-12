@@ -6,6 +6,7 @@ import {
   createConceptElement,
 } from "../../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../../config/pageDesign.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   host,
@@ -21,7 +22,10 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
   useActiveBrand: () => ({ kit, kits: [kit] }),
 }));
 
-afterEach(cleanup);
+afterEach(async () => {
+  setBuilderMode("design");
+  await cleanup();
+});
 
 const heading = { ...createConceptElement("text"), fontSize: 48, text: "Hi" };
 const one = { ...createConceptElement("button"), text: "One" };
@@ -72,10 +76,13 @@ it("sets a heading's type size for phone alone, then matches desktop again", asy
   await expect
     .element(page.getByText("Set for phone: type size."))
     .toBeVisible();
+  // Words, links and what reads the CMS are Content mode's.
+  await act(() => setBuilderMode("content"));
   // Words typed at phone change every width.
   const words = page.getByRole("textbox", { name: "Text content" });
   await userEvent.fill(words, "Hello");
   expect(latest?.concept.elements[0]?.text).toBe("Hello");
+  await act(() => setBuilderMode("design"));
 
   await userEvent.click(widths.getByRole("button", { name: "Desktop" }));
   expect(drawnSize()).toBe("48px");

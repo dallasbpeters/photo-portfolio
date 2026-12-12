@@ -8,6 +8,7 @@ import {
 } from "../../../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../../../config/pageDesign.js";
 import { cleanPageSections } from "../../../../../config/pageSections.js";
+import { setBuilderMode } from "../../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   host,
@@ -51,7 +52,12 @@ beforeEach(() => {
   };
   vi.spyOn(siteCmsApi, "load").mockImplementation(() => Promise.resolve(store));
 });
-afterEach(cleanup);
+// What reads the CMS is Content mode's: these tests work there.
+beforeEach(() => setBuilderMode("content"));
+afterEach(async () => {
+  setBuilderMode("design");
+  await cleanup();
+});
 
 it("links a CMS item to another, found by searching the link field, as Framer's does", async () => {
   const save = vi

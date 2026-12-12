@@ -25,3 +25,10 @@ export const LookEditedElsewhere = createContext(false);
  * look can be changed while its content is.
  */
 export const ContentOnly = createContext(false);
+
+/**
+ * A layer's words are edited elsewhere: the page builder's Design mode
+ * leaves them to Content mode, so what a page says can't be changed while
+ * its look is.
+ */
+export const WordsEditedElsewhere = createContext(false);

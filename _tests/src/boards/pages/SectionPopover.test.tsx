@@ -6,6 +6,7 @@ import {
   createConcept,
   createConceptElement,
 } from "../../../../config/conceptDefaults.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   host,
@@ -15,6 +16,7 @@ import {
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 
 afterEach(async () => {
+  setBuilderMode("design");
   await cleanup();
 });
 
@@ -45,6 +47,8 @@ const press = (target: Element, x: number, y: number) =>
   });
 
 it("opens a section's properties in the right panel when it is clicked on the canvas", async () => {
+  // Words and what reads the CMS are Content mode's.
+  setBuilderMode("content");
   await page.viewport(1440, 1000);
   await mount(
     {
@@ -127,6 +131,8 @@ it("lists the page's sections in Layers, and picks one from there", async () => 
 });
 
 it("opens a card inside a section in its own panel, and the canvas shows each edit", async () => {
+  // Words and what reads the CMS are Content mode's.
+  setBuilderMode("content");
   await page.viewport(1440, 1000);
   const card = {
     ...createConceptElement("card"),
@@ -185,7 +191,10 @@ it("opens a card inside a section in its own panel, and the canvas shows each ed
     )
     .toBe("Our mission");
   // Its width, as any layer's, in the Style panel's Size: typed in px.
-  const width = open?.querySelector<HTMLInputElement>(
+  // Design mode has it, and no words to change with it.
+  await act(() => setBuilderMode("design"));
+  expect(panel()?.querySelector('[aria-label="Card title"]')).toBeNull();
+  const width = panel()?.querySelector<HTMLInputElement>(
     'input[aria-label="Width"]'
   );
   await userEvent.fill(width as HTMLInputElement, "200");

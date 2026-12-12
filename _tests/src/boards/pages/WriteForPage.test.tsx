@@ -1,9 +1,11 @@
+import { act } from "react";
 import "../../../../src/index.css";
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { createConcept } from "../../../../config/conceptDefaults.js";
 import { cleanPageSections } from "../../../../config/pageSections.js";
 import { designedSection } from "../../../../config/sectionDesigns.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   latest,
@@ -36,6 +38,7 @@ vi.mock("../../../../src/services/brandKitService", async (original) => {
 });
 
 afterEach(async () => {
+  setBuilderMode("design");
   asked.length = 0;
   await cleanup();
 });
@@ -64,6 +67,8 @@ it("rewrites a section's words for the page, with the sections before it, and ke
     version: 1 as const,
     width: 900,
   });
+  // Words, links and what reads the CMS are Content mode's.
+  await act(() => setBuilderMode("content"));
   await pickSection("Pick a plan");
   await page
     .getByRole("textbox", { name: "What it should say (optional)" })

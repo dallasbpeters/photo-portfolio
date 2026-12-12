@@ -8,13 +8,11 @@ import {
   type ConceptSlotLayout,
   type ConceptSlotName,
   LAYOUT_SLOTS,
-  type LeadPlace,
   SLIDE_SIDES,
   SLOT_DEFAULTS,
   SLOT_LIMITS,
   SLOT_NAMES,
   type SlideSide,
-  type SlotPlace,
   type SlotStyleField,
   slotStyleProp,
 } from "../../../config/conceptSlots.js";
@@ -23,7 +21,6 @@ import type { ConceptStyleProp } from "../../../config/conceptStyle.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
-import { ComponentStateFields } from "./ComponentStateFields";
 import { SlotLayoutContext } from "./ConceptBoxFields";
 import {
   ConceptField,
@@ -42,8 +39,8 @@ import {
   RowGapField,
   SlotPaddingFields,
 } from "./SlotLayoutExtras";
-import { SlotLayoutPopover, slotLayoutSummary } from "./SlotLayoutPopover";
-import { StackEditedElsewhere } from "./stackPanel";
+import { SlotOwnFields } from "./SlotOwnFields";
+import { ContentOnly, StackEditedElsewhere } from "./stackPanel";
 
 const LAYOUTS = optionsOf([
   ["column", "Column"],
@@ -103,54 +100,6 @@ function slotDestination(
 }
 
 /** How a slot or group lays out what it holds: direction, align, gap, padding. */
-const AFTER = "after";
-
-/** Where a section's slot sits among its words (ConceptSlot place). */
-const SLOT_PLACE_OPTIONS = [
-  { label: "After the words", value: AFTER },
-  { label: "Before the words", value: "before" },
-];
-
-/** A section's own slot (depth -1): where it sits among the words. */
-function SlotPlaceField({
-  group,
-  label,
-  name,
-  section,
-  set,
-  slot,
-}: {
-  group: boolean;
-  label: string;
-  name: ConceptSlotName;
-  section: boolean;
-  set: (patch: Partial<ConceptSlot>) => void;
-  slot: ConceptSlot;
-}) {
-  if (!section || group || name !== "body") {
-    return null;
-  }
-  return (
-    <ConceptField label="Place" wide>
-      <ConceptSelect
-        label={`${label} place`}
-        onChange={(place) =>
-          set({ place: place === AFTER ? undefined : (place as SlotPlace) })
-        }
-        options={SLOT_PLACE_OPTIONS}
-        value={slot.place ?? AFTER}
-      />
-    </ConceptField>
-  );
-}
-
-/** Where a header's title sits against its items (ConceptSlot leadPlace). */
-const LEAD_PLACE_OPTIONS = [
-  { label: "Beside the items", value: "beside" },
-  { label: "Under the items", value: "below" },
-  { label: "Over the items", value: "above" },
-];
-
 export function SlotLayoutControls({
   group,
   label,
@@ -299,69 +248,39 @@ export function SlotFields({
   showSlotProp?: (field: SlotStyleField) => boolean;
   slot: ConceptSlot;
 }) {
-  const fullId = useId();
   const label = named ?? `${SLOT_LABELS[name]} slot`;
   const set = (patch: Partial<ConceptSlot>) => onChange({ ...slot, ...patch });
   const middle = name === "body" ? 1 : 0;
   const layout = slot.layout ?? "column";
   const show = showSlotProp ?? (() => true);
   const elsewhere = useContext(StackEditedElsewhere) && group;
+  // Content mode: what the slot holds, not how it lays them out.
+  const contentOnly = useContext(ContentOnly);
   return (
     <div className="review-concepts__slot">
-      <ConceptGroup compact name={label}>
-        {group ? (
-          <>
-            <ComponentStateFields change={set} group={slot} />
-            <label className="review-concepts__check" htmlFor={fullId}>
-              <Checkbox
-                checked={slot.full ?? false}
-                id={fullId}
-                onChange={(event) => set({ full: event.target.checked })}
-              />
-              <span>Full width</span>
-            </label>
-          </>
-        ) : null}
-        {elsewhere ? null : (
-          <SlotLayoutPopover
-            label={label}
-            summary={slotLayoutSummary(layout, slot)}
-          >
-            <SlotLayoutControls
-              group={group}
-              label={label}
-              layout={layout}
-              onChange={set}
-              showSlotProp={show}
-              slot={slot}
-            />
-          </SlotLayoutPopover>
-        )}
-        {name === "header" && !group && show("leadPlace") ? (
-          <ConceptField label="Title">
-            <ConceptSelect
-              label={`${label} title place`}
-              onChange={(place) =>
-                set({
-                  leadPlace:
-                    place === "beside" ? undefined : (place as LeadPlace),
-                })
-              }
-              options={LEAD_PLACE_OPTIONS}
-              value={slot.leadPlace ?? "beside"}
-            />
-          </ConceptField>
-        ) : null}
-        <SlotPlaceField
+      {contentOnly ? null : (
+        <SlotOwnFields
+          depth={depth}
+          elsewhere={elsewhere}
           group={group}
           label={label}
           name={name}
-          section={depth === -1 && placeable}
+          placeable={placeable}
           set={set}
+          show={show}
           slot={slot}
-        />
-      </ConceptGroup>
-      {navbar && show("flex") ? (
+        >
+          <SlotLayoutControls
+            group={group}
+            label={label}
+            layout={layout}
+            onChange={set}
+            showSlotProp={show}
+            slot={slot}
+          />
+        </SlotOwnFields>
+      )}
+      {navbar && show("flex") && !contentOnly ? (
         <ConceptFlexFields
           flex={slot.flex}
           grow={middle}

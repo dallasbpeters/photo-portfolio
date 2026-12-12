@@ -12,6 +12,7 @@ import {
   type PageDesign,
 } from "../../../../config/pageDesign.js";
 import { componentsApi } from "../../../../src/boards/creative/components/componentsApi";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import { PageDesignView } from "../../../../src/boards/pages/PageDesignView";
 
 import {
@@ -34,7 +35,10 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
 
 const LAYERS_TAB = /Layers/;
 
-afterEach(cleanup);
+afterEach(async () => {
+  setBuilderMode("design");
+  await cleanup();
+});
 
 /** The first brand component in Insert (Sections come first there). */
 const brandTile = () =>
@@ -97,6 +101,8 @@ it("inserts a linked brand component and commits a drag only on release", async 
     )
   );
   expect(latest?.boxes[id]?.x).toBe(114);
+  // Words, links and what reads the CMS are Content mode's.
+  await act(() => setBuilderMode("content"));
   await userEvent.fill(
     host.querySelector('[aria-label="Content"]') as HTMLInputElement,
     "Continue"

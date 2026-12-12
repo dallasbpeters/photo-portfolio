@@ -14,6 +14,7 @@ import { ReviewConceptElementFields } from "../../components/admin/ReviewConcept
 import {
   LookEditedElsewhere,
   StackEditedElsewhere,
+  WordsEditedElsewhere,
 } from "../../components/admin/stackPanel";
 import { NestedGridPlacement } from "./NestedGridPlacement";
 import { PageContentFields } from "./PageContentFields";
@@ -22,11 +23,7 @@ import { layerText } from "../../../config/conceptKinds.js";
 import { CmsWords, ElementExtras } from "../../components/admin/elementExtras";
 import { useBuilderMode } from "./builderMode";
 import { CanvasVariantLayerFields } from "./CanvasVariantLayerFields";
-import {
-  CmsLayerFields,
-  CmsPageOf,
-  CmsSectionFields,
-} from "./cms/CmsLayerFields";
+import { CmsPageOf, CmsSectionFields } from "./cms/CmsLayerFields";
 import { cmsWordsFrom } from "./cms/cmsWordsFrom";
 import { useSiteCms } from "./cms/SiteCms";
 import { KitComponentSave } from "./KitComponentSave";
@@ -425,27 +422,29 @@ function ElementSettings({
         </PageSection>
       ) : (
         <LookEditedElsewhere.Provider value={ownLook}>
-          <ReviewConceptElementFields
-            brandDoc={doc}
-            element={element}
-            initiallyOpen
-            key={element.id}
-            onChange={patchElement}
-            onLink={(style) =>
-              patchElement(
-                {
-                  ...linkStyle(element, style),
-                  overrides: [],
-                  styleId: style?.id,
-                },
-                true
-              )
-            }
-            showAllProps={isVariant || editsEverything(element)}
-            styles={doc?.componentStyles.filter(
-              (style) => style.kind === element.kind
-            )}
-          />
+          <WordsEditedElsewhere.Provider value>
+            <ReviewConceptElementFields
+              brandDoc={doc}
+              element={element}
+              initiallyOpen
+              key={element.id}
+              onChange={patchElement}
+              onLink={(style) =>
+                patchElement(
+                  {
+                    ...linkStyle(element, style),
+                    overrides: [],
+                    styleId: style?.id,
+                  },
+                  true
+                )
+              }
+              showAllProps={isVariant || editsEverything(element)}
+              styles={doc?.componentStyles.filter(
+                (style) => style.kind === element.kind
+              )}
+            />
+          </WordsEditedElsewhere.Provider>
         </LookEditedElsewhere.Provider>
       )}
       {/* A layer with no kit style has Hover among its own fields. */}
@@ -463,7 +462,6 @@ function ElementSettings({
         onChange={(effects) => patchElement({ effects })}
       />
       <PageLinkFields editor={editor} id={element.id} />
-      <CmsLayerFields editor={editor} />
       <PageInteractionFields editor={editor} />
       <PageSection
         open={
@@ -523,21 +521,24 @@ export function PageCanvasInspector({
     editor.page.cms,
     siteCms?.content?.collections ?? []
   );
-  // A site component in the slot keeps its own text and Show per copy.
+  const mode = useBuilderMode();
+  // A site component in the slot keeps its own text and Show per copy; what
+  // it reads from the CMS is Content mode's.
   const slotCms = (elementId: string) => (
     <>
       <PageInstanceFields editor={editor} id={elementId} />
-      <CmsSectionFields editor={editor} elementId={elementId} />
+      {mode === "content" ? (
+        <CmsSectionFields editor={editor} elementId={elementId} />
+      ) : null}
     </>
   );
-  // One thing at a time, as Framer's panel: a layer, else a section, else the page.
   const section =
     !editor.element && sectionsOnCanvas && !editor.playing ? pick : null;
   // A layer inside an instance is the component's: only its overrides edit.
   const inInstance = insideInstance(editor, useSiteComponentActions(editor));
   // Content mode: a layer's words, links and CMS only (artwork has none).
   const contentMode =
-    useBuilderMode() === "content" &&
+    mode === "content" &&
     !["canvas", "shader", "framer"].includes(editor.element?.kind ?? "");
   return (
     <aside
@@ -546,8 +547,6 @@ export function PageCanvasInspector({
       // Its own colors (PageSidebar.css), and every color made from them.
       data-surface="board"
     >
-      {/* Each component in a slot gets its CMS place: repeat it for a
-          collection's items, and each property from a field. */}
       <ElementExtras.Provider value={slotCms}>
         <CmsWords.Provider value={wordsFrom}>
           <VariantsEditedElsewhere.Provider value>

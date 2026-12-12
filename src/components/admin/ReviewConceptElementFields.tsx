@@ -62,6 +62,7 @@ import {
   ContentOnly,
   LookEditedElsewhere,
   StackEditedElsewhere,
+  WordsEditedElsewhere,
 } from "./stackPanel";
 
 type Patch = Partial<ReviewConceptElement>;
@@ -187,6 +188,8 @@ function KindGroups({
   canEditAnyProp,
   canEditProp,
   element,
+  hideLook,
+  hideWords,
   lookOnly,
   onChange,
 }: {
@@ -194,6 +197,9 @@ function KindGroups({
   canEditAnyProp: (...props: ConceptStyleProp[]) => boolean;
   canEditProp: (prop: ConceptStyleProp) => boolean;
   element: ReviewConceptElement;
+  /** Content mode hides the look; Design mode, the words. */
+  hideLook: boolean;
+  hideWords: boolean;
   lookOnly: boolean;
   onChange: (patch: Patch) => void;
 }) {
@@ -234,6 +240,7 @@ function KindGroups({
       {/* A logo is its picture and a navbar its slots: no text of their own. */}
       {NO_CONTENT.has(element.kind) ||
       lookOnly ||
+      hideWords ||
       !canEditAnyProp(
         "text",
         "headerText",
@@ -270,10 +277,10 @@ function KindGroups({
           </label>
         </ConceptGroup>
       ) : null}
-      {takesHover(element.kind) && canEditProp("hover") ? (
+      {!hideLook && takesHover(element.kind) && canEditProp("hover") ? (
         <HoverGroup brandDoc={brandDoc} element={element} onChange={onChange} />
       ) : null}
-      {takesFocus(element.kind) && canEditProp("focus") ? (
+      {!hideLook && takesFocus(element.kind) && canEditProp("focus") ? (
         <FocusGroup brandDoc={brandDoc} element={element} onChange={onChange} />
       ) : null}
       {(element.kind === "toast" || element.kind === "alert") &&
@@ -315,13 +322,14 @@ function KindGroups({
           showValue={canEditProp("showValue")}
         />
       ) : null}
-      {takesMenu(element.kind) && canEditProp("menuLook") ? (
+      {!hideLook && takesMenu(element.kind) && canEditProp("menuLook") ? (
         <MenuGroup brandDoc={brandDoc} element={element} onChange={onChange} />
       ) : null}
-      {element.kind === "tabs" && canEditProp("tabLook") ? (
+      {!hideLook && element.kind === "tabs" && canEditProp("tabLook") ? (
         <TabsGroup brandDoc={brandDoc} element={element} onChange={onChange} />
       ) : null}
-      {element.kind === "checkbox" &&
+      {!hideLook &&
+      element.kind === "checkbox" &&
       canEditAnyProp("accentColor", "checkSize") ? (
         <CheckboxGroup
           brandDoc={brandDoc}
@@ -346,10 +354,10 @@ function KindGroups({
           brandDoc={brandDoc}
           element={element}
           onChange={onChange}
-          showColor={canEditProp("iconColor")}
+          showColor={!hideLook && canEditProp("iconColor")}
           showEndIcon={canEditProp("iconEndName") || canEditProp("iconEndSvg")}
           showIcon={canEditProp("iconName") || canEditProp("iconSvg")}
-          showSize={canEditProp("iconSize")}
+          showSize={!hideLook && canEditProp("iconSize")}
           showSummaryIcon={
             canEditProp("summaryIconName") || canEditProp("summaryIconSvg")
           }
@@ -441,6 +449,7 @@ export function ReviewConceptElementFields({
   // In the page builder's Style panel instead (never a card's: its look
   // has parts of its own).
   const contentOnly = useContext(ContentOnly);
+  const wordsElsewhere = useContext(WordsEditedElsewhere);
   const lookInStyle = useContext(LookEditedElsewhere);
   const lookElsewhere =
     contentOnly || (lookInStyle && depth === 0 && element.kind !== "card");
@@ -486,7 +495,7 @@ export function ReviewConceptElementFields({
         <span>{element.kind}</span>
         {open ? null : <small>{summaryOf(element)}</small>}
       </button>
-      {linkStyle ? (
+      {linkStyle && !contentOnly ? (
         <StylePicker element={element} onLink={linkStyle} styles={styles} />
       ) : null}
     </header>
@@ -495,7 +504,7 @@ export function ReviewConceptElementFields({
     <footer className="review-concepts__element-footer">
       {handle}
       {actions}
-      {element.kind === "canvas" ? null : (
+      {element.kind === "canvas" || contentOnly ? null : (
         <ComponentStyleClipboard element={element} onChange={onChange} />
       )}
       {onDuplicate ? (
@@ -522,7 +531,7 @@ export function ReviewConceptElementFields({
           <Trash2 size={13} />
         </Button>
       ) : null}
-      {linkStyle ? (
+      {linkStyle && !contentOnly ? (
         <StyleLink element={element} onLink={linkStyle} styles={styles} />
       ) : null}
     </footer>
@@ -567,7 +576,10 @@ export function ReviewConceptElementFields({
         ref={section}
       >
         {!lookOnly && header}
-        {open && element.kind === "text" && !lookOnly && canEditProp("text") ? (
+        {open &&
+        element.kind === "text" &&
+        !(lookOnly || wordsElsewhere) &&
+        canEditProp("text") ? (
           <ReviewConceptContentField element={element} onChange={onChange} />
         ) : null}
         {open || lookOnly ? (
@@ -575,7 +587,9 @@ export function ReviewConceptElementFields({
             {/* A component in a slot's list: the editor's own fields for it
                 first (its CMS place in the page builder). A layer's own
                 panel draws these itself. */}
-            {listed && extras && !lookOnly ? extras(element.id) : null}
+            {listed && extras && !(lookOnly || wordsElsewhere)
+              ? extras(element.id)
+              : null}
             {!(lookOnly || contentOnly) &&
             element.kind !== "tooltip" &&
             canEditProp("tooltip") ? (
@@ -603,6 +617,8 @@ export function ReviewConceptElementFields({
               canEditAnyProp={canEditAnyProp}
               canEditProp={canEditProp}
               element={element}
+              hideLook={contentOnly}
+              hideWords={wordsElsewhere}
               lookOnly={lookOnly}
               onChange={onChange}
             />
