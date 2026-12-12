@@ -36,11 +36,11 @@ export function SharedSectionFields({
         Set once for every section and the menu's cards.
       </p>
       <PageNumber
-        label="Content width (rem)"
-        max={160}
-        min={16}
-        onChange={(maxWidth) => apply({ maxWidth })}
-        value={shared.maxWidth}
+        label="Content width (px, 0: full)"
+        max={4000}
+        min={0}
+        onChange={(px) => apply({ maxWidth: px / 16 })}
+        value={Math.round(shared.maxWidth * 16)}
       />
       <FramerBrandContext.Provider value={editor.doc ?? null}>
         <FramerFontField

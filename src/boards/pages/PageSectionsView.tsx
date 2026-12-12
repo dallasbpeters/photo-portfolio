@@ -44,7 +44,14 @@ const SIDE = { center: "center", left: "start", right: "end" } as const;
 const layoutStyle = (layout?: SectionLayout): CSSProperties | undefined =>
   layout
     ? ({
-        "--section-max": `${layout.maxWidth}rem`,
+        // 0: as wide as the page, less its padding.
+        "--section-max": layout.maxWidth ? `${layout.maxWidth}rem` : "none",
+        ...(layout.paddingX === undefined
+          ? {}
+          : { paddingInline: layout.paddingX }),
+        ...(layout.paddingY === undefined
+          ? {}
+          : { paddingBlock: layout.paddingY }),
         alignContent: EDGE[layout.valign],
         justifyItems: SIDE[layout.align],
         minHeight: layout.minHeight ? `${layout.minHeight}vh` : 0,

@@ -125,7 +125,7 @@ export const sectionOf = (
     // The copy's own spacing is in its slot: the section adds none.
     layout: {
       ...DEFAULT_SECTION_LAYOUT,
-      maxWidth: 120,
+      maxWidth: 0,
       minHeight: 0,
       padding: "none",
       valign: "top",

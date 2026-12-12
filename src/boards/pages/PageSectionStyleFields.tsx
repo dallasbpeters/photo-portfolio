@@ -3,6 +3,7 @@ import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
   DEFAULT_HERO_LAYOUT,
   DEFAULT_SECTION_LAYOUT,
+  MAX_SECTION_WIDTH,
   type SectionFill,
   type SectionImage,
   type SectionLayout,
@@ -11,7 +12,12 @@ import type { PageContentSection } from "../../../config/pageSections.js";
 import { ImagePickerDialog } from "../../components/admin/ImagePickerDialog";
 import { ColorWell } from "../ColorWell";
 import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
-import { PageNumber, PageSegmented, PageSelect } from "./PageFields";
+import {
+  PageNumber,
+  PageOptionalNumber,
+  PageSegmented,
+  PageSelect,
+} from "./PageFields";
 import { SectionStudioField } from "./SectionStudioField";
 import "./PageSectionStyleFields.css";
 
@@ -266,12 +272,14 @@ function ShaderFields({
   );
 }
 
+const PX_PER_REM = 16;
+
 /** Content widths by name, in rem: a column of words to the page's width. */
 const WIDTHS = [
-  { label: "Narrow", rem: 40, title: "40rem: a column of words" },
-  { label: "Medium", rem: 64, title: "64rem: words and pictures" },
-  { label: "Wide", rem: 80, title: "80rem: a wide grid" },
-  { label: "Full", rem: 120, title: "120rem: the page's width" },
+  { label: "Narrow", rem: 40, title: "640px: a column of words" },
+  { label: "Medium", rem: 64, title: "1024px: words and pictures" },
+  { label: "Wide", rem: 80, title: "1280px: a wide grid" },
+  { label: "Full", rem: 0, title: "The page's whole width" },
 ] as const;
 
 /**
@@ -305,11 +313,11 @@ function ContentWidth({
         value={named?.label ?? ""}
       />
       <PageNumber
-        label="Content width (rem)"
-        max={120}
-        min={16}
-        onChange={onChange}
-        value={value}
+        label="Content width (px, 0: full)"
+        max={MAX_SECTION_WIDTH * PX_PER_REM}
+        min={0}
+        onChange={(px) => onChange(px / PX_PER_REM)}
+        value={Math.round(value * PX_PER_REM)}
       />
     </div>
   );
@@ -377,6 +385,20 @@ function LayoutFields({
           ["spacious", "Spacious"],
         ])}
         value={layout.padding}
+      />
+      <PageOptionalNumber
+        label="Side padding (px)"
+        max={600}
+        onChange={(paddingX) => set({ paddingX })}
+        placeholder="Auto"
+        value={layout.paddingX}
+      />
+      <PageOptionalNumber
+        label="Top and bottom padding (px)"
+        max={600}
+        onChange={(paddingY) => set({ paddingY })}
+        placeholder="Auto"
+        value={layout.paddingY}
       />
       <PageNumber
         label="Least height (% of window)"

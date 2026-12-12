@@ -54,11 +54,15 @@ export interface SectionLayout {
    * run longer (0: the section grows to fit its words).
    */
   height?: number;
-  /** The words' widest line, in rem. */
+  /** The widest its words and components run, in rem; 0 is the page's whole width. */
   maxWidth: number;
   /** The section's least height, in % of the window (0: as tall as its words). */
   minHeight: number;
   padding: (typeof SECTION_SPACINGS)[number];
+  /** Its left and right padding in px, in place of the named padding's. */
+  paddingX?: number;
+  /** Its top and bottom padding in px, in place of the named padding's. */
+  paddingY?: number;
   valign: (typeof SECTION_VALIGNS)[number];
 }
 
@@ -180,6 +184,28 @@ const cleanImage = (raw: unknown): SectionImage | undefined => {
   };
 };
 
+/** The widest a section's content may be set, in rem (4000px). */
+export const MAX_SECTION_WIDTH = 250;
+const PX_PER_REM = 16;
+
+/** A content width in rem, kept to the pixel; 0 is the whole width. */
+const widthOf = (value: unknown, or: number): number => {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return or;
+  }
+  if (value <= 0) {
+    return 0;
+  }
+  const rem = Math.round(value * PX_PER_REM) / PX_PER_REM;
+  return Math.min(MAX_SECTION_WIDTH, Math.max(PX_PER_REM, rem));
+};
+
+/** A padding in px when one is set; the named padding's, without it. */
+const paddingOf = (key: "paddingX" | "paddingY", value: unknown) =>
+  typeof value === "number" && Number.isFinite(value)
+    ? { [key]: Math.min(600, Math.max(0, Math.round(value))) }
+    : {};
+
 const cleanLayout = (raw: unknown): SectionLayout | undefined => {
   if (!raw || typeof raw !== "object") {
     return;
@@ -190,9 +216,11 @@ const cleanLayout = (raw: unknown): SectionLayout | undefined => {
     align: oneOf(SECTION_ALIGNS, layout.align, d.align),
     headingSize: oneOf(SECTION_SIZES, layout.headingSize, d.headingSize),
     height: numberIn(layout.height, 0, 100, 0),
-    maxWidth: numberIn(layout.maxWidth, 16, 120, d.maxWidth),
+    maxWidth: widthOf(layout.maxWidth, d.maxWidth),
     minHeight: numberIn(layout.minHeight, 0, 100, d.minHeight),
     padding: oneOf(SECTION_SPACINGS, layout.padding, d.padding),
+    ...paddingOf("paddingX", layout.paddingX),
+    ...paddingOf("paddingY", layout.paddingY),
     valign: oneOf(SECTION_VALIGNS, layout.valign, d.valign),
   };
 };

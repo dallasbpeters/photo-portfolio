@@ -67,6 +67,46 @@ export function PageNumber({
   );
 }
 
+/** A number that may be left empty: empty hands back undefined. */
+export function PageOptionalNumber({
+  label,
+  max = 12_000,
+  onChange,
+  placeholder,
+  value,
+}: {
+  label: string;
+  max?: number;
+  onChange: (value: number | undefined) => void;
+  placeholder?: string;
+  value: number | undefined;
+}) {
+  return (
+    <div className="page-builder__field">
+      <span>{label}</span>
+      <Input
+        aria-label={label}
+        face="numeric"
+        max={max}
+        min={0}
+        onChange={(e) => {
+          const number = e.target.valueAsNumber;
+          onChange(
+            e.target.value === "" || !Number.isFinite(number)
+              ? undefined
+              : Math.max(0, Math.min(max, number))
+          );
+        }}
+        placeholder={placeholder}
+        size="sm"
+        tone="board"
+        type="number"
+        value={value ?? ""}
+      />
+    </div>
+  );
+}
+
 /**
  * A number's label is a handle: drag it sideways to change the value, a
  * unit a pixel, ten with ⇧, as Framer's and Figma's inspectors do.
