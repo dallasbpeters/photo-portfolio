@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
+import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import StarIcon from "@hugeicons-pro/core-stroke-standard/StarIcon";
 import Upload01Icon from "@hugeicons-pro/core-stroke-standard/Upload01Icon";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
@@ -22,6 +23,7 @@ import { portfolioService } from "../../services/portfolioService";
 import { optimizedImageSrc } from "../OptimizedImage";
 import { OptionSelect } from "../ui/option-select";
 import { AssetComments } from "./AssetComments";
+import { exportAssets } from "./assetExport";
 
 const formatDate = (iso: string): string =>
   new Date(iso).toLocaleDateString(undefined, {
@@ -163,6 +165,15 @@ export function AssetDetail({
     <aside aria-label={asset.title} className="asset-detail">
       <header className="asset-detail__header">
         <h3 className="asset-detail__title">{asset.title}</h3>
+        <Button
+          aria-label="Export this file"
+          onClick={() => void exportAssets([asset])}
+          size="icon-sm"
+          title="Export"
+          variant="ghost"
+        >
+          <HugeiconsIcon icon={Download01Icon} />
+        </Button>
         <Button
           aria-label="Close"
           onClick={onClose}

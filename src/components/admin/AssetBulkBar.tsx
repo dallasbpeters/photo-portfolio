@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,7 @@ export function AssetBulkBar({
   onAddToCollection,
   onChange,
   onClear,
+  onExport,
   onRan,
   onShare,
   urls,
@@ -34,6 +37,8 @@ export function AssetBulkBar({
   onAddToCollection: (id: string) => void;
   onChange: (change: AssetChange) => void;
   onClear: () => void;
+  /** Saves the selected files to this computer (assetExport.ts). */
+  onExport: () => Promise<void>;
   /** After a skill has run: the library read again, with its results. */
   onRan: () => void;
   /** Opens the share with a client, for the files selected (LibraryShare). */
@@ -41,6 +46,7 @@ export function AssetBulkBar({
   urls: string[];
 }) {
   const [tagText, setTagText] = useState("");
+  const [exporting, setExporting] = useState(false);
   const { kits } = useBrandKits();
   const label = useTagLabel();
   const { data: skillState } = useAssetSkills();
@@ -178,6 +184,20 @@ export function AssetBulkBar({
           width="fit"
         />
       ) : null}
+      <Button
+        disabled={exporting}
+        onClick={async () => {
+          setExporting(true);
+          await onExport();
+          setExporting(false);
+        }}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
+        <HugeiconsIcon icon={Download01Icon} />
+        {exporting ? "Exporting…" : "Export"}
+      </Button>
       <Button onClick={onShare} size="sm" type="button" variant="outline">
         Share with a client
       </Button>

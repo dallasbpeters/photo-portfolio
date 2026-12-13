@@ -61,8 +61,10 @@ const save = (blob: Blob, name: string): void => {
 };
 
 const read = async (photo: DownloadablePhoto): Promise<Blob> => {
-  const res = await fetch(photo.url);
-  if (!res.ok) {
+  // A file on a host that does not let this page read it fails in fetch
+  // itself, with a message that names nothing. Both failures name the file.
+  const res = await fetch(photo.url).catch(() => null);
+  if (!res?.ok) {
     throw new Error(`Couldn't download "${photo.title}"`);
   }
   return res.blob();

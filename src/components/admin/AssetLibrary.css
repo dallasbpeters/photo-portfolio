@@ -286,6 +286,9 @@
 }
 
 .asset-detail__title {
+  /* Takes the room, so Export and Close sit together at the right. */
+  flex: 1;
+  min-width: 0;
   font-size: var(--text-sm);
   font-weight: 300;
   color: #fff;

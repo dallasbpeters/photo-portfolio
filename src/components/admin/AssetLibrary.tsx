@@ -37,6 +37,7 @@ import { AssetBulkBar } from "./AssetBulkBar";
 import { AssetDetail } from "./AssetDetail";
 import { AssetFilterBar } from "./AssetFilterBar";
 import { AssetViews } from "./AssetViews";
+import { exportAssets } from "./assetExport";
 import { LibraryShare } from "./LibraryShare";
 import { useLibraryKeys } from "./useLibraryKeys";
 import { useLibrarySync } from "./useLibrarySync";
@@ -395,6 +396,11 @@ export function AssetLibrary() {
           onAddToCollection={addToCollection}
           onChange={(delta) => change(selectedUrls, delta)}
           onClear={() => setSelected(new Set())}
+          onExport={() =>
+            exportAssets(
+              (assets ?? []).filter((asset) => selected.has(asset.url))
+            )
+          }
           onRan={load}
           onShare={() => setSharing(true)}
           urls={selectedUrls}
