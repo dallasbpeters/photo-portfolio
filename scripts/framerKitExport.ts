@@ -206,6 +206,9 @@ function descriptionOf(prop: string): string {
   return DESCRIPTIONS[prop] ?? `Its ${titleOf(prop).toLowerCase()}.`;
 }
 
+/** The control that carries a component's words: `children` is Framer's. */
+const TEXT_PROP = "text";
+
 /** Props the panel does not offer: Framer's own, or held by the component. */
 const NO_CONTROL = new Set(["className", "open"]);
 
@@ -230,12 +233,22 @@ const framerCode = (
   });
   const defaults = defaultsOf(SIGNATURE.exec(native)?.[2] ?? "");
   const controls: string[] = [];
+  let hasText = false;
+  if (propsOf(native).some(([prop]) => prop === TEXT_PROP)) {
+    throw new Error(`${source.name} has a prop named ${TEXT_PROP} already`);
+  }
   for (const [prop, type] of propsOf(native)) {
     const control = NO_CONTROL.has(prop)
       ? null
       : controlOf(prop, type, defaults.get(prop));
     if (control) {
-      controls.push(`    ${prop}: ${control},`);
+      // Framer keeps `children` for the layers put inside a component, and
+      // gives a code component its own value there. A control of that name
+      // never reaches the component, so the words go by `text`.
+      controls.push(
+        `    ${prop === "children" ? TEXT_PROP : prop}: ${control},`
+      );
+      hasText ||= prop === "children";
     }
   }
   const look = lookOf(kind, inlined.rootStyle, inlined.rootHover);
@@ -277,7 +290,7 @@ export default function ${source.name}Framer(props: any) {
     let as: any
     // Props the wrapper gives the component itself: an icon made here.
     const inner: any = {}
-${look.lines.map((line) => `    ${line}`).join("\n")}
+${hasText ? `    // The words, from the Text control: Framer holds \`children\` for itself.\n    inner.children = props.${TEXT_PROP} === undefined ? undefined : props.${TEXT_PROP}\n` : ""}${look.lines.map((line) => `    ${line}`).join("\n")}
     return (
         <KitOverride.Provider value={{ as, attrs, hover, style }}>
             <style>{KIT_CSS}</style>
