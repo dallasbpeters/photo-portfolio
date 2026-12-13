@@ -309,7 +309,13 @@ export function BrandGuidePage() {
           ) : null}
           <StationeryHub doc={doc} />
           <InUseHub doc={doc} />
-          <GuideWebsite doc={doc} kitName={kit.name} />
+          <GuideWebsite
+            doc={doc}
+            kitId={kit.id}
+            kitName={kit.name}
+            onSaved={mutate}
+            owner={authed}
+          />
 
           <GuidePartHead count={parts.length} index={2} part={parts[2]} />
 

@@ -7,6 +7,7 @@ import { EMPTY_KIT } from "../../../../config/brandKit.js";
 import { createConcept } from "../../../../config/conceptDefaults.js";
 import { cleanGuideSlots } from "../../../../config/guideSlots.js";
 import { GuideWebsite } from "../../../../src/components/brandGuide/GuideWebsite";
+import { brandKitsApi } from "../../../../src/services/brandKitService";
 import { boardsApi } from "../../../../src/services/portfolioService";
 
 afterEach(() => {
@@ -153,4 +154,67 @@ it("falls back to the kit's own website, and shows nothing with neither", async 
     await Promise.resolve();
   });
   expect(host.querySelector("iframe")).toBeNull();
+});
+
+const slotted = {
+  ...EMPTY_KIT,
+  guideSlots: cleanGuideSlots([
+    { boardId: "board", itemId: "frame", slot: "website" },
+    { boardId: "board", itemId: "card", slot: "in-use-1" },
+  ]),
+  websites: ["https://www.viaskai.framer.ai", "https://viask.ai"],
+};
+
+const drawFor = async (owner: boolean, onSaved = vi.fn()) => {
+  vi.spyOn(boardsApi, "get").mockResolvedValue({
+    id: "board",
+    items: [],
+  } as never);
+  const host = document.createElement("div");
+  document.body.append(host);
+  await act(async () => {
+    createRoot(host).render(
+      <SWRConfig value={{ provider: () => new Map() }}>
+        <MemoryRouter>
+          <GuideWebsite
+            doc={slotted}
+            kitId={owner ? "kit-1" : undefined}
+            kitName="Viaskai"
+            onSaved={owner ? onSaved : undefined}
+          />
+        </MemoryRouter>
+      </SWRConfig>
+    );
+    await Promise.resolve();
+  });
+  return { host, onSaved };
+};
+
+it("lets the kit's owner switch from the slot's page to the kit's website", async () => {
+  vi.spyOn(brandKitsApi, "get").mockResolvedValue({
+    doc: slotted,
+    id: "kit-1",
+  } as never);
+  const save = vi
+    .spyOn(brandKitsApi, "save")
+    .mockResolvedValue({ id: "kit-1" } as never);
+  const { host, onSaved } = await drawFor(true);
+  const button = [...host.querySelectorAll("button")].find(
+    (b) => b.textContent === "Show viaskai.framer.ai"
+  );
+  expect(button).toBeDefined();
+  await act(async () => button?.click());
+  await expect.poll(() => onSaved.mock.calls.length).toBe(1);
+  // Only the Website slot is emptied: the other slots stay as they were.
+  expect(save).toHaveBeenCalledWith(
+    "kit-1",
+    expect.objectContaining({
+      guideSlots: [{ boardId: "board", itemId: "card", slot: "in-use-1" }],
+    })
+  );
+});
+
+it("offers a public reader no way to change what the guide shows", async () => {
+  const { host } = await drawFor(false);
+  expect(host.querySelector(".guide-website__slot-note")).toBeNull();
 });
