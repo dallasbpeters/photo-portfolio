@@ -80,6 +80,19 @@ const color = (title: string, start: string | undefined, about: string) =>
       : "optional: true"
   }, description: ${text(about)} }`;
 
+/**
+ * A CSS shorthand of one to four lengths as one length or all four.
+ *
+ * Framer's padding and radius controls take one value or four. Given two
+ * ("4px 6px") they start at 0px, and the component loses its padding.
+ */
+const fourSides = (value: string): string => {
+  const [top, right = top, bottom = top, left = right] = value.split(" ");
+  return top === right && top === bottom && top === left
+    ? top
+    : `${top} ${right} ${bottom} ${left}`;
+};
+
 const lengths = (
   kind: string,
   title: string,
@@ -87,11 +100,36 @@ const lengths = (
   about: string
 ) =>
   `{ type: ControlType.${kind}, title: ${text(title)}${
-    start && LENGTHS.test(start) ? `, defaultValue: ${text(start)}` : ""
+    start && LENGTHS.test(start)
+      ? `, defaultValue: ${text(fourSides(start))}`
+      : ""
   }, description: ${text(about)} }`;
 
 const borderColor = (style: Style): string | undefined =>
   style.borderColor ?? LAST_COLOR.exec(style.border ?? "")?.[1];
+
+const BORDER_WIDTH = /^(\d+(?:\.\d+)?)px/;
+const NO_COLOR = new Set(["transparent", "none", ""]);
+
+/**
+ * A border control with a width, a style and a color, starting at the kit's.
+ *
+ * A color alone was not enough: most badges and tags have a border 0px wide,
+ * so a new color changed nothing that could be seen. A kit border with no
+ * color starts at the text color, so a width set in the panel shows at once.
+ */
+const borderControl = (rest: Style): string => {
+  const width = Number(
+    BORDER_WIDTH.exec(rest.borderTopWidth ?? rest.border ?? "")?.[1] ?? 0
+  );
+  const kitColor = borderColor(rest) ?? "";
+  const start = {
+    borderColor: NO_COLOR.has(kitColor) ? (rest.color ?? "#000000") : kitColor,
+    borderStyle: "solid",
+    borderWidth: width,
+  };
+  return `{ type: ControlType.Border, title: "Border", defaultValue: ${JSON.stringify(start)}, description: "Its border: the width, the style and the color. A width of 0 shows no border." }`;
+};
 
 /** The controls and wrapper lines for one look, from the kit's own values. */
 const one = (look: Look, kind: string, rest: Style, hover: Style): LookCode => {
@@ -153,10 +191,12 @@ const one = (look: Look, kind: string, rest: Style, hover: Style): LookCode => {
       };
     case "border":
       return {
-        controls: [
-          `    border: ${color("Border Color", borderColor(rest), "The color of its border.")},`,
+        controls: [`    border: ${borderControl(rest)},`],
+        lines: [
+          // A color alone is what this control gave before it had a width.
+          'if (typeof props.border === "string") style.borderColor = props.border',
+          'if (props.border && typeof props.border === "object") { style.borderStyle = props.border.borderStyle; style.borderColor = props.border.borderColor; for (const side of ["Top", "Right", "Bottom", "Left"]) style["border" + side + "Width"] = props.border["border" + side + "Width"] ?? props.border.borderWidth }',
         ],
-        lines: ["if (props.border) style.borderColor = props.border"],
       };
     case "hoverFill":
       return {
