@@ -19,6 +19,9 @@ const PANEL_SIGNATURE = /defaultOpen = true, \.\.\.props \}: (\w+)Props\) \{\n/;
 const ACCORDION_ROOT =
   / {2}return <Accordion\.Root className="([\w-]+)" defaultValue=\{[^}]*\}>/;
 
+const ACCORDION_DETAILS =
+  '<div style={{ minHeight: 0, overflow: "hidden" }}>{details}</div></div>';
+
 const select = (tsx: string, cls: string): string => {
   const chevron = CHEVRON.exec(tsx)?.[1] ?? "";
   const first = SELECT_FIRST.exec(tsx)?.[1] ?? "null";
@@ -136,8 +139,13 @@ const accordion = (tsx: string): string =>
       '<button type="button" aria-expanded={open} onClick={() => setOpen(!open)} '
     )
     .replace("</Accordion.Trigger>", "</button>")
-    .replace("<Accordion.Panel className=", "{open ? <div className=")
-    .replace("</Accordion.Panel>", "</div> : null}");
+    // The panel stays in the page and its row grows from 0 to its own
+    // height, so it opens and closes in 220ms; taken out, it only popped.
+    .replace(
+      "<Accordion.Panel className=",
+      '<div {...(open ? {} : ({ inert: "" } as any))} style={{ display: "grid", gridTemplateRows: open ? "1fr" : "0fr", transition: "grid-template-rows 220ms ease" }} className='
+    )
+    .replace("{details}</Accordion.Panel>", ACCORDION_DETAILS);
 
 /** The component's code with Base UI replaced, or unchanged if it has none. */
 export const withoutBaseUi = (tsx: string, cls: string): string => {

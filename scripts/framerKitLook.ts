@@ -28,7 +28,11 @@ export interface LookCode {
   controls: string[];
   /** Statements in the wrapper that set style, hover, attrs and as. */
   lines: string[];
+  /** The component's own props these controls set: they get no other control. */
+  props: string[];
 }
+
+type LookPart = Omit<LookCode, "props"> & { props?: string[] };
 
 /** The arrow an accordion starts with: Hugeicons' arrow-down-01. */
 const ARROW =
@@ -132,7 +136,7 @@ const borderControl = (rest: Style): string => {
 };
 
 /** The controls and wrapper lines for one look, from the kit's own values. */
-const one = (look: Look, kind: string, rest: Style, hover: Style): LookCode => {
+const one = (look: Look, kind: string, rest: Style, hover: Style): LookPart => {
   switch (look) {
     case "link": {
       const tag = kind === "button" ? ' as = "a"; attrs.type = undefined;' : "";
@@ -156,6 +160,8 @@ const one = (look: Look, kind: string, rest: Style, hover: Style): LookCode => {
           '    iconColor: { type: ControlType.Color, title: "Icon Color", optional: true, description: "The icon\'s color. With none, it has the text color." },',
         ],
         lines: INDICATOR_LINES,
+        // The pasted SVG is the icon: a second "Icon" box of words did nothing.
+        props: ["icon"],
       };
     case "disabled":
       return {
@@ -245,5 +251,6 @@ export const lookOf = (kind: string, rest: Style, hover: Style): LookCode => {
   return {
     controls: parts.flatMap((part) => part.controls),
     lines: parts.flatMap((part) => part.lines),
+    props: parts.flatMap((part) => part.props ?? []),
   };
 };

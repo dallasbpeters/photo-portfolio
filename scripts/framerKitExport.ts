@@ -157,7 +157,7 @@ const controlOf = (
   if (type.includes("=>")) {
     return `{ type: ControlType.EventHandler, ${about} }`;
   }
-  if (type === "React.ReactNode" || type === "ReactNode") {
+  if (NODE_TYPES.has(type)) {
     // Words typed in the panel; a layer cannot be passed where words go.
     return typeof fallback === "string" || fallback === undefined
       ? plain("String", ", displayTextArea: true")
@@ -209,6 +209,9 @@ function descriptionOf(prop: string): string {
 /** The control that carries a component's words: `children` is Framer's. */
 const TEXT_PROP = "text";
 
+/** Props that take layers in code and words in Framer's panel. */
+const NODE_TYPES = new Set(["React.ReactNode", "ReactNode"]);
+
 /** Props the panel does not offer: Framer's own, or held by the component. */
 const NO_CONTROL = new Set(["className", "open"]);
 
@@ -234,13 +237,20 @@ const framerCode = (
   const defaults = defaultsOf(SIGNATURE.exec(native)?.[2] ?? "");
   const controls: string[] = [];
   let hasText = false;
+  const look = lookOf(kind, inlined.rootStyle, inlined.rootHover);
+  /** Props typed as words in the panel where the kit's own start is drawn. */
+  const drawn: string[] = [];
   if (propsOf(native).some(([prop]) => prop === TEXT_PROP)) {
     throw new Error(`${source.name} has a prop named ${TEXT_PROP} already`);
   }
   for (const [prop, type] of propsOf(native)) {
-    const control = NO_CONTROL.has(prop)
-      ? null
-      : controlOf(prop, type, defaults.get(prop));
+    const control =
+      NO_CONTROL.has(prop) || look.props.includes(prop)
+        ? null
+        : controlOf(prop, type, defaults.get(prop));
+    if (control && NODE_TYPES.has(type) && prop !== "children") {
+      drawn.push(prop);
+    }
     if (control) {
       // Framer keeps `children` for the layers put inside a component, and
       // gives a code component its own value there. A control of that name
@@ -251,7 +261,6 @@ const framerCode = (
       hasText ||= prop === "children";
     }
   }
-  const look = lookOf(kind, inlined.rootStyle, inlined.rootHover);
   const body = inlined.tsx
     .replace(CSS_IMPORT, "")
     .replace(TYPE_REACT, "")
@@ -290,7 +299,7 @@ export default function ${source.name}Framer(props: any) {
     let as: any
     // Props the wrapper gives the component itself: an icon made here.
     const inner: any = {}
-${hasText ? `    // The words, from the Text control: Framer holds \`children\` for itself.\n    inner.children = props.${TEXT_PROP} === undefined ? undefined : props.${TEXT_PROP}\n` : ""}${look.lines.map((line) => `    ${line}`).join("\n")}
+${hasText ? `    // The words, from the Text control: Framer holds \`children\` for itself.\n    inner.children = props.${TEXT_PROP} === undefined ? undefined : props.${TEXT_PROP}\n` : ""}${drawn.length ? `    // Framer gives an empty control "", not nothing: the kit's own start\n    // would be gone, and an accordion would open onto nothing.\n${drawn.map((prop) => `    if (props.${prop} === "") inner.${prop} = undefined`).join("\n")}\n` : ""}${look.lines.map((line) => `    ${line}`).join("\n")}
     return (
         <KitOverride.Provider value={{ as, attrs, hover, style }}>
             <style>{KIT_CSS}</style>
