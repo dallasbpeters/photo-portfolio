@@ -66,6 +66,44 @@ const HUGS = new Set([
   "tooltip",
 ]);
 
+/**
+ * The size a component has when it is first put on Framer's canvas, by kind:
+ * width, then height. Framer reads it from the comment above the component.
+ * With none, every component starts as the same small box, whatever it is.
+ */
+const INTRINSIC: Record<string, [number, number]> = {
+  accordion: [420, 48],
+  alert: [420, 56],
+  avatar: [36, 36],
+  badge: [64, 20],
+  button: [120, 36],
+  buttonGroup: [240, 36],
+  card: [320, 160],
+  checkbox: [180, 20],
+  dialog: [420, 220],
+  divider: [320, 1],
+  group: [320, 44],
+  icon: [24, 24],
+  input: [280, 36],
+  label: [80, 16],
+  link: [80, 20],
+  menu: [200, 40],
+  navbar: [960, 56],
+  panel: [320, 240],
+  progress: [240, 8],
+  select: [240, 36],
+  skeleton: [240, 16],
+  table: [640, 160],
+  tabs: [360, 40],
+  tag: [80, 20],
+  text: [320, 40],
+  textarea: [320, 96],
+  toast: [320, 48],
+  tooltip: [120, 28],
+  upload: [360, 140],
+};
+const INTRINSIC_OTHER: [number, number] = [320, 48];
+
 const SIGNATURE = /export function (\w+)\(\{([\s\S]*?)\}: \w+Props\)/;
 const PROPS = /interface \w+Props \{([\s\S]*?)\n\}/;
 const PROPS_TYPE = /type \w+Props = \{([^\n]*)\};/;
@@ -302,6 +340,7 @@ const framerCode = (
     .replaceAll("`", "\\`")
     .replaceAll("${", "\\${");
   const hug = HUGS.has(kind);
+  const [width, height] = INTRINSIC[kind] ?? INTRINSIC_OTHER;
   const code = `// Made from the ${kit.name} brand kit (${kind}: ${styleName}). Do not edit:
 // change the kit and sync again.
 import * as React from "react"
@@ -319,6 +358,8 @@ ${INLINE_RUNTIME}
 /**
  * ${styleName} ${kind}, from the ${kit.name} brand kit.
  *
+ * @framerIntrinsicWidth ${width}
+ * @framerIntrinsicHeight ${height}
  * @framerSupportedLayoutWidth ${hug ? "auto" : "any-prefer-fixed"}
  * @framerSupportedLayoutHeight auto
  */
