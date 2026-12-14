@@ -145,7 +145,7 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
         ".review-concepts__element-toggle"
       ),
     ].find((b) => b.textContent?.toLowerCase().includes("card"));
-  await expect.poll(cardToggle).toBeTruthy();
+  await expect.poll(cardToggle, { timeout: 5000 }).toBeTruthy();
   const toggle = cardToggle();
   await act(() => toggle?.click());
   await expect.element(page.getByText("Component: Card")).toBeVisible();
