@@ -1,4 +1,4 @@
-import { canEncodeVideo } from "mediabunny";
+import { canEncodeAudio, canEncodeVideo } from "mediabunny";
 import { expect, it } from "vitest";
 import {
   makeShotsVideo,
@@ -66,7 +66,15 @@ it("makes a vertical MP4 with sound, or says plainly it can't", async () => {
     await expect(run).rejects.toThrow("can't make MP4 videos");
     return;
   }
-  const video = await run;
+  // A browser can have the video encoder and no AAC (plain Chromium, as CI
+  // installs it): it says so about the sound, and still makes a silent video.
+  const withSound = await canEncodeAudio("aac");
+  if (!withSound) {
+    await expect(run).rejects.toThrow("can't add sound to an MP4");
+  }
+  const video = withSound
+    ? await run
+    : await makeVideo({ picture: await picture(), seconds: 1 });
   expect(video.type).toBe("video/mp4");
   const head = new TextDecoder().decode(
     new Uint8Array(await video.slice(4, 8).arrayBuffer())
@@ -99,9 +107,15 @@ it("joins shots' clips into one video, with the words over them", async () => {
     ink.fillText("Words", 60, 480);
   }
   const words = await layer.convertToBlob({ type: "image/png" });
+  const withSound = await canEncodeAudio("aac");
+  if (!withSound) {
+    await expect(
+      makeShotsVideo({ clips: [], sound: toneUrl(), words })
+    ).rejects.toThrow("can't add sound to an MP4");
+  }
   const joined = await makeShotsVideo({
     clips: [await clipOf(), await clipOf()],
-    sound: toneUrl(),
+    sound: withSound ? toneUrl() : undefined,
     words,
   });
   expect(joined.type).toBe("video/mp4");
