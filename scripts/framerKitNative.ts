@@ -20,7 +20,7 @@ const ACCORDION_ROOT =
   / {2}return <Accordion\.Root className="([\w-]+)" defaultValue=\{[^}]*\}>/;
 
 const ACCORDION_DETAILS =
-  '<div style={{ minHeight: 0, overflow: "hidden" }}>{details}</div></div>';
+  '<div style={{ minHeight: 0, overflow: "hidden" }}><div style={{ paddingTop: 8, whiteSpace: "pre-wrap" }}>{details}</div></div></div>';
 
 const select = (tsx: string, cls: string): string => {
   const chevron = CHEVRON.exec(tsx)?.[1] ?? "";
@@ -136,7 +136,9 @@ const accordion = (tsx: string): string =>
     .replace("</Accordion.Header>", "</h3>")
     .replace(
       "<Accordion.Trigger ",
-      '<button type="button" aria-expanded={open} onClick={() => setOpen(!open)} '
+      // A button has padding and centred words of its own: without these
+      // the title sat 6px in from the details under it.
+      '<button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={{ padding: 0, textAlign: "start" }} '
     )
     .replace("</Accordion.Trigger>", "</button>")
     // The panel stays in the page and its row grows from 0 to its own
