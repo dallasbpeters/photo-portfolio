@@ -27,6 +27,7 @@ import {
 import { INLINE_RUNTIME, inlineStyles } from "./framerKitInline.js";
 import { lookOf } from "./framerKitLook.js";
 import { withoutBaseUi } from "./framerKitNative.js";
+import { tableData } from "./framerKitTable.js";
 
 interface KitFile {
   doc: {
@@ -224,6 +225,32 @@ const propsOf = (tsx: string): [string, string][] => {
     .map((found) => [found[1], found[2]]);
 };
 
+/**
+ * A table's sample rows are fixed markup; in Framer they come from the panel.
+ * Any other kind passes through as it is.
+ */
+const withTableData = (
+  kind: string,
+  name: string,
+  body: string,
+  warnings: string[]
+): { body: string; controls: string[]; warnings: string[] } => {
+  if (kind !== "table") {
+    return { body, controls: [], warnings };
+  }
+  const table = tableData(body);
+  return table
+    ? { body: table.code, controls: table.controls, warnings }
+    : {
+        body,
+        controls: [],
+        warnings: [
+          ...warnings,
+          `${name}: its rows could not be read, so it has no row controls`,
+        ],
+      };
+};
+
 /** The component's source as a Framer code component. */
 const framerCode = (
   source: ComponentSource,
@@ -261,12 +288,15 @@ const framerCode = (
       hasText ||= prop === "children";
     }
   }
-  const body = inlined.tsx
+  const plain = inlined.tsx
     .replace(CSS_IMPORT, "")
     .replace(TYPE_REACT, "")
     // One component for Framer's Insert panel: the wrapper, which has the controls.
     .replace(`export function ${source.name}(`, `function ${source.name}(`)
     .trimEnd();
+  const tabled = withTableData(kind, source.name, plain, inlined.warnings);
+  const { body, warnings } = tabled;
+  controls.push(...tabled.controls);
   const css = `${fontImport()}${inlined.leftover}`
     .replaceAll("\\", "\\\\")
     .replaceAll("`", "\\`")
@@ -312,7 +342,7 @@ addPropertyControls(${source.name}Framer, {
 ${[...controls, ...look.controls].join("\n")}
 })
 `;
-  return { code, warnings: inlined.warnings };
+  return { code, warnings };
 };
 
 /** Hugeicons by name, when the set can be read here; else icons by name stay out. */
