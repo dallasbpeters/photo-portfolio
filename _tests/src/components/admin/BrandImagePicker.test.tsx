@@ -1,6 +1,6 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../../../../src/hooks/usePhotos", () => ({
   usePhotos: () => ({ isLoading: false, photos: [] }),
@@ -33,6 +33,13 @@ const { BrandImagePicker } = await import(
 
 let host: HTMLDivElement | null = null;
 let root: Root | null = null;
+
+// Pictures another test file made stay in this browser's storage, and the
+// picker lists them: one more tile, and a This board tab away from a board.
+beforeEach(() => {
+  localStorage.removeItem("studio:made-images");
+  localStorage.removeItem("studio:hidden-images");
+});
 
 afterEach(() => {
   act(() => root?.unmount());
