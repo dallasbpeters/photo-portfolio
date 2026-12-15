@@ -115,8 +115,15 @@ const SPACES = / /g;
 const CAMEL = /([a-z])([A-Z])/g;
 const FIRST = /^./;
 
-/** The kit's Google faces, loaded with the component: Framer has no kit. */
-const fontImport = (): string => {
+/**
+ * The address of the kit's Google faces: Framer has no kit.
+ *
+ * Each component adds one link for it to the page, and only when no other
+ * component has. Before, every instance had its own @import: a page with
+ * two hundred kit components loaded the same stylesheet two hundred times,
+ * and Framer's canvas, which draws every page at once, slowed to a stop.
+ */
+const fontAddress = (): string => {
   const families = (kit.doc.typefaces ?? []).flatMap((face) => {
     const family = GOOGLE.exec(face.ref ?? "")?.[1];
     if (!family) {
@@ -126,7 +133,7 @@ const fontImport = (): string => {
     return [`family=${family.replace(SPACES, "+")}:wght@${weights.join(";")}`];
   });
   return families.length
-    ? `@import url("https://fonts.googleapis.com/css2?${families.join("&")}&display=swap");\n`
+    ? `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`
     : "";
 };
 
@@ -335,7 +342,8 @@ const framerCode = (
   const tabled = withTableData(kind, source.name, plain, inlined.warnings);
   const { body, warnings } = tabled;
   controls.push(...tabled.controls);
-  const css = `${fontImport()}${inlined.leftover}`
+  const fonts = fontAddress();
+  const css = inlined.leftover
     .replaceAll("\\", "\\\\")
     .replaceAll("`", "\\`")
     .replaceAll("${", "\\${");
@@ -346,8 +354,18 @@ const framerCode = (
 import * as React from "react"
 import { addPropertyControls, ControlType } from "framer"
 
-// The kit's fonts, and the few rules a style attribute cannot say.
+// The few rules a style attribute cannot say.
 const KIT_CSS = \`${css}\`
+
+// The kit's fonts: one link for the page, however many kit components it has.
+const KIT_FONTS = ${JSON.stringify(fonts)}
+if (KIT_FONTS && typeof document !== "undefined" && !document.querySelector('link[data-kit-fonts="' + KIT_FONTS + '"]')) {
+    const link = document.createElement("link")
+    link.rel = "stylesheet"
+    link.href = KIT_FONTS
+    link.setAttribute("data-kit-fonts", KIT_FONTS)
+    document.head.appendChild(link)
+}
 
 ${body}
 
@@ -373,7 +391,7 @@ export default function ${source.name}Framer(props: any) {
 ${hasText ? `    // The words, from the Text control: Framer holds \`children\` for itself.\n    inner.children = props.${TEXT_PROP} === undefined ? undefined : props.${TEXT_PROP}\n` : ""}${drawn.length ? `    // Framer gives an empty control "", not nothing: the kit's own start\n    // would be gone, and an accordion would open onto nothing.\n${drawn.map((prop) => `    if (props.${prop} === "") inner.${prop} = undefined`).join("\n")}\n` : ""}${look.lines.map((line) => `    ${line}`).join("\n")}
     return (
         <KitOverride.Provider value={{ as, attrs, hover, style }}>
-            <style>{KIT_CSS}</style>
+            {KIT_CSS.trim() ? <style>{KIT_CSS}</style> : null}
             <${source.name} {...props} {...inner} />
         </KitOverride.Provider>
     )
