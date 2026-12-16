@@ -24,6 +24,7 @@ import { BrandKitDecks } from "./BrandKitDecks";
 import { CssImport, LookPicker, PaletteEditor } from "./BrandKitFields";
 import { BrandKitFiles } from "./BrandKitFiles";
 import { BrandKitFilm } from "./BrandKitFilm";
+import { BrandKitIcons } from "./BrandKitIcons";
 import { LibraryPicker } from "./BrandKitLibrary";
 import { LogoEditor } from "./BrandKitLogoEditor";
 import { BrandKitLogoLink } from "./BrandKitLogoLink";
@@ -89,6 +90,7 @@ const BLOCK_IDS = [
   "palette",
   "css",
   "logos",
+  "icons",
   "typefaces",
   "look",
   "voice",
@@ -361,6 +363,11 @@ export function KitEditor({
             kitId={kit.id}
             setDoc={setDoc}
           />
+        )}
+        {block(
+          "icons",
+          "Icons",
+          <BrandKitIcons doc={doc} effective={effective} onChange={setDoc} />
         )}
         {block(
           "shadows",
