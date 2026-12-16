@@ -4,7 +4,10 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { magicLink } from "better-auth/plugins";
 import { clientAuthSchema } from "../../db/clientAuthSchema.js";
-import { sendCollectionShareEmail } from "./clientPortalEmail.js";
+import {
+  sendCollectionShareEmail,
+  sendRecipeShareEmail,
+} from "./clientPortalEmail.js";
 import { getSql } from "./db.js";
 import { EmailNotConfiguredError, sendEmail } from "./email.js";
 import { button, emailFrame, escapeHtml, P, SOFT } from "./emailLayout.js";
@@ -58,10 +61,9 @@ const database = () =>
   });
 
 /** What a share invite carries to the email that sends its link. */
-interface ShareMeta {
-  canUpload: boolean;
-  collectionId: string;
-}
+type ShareMeta =
+  | { canUpload: boolean; collectionId: string }
+  | { recipeId: string };
 
 /**
  * Shares in progress, by a random ticket that only inviteClient knows. The
@@ -163,12 +165,17 @@ const makeAuth = (origin: string) =>
           const ticket = ticketOf(metadata);
           const invite = ticket ? pending.get(ticket) : undefined;
           if (invite && invite.email === email) {
-            invite.result = await sendCollectionShareEmail(getSql(), {
-              ...invite.share,
-              origin,
-              signInUrl: url,
-              to: email,
-            });
+            const link = { origin, signInUrl: url, to: email };
+            invite.result =
+              "recipeId" in invite.share
+                ? await sendRecipeShareEmail(getSql(), {
+                    ...invite.share,
+                    ...link,
+                  })
+                : await sendCollectionShareEmail(getSql(), {
+                    ...invite.share,
+                    ...link,
+                  });
             return;
           }
           // Better Auth sends a link to any address typed in. Only a client
@@ -204,8 +211,8 @@ export const clientAuth = (requested: string) => {
 };
 
 /**
- * Makes the client's account if they have none, and emails the collection's
- * share with a sign-in link in it. Answers how the email went.
+ * Makes the client's account if they have none, and emails the share (of a
+ * collection or a recipe) with a sign-in link in it. Answers how the email went.
  */
 export const inviteClient = async (
   origin: string,

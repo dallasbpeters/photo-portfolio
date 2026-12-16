@@ -20,8 +20,8 @@ export type Sql = ReturnType<typeof getSql>;
  *
  * Served from api/collections/index.ts, because the project is at Vercel's
  * function limit: GET ?assets=1, ?assets=versions&url=, ?assets=views, and
- * POST { action: "assets.update" | "assets.version" | "assets.saveView" |
- * "assets.deleteView" }.
+ * POST { action: "assets.update" | "assets.version" | "assets.delete" |
+ * "assets.saveView" | "assets.deleteView" }.
  */
 
 /** Postgres's "relation does not exist": the patch has not been run here. */
@@ -146,6 +146,55 @@ export async function updateAssets(
     RETURNING url
   `) as { url: string }[];
   return rows.length;
+}
+
+/**
+ * Takes assets out of the library: off the portfolio, out of every collection,
+ * with their status, tags, versions and comments. One transaction, so a file is
+ * never half gone.
+ *
+ * Boards keep their pictures. A board's photo item points at the photo row and
+ * the database deletes the item with it (007_boards.sql), so those items are
+ * first turned into plain pictures that hold the address themselves.
+ *
+ * The file stays in storage for the same reason: a board may still show it.
+ *
+ * URLs are matched exactly as stored, never parsed: they are only compared
+ * with rows that exist, and a tidied address would miss its own row.
+ */
+export async function deleteAssets(
+  sql: Sql,
+  rawUrls: unknown
+): Promise<number> {
+  const urls = Array.isArray(rawUrls)
+    ? [
+        ...new Set(
+          rawUrls.filter((u): u is string => typeof u === "string" && u !== "")
+        ),
+      ]
+    : [];
+  if (urls.length === 0) {
+    throw new AssetError(400, "Pick at least one asset");
+  }
+  if (urls.length > MAX_BULK) {
+    throw new AssetError(400, `Delete at most ${MAX_BULK} at a time`);
+  }
+  const [, items, photos] = (await sql.transaction([
+    sql`UPDATE board_items AS b SET
+          kind = 'reference', image_url = p.url, photo_id = NULL
+        FROM photos p
+        WHERE b.photo_id = p.id AND p.url = ANY(${urls}::text[])`,
+    sql`DELETE FROM collection_items WHERE url = ANY(${urls}::text[])
+        RETURNING url`,
+    sql`DELETE FROM photos WHERE url = ANY(${urls}::text[]) RETURNING url`,
+    sql`UPDATE collections SET cover_url = NULL
+        WHERE cover_url = ANY(${urls}::text[])`,
+    sql`DELETE FROM asset_comments WHERE url = ANY(${urls}::text[])`,
+    // Its versions go with it (asset_versions cascades).
+    sql`DELETE FROM asset_meta WHERE url = ANY(${urls}::text[])`,
+  ])) as { url: string }[][];
+  return new Set([...(items ?? []), ...(photos ?? [])].map((row) => row.url))
+    .size;
 }
 
 export async function listVersions(

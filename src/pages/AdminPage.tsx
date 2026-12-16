@@ -20,6 +20,7 @@ import { NotificationBell } from "../components/admin/NotificationBell";
 import { PagesPanel } from "../components/admin/PagesPanel";
 import { PeoplePanel } from "../components/admin/PeoplePanel";
 import { ProposalsPanel } from "../components/admin/ProposalsPanel";
+import { RecipesPanel } from "../components/admin/RecipesPanel";
 import { ReviewsPanel } from "../components/admin/ReviewsPanel";
 import { ScriptKey } from "../components/admin/ScriptKey";
 import { SiteSettingsPanel } from "../components/admin/SiteSettingsPanel";
@@ -74,6 +75,7 @@ const SECTIONS = [
   { end: false, label: "Library", to: "/admin/library" },
   { end: false, label: "Agents", to: "/admin/agents" },
   { end: false, label: "Canvas", to: "/admin/boards" },
+  { end: false, label: "Recipes", to: "/admin/recipes" },
   { end: false, label: "Frames", to: "/admin/frames" },
   { end: false, label: "Collections", to: "/admin/collections" },
   { end: false, label: "Brand kits", to: "/admin/brand-kits" },
@@ -229,6 +231,7 @@ export function AdminPage() {
                 <Route element={<BoardsPanel />} path="boards" />
                 <Route element={<AssetLibrary />} path="library" />
                 <Route element={<AgentsPanel />} path="agents" />
+                <Route element={<RecipesPanel />} path="recipes" />
                 <Route element={<FramesInventory />} path="frames" />
                 <Route element={<CollectionsPanel />} path="collections" />
                 <Route element={<BrandKitsPanel />} path="brand-kits" />

@@ -10,6 +10,7 @@ import {
 } from "../_lib/assetComments.js";
 import {
   AssetError,
+  deleteAssets,
   deleteView,
   listAssets,
   listVersions,
@@ -120,6 +121,10 @@ async function handleAssets(
     }
     case "assets.version":
       return res.status(200).json(await setVersion(sql, userId, body));
+    case "assets.delete":
+      return res
+        .status(200)
+        .json({ deleted: await deleteAssets(sql, body.urls) });
     case "assets.saveView":
       return res.status(201).json(await saveView(sql, userId, body));
     case "assets.deleteView":

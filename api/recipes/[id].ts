@@ -4,6 +4,7 @@ import {
   MAX_RECIPE_NAME,
 } from "../../config/recipes.js";
 import { getBearerUser } from "../_lib/auth.js";
+import { recipeClientsRequest } from "../_lib/clientRecipes.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
@@ -13,6 +14,7 @@ import {
   type RecipeRow,
   rowToRecipeDto,
 } from "../_lib/recipeStore.js";
+import { originOf } from "../_lib/requestOrigin.js";
 
 /**
  * One recipe: read it, rename it, or remove it from the library.
@@ -20,6 +22,9 @@ import {
  * Admin-only, and **404 rather than 403** for anything that is not the owner's
  * to see — confirming that a recipe exists is itself a leak, which is the rule
  * api/boards/[id].ts already follows for a private board.
+ *
+ * `?part=clients` is who may run it from the client page, and how: the fields
+ * they fill in, their monthly limit, their addresses (_lib/clientRecipes.ts).
  *
  * Editing the *graph* is not done here. A new version is written by saving a
  * fresh selection through POST /api/recipes; this endpoint changes only the
@@ -62,6 +67,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const sql = getSql();
   try {
+    if (req.query.part === "clients") {
+      const answer = await recipeClientsRequest(id, req, originOf(req));
+      return res.status(answer.status).json(answer.body);
+    }
     const row = await loadOne(sql, id);
     if (!row) {
       return res.status(404).json({ error: "Not found" });

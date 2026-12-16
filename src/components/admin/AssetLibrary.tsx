@@ -38,6 +38,7 @@ import { AssetDetail } from "./AssetDetail";
 import { AssetFilterBar } from "./AssetFilterBar";
 import { AssetViews } from "./AssetViews";
 import { exportAssets } from "./assetExport";
+import { useConfirm } from "./ConfirmProvider";
 import { LibraryShare } from "./LibraryShare";
 import { useLibraryKeys } from "./useLibraryKeys";
 import { useLibrarySync } from "./useLibrarySync";
@@ -57,6 +58,7 @@ const PAGE = 120;
  */
 export function AssetLibrary() {
   const [params, setParams] = useSearchParams();
+  const { confirm } = useConfirm();
   const filters = useMemo(() => filtersFromParams(params), [params]);
   const openUrl = params.get("asset");
   const [board, setLayout] = useLayoutParam(params, setParams);
@@ -159,6 +161,37 @@ export function AssetLibrary() {
     } catch (err) {
       setAssets(before);
       toast.error(err instanceof Error ? err.message : "Could not save");
+    }
+  };
+
+  const remove = async (urls: string[]) => {
+    const many = urls.length > 1;
+    const ok = await confirm({
+      confirmLabel: many ? `Delete ${urls.length}` : "Delete",
+      description: `${many ? "They leave" : "It leaves"} the site and every collection, with the status, tags, versions and comments. Boards keep their pictures. This can't be undone.`,
+      destructive: true,
+      title: many ? `Delete ${urls.length} files?` : "Delete this file?",
+    });
+    if (!ok) {
+      return;
+    }
+    try {
+      const deleted = await assetLibraryApi.remove(urls);
+      const gone = new Set(urls);
+      setAssets(
+        (list) => list?.filter((asset) => !gone.has(asset.url)) ?? list
+      );
+      setSelected(
+        (current) => new Set([...current].filter((url) => !gone.has(url)))
+      );
+      if (openUrl && gone.has(openUrl)) {
+        openAsset(null);
+      }
+      toast.success(`Deleted ${deleted} ${deleted === 1 ? "file" : "files"}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete");
+      // An earlier batch may have gone through: show what is really left.
+      void load();
     }
   };
 
@@ -374,6 +407,7 @@ export function AssetLibrary() {
               knownTags={knownTags}
               onChange={(delta) => change([open.url], delta)}
               onClose={() => openAsset(null)}
+              onDelete={() => void remove([open.url])}
               onOpenComments={(openComments) =>
                 setAssets(
                   (list) =>
@@ -396,6 +430,7 @@ export function AssetLibrary() {
           onAddToCollection={addToCollection}
           onChange={(delta) => change(selectedUrls, delta)}
           onClear={() => setSelected(new Set())}
+          onDelete={() => void remove(selectedUrls)}
           onExport={() =>
             exportAssets(
               (assets ?? []).filter((asset) => selected.has(asset.url))

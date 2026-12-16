@@ -2,6 +2,7 @@
 .client-portal {
   display: grid;
   gap: calc(var(--spacing) * 10);
+  width: 100%;
   max-width: 72rem;
   margin-inline: auto;
 }

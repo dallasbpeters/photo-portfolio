@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import { ClientPortal } from "../components/admin/ClientPortal";
+import { ClientRecipes } from "../components/admin/ClientRecipes";
 import { ClientSignIn } from "../components/admin/ClientSignIn";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { MemberBoards } from "../components/admin/MemberBoards";
@@ -29,6 +30,9 @@ export function SharedPage() {
     authStorage.getToken() ? "checking" : "out"
   );
   const [shared, setShared] = useState(0);
+  const [recipes, setRecipes] = useState(0);
+  // Read again when a picture is added, so it shows among the shared files.
+  const [round, setRound] = useState(0);
 
   const check = useCallback(() => {
     sharingApi
@@ -81,8 +85,12 @@ export function SharedPage() {
           ) : null}
           {state === "client" ? (
             <div className="admin-page__member">
-              <ClientPortal onCount={setShared} />
-              <MemberBoards quietWhenEmpty={shared > 0} />
+              <ClientRecipes
+                onCount={setRecipes}
+                onSaved={() => setRound((n) => n + 1)}
+              />
+              <ClientPortal key={round} onCount={setShared} />
+              <MemberBoards quietWhenEmpty={shared + recipes > 0} />
             </div>
           ) : null}
           {state === "admin" ? (

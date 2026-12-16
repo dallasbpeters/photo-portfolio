@@ -6,15 +6,16 @@ import { emailBrand, getSite } from "./site.js";
 
 type Sql = ReturnType<typeof getSql>;
 
-/** The email telling a client a collection was shared with them. */
-export const collectionShareEmail = ({
-  canUpload,
+/** The email telling a client something was shared with them. */
+const shareEmail = ({
+  can,
   name,
   signsIn = false,
   to,
   url,
 }: {
-  canUpload: boolean;
+  /** What they can do with it, to follow "You can". */
+  can: string;
   name: string;
   /** The button is a one-time sign-in link (clientAuth.ts), not the site. */
   signsIn?: boolean;
@@ -22,9 +23,6 @@ export const collectionShareEmail = ({
   url: string;
 }) => {
   const brand = emailBrand(getSite());
-  const can = canUpload
-    ? "comment on each file, approve it or ask for changes, and add files of your own"
-    : "comment on each file, and approve it or ask for changes";
   const subject = `${brand.ownerName} shared "${name}" with you`;
   const signIn = signsIn
     ? `The button signs you in: no password needed. It works once, for three days. After that, sign in on the site with ${to} and ask for a new link.`
@@ -51,11 +49,66 @@ export const collectionShareEmail = ({
   return { html, subject, text };
 };
 
+/** The email telling a client a collection was shared with them. */
+export const collectionShareEmail = ({
+  canUpload,
+  ...rest
+}: Omit<Parameters<typeof shareEmail>[0], "can"> & { canUpload: boolean }) =>
+  shareEmail({
+    ...rest,
+    can: canUpload
+      ? "comment on each file, approve it or ask for changes, and add files of your own"
+      : "comment on each file, and approve it or ask for changes",
+  });
+
+/** The email telling a client they may make pictures with a recipe. */
+export const recipeShareEmail = (
+  input: Omit<Parameters<typeof shareEmail>[0], "can">
+) =>
+  shareEmail({
+    ...input,
+    can: "make your own pictures with it, and keep the ones you like",
+  });
+
+/** How a send went. A failure never undoes the share: it is reported. */
+const outcomeOf = async (send: () => Promise<void>): Promise<ShareEmail> => {
+  try {
+    await send();
+    return "sent";
+  } catch (err) {
+    if (err instanceof EmailNotConfiguredError) {
+      return "not-configured";
+    }
+    console.error("Share email failed", err);
+    return "failed";
+  }
+};
+
+/** Emails a client a recipe was just shared with. */
+export const sendRecipeShareEmail = (
+  sql: Sql,
+  input: { origin: string; recipeId: string; signInUrl?: string; to: string }
+): Promise<ShareEmail> =>
+  outcomeOf(async () => {
+    const [recipe] = (await sql`
+      SELECT name FROM recipes WHERE id = ${input.recipeId} LIMIT 1
+    `) as { name: string }[];
+    await sendEmail({
+      ...recipeShareEmail({
+        name: recipe?.name || "A recipe",
+        signsIn: Boolean(input.signInUrl),
+        to: input.to,
+        url: input.signInUrl ?? `${input.origin}/shared`,
+      }),
+      to: input.to,
+    });
+  });
+
 /**
  * Emails a client a collection was just shared with. A failure never undoes
  * the share: it is reported, so the admin can tell them another way.
  */
-export const sendCollectionShareEmail = async (
+export const sendCollectionShareEmail = (
   sql: Sql,
   input: {
     canUpload: boolean;
@@ -65,8 +118,8 @@ export const sendCollectionShareEmail = async (
     signInUrl?: string;
     to: string;
   }
-): Promise<ShareEmail> => {
-  try {
+): Promise<ShareEmail> =>
+  outcomeOf(async () => {
     const [collection] = (await sql`
       SELECT name FROM collections WHERE id = ${input.collectionId} LIMIT 1
     `) as { name: string }[];
@@ -80,12 +133,4 @@ export const sendCollectionShareEmail = async (
       }),
       to: input.to,
     });
-    return "sent";
-  } catch (err) {
-    if (err instanceof EmailNotConfiguredError) {
-      return "not-configured";
-    }
-    console.error("Collection share email failed", err);
-    return "failed";
-  }
-};
+  });

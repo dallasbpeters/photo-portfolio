@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
+import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import StarIcon from "@hugeicons-pro/core-stroke-standard/StarIcon";
 import Upload01Icon from "@hugeicons-pro/core-stroke-standard/Upload01Icon";
@@ -55,6 +56,7 @@ export function AssetDetail({
   knownTags,
   onChange,
   onClose,
+  onDelete,
   onOpenComments,
   onVersion,
 }: {
@@ -62,6 +64,8 @@ export function AssetDetail({
   knownTags: string[];
   onChange: (change: AssetChange) => void;
   onClose: () => void;
+  /** Asks first, then deletes this file. */
+  onDelete: () => void;
   /** Its open comment threads, as they change. */
   onOpenComments: (open: number) => void;
   /** The asset's file changed: a new version, or an old one brought back. */
@@ -173,6 +177,15 @@ export function AssetDetail({
           variant="ghost"
         >
           <HugeiconsIcon icon={Download01Icon} />
+        </Button>
+        <Button
+          aria-label="Delete this file"
+          onClick={onDelete}
+          size="icon-sm"
+          title="Delete"
+          variant="ghost"
+        >
+          <HugeiconsIcon icon={Delete02Icon} />
         </Button>
         <Button
           aria-label="Close"

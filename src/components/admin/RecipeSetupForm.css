@@ -1,0 +1,58 @@
+/* Opening a recipe to clients: its fields, its limit, then its clients. */
+.recipe-setup {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  max-width: 48rem;
+}
+
+.recipe-setup__fields {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.recipe-setup__field {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.recipe-setup__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+.recipe-setup__row > :first-child {
+  flex: 1 1 14rem;
+}
+
+.recipe-setup__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+.recipe-setup__limit {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  max-width: 18rem;
+}
+
+.recipe-setup__picture {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+.recipe-setup__thumb {
+  object-fit: cover;
+  border-radius: var(--radius-inner);
+}
+
+.recipe-setup__actions {
+  display: flex;
+  justify-content: flex-end;
+}
