@@ -107,11 +107,13 @@
   gap: calc(var(--spacing) * 2);
   align-items: center;
   justify-content: space-between;
+  max-width: 100%;
   min-height: calc(var(--spacing) * 9);
   font-size: var(--text-sm);
 }
 
 .client-area__file span {
+  width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
