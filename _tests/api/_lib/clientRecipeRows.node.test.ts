@@ -27,7 +27,7 @@ const declaredInputs: DeclaredInput[] = [
 const settings = fieldSettingsOf(recipeFieldsOf(graph, declaredInputs), null);
 
 it("hands a node the base prompt, the client's words and their picture", async () => {
-  process.env.FAL_KEY = "test";
+  process.env.FAL_API_KEY = "test";
   const { rows, wires } = runRowsOf(
     { declaredInputs, graph, version: 1 },
     settings,
