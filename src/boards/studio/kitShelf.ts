@@ -20,17 +20,23 @@ import { useKitSvgs } from "../brand/kitSvgs";
  * components are drawn from the kit's components, so neither is removed here.
  */
 export const useKitShelf = (open: boolean) => {
-  const kit = useActiveBrand()?.kit ?? null;
+  const brand = useActiveBrand();
+  const kit = brand?.kit ?? null;
+  // A client is given the brand's files with the brand, and removes none.
+  const client = brand?.client;
   const doc = kit?.resolvedDoc ?? null;
   const svgs = useKitSvgs();
   const { refresh } = useBrandKits();
   const { confirm } = useConfirm();
   const collectionId = doc?.libraryCollectionId ?? null;
-  const { images: library } = useCollectionImages(open ? collectionId : null);
+  const { images: library } = useCollectionImages(
+    open && !client ? collectionId : null
+  );
   const urls = [
     ...new Set([
       ...(doc?.onBrand ?? []),
       ...library.map((item) => item.url),
+      ...(client?.pictures ?? []),
       ...(doc?.logos ?? []).map((logo) => logo.url),
       ...svgs.map((k) => k.url),
     ]),
@@ -79,7 +85,7 @@ export const useKitShelf = (open: boolean) => {
 
   return {
     has: urls.length > 0 || Boolean(collectionId),
-    removable: (url: string) => placeOf(url) !== null,
+    removable: (url: string) => !client && placeOf(url) !== null,
     remove,
     urls,
   };

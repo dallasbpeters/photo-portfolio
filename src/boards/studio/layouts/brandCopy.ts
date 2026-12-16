@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { MARKED } from "../../../../config/brandMarks";
 import type { BrandKit } from "../../../services/brandKitService";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { avatarLogo } from "../socialBrand";
@@ -82,8 +83,6 @@ export interface BrandCopy {
 const NOT_HANDLE = /[^a-z0-9_]/g;
 const WWW = /^www\./;
 const SENTENCE = /(?<=[.!?])\s+|\n+/;
-const MARKED =
-  /^\s*(HEADLINE|TAGLINE|CTA|NAME|TITLE|COMPANY|EMAIL|PHONE|ADDRESS)\s*:\s*(.+)$/gim;
 const MARKED_LINE =
   /^\s*(?:HEADLINE|TAGLINE|CTA|BODY|BIO|NAME|TITLE|COMPANY|EMAIL|PHONE|ADDRESS)\s*:/i;
 const PHOTO = /\.(?:jpe?g|png|webp|avif)(?:$|[?#])/i;

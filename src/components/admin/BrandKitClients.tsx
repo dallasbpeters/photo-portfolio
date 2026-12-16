@@ -1,0 +1,108 @@
+import { X } from "lucide-react";
+import { type FormEvent, useState } from "react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import useSWR from "swr";
+import type { BrandSharing } from "../../../config/clientBrand";
+import { brandSharingApi } from "../../services/clientBrandsApi";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import "./CollectionClients.css";
+
+const EMAILED: Record<string, string> = {
+  failed: "Shared, but the email failed: tell them yourself.",
+  "not-configured": "Shared. Email isn't set up here, so tell them yourself.",
+  sent: "Shared, and emailed.",
+};
+
+/** The brand's clients and decks, read once for both blocks that show them. */
+export const useBrandSharing = (kitId: string) =>
+  useSWR(["brand-sharing", kitId], () => brandSharingApi.load(kitId));
+
+/** Who the whole brand is shared with: their page is /shared. */
+export function BrandKitClients({ kitId }: { kitId: string }) {
+  const { data, error, mutate } = useBrandSharing(kitId);
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const put = (next: BrandSharing) => mutate(next, { revalidate: false });
+
+  const share = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const { emailed, ...next } = await brandSharingApi.share(kitId, email);
+      await put(next);
+      setEmail("");
+      toast.success(emailed ? EMAILED[emailed] : "Already shared");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not share it");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (userId: string) => {
+    try {
+      await put(await brandSharingApi.unshare(kitId, userId));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not take it back");
+    }
+  };
+
+  return (
+    <section aria-label="Clients" className="collection-clients">
+      <p className="collection-clients__hint">
+        {error instanceof Error
+          ? error.message
+          : "Adding someone emails them a link that signs them in. They see the brand guide, every file in this brand on its Library board, the picture tools, its slide decks, and the cards and letterheads you design, where they change only the words. Your reference notes stay with you."}
+      </p>
+      {data && data.clients.length > 0 ? (
+        <ul className="collection-clients__list">
+          {data.clients.map((client) => (
+            <li className="collection-clients__row" key={client.userId}>
+              <span className="collection-clients__email">{client.email}</span>
+              <Button
+                aria-label={`Stop sharing with ${client.email}`}
+                onClick={() => void remove(client.userId)}
+                size="icon-sm"
+                type="button"
+                variant="ghost"
+              >
+                <X size={14} />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <form className="collection-clients__form" onSubmit={share}>
+        <Input
+          aria-label="Client's email"
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="client@example.com"
+          type="email"
+          value={email}
+        />
+        <Button
+          disabled={busy || !email.trim()}
+          size="sm"
+          type="submit"
+          variant="outline"
+        >
+          Share
+        </Button>
+      </form>
+      <p className="collection-clients__hint">
+        <Link to={`/shared?kit=${encodeURIComponent(kitId)}`}>
+          See it as a client
+        </Link>
+        {" · "}
+        <Link
+          to={`/shared?kit=${encodeURIComponent(kitId)}&section=stationery`}
+        >
+          Design cards and letterheads
+        </Link>
+      </p>
+    </section>
+  );
+}

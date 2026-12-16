@@ -15,7 +15,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
-const REPO = "Dallas-Peters-Design-Co/photo-portfolio";
+const REPO = "dallasbpeters/photo-portfolio";
 const PKG = new URL("../package.json", import.meta.url);
 const BUMPS = ["patch", "minor", "major"];
 

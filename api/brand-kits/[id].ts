@@ -12,6 +12,7 @@ import {
   writeKitEdit,
   writeKitVersion,
 } from "../_lib/brandKitStore.js";
+import { brandSharingRequest } from "../_lib/brandSharing.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
@@ -198,6 +199,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const sql = getSql();
   const user = getBearerUser(req.headers.authorization);
   try {
+    // Before every other method: a DELETE here deletes the kit.
+    if (req.query.part === "clients") {
+      if (!user) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const out = await brandSharingRequest(
+        id,
+        req.method,
+        parseJsonBody(req.body),
+        originOf(req)
+      );
+      return res.status(out.status).json(out.body);
+    }
     if (req.method === "GET") {
       return await handleGet(sql, user, id, req, res);
     }

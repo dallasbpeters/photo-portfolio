@@ -24,7 +24,7 @@ import { clamp, text } from "./values.js";
  * Settings kept per Studio picture. Shapes has the most, near 70 (curves,
  * connections, symmetry, text); a recipe cut short loses the last ones.
  */
-const MAX_SETTINGS = 120;
+const MAX_SETTINGS = 200;
 const MAX_SETTING_TEXT = 500;
 /**
  * Settings longer than most: a mosaic's hand-painted tiles (a few thousand

@@ -68,6 +68,7 @@
 
 /* A board card is a compact row: a short picture, then its name. */
 .asset-board__cards .asset-tile__frame {
+  width: 100%;
   height: calc(var(--spacing) * 28);
 }
 

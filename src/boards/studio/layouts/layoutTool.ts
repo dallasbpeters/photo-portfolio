@@ -169,6 +169,8 @@ const LANDSCAPE = 1.4;
 export const MAX_PHOTOS = 8;
 export const DEFAULT_FACE = "DM Sans";
 const DEFAULT_WEIGHT = 800;
+/** The body's weight: regular, unless another is picked. */
+const bodyWeightOf = (v: StudioValues): number => Number(v.bodyWeight) || 400;
 
 /**
  * Waits for a layout's faces, for a drawing that has to have its words (a
@@ -181,7 +183,7 @@ export const layoutFontsReady = async (
   const weight = Number(v.headWeight) || brand?.headWeight || DEFAULT_WEIGHT;
   const faces: [string, number][] = [
     [String(v.headFont || brand?.headFont || DEFAULT_FACE), weight],
-    [String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400],
+    [String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), bodyWeightOf(v)],
   ];
   await Promise.all(
     faces.map(async ([family, w]) => {
@@ -239,7 +241,10 @@ export const kitOf = (
       numOr(v.headTrack, 0) / 1000
     ),
     withTrack(
-      faced(String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400),
+      faced(
+        String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE),
+        bodyWeightOf(v)
+      ),
       numOr(v.bodyTrack, 0) / 1000
     ),
     u * scale,
@@ -402,6 +407,18 @@ export const copyParams = (
         key: "bodyFont",
         label: "Body font",
         type: "font",
+      },
+      {
+        default: "",
+        key: "bodyWeight",
+        label: "Body weight",
+        options: [
+          { label: "Regular", value: "" },
+          { label: "Light", value: "300" },
+          { label: "Medium", value: "500" },
+          { label: "Bold", value: "700" },
+        ],
+        type: "select",
       },
       ...BODY_SIZE,
       tracking("bodyTrack", "Body letter spacing"),

@@ -8,6 +8,7 @@ import {
 } from "../../config/clientPortal.js";
 import { addComment, listComments, resolveComment } from "./assetComments.js";
 import { AssetError, type Sql, updateAssets } from "./assetLibrary.js";
+import { isInSharedBrand } from "./brandBoard.js";
 import { inviteClient } from "./clientAuth.js";
 import { addClientFile, isClientUpload } from "./clientFiles.js";
 import { stepRun } from "./clientRecipeRun.js";
@@ -236,7 +237,7 @@ const listPortal = async (
   }));
 };
 
-/** Whether the file is in a collection shared with this client. */
+/** Whether the file is in a collection or a brand shared with this client. */
 const sees = async (sql: Sql, userId: string, url: unknown) => {
   if (typeof url !== "string" || !url) {
     return false;
@@ -247,7 +248,7 @@ const sees = async (sql: Sql, userId: string, url: unknown) => {
     WHERE m.user_id = ${userId} AND i.url = ${url}
     LIMIT 1
   `) as unknown[];
-  return rows.length > 0;
+  return rows.length > 0 || (await isInSharedBrand(sql, userId, url));
 };
 
 /** The file a comment is on, so a reply or a resolve can be checked. */

@@ -1,0 +1,160 @@
+import type { AssetStatus } from "../../config/assetLibrary";
+import type {
+  BrandFile,
+  BrandSharing,
+  ClientHome,
+  DeckCopy,
+  DeckKind,
+  Stationery,
+} from "../../config/clientBrand";
+import type { Board } from "../types";
+import type { BrandKit } from "./brandKitService";
+import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
+import type { ShareEmail } from "./sharingService";
+
+/**
+ * A brand shared with its clients: the client's own area
+ * (api/_lib/clientBrands.ts) and the admin's sharing of it
+ * (api/_lib/brandSharing.ts).
+ */
+
+const call = async <T>(
+  path: string,
+  fallback: string,
+  body?: Record<string, unknown>
+): Promise<T> => {
+  const res = await fetch(`${apiBase()}/api/${path}`, {
+    body: body ? JSON.stringify(body) : undefined,
+    headers: jsonHeaders(),
+    method: body ? "POST" : "GET",
+  });
+  if (!res.ok) {
+    throw new Error(await readPageError(res, fallback));
+  }
+  return (res.status === 204 ? null : await res.json()) as T;
+};
+
+const brandPath = (kitId: string, part = ""): string =>
+  `collections?portal=brand&kit=${encodeURIComponent(kitId)}${part}`;
+
+const sharingPath = (kitId: string): string =>
+  `brand-kits/${encodeURIComponent(kitId)}?part=clients`;
+
+/** The client's side. */
+export const clientBrandsApi = {
+  /** The words clients put in the brand's canvas designs. */
+  copies: (kitId: string) =>
+    call<DeckCopy[]>(brandPath(kitId, "&copies=1"), "Could not load them"),
+  deck: (id: string) =>
+    call<Board>(
+      `collections?portal=deck&id=${encodeURIComponent(id)}`,
+      "Could not load the slides"
+    ),
+  deleteCopy: (kitId: string, id: string) =>
+    call<null>("collections", "Could not delete it", {
+      action: "portal.copyDelete",
+      id,
+      kitId,
+    }),
+  deleteStationery: (kitId: string, id: string) =>
+    call<null>("collections", "Could not delete it", {
+      action: "portal.stationeryDelete",
+      id,
+      kitId,
+    }),
+  designMd: async (kitId: string): Promise<string> =>
+    (
+      await call<{ markdown: string }>(
+        brandPath(kitId, "&design=1"),
+        "Couldn't make the DESIGN.md"
+      )
+    ).markdown,
+  files: (kitId: string) =>
+    call<BrandFile[]>(brandPath(kitId, "&files=1"), "Could not load the files"),
+  /** `kitId` is the one brand an admin looks at. */
+  home: (kitId: string | null) =>
+    call<ClientHome>(
+      `collections?portal=home${kitId ? `&kit=${encodeURIComponent(kitId)}` : ""}`,
+      "Could not load your brand"
+    ),
+  kit: (kitId: string) =>
+    call<BrandKit>(brandPath(kitId), "Could not load the brand"),
+  /** Keeps a picture made in the client area among the brand's files. */
+  made: (
+    kitId: string,
+    file: { height: number; title: string; url: string; width: number }
+  ) =>
+    call<{ url: string }>("collections", "Could not save the picture", {
+      action: "portal.made",
+      kitId,
+      ...file,
+    }),
+  move: (kitId: string, urls: string[], status: AssetStatus) =>
+    call<{ urls: string[] }>("collections", "Could not move it", {
+      action: "portal.move",
+      kitId,
+      status,
+      urls,
+    }),
+  saveCopy: (
+    kitId: string,
+    copy: Pick<DeckCopy, "deckId" | "name" | "words"> & { id?: string }
+  ) =>
+    call<{ id: string }>("collections", "Could not save it", {
+      action: "portal.copySave",
+      kitId,
+      ...copy,
+    }),
+  saveStationery: (
+    kitId: string,
+    item: Pick<Stationery, "kind" | "name" | "sides"> & {
+      /** The design a client's new copy starts from. */
+      from?: string;
+      id?: string;
+    }
+  ) =>
+    call<{ id: string }>("collections", "Could not save it", {
+      action: "portal.stationerySave",
+      kitId,
+      ...item,
+    }),
+  stationery: (kitId: string) =>
+    call<Stationery[]>(
+      brandPath(kitId, "&stationery=1"),
+      "Could not load the cards and letterheads"
+    ),
+};
+
+/** The admin's side. */
+export const brandSharingApi = {
+  addDeck: (
+    kitId: string,
+    boardId: string,
+    name?: string,
+    kind: DeckKind = "slides"
+  ) =>
+    call<BrandSharing>(sharingPath(kitId), "Could not add the slide deck", {
+      action: "addDeck",
+      boardId,
+      kind,
+      name,
+    }),
+  load: (kitId: string) =>
+    call<BrandSharing>(sharingPath(kitId), "Could not load the clients"),
+  removeDeck: (kitId: string, deckId: string) =>
+    call<BrandSharing>(sharingPath(kitId), "Could not take it off", {
+      action: "removeDeck",
+      deckId,
+    }),
+  share: (kitId: string, email: string) =>
+    call<BrandSharing & { emailed?: ShareEmail }>(
+      sharingPath(kitId),
+      "Could not share it",
+      { action: "share", email }
+    ),
+  unshare: (kitId: string, userId: string) =>
+    call<BrandSharing>(sharingPath(kitId), "Could not take it back", {
+      action: "unshare",
+      userId,
+    }),
+};

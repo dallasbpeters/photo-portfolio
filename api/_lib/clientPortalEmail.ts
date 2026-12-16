@@ -70,6 +70,15 @@ export const recipeShareEmail = (
     can: "make your own pictures with it, and keep the ones you like",
   });
 
+/** The email telling a client a whole brand was shared with them. */
+export const brandShareEmail = (
+  input: Omit<Parameters<typeof shareEmail>[0], "can">
+) =>
+  shareEmail({
+    ...input,
+    can: "see the brand guide, download its files and slide decks, and make business cards and letterheads",
+  });
+
 /** How a send went. A failure never undoes the share: it is reported. */
 const outcomeOf = async (send: () => Promise<void>): Promise<ShareEmail> => {
   try {
@@ -83,6 +92,26 @@ const outcomeOf = async (send: () => Promise<void>): Promise<ShareEmail> => {
     return "failed";
   }
 };
+
+/** Emails a client a brand was just shared with. */
+export const sendBrandShareEmail = (
+  sql: Sql,
+  input: { kitId: string; origin: string; signInUrl?: string; to: string }
+): Promise<ShareEmail> =>
+  outcomeOf(async () => {
+    const [kit] = (await sql`
+      SELECT name FROM brand_kits WHERE id = ${input.kitId} LIMIT 1
+    `) as { name: string }[];
+    await sendEmail({
+      ...brandShareEmail({
+        name: kit?.name || "Your brand",
+        signsIn: Boolean(input.signInUrl),
+        to: input.to,
+        url: input.signInUrl ?? `${input.origin}/shared`,
+      }),
+      to: input.to,
+    });
+  });
 
 /** Emails a client a recipe was just shared with. */
 export const sendRecipeShareEmail = (

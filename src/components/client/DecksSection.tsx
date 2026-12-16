@@ -1,0 +1,240 @@
+import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import useSWR, { useSWRConfig } from "swr";
+import type { ClientDeck } from "../../../config/clientBrand";
+import { deckSlides } from "../../boards/present/deckSlides";
+import { FrameSlide } from "../../boards/present/FrameSlide";
+import { PresentDeck } from "../../boards/present/PresentDeck";
+import type { BrandKit } from "../../services/brandKitService";
+import {
+  brandSharingApi,
+  clientBrandsApi,
+} from "../../services/clientBrandsApi";
+import { Button, buttonVariants } from "../ui/button";
+import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
+import { DeckFill } from "./DeckFill";
+import { openCount } from "./deckWords";
+import { canvasLink } from "./makeCanvasDesign";
+import { useDeckDownload } from "./useDeckDownload";
+
+const isHome = (key: unknown) => Array.isArray(key) && key[0] === "client-home";
+
+/**
+ * The brand's slide decks: watch one, take it as PowerPoint or PDF, or fill
+ * in a copy with your own words. The studio (`designer`) makes a deck here and
+ * designs it in the canvas editor, where each frame is a slide.
+ */
+export function DecksSection({
+  decks,
+  designer = false,
+  kit,
+  kitId,
+}: {
+  decks: ClientDeck[];
+  designer?: boolean;
+  /** The brand's kit, once loaded: a new deck is made in its look. */
+  kit?: BrandKit;
+  kitId: string;
+}) {
+  const { mutate } = useSWRConfig();
+  const copies = useCopies(kitId);
+  const [filling, setFilling] = useState<Opened | null>(null);
+  const [making, setMaking] = useState<string | null>(null);
+
+  const make = async () => {
+    if (!kit) {
+      return;
+    }
+    const title = `${kit.name} slides`;
+    setMaking("Starting…");
+    try {
+      const { makeDeck } = await import("../brandGuide/makeDeck");
+      const boardId = await makeDeck(kit, title, (done, total) =>
+        setMaking(`Slide ${Math.min(done + 1, total)} of ${total}`)
+      );
+      await brandSharingApi.addDeck(kit.id, boardId, title);
+      await mutate(isHome);
+      toast.success("Made. Press Design to change its slides.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not make the deck");
+    } finally {
+      setMaking(null);
+    }
+  };
+
+  if (filling) {
+    return (
+      <DeckFill
+        copy={filling.copy}
+        deck={filling.deck}
+        kitId={kitId}
+        onClose={() => setFilling(null)}
+        onSaved={() => copies.mutate()}
+      />
+    );
+  }
+  return (
+    <section className="client-area__section">
+      <header className="client-area__head">
+        <h2 className="client-area__title">Slides</h2>
+        {designer ? (
+          <div className="client-area__actions">
+            <Button
+              disabled={!kit || making !== null}
+              onClick={() => void make()}
+              type="button"
+            >
+              {making ?? "New slide deck"}
+            </Button>
+          </div>
+        ) : null}
+      </header>
+      {decks.length === 0 ? (
+        <p className="client-portal__note">
+          None yet. Make one: it starts in the brand's look, and you design each
+          slide on the canvas.
+        </p>
+      ) : null}
+      {decks.map((deck) => (
+        <DeckView
+          deck={deck}
+          designer={designer}
+          key={deck.id}
+          onFill={() => setFilling({ deck })}
+        />
+      ))}
+      <CopiesOnly
+        decks={decks}
+        designer={designer}
+        kitId={kitId}
+        onOpen={setFilling}
+      />
+    </section>
+  );
+}
+
+/** The copies filled in from these decks; the decks themselves are above. */
+function CopiesOnly(props: Parameters<typeof CanvasDesigns>[0]) {
+  const { data } = useCopies(props.kitId);
+  const any = data?.some((copy) =>
+    props.decks.some((deck) => deck.id === copy.deckId)
+  );
+  return any ? <CanvasDesigns {...props} copiesOnly /> : null;
+}
+
+function DeckView({
+  deck,
+  designer,
+  onFill,
+}: {
+  deck: ClientDeck;
+  designer: boolean;
+  onFill: () => void;
+}) {
+  const [playing, setPlaying] = useState(false);
+  const { download, progress } = useDeckDownload();
+  const { data, error } = useSWR(["client-deck", deck.id], () =>
+    clientBrandsApi.deck(deck.id)
+  );
+  const slides = useMemo(() => deckSlides(data?.items ?? []), [data]);
+  const open = useMemo(() => openCount(data?.items ?? []), [data]);
+  const load = () => clientBrandsApi.deck(deck.id);
+  const ready = slides.length > 0 && progress === null;
+  let note = "Loading the slides…";
+  if (error) {
+    note = "The slides couldn't be loaded.";
+  } else if (data) {
+    note = `${slides.length} ${slides.length === 1 ? "slide" : "slides"}`;
+  }
+  return (
+    <article className="client-portal__collection">
+      <header className="client-portal__head">
+        <div>
+          <h3 className="client-portal__name">{deck.name}</h3>
+          <p className="client-portal__note" role="status">
+            {progress ?? note}
+          </p>
+        </div>
+        <div className="client-area__actions">
+          {designer && deck.boardId ? (
+            <Link
+              className={buttonVariants({ size: "sm", variant: "ghost" })}
+              to={canvasLink(deck.boardId)}
+            >
+              Design
+            </Link>
+          ) : null}
+          {open > 0 ? (
+            <Button
+              disabled={!ready}
+              onClick={onFill}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              Fill in
+            </Button>
+          ) : null}
+          <Button
+            disabled={!ready}
+            onClick={() => void download(deck.name, "pdf", load)}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            PDF
+          </Button>
+          <Button
+            disabled={!ready}
+            onClick={() => void download(deck.name, "pptx", load)}
+            size="sm"
+            type="button"
+          >
+            PowerPoint
+          </Button>
+          <Button
+            disabled={!ready}
+            onClick={() => setPlaying(true)}
+            size="sm"
+            type="button"
+            variant="default"
+          >
+            Present
+          </Button>
+        </div>
+      </header>
+      {designer && data && open === 0 ? (
+        <p className="client-portal__note">
+          No words here are open to clients yet. In the canvas editor,
+          right-click a text and pick "Let visitors and clients edit these
+          words".
+        </p>
+      ) : null}
+      <ul className="client-portal__grid">
+        {slides.map((slide) =>
+          slide.kind === "frame" ? (
+            <li
+              className="client-area__slide"
+              key={slide.frame.id}
+              style={{
+                aspectRatio: `${slide.frame.width} / ${slide.frame.height}`,
+              }}
+            >
+              <FrameSlide frame={slide.frame} layers={slide.layers} />
+            </li>
+          ) : null
+        )}
+      </ul>
+      {playing
+        ? createPortal(
+            <div className="board-fixed">
+              <PresentDeck onExit={() => setPlaying(false)} slides={slides} />
+            </div>,
+            document.body
+          )
+        : null}
+    </article>
+  );
+}

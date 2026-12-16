@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useConfirm } from "../../components/admin/ConfirmProvider";
+import { useActiveBrand } from "../brand/ActiveBrand";
 import { lookOf, presetsApi, usePresets } from "./presets";
 import { type StudioValues, withColorKeys } from "./types";
 
@@ -33,7 +34,9 @@ export function PresetBar({
   values: StudioValues;
 }) {
   const { confirm, prompt } = useConfirm();
-  const { drop, keep, presets } = usePresets(tool);
+  // A client has the tool's own looks; saved settings are the studio's.
+  const client = Boolean(useActiveBrand()?.client);
+  const { drop, keep, presets } = usePresets(tool, !client);
   const now = JSON.stringify(lookOf(values));
   const current = presets.find((p) => JSON.stringify(lookOf(p.values)) === now);
   // The closed trigger shows the label, not the raw id or "look:N".
@@ -85,6 +88,9 @@ export function PresetBar({
     }
   };
 
+  if (client && looks.length === 0) {
+    return null;
+  }
   return (
     <div className="studio__field studio-presets">
       <span>Saved settings</span>
@@ -143,14 +149,16 @@ export function PresetBar({
             ) : null}
           </SelectContent>
         </Select>
-        <button
-          className="studio__button"
-          onClick={() => void saveAs()}
-          title="Save the settings as they are now, by name"
-          type="button"
-        >
-          <Save size={14} /> Save
-        </button>
+        {client ? null : (
+          <button
+            className="studio__button"
+            onClick={() => void saveAs()}
+            title="Save the settings as they are now, by name"
+            type="button"
+          >
+            <Save size={14} /> Save
+          </button>
+        )}
         {current ? (
           <button
             aria-label={`Delete ${current.name}`}

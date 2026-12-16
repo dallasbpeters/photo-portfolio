@@ -2,6 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import type { BrandCopy } from "./layouts/brandCopy";
 import type { ImageTool, StudioValues } from "./types";
 
+/** A picture fetched to a local copy, so its pixels can be read. */
+export const loadPicture = async (url: string): Promise<HTMLImageElement> => {
+  const res = await fetch(url, { mode: "cors" });
+  if (!res.ok) {
+    throw new Error("unavailable");
+  }
+  const img = new Image();
+  img.src = URL.createObjectURL(await res.blob());
+  await img.decode();
+  return img;
+};
+
 /**
  * The picture a tool starts with when none has been chosen: the brand's
  * logo or photograph (ImageTool.brandImage). Fetched to a local copy, as

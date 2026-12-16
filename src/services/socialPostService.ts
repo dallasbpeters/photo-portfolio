@@ -3,6 +3,7 @@ import { clientSocialPath } from "../../config/kitSlug";
 import type { KitSocial, PinBoard, SocialPost } from "../../config/socialPost";
 import type { Board } from "../types";
 import type { BrandKit } from "./brandKitService";
+import { fetchGuidePart, type GuideReader, guideReader } from "./guideReader";
 import {
   apiBase,
   boardsApi,
@@ -25,21 +26,11 @@ export const setSocialClient = (token: string | null) => {
   clientToken = token;
 };
 
-/**
- * The public guide being read with no sign-in (useGuideKit). Its posts'
- * boards are private, so they come through the guide's own route, which
- * serves only the posts' frames.
- */
-let publicGuide: string | null = null;
-export const setPublicGuide = (slug: string | null) => {
-  publicGuide = slug;
-};
-/** The public guide being read with no sign-in, or null. */
-export const publicGuideSlug = () => publicGuide;
-
-const publicGuideBoard = async (slug: string, boardId: string) => {
-  const res = await fetch(
-    `${apiBase()}/api/brand-kits?guide=${encodeURIComponent(slug)}&board=${encodeURIComponent(boardId)}`
+/** A board a guide's reader sees, its posts' and pages' frames only. */
+const guideBoard = async (reader: GuideReader, boardId: string) => {
+  const res = await fetchGuidePart(
+    reader,
+    `board=${encodeURIComponent(boardId)}`
   );
   if (!res.ok) {
     throw new Error(await readPageError(res, "Couldn't load the post"));
@@ -241,7 +232,6 @@ export const readPostBoard = (boardId: string): Promise<Board> => {
   if (clientToken) {
     return clientSocialApi.board(clientToken, boardId);
   }
-  return publicGuide
-    ? publicGuideBoard(publicGuide, boardId)
-    : boardsApi.get(boardId);
+  const reader = guideReader();
+  return reader ? guideBoard(reader, boardId) : boardsApi.get(boardId);
 };

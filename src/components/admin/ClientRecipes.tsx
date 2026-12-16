@@ -2,7 +2,6 @@ import { Check, Download, Plus, Upload } from "lucide-react";
 import {
   type ChangeEvent,
   type FormEvent,
-  useEffect,
   useId,
   useRef,
   useState,
@@ -39,24 +38,8 @@ type Save = (
  * The client's own place to make pictures: each recipe shared with them, as
  * the few fields that are theirs, with everything they have made under it.
  */
-export function ClientRecipes({
-  onCount,
-  onSaved,
-}: {
-  /** How many recipes are shared, once known. */
-  onCount?: (count: number) => void;
-  /** A picture went into one of their collections. */
-  onSaved?: () => void;
-}) {
+export function ClientRecipes() {
   const { list, save, start } = useClientRecipes();
-  const count = list?.recipes.length;
-  const report = useRef(onCount);
-  report.current = onCount;
-  useEffect(() => {
-    if (count !== undefined) {
-      report.current?.(count);
-    }
-  }, [count]);
 
   if (!list?.recipes.length) {
     return null;
@@ -68,11 +51,7 @@ export function ClientRecipes({
         <RecipeView
           key={recipe.id}
           libraries={list.libraries}
-          onSave={async (run, url, collectionId) => {
-            const library = await save(run, url, collectionId);
-            onSaved?.();
-            return library;
-          }}
+          onSave={save}
           onStart={(inputs) => start(recipe.id, inputs)}
           recipe={recipe}
         />
