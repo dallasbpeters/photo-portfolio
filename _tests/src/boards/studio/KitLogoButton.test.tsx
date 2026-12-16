@@ -64,6 +64,11 @@ it("saves the animated logo, clouds and all, from its own button", async () => {
       ?.click();
     await new Promise((done) => setTimeout(done, 50));
   });
+  // The save reads the drawing and uploads it; on a slow machine that takes
+  // longer than the pause above.
+  await vi.waitFor(() => expect(saved.length).toBeGreaterThan(0), {
+    timeout: 5000,
+  });
   expect(uploaded[0]).toContain("data-viaskai-reveal");
   expect(uploaded[0]).toContain("<style");
   expect(saved[0]?.[0]).toMatchObject({

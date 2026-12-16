@@ -27,6 +27,7 @@ import { ConceptItemFrame } from "./ConceptItemFrame";
 import { ImagePreview, LogoPreview, VideoPreview } from "./ConceptMediaPreview";
 import { ConceptTooltip } from "./ConceptTooltip";
 import { ConceptWords } from "./ConceptWords";
+import { orderedListItems } from "./conceptListItems";
 import { conceptMenuProps } from "./conceptMenuStyle";
 import { marksFor, useSequenceMarks } from "./conceptSequence";
 import { FramerFrame } from "./FramerFrame";
@@ -43,20 +44,6 @@ import { ReviewCanvasComponent } from "./ReviewCanvasComponent";
 import { useConceptFont } from "./useConceptFont";
 
 const ICON_SUFFIX = /Icon$/;
-const LIST_ITEM_BREAK = /\r?\n/;
-const orderedListItems = (text: string): { key: string; text: string }[] => {
-  const occurrences = new Map<string, number>();
-  return text
-    .split(LIST_ITEM_BREAK)
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .map((item) => {
-      const occurrence = occurrences.get(item) ?? 0;
-      occurrences.set(item, occurrence + 1);
-      return { key: `${item}-${occurrence}`, text: item };
-    });
-};
-
 /**
  * An input, with its icon inside the field when it has one: the box carries
  * the input's look, and the bare text field sits beside the icon within it.
@@ -163,14 +150,19 @@ function MenuPreview({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="concept-menu-trigger"
-        style={{
-          ...style,
-          alignItems: "center",
-          cursor: "pointer",
-          display: "inline-flex",
-          gap: Math.round(element.fontSize * 0.4),
-        }}
+        render={
+          <button
+            className="concept-menu-trigger"
+            style={{
+              ...style,
+              alignItems: "center",
+              cursor: "pointer",
+              display: "inline-flex",
+              gap: Math.round(element.fontSize * 0.4),
+            }}
+            type="button"
+          />
+        }
       >
         {text}
         <ChevronDown aria-hidden size={element.fontSize} />

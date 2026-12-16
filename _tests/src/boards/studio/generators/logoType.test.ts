@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { MAX_LOGOS } from "../../../../../config/brandKit.js";
 import {
   logoTypeStill,
   logoTypeTool,
@@ -93,8 +94,10 @@ it("adds a logo to the kit under a name of its own, and refuses a full kit", () 
     "https://x.test/n.svg"
   );
   expect(next.map((l) => l.label)).toEqual(["Logo type", "Logo type 2"]);
-  const full = Array.from({ length: 8 }, (_, i) => logo(`L${i}`));
-  expect(() => withNewLogo(full, "Logo type", "u")).toThrow("holds 8 logos");
+  const full = Array.from({ length: MAX_LOGOS }, (_, i) => logo(`L${i}`));
+  expect(() => withNewLogo(full, "Logo type", "u")).toThrow(
+    `holds ${MAX_LOGOS} logos`
+  );
   const first = withNewLogo(
     [logo("Old")],
     "Logo type",

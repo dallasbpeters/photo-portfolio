@@ -1,6 +1,6 @@
 import "../../../../src/index.css";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { ExportMenu } from "../../../../src/boards/creative/ExportMenu";
@@ -11,7 +11,23 @@ import type { BoardItem } from "../../../../src/types";
  * there closed the menu and the choice went with it.
  */
 
-afterEach(() => document.body.replaceChildren());
+// Unmount before the page is emptied: React taking a menu out of a body that
+// has already lost it throws, after the test, as an unhandled error.
+const roots: Root[] = [];
+const rootIn = (host: HTMLElement): Root => {
+  const root = createRoot(host);
+  roots.push(root);
+  return root;
+};
+
+afterEach(async () => {
+  await act(() => {
+    for (const root of roots.splice(0)) {
+      root.unmount();
+    }
+  });
+  document.body.replaceChildren();
+});
 
 it("keeps the menu open and the 4K size when 4K is picked", async () => {
   const host = document.createElement("div");
@@ -24,7 +40,7 @@ it("keeps the menu open and the 4K size when 4K is picked", async () => {
     width: 1920,
   } as BoardItem;
   await act(() =>
-    createRoot(host).render(
+    rootIn(host).render(
       <ExportMenu
         frame={frame}
         items={[frame]}
@@ -61,7 +77,7 @@ it("still closes on a press away from it", async () => {
     width: 1920,
   } as BoardItem;
   await act(() =>
-    createRoot(host).render(
+    rootIn(host).render(
       <ExportMenu
         frame={frame}
         items={[frame]}
