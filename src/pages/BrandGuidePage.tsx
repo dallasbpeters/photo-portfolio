@@ -22,6 +22,7 @@ import {
 } from "../components/brandGuide/GuideGuidelines";
 import { GuideHero } from "../components/brandGuide/GuideHero";
 import { sectionHasSlots } from "../components/brandGuide/GuideHub";
+import { IconsSection } from "../components/brandGuide/GuideIcons";
 import {
   DownloadsHub,
   ImageryHub,
@@ -63,6 +64,7 @@ const LIGHT_LOGO = /light/i;
 
 /** The page in three parts, each listing its sections in reading order. */
 const guideParts = (
+  hasIcons: boolean,
   hasShaders: boolean,
   hasPages: boolean,
   hasMotion: boolean,
@@ -91,6 +93,7 @@ const guideParts = (
       { id: "logo", label: "Logo" },
       { id: "type", label: "Typography" },
       { id: "color", label: "Color" },
+      ...(hasIcons ? [{ id: "icons", label: "Icons" }] : []),
       { id: "imagery", label: "Imagery" },
       ...(hasShaders ? [{ id: "shaders", label: "Shaders" }] : []),
       ...(hasMotion ? [{ id: "motion", label: "Motion" }] : []),
@@ -214,6 +217,7 @@ export function BrandGuidePage() {
   } as React.CSSProperties;
 
   const parts = guideParts(
+    Boolean(doc.icons),
     doc.shaders.length > 0,
     hasPages,
     doc.motion.length > 0,
@@ -291,6 +295,7 @@ export function BrandGuidePage() {
           <LogoHub doc={doc} />
           <TypeHub doc={doc} />
           <ColorHub brand={kit.name} doc={doc} />
+          <IconsSection set={doc.icons} />
           <ImageryHub doc={doc} />
           {doc.shaders.length > 0 ? (
             <section className="guide-sec" id="shaders">
