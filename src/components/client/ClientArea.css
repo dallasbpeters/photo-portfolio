@@ -169,3 +169,23 @@
   overflow: hidden;
   background: #fff;
 }
+
+/*
+ * The Studio's tools on this dark page. Their colors are read from the theme
+ * names, which are settled at the root from the light board: named again here,
+ * so they follow `.board-fixed`.
+ */
+.client-tools {
+  --color-board-ink: var(--board-ink);
+  --color-board-panel: var(--board-panel);
+  --color-board-surface: var(--board-surface);
+}
+
+/* Room for the frame drawn around the preview, outside its own box. */
+.client-tools .studio-image-pick__tool-view {
+  padding: calc(var(--spacing) * 4);
+}
+
+.client-tools .studio-image-pick .studio__blurb {
+  margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
+}

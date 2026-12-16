@@ -17,11 +17,13 @@ export type OutlineFontResult =
   | { error: string; ok: false; status: 400 | 404 | 422 };
 
 const FONT_URL =
-  /url\(\s*['"]?([^'")]+)['"]?\s*\)\s*format\(\s*['"]?([a-z-]+)['"]?\s*\)/gi;
+  /url\(\s*['"]?([^'")]+)['"]?\s*\)\s*format\(\s*['"]?([a-z0-9-]+)['"]?\s*\)/gi;
 const BARE_URL =
   /url\(\s*['"]?(https:\/\/fonts\.gstatic\.com\/[^'")]+)['"]?\s*\)/i;
 /** Formats opentype.js reads: not WOFF2. */
 const READABLE = new Set(["truetype", "opentype", "woff"]);
+/** The first four bytes of a WOFF2 file: "wOF2". */
+const WOFF2_MARK = 0x77_4f_46_32;
 const MAX_FONT_BYTES = 8_000_000;
 
 const fetchBytes = async (url: string): Promise<OutlineFontResult> => {
@@ -46,6 +48,42 @@ const fetchBytes = async (url: string): Promise<OutlineFontResult> => {
     contentType: url.endsWith(".woff") ? "font/woff" : "font/ttf",
     ok: true,
   };
+};
+
+/**
+ * A WOFF2 file unpacked to the plain font inside it, which opentype.js reads.
+ * The unpacker is loaded only when one is met: most faces never need it.
+ */
+export const unpackWoff2 = async (bytes: ArrayBuffer): Promise<ArrayBuffer> => {
+  const { default: woff2 } = await import("wawoff2");
+  const plain = await woff2.decompress(new Uint8Array(bytes));
+  // A copy: what comes back is a view on the unpacker's own memory.
+  return new Uint8Array(plain).buffer;
+};
+
+/** An uploaded file, unpacked when it is WOFF2. */
+const fetchUpload = async (url: string): Promise<OutlineFontResult> => {
+  const found = await fetchBytes(url);
+  if (
+    !found.ok ||
+    found.bytes.byteLength < 4 ||
+    new DataView(found.bytes).getUint32(0) !== WOFF2_MARK
+  ) {
+    return found;
+  }
+  try {
+    return {
+      bytes: await unpackWoff2(found.bytes),
+      contentType: "font/ttf",
+      ok: true,
+    };
+  } catch {
+    return {
+      error: "This uploaded font file couldn't be read. Upload it again.",
+      ok: false,
+      status: 422,
+    };
+  }
 };
 
 /** Google's static TrueType for a family at a weight, nearest it has. */
@@ -111,8 +149,8 @@ const FACE_ITALIC = /font-style:\s*italic/i;
 
 /**
  * A kit's uploaded face (config/fontUpload.ts): its own stylesheet lists one
- * file per cut, so the nearest cut in a format opentype.js reads is taken.
- * A family uploaded as WOFF2 only can't be outlined.
+ * file per cut, so the nearest cut is taken: at the same weight, one in a
+ * format opentype.js reads before a WOFF2, which has to be unpacked first.
  */
 const uploadedFile = async (
   cssUrl: string,
@@ -124,10 +162,12 @@ const uploadedFile = async (
   const cuts = [...css.matchAll(FACE_RULE)].flatMap(([, body = ""]) => {
     const [, url = "", format = ""] =
       new RegExp(FONT_URL.source, "i").exec(body) ?? [];
-    return BLOB_FILE.test(url) && READABLE.has(format.toLowerCase())
+    const packed = format.toLowerCase() === "woff2";
+    return BLOB_FILE.test(url) && (packed || READABLE.has(format.toLowerCase()))
       ? [
           {
             italic: FACE_ITALIC.test(body),
+            packed,
             url,
             weight: Number(FACE_WEIGHT.exec(body)?.[1] ?? 400),
           },
@@ -137,13 +177,14 @@ const uploadedFile = async (
   const [best] = cuts.sort(
     (a, b) =>
       Number(a.italic !== italic) - Number(b.italic !== italic) ||
-      Math.abs(a.weight - weight) - Math.abs(b.weight - weight)
+      Math.abs(a.weight - weight) - Math.abs(b.weight - weight) ||
+      Number(a.packed) - Number(b.packed)
   );
   return best
-    ? fetchBytes(best.url)
+    ? fetchUpload(best.url)
     : {
         error:
-          "This uploaded font has no TTF, OTF or WOFF file to outline. Upload one of those beside the WOFF2.",
+          "This uploaded font has no font file to outline. Upload it again.",
         ok: false,
         status: 422,
       };

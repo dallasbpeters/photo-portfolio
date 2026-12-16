@@ -6,6 +6,7 @@ import {
   STATIONERY_SIDES,
   type Stationery,
 } from "../../../config/clientBrand";
+import { FixedBrand } from "../../boards/brand/ActiveBrand";
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
 import { saveBlob } from "../../boards/studio/render";
 import { StudioPreview } from "../../boards/studio/StudioPreview";
@@ -15,6 +16,7 @@ import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { StationeryDesign } from "./StationeryDesign";
 import { StationeryFields } from "./StationeryFields";
 import {
   brandOf,
@@ -31,15 +33,24 @@ import "./Stationery.css";
 
 const NOT_FILE = /[^\w.-]+/g;
 
-type Draft = Omit<Stationery, "id" | "updatedAt"> & { id?: string };
+export type Draft = Omit<Stationery, "id" | "updatedAt"> & {
+  /** The design this new copy starts from. */
+  from?: string;
+  id?: string;
+};
 
-/** One card or letterhead: each side drawn live, and the form that fills it. */
+/**
+ * One card or letterhead: each side drawn live, and the form that fills it.
+ * The studio (`designer`) also has every setting for how it looks.
+ */
 export function StationeryEditor({
+  designer,
   item,
   kit,
   onClose,
   onSaved,
 }: {
+  designer: boolean;
   item: Draft;
   kit: BrandKit;
   onClose: () => void;
@@ -52,8 +63,8 @@ export function StationeryEditor({
   const [side, setSide] = useState(sides[0] ?? "");
   const [busy, setBusy] = useState(false);
   const brand = useMemo(() => brandOf(kit), [kit]);
-  const { image } = useBrandPicture(logoFor(kit, brand.copy, side));
   const values: SideValues = draft.sides[side] ?? {};
+  const { image } = useBrandPicture(logoFor(kit, brand.copy, side, values));
   const label = KIND_LABELS[draft.kind];
 
   const change = (key: string, value: boolean | number | string) =>
@@ -83,7 +94,7 @@ export function StationeryEditor({
         ...draft,
         name,
       });
-      const next = { ...draft, id, name };
+      const next = { ...draft, from: undefined, id, name };
       setDraft(next);
       setSaved(next);
       await onSaved();
@@ -93,7 +104,7 @@ export function StationeryEditor({
   const fileName = (rest: string) =>
     `${(draft.name.trim() || label).replace(NOT_FILE, "-")}${rest}`;
 
-  const drawn = (id: string) => sideSvg(kit, id, draft.sides[id] ?? {}, image);
+  const drawn = (id: string) => sideSvg(kit, id, draft.sides[id] ?? {});
 
   const download = (kind: "pdf" | "png" | "svg") =>
     during(async () => {
@@ -210,13 +221,25 @@ export function StationeryEditor({
             </Button>
           </div>
         </div>
-        <StationeryFields
-          brand={brand.copy}
-          key={side}
-          onChange={change}
-          side={side}
-          values={values}
-        />
+        <div className="stationery__forms" key={side}>
+          <StationeryFields
+            brand={brand.copy}
+            onChange={change}
+            side={side}
+            values={values}
+          />
+          {designer ? (
+            <FixedBrand kit={kit}>
+              <StationeryDesign
+                brand={brand}
+                kit={kit}
+                onChange={change}
+                side={side}
+                values={values}
+              />
+            </FixedBrand>
+          ) : null}
+        </div>
       </div>
     </div>
   );

@@ -3,10 +3,7 @@ import useSWR from "swr";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { optimizedImageSrc } from "../OptimizedImage";
 import { downloadHref } from "./downloadHref";
-
-const nameOf = (file: { title: string | null; url: string }): string =>
-  file.title ||
-  decodeURIComponent(file.url.split("?")[0]?.split("/").at(-1) ?? "File");
+import { fileNameOf } from "./fileNameOf";
 
 /** Every file in the brand, to look at and to keep. */
 export function BrandFiles({ kitId }: { kitId: string }) {
@@ -42,7 +39,7 @@ export function BrandFiles({ kitId }: { kitId: string }) {
             ) : (
               <a href={file.url} rel="noopener" target="_blank">
                 <img
-                  alt={nameOf(file)}
+                  alt={fileNameOf(file)}
                   className="client-portal__thumb"
                   height={240}
                   loading="lazy"
@@ -52,7 +49,7 @@ export function BrandFiles({ kitId }: { kitId: string }) {
               </a>
             )}
             <a className="client-area__file" href={downloadHref(file.url)}>
-              <span>{nameOf(file)}</span>
+              <span>{fileNameOf(file)}</span>
               <Download aria-hidden size={14} />
             </a>
           </li>

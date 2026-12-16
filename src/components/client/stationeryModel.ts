@@ -1,7 +1,8 @@
 import {
+  blankSides,
+  CONTENT_KEYS,
   MAX_SIDE_TEXT,
   type SideValues,
-  STATIONERY_SIDES,
   type Stationery,
   type StationeryKind,
 } from "../../../config/clientBrand";
@@ -18,19 +19,22 @@ import {
   LETTERHEAD,
 } from "../../boards/studio/layouts/printLayouts";
 import { PRINT_PARAMS } from "../../boards/studio/layouts/printParams";
+import { renderPicked } from "../../boards/studio/layouts/renderPicked";
 import { svgToPngBlob } from "../../boards/studio/render";
 import type {
   RenderContext,
   StudioParam,
+  StudioSection,
   StudioValues,
 } from "../../boards/studio/types";
+import { loadPicture } from "../../boards/studio/useBrandPicture";
 import type { BrandKit } from "../../services/brandKitService";
 import { themeFor } from "../brandGuide/guidePages";
 
 /**
- * Business cards and letterheads a client fills in, drawn by the Studio's own
- * print layouts (studio/layouts/printLayouts.ts). The brand's colors, type
- * and logo stay the brand's: only the words and the arrangement are theirs.
+ * Business cards and letterheads, drawn by the Studio's own print layouts
+ * (studio/layouts/printLayouts.ts). The studio designs one with every setting
+ * those have; a client puts their own words in it, and changes nothing else.
  */
 
 const DPI = 300;
@@ -95,21 +99,77 @@ export const linesFor = (side: string, brand: BrandCopy): Field[] => {
   }));
 };
 
-/** The contact lines and arrangement a side has; never its colors. */
-export const optionsFor = (side: string, values: SideValues): StudioParam[] => {
+/** The contact lines a side has, which are words as the others are. */
+export const contactFor = (side: string, values: SideValues): StudioParam[] => {
   const all = { ...defaults, ...values, layout: side };
   return PRINT_PARAMS.filter(
-    (p) => p.type !== "color" && (!p.when || p.when(all))
+    (p) => p.type === "text" && (!p.when || p.when(all))
   );
 };
+
+/** Words, which have their own form, and settings a printed piece has no use for. */
+const NOT_DESIGN = new Set<string>([
+  ...CONTENT_KEYS,
+  "bodyPx",
+  "cardBg",
+  "cta",
+  "gridCols",
+  "headPx",
+  "layout",
+  "logoCorner",
+  "logoShow",
+  "photoSize",
+  "photos",
+  "picGap",
+  "picture",
+  "smallPx",
+  "textAlign",
+  "textPos",
+  "buttonColor",
+  "buttonInkColor",
+]);
+
+/** Every setting for how a piece looks, by the section it is listed in. */
+export const DESIGN_PARAMS: StudioParam[] = brandLayoutsTool.params.filter(
+  (p) =>
+    !NOT_DESIGN.has(p.key) &&
+    p.section !== "style" &&
+    // The corner logo of a social post shares its key with a card's logo.
+    !(p.key === "logoSize" && p.section === "layout")
+);
+
+const SECTION_ORDER = [
+  "type",
+  "colors",
+  "print-logo",
+  "print-name",
+  "print-title",
+  "print-tagline",
+  "print-contact",
+  "print-letter",
+  "print",
+  "layout",
+  "decor",
+];
+
+/** The sections, each once, in the order a piece is worked through. */
+export const DESIGN_SECTIONS: StudioSection[] = SECTION_ORDER.flatMap((id) => {
+  const found = brandLayoutsTool.sections?.find((s) => s.id === id);
+  if (!found) {
+    return [];
+  }
+  const { blurb: _blurb, ...section } = found;
+  return [{ ...section, open: id === "type" || id === "colors" }];
+});
+
+/** The setting that holds the logo picked for a side (a kit logo's address). */
+export const LOGO_KEY = "logoUrl";
+/** The setting that holds the Studio picture behind a side. */
+export const BACKGROUND_KEY = "cardBg";
 
 const defaults: StudioValues = Object.fromEntries(
   brandLayoutsTool.params.map((p) => [p.key, "default" in p ? p.default : null])
 );
-
-/** A side's setting as it stands: theirs, or the layout's own. */
-export const settingOf = (values: SideValues, param: StudioParam) =>
-  values[param.key] ?? ("default" in param ? param.default : "");
 
 /** A side's settings as the layout draws them. */
 export const drawValues = (
@@ -125,7 +185,7 @@ export const drawValues = (
     ? { kicker: " " }
     : {}),
   layout: side,
-  theme: themeFor(kit),
+  theme: values.theme || themeFor(kit),
 });
 
 export const brandOf = (kit: BrandKit) => ({
@@ -135,13 +195,23 @@ export const brandOf = (kit: BrandKit) => ({
     .filter((value) => HEX6.test(value)),
 });
 
-/** The brand's logo for a side, or null when the kit has none. */
+/**
+ * The logo for a side: the one picked for it, while the kit still has it;
+ * else the kit's own for that ground. Null when the kit has none.
+ */
 export const logoFor = (
   kit: BrandKit,
   copy: BrandCopy,
-  side: string
-): string | null =>
-  brandLayoutsTool.brandImage?.(drawValues(kit, side, {}), copy) ?? null;
+  side: string,
+  values: SideValues
+): string | null => {
+  const picked = values[LOGO_KEY];
+  return (
+    kit.resolvedDoc.logos.find((logo) => logo.url === picked)?.url ??
+    brandLayoutsTool.brandImage?.(drawValues(kit, side, values), copy) ??
+    null
+  );
+};
 
 export const contextFor = (
   side: string,
@@ -154,17 +224,27 @@ export const contextFor = (
     height: h,
     image,
     palette: kitBrand.palette,
+    renderTool: (id, picked, at) =>
+      renderPicked(id, picked, at, {
+        brand: kitBrand.copy,
+        brandPalette: kitBrand.palette,
+        self: brandLayoutsTool.id,
+      }),
     width: w,
   };
 };
 
-/** A new card or letterhead: nothing typed, so it shows the brand's words. */
+/**
+ * A new card or letterhead: nothing typed, so it shows the brand's words,
+ * and a wide logo drawn at its own shape.
+ */
 export const blankStationery = (
   kind: StationeryKind
 ): Omit<Stationery, "id" | "updatedAt"> => ({
+  design: false,
   kind,
   name: "",
-  sides: Object.fromEntries(STATIONERY_SIDES[kind].map((id) => [id, {}])),
+  sides: blankSides(kind),
 });
 
 /** Longest a field may be: a letter's text, or one line. */
@@ -175,13 +255,19 @@ export const maxLengthOf = (long?: boolean): number =>
 export const sideSvg = async (
   kit: BrandKit,
   side: string,
-  values: SideValues,
-  image: HTMLImageElement | null
+  values: SideValues
 ): Promise<string> => {
   const kitBrand = brandOf(kit);
+  // Each side has its own logo, so it is fetched with the side.
+  const logo = logoFor(kit, kitBrand.copy, side, values);
+  const image = logo ? await loadPicture(logo).catch(() => null) : null;
   const drawn = drawValues(kit, side, values);
   await layoutFontsReady(drawn, kitBrand.copy);
-  return brandLayoutsTool.render(drawn, contextFor(side, kitBrand, image));
+  const svg = brandLayoutsTool.render(drawn, contextFor(side, kitBrand, image));
+  if (image) {
+    URL.revokeObjectURL(image.src);
+  }
+  return svg;
 };
 
 export const sidePng = async (svg: string, side: string): Promise<Blob> => {

@@ -55,7 +55,7 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
       <p className="collection-clients__hint">
         {error instanceof Error
           ? error.message
-          : "Adding someone emails them a link that signs them in. They see the brand guide, every file in this brand, its slide decks, and its business cards and letterheads. Your reference notes stay with you."}
+          : "Adding someone emails them a link that signs them in. They see the brand guide, every file in this brand on its Library board, the picture tools, its slide decks, and the cards and letterheads you design, where they change only the words. Your reference notes stay with you."}
       </p>
       {data && data.clients.length > 0 ? (
         <ul className="collection-clients__list">
@@ -95,6 +95,12 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
       <p className="collection-clients__hint">
         <Link to={`/shared?kit=${encodeURIComponent(kitId)}`}>
           See it as a client
+        </Link>
+        {" · "}
+        <Link
+          to={`/shared?kit=${encodeURIComponent(kitId)}&section=stationery`}
+        >
+          Design cards and letterheads
         </Link>
       </p>
     </section>

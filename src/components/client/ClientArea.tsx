@@ -2,12 +2,14 @@ import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import useSWR from "swr";
 import type { ClientHome } from "../../../config/clientBrand";
+import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { ClientPortal } from "../admin/ClientPortal";
 import { ClientRecipes } from "../admin/ClientRecipes";
 import { MemberBoards } from "../admin/MemberBoards";
 import { OptionSelect } from "../ui/option-select";
 import { PageLoader } from "../ui/PageLoader";
+import { BrandBoard } from "./BrandBoard";
 import { BrandFiles } from "./BrandFiles";
 import { BrandSection } from "./BrandSection";
 import "./ClientArea.css";
@@ -20,12 +22,23 @@ const DecksSection = lazy(() =>
   import("./DecksSection").then((m) => ({ default: m.DecksSection }))
 );
 
-type SectionId = "brand" | "create" | "files" | "slides" | "stationery";
+const MakePictures = lazy(() =>
+  import("./MakePictures").then((m) => ({ default: m.MakePictures }))
+);
+
+type SectionId =
+  | "brand"
+  | "create"
+  | "files"
+  | "library"
+  | "slides"
+  | "stationery";
 
 const LABELS: Record<SectionId, string> = {
   brand: "Brand",
   create: "Make pictures",
   files: "Files",
+  library: "Library",
   slides: "Slides",
   stationery: "Cards and letterheads",
 };
@@ -35,15 +48,15 @@ const sectionsOf = (
   home: ClientHome,
   brand: ClientHome["brands"][number] | undefined
 ): SectionId[] => [
-  ...(brand ? (["brand"] as const) : []),
+  ...(brand ? (["brand", "library"] as const) : []),
   "files",
-  ...(home.recipes > 0 ? (["create"] as const) : []),
+  ...(brand || home.recipes > 0 ? (["create"] as const) : []),
   ...(brand ? (["stationery"] as const) : []),
   ...(brand && brand.decks.length > 0 ? (["slides"] as const) : []),
 ];
 
 /**
- * The client's own area (/shared): their brand, its files, the pictures they
+ * The client's own area (/shared): their brand, its approval board, its files, the pictures they
  * make, its cards and letterheads, and its slides. The section and the brand
  * are in the address, so a link to one can be kept.
  *
@@ -112,22 +125,52 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
         ) : null}
       </nav>
       <Suspense fallback={<PageLoader label="Loading" />}>
-        {section === "brand" && kit ? <BrandSection kit={kit} /> : null}
-        {section === "stationery" && kit ? (
-          <StationerySection key={kit.id} kit={kit} />
-        ) : null}
-        {(section === "brand" || section === "stationery") && !kit ? (
-          <PageLoader label="Loading your brand" />
-        ) : null}
-        {section === "slides" && brand ? (
-          <DecksSection decks={brand.decks} key={brand.id} />
-        ) : null}
-        {section === "create" ? <ClientRecipes /> : null}
-        {section === "files" ? (
-          <FilesSection kitId={brand?.id} own={preview === null} />
-        ) : null}
+        <SectionBody
+          brand={brand}
+          kit={kit}
+          own={preview === null}
+          section={section}
+        />
       </Suspense>
     </div>
+  );
+}
+
+/** The section picked. One drawn from the brand kit waits for the kit. */
+function SectionBody({
+  brand,
+  kit,
+  own,
+  section,
+}: {
+  brand: ClientHome["brands"][number] | undefined;
+  kit: BrandKit | undefined;
+  /** The client's own account; not the admin looking at their page. */
+  own: boolean;
+  section: SectionId | undefined;
+}) {
+  if (section === "files") {
+    return <FilesSection kitId={brand?.id} own={own} />;
+  }
+  if (!brand) {
+    return section === "create" ? <ClientRecipes /> : null;
+  }
+  if (section === "library") {
+    return <BrandBoard key={brand.id} kitId={brand.id} own={own} />;
+  }
+  if (section === "slides") {
+    return <DecksSection decks={brand.decks} key={brand.id} />;
+  }
+  if (!kit) {
+    return <PageLoader label="Loading your brand" />;
+  }
+  if (section === "create") {
+    return <MakePictures key={kit.id} kit={kit} />;
+  }
+  return section === "stationery" ? (
+    <StationerySection designer={!own} key={kit.id} kit={kit} />
+  ) : (
+    <BrandSection kit={kit} />
   );
 }
 

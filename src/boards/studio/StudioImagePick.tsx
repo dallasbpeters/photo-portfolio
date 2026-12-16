@@ -2,11 +2,18 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { portfolioService } from "../../services/portfolioService";
 import { useActiveBrand } from "../brand/ActiveBrand";
-import { ImageToolView } from "./ImageToolView";
+import { ImageToolView, type StudioTarget } from "./ImageToolView";
 import { lastValues, rememberValues } from "./presets";
 import { DEFAULT_PALETTE, defaultsOf, IMAGE_TOOLS } from "./tools";
 import type { StudioRecipe, StudioValues } from "./types";
 import "./StudioImagePick.css";
+
+/** Keeps a made picture, and gives back the address it can be used from. */
+const storeUpload = async (file: File): Promise<string> =>
+  (await portfolioService.uploadImageFile(file, undefined, "boards/uploads"))
+    .url;
+
+const USE_IMAGE: StudioTarget = { label: "Use this image", where: "image" };
 
 /**
  * The Studio's picture tools inside the image picker: Background Studio
@@ -32,10 +39,15 @@ const firstTool = (start?: string) =>
 export function StudioImagePick({
   onPick,
   start,
+  store = storeUpload,
+  target = USE_IMAGE,
 }: {
-  onPick: (url: string, recipe: StudioRecipe) => void;
+  onPick: (url: string, recipe: StudioRecipe) => Promise<void> | void;
   /** A picture made here before, reopened with its tool and settings. */
   start?: Pick<StudioRecipe, "tool" | "values"> | null;
+  /** Where a made picture is kept, when not the board's uploads. */
+  store?: (file: File) => Promise<string>;
+  target?: StudioTarget;
 }) {
   const brand = useActiveBrand();
   const entries = brand?.kit?.resolvedDoc.palette ?? [];
@@ -70,12 +82,7 @@ export function StudioImagePick({
           key={tool.id}
           onAdd={async (file, recipe) => {
             try {
-              const { url } = await portfolioService.uploadImageFile(
-                file,
-                undefined,
-                "boards/uploads"
-              );
-              onPick(url, recipe);
+              await onPick(await store(file), recipe);
             } catch (e) {
               toast.error(
                 e instanceof Error ? e.message : "Couldn't store the picture"
@@ -88,7 +95,7 @@ export function StudioImagePick({
             setByTool((was) => ({ ...was, [tool.id]: values }));
           }}
           palette={palette}
-          target={{ label: "Use this image", where: "image" }}
+          target={target}
           tool={tool}
           values={byTool[tool.id] ?? startOf(tool.id)}
         />

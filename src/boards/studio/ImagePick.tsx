@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useCollections } from "../../hooks/useCollections";
+import { useActiveBrand } from "../brand/ActiveBrand";
 import { hideFromShelf, restoreShelf, useShelf } from "./imageShelf";
 import { useKitShelf } from "./kitShelf";
 
@@ -100,8 +101,10 @@ export function ImagePick({
   onPick: (url: string, source?: string, inPlace?: boolean) => void;
 }) {
   const { hidden, urls: board } = useShelf();
-  const { collections } = useCollections();
-  const [from, setFrom] = useState(BOARD);
+  // A client has no board and no collections here: only the brand's pictures.
+  const client = Boolean(useActiveBrand()?.client);
+  const { collections } = useCollections(!client);
+  const [from, setFrom] = useState(client ? LOGOS : BOARD);
   const kit = useKitShelf(from === LOGOS);
   const { images: saved, isLoading: savedLoading } = useCollectionImages(
     from === BOARD || from === LOGOS ? null : from
@@ -147,12 +150,14 @@ export function ImagePick({
   return (
     <div className="studio__field studio-pick">
       <span>{label}</span>
-      <SourceSelect
-        collections={collections}
-        from={from}
-        hasLogos={kit.has}
-        onChange={setFrom}
-      />
+      {client ? null : (
+        <SourceSelect
+          collections={collections}
+          from={from}
+          hasLogos={kit.has}
+          onChange={setFrom}
+        />
+      )}
       <div className="studio-pick__grid">
         <label className="studio-pick__upload" title="Upload a picture">
           {current && !chosen ? (

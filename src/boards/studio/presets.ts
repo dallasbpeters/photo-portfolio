@@ -66,10 +66,13 @@ export const presetsApi = {
 };
 
 /** One tool's presets, loaded once and kept in step as they change. */
-export const usePresets = (tool: string) => {
+export const usePresets = (tool: string, enabled = true) => {
   const [all, setAll] = useState<StudioPreset[]>([]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
     let alive = true;
     presetsApi
       .list()
@@ -78,7 +81,7 @@ export const usePresets = (tool: string) => {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [enabled]);
   const keep = useCallback(
     (p: StudioPreset) =>
       setAll((was) =>

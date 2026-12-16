@@ -3,6 +3,8 @@
  * area at /shared shows, and the rules both sides keep.
  */
 
+import type { AssetStatus } from "./assetLibrary.js";
+
 /** A client a brand is shared with, as the admin sees them. */
 export interface BrandClient {
   email: string;
@@ -30,9 +32,15 @@ export interface ClientHome {
 
 /** One of the brand's files, as the client sees it. */
 export interface BrandFile {
+  height: number | null;
   kind: "image" | "video";
+  /** Comment threads still open on it. */
+  openComments: number;
+  /** Its column on the approval board. */
+  status: AssetStatus;
   title: string | null;
   url: string;
+  width: number | null;
 }
 
 export const STATIONERY_KINDS = ["card", "letterhead"] as const;
@@ -46,8 +54,13 @@ export const STATIONERY_SIDES: Record<StationeryKind, readonly string[]> = {
 
 export type SideValues = Record<string, boolean | number | string>;
 
-/** A business card or a letterhead someone filled in. */
+/**
+ * A business card or a letterhead: the studio's own design, or a copy of one
+ * that a client filled in with their words.
+ */
 export interface Stationery {
+  /** Made by the studio: a client makes copies of it, and never changes it. */
+  design: boolean;
   id: string;
   kind: StationeryKind;
   name: string;
@@ -59,7 +72,10 @@ export const MAX_STATIONERY_NAME = 80;
 export const MAX_DECK_NAME = 120;
 /** Longest one setting may be: a letter's whole text. */
 export const MAX_SIDE_TEXT = 3000;
-const MAX_SIDE_KEYS = 60;
+/** A Studio background is kept with every setting it was picked with. */
+const MAX_BACKGROUND = 40_000;
+const BACKGROUND_KEY = "cardBg";
+const MAX_SIDE_KEYS = 160;
 const KEY = /^[a-zA-Z][a-zA-Z0-9]{0,39}$/;
 
 export const isStationeryKind = (value: unknown): value is StationeryKind =>
@@ -75,7 +91,8 @@ const cleanSide = (raw: unknown): SideValues => {
       continue;
     }
     if (typeof value === "string") {
-      side[key] = value.slice(0, MAX_SIDE_TEXT);
+      const most = key === BACKGROUND_KEY ? MAX_BACKGROUND : MAX_SIDE_TEXT;
+      side[key] = value.slice(0, most);
     } else if (typeof value === "boolean" || Number.isFinite(value)) {
       side[key] = value;
     }
@@ -91,5 +108,44 @@ export const cleanSides = (
   const given = (raw ?? {}) as Record<string, unknown>;
   return Object.fromEntries(
     STATIONERY_SIDES[kind].map((id) => [id, cleanSide(given[id])])
+  );
+};
+
+/** A piece no one has designed: the layouts' own look, a wide logo kept wide. */
+export const blankSides = (kind: StationeryKind): Record<string, SideValues> =>
+  Object.fromEntries(
+    STATIONERY_SIDES[kind].map((id) => [id, { logoNatural: true }])
+  );
+
+/**
+ * The words on a card or letterhead. All a client may change: how it looks
+ * is the studio's (api/_lib/clientBrands.ts keeps to it).
+ */
+export const CONTENT_KEYS = [
+  "headline",
+  "kicker",
+  "handle",
+  "body",
+  "email",
+  "phone",
+  "address",
+] as const;
+
+/** A design with someone's own words in it, and nothing else of theirs. */
+export const withContent = (
+  kind: StationeryKind,
+  design: unknown,
+  given: unknown
+): Record<string, SideValues> => {
+  const base = cleanSides(kind, design);
+  const words = cleanSides(kind, given);
+  return Object.fromEntries(
+    Object.entries(base).map(([id, side]) => {
+      const own = words[id] ?? {};
+      const typed = CONTENT_KEYS.filter(
+        (key) => typeof own[key] === "string"
+      ).map((key) => [key, own[key]]);
+      return [id, { ...side, ...Object.fromEntries(typed) }];
+    })
   );
 };

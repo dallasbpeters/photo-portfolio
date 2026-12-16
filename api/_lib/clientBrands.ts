@@ -1,14 +1,14 @@
 import type { VercelRequest } from "@vercel/node";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
-import { brandTag } from "../../config/brandTags.js";
 import {
-  type BrandFile,
+  blankSides,
   type ClientHome,
   cleanSides,
   isStationeryKind,
   MAX_STATIONERY_NAME,
   type Stationery,
   type StationeryKind,
+  withContent,
 } from "../../config/clientBrand.js";
 import { withinFrame } from "../../config/graph.js";
 import {
@@ -17,6 +17,7 @@ import {
   brandStationery,
 } from "../../db/clientBrandsSchema.js";
 import { recipeMembers } from "../../db/clientRecipesSchema.js";
+import { addMadePicture, filesOf, moveFiles } from "./brandBoard.js";
 import { loadKit } from "./brandKitStore.js";
 import type { Answer } from "./clientPortal.js";
 import { type Db, UUID } from "./clientRecipeStore.js";
@@ -41,7 +42,8 @@ import { readBoard } from "./socialClient.js";
  *   GET ?portal=brand&kit=                the guide's kit
  *                &board= | &collection=1 | &design=1 | &files=1 | &stationery=1
  *   GET ?portal=deck&id=                  a deck's board, its slides only
- *   POST { action: "portal.stationerySave" | "portal.stationeryDelete" }
+ *   POST { action: "portal.stationerySave" | "portal.stationeryDelete" |
+ *          "portal.move" | "portal.made" }  the brand's files (brandBoard.ts)
  */
 
 type Sql = ReturnType<typeof getSql>;
@@ -128,60 +130,17 @@ const homeFor = async (
   };
 };
 
-const VIDEO = /\/boards\/video\/|\.(?:mp4|mov|webm|m4v)(?:$|\?)/i;
-
-/**
- * Every file of the brand: the Library files in it (its tag), and the
- * collection linked to it. Each once.
- */
-const filesOf = async (
-  db: Db,
-  kitId: string,
-  collectionId: string | null
-): Promise<BrandFile[]> => {
-  const { collectionItems } = schema;
-  const tagged = (await db.execute(sql`
-    SELECT m.url, i.title, i.kind
-    FROM asset_meta m
-    LEFT JOIN LATERAL (
-      SELECT title, kind FROM collection_items c
-      WHERE c.url = m.url ORDER BY c.created_at LIMIT 1
-    ) i ON true
-    WHERE m.tags @> ARRAY[${brandTag(kitId)}]::text[]
-    ORDER BY m.updated_at DESC
-  `)) as unknown as {
-    rows: { kind: string | null; title: string | null; url: string }[];
-  };
-  const linked = collectionId
-    ? await db
-        .select({
-          kind: collectionItems.kind,
-          title: collectionItems.title,
-          url: collectionItems.url,
-        })
-        .from(collectionItems)
-        .where(eq(collectionItems.collectionId, collectionId))
-        .orderBy(asc(collectionItems.sortOrder), asc(collectionItems.createdAt))
-    : [];
-  const files = new Map<string, BrandFile>();
-  for (const { kind, title, url } of [...linked, ...tagged.rows]) {
-    if (!files.has(url)) {
-      const isVideo = kind ? kind === "video" : VIDEO.test(url);
-      files.set(url, { kind: isVideo ? "video" : "image", title, url });
-    }
-  }
-  return [...files.values()];
-};
-
 const stationeryOf = async (db: Db, kitId: string): Promise<Stationery[]> => {
   const rows = await db
-    .select()
+    .select({ maker: schema.users.role, row: brandStationery })
     .from(brandStationery)
+    .leftJoin(schema.users, eq(schema.users.id, brandStationery.createdBy))
     .where(eq(brandStationery.kitId, kitId))
     .orderBy(desc(brandStationery.updatedAt));
-  return rows.map((row) => {
+  return rows.map(({ maker, row }) => {
     const kind = row.kind as StationeryKind;
     return {
+      design: maker === "admin",
       id: row.id,
       kind,
       name: row.name,
@@ -283,6 +242,63 @@ const deckBoard = async (
   };
 };
 
+/** One card or letterhead, and whether it is the studio's own design. */
+const stationeryById = async (
+  db: Db,
+  kitId: string,
+  kind: StationeryKind,
+  id: string
+): Promise<{ design: boolean; sides: unknown } | null> => {
+  if (!UUID.test(id)) {
+    return null;
+  }
+  const [found] = await db
+    .select({ maker: schema.users.role, sides: brandStationery.sides })
+    .from(brandStationery)
+    .leftJoin(schema.users, eq(schema.users.id, brandStationery.createdBy))
+    .where(
+      and(
+        eq(brandStationery.id, id),
+        eq(brandStationery.kitId, kitId),
+        eq(brandStationery.kind, kind)
+      )
+    )
+    .limit(1);
+  return found ? { design: found.maker === "admin", sides: found.sides } : null;
+};
+
+/**
+ * The sides to keep. The admin's as they sent them. A client's are what was
+ * there (or the design they started from) with their words in it: whatever
+ * else they sent is left out, so the look stays the studio's.
+ */
+const sidesToSave = async (
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>,
+  { kind, kitId }: { kind: StationeryKind; kitId: string }
+): Promise<Answer | { sides: Record<string, unknown> }> => {
+  if (user.role === "admin") {
+    return { sides: cleanSides(kind, body.sides) };
+  }
+  const id = text(body.id);
+  const from = id || text(body.from);
+  const start = from ? await stationeryById(db, kitId, kind, from) : null;
+  if (from && !start) {
+    return refuse(404, "That one was deleted. Start again from another.");
+  }
+  if (id && start?.design) {
+    return refuse(403, "That is the design itself. Save your own copy of it.");
+  }
+  return {
+    sides: withContent(
+      kind,
+      start ? start.sides : blankSides(kind),
+      body.sides
+    ),
+  };
+};
+
 const saveStationery = async (
   db: Db,
   user: Session,
@@ -300,7 +316,11 @@ const saveStationery = async (
   if (!name) {
     return refuse(400, "Give it a name first");
   }
-  const sides = cleanSides(kind, body.sides);
+  const kept = await sidesToSave(db, user, body, { kind, kitId });
+  if (!("sides" in kept)) {
+    return kept;
+  }
+  const { sides } = kept;
   const id = text(body.id);
   if (!id) {
     const [made] = await db
@@ -338,6 +358,12 @@ const deleteStationery = async (
   }
   if (!UUID.test(id)) {
     return refuse(400, "Which one?");
+  }
+  if (user.role !== "admin") {
+    const all = await stationeryOf(db, kitId);
+    if (all.some((one) => one.id === id && one.design)) {
+      return refuse(403, "That is the design itself. It stays.");
+    }
   }
   await db
     .delete(brandStationery)
@@ -381,6 +407,14 @@ const answerFor = async (
   }
   if (body.action === "portal.stationeryDelete") {
     return await deleteStationery(db, user, body);
+  }
+  if (body.action === "portal.move" || body.action === "portal.made") {
+    const kitId = text(body.kitId);
+    if (!(await mayOpen(db, user, kitId))) {
+      return NOT_SHARED;
+    }
+    const act = body.action === "portal.move" ? moveFiles : addMadePicture;
+    return await act(sqlOf, db, user.userId, kitId, body);
   }
   return null;
 };

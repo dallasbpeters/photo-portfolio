@@ -144,6 +144,8 @@ const loadRemote = async (key: string, ref: string, weight: number) => {
     // Remembered, so a face that can't be outlined (an Adobe one not
     // installed on this computer) isn't asked for again and again.
     failed.add(key);
+    // Drawn again, so the stand-in's letters show rather than none.
+    document.fonts.dispatchEvent(new Event("loadingdone"));
   } finally {
     loading.delete(key);
   }

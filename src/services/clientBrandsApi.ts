@@ -1,3 +1,4 @@
+import type { AssetStatus } from "../../config/assetLibrary";
 import type {
   BrandFile,
   BrandSharing,
@@ -67,9 +68,30 @@ export const clientBrandsApi = {
     ),
   kit: (kitId: string) =>
     call<BrandKit>(brandPath(kitId), "Could not load the brand"),
+  /** Keeps a picture made in the client area among the brand's files. */
+  made: (
+    kitId: string,
+    file: { height: number; title: string; url: string; width: number }
+  ) =>
+    call<{ url: string }>("collections", "Could not save the picture", {
+      action: "portal.made",
+      kitId,
+      ...file,
+    }),
+  move: (kitId: string, urls: string[], status: AssetStatus) =>
+    call<{ urls: string[] }>("collections", "Could not move it", {
+      action: "portal.move",
+      kitId,
+      status,
+      urls,
+    }),
   saveStationery: (
     kitId: string,
-    item: Pick<Stationery, "kind" | "name" | "sides"> & { id?: string }
+    item: Pick<Stationery, "kind" | "name" | "sides"> & {
+      /** The design a client's new copy starts from. */
+      from?: string;
+      id?: string;
+    }
   ) =>
     call<{ id: string }>("collections", "Could not save it", {
       action: "portal.stationerySave",

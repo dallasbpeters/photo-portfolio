@@ -14,7 +14,7 @@ import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
-import { StationeryEditor } from "./StationeryEditor";
+import { type Draft, StationeryEditor } from "./StationeryEditor";
 import {
   blankStationery,
   brandOf,
@@ -25,12 +25,28 @@ import {
 } from "./stationeryModel";
 import "./Stationery.css";
 
-type Open = Omit<Stationery, "id" | "updatedAt"> & { id?: string };
+/** A client's own copy of a design: its look, for their words. */
+const copyOf = ({ id, kind, name, sides }: Stationery): Draft => ({
+  design: false,
+  from: id,
+  kind,
+  name: `${name}, copy`,
+  sides,
+});
 
-/** The brand's business cards and letterheads: see, fill in, download. */
-export function StationerySection({ kit }: { kit: BrandKit }) {
+/**
+ * The brand's business cards and letterheads. The studio designs them
+ * (`designer`); a client starts from a design, and fills in their words.
+ */
+export function StationerySection({
+  designer = false,
+  kit,
+}: {
+  designer?: boolean;
+  kit: BrandKit;
+}) {
   const { confirm } = useConfirm();
-  const [open, setOpen] = useState<Open | null>(null);
+  const [open, setOpen] = useState<Draft | null>(null);
   const { data, error, mutate } = useSWR(["client-stationery", kit.id], () =>
     clientBrandsApi.stationery(kit.id)
   );
@@ -57,6 +73,7 @@ export function StationerySection({ kit }: { kit: BrandKit }) {
   if (open) {
     return (
       <StationeryEditor
+        designer={designer}
         item={open}
         kit={kit}
         onClose={() => setOpen(null)}
@@ -64,12 +81,19 @@ export function StationerySection({ kit }: { kit: BrandKit }) {
       />
     );
   }
+  const designs = data?.filter((item) => item.design) ?? [];
+  const filled = data?.filter((item) => !item.design) ?? [];
+  // A kind with a design is started from the design, not from nothing.
+  const kinds = STATIONERY_KINDS.filter(
+    (kind) =>
+      designer || (data && !designs.some((design) => design.kind === kind))
+  );
   return (
     <section className="client-area__section">
       <header className="client-area__head">
         <h2 className="client-area__title">Cards and letterheads</h2>
         <div className="client-area__actions">
-          {STATIONERY_KINDS.map((kind) => (
+          {kinds.map((kind) => (
             <Button
               key={kind}
               onClick={() => setOpen(blankStationery(kind))}
@@ -87,15 +111,65 @@ export function StationerySection({ kit }: { kit: BrandKit }) {
       ) : null}
       {data?.length === 0 ? (
         <p className="client-portal__note">
-          None yet. Make one: it starts with the brand's logo, colors and type.
+          {designer
+            ? "None yet. Design one here: each client then starts from it and fills in the words."
+            : "None yet. Make one: it starts with the brand's logo, colors and type."}
         </p>
       ) : null}
+      <Tiles
+        items={designs}
+        kit={kit}
+        note={
+          designer
+            ? "Clients start from these. They change the words, and nothing else."
+            : "Open one to fill in your own copy."
+        }
+        onOpen={(item) => setOpen(designer ? item : copyOf(item))}
+        onRemove={designer ? remove : undefined}
+        title="Designs"
+      />
+      <Tiles
+        items={filled}
+        kit={kit}
+        onOpen={setOpen}
+        onRemove={remove}
+        title={designer ? "Filled in by clients" : "Filled in"}
+      />
+    </section>
+  );
+}
+
+/** One group of cards and letterheads; nothing when it is empty. */
+function Tiles({
+  items,
+  kit,
+  note,
+  onOpen,
+  onRemove,
+  title,
+}: {
+  items: Stationery[];
+  kit: BrandKit;
+  note?: string;
+  onOpen: (item: Stationery) => void;
+  onRemove?: (item: Stationery) => Promise<void>;
+  title: string;
+}) {
+  if (items.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <div>
+        <h3 className="client-portal__name">{title}</h3>
+        {note ? <p className="client-portal__note">{note}</p> : null}
+      </div>
       <ul className="client-portal__grid">
-        {data?.map((item) => (
+        {items.map((item) => (
           <li className="stationery-tile" key={item.id}>
             <button
               className="client-portal__tile"
-              onClick={() => setOpen(item)}
+              onClick={() => onOpen(item)}
               type="button"
             >
               <Thumb item={item} kit={kit} />
@@ -105,33 +179,36 @@ export function StationerySection({ kit }: { kit: BrandKit }) {
               <span className="client-portal__note">
                 {KIND_LABELS[item.kind]}
               </span>
-              <Button
-                aria-label={`Delete ${item.name}`}
-                onClick={() => void remove(item)}
-                size="icon-sm"
-                type="button"
-                variant="ghost"
-              >
-                <Trash2 size={14} />
-              </Button>
+              {onRemove ? (
+                <Button
+                  aria-label={`Delete ${item.name}`}
+                  onClick={() => void onRemove(item)}
+                  size="icon-sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  <Trash2 size={14} />
+                </Button>
+              ) : null}
             </div>
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }
 
 function Thumb({ item, kit }: { item: Stationery; kit: BrandKit }) {
   const side = STATIONERY_SIDES[item.kind][0] ?? "";
   const brand = useMemo(() => brandOf(kit), [kit]);
-  const { image } = useBrandPicture(logoFor(kit, brand.copy, side));
+  const values = item.sides[side] ?? {};
+  const { image } = useBrandPicture(logoFor(kit, brand.copy, side, values));
   return (
     <span className="stationery-tile__sheet">
       <StudioPreview
         ctx={contextFor(side, brand, image)}
         tool={brandLayoutsTool}
-        values={drawValues(kit, side, item.sides[side] ?? {})}
+        values={drawValues(kit, side, values)}
       />
     </span>
   );
