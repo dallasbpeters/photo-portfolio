@@ -15,6 +15,7 @@ import {
   brandSocialPath,
 } from "../../../config/kitSlug";
 import { type BrandKit, brandKitsApi } from "../../services/brandKitService";
+import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { MakePages } from "./GuideGuidelines";
 import { GuideSectionHead } from "./GuideShell";
 import { GuideSocialPosts } from "./GuideSocialPosts";
@@ -25,9 +26,15 @@ import { PublicGuideSwitch } from "./PublicGuideSwitch";
  * (api/_lib/publicGuide.ts) can leave them out in one place.
  */
 
-export const downloadDesignMd = async (kitId: string, publicGuide = false) => {
+/** Who the guide is drawn for, which decides where its DESIGN.md comes from. */
+export type GuideFor = "admin" | "client" | "public";
+
+export const downloadDesignMd = async (kitId: string, guideFor: GuideFor) => {
   try {
-    const text = await brandKitsApi.designMd(kitId, publicGuide);
+    const text =
+      guideFor === "client"
+        ? await clientBrandsApi.designMd(kitId)
+        : await brandKitsApi.designMd(kitId, guideFor === "public");
     const url = URL.createObjectURL(
       new Blob([text], { type: "text/markdown" })
     );
@@ -48,15 +55,15 @@ const PrintButton = () => (
 );
 
 const DesignMdButton = ({
+  guideFor,
   kitId,
-  publicGuide = false,
 }: {
+  guideFor: GuideFor;
   kitId: string;
-  publicGuide?: boolean;
 }) => (
   <button
     className="guide-btn guide-btn--fill"
-    onClick={() => void downloadDesignMd(kitId, publicGuide)}
+    onClick={() => void downloadDesignMd(kitId, guideFor)}
     title="The brand as DESIGN.md, for coding and design agents"
     type="button"
   >
@@ -103,6 +110,7 @@ export const CopyLinkButton = ({
 /** The bar's buttons: everything for the admin; posts, Print and DESIGN.md for a client. */
 export function GuideBarActions({
   authed,
+  client = false,
   hasPages,
   hasPosts,
   kit,
@@ -111,6 +119,8 @@ export function GuideBarActions({
   slug,
 }: {
   authed: boolean;
+  /** In the client area: no public link to copy, as there may be none. */
+  client?: boolean;
   hasPages: boolean;
   hasPosts: boolean;
   kit: BrandKit;
@@ -130,7 +140,7 @@ export function GuideBarActions({
   if (!authed) {
     return (
       <>
-        {link}
+        {!client && link}
         {signedIn ? (
           <Link
             className="guide-btn"
@@ -159,7 +169,10 @@ export function GuideBarActions({
           </a>
         ) : null}
         <PrintButton />
-        <DesignMdButton kitId={kit.id} publicGuide />
+        <DesignMdButton
+          guideFor={client ? "client" : "public"}
+          kitId={kit.id}
+        />
       </>
     );
   }
@@ -216,7 +229,7 @@ export function GuideBarActions({
         <Megaphone aria-hidden size={14} /> Social posts
       </Link>
       <PrintButton />
-      <DesignMdButton kitId={kit.id} />
+      <DesignMdButton guideFor="admin" kitId={kit.id} />
     </>
   );
 }

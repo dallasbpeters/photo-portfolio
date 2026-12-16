@@ -1,0 +1,223 @@
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import {
+  MAX_STATIONERY_NAME,
+  type SideValues,
+  STATIONERY_SIDES,
+  type Stationery,
+} from "../../../config/clientBrand";
+import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
+import { saveBlob } from "../../boards/studio/render";
+import { StudioPreview } from "../../boards/studio/StudioPreview";
+import { useBrandPicture } from "../../boards/studio/useBrandPicture";
+import type { BrandKit } from "../../services/brandKitService";
+import { clientBrandsApi } from "../../services/clientBrandsApi";
+import { useConfirm } from "../admin/ConfirmProvider";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { StationeryFields } from "./StationeryFields";
+import {
+  brandOf,
+  contextFor,
+  drawValues,
+  KIND_LABELS,
+  logoFor,
+  SIDES,
+  sidePng,
+  sideSvg,
+  sidesPdf,
+} from "./stationeryModel";
+import "./Stationery.css";
+
+const NOT_FILE = /[^\w.-]+/g;
+
+type Draft = Omit<Stationery, "id" | "updatedAt"> & { id?: string };
+
+/** One card or letterhead: each side drawn live, and the form that fills it. */
+export function StationeryEditor({
+  item,
+  kit,
+  onClose,
+  onSaved,
+}: {
+  item: Draft;
+  kit: BrandKit;
+  onClose: () => void;
+  onSaved: () => Promise<unknown>;
+}) {
+  const { confirm } = useConfirm();
+  const [draft, setDraft] = useState<Draft>(item);
+  const [saved, setSaved] = useState<Draft>(item);
+  const sides = STATIONERY_SIDES[item.kind];
+  const [side, setSide] = useState(sides[0] ?? "");
+  const [busy, setBusy] = useState(false);
+  const brand = useMemo(() => brandOf(kit), [kit]);
+  const { image } = useBrandPicture(logoFor(kit, brand.copy, side));
+  const values: SideValues = draft.sides[side] ?? {};
+  const label = KIND_LABELS[draft.kind];
+
+  const change = (key: string, value: boolean | number | string) =>
+    setDraft((was) => ({
+      ...was,
+      sides: { ...was.sides, [side]: { ...was.sides[side], [key]: value } },
+    }));
+
+  const during = async (work: () => Promise<void>, fallback: string) => {
+    setBusy(true);
+    try {
+      await work();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : fallback);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = () =>
+    during(async () => {
+      // Named for the person on the card when no name was typed.
+      const typed = draft.name.trim();
+      const first = String(draft.sides[sides[0] ?? ""]?.headline ?? "").trim();
+      const name = (typed || first || label).slice(0, MAX_STATIONERY_NAME);
+      const { id } = await clientBrandsApi.saveStationery(kit.id, {
+        ...draft,
+        name,
+      });
+      const next = { ...draft, id, name };
+      setDraft(next);
+      setSaved(next);
+      await onSaved();
+      toast.success("Saved");
+    }, "Could not save it");
+
+  const fileName = (rest: string) =>
+    `${(draft.name.trim() || label).replace(NOT_FILE, "-")}${rest}`;
+
+  const drawn = (id: string) => sideSvg(kit, id, draft.sides[id] ?? {}, image);
+
+  const download = (kind: "pdf" | "png" | "svg") =>
+    during(async () => {
+      if (kind === "pdf") {
+        const pages = await Promise.all(
+          sides.map(async (id) => ({ side: id, svg: await drawn(id) }))
+        );
+        saveBlob(await sidesPdf(pages), fileName(".pdf"));
+        return;
+      }
+      const svg = await drawn(side);
+      const part = sides.length > 1 ? `-${SIDES[side]?.label}` : "";
+      saveBlob(
+        kind === "svg"
+          ? new Blob([svg], { type: "image/svg+xml" })
+          : await sidePng(svg, side),
+        fileName(`${part}.${kind}`.toLowerCase())
+      );
+    }, "Could not make the file");
+
+  const close = async () => {
+    const changed = draft !== saved;
+    const leave =
+      !changed ||
+      (await confirm({
+        confirmLabel: "Leave",
+        description: "What you changed since the last save is lost.",
+        destructive: true,
+        title: "Leave without saving?",
+      }));
+    if (leave) {
+      onClose();
+    }
+  };
+
+  return (
+    <div className="stationery">
+      <header className="stationery__head">
+        <div className="stationery__name">
+          <label htmlFor="stationery-name">{label}</label>
+          <Input
+            id="stationery-name"
+            maxLength={MAX_STATIONERY_NAME}
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            placeholder="Name it, to find it again"
+            size="lg"
+            value={draft.name}
+          />
+        </div>
+        <div className="stationery__actions">
+          <Button onClick={() => void close()} type="button" variant="ghost">
+            Close
+          </Button>
+          <Button
+            disabled={busy || (draft === saved && Boolean(draft.id))}
+            onClick={() => void save()}
+            type="button"
+            variant="default"
+          >
+            Save
+          </Button>
+        </div>
+      </header>
+      <div className="stationery__body">
+        <div className="stationery__view">
+          {sides.length > 1 ? (
+            <fieldset className="stationery__sides">
+              <legend className="sr-only">Side</legend>
+              {sides.map((id) => (
+                <Button
+                  aria-pressed={id === side}
+                  key={id}
+                  onClick={() => setSide(id)}
+                  size="sm"
+                  type="button"
+                  variant={id === side ? "outline" : "ghost"}
+                >
+                  {SIDES[id]?.label}
+                </Button>
+              ))}
+            </fieldset>
+          ) : null}
+          <div className="stationery__sheet" data-side={side}>
+            <StudioPreview
+              ctx={contextFor(side, brand, image)}
+              tool={brandLayoutsTool}
+              values={drawValues(kit, side, values)}
+            />
+          </div>
+          <div className="stationery__actions">
+            <Button
+              disabled={busy}
+              onClick={() => void download("svg")}
+              size="sm"
+              type="button"
+            >
+              SVG
+            </Button>
+            <Button
+              disabled={busy}
+              onClick={() => void download("png")}
+              size="sm"
+              type="button"
+            >
+              PNG
+            </Button>
+            <Button
+              disabled={busy}
+              onClick={() => void download("pdf")}
+              size="sm"
+              type="button"
+            >
+              PDF to print
+            </Button>
+          </div>
+        </div>
+        <StationeryFields
+          brand={brand.copy}
+          key={side}
+          onChange={change}
+          side={side}
+          values={values}
+        />
+      </div>
+    </div>
+  );
+}

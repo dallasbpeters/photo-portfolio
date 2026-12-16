@@ -18,7 +18,9 @@ import type { BrandKit } from "../../services/brandKitService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { BrandKitCanvasComponents } from "./BrandKitCanvasComponents";
+import { BrandKitClients } from "./BrandKitClients";
 import { BrandKitComponents } from "./BrandKitComponents";
+import { BrandKitDecks } from "./BrandKitDecks";
 import { CssImport, LookPicker, PaletteEditor } from "./BrandKitFields";
 import { BrandKitFiles } from "./BrandKitFiles";
 import { BrandKitFilm } from "./BrandKitFilm";
@@ -74,6 +76,8 @@ const SAVE_LABELS: Record<KitSaveState, string> = {
 
 /** The editor's blocks, for Collapse all. */
 const BLOCK_IDS = [
+  "clients",
+  "decks",
   "components",
   "nodeStyle",
   "canvasComponents",
@@ -289,6 +293,8 @@ export function KitEditor({
             </section>
           </div>
         )}
+        {block("clients", "Clients", <BrandKitClients kitId={kit.id} />)}
+        {block("decks", "Slide decks", <BrandKitDecks kit={kit} />)}
         {block(
           "palette",
           "Palette",

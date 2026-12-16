@@ -148,6 +148,7 @@ export default function App() {
               <Route element={<ResetPasswordPage />} path="/reset-password" />
               {/* What a client sees: their shared work, never the admin. */}
               <Route element={<SharedPage />} path="/shared" />
+              <Route element={<BrandGuidePage />} path="/shared/brand/:kitId" />
               {/* The desktop app's Google sign-in, opened in the browser. */}
               <Route element={<DesktopSignInPage />} path="/desktop-signin" />
               <Route element={<PhotoPage />} path="/photo/:id" />

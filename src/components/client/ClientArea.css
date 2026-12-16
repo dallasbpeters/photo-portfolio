@@ -1,0 +1,169 @@
+/* The client's own area: a row of sections, and the one that is open. */
+.client-area {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.client-area__nav {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.client-area__nav .admin-page__section {
+  cursor: pointer;
+}
+
+.client-area__nav .admin-page__section:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.client-area__pick {
+  margin-inline-start: auto;
+}
+
+.client-area__section {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+}
+
+.client-area__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.client-area__title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.client-area__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  justify-content: flex-end;
+}
+
+.client-area__guide {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--spacing) * 11);
+  padding-inline: calc(var(--spacing) * 4);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-radius: var(--radius-control);
+}
+
+.client-area__guide:focus-visible,
+.client-area__color:focus-visible,
+.client-area__file:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.client-area__block {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.client-area__item,
+.client-area__logo {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  align-content: start;
+  min-width: 0;
+}
+
+/* A logo is made for a dark or a light ground: a middle grey shows both. */
+.client-area__logo-view {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: oklch(0.62 0.008 265);
+}
+
+/* Out of the flow, so a large logo can't stretch its box. */
+.client-area__logo-view img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--spacing) * 6);
+  object-fit: contain;
+}
+
+.client-area__file {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--spacing) * 9);
+  font-size: var(--text-sm);
+}
+
+.client-area__file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-area__file svg {
+  flex-shrink: 0;
+}
+
+.client-area__colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: calc(var(--spacing) * 4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.client-area__color {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  width: 100%;
+  padding: 0;
+  font-size: var(--text-sm);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.client-area__swatch {
+  aspect-ratio: 3 / 2;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
+}
+
+.client-area__faces {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.client-area__face {
+  display: block;
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+}
+
+.client-area__slide {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}

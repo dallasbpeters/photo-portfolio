@@ -29,24 +29,20 @@ export interface GuidePart {
 /** The bar across the top: a way back, the mark, the actions at the right. */
 export function GuideBar({
   actions,
-  back = true,
+  back = { label: "Brand kits", to: "/admin/brand-kits" },
   logo,
   name,
 }: {
   actions: ReactNode;
-  /** The link back to the admin's brand kits; off on a public guide. */
-  back?: boolean;
+  /** The link back; null on a public guide, which has nowhere to go back to. */
+  back?: { label: string; to: string } | null;
   logo?: string;
   name: string;
 }) {
   return (
     <header className="guide-bar">
       {back ? (
-        <Link
-          aria-label="Brand kits"
-          className="guide-bar__back"
-          to="/admin/brand-kits"
-        >
+        <Link aria-label={back.label} className="guide-bar__back" to={back.to}>
           <ArrowLeft aria-hidden size={16} />
         </Link>
       ) : null}

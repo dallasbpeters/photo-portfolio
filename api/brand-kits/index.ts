@@ -4,7 +4,7 @@ import {
   MAX_KIT_NAME,
   sanitizeKitDoc,
 } from "../../config/brandKit.js";
-import { getBearerUser } from "../_lib/auth.js";
+import { getBearerUser, getSessionUser } from "../_lib/auth.js";
 import { UUID_RE } from "../_lib/boardItemParse.js";
 import {
   deleteComponent,
@@ -207,15 +207,25 @@ async function handlePublicGuide(sql: Sql, param: string, res: VercelResponse) {
   return res.status(200).json(kit);
 }
 
+/**
+ * A font file for Convert to outlines (see _lib/outlineFont.ts), for anyone
+ * signed in: a client's business cards and letterheads are drawn from it.
+ */
+const outlineFontFor = (req: VercelRequest, res: VercelResponse) =>
+  req.query.outlineFont !== undefined &&
+  getSessionUser(req.headers.authorization)
+    ? handleOutlineFont(req, res)
+    : null;
+
 async function handleGet(
   sql: Sql,
   user: User,
   req: VercelRequest,
   res: VercelResponse
 ) {
-  const picture = publicPicture(sql, req, res);
-  if (picture) {
-    return picture;
+  const open = publicPicture(sql, req, res) ?? outlineFontFor(req, res);
+  if (open) {
+    return open;
   }
   // The docs site's component pages. Client work under NDA, so only a
   // signed-in owner or a reader with the feed key gets it, and nothing caches
@@ -248,10 +258,6 @@ async function handleGet(
     return res
       .status(200)
       .json(await listComponents(sql, req.query.components));
-  }
-  // A font file for Convert to outlines (see _lib/outlineFont.ts).
-  if (req.query.outlineFont !== undefined) {
-    return handleOutlineFont(req, res);
   }
   // Brand font lookups ride here too (see _lib/fontCatalog.ts).
   if (req.query.fonts === "google") {

@@ -1,0 +1,402 @@
+import type { VercelRequest } from "@vercel/node";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { brandTag } from "../../config/brandTags.js";
+import {
+  type BrandFile,
+  type ClientHome,
+  cleanSides,
+  isStationeryKind,
+  MAX_STATIONERY_NAME,
+  type Stationery,
+  type StationeryKind,
+} from "../../config/clientBrand.js";
+import { withinFrame } from "../../config/graph.js";
+import {
+  brandDecks,
+  brandMembers,
+  brandStationery,
+} from "../../db/clientBrandsSchema.js";
+import { recipeMembers } from "../../db/clientRecipesSchema.js";
+import { loadKit } from "./brandKitStore.js";
+import type { Answer } from "./clientPortal.js";
+import { type Db, UUID } from "./clientRecipeStore.js";
+import { type CollectionItemRow, rowToItemDto } from "./collections.js";
+import type { getSql } from "./db.js";
+import { sanitizeText } from "./httpUrl.js";
+import { designMdOf } from "./mcpBrandTools.js";
+import { getDb, schema } from "./orm.js";
+import { parseJsonBody } from "./parseBody.js";
+import { boardForKit, clientKitOf } from "./publicGuide.js";
+import { readBoard } from "./socialClient.js";
+
+/**
+ * A brand shared with its clients: the client area's own side
+ * (db/patches/072_client_brands.sql). The admin's side is brandSharing.ts.
+ *
+ * Served from api/collections with the rest of the portal. Every read and
+ * write names a kit, and is refused unless that kit is shared with the
+ * signed-in client. The admin may read all of it, to see what a client sees.
+ *
+ *   GET ?portal=home                      the brands, decks and recipes open to them
+ *   GET ?portal=brand&kit=                the guide's kit
+ *                &board= | &collection=1 | &design=1 | &files=1 | &stationery=1
+ *   GET ?portal=deck&id=                  a deck's board, its slides only
+ *   POST { action: "portal.stationerySave" | "portal.stationeryDelete" }
+ */
+
+type Sql = ReturnType<typeof getSql>;
+
+interface Session {
+  role: string;
+  userId: string;
+}
+
+const refuse = (status: number, error: string): Answer => ({
+  body: { error },
+  status,
+});
+
+const NOT_SHARED = refuse(403, "That brand isn't shared with you");
+
+const text = (value: unknown): string =>
+  typeof value === "string" ? value : "";
+
+/** Whether this kit is open to whoever is signed in. */
+const mayOpen = async (
+  db: Db,
+  user: Session,
+  kitId: string
+): Promise<boolean> => {
+  if (!UUID.test(kitId)) {
+    return false;
+  }
+  if (user.role === "admin") {
+    return true;
+  }
+  const rows = await db
+    .select({ kitId: brandMembers.kitId })
+    .from(brandMembers)
+    .where(
+      and(eq(brandMembers.kitId, kitId), eq(brandMembers.userId, user.userId))
+    )
+    .limit(1);
+  return rows.length > 0;
+};
+
+/** What is open to them. `kitId` is the one brand an admin looks at. */
+const homeFor = async (
+  db: Db,
+  user: Session,
+  kitId: string
+): Promise<ClientHome> => {
+  const { brandKits } = schema;
+  const columns = { id: brandKits.id, name: brandKits.name };
+  const shown =
+    user.role === "admin"
+      ? db
+          .select(columns)
+          .from(brandKits)
+          .where(UUID.test(kitId) ? eq(brandKits.id, kitId) : sql`false`)
+      : db
+          .select(columns)
+          .from(brandMembers)
+          .innerJoin(brandKits, eq(brandKits.id, brandMembers.kitId))
+          .where(eq(brandMembers.userId, user.userId));
+  const [kits, decks, recipes] = await Promise.all([
+    shown.orderBy(asc(brandKits.name)),
+    db
+      .select({
+        id: brandDecks.id,
+        kitId: brandDecks.kitId,
+        name: brandDecks.name,
+      })
+      .from(brandDecks)
+      .orderBy(asc(brandDecks.createdAt)),
+    db
+      .select({ id: recipeMembers.recipeId })
+      .from(recipeMembers)
+      .where(eq(recipeMembers.userId, user.userId)),
+  ]);
+  return {
+    brands: kits.map((kit) => ({
+      ...kit,
+      decks: decks
+        .filter((deck) => deck.kitId === kit.id)
+        .map(({ id, name }) => ({ id, name })),
+    })),
+    recipes: recipes.length,
+  };
+};
+
+const VIDEO = /\/boards\/video\/|\.(?:mp4|mov|webm|m4v)(?:$|\?)/i;
+
+/**
+ * Every file of the brand: the Library files in it (its tag), and the
+ * collection linked to it. Each once.
+ */
+const filesOf = async (
+  db: Db,
+  kitId: string,
+  collectionId: string | null
+): Promise<BrandFile[]> => {
+  const { collectionItems } = schema;
+  const tagged = (await db.execute(sql`
+    SELECT m.url, i.title, i.kind
+    FROM asset_meta m
+    LEFT JOIN LATERAL (
+      SELECT title, kind FROM collection_items c
+      WHERE c.url = m.url ORDER BY c.created_at LIMIT 1
+    ) i ON true
+    WHERE m.tags @> ARRAY[${brandTag(kitId)}]::text[]
+    ORDER BY m.updated_at DESC
+  `)) as unknown as {
+    rows: { kind: string | null; title: string | null; url: string }[];
+  };
+  const linked = collectionId
+    ? await db
+        .select({
+          kind: collectionItems.kind,
+          title: collectionItems.title,
+          url: collectionItems.url,
+        })
+        .from(collectionItems)
+        .where(eq(collectionItems.collectionId, collectionId))
+        .orderBy(asc(collectionItems.sortOrder), asc(collectionItems.createdAt))
+    : [];
+  const files = new Map<string, BrandFile>();
+  for (const { kind, title, url } of [...linked, ...tagged.rows]) {
+    if (!files.has(url)) {
+      const isVideo = kind ? kind === "video" : VIDEO.test(url);
+      files.set(url, { kind: isVideo ? "video" : "image", title, url });
+    }
+  }
+  return [...files.values()];
+};
+
+const stationeryOf = async (db: Db, kitId: string): Promise<Stationery[]> => {
+  const rows = await db
+    .select()
+    .from(brandStationery)
+    .where(eq(brandStationery.kitId, kitId))
+    .orderBy(desc(brandStationery.updatedAt));
+  return rows.map((row) => {
+    const kind = row.kind as StationeryKind;
+    return {
+      id: row.id,
+      kind,
+      name: row.name,
+      sides: cleanSides(kind, row.sides),
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  });
+};
+
+/** The kit's linked collection, for the guide's Imagery. */
+const imageryOf = async (sqlOf: Sql, collectionId: string | null) => {
+  if (!collectionId) {
+    return refuse(404, "This brand has no imagery collection");
+  }
+  const rows = (await sqlOf`
+    SELECT id, url, kind, width, height, title, alt, sort_order, created_at
+    FROM collection_items WHERE collection_id = ${collectionId}
+    ORDER BY sort_order, created_at
+  `) as CollectionItemRow[];
+  return {
+    body: { id: collectionId, items: rows.map(rowToItemDto) },
+    status: 200,
+  };
+};
+
+const brandPart = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  query: VercelRequest["query"]
+): Promise<Answer> => {
+  const kitId = text(query.kit);
+  if (!(await mayOpen(db, user, kitId))) {
+    return NOT_SHARED;
+  }
+  if (query.stationery === "1") {
+    return { body: await stationeryOf(db, kitId), status: 200 };
+  }
+  const found = await loadKit(sqlOf, kitId);
+  if (!found) {
+    return refuse(404, "That brand wasn't found");
+  }
+  const kit = clientKitOf(found);
+  if (query.files === "1") {
+    const collectionId = kit.doc.libraryCollectionId;
+    return { body: await filesOf(db, kitId, collectionId), status: 200 };
+  }
+  if (query.collection === "1") {
+    return await imageryOf(sqlOf, kit.doc.libraryCollectionId);
+  }
+  if (query.design === "1") {
+    return { body: { markdown: designMdOf(kit) }, status: 200 };
+  }
+  if (typeof query.board === "string") {
+    const board = await boardForKit(sqlOf, kit, query.board);
+    return board
+      ? { body: board, status: 200 }
+      : refuse(404, "That isn't in this guide");
+  }
+  return { body: kit, status: 200 };
+};
+
+/**
+ * A deck's board: its frames and what sits on them. Anything beside them on
+ * the board is the studio's work in progress, and stays there.
+ */
+const deckBoard = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  id: string
+): Promise<Answer> => {
+  const [deck] = UUID.test(id)
+    ? await db.select().from(brandDecks).where(eq(brandDecks.id, id)).limit(1)
+    : [];
+  if (!(deck && (await mayOpen(db, user, deck.kitId)))) {
+    return refuse(403, "That slide deck isn't shared with you");
+  }
+  const board = await readBoard(sqlOf, deck.boardId);
+  if (!board) {
+    return refuse(404, "That slide deck wasn't found");
+  }
+  const items = board.items ?? [];
+  const shown = new Set(
+    items
+      .filter((item) => item.kind === "frame")
+      .flatMap((frame) => [
+        frame.id,
+        ...withinFrame(frame, items).map((item) => item.id),
+      ])
+  );
+  return {
+    body: {
+      ...board,
+      items: items.filter((item) => shown.has(item.id)),
+      title: deck.name,
+    },
+    status: 200,
+  };
+};
+
+const saveStationery = async (
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const kitId = text(body.kitId);
+  if (!(await mayOpen(db, user, kitId))) {
+    return NOT_SHARED;
+  }
+  const { kind } = body;
+  const name = sanitizeText(text(body.name)).slice(0, MAX_STATIONERY_NAME);
+  if (!isStationeryKind(kind)) {
+    return refuse(400, "Is it a business card or a letterhead?");
+  }
+  if (!name) {
+    return refuse(400, "Give it a name first");
+  }
+  const sides = cleanSides(kind, body.sides);
+  const id = text(body.id);
+  if (!id) {
+    const [made] = await db
+      .insert(brandStationery)
+      .values({ createdBy: user.userId, kind, kitId, name, sides })
+      .returning({ id: brandStationery.id });
+    return { body: { id: made?.id }, status: 201 };
+  }
+  const saved = UUID.test(id)
+    ? await db
+        .update(brandStationery)
+        .set({ name, sides, updatedAt: sql`now()` })
+        .where(
+          and(
+            eq(brandStationery.id, id),
+            eq(brandStationery.kitId, kitId),
+            eq(brandStationery.kind, kind)
+          )
+        )
+        .returning({ id: brandStationery.id })
+    : [];
+  return saved.length > 0
+    ? { body: { id }, status: 200 }
+    : refuse(404, "That one was deleted. Save it as a new one.");
+};
+
+const deleteStationery = async (
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const [kitId, id] = [text(body.kitId), text(body.id)];
+  if (!(await mayOpen(db, user, kitId))) {
+    return NOT_SHARED;
+  }
+  if (!UUID.test(id)) {
+    return refuse(400, "Which one?");
+  }
+  await db
+    .delete(brandStationery)
+    .where(and(eq(brandStationery.id, id), eq(brandStationery.kitId, kitId)));
+  return { body: null, status: 204 };
+};
+
+/** Drizzle wraps the driver's error, so the code is one level down. */
+export const isMissingTable = (err: unknown): boolean => {
+  const { cause, code } = (err ?? {}) as {
+    cause?: { code?: string };
+    code?: string;
+  };
+  return code === "42P01" || cause?.code === "42P01";
+};
+
+const answerFor = async (
+  sqlOf: Sql,
+  user: Session,
+  req: VercelRequest
+): Promise<Answer | null> => {
+  const db = getDb();
+  if (req.method === "GET") {
+    switch (req.query.portal) {
+      case "home":
+        return {
+          body: await homeFor(db, user, text(req.query.kit)),
+          status: 200,
+        };
+      case "brand":
+        return await brandPart(sqlOf, db, user, req.query);
+      case "deck":
+        return await deckBoard(sqlOf, db, user, text(req.query.id));
+      default:
+        return null;
+    }
+  }
+  const body = req.method === "POST" ? parseJsonBody(req.body) : {};
+  if (body.action === "portal.stationerySave") {
+    return await saveStationery(db, user, body);
+  }
+  if (body.action === "portal.stationeryDelete") {
+    return await deleteStationery(db, user, body);
+  }
+  return null;
+};
+
+/** A request about a shared brand, answered; null when it is another kind. */
+export const clientBrandRequest = async (
+  sqlOf: Sql,
+  user: Session,
+  req: VercelRequest
+): Promise<Answer | null> => {
+  try {
+    return await answerFor(sqlOf, user, req);
+  } catch (err) {
+    if (isMissingTable(err)) {
+      return refuse(503, "The client area needs this site's database migrated");
+    }
+    throw err;
+  }
+};

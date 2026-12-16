@@ -134,7 +134,7 @@ export const PRINT_PARAMS: StudioParam[] = [
   {
     default: "none",
     key: "cardBar",
-    label: "color band",
+    label: "Color band",
     options: [
       { label: "None", value: "none" },
       { label: "Top edge", value: "top" },
