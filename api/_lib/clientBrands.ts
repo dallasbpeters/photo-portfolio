@@ -4,6 +4,7 @@ import {
   blankSides,
   type ClientHome,
   cleanSides,
+  cleanTools,
   deckKindOf,
   isStationeryKind,
   MAX_STATIONERY_NAME,
@@ -100,11 +101,11 @@ const homeFor = async (
   const shown =
     user.role === "admin"
       ? db
-          .select(columns)
+          .select({ ...columns, tools: sql<unknown>`null` })
           .from(brandKits)
           .where(UUID.test(kitId) ? eq(brandKits.id, kitId) : sql`false`)
       : db
-          .select(columns)
+          .select({ ...columns, tools: brandMembers.tools })
           .from(brandMembers)
           .innerJoin(brandKits, eq(brandKits.id, brandMembers.kitId))
           .where(eq(brandMembers.userId, user.userId));
@@ -137,6 +138,7 @@ const homeFor = async (
           kind: deckKindOf(kind),
           name,
         })),
+      tools: cleanTools(kit.tools),
     })),
     recipes: recipes.length,
   };

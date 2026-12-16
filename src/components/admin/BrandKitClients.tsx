@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
@@ -8,6 +8,11 @@ import { brandSharingApi } from "../../services/clientBrandsApi";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import "./CollectionClients.css";
+
+// Brings the Studio's tools, which this page has no other use for.
+const ClientTools = lazy(() =>
+  import("./ClientTools").then((m) => ({ default: m.ClientTools }))
+);
 
 const EMAILED: Record<string, string> = {
   failed: "Shared, but the email failed: tell them yourself.",
@@ -24,6 +29,7 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
   const { data, error, mutate } = useBrandSharing(kitId);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
+  const [toolsOf, setToolsOf] = useState<string | null>(null);
 
   const put = (next: BrandSharing) => mutate(next, { revalidate: false });
 
@@ -60,17 +66,41 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
       {data && data.clients.length > 0 ? (
         <ul className="collection-clients__list">
           {data.clients.map((client) => (
-            <li className="collection-clients__row" key={client.userId}>
-              <span className="collection-clients__email">{client.email}</span>
-              <Button
-                aria-label={`Stop sharing with ${client.email}`}
-                onClick={() => void remove(client.userId)}
-                size="icon-sm"
-                type="button"
-                variant="ghost"
-              >
-                <X size={14} />
-              </Button>
+            <li className="collection-clients__client" key={client.userId}>
+              <div className="collection-clients__row">
+                <span className="collection-clients__email">
+                  {client.email}
+                </span>
+                <Button
+                  aria-expanded={toolsOf === client.userId}
+                  onClick={() =>
+                    setToolsOf((was) =>
+                      was === client.userId ? null : client.userId
+                    )
+                  }
+                  size="sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  {client.tools
+                    ? `${client.tools.length} picture tools`
+                    : "All picture tools"}
+                </Button>
+                <Button
+                  aria-label={`Stop sharing with ${client.email}`}
+                  onClick={() => void remove(client.userId)}
+                  size="icon-sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  <X size={14} />
+                </Button>
+              </div>
+              {toolsOf === client.userId ? (
+                <Suspense fallback={null}>
+                  <ClientTools client={client} kitId={kitId} onSaved={put} />
+                </Suspense>
+              ) : null}
             </li>
           ))}
         </ul>

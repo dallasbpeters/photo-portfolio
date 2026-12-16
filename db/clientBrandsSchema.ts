@@ -21,6 +21,8 @@ export const brandMembers = pgTable(
   {
     createdAt: stamp("created_at").defaultNow().notNull(),
     kitId: uuid("kit_id").notNull(),
+    /** The picture tools this client may use; null is all (patch 074). */
+    tools: jsonb("tools"),
     userId: uuid("user_id").notNull(),
   },
   (table) => [primaryKey({ columns: [table.kitId, table.userId] })]

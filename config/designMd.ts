@@ -467,6 +467,27 @@ const references = (doc: BrandKitDoc): string[] =>
           ]),
       ];
 
+const iconsSection = (doc: BrandKitDoc): string[] => {
+  const set = doc.icons;
+  if (!set) {
+    return [];
+  }
+  const groups = [...new Set(set.icons.map((i) => i.group))];
+  return [
+    "## Icons",
+    "",
+    `${set.label ? `${set.label}: ` : ""}${set.icons.length} icons on a ${set.grid} grid, ${set.stroke} line, ${set.cap} ends, ${set.join} corners. Parts listed as accent take the accent color; the rest take the text color.`,
+    "",
+    ...(set.rules ? [set.rules, ""] : []),
+    ...groups.flatMap((g) => [
+      `- **${g}**: ${set.icons
+        .filter((i) => i.group === g)
+        .map((i) => (i.use ? `${i.name} (${i.use})` : i.name))
+        .join(", ")}`,
+    ]),
+  ];
+};
+
 /** The kit as DESIGN.md text. */
 export const designMd = (kit: DesignMdKit): string => {
   const { colorNames, lines } = frontMatter(kit);
@@ -480,6 +501,7 @@ export const designMd = (kit: DesignMdKit): string => {
     shapesSection(kit.doc.scans[0]),
     components(kit.doc),
     logos(kit.doc),
+    iconsSection(kit.doc),
     imagery(kit.doc),
     dosAndDonts(kit.doc),
     references(kit.doc),

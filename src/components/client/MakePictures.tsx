@@ -18,7 +18,14 @@ const SAVE: StudioTarget = { label: "Save to the Library", where: "Library" };
  * Studio's picture tools in the brand's colors. A picture is downloaded, or
  * kept among the brand's files, where the studio sees it too.
  */
-export function MakePictures({ kit }: { kit: BrandKit }) {
+export function MakePictures({
+  kit,
+  tools = null,
+}: {
+  kit: BrandKit;
+  /** The picture tools open to this client; all of them when null. */
+  tools?: string[] | null;
+}) {
   const { data: files, mutate } = useSWR(["client-brand-files", kit.id], () =>
     clientBrandsApi.files(kit.id)
   );
@@ -52,20 +59,27 @@ export function MakePictures({ kit }: { kit: BrandKit }) {
   return (
     <div className="admin-page__member">
       <ClientRecipes />
-      <section className="client-area__section">
-        <header className="client-area__head">
-          <h2 className="client-area__title">Picture tools</h2>
-          <p className="client-portal__note">
-            In your brand's colors. Download what you make, or save it to the
-            Library.
-          </p>
-        </header>
-        <FixedBrand kit={kit} pictures={pictures}>
-          <div className="board-fixed client-tools">
-            <StudioImagePick onPick={keep} store={store} target={SAVE} />
-          </div>
-        </FixedBrand>
-      </section>
+      {tools?.length === 0 ? null : (
+        <section className="client-area__section">
+          <header className="client-area__head">
+            <h2 className="client-area__title">Picture tools</h2>
+            <p className="client-portal__note">
+              In your brand's colors. Download what you make, or save it to the
+              Library.
+            </p>
+          </header>
+          <FixedBrand kit={kit} pictures={pictures}>
+            <div className="board-fixed client-tools">
+              <StudioImagePick
+                only={tools}
+                onPick={keep}
+                store={store}
+                target={SAVE}
+              />
+            </div>
+          </FixedBrand>
+        </section>
+      )}
     </div>
   );
 }
