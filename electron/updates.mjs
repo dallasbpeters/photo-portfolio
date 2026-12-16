@@ -13,7 +13,7 @@
  */
 import { app, autoUpdater, dialog } from "electron";
 
-const REPO = "Dallas-Peters-Design-Co/photo-portfolio";
+const REPO = "dallasbpeters/photo-portfolio";
 const EVERY_MS = 60 * 60 * 1000;
 /** After the window is up, so the first check never slows the start. */
 const FIRST_CHECK_MS = 30 * 1000;
