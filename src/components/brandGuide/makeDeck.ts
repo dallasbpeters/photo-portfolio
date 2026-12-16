@@ -4,6 +4,7 @@ import {
 } from "../../boards/studio/layouts/guideLayouts";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
+import { openToClients } from "../client/deckWords";
 import { PAGE } from "./guidePages";
 import { framesFromLayouts, type Job } from "./makeGuidePages";
 
@@ -62,6 +63,7 @@ export const makeDeck = async (
     onProgress
   );
   const board = await boardsApi.create(name);
-  await boardsApi.update(board.id, { items });
+  // Its words are a client's to fill in; the rest stays as designed.
+  await boardsApi.update(board.id, { items: openToClients(items) });
   return board.id;
 };

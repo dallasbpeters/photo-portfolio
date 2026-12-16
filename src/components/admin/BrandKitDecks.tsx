@@ -26,8 +26,10 @@ export function BrandKitDecks({ kit }: { kit: BrandKit }) {
   const { data: boards } = useSWR(["boards-for-decks"], () => boardsApi.list());
   const [name, setName] = useState("");
   const [making, setMaking] = useState<string | null>(null);
-  const decks = data?.decks ?? [];
-  const taken = new Set(decks.map((deck) => deck.boardId));
+  const all = data?.decks ?? [];
+  // A card or a letterhead designed on the canvas is listed with those.
+  const decks = all.filter((deck) => deck.kind === "slides");
+  const taken = new Set(all.map((deck) => deck.boardId));
 
   const add = async (boardId: string, as?: string) => {
     const next = await brandSharingApi.addDeck(kit.id, boardId, as);

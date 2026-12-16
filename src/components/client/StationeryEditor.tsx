@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
   MAX_STATIONERY_NAME,
@@ -16,6 +17,7 @@ import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { canvasLink, makeCanvasDesign } from "./makeCanvasDesign";
 import { StationeryDesign } from "./StationeryDesign";
 import { StationeryFields } from "./StationeryFields";
 import {
@@ -57,6 +59,7 @@ export function StationeryEditor({
   onSaved: () => Promise<unknown>;
 }) {
   const { confirm } = useConfirm();
+  const navigate = useNavigate();
   const [draft, setDraft] = useState<Draft>(item);
   const [saved, setSaved] = useState<Draft>(item);
   const sides = STATIONERY_SIDES[item.kind];
@@ -125,6 +128,22 @@ export function StationeryEditor({
       );
     }, "Could not make the file");
 
+  const toCanvas = async () => {
+    const ok = await confirm({
+      confirmLabel: "Open on the canvas",
+      description:
+        "This makes a copy of the design on a board, each part a layer. There you can move, size and turn anything, and add text, shapes and pictures. Clients still change only the words. The design here stays as it is.",
+      title: "Design it freely on the canvas?",
+    });
+    if (!ok) {
+      return;
+    }
+    await during(async () => {
+      const { boardId, frameId } = await makeCanvasDesign(kit, draft);
+      navigate(canvasLink(boardId, frameId));
+    }, "Could not move it to the canvas");
+  };
+
   const close = async () => {
     const changed = draft !== saved;
     const leave =
@@ -158,6 +177,15 @@ export function StationeryEditor({
           <Button onClick={() => void close()} type="button" variant="ghost">
             Close
           </Button>
+          {designer ? (
+            <Button
+              disabled={busy}
+              onClick={() => void toCanvas()}
+              type="button"
+            >
+              Design freely on the canvas
+            </Button>
+          ) : null}
           <Button
             disabled={busy || (draft === saved && Boolean(draft.id))}
             onClick={() => void save()}

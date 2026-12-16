@@ -4,6 +4,7 @@ import {
   blankSides,
   type ClientHome,
   cleanSides,
+  deckKindOf,
   isStationeryKind,
   MAX_STATIONERY_NAME,
   type Stationery,
@@ -23,6 +24,7 @@ import type { Answer } from "./clientPortal.js";
 import { type Db, UUID } from "./clientRecipeStore.js";
 import { type CollectionItemRow, rowToItemDto } from "./collections.js";
 import type { getSql } from "./db.js";
+import { copiesOf, deleteCopy, saveCopy } from "./deckCopies.js";
 import { sanitizeText } from "./httpUrl.js";
 import { designMdOf } from "./mcpBrandTools.js";
 import { getDb, schema } from "./orm.js";
@@ -41,9 +43,11 @@ import { readBoard } from "./socialClient.js";
  *   GET ?portal=home                      the brands, decks and recipes open to them
  *   GET ?portal=brand&kit=                the guide's kit
  *                &board= | &collection=1 | &design=1 | &files=1 | &stationery=1
+ *                | &copies=1   the words clients put in its designs (deckCopies.ts)
  *   GET ?portal=deck&id=                  a deck's board, its slides only
  *   POST { action: "portal.stationerySave" | "portal.stationeryDelete" |
  *          "portal.move" | "portal.made" }  the brand's files (brandBoard.ts)
+ *   POST { action: "portal.copySave" | "portal.copyDelete" }  (deckCopies.ts)
  */
 
 type Sql = ReturnType<typeof getSql>;
@@ -108,7 +112,9 @@ const homeFor = async (
     shown.orderBy(asc(brandKits.name)),
     db
       .select({
+        boardId: brandDecks.boardId,
         id: brandDecks.id,
+        kind: brandDecks.kind,
         kitId: brandDecks.kitId,
         name: brandDecks.name,
       })
@@ -124,7 +130,13 @@ const homeFor = async (
       ...kit,
       decks: decks
         .filter((deck) => deck.kitId === kit.id)
-        .map(({ id, name }) => ({ id, name })),
+        .map(({ boardId, id, kind, name }) => ({
+          // The board is the studio's to open; a client has no use for it.
+          ...(user.role === "admin" ? { boardId } : {}),
+          id,
+          kind: deckKindOf(kind),
+          name,
+        })),
     })),
     recipes: recipes.length,
   };
@@ -178,6 +190,9 @@ const brandPart = async (
   }
   if (query.stationery === "1") {
     return { body: await stationeryOf(db, kitId), status: 200 };
+  }
+  if (query.copies === "1") {
+    return { body: await copiesOf(db, kitId), status: 200 };
   }
   const found = await loadKit(sqlOf, kitId);
   if (!found) {
@@ -407,6 +422,18 @@ const answerFor = async (
   }
   if (body.action === "portal.stationeryDelete") {
     return await deleteStationery(db, user, body);
+  }
+  if (
+    body.action === "portal.copySave" ||
+    body.action === "portal.copyDelete"
+  ) {
+    const kitId = text(body.kitId);
+    if (!(await mayOpen(db, user, kitId))) {
+      return NOT_SHARED;
+    }
+    return body.action === "portal.copySave"
+      ? await saveCopy(sqlOf, db, user.userId, kitId, body)
+      : await deleteCopy(db, kitId, body);
   }
   if (body.action === "portal.move" || body.action === "portal.made") {
     const kitId = text(body.kitId);

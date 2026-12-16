@@ -1,5 +1,9 @@
 import { and, asc, eq } from "drizzle-orm";
-import { type BrandSharing, MAX_DECK_NAME } from "../../config/clientBrand.js";
+import {
+  type BrandSharing,
+  deckKindOf,
+  MAX_DECK_NAME,
+} from "../../config/clientBrand.js";
 import { brandDecks, brandMembers } from "../../db/clientBrandsSchema.js";
 import { inviteClient } from "./clientAuth.js";
 import { isMissingTable } from "./clientBrands.js";
@@ -15,7 +19,7 @@ import { getDb, schema } from "./orm.js";
  *   GET  /api/brand-kits/<id>?part=clients   { clients, decks }
  *   POST /api/brand-kits/<id>?part=clients
  *        { action: "share", email } | { action: "unshare", userId }
- *        { action: "addDeck", boardId, name } | { action: "removeDeck", deckId }
+ *        { action: "addDeck", boardId, name, kind } | { action: "removeDeck", deckId }
  *
  * Every change is a POST, never a DELETE: DELETE on this address deletes the
  * whole kit, and a server a version behind would do that.
@@ -40,13 +44,17 @@ const sharingOf = async (db: Db, kitId: string): Promise<BrandSharing> => {
       .select({
         boardId: brandDecks.boardId,
         id: brandDecks.id,
+        kind: brandDecks.kind,
         name: brandDecks.name,
       })
       .from(brandDecks)
       .where(eq(brandDecks.kitId, kitId))
       .orderBy(asc(brandDecks.createdAt)),
   ]);
-  return { clients, decks };
+  return {
+    clients,
+    decks: decks.map((deck) => ({ ...deck, kind: deckKindOf(deck.kind) })),
+  };
 };
 
 const share = async (
@@ -104,11 +112,13 @@ const addDeck = async (
   }
   const asked = typeof body.name === "string" ? sanitizeText(body.name) : "";
   const name = (asked || board.title).slice(0, MAX_DECK_NAME);
+  // Slides, unless it is the design of a card or a letterhead.
+  const kind = deckKindOf(body.kind);
   await db
     .insert(brandDecks)
-    .values({ boardId: board.id, kitId, name })
+    .values({ boardId: board.id, kind, kitId, name })
     .onConflictDoUpdate({
-      set: { name },
+      set: { kind, name },
       target: [brandDecks.kitId, brandDecks.boardId],
     });
   return { body: await sharingOf(db, kitId), status: 200 };

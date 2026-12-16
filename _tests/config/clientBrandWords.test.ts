@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   blankSides,
   cleanSides,
+  cleanWords,
+  deckKindOf,
   withContent,
 } from "../../config/clientBrand.js";
 
@@ -61,5 +63,23 @@ describe("a client's card", () => {
     });
     const sides = cleanSides("card", { "business-card": { cardBg } });
     expect(sides["business-card"].cardBg).toBe(cardBg);
+  });
+});
+
+describe("cleanWords", () => {
+  it("keeps words for the open layers only, as plain capped text", () => {
+    const open = new Set(["a", "b"]);
+    const words = cleanWords(
+      { "": "y", a: "Kim", b: 7, "bad id!": "x", c: "not open" },
+      open
+    );
+    expect(words).toEqual({ a: "Kim" });
+    expect(cleanWords({ a: "x".repeat(9000) }).a).toHaveLength(4000);
+    expect(cleanWords(null)).toEqual({});
+  });
+
+  it("reads an unknown deck kind as slides", () => {
+    expect(deckKindOf("card")).toBe("card");
+    expect(deckKindOf("poster")).toBe("slides");
   });
 });

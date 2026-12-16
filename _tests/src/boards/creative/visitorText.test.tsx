@@ -93,7 +93,7 @@ it("opens a text layer to visitors from its right-click menu", async () => {
       })
     );
   });
-  act(() => button("Let visitors edit these words")?.click());
+  act(() => button("Let visitors and clients edit these words")?.click());
   const text = latest.find((i) => i.id === "t") as BoardItem;
   expect(isVisitorText(text)).toBe(true);
 

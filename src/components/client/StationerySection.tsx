@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import {
+  type ClientDeck,
   STATIONERY_KINDS,
   STATIONERY_SIDES,
   type Stationery,
@@ -14,6 +15,8 @@ import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
+import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
+import { DeckFill } from "./DeckFill";
 import { type Draft, StationeryEditor } from "./StationeryEditor";
 import {
   blankStationery,
@@ -36,17 +39,23 @@ const copyOf = ({ id, kind, name, sides }: Stationery): Draft => ({
 
 /**
  * The brand's business cards and letterheads. The studio designs them
- * (`designer`); a client starts from a design, and fills in their words.
+ * (`designer`): with settings here, or freely on the canvas (`decks`). A
+ * client starts from a design, and fills in their words.
  */
 export function StationerySection({
+  decks = [],
   designer = false,
   kit,
 }: {
+  /** The cards and letterheads designed on the canvas. */
+  decks?: ClientDeck[];
   designer?: boolean;
   kit: BrandKit;
 }) {
   const { confirm } = useConfirm();
   const [open, setOpen] = useState<Draft | null>(null);
+  const [filling, setFilling] = useState<Opened | null>(null);
+  const copies = useCopies(kit.id);
   const { data, error, mutate } = useSWR(["client-stationery", kit.id], () =>
     clientBrandsApi.stationery(kit.id)
   );
@@ -70,6 +79,17 @@ export function StationerySection({
     }
   };
 
+  if (filling) {
+    return (
+      <DeckFill
+        copy={filling.copy}
+        deck={filling.deck}
+        kitId={kit.id}
+        onClose={() => setFilling(null)}
+        onSaved={() => copies.mutate()}
+      />
+    );
+  }
   if (open) {
     return (
       <StationeryEditor
@@ -86,7 +106,10 @@ export function StationerySection({
   // A kind with a design is started from the design, not from nothing.
   const kinds = STATIONERY_KINDS.filter(
     (kind) =>
-      designer || (data && !designs.some((design) => design.kind === kind))
+      designer ||
+      (data &&
+        !designs.some((design) => design.kind === kind) &&
+        !decks.some((deck) => deck.kind === kind))
   );
   return (
     <section className="client-area__section">
@@ -109,7 +132,7 @@ export function StationerySection({
           The cards and letterheads couldn't be loaded.
         </p>
       ) : null}
-      {data?.length === 0 ? (
+      {data?.length === 0 && decks.length === 0 ? (
         <p className="client-portal__note">
           {designer
             ? "None yet. Design one here: each client then starts from it and fills in the words."
@@ -134,6 +157,12 @@ export function StationerySection({
         onOpen={setOpen}
         onRemove={remove}
         title={designer ? "Filled in by clients" : "Filled in"}
+      />
+      <CanvasDesigns
+        decks={decks}
+        designer={designer}
+        kitId={kit.id}
+        onOpen={setFilling}
       />
     </section>
   );

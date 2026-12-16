@@ -3,6 +3,8 @@ import type {
   BrandFile,
   BrandSharing,
   ClientHome,
+  DeckCopy,
+  DeckKind,
   Stationery,
 } from "../../config/clientBrand";
 import type { Board } from "../types";
@@ -40,11 +42,20 @@ const sharingPath = (kitId: string): string =>
 
 /** The client's side. */
 export const clientBrandsApi = {
+  /** The words clients put in the brand's canvas designs. */
+  copies: (kitId: string) =>
+    call<DeckCopy[]>(brandPath(kitId, "&copies=1"), "Could not load them"),
   deck: (id: string) =>
     call<Board>(
       `collections?portal=deck&id=${encodeURIComponent(id)}`,
       "Could not load the slides"
     ),
+  deleteCopy: (kitId: string, id: string) =>
+    call<null>("collections", "Could not delete it", {
+      action: "portal.copyDelete",
+      id,
+      kitId,
+    }),
   deleteStationery: (kitId: string, id: string) =>
     call<null>("collections", "Could not delete it", {
       action: "portal.stationeryDelete",
@@ -85,6 +96,15 @@ export const clientBrandsApi = {
       status,
       urls,
     }),
+  saveCopy: (
+    kitId: string,
+    copy: Pick<DeckCopy, "deckId" | "name" | "words"> & { id?: string }
+  ) =>
+    call<{ id: string }>("collections", "Could not save it", {
+      action: "portal.copySave",
+      kitId,
+      ...copy,
+    }),
   saveStationery: (
     kitId: string,
     item: Pick<Stationery, "kind" | "name" | "sides"> & {
@@ -107,10 +127,16 @@ export const clientBrandsApi = {
 
 /** The admin's side. */
 export const brandSharingApi = {
-  addDeck: (kitId: string, boardId: string, name?: string) =>
+  addDeck: (
+    kitId: string,
+    boardId: string,
+    name?: string,
+    kind: DeckKind = "slides"
+  ) =>
     call<BrandSharing>(sharingPath(kitId), "Could not add the slide deck", {
       action: "addDeck",
       boardId,
+      kind,
       name,
     }),
   load: (kitId: string) =>

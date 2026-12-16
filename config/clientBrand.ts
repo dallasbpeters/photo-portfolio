@@ -11,12 +11,61 @@ export interface BrandClient {
   userId: string;
 }
 
-/** A slide deck: a board whose frames are the slides. */
+/** What a board designs for a brand: its frames are the slides or the sides. */
+export const DECK_KINDS = ["slides", "card", "letterhead"] as const;
+export type DeckKind = (typeof DECK_KINDS)[number];
+
+export const deckKindOf = (value: unknown): DeckKind =>
+  DECK_KINDS.find((kind) => kind === value) ?? "slides";
+
+/** A design on the canvas: a board whose frames are the slides or the sides. */
 export interface BrandDeck {
   boardId: string;
   id: string;
+  kind: DeckKind;
   name: string;
 }
+
+/** A design as the client area lists it. Only the studio is told its board. */
+export interface ClientDeck {
+  boardId?: string;
+  id: string;
+  kind: DeckKind;
+  name: string;
+}
+
+/** One client's words in a design: all of theirs that is kept. */
+export interface DeckCopy {
+  deckId: string;
+  id: string;
+  name: string;
+  updatedAt: string;
+  /** By text layer. A layer not listed keeps the design's words. */
+  words: Record<string, string>;
+}
+
+const MAX_COPY_FIELDS = 400;
+const MAX_COPY_TEXT = 4000;
+const NUL = /\0/g;
+const LAYER_ID = /^[\w-]{1,64}$/;
+
+/** A copy's words, for the layers a client may change (`open`). */
+export const cleanWords = (
+  raw: unknown,
+  open?: ReadonlySet<string>
+): Record<string, string> => {
+  const words: Record<string, string> = {};
+  for (const [id, value] of Object.entries(raw ?? {}).slice(
+    0,
+    MAX_COPY_FIELDS
+  )) {
+    const allowed = LAYER_ID.test(id) && (!open || open.has(id));
+    if (allowed && typeof value === "string") {
+      words[id] = value.replace(NUL, "").slice(0, MAX_COPY_TEXT);
+    }
+  }
+  return words;
+};
 
 /** What the admin sets up for a brand's clients. */
 export interface BrandSharing {
@@ -26,7 +75,7 @@ export interface BrandSharing {
 
 /** What is open to the signed-in client, to choose the sections shown. */
 export interface ClientHome {
-  brands: { decks: { id: string; name: string }[]; id: string; name: string }[];
+  brands: { decks: ClientDeck[]; id: string; name: string }[];
   recipes: number;
 }
 

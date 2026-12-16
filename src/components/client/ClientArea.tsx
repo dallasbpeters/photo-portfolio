@@ -44,15 +44,22 @@ const LABELS: Record<SectionId, string> = {
 };
 
 /** The sections with something in them. Files always shows: it says when empty. */
+const slidesOf = (brand: ClientHome["brands"][number]) =>
+  brand.decks.filter((deck) => deck.kind === "slides");
+
 const sectionsOf = (
   home: ClientHome,
-  brand: ClientHome["brands"][number] | undefined
+  brand: ClientHome["brands"][number] | undefined,
+  /** The studio looking: it makes the first deck here. */
+  designer: boolean
 ): SectionId[] => [
   ...(brand ? (["brand", "library"] as const) : []),
   "files",
   ...(brand || home.recipes > 0 ? (["create"] as const) : []),
   ...(brand ? (["stationery"] as const) : []),
-  ...(brand && brand.decks.length > 0 ? (["slides"] as const) : []),
+  ...(brand && (designer || slidesOf(brand).length > 0)
+    ? (["slides"] as const)
+    : []),
 ];
 
 /**
@@ -79,7 +86,7 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
   }
   // The brand's part is down: what is shared in other ways still shows.
   const shown: ClientHome = home ?? { brands: [], recipes: 1 };
-  const sections = sectionsOf(shown, brand);
+  const sections = sectionsOf(shown, brand, preview !== null);
   const section =
     sections.find((id) => id === search.get("section")) ?? sections[0];
   const go = (next: Record<string, string>) => {
@@ -159,7 +166,15 @@ function SectionBody({
     return <BrandBoard key={brand.id} kitId={brand.id} own={own} />;
   }
   if (section === "slides") {
-    return <DecksSection decks={brand.decks} key={brand.id} />;
+    return (
+      <DecksSection
+        decks={slidesOf(brand)}
+        designer={!own}
+        key={brand.id}
+        kit={kit}
+        kitId={brand.id}
+      />
+    );
   }
   if (!kit) {
     return <PageLoader label="Loading your brand" />;
@@ -168,7 +183,12 @@ function SectionBody({
     return <MakePictures key={kit.id} kit={kit} />;
   }
   return section === "stationery" ? (
-    <StationerySection designer={!own} key={kit.id} kit={kit} />
+    <StationerySection
+      decks={brand.decks.filter((deck) => deck.kind !== "slides")}
+      designer={!own}
+      key={kit.id}
+      kit={kit}
+    />
   ) : (
     <BrandSection kit={kit} />
   );
