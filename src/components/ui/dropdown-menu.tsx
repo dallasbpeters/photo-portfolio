@@ -13,8 +13,24 @@ function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
   return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />;
 }
 
-function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
-  return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
+/** Trigger looks drawn here rather than at each call site (@shadcn/lint no-restyle). */
+const TRIGGER_LOOKS = {
+  /** A word in a review concept that opens a menu (ConceptElements.css). */
+  concept: "concept-menu-trigger",
+} as const;
+
+function DropdownMenuTrigger({
+  className,
+  look,
+  ...props
+}: MenuPrimitive.Trigger.Props & { look?: keyof typeof TRIGGER_LOOKS }) {
+  return (
+    <MenuPrimitive.Trigger
+      className={look ? TRIGGER_LOOKS[look] : className}
+      data-slot="dropdown-menu-trigger"
+      {...props}
+    />
+  );
 }
 
 function DropdownMenuContent({

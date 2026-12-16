@@ -163,7 +163,7 @@ function MenuPreview({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="concept-menu-trigger"
+        look="concept"
         style={{
           ...style,
           alignItems: "center",
