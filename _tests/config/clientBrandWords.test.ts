@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   blankSides,
   cleanSides,
+  cleanTools,
   cleanWords,
   deckKindOf,
   withContent,
@@ -81,5 +82,17 @@ describe("cleanWords", () => {
   it("reads an unknown deck kind as slides", () => {
     expect(deckKindOf("card")).toBe("card");
     expect(deckKindOf("poster")).toBe("slides");
+  });
+});
+
+describe("cleanTools", () => {
+  it("reads no list as every tool, and a list as only its real ids", () => {
+    expect(cleanTools(undefined)).toBeNull();
+    expect(cleanTools(null)).toBeNull();
+    expect(cleanTools([])).toEqual([]);
+    expect(cleanTools(["mesh", "mesh", 7, "Bad Id", "logo-type"])).toEqual([
+      "mesh",
+      "logo-type",
+    ]);
   });
 });

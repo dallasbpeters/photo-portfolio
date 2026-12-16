@@ -180,7 +180,7 @@ function SectionBody({
     return <PageLoader label="Loading your brand" />;
   }
   if (section === "create") {
-    return <MakePictures key={kit.id} kit={kit} />;
+    return <MakePictures key={kit.id} kit={kit} tools={brand.tools} />;
   }
   return section === "stationery" ? (
     <StationerySection

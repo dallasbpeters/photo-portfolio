@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import {
   type BrandSharing,
+  cleanTools,
   deckKindOf,
   MAX_DECK_NAME,
 } from "../../config/clientBrand.js";
@@ -19,6 +20,7 @@ import { getDb, schema } from "./orm.js";
  *   GET  /api/brand-kits/<id>?part=clients   { clients, decks }
  *   POST /api/brand-kits/<id>?part=clients
  *        { action: "share", email } | { action: "unshare", userId }
+ *        { action: "setTools", userId, tools }   tools: null for all
  *        { action: "addDeck", boardId, name, kind } | { action: "removeDeck", deckId }
  *
  * Every change is a POST, never a DELETE: DELETE on this address deletes the
@@ -35,7 +37,11 @@ const refuse = (status: number, error: string): Answer => ({
 const sharingOf = async (db: Db, kitId: string): Promise<BrandSharing> => {
   const [clients, decks] = await Promise.all([
     db
-      .select({ email: schema.users.email, userId: schema.users.id })
+      .select({
+        email: schema.users.email,
+        tools: brandMembers.tools,
+        userId: schema.users.id,
+      })
       .from(brandMembers)
       .innerJoin(schema.users, eq(schema.users.id, brandMembers.userId))
       .where(eq(brandMembers.kitId, kitId))
@@ -52,7 +58,10 @@ const sharingOf = async (db: Db, kitId: string): Promise<BrandSharing> => {
       .orderBy(asc(brandDecks.createdAt)),
   ]);
   return {
-    clients,
+    clients: clients.map((client) => ({
+      ...client,
+      tools: cleanTools(client.tools),
+    })),
     decks: decks.map((deck) => ({ ...deck, kind: deckKindOf(deck.kind) })),
   };
 };
@@ -144,6 +153,19 @@ const change = async (
   ) {
     await db
       .delete(brandMembers)
+      .where(
+        and(eq(brandMembers.kitId, kitId), eq(brandMembers.userId, userId))
+      );
+    return { body: await sharingOf(db, kitId), status: 200 };
+  }
+  if (
+    body.action === "setTools" &&
+    typeof userId === "string" &&
+    UUID.test(userId)
+  ) {
+    await db
+      .update(brandMembers)
+      .set({ tools: cleanTools(body.tools) })
       .where(
         and(eq(brandMembers.kitId, kitId), eq(brandMembers.userId, userId))
       );

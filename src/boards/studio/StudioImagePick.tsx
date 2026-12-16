@@ -26,6 +26,9 @@ const TOOLS = IMAGE_TOOLS.filter(
   (tool) => (tool.group ?? "Images") === "Images"
 );
 
+/** The picture tools offered here, for a list to choose among them. */
+export const PICTURE_TOOLS = TOOLS.map(({ id, name }) => ({ id, name }));
+
 const startOf = (id: string): StudioValues | undefined => {
   const tool = TOOLS.find((t) => t.id === id);
   const last = lastValues(id);
@@ -33,15 +36,18 @@ const startOf = (id: string): StudioValues | undefined => {
 };
 
 /** The tool a reopened picture was made with, or the first. */
-const firstTool = (start?: string) =>
-  TOOLS.some((t) => t.id === start) ? (start ?? "") : (TOOLS[0]?.id ?? "");
+const firstTool = (tools: typeof TOOLS, start?: string) =>
+  tools.some((t) => t.id === start) ? (start ?? "") : (tools[0]?.id ?? "");
 
 export function StudioImagePick({
+  only,
   onPick,
   start,
   store = storeUpload,
   target = USE_IMAGE,
 }: {
+  /** The tools offered, by id; all of them when absent. */
+  only?: readonly string[] | null;
   onPick: (url: string, recipe: StudioRecipe) => Promise<void> | void;
   /** A picture made here before, reopened with its tool and settings. */
   start?: Pick<StudioRecipe, "tool" | "values"> | null;
@@ -53,18 +59,19 @@ export function StudioImagePick({
   const entries = brand?.kit?.resolvedDoc.palette ?? [];
   const palette =
     entries.length > 0 ? entries.map((p) => p.value) : DEFAULT_PALETTE;
-  const [toolId, setToolId] = useState(() => firstTool(start?.tool));
+  const tools = only ? TOOLS.filter((t) => only.includes(t.id)) : TOOLS;
+  const [toolId, setToolId] = useState(() => firstTool(tools, start?.tool));
   const [byTool, setByTool] = useState<Record<string, StudioValues>>(() =>
     start ? { [start.tool]: start.values } : {}
   );
-  const tool = TOOLS.find((t) => t.id === toolId) ?? TOOLS[0];
+  const tool = tools.find((t) => t.id === toolId) ?? tools[0];
   if (!tool) {
     return null;
   }
   return (
     <div className="studio-image-pick">
       <div className="studio-image-pick__tools" role="toolbar">
-        {TOOLS.map((t) => (
+        {tools.map((t) => (
           <button
             aria-pressed={t.id === tool.id}
             className="studio-image-pick__tool"

@@ -8,8 +8,25 @@ import type { AssetStatus } from "./assetLibrary.js";
 /** A client a brand is shared with, as the admin sees them. */
 export interface BrandClient {
   email: string;
+  /** The picture tools they may use, by id. Null: all of them. */
+  tools: string[] | null;
   userId: string;
 }
+
+const TOOL_ID = /^[a-z0-9-]{1,40}$/;
+const MAX_TOOLS = 80;
+
+/** A client's picture tools as kept: null for all, else well-formed ids. */
+export const cleanTools = (raw: unknown): string[] | null =>
+  Array.isArray(raw)
+    ? [
+        ...new Set(
+          raw.filter(
+            (id): id is string => typeof id === "string" && TOOL_ID.test(id)
+          )
+        ),
+      ].slice(0, MAX_TOOLS)
+    : null;
 
 /** What a board designs for a brand: its frames are the slides or the sides. */
 export const DECK_KINDS = ["slides", "card", "letterhead"] as const;
@@ -75,7 +92,13 @@ export interface BrandSharing {
 
 /** What is open to the signed-in client, to choose the sections shown. */
 export interface ClientHome {
-  brands: { decks: ClientDeck[]; id: string; name: string }[];
+  brands: {
+    decks: ClientDeck[];
+    id: string;
+    name: string;
+    /** The picture tools open to them here. Null or absent: all. */
+    tools?: string[] | null;
+  }[];
   recipes: number;
 }
 
