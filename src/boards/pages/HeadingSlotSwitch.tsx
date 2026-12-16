@@ -24,7 +24,7 @@ export function HeadingSlotSwitch({
   const id = useId();
   const on = Boolean(slot?.elements.length);
   return (
-    <div className="page-builder__field heading-slot">
+    <div className="page-builder__field">
       <label className="review-concepts__check" htmlFor={id}>
         <Checkbox
           checked={on}
