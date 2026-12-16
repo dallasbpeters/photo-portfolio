@@ -341,9 +341,49 @@ const removeBrandReference: McpTool<Ctx> = {
   writes: true,
 };
 
+const setBrandIcons: McpTool<Ctx> = {
+  description:
+    "Replace a brand kit's icon set: how the icons are drawn (grid, line weight, line ends and corners), the rules for using them, and every icon as a few SVG shapes, with the parts drawn in the accent color. The guide shows them in an Icons section and copies each one's SVG. Saved as a new version of the kit.",
+  inputSchema: {
+    properties: {
+      icons: {
+        description:
+          "{ label, rules, grid, stroke, cap, join, icons: [{ name, group, use?, color?, accent: [part indexes], parts: [{ tag, attrs, filled? }] }] }",
+        type: "object",
+      },
+      kit: { description: "Brand kit name or id", type: "string" },
+    },
+    required: ["kit", "icons"],
+    type: "object",
+  },
+  name: "set_brand_icons",
+  run: async (args, { sql }) => {
+    const found = await findKit(sql, args.kit);
+    // The kit's own sanitiser decides what an icon is, so nothing but
+    // shapes and numbers reaches the page.
+    const { icons } = sanitizeKitDoc({ icons: args.icons });
+    if (!icons) {
+      throw new ToolError(
+        "No usable icons: each needs a name and at least one shape."
+      );
+    }
+    const version = await writeKitVersion(sql, found.id, {
+      ...found.doc,
+      icons,
+    });
+    return {
+      icons: icons.icons.length,
+      kit: found.name,
+      version: version?.version ?? null,
+    };
+  },
+  writes: true,
+};
+
 export const BRAND_TOOLS: McpTool<Ctx>[] = [
   getDesignMd,
   setBrandPalette,
+  setBrandIcons,
   setBrandScan,
   listBrandKits,
   getBrandKit,
