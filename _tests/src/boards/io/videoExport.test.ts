@@ -1,4 +1,4 @@
-import { canEncodeVideo } from "mediabunny";
+import { canEncodeAudio, canEncodeVideo } from "mediabunny";
 import { expect, it } from "vitest";
 import {
   makeShotsVideo,
@@ -66,6 +66,11 @@ it("makes a vertical MP4 with sound, or says plainly it can't", async () => {
     await expect(run).rejects.toThrow("can't make MP4 videos");
     return;
   }
+  // Headless Chromium on Linux encodes H.264 but has no AAC encoder.
+  if (!(await canEncodeAudio("aac"))) {
+    await expect(run).rejects.toThrow("can't add sound to an MP4");
+    return;
+  }
   const video = await run;
   expect(video.type).toBe("video/mp4");
   const head = new TextDecoder().decode(
@@ -99,9 +104,17 @@ it("joins shots' clips into one video, with the words over them", async () => {
     ink.fillText("Words", 60, 480);
   }
   const words = await layer.convertToBlob({ type: "image/png" });
+  const clips = [await clipOf(), await clipOf()];
+  // Without an AAC encoder a track is refused, so the clips join silent.
+  const withSound = await canEncodeAudio("aac");
+  if (!withSound) {
+    await expect(
+      makeShotsVideo({ clips, sound: toneUrl(), words })
+    ).rejects.toThrow("can't add sound to an MP4");
+  }
   const joined = await makeShotsVideo({
-    clips: [await clipOf(), await clipOf()],
-    sound: toneUrl(),
+    clips,
+    sound: withSound ? toneUrl() : undefined,
     words,
   });
   expect(joined.type).toBe("video/mp4");
