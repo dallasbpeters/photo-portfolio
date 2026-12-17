@@ -147,12 +147,16 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
         ".review-concepts__element-toggle"
       ),
     ].find((b) => b.textContent?.toLowerCase().includes("card"));
-  const heading = page.getByRole("heading", { exact: true, name: "List" });
+  // The section's heading on the canvas itself: the builder's panels can
+  // show a heading of the same name, and a click there picks nothing.
+  const canvasHeading = () =>
+    host.querySelector<HTMLElement>("section.site-section#list h2");
   await expect
     .poll(
       async () => {
-        if (!cardToggle()) {
-          await heading.first().click();
+        const heading = canvasHeading();
+        if (!cardToggle() && heading) {
+          await page.elementLocator(heading).click();
         }
         return cardToggle();
       },
