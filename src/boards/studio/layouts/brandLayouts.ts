@@ -19,6 +19,10 @@ import {
 } from "./printLayouts";
 import { letterhead } from "./printLetter";
 import { LETTER_PART_PARAMS, LETTER_PART_SECTIONS } from "./printLetterParts";
+import {
+  LETTER_PERSON_PARAMS,
+  LETTER_PERSON_SECTIONS,
+} from "./printLetterPerson";
 import { PRINT_PARAMS, PRINT_SECTIONS } from "./printParams";
 
 /**
@@ -308,6 +312,7 @@ export const brandLayoutsTool = layoutsTool({
     ...PRINT_PARAMS,
     ...PRINT_BLOCK_PARAMS,
     ...LETTER_PART_PARAMS,
+    ...LETTER_PERSON_PARAMS,
   ],
   id: "brand-layouts",
   layouts: BRAND_LAYOUTS,
@@ -318,5 +323,6 @@ export const brandLayoutsTool = layoutsTool({
     ...PRINT_SECTIONS,
     ...PRINT_BLOCK_SECTIONS,
     ...LETTER_PART_SECTIONS,
+    ...LETTER_PERSON_SECTIONS,
   ],
 });

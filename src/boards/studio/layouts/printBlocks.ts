@@ -202,15 +202,6 @@ export const PRINT_BLOCK_PARAMS: StudioParam[] = [
     type: "color",
     when: on(FRONT, LETTER),
   },
-  {
-    default: true,
-    key: "footRule",
-    label: "Line over the footer",
-    section: sectionOf("Contact"),
-    type: "checkbox",
-    when: (v) =>
-      v.layout === LETTER && String(v.contactPlace || "footer") === "footer",
-  },
   ...blockParams("Letter", on(LETTER)),
   {
     auto: (v, palette, brand) => rolesOf(palette, v, brand).ground,

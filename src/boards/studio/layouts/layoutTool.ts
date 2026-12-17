@@ -196,7 +196,7 @@ export const layoutFontsReady = async (
 };
 
 /** A face for drawing, remembered as the face it stands for (tape.ts). */
-const faced = (family: string, weight: number): Font | null => {
+export const faced = (family: string, weight: number): Font | null => {
   const font = outlineFontFor(family, weight);
   if (!font) {
     return null;

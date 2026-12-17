@@ -18,6 +18,10 @@ import {
   CARD_FRONT,
   LETTERHEAD,
 } from "../../boards/studio/layouts/printLayouts";
+import {
+  LETTER_PERSON_WORDS,
+  personFacesReady,
+} from "../../boards/studio/layouts/printLetterPerson";
 import { richFacesReady } from "../../boards/studio/layouts/printLetterRich";
 import { PRINT_PARAMS } from "../../boards/studio/layouts/printParams";
 import { renderPicked } from "../../boards/studio/layouts/renderPicked";
@@ -103,7 +107,7 @@ export const linesFor = (side: string, brand: BrandCopy): Field[] => {
 /** The contact lines a side has, which are words as the others are. */
 export const contactFor = (side: string, values: SideValues): StudioParam[] => {
   const all = { ...defaults, ...values, layout: side };
-  return PRINT_PARAMS.filter(
+  return [...LETTER_PERSON_WORDS, ...PRINT_PARAMS].filter(
     (p) => p.type === "text" && (!p.when || p.when(all))
   );
 };
@@ -148,6 +152,7 @@ const SECTION_ORDER = [
   "print-title",
   "print-tagline",
   "print-contact",
+  "print-person",
   "print-letter",
   "letter-side",
   "letter-foot",
@@ -268,6 +273,7 @@ export const sideSvg = async (
   const drawn = drawValues(kit, side, values);
   await layoutFontsReady(drawn, kitBrand.copy);
   await richFacesReady(drawn, kitBrand.copy.bodyFont ?? undefined);
+  await personFacesReady(drawn, kitBrand.copy);
   const svg = brandLayoutsTool.render(drawn, contextFor(side, kitBrand, image));
   if (image) {
     URL.revokeObjectURL(image.src);

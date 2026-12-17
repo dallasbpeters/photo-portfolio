@@ -11,6 +11,14 @@ import type { StudioValues } from "../../../../../src/boards/studio/types";
 
 const PICKED = "#123456";
 
+/** How far down the page the first shape in the picked color starts. */
+const yOfInk = (svg: string): number => {
+  const d = svg.match(
+    new RegExp(`<path d="M[\\d.-]+[ ,]([\\d.-]+)[^"]*" fill="${PICKED}"`)
+  );
+  return Number(d?.[1] ?? Number.NaN);
+};
+
 const draw = async (values: StudioValues = {}, withDefaults = true) => {
   await fontReady("DM Sans", 800);
   await fontReady("DM Sans", 400);
@@ -110,6 +118,78 @@ describe("each section of the letterhead", () => {
     expect(
       await draw({ ...letter, letterPanel: true, letterPanelColor: PICKED })
     ).toContain(PICKED);
+  });
+
+  it("sets a rule's thickness in points", async () => {
+    // A US Letter page is 612 points across 2550 pixels: 6 points is 25.
+    const svg = await draw({ headRuleColor: PICKED, headRulePt: 6 });
+    expect(svg).toMatch(new RegExp(`<rect [^>]*height="25" fill="${PICKED}"`));
+    // A thickness saved as a percent still draws, until points are set.
+    expect(await draw({ headRuleWeight: 400 })).not.toBe(await draw());
+  });
+
+  it("moves the company name to the footer, over the contact lines", async () => {
+    const top = await draw({ printNameColor: PICKED });
+    const low = await draw({ namePlace: "footer", printNameColor: PICKED });
+    expect(low).not.toBe(top);
+    expect(yOfInk(low)).toBeGreaterThan(2500);
+    expect(yOfInk(top)).toBeLessThan(800);
+    // With the contact lines elsewhere, the footer still has its rule.
+    expect(
+      await draw({
+        contactPlace: "side",
+        footRuleColor: PICKED,
+        namePlace: "footer",
+      })
+    ).toContain(PICKED);
+  });
+
+  it("gives the logo, the name and the contact lines a background each", async () => {
+    const drawn = await Promise.all(
+      ["Logo", "Name", "Contact"].map((block) =>
+        draw({
+          [`print${block}Back`]: true,
+          [`print${block}BackColor`]: PICKED,
+        })
+      )
+    );
+    for (const svg of drawn) {
+      expect(svg).toMatch(new RegExp(`<rect [^>]*fill="${PICKED}"`));
+    }
+    // The background is round the ink, not the whole column.
+    const width = Number(
+      (await draw({ printNameBack: true, printNameBackColor: PICKED })).match(
+        new RegExp(`width="([\\d.]+)" height="[\\d.]+" fill="${PICKED}"`)
+      )?.[1]
+    );
+    expect(width).toBeGreaterThan(50);
+    expect(width).toBeLessThan(1500);
+  });
+
+  it("sets a person's name and role over the contact lines, each in its own face", async () => {
+    await fontReady("DM Sans", 700);
+    const plain = await draw();
+    expect(await draw({ person: " ", role: "" })).toBe(plain);
+    const who = { person: "Ada Lovelace", role: "Analyst" };
+    const named = await draw({ ...who, printPersonColor: PICKED });
+    expect(named).not.toBe(plain);
+    // In the footer, with the contact lines.
+    expect(yOfInk(named)).toBeGreaterThan(2500);
+    expect(await draw({ ...who, printRoleColor: PICKED })).toContain(PICKED);
+    // In the side column or the header when the contact lines are there.
+    const side = await draw({
+      ...who,
+      contactPlace: "side",
+      printPersonColor: PICKED,
+    });
+    expect(yOfInk(side)).toBeLessThan(1500);
+    // A weight or a size of its own changes the drawing.
+    expect(await draw({ ...who, printPersonWeight: "400" })).not.toBe(
+      await draw(who)
+    );
+    expect(await draw({ ...who, printRoleSize: 200 })).not.toBe(
+      await draw(who)
+    );
   });
 
   it("fades a band to the opacity set", async () => {

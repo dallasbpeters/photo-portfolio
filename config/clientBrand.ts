@@ -262,6 +262,8 @@ export const CONTENT_KEYS = [
   "kicker",
   "handle",
   "body",
+  "person",
+  "role",
   "email",
   "phone",
   "address",
