@@ -18,6 +18,7 @@ import {
   LETTERHEAD,
 } from "./printLayouts";
 import { letterhead } from "./printLetter";
+import { LETTER_PART_PARAMS, LETTER_PART_SECTIONS } from "./printLetterParts";
 import { PRINT_PARAMS, PRINT_SECTIONS } from "./printParams";
 
 /**
@@ -306,10 +307,16 @@ export const brandLayoutsTool = layoutsTool({
     ...colorParams((v) => !v.layout || v.layout === "brand-board", "rows"),
     ...PRINT_PARAMS,
     ...PRINT_BLOCK_PARAMS,
+    ...LETTER_PART_PARAMS,
   ],
   id: "brand-layouts",
   layouts: BRAND_LAYOUTS,
   name: "Brand Layouts",
   pictureLabel: "Logo",
-  sections: [COLORS_SECTION, ...PRINT_SECTIONS, ...PRINT_BLOCK_SECTIONS],
+  sections: [
+    COLORS_SECTION,
+    ...PRINT_SECTIONS,
+    ...PRINT_BLOCK_SECTIONS,
+    ...LETTER_PART_SECTIONS,
+  ],
 });
