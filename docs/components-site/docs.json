@@ -74,7 +74,11 @@
           "framer/guide-film",
           "framer/feature-tabs",
           "framer/tab-video",
-          "framer/slider"
+          "framer/slider",
+          "framer/data-card",
+          "framer/feature-screens",
+          "framer/pixel-icon",
+          "framer/theme-toggle-button"
         ]
       }
     ]

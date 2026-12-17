@@ -1,0 +1,100 @@
+---
+title: "Data Card"
+description: "A card of flat color blocks: one for the words, one for a drawing made from numbers, a pattern or a picture."
+keywords: ["framer", "card", "chart", "drawing", "cms"]
+---
+
+**File:** `DataCard.tsx`
+
+A card made of flat blocks of color: one block for the words and one for a drawing. The drawing is made from numbers, from a pattern or from a picture. A card can also have a [Pixel Icon](/framer/pixel-icon), a small label, a tag, a big number, a button, a list, a footnote, a color bar and a gradient. Put many cards side by side, each with its own colors and drawing.
+
+Every text field has a **Show / Hide** switch and a **Plain / Rich** switch, so it can be connected to a CMS toggle and to a plain or formatted CMS text field. An empty field is not shown on the site.
+
+## Words
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Small Label | Show, empty | Small words at the top left. Set in capitals unless **Small Label Case** is off. |
+| Tag | Show, empty | A small filled label at the top right. **Tag Color** `#0D0D08`, **Tag Words** `#FFFFFF`. |
+| Icon | None | A pixel icon above the title. Its main color is Words Color and its second color is Accent Color. |
+| Icon Name | empty | The icon by its name as words, such as `sparkle` or `chart`, for a CMS text field. A real name wins over the Icon list. |
+| Icon Size | 24 px | The icon's width and height, 12 to 120. The name beside it scales with it. |
+| Name | Show, empty | A name beside the icon, as a logo has. |
+| Big Number | Show, empty | One large number or short word. **After Number** adds smaller words on the same line, such as `/ month`. |
+| Title | Show, "Digital transformation: 10-20-70 model" | The card's main words. A new line here is a new line on the card. |
+| Body | Show, empty | Smaller words below the title. |
+| Button | Show, empty | A button below the body. **Button Link** sets where it goes; with none it is only a label. **Button Color** `#F3F1E7`, **Button Words** `#14140F`, **Button Corner** 4 px, **Button Arrow** on. |
+| Items | empty | A list below the body, one item on each line, each with a pixel icon (**Item Icon** Check, **Item Icon Color** `#00AB8C`). |
+| Footnote | empty | Small words at the bottom, such as terms, with a thin line above it (**Footnote Line Color** `#D7D4CD`). |
+| Label | empty | What a screen reader says for the card. Leave it empty when the words on the card say it already. |
+
+Each of Small Label, Name, Big Number, Title, Body, Items and Footnote has its own color. Not set, it takes **Words Color**.
+
+## Fonts and layout of the words
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Heading Font | 24 px, line height 1.15em | The font of the title, the big number and the name. The big number scales with its size. |
+| Body Font | 14 px, line height 1.4em | The font of the body, the small label and the tag. The others scale with its size. |
+| Button Font | 13 px | The font of the button. Its padding and arrow scale with the size. |
+| Small Label Font | Body's | **Own** gives the small label and the footnote their own font, such as a mono, set in **Label Font**. |
+| Font Variation | empty | One for each font: CSS `font-variation-settings`, applied as given. |
+| Words Color | `#FFFFFF` | The color of all words, and the icon's main color. |
+| Accent Color | `#F8C63D` | Filled shapes and dots, the biggest bar or longest ray, and the icon's second color. |
+| Words Hold | Top | Where the words sit in their block. **Spread** keeps the title at the top and puts the body and button at the bottom. |
+| Words Align | Left | Left or center. |
+| Words Max Width | 0 | The most width the words can have. 0 = no limit. Title and Body each have their own max width too. |
+
+## Drawing
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Drawing | | The pattern: rings, bubbles, globe, circles, orbits, arcs, layers, coil, columns, dots, bars, rays, stripes, waves, flow, donut, line, steps, radar, gauge, funnel, venn, scatter, grid, cubes, box, target, squares, sunburst, spiral, sine, zigzag, hatch, cross, tiles, pixels, triangles, halves, network, barcode, cloud or image. |
+| Drawing Name | empty | The drawing by its name as words, such as `dot grid` or `flow lines`, for a CMS text field. A real name wins over the Drawing list. |
+| Numbers | 10, 20, 70 | The numbers the drawing shows, with commas between them. Dot Grid: the first number is how many of each 100 dots are filled. Circle Grid: how many circles are filled. |
+| Show Numbers | On | Shows each circle's number on the circle. **Number Ending** adds text after it, such as %. |
+| Amount | 5 | How many shapes or lines the drawing has. For a grid, shapes in a row. |
+| Shuffle | 1 | Change it for a new arrangement of the drawing, the color bar and the pixel edge. |
+| Line Color | `#FFFFFF` | The color of the drawing's lines and solid shapes. |
+| Line Width | 1 px | How thick the lines are. It stays the same at each card size. |
+| Words Block | Top | Puts the words above or below the drawing. |
+| Drawing Place | Beside | **Own block** keeps the drawing clear of the words. **Whole card** puts it behind them. |
+| Drawing Height | 50% | How much of the card's height the drawing block takes. |
+| Drawing Padding | 24 px | The space around the drawing. 0 = it goes to the edges. |
+| Drawing Fit | Auto | **Fill** covers the space and can cut the edges. **Fit** shows all of it. **Auto** picks for each drawing. |
+| Drawing Color | Off | **Own** gives the drawing block its own color (**Block Color** `#4A0404`), for a card of two colors. |
+| Pixel Edge | None | Cuts squares out of the edge of the drawing block, in the Background color. **Edge Squares** 22, **Edge Depth** 3. |
+
+### Cloud drawing
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Cloud From | Bottom | The side the pixel cloud rises from. It is thickest there. |
+| Cloud Amount | 50% | How much of the space the squares fill. |
+| Cloud Color 1 to 4 | `#2B46D6`, `#8489FF`, `#D3F39C`, `#FAF8F1` | From the thin edge to the thickest part. Colors 2 to 4 are skipped when not set. |
+
+### Image drawing
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Image | none | The picture. Connect a CMS image field here. Empty = a block of the tint color. |
+| Image Look | Photo | **Photo** as it is. **Tint** makes it one color. **Grid Blocks** draws it as squares on the tint color, where a lighter part is a bigger square. |
+| Image Focus | Center | The part of the picture that stays in view when it is cut. |
+| Tint Color | `#8B5FD0` | The tint, and the block's color when there is no picture. |
+| Tint Blend | Multiply | **Multiply** tints the light parts. **Screen** tints the dark parts. |
+| Tint Amount | 100% | How strong the tint is. |
+| Squares Color | `#FFFFFF` | The squares in the Grid Blocks look. |
+| Squares | 48 | How many squares go across the picture. |
+
+## Card
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Fill | Solid | **Solid** is one color. **Soft Bands** blends three colors from top to bottom. **Soft Arc** blends them in a curve from the bottom. |
+| Background | `#F05507` | The card's color. Soft Bands: the bottom color. Soft Arc: the top color. |
+| Background 2 | `#F97B22` | The middle color of the blend. |
+| Background 3 | `#C9D5F7` | Soft Bands: the top color. Soft Arc: the bottom color. |
+| Padding | 24 px | The space between the card's edge and its words. |
+| Radius | 0 px | How round the corners are. |
+| Color Bar | None | A bar of color blocks. **Between** puts it where the words block meets the drawing block. **Bar Color** `#F8C63D`, **Bar Color 2** `#0D23BD`, **Bar Height** 8 px, **Bar Length** 100%. |
+| Border | 0 px | A line around the card, in **Border Color** `#D7D4CD`. 0 = no line. |
