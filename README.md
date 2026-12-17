@@ -316,6 +316,7 @@ The check is constant-time. Rotate the token and redeploy to revoke every copy.
 | `get_brand_kit`          |        | One kit in full, with its parent folded in                    |
 | `get_design_md`          |        | The kit as a DESIGN.md file                                   |
 | `set_brand_palette`      |   ✓    | Replaces the palette, as a new version                        |
+| `set_brand_imagery`      |   ✓    | Sets the photography brief and the brand art rules            |
 | `set_brand_scan`         |   ✓    | Saves website scan results                                    |
 | `add_brand_reference`    |   ✓    | Adds a dated note with its source; skips exact duplicates     |
 | `remove_brand_reference` |   ✓    | Removes one reference by id, as a new version                 |

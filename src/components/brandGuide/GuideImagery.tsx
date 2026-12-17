@@ -69,8 +69,18 @@ export const splitBrief = (
   };
 };
 
+const PARAGRAPHS = /\n\s*\n/;
+
+/** The brand's own artwork rules, one paragraph each. */
+export const artworkParagraphs = (artwork: string): string[] =>
+  artwork
+    .split(PARAGRAPHS)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
 export function ImageryHub({ doc }: { doc: BrandKitDoc }) {
   const brief = splitBrief(doc.guidelines.imagery);
+  const artwork = artworkParagraphs(doc.guidelines.artwork);
   const { images: library } = useCollectionImages(doc.libraryCollectionId);
   const look = doc.look ? LOOKS.find((l) => l.id === doc.look?.id) : null;
   return (
@@ -119,6 +129,15 @@ export function ImageryHub({ doc }: { doc: BrandKitDoc }) {
             </ul>
           ) : null}
           {doc.offBrand.length > 0 ? <Photos urls={doc.offBrand} /> : null}
+        </HubBlock>
+      ) : null}
+      {artwork.length > 0 ? (
+        <HubBlock label="Brand art">
+          {artwork.map((p) => (
+            <p className="hub-prose" key={p.slice(0, 40)}>
+              {p}
+            </p>
+          ))}
         </HubBlock>
       ) : null}
     </section>
