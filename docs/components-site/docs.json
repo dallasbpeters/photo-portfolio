@@ -58,6 +58,10 @@
           "components/pretext-manuscript-lines",
           "components/pretext-process-sequence"
         ]
+      },
+      {
+        "group": "Framer components",
+        "pages": []
       }
     ]
   },
