@@ -137,15 +137,28 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
   document.body.append(host);
   await act(() => root.render(<Board />));
   // Pick the section on the canvas: its fields list what its slot holds.
-  await page.getByRole("heading", { name: "List" }).first().click();
-  // The section's fields render after the click settles, so wait for them.
+  // The editor is still settling as it mounts (the kit's styles and the
+  // insert panel update it after the first render), and a pick made in that
+  // window can be lost. So pick until the section's fields show, a beat apart
+  // so two clicks never read as a double-click.
   const cardToggle = () =>
     [
       ...host.querySelectorAll<HTMLButtonElement>(
         ".review-concepts__element-toggle"
       ),
     ].find((b) => b.textContent?.toLowerCase().includes("card"));
-  await expect.poll(cardToggle).toBeTruthy();
+  const heading = page.getByRole("heading", { exact: true, name: "List" });
+  await expect
+    .poll(
+      async () => {
+        if (!cardToggle()) {
+          await heading.first().click();
+        }
+        return cardToggle();
+      },
+      { interval: 600, timeout: 10_000 }
+    )
+    .toBeTruthy();
   const toggle = cardToggle();
   await act(() => toggle?.click());
   await expect.element(page.getByText("Component: Card")).toBeVisible();
