@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
+import { AdminThemeToggle } from "../components/admin/AdminThemeToggle";
 import { ClientSignIn } from "../components/admin/ClientSignIn";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { ClientArea } from "../components/client/ClientArea";
@@ -64,6 +65,7 @@ export function SharedPage() {
             <Link className="quiet-link admin-page__back" to="/">
               Back to site
             </Link>
+            <AdminThemeToggle />
             {state === "client" ? (
               <Button onClick={signOut} type="button" variant="ghost">
                 <LogOut aria-hidden size={16} />

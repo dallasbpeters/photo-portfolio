@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import { Admin, AdminGate } from "../components/Admin";
+import { AdminThemeToggle } from "../components/admin/AdminThemeToggle";
 import { AgentsPanel } from "../components/admin/AgentsPanel";
 import { AssetLibrary } from "../components/admin/AssetLibrary";
 import { BoardsPanel } from "../components/admin/BoardsPanel";
@@ -190,6 +191,7 @@ export function AdminPage() {
             <Link className="quiet-link admin-page__back" to="/">
               Back to site
             </Link>
+            <AdminThemeToggle />
             {isAuthenticated ? <NotificationBell /> : null}
             {isAuthenticated ? (
               <Button onClick={handleLogout} type="button" variant="ghost">

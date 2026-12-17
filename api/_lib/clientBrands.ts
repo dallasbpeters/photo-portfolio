@@ -1,7 +1,8 @@
 import type { VercelRequest } from "@vercel/node";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, or, sql } from "drizzle-orm";
 import {
   blankSides,
+  brandsInOrder,
   type ClientHome,
   cleanSides,
   deckKindOf,
@@ -33,6 +34,7 @@ import { getDb, schema } from "./orm.js";
 import { parseJsonBody } from "./parseBody.js";
 import { boardForKit, clientKitOf } from "./publicGuide.js";
 import { readBoard } from "./socialClient.js";
+import { packsOfBoards } from "./socialPacks.js";
 
 /**
  * A brand shared with its clients: the client area's own side
@@ -69,6 +71,16 @@ const NOT_SHARED = refuse(403, "That brand isn't shared with you");
 const text = (value: unknown): string =>
   typeof value === "string" ? value : "";
 
+/** A share of the kit, or of the brand it is a sub-brand of. */
+const sharedWith = (userId: string) =>
+  and(
+    eq(brandMembers.userId, userId),
+    or(
+      eq(brandMembers.kitId, schema.brandKits.id),
+      eq(brandMembers.kitId, schema.brandKits.parentId)
+    )
+  );
+
 /** Whether this kit is open to whoever is signed in. */
 const mayOpen = async (
   db: Db,
@@ -82,11 +94,10 @@ const mayOpen = async (
     return true;
   }
   const rows = await db
-    .select({ kitId: brandMembers.kitId })
-    .from(brandMembers)
-    .where(
-      and(eq(brandMembers.kitId, kitId), eq(brandMembers.userId, user.userId))
-    )
+    .select({ id: schema.brandKits.id })
+    .from(schema.brandKits)
+    .innerJoin(brandMembers, sharedWith(user.userId))
+    .where(eq(schema.brandKits.id, kitId))
     .limit(1);
   return rows.length > 0;
 };
@@ -98,30 +109,36 @@ const homeFor = async (
   kitId: string
 ): Promise<ClientHome> => {
   const { brandKits } = schema;
-  const columns = { id: brandKits.id, name: brandKits.name };
+  const columns = {
+    id: brandKits.id,
+    name: brandKits.name,
+    parentId: brandKits.parentId,
+  };
+  // The admin looks at one brand, and sees its sub-brands as its clients do.
   const shown =
     user.role === "admin"
       ? db
           .select({
             ...columns,
-            shared: brandClientTools.tools,
+            memberOf: sql<string | null>`null`,
             tools: sql<unknown>`null`,
           })
           .from(brandKits)
-          .leftJoin(brandClientTools, eq(brandClientTools.kitId, brandKits.id))
-          .where(UUID.test(kitId) ? eq(brandKits.id, kitId) : sql`false`)
+          .where(
+            UUID.test(kitId)
+              ? or(eq(brandKits.id, kitId), eq(brandKits.parentId, kitId))
+              : sql`false`
+          )
       : db
           .select({
             ...columns,
-            shared: brandClientTools.tools,
+            memberOf: brandMembers.kitId,
             tools: brandMembers.tools,
           })
-          .from(brandMembers)
-          .innerJoin(brandKits, eq(brandKits.id, brandMembers.kitId))
-          .leftJoin(brandClientTools, eq(brandClientTools.kitId, brandKits.id))
-          .where(eq(brandMembers.userId, user.userId));
-  const [kits, decks, recipes] = await Promise.all([
-    shown.orderBy(asc(brandKits.name)),
+          .from(brandKits)
+          .innerJoin(brandMembers, sharedWith(user.userId));
+  const [kits, decks, recipes, lists] = await Promise.all([
+    shown,
     db
       .select({
         boardId: brandDecks.boardId,
@@ -136,9 +153,11 @@ const homeFor = async (
       .select({ id: recipeMembers.recipeId })
       .from(recipeMembers)
       .where(eq(recipeMembers.userId, user.userId)),
+    db.select().from(brandClientTools),
   ]);
+  const listOf = new Map(lists.map((list) => [list.kitId, list.tools]));
   return {
-    brands: kits.map(({ shared, tools, ...kit }) => ({
+    brands: brandsInOrder(kits).map(({ memberOf: _, tools, ...kit }) => ({
       ...kit,
       decks: decks
         .filter((deck) => deck.kitId === kit.id)
@@ -149,11 +168,25 @@ const homeFor = async (
           kind: deckKindOf(kind),
           name,
         })),
-      // The admin sees what a client without a list of their own sees.
-      tools: toolsFor(tools, shared),
+      // Their own list, else the brand's, else the list of the brand it is a
+      // sub-brand of. The admin sees what a client without a list sees.
+      tools: toolsFor(
+        tools,
+        listOf.get(kit.id) ?? listOf.get(kit.parentId ?? "")
+      ),
     })),
     recipes: recipes.length,
   };
+};
+
+/** The social packs made from the brand's posts' boards and its designs'. */
+const packsOf = async (sqlOf: Sql, db: Db, kitId: string, posts: string[]) => {
+  const decks = await db
+    .select({ boardId: brandDecks.boardId })
+    .from(brandDecks)
+    .where(eq(brandDecks.kitId, kitId));
+  const boards = new Set([...posts, ...decks.map((deck) => deck.boardId)]);
+  return await packsOfBoards(sqlOf, [...boards]);
 };
 
 const stationeryOf = async (db: Db, kitId: string): Promise<Stationery[]> => {
@@ -219,6 +252,10 @@ const brandPart = async (
   }
   if (query.collection === "1") {
     return await imageryOf(sqlOf, kit.doc.libraryCollectionId);
+  }
+  if (query.packs === "1") {
+    const posts = kit.doc.socialPosts.map((post) => post.boardId);
+    return { body: await packsOf(sqlOf, db, kitId, posts), status: 200 };
   }
   if (query.design === "1") {
     return { body: { markdown: designMdOf(kit) }, status: 200 };

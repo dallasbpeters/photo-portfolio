@@ -107,7 +107,10 @@ export const isInSharedBrand = async (
   url: string
 ): Promise<boolean> => {
   const kits = (await sqlOf`
-    SELECT kit_id FROM brand_members WHERE user_id = ${userId}
+    SELECT k.id AS kit_id
+    FROM brand_kits k
+    JOIN brand_members m
+      ON m.user_id = ${userId} AND (m.kit_id = k.id OR m.kit_id = k.parent_id)
   `) as { kit_id: string }[];
   if (kits.length === 0) {
     return false;

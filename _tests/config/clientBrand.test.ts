@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { markedLinesOf } from "../../config/brandMarks";
-import { cleanSides, MAX_SIDE_TEXT } from "../../config/clientBrand";
+import {
+  brandLabel,
+  brandsInOrder,
+  cleanSides,
+  MAX_SIDE_TEXT,
+} from "../../config/clientBrand";
 
 describe("cleanSides", () => {
   it("keeps plain settings on the sides the kind has", () => {
@@ -39,5 +44,44 @@ describe("markedLinesOf", () => {
         "They pay late.\nEMAIL: hi@acme.com\nPhone: 555\nBudget: 9k"
       )
     ).toBe("EMAIL: hi@acme.com\nPhone: 555");
+  });
+});
+
+describe("brandsInOrder", () => {
+  const row = (
+    id: string,
+    name: string,
+    parentId: string | null,
+    memberOf: string
+  ) => ({
+    id,
+    memberOf,
+    name,
+    parentId,
+    tools: memberOf === id ? ["own"] : null,
+  });
+
+  it("lists a brand before its sub-brands, each once", () => {
+    const shown = brandsInOrder([
+      row("k2", "Kids", "k1", "k1"),
+      row("k9", "Zed", null, "k9"),
+      row("k1", "Acme", null, "k1"),
+      row("k3", "Baby", "k1", "k1"),
+      // Shared on its own too: that row, with its own tools, is the one kept.
+      row("k3", "Baby", "k1", "k3"),
+    ]);
+    expect(shown.map((brand) => brand.id)).toEqual(["k1", "k3", "k2", "k9"]);
+    expect(shown[1].tools).toEqual(["own"]);
+  });
+
+  it("names a sub-brand after the brand it is part of", () => {
+    const all = [
+      { id: "k1", name: "Acme" },
+      { id: "k2", name: "Kids", parentId: "k1" },
+    ];
+    expect(brandLabel(all[1], all)).toBe("Acme · Kids");
+    expect(brandLabel(all[0], all)).toBe("Acme");
+    // Its parent is not shared with them: its own name is enough.
+    expect(brandLabel({ name: "Kids", parentId: "gone" }, all)).toBe("Kids");
   });
 });

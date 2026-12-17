@@ -1,0 +1,83 @@
+/*
+ * The admin and the client area in the tone that is not the site's own
+ * (src/theme/adminTheme.ts sets the attribute, and only while one of those
+ * pages is open).
+ *
+ * On <body>, not <html>: the site's theme writes --background and
+ * --foreground on <html> itself, and a rule here cannot win against that. One
+ * element down, it does, and menus and dialogs drawn outside the page are
+ * still inside it.
+ *
+ * Neutrals carry the ink's hue (265) at a chroma too low to notice.
+ */
+html[data-admin-theme="light"] body {
+  --background: oklch(98.2% 0.004 265deg);
+  --foreground: oklch(21% 0.012 265deg);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Chrome written as white on black, for the dark ground these pages had:
+     the two trade places, so it reads on paper without being rewritten. */
+  --admin-ink: var(--foreground);
+  --color-white: var(--foreground);
+  --color-black: var(--background);
+  --color-admin-panel: oklch(95.5% 0.005 265deg);
+  --btn-fg: color-mix(in oklch, var(--foreground) 85%, transparent);
+  --btn-fg-strong: var(--foreground);
+  --btn-border: color-mix(in oklch, var(--foreground) 22%, transparent);
+  --btn-hover-bg: var(--foreground);
+  --btn-hover-fg: var(--background);
+  --btn-ghost-hover-bg: color-mix(in oklch, var(--foreground) 8%, transparent);
+  --btn-solid-fg: oklch(100% 0 0deg);
+  --btn-selected-border: color-mix(
+    in oklch,
+    var(--foreground) 30%,
+    transparent
+  );
+  --btn-selected-bg: color-mix(in oklch, var(--foreground) 8%, transparent);
+  --btn-accent-fg: oklch(52% 0.14 70deg);
+  --btn-danger-fg: oklch(50% 0.2 25deg);
+  --btn-danger-hover-fg: oklch(50% 0.2 25deg);
+  --btn-danger-solid-fg: oklch(100% 0 0deg);
+
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+html[data-admin-theme="dark"] body {
+  --background: oklch(14% 0.008 265deg);
+  --foreground: oklch(93% 0.006 265deg);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+/*
+ * The Studio's tools are an instrument drawn for a dark ground (.board-fixed),
+ * here as on a published board. On paper they keep that ground, as one dark
+ * panel, with the page's dark-ground values given back inside it.
+ */
+html[data-admin-theme="light"] .client-tools {
+  --background: var(--board-surface);
+  --foreground: var(--board-ink);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --admin-ink: oklch(100% 0 0deg);
+  --color-white: oklch(100% 0 0deg);
+  --color-black: oklch(0% 0 0deg);
+  --btn-fg: color-mix(in oklch, var(--board-ink) 90%, transparent);
+  --btn-fg-strong: var(--board-ink);
+  --btn-border: color-mix(in oklch, var(--board-ink) 20%, transparent);
+  --btn-hover-bg: var(--board-ink);
+  --btn-hover-fg: var(--board-surface);
+  --btn-ghost-hover-bg: color-mix(in oklch, var(--board-ink) 10%, transparent);
+  --btn-selected-border: color-mix(in oklch, var(--board-ink) 30%, transparent);
+  --btn-selected-bg: color-mix(in oklch, var(--board-ink) 10%, transparent);
+
+  padding: calc(var(--spacing) * 4);
+  color: var(--foreground);
+  background: var(--background);
+  border-radius: var(--radius-control);
+}

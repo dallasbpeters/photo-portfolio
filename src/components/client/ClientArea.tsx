@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import useSWR from "swr";
-import type { ClientHome } from "../../../config/clientBrand";
+import { brandLabel, type ClientHome } from "../../../config/clientBrand";
 import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { ClientPortal } from "../admin/ClientPortal";
@@ -22,6 +22,10 @@ const DecksSection = lazy(() =>
   import("./DecksSection").then((m) => ({ default: m.DecksSection }))
 );
 
+const SocialSection = lazy(() =>
+  import("./SocialSection").then((m) => ({ default: m.SocialSection }))
+);
+
 const MakePictures = lazy(() =>
   import("./MakePictures").then((m) => ({ default: m.MakePictures }))
 );
@@ -32,6 +36,7 @@ type SectionId =
   | "files"
   | "library"
   | "slides"
+  | "social"
   | "stationery";
 
 const LABELS: Record<SectionId, string> = {
@@ -40,6 +45,7 @@ const LABELS: Record<SectionId, string> = {
   files: "Files",
   library: "Library",
   slides: "Slides",
+  social: "Social",
   stationery: "Cards and letterheads",
 };
 
@@ -60,7 +66,7 @@ const sectionsOf = (
   ...(brand ? (["brand", "library"] as const) : []),
   "files",
   ...(brand || home.recipes > 0 ? (["create"] as const) : []),
-  ...(brand ? (["stationery"] as const) : []),
+  ...(brand ? (["stationery", "social"] as const) : []),
   ...(brand && (designer || slidesOf(brand).length > 0)
     ? (["slides"] as const)
     : []),
@@ -126,9 +132,9 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
             <OptionSelect
               aria-label="Brand"
               onValueChange={(id) => go({ kit: id })}
-              options={shown.brands.map(({ id, name }) => ({
-                label: name,
-                value: id,
+              options={shown.brands.map((one) => ({
+                label: brandLabel(one, shown.brands),
+                value: one.id,
               }))}
               value={brand.id}
             />
@@ -183,6 +189,9 @@ function SectionBody({
   }
   if (!kit) {
     return <PageLoader label="Loading your brand" />;
+  }
+  if (section === "social") {
+    return <SocialSection key={kit.id} kit={kit} own={own} />;
   }
   if (section === "create") {
     return (

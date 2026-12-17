@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { put } from "@vercel/blob";
+import type { ClientPack } from "../../config/clientBrand.js";
 import {
   cleanPackBrand,
   cleanPackFiles,
@@ -135,6 +136,33 @@ export const packByToken = async (
     token: row.token,
     zipUrl: row.zip_url,
   };
+};
+
+/** The live packs made from any of these boards, newest first. */
+export const packsOfBoards = async (
+  sql: Sql,
+  boardIds: readonly string[]
+): Promise<ClientPack[]> => {
+  if (boardIds.length === 0) {
+    return [];
+  }
+  const rows = (await sql`
+    SELECT token, title, created_at, zip_url,
+           jsonb_array_length(files) AS count
+    FROM social_packs
+    WHERE revoked_at IS NULL AND board_id::text = ANY(${[...boardIds]}::text[])
+    ORDER BY created_at DESC
+    LIMIT 50
+  `) as (Pick<PackRow, "created_at" | "title" | "token" | "zip_url"> & {
+    count: number;
+  })[];
+  return rows.map((row) => ({
+    count: Number(row.count),
+    createdAt: iso(row.created_at),
+    title: row.title,
+    token: row.token,
+    zipUrl: row.zip_url,
+  }));
 };
 
 export const listPacks = async (

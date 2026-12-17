@@ -102,10 +102,67 @@ export interface ClientHome {
     decks: ClientDeck[];
     id: string;
     name: string;
+    /** The brand this one is a sub-brand of, when it is one. */
+    parentId?: string | null;
     /** The picture tools open to them here. Null or absent: all. */
     tools?: string[] | null;
   }[];
   recipes: number;
+}
+
+/** A row of the brands open to someone, before they are put in order. */
+export interface ShownBrand {
+  id: string;
+  /** The brand the share is of: this one, or the one it is a sub-brand of. */
+  memberOf: string | null;
+  name: string;
+  parentId: string | null;
+  tools: unknown;
+}
+
+/**
+ * Each brand once, a brand before its sub-brands. A sub-brand is open through
+ * its parent's share; one shared on its own too keeps its own row.
+ */
+export const brandsInOrder = <B extends ShownBrand>(
+  rows: readonly B[]
+): B[] => {
+  const byId = new Map<string, B>();
+  for (const row of rows) {
+    const had = byId.get(row.id);
+    if (!had || row.memberOf === row.id) {
+      byId.set(row.id, row);
+    }
+  }
+  const key = (brand: B) => {
+    const parent = brand.parentId ? byId.get(brand.parentId) : undefined;
+    return parent
+      ? [parent.name, parent.id, brand.name]
+      : [brand.name, brand.id, ""];
+  };
+  return [...byId.values()].sort((a, b) => {
+    const [x, y] = [key(a), key(b)];
+    const at = x.findIndex((part, i) => part !== y[i]);
+    return at < 0 ? 0 : x[at].localeCompare(y[at]);
+  });
+};
+
+/** A brand's name in a list: a sub-brand says whose it is. */
+export const brandLabel = (
+  brand: { name: string; parentId?: string | null },
+  all: readonly { id: string; name: string }[]
+): string => {
+  const parent = all.find((one) => one.id === brand.parentId);
+  return parent ? `${parent.name} · ${brand.name}` : brand.name;
+};
+
+/** A social pack of the brand's, as the client area lists it. */
+export interface ClientPack {
+  count: number;
+  createdAt: string;
+  title: string;
+  token: string;
+  zipUrl: string | null;
 }
 
 /** One of the brand's files, as the client sees it. */

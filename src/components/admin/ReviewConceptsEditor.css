@@ -610,7 +610,11 @@
   border-top: 2px solid transparent;
 
   &[data-drop-over] {
-    border-top-color: color-mix(in oklch, #fff 70%, transparent);
+    border-top-color: color-mix(
+      in oklch,
+      var(--admin-ink, #fff) 70%,
+      transparent
+    );
   }
 }
 
@@ -620,14 +624,14 @@
   place-items: center;
   width: calc(var(--spacing) * 6);
   height: calc(var(--spacing) * 7);
-  color: color-mix(in oklch, #fff 45%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 45%, transparent);
   cursor: grab;
   border-radius: var(--radius-control);
 
   &:hover,
   &:focus-visible {
     color: #fff;
-    background: color-mix(in oklch, #fff 8%, transparent);
+    background: color-mix(in oklch, var(--admin-ink, #fff) 8%, transparent);
   }
   &:active {
     cursor: grabbing;

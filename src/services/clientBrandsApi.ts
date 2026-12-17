@@ -3,6 +3,7 @@ import type {
   BrandFile,
   BrandSharing,
   ClientHome,
+  ClientPack,
   DeckCopy,
   DeckKind,
   Stationery,
@@ -96,6 +97,9 @@ export const clientBrandsApi = {
       status,
       urls,
     }),
+  /** The social packs made from the brand's posts and designs. */
+  packs: (kitId: string) =>
+    call<ClientPack[]>(brandPath(kitId, "&packs=1"), "Could not load them"),
   saveCopy: (
     kitId: string,
     copy: Pick<DeckCopy, "deckId" | "name" | "words"> & { id?: string }
