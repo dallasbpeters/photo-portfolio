@@ -70,7 +70,11 @@
           "framer/plus-pattern",
           "framer/typewriter-text",
           "framer/inline-images",
-          "framer/faq-item"
+          "framer/faq-item",
+          "framer/guide-film",
+          "framer/feature-tabs",
+          "framer/tab-video",
+          "framer/slider"
         ]
       }
     ]

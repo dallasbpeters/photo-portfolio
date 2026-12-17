@@ -1,0 +1,24 @@
+---
+title: "Tab Video"
+description: "A background video that fades to a new video when the open feature tab changes."
+keywords: ["framer", "video", "tabs", "background", "features"]
+---
+
+**File:** `TabVideo.tsx`
+
+A background video that changes with the open tab. Put it inside a frame that has the [Feature Tabs](/framer/feature-tabs) override. Each tab has its own video and poster, and a tab with none uses the first one. Two videos are stacked, so one fades into the next. It plays muted, in a loop.
+
+Feature Tabs tells it which tab is open with a page event named `feature-tab-change`.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Video 1 to Video 6 | empty | Each tab's video, as an address. A tab with no video uses Video 1. |
+| Poster 1 to Poster 6 | none | The picture shown until that video plays, and on the canvas. |
+| Start Tab | 1 | The tab whose video shows first, and on the canvas. |
+| Auto Play | On | Plays when the page loads. Turn it off to wait for the play button. |
+| Fit | Cover | How the video fills its frame: Cover, Contain or Fill. |
+| Fade | 0.5 s | How long one video takes to fade into the next. |
+| Radius | 0 px | How round the corners are. |
+| Background | `#09181c` | The color behind the video while it loads. |
