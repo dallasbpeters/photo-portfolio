@@ -79,10 +79,15 @@ const spent = (steps: StepResult<ToolSet>[]): number =>
 /** Kept back from the spending limit, so the last step can write a report. */
 const REPORT_RESERVE_CENTS = 15;
 
-/** Whether this step is the last one allowed: by count, or by money left. */
-const atLimit = (stepNumber: number, steps: StepResult<ToolSet>[]) =>
+/**
+ * Whether this step is the last one allowed: by count, or by money left.
+ * That step has no tools and writes the report, and it always runs: a step
+ * can cost more than the reserve, so the run is never stopped for money
+ * before it (it once was, and ended with no report).
+ */
+export const isLastStep = (stepNumber: number, spentCents: number): boolean =>
   stepNumber >= TASK_MAX_STEPS - 1 ||
-  spent(steps) >= TASK_SPEND_CENTS - REPORT_RESERVE_CENTS;
+  spentCents >= TASK_SPEND_CENTS - REPORT_RESERVE_CENTS;
 
 const WRAP_UP =
   "You have reached your limit: no more tools. Write your report now, in one or two sentences: what you changed, and what is left undone.";
@@ -167,9 +172,17 @@ export const runTask = async (
     maxOutputTokens: 4000,
     model: anthropic(AGENT_MODEL),
     // The last step allowed has no tools: Claude writes its report there.
-    prepareStep: ({ stepNumber, steps }) =>
-      atLimit(stepNumber, steps)
-        ? { system: `${SYSTEM}\n\n${WRAP_UP}`, toolChoice: "none" as const }
+    // It is told so in a message, so the instructions and tools before it
+    // stay the same and are read from the cache.
+    prepareStep: ({ messages, stepNumber, steps }) =>
+      isLastStep(stepNumber, spent(steps))
+        ? {
+            messages: [
+              ...messages,
+              { content: WRAP_UP, role: "user" as const },
+            ],
+            toolChoice: "none" as const,
+          }
         : undefined,
     prompt: [
       taskPrompt(skill, urls, new Date().toISOString().slice(0, 10), target),
@@ -177,10 +190,13 @@ export const runTask = async (
     ]
       .filter(Boolean)
       .join("\n\n"),
-    stopWhen: [
-      stepCountIs(TASK_MAX_STEPS),
-      ({ steps }) => spent(steps) >= TASK_SPEND_CENTS,
-    ],
+    providerOptions: {
+      // The instructions and the tools are the same at every step, so each
+      // step pays in full only for what is new.
+      anthropic: { cacheControl: { type: "ephemeral" } },
+    },
+    // Money ends a run through its last step (isLastStep), not here.
+    stopWhen: stepCountIs(TASK_MAX_STEPS),
     system: SYSTEM,
     tools: appTools(sql),
   });
