@@ -1,0 +1,48 @@
+---
+title: "Feature Tabs"
+description: "An override that shows a pane for each tab title and runs the tab's background video."
+keywords: ["framer", "override", "tabs", "video", "features"]
+---
+
+**File:** `FeatureTabs.tsx` · **Override:** `withFeatureTabs`
+
+Put `withFeatureTabs` on a frame that holds a list of tab titles and a list of panes. A click on a title shows its pane: the picture and the words beside it. It also tells a [Tab Video](/framer/tab-video) inside the frame which tab is open, so the video changes with the pictures, and it runs the frame's play and pause button.
+
+The layers stay on the canvas, so you design the tabs and panes there as usual.
+
+## Name the layers
+
+The override finds its layers by name:
+
+```text
+Frame with withFeatureTabs
+  Program Menu          its direct layers are the tab titles, in order
+  Program Content       its direct layers are the panes, in the same order
+  Program Panel         optional: slides away while the video plays
+  Video Layer           optional: a click on the video's frame pauses it
+  Video Control         optional: plays and pauses the video
+    Video Icon Pause    shown while it plays
+    Video Icon Play     shown while it is paused
+```
+
+If your layers have other names, change `NAMES` at the top of the file.
+
+## Settings in the file
+
+An override has no panel, so its settings are constants at the top of `FeatureTabs.tsx`.
+
+| Constant | Default | What it does |
+| --- | --- | --- |
+| `SWITCH_ON` | `"click"` | What opens a tab: a click, or `"hover"` for the pointer over it (a click works too). |
+| `ACTIVE_COLOR` | `rgb(246, 246, 246)` | The color of the open tab's title. |
+| `IDLE_OPACITY` | `0.6` | How faint the other titles are. |
+| `FADE` | `0.35` | How long a pane takes to show, in seconds. |
+| `AUTOPLAY_SECONDS` | `0` | Seconds on each tab when it moves on by itself. 0 turns that off. |
+| `SLIDE_PANEL_ON_PLAY` | `true` | While the video plays, the panel of tabs slides away to the right so the video is seen whole. It comes back when the video is paused. |
+| `PANEL_PEEK` | `0` | How much of the panel stays in view while it is away, in pixels. |
+| `SLIDE` | `0.7` | How long the panel takes to slide, in seconds. |
+| `SLIDE_EASE` | `cubic-bezier(0.22, 1, 0.36, 1)` | The curve of the slide. |
+
+<Tip>
+  With `SLIDE_PANEL_ON_PLAY` on, turn off the Tab Video's **Auto Play**, or the panel starts out of view.
+</Tip>

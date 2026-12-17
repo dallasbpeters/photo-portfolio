@@ -1,0 +1,64 @@
+---
+title: "Prompt Contact Form"
+description: "A contact form in the shape of an AI prompt bar that asks one question at a time."
+keywords: ["framer", "form", "contact", "prompt", "404"]
+---
+
+**File:** `PromptContactForm.tsx`
+
+A contact form in the shape of an AI prompt bar. It asks one thing at a time: a name, an email, then "solo or team" as two pills. Enter goes to the next question. The answers so far show as chips, and a click on one goes back to it. At the end it sends the answers to the service set in the panel.
+
+Set **Use** to **Message** and the same bar shows words and one action in place of the questions, such as a 404 page that says the page isn't here, with a way home.
+
+## Use
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Use | Contact form | **Contact form** asks the three questions. **Message** shows words and one action. The panel shows only the settings for the one you pick. |
+
+## Message settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Title | 404 | The small line above the message. |
+| Message | "That page isn't here. It may have moved, or the link is wrong." | The message. |
+| Action | Go home | The words of the action. |
+| Action Link | none | Where the action goes. With none, the home page. |
+
+## Form settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Service | | Form service (Formspree, Getform, Basin, Formspark), automation hook (Zapier, Make, n8n) or JSON endpoint (your own server). |
+| Address | | Where the answers are sent: the address the service gives you. |
+| Field Names | name, email, type, source | The name each answer is sent under. Change them to match your service. |
+| Source | empty | Words sent with every answer, such as the page's name. With none, nothing is added. |
+| Then Go To | none | A page to open after it is sent. With none, the thanks message stays. |
+| Ask Name | What's your name? | The first question. |
+| Ask Email | What's your email? | The second question. |
+| Ask Type | Are you solo, or part of a team? | The third question. |
+| Solo Label | Solo | The first pill's words. The answer sent is always `solo`. |
+| Team Label | Team | The second pill's words. The answer sent is always `team`. |
+| Thanks | Thanks, {name}. We'll be in touch. | Shown when it is sent. `{name}` becomes the first name. |
+| Error | That didn't send. Please try again. | Shown when the service doesn't take it. |
+| Email Error | That email doesn't look right. | Shown for an email that isn't an email. |
+
+<Warning>
+  Check **Address** before you publish. The answers go to whatever address is there.
+</Warning>
+
+## Look
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Padding | 0px | The room around the bar. |
+| Font | | The font of the form. |
+| Base | `#070708` | The icon on the filled send button. |
+| Contrast Text | `#f6f3ec` | The words. |
+| Background Color | `#18191a` | The bar's fill. |
+| Border | `#2a2b2c` | The borders. |
+| Accent | `#c5ef57` | The Solo pill when picked, and the action of a message. |
+| Team Color | `#ffcd33` | The Team pill when picked. |
+| Success | `#c5ef57` | The send button when sent. |
+| Error Color | `#ff7a66` | The error words and border. |
+| Radius | 16px | How round the bar is. |

@@ -1,0 +1,48 @@
+---
+title: "Story Particles"
+description: "A particle field driven by scroll that gathers into a new shape for each chapter."
+keywords: ["framer", "particles", "scroll", "story", "canvas"]
+---
+
+**File:** `Pretext/StoryParticles.tsx`
+
+A particle field driven by scroll. The layer is tall, a screen or more for each chapter, and its stage sticks to the top while the chapters scroll over it. Each chapter has a shape: scatter, threads, stream, a knot, a word or a logo. Each particle travels from its place in one shape to its place in the next, a little before or after its neighbours, so the field moves like a flock. The pointer pushes particles aside. It draws on one canvas.
+
+Each chapter can hold a Framer layer, such as its heading and words, drawn over the field.
+
+## Set it up
+
+<Steps>
+  <Step title="Add chapters">
+    In **Chapters**, add up to eight. Give each a shape, and a word for a Word or Logo chapter.
+  </Step>
+  <Step title="Add each chapter's words">
+    Connect a layer to each chapter's **Content**. It shows over the field while that chapter is on screen.
+  </Step>
+  <Step title="Pick what it follows">
+    Leave **Follows** on **Its chapters** for a tall section. Set it to **The page** to use it as a fixed background that changes shape as the whole page scrolls.
+  </Step>
+</Steps>
+
+To fill the chapters from the CMS, put a Collection List in **CMS Chapters**, with a [Story Chapter](/framer/story-chapter) in each item. The chapters, their shapes and their words then come from the list, and **Chapters** is not used.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Chapters | Defaults set in the file | One shape per chapter, up to 8. The field changes shape as each chapter scrolls past. |
+| Chapters > Shape | Scatter | The shape the particles gather into: Scatter, Threads, Stream, Knot, Word or Logo. |
+| Chapters > Word | empty | The word the particles spell. Also used when the logo can't be read. Shows for Word and Logo. |
+| Chapters > Content | none | A layer drawn over the field in this chapter. |
+| Chapters > Height | 100 vh | How tall the chapter is, 50 to 400. Taller holds its shape longer. |
+| Follows | Its chapters | **Its chapters**: a tall section with its own chapters. **The page**: a background that follows the page's scroll; chapter content and heights are not used. |
+| CMS Chapters | none | A Collection List with a Story Chapter in each item. When set, it replaces Chapters. |
+| Colors | `#f4f6ff` | Up to 4 particle colors, shared out evenly. |
+| Count | 9000 | How many particles on a desktop, 300 to 20,000. A tablet draws 65% of them and a phone 35%. |
+| Dot Size | 1.4 px | The size of one particle. |
+| Logo | none | The picture a Logo chapter gathers into. A transparent PNG or SVG works best. |
+| Pointer | On | The pointer pushes nearby particles aside. |
+| Background | `#0b0d12` | The color behind the field. |
+| Content Align | Left | Where each chapter's content sits across the page. |
+| Padding | 64 px | The room around each chapter's content. |
+| Preview | 1 | Which chapter's shape the Framer canvas shows. The live page follows the scroll. |

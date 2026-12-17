@@ -1,0 +1,42 @@
+---
+title: "Inline Images"
+description: "Text with images and pixel icons set inside the line."
+keywords: ["framer", "text", "inline images", "pixel icon", "headline"]
+---
+
+**File:** `Pretext/InlineImages.tsx` (the component is named `InlineImagesSimple`)
+
+Text with images set inside the line, like a headline with small photos between its words. It can also place [Pixel Icons](/framer/pixel-icon) in the line by name.
+
+## Write the text
+
+- Type `§` where an image goes. The first `§` shows the first image in **Images**, the second shows the second, and so on.
+- Type a pixel icon's name between two colons, such as `:sun:`, where an icon goes.
+
+```text
+We turn § research into § finished :document: papers.
+```
+
+To take the words from a CMS formatted text field, set **Source** to **Rich Text** and connect the field to **Rich Text**. The same `§` and `:name:` rules apply.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Source | Text | **Text** uses the Text box. **Rich Text** uses formatted text, such as a CMS field. |
+| Text | Default sentence in the file | The words. Shows when Source is Text. |
+| Rich Text | The same sentence | Formatted words. Shows when Source is Rich Text. |
+| Images | none | Up to 20 images, in the order of the `§` symbols. |
+| Slot Symbol | `§` | The symbol an image replaces. |
+| Icon Size | 0 px | A pixel icon's height and width. 0 is the height of the letters. |
+| Icon Colors | Text color | Text color, Ink, Paper, Blue, Green, Lilac, Orange, Sky or On dark. Ink and Paper are one color; the others are ink with one accent. |
+| Font | Sans-serif, Bold, 40 px, line height 1.2em, letter spacing -0.04em | The font of the words. |
+| Color | `#000000` | The color of the words. |
+| Image Height | 40 px | How tall each image is. |
+| Image Width | 0 px | 0 keeps the image's shape. |
+| Radius | 8 px | How round each image's corners are. |
+| Gap | 4 px | Space on each side of an image. |
+| Vertical Align | Middle | Middle, Baseline, Text Top or Text Bottom. |
+| Align | Left | Left, Center or Right. |
+| Tag | p | The HTML tag, h1 to h6, p or span. With Rich Text on, the text brings its own tags. |
+| Balance | Off | Makes the lines about the same length. |

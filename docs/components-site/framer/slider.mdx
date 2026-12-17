@@ -1,0 +1,41 @@
+---
+title: "Slider"
+description: "An override that moves a row of slides one at a time with two buttons, a drag or the arrow keys."
+keywords: ["framer", "override", "slider", "carousel", "slides"]
+---
+
+**File:** `Slider.tsx` · **Override:** `withSlider`
+
+Put `withSlider` on a frame that holds a row of slides and two buttons, and the buttons move the row one slide at a time. The layers stay on the canvas, so you design the slides and buttons there as usual.
+
+It also moves with a drag or a swipe, and with the left and right arrow keys when the slider has the keyboard.
+
+## Name the layers
+
+The override finds its layers by name:
+
+```text
+Slider               the frame with this override
+  Slider Mask        clips the row
+    Slider Track     the row of slides, side by side
+      Slide, Slide…
+  Slider Prev        goes back one slide
+  Slider Next        goes on one slide
+```
+
+If your layers have other names, change `NAMES` at the top of the file. The project has canvas components named Slide, Slider Prev and Slider Next to start from.
+
+## Settings in the file
+
+An override has no panel, so its settings are constants at the top of `Slider.tsx`.
+
+| Constant | Default | What it does |
+| --- | --- | --- |
+| `LOOP` | `false` | After the last slide, Next goes to the first one, and Prev the other way. |
+| `AUTOPLAY_SECONDS` | `0` | Seconds between slides when it plays by itself. 0 turns that off. |
+| `DURATION` | `1.2` | How long one move takes, in seconds. |
+| `EASE` | `cubic-bezier(0.22, 1, 0.36, 1)` | The curve of the move. |
+| `DRAG` | `true` | Moves with a drag of the mouse or a swipe of a finger. |
+| `DRAG_DISTANCE` | `60` | How far a drag must go to change slide, in pixels. |
+| `KEYBOARD` | `true` | Moves with the left and right arrow keys. |
+| `DISABLED_OPACITY` | `0.35` | How see-through a button is when it has nowhere to go, 0 to 1. |

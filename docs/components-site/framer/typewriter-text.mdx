@@ -1,0 +1,39 @@
+---
+title: "Typewriter Text"
+description: "A display headline that types its phrases with a human rhythm, typos included."
+keywords: ["framer", "typewriter", "headline", "typing", "animation"]
+---
+
+**File:** `Typography/TypewriterText.tsx`
+
+A display headline that types itself with a human rhythm. Keys land at uneven times, there are small hesitations, and now and then a wrong key is typed, noticed, backspaced and corrected. It cycles through its phrases behind a solid caret that blinks while idle.
+
+It has two lines: a lead line that stays put, and the typed line under it. Each can have its own font, size, weight, line height and letter spacing.
+
+<Note>
+  Give it a fixed or fill width, not auto. The typed line changes width on every key, so an auto-width frame never holds still. Height can be auto: the typed line keeps its height while it is empty.
+</Note>
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Lead | Interfaces that | The line above the typed line. It doesn't change. |
+| Phrases | Defaults set in the file | Typed in order, one after another. |
+| Font | Set in the file | The typed line's family, weight, size, line height and letter spacing. |
+| Lead Font | Same | **Same** uses the typed line's font. **Own** shows a second Lead Font for the lead line. |
+| Fluid Size | On | The font size is the largest it gets. It shrinks with the window, down to 40% of itself. |
+| Tag | H2 | The HTML tag of the headline: H1, H2, H3 or P. |
+| Align | Center | Where the two lines sit across the frame. |
+| Gap | 0 px | The room between the lead line and the typed line. |
+| Padding | 48 px | The room around the headline. |
+| Text | `#f6f3ec` | The color of the typed line. |
+| Lead Color | none | The lead line's color. With none, it has the text color. |
+| Lead Opacity | 0.42 | How faint the lead line is, so the typed line stands out. |
+| Background | `#070708` | The color behind the headline. Make it clear to show the page. |
+| Caret | On | The block that marks where the next key lands. |
+| Caret Color | `#ffcd33` | The caret's color. |
+| Caret Width | 0.44 em | The caret's width, in the font's size. 0.06 is a thin line. |
+| Speed | 1 | How fast it types, 0.25 to 3. 1 is the usual rhythm. |
+| Typos | Human | **Human** makes a wrong key now and then, backspaced and corrected. **Clean** never does. |
+| Loop | On | Starts again after the last phrase. Off: the last phrase stays. |

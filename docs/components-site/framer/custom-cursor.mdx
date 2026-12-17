@@ -1,0 +1,29 @@
+---
+title: "Custom Cursor"
+description: "A dot on the pointer and a ring that follows it, growing over links and shrinking on a press."
+keywords: ["framer", "cursor", "pointer", "hover"]
+---
+
+**File:** `Circle_Cursor.tsx`
+
+A dot that sits on the pointer and a ring that follows it. The ring grows over a link or a button and shrinks while the mouse button is down.
+
+Put one on a page, anywhere: it draws over the whole page, not in its own layer. It shows only for a mouse, so touch screens keep their own behavior.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Dot Size | 6 px | The width of the dot on the pointer, 2 to 20. |
+| Dot Color | `#ffffff` | The dot's color. |
+| Ring Size | 32 px | The width of the ring, 10 to 100. |
+| Ring Color | `#ffffff` | The ring's color. |
+| Ring Width | 1 px | How thick the ring's line is, 1 to 5. |
+| Follow | 0.2 | How fast the ring follows the pointer. 1 is at once; lower trails more. |
+| Hover Scale | 1.5 | The ring's size over a link or a button. |
+| Click Scale | 0.75 | The ring's size while the mouse button is down. |
+| Fade | 200 ms | How long the cursor takes to show and hide. |
+| Blend Mode | Difference | How the cursor mixes with the page. Difference in white stays visible on light and dark. |
+| Opacity | 1 | How solid the cursor is. |
+| System Cursor | Hide | Hides the system's own pointer while this one shows. |
+| Touch Screens | Hide | Draws nothing where there is no mouse. |

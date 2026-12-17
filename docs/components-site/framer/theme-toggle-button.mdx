@@ -1,0 +1,26 @@
+---
+title: "Theme Toggle Button"
+description: "A button that switches the site between light and dark and remembers the choice."
+keywords: ["framer", "theme", "dark mode", "toggle"]
+---
+
+**File:** `ThemeToggleButton.tsx`
+
+A button that switches the whole site between light and dark. It sets `data-framer-theme` on the page, switches Framer's own light and dark color styles to match, and tells the logo switcher. The visitor's choice is saved in their browser, so the site opens in the same theme on their next visit.
+
+It comes in two looks. **Pixel Icon** shows the sun or the moon from the site's own [Pixel Icon](/framer/pixel-icon) set. **Switch** slides an icon from side to side, drawn from the SVGs you paste in.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Toggle Type | Switch | **Pixel Icon** or **Switch**. |
+| Icon Color | not set | The icon's color. With none, the icon is the Ink color style. |
+| Size | 30 | The icon's size, 16 to 100. A switch is twice as wide as it is tall. |
+| Default Theme | Dark | The theme the site opens in before the visitor picks one. |
+| Sun SVG | empty | With Switch: the SVG code of the light mode icon. |
+| Moon SVG | empty | With Switch: the SVG code of the dark mode icon. |
+
+<Note>
+  Pixel Icon is a real button with a label a screen reader can read. Switch is not focusable from the keyboard, so use Pixel Icon where that matters.
+</Note>

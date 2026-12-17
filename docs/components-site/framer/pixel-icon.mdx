@@ -1,0 +1,36 @@
+---
+title: "Pixel Icon"
+description: "The viaskai icon set: square-cut line icons in one or two colors."
+keywords: ["framer", "icons", "viaskai", "pixel icon"]
+---
+
+**File:** `PixelIcon.tsx`
+
+The viaskai icons. The file keeps the name PixelIcon so every place that uses it keeps working.
+
+They're square-cut line icons on a 24 by 24 grid, with one even stroke, square ends and sharp joins, like the corners of the [via]skai brackets. Each uses two colors at most: the main color for the shape, and one accent for the one detail that matters. The accent takes the color of the Pretext area the icon belongs to. Action and navigation icons are one color.
+
+The shapes come from Lucide (ISC license), redrawn with square ends and joins. [Data Card](/framer/data-card) and [Theme Toggle Button](/framer/theme-toggle-button) use these icons too.
+
+## Icons
+
+`arrow-right`, `arrow-left`, `arrow-up`, `arrow-down`, `arrow-up-right`, `chevron-right`, `chevron-left`, `chevron-up`, `chevron-down`, `plus`, `minus`, `close`, `check`, `menu`, `search`, `download`, `upload`, `play`, `mail`, `table`, `sparkle`, `chart`, `star`, `people`, `chat`, `folder`, `link`, `lock`, `tag`, `document`, `approve`, `pen`, `building`, `cap`, `shield`, `brackets`, `person`, `home`, `loader`, `sun`, `moon`
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Icon | Arrow Right | Which icon. |
+| Background Color | transparent | The color behind the icon. |
+| Icon Name | empty | The icon by its name as words, such as `arrow-down`. A real name wins over the Icon list. A component uses it to pass a name from its own text option. |
+| Colors | Text color | **Text color** takes the color of the words around it, for a button. **Ink** and **Paper** are one color. **Ink + Blue**, **Ink + Green**, **Ink + Lilac**, **Ink + Orange** and **Ink + Sky** are ink with one accent, for a feature's icon. **Paper + Green** is for a dark background. **Custom** shows Main and Accent. |
+| Main | `#020402` | With Custom: the icon's main color. |
+| Accent | `#173af8` | With Custom: the icon's second color. |
+| Main Color | not set | A main color you connect: a color style, a CMS color field or a component color option. When set, it wins over Colors. |
+| Accent Color | not set | An accent you connect, such as a CMS color field. When set, it wins over the accent of Colors. The main color stays as Colors says. |
+| Line Weight | 1.75 | How thick the lines are on the 24 by 24 grid, 1 to 3. 1.75 is the brand weight; go to 2 for icons under 16px. |
+| Label | empty | What a screen reader says. Leave it empty when words beside the icon say it already. |
+
+## Adding an icon
+
+In the file, add the icon's parts to `ICONS`, list the parts drawn in the accent under `a`, and add its name to `NAMES` and its title to `TITLES`.
