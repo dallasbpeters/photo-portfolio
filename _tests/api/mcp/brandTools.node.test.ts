@@ -71,6 +71,7 @@ describe("brand tools on the connector", () => {
         "remove_brand_reference",
         "get_design_md",
         "set_brand_palette",
+        "set_brand_imagery",
         "set_brand_scan",
       ])
     );
@@ -222,6 +223,37 @@ describe("brand tools on the connector", () => {
     expect(out.palette.map((p) => p.value)).toEqual(["#c63b2e", "#efe6d2"]);
     expect(writes.at(-1)?.kitId).toBe("11111111-1111-1111-1111-111111111111");
     expect(tool("set_brand_palette").writes).toBe(true);
+  });
+
+  it("sets the imagery brief and artwork rules, keeping the other guidelines", async () => {
+    const [bird] = kits;
+    if (bird) {
+      bird.doc = {
+        ...bird.doc,
+        guidelines: {
+          ...bird.doc.guidelines,
+          imagery: "Old brief.",
+          story: "A story.",
+        },
+      };
+    }
+    const out = (await tool("set_brand_imagery").run(
+      { artwork: "Square cells only.", kit: "Bird Creek Roofing" },
+      ctx
+    )) as { artwork: number; imagery: number };
+    expect(out.artwork).toBe("Square cells only.".length);
+    const saved = writes.at(-1)?.doc as {
+      guidelines: { artwork: string; imagery: string; story: string };
+    };
+    expect(saved.guidelines).toMatchObject({
+      artwork: "Square cells only.",
+      imagery: "Old brief.",
+      story: "A story.",
+    });
+    await expect(
+      tool("set_brand_imagery").run({ kit: "Bird Creek Roofing" }, ctx)
+    ).rejects.toThrow("Give imagery, artwork or both.");
+    expect(tool("set_brand_imagery").writes).toBe(true);
   });
 
   it("saves a website scan, keeping the site on the kit", async () => {

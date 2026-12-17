@@ -415,7 +415,11 @@ async function handleGuidelines(
     return res.status(404).json({ error: "That brand kit wasn't found" });
   }
   try {
-    const guidelines = await writeGuidelines(kit);
+    // The artwork rules are written by hand, so a rewrite keeps them.
+    const guidelines = {
+      ...(await writeGuidelines(kit)),
+      artwork: kit.doc.guidelines.artwork,
+    };
     // Stored on the kit's own document as a new version, not on the resolved
     // one, so a parent's values are not copied into the child.
     const written = await writeKitVersion(sql, kit.id, {

@@ -64,6 +64,12 @@ export interface TypeRationale {
 }
 
 export interface BrandGuidelines {
+  /**
+   * The brand's own artwork, such as a pixel cloud: what it is and the rules
+   * for using it, as paragraphs. Written by hand, not by the guidelines writer,
+   * so a rewrite of the rest keeps it.
+   */
+  artwork: string;
   /** Who the brand is for, their problem, the moment they meet it. */
   audience: string;
   /** Sample headlines in the brand's voice. */
@@ -83,6 +89,7 @@ export interface BrandGuidelines {
 }
 
 export const EMPTY_GUIDELINES: BrandGuidelines = {
+  artwork: "",
   audience: "",
   headlines: [],
   imagery: "",
@@ -96,6 +103,7 @@ export const EMPTY_GUIDELINES: BrandGuidelines = {
 };
 
 const MAX_PROSE = 1200;
+const MAX_ARTWORK = 4000;
 const MAX_SHORT = 240;
 const MAX_VALUES = 6;
 const MAX_VOICE = 6;
@@ -172,6 +180,7 @@ export const rationaleCovers = (
 export const sanitizeGuidelines = (input: unknown): BrandGuidelines => {
   const raw = (input ?? {}) as Record<string, unknown>;
   return {
+    artwork: clamp(raw.artwork, MAX_ARTWORK),
     audience: clamp(raw.audience, MAX_PROSE),
     headlines: asArray(raw.headlines)
       .map((h) => clamp(h, MAX_SHORT))

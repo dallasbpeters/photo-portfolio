@@ -1,3 +1,4 @@
+import { sanitizeGuidelines } from "../../config/brandGuidelines.js";
 import {
   type BrandReference,
   MAX_PALETTE,
@@ -380,10 +381,60 @@ const setBrandIcons: McpTool<Ctx> = {
   writes: true,
 };
 
+const setBrandImagery: McpTool<Ctx> = {
+  description:
+    "Set a brand kit's imagery direction, the text the guide's Imagery section is built from: what photography shows and avoids (sentences that start with Avoid, Never or Don't go into its Avoid list), and the rules for the brand's own artwork, such as a pixel cloud, as paragraphs. Give either or both; the rest of the guidelines stay as they are. Saved as a new version of the kit.",
+  inputSchema: {
+    properties: {
+      artwork: {
+        description:
+          "Rules for the brand's own artwork, paragraphs split by a blank line; an empty string clears them",
+        type: "string",
+      },
+      imagery: {
+        description:
+          "The photography brief, up to 1200 characters: what to show, then what to avoid",
+        type: "string",
+      },
+      kit: { description: "Brand kit name or id", type: "string" },
+    },
+    required: ["kit"],
+    type: "object",
+  },
+  name: "set_brand_imagery",
+  run: async (args, { sql }) => {
+    const given = Object.fromEntries(
+      (["artwork", "imagery"] as const)
+        .filter((key) => typeof args[key] === "string")
+        .map((key) => [key, args[key]])
+    );
+    if (Object.keys(given).length === 0) {
+      throw new ToolError("Give imagery, artwork or both.");
+    }
+    const found = await findKit(sql, args.kit);
+    const guidelines = sanitizeGuidelines({
+      ...found.doc.guidelines,
+      ...given,
+    });
+    const version = await writeKitVersion(sql, found.id, {
+      ...found.doc,
+      guidelines,
+    });
+    return {
+      artwork: guidelines.artwork.length,
+      imagery: guidelines.imagery.length,
+      kit: found.name,
+      version: version?.version ?? null,
+    };
+  },
+  writes: true,
+};
+
 export const BRAND_TOOLS: McpTool<Ctx>[] = [
   getDesignMd,
   setBrandPalette,
   setBrandIcons,
+  setBrandImagery,
   setBrandScan,
   listBrandKits,
   getBrandKit,
