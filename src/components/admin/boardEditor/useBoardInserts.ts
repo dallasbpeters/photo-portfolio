@@ -478,9 +478,15 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
     setIsPicking(false);
   };
 
-  /** An Unsplash reference or a generated image. */
-  const addExternal = (image: ExternalImage) => {
-    const p = dropPoint(items, DEFAULT_IMAGE_WIDTH, DEFAULT_IMAGE_HEIGHT);
+  /**
+   * An Unsplash reference or a generated image, at the usual image size or
+   * the size asked for (a brand kit icon lands square).
+   */
+  const addExternal = (
+    image: ExternalImage,
+    size = { height: DEFAULT_IMAGE_HEIGHT, width: DEFAULT_IMAGE_WIDTH }
+  ) => {
+    const p = dropPoint(items, size.width, size.height);
     change([
       ...items,
       {
@@ -489,12 +495,12 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
         // photograph is shown, and the search response is long gone by then.
         creditName: image.creditName,
         creditUrl: image.creditUrl,
-        height: DEFAULT_IMAGE_HEIGHT,
+        height: size.height,
         id: newItemId(),
         imageUrl: image.imageUrl,
         kind: "reference",
         thumbUrl: image.thumbUrl,
-        width: DEFAULT_IMAGE_WIDTH,
+        width: size.width,
         x: p.x,
         y: p.y,
         z: items.length + 1,
