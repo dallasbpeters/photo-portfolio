@@ -6,6 +6,17 @@ keywords: ["framer", "theme", "dark mode", "toggle"]
 
 **File:** `ThemeToggleButton.tsx`
 
+## See it
+
+<Frame caption="The moon in the menu is the Theme Toggle Button, in its Pixel Icon look.">
+  <img
+    src="data:image/jpeg;base64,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"
+    alt="The moon in the menu is the Theme Toggle Button, in its Pixel Icon look."
+  />
+</Frame>
+
+It runs on the live site at [viaskai.framer.ai](https://viaskai.framer.ai).
+
 A button that switches the whole site between light and dark. It sets `data-framer-theme` on the page, switches Framer's own light and dark color styles to match, and tells the logo switcher. The visitor's choice is saved in their browser, so the site opens in the same theme on their next visit.
 
 It comes in two looks. **Pixel Icon** shows the sun or the moon from the site's own [Pixel Icon](/framer/pixel-icon) set. **Switch** slides an icon from side to side, drawn from the SVGs you paste in.
@@ -24,3 +35,60 @@ It comes in two looks. **Pixel Icon** shows the sun or the moon from the site's 
 <Note>
   Pixel Icon is a real button with a label a screen reader can read. Switch is not focusable from the keyboard, so use Pixel Icon where that matters.
 </Note>
+
+## Code
+
+The whole file, `ThemeToggleButton.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in. It uses `PixelIcon.tsx`, so copy that file too, into the same folder.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name": "ThemeToggleButton.tsx", "src": "import * as React from \"react\"\nimport { addPropertyControls, ControlType } from \"framer\"\nimport PixelIcon from \"./PixelIcon.tsx\"\n\ntype Props = {\n    toggleType: \"Pixel Icon\" | \"Switch\"\n    iconColor?: string\n    size: number\n    defaultTheme: \"Light\" | \"Dark\"\n    sunSVG: string\n    moonSVG: string\n}\n\nconst INK = \"var(--token-95d777ca-e102-4dba-93ef-ab1ce90d37ca, rgb(13, 13, 8))\"\n\n/**\n * The pasted SVG as a mask: its shape, in the icon color. The SVG code is not\n * put in the page as HTML, so the page's HTML is valid whatever was pasted.\n */\nconst maskOf = (svg: string): string => {\n    const code = String(svg || \"\").trim()\n    if (!code) return \"none\"\n    const named = code.includes(\"xmlns=\")\n        ? code\n        : code.replace(\"<svg\", '<svg xmlns=\"http://www.w3.org/2000/svg\"')\n    return `url(\"data:image/svg+xml,${encodeURIComponent(named)}\")`\n}\n\nconst THEME_ATTR = \"data-framer-theme\"\nconst STORAGE_KEY = \"custom-framer-theme\"\n\nexport default function ThemeToggleButton(props: Props) {\n    const { toggleType, iconColor, size, defaultTheme, sunSVG, moonSVG } = props\n\n    const [isDark, setIsDark] = React.useState(defaultTheme === \"Dark\")\n\n    // --- NEU: Die Funktion, die auch die Framer-Farben zwingt, sich zu \u00e4ndern ---\n    const applyThemeStyles = React.useCallback((darkState: boolean) => {\n        const themeString = darkState ? \"dark\" : \"light\"\n\n        // 1. Attribute setzen (wie bisher, f\u00fcr unseren Logo-Switcher)\n        document.documentElement.setAttribute(THEME_ATTR, themeString)\n\n        // Zur Sicherheit auch dem Body mitgeben (manche Framer-Komponenten lauschen hierauf)\n        document.body.setAttribute(THEME_ATTR, themeString)\n\n        // 2. Klassen setzen (hilft bei einigen Framer-Updates)\n        document.documentElement.classList.toggle(\"dark\", darkState)\n\n        // 3. Der entscheidende Trick aus dem Medium-Artikel:\n        // Wir suchen Framers versteckte CSS-Regeln und schreiben \"light\" zu \"dark\" um.\n        const styleTags = document.querySelectorAll(\"style\")\n        styleTags.forEach((styleTag) => {\n            if (styleTag.textContent?.includes(\"prefers-color-scheme\")) {\n                styleTag.innerHTML = styleTag.textContent.replace(\n                    /prefers-color-scheme:\\s*(light|dark)/g,\n                    `prefers-color-scheme: ${themeString}`\n                )\n            }\n        })\n    }, [])\n\n    React.useEffect(() => {\n        // Initiale Lade-Logik (LocalStorage pr\u00fcfen)\n        const savedTheme = localStorage.getItem(STORAGE_KEY)\n        let initialIsDark = defaultTheme === \"Dark\"\n\n        if (savedTheme) {\n            initialIsDark = savedTheme === \"dark\"\n        } else {\n            const existingTheme =\n                document.documentElement.getAttribute(THEME_ATTR)\n            if (existingTheme === \"dark\" || existingTheme === \"light\") {\n                initialIsDark = existingTheme === \"dark\"\n            }\n        }\n\n        setIsDark(initialIsDark)\n        applyThemeStyles(initialIsDark) // Wendet die Farben direkt beim Laden an\n    }, [defaultTheme, applyThemeStyles])\n\n    const toggleTheme = () => {\n        setIsDark((prev) => {\n            const next = !prev\n            const themeString = next ? \"dark\" : \"light\"\n\n            // Farben und Attribute umschreiben\n            applyThemeStyles(next)\n\n            // Im LocalStorage speichern\n            localStorage.setItem(STORAGE_KEY, themeString)\n\n            // Event an den Logo-Switcher senden\n            window.dispatchEvent(\n                new CustomEvent(\"themechange\", { detail: { isDark: next } })\n            )\n\n            return next\n        })\n    }\n\n    // The sun and the moon of the site's own icon set: squares on a grid.\n    // With no color chosen, they are the Ink color style.\n    if (toggleType !== \"Switch\") {\n        return (\n            <button\n                type=\"button\"\n                onClick={toggleTheme}\n                aria-label={\n                    isDark ? \"Change to light mode\" : \"Change to dark mode\"\n                }\n                aria-pressed={isDark}\n                style={{\n                    width: size,\n                    height: size,\n                    padding: 0,\n                    border: \"none\",\n                    background: \"none\",\n                    cursor: \"pointer\",\n                    display: \"block\",\n                }}\n            >\n                <PixelIcon\n                    name={isDark ? \"moon\" : \"sun\"}\n                    tone={iconColor ? \"custom\" : \"ink\"}\n                    color={iconColor}\n                />\n            </button>\n        )\n    }\n\n    return (\n        <div\n            onClick={toggleTheme}\n            style={{\n                width: size * 2,\n                height: size,\n                borderRadius: size,\n                background: \"transparent\",\n                position: \"relative\",\n                cursor: \"pointer\",\n                transition: \"background 0.3s\",\n            }}\n        >\n            <div\n                aria-hidden=\"true\"\n                style={{\n                    width: size,\n                    height: size,\n                    position: \"absolute\",\n                    top: 0,\n                    left: isDark ? size : 0,\n                    transition: \"left 0.3s\",\n                    backgroundColor: iconColor,\n                    WebkitMaskImage: maskOf(isDark ? moonSVG : sunSVG),\n                    maskImage: maskOf(isDark ? moonSVG : sunSVG),\n                    WebkitMaskSize: \"80%\",\n                    maskSize: \"80%\",\n                    WebkitMaskRepeat: \"no-repeat\",\n                    maskRepeat: \"no-repeat\",\n                    WebkitMaskPosition: \"center\",\n                    maskPosition: \"center\",\n                }}\n            />\n        </div>\n    )\n}\n\naddPropertyControls(ThemeToggleButton, {\n    toggleType: {\n        type: ControlType.Enum,\n        options: [\"Pixel Icon\", \"Switch\"],\n        title: \"Toggle Type\",\n        defaultValue: \"Switch\",\n    },\n    iconColor: {\n        type: ControlType.Color,\n        title: \"Icon Color\",\n        description: \"With none, the icon is the Ink color style.\",\n    },\n    size: {\n        type: ControlType.Number,\n        title: \"Size\",\n        min: 16,\n        max: 100,\n        defaultValue: 30,\n    },\n    defaultTheme: {\n        type: ControlType.Enum,\n        options: [\"Light\", \"Dark\"],\n        title: \"Default Theme\",\n        defaultValue: \"Dark\",\n    },\n    sunSVG: {\n        type: ControlType.String,\n        title: \"Sun SVG\",\n        displayTextArea: true,\n        hidden: (props) => props.toggleType !== \"Switch\",\n    },\n    moonSVG: {\n        type: ControlType.String,\n        title: \"Moon SVG\",\n        displayTextArea: true,\n        hidden: (props) => props.toggleType !== \"Switch\",\n    },\n})\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};
