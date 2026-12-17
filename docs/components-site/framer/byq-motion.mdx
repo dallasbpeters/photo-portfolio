@@ -1,0 +1,31 @@
+---
+title: "BYQ Motion"
+description: "Motion overrides from the shared BYQ file, kept in this project for the Hero 1 component."
+keywords: ["framer", "override", "motion", "tabs", "byq"]
+---
+
+**File:** `BYQMotion.tsx`
+
+These overrides came from the shared BYQ file of the same name. They're kept in this project so the Hero 1 component doesn't depend on a file outside it, and so they can be changed. The file has the ones Hero 1 uses.
+
+## Overrides
+
+| Override | What it does |
+| --- | --- |
+| `BYQAppear0` | The layer fades in and moves up when it is first seen. |
+| `BYQButton` | On hover, the button's background grows a little. |
+| `BYQButtonSecondary` | On hover, the same, and the colors swap. |
+| `BYQPaneTabs` | A click on a tab shows its pane. |
+| `BYQTabPill` | Goes on the Tab Pill in the menu. The open tab shows the pill's Active variant and the others its idle variant. |
+
+The tabs find their layers by name: **Tab Menu** for the row of tabs and **Tab Panes** for the panes, in the same order. If your layers have other names, change `NAMES` in the file.
+
+## Settings in the file
+
+| Constant | Default | What it does |
+| --- | --- | --- |
+| `ACTIVE_VARIANT` | `"Active"` | The Tab Pill variant of the open tab. |
+| `IDLE_VARIANT` | `"Variant 1"` | The Tab Pill variant of the other tabs. |
+| `FADE` | `0.3` | How long a pane takes to show, in seconds. |
+| `START_TAB` | `1` | The tab that is open first. 1 is the first tab. |
+| `TABS_FOLLOW_LINKS` | `false` | Whether a tab that has a link follows it. |

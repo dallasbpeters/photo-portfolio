@@ -1,0 +1,50 @@
+---
+title: "Flip Card"
+description: "A card that turns over on hover or keyboard focus to show its back."
+keywords: ["framer", "card", "flip", "3d", "hover"]
+---
+
+**File:** `FlipCard.tsx`
+
+A card that turns over in 3D to show its back. At rest the front shows. Hovering the card, or tabbing to it, spins it half a turn. For a visitor who has asked for less motion, the turn becomes a crossfade. It's done in CSS alone.
+
+The front has a small label, a large title and a serial number. The back has a small label, a list of stats and an action pill.
+
+Each text has its own **Plain / Rich** switch. Plain is words only. Rich takes bold, links, lists or a CMS formatted text field.
+
+## Front
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Front | Member | The small mono label on the front. |
+| Title | BYQ Supply | The front's large title. Each new line is a line break. |
+| Serial | NO. 001 | The number at the bottom of the front. |
+
+## Back
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Back | Access | The small mono label on the back. |
+| Stats | Tier: Pro, … | A list of rows, each with a **Key** and a **Value**, each with its own Plain / Rich switch. |
+| Action | Get started | The lime pill on the back. |
+| Link | none | Where the card goes. |
+| New Tab | Off | Opens the link in a new tab. |
+
+## Look
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Heading Color | `#070708` | The color of the title. |
+| Body Color | `#070708` | The color of the body words. |
+| Label Color | `#070708` | The color of the small labels. |
+| Base | `#070708` | The base color. |
+| Contrast Text | `#f6f3ec` | The text on dark. |
+| Background | `#18191a` | The card's fill. |
+| Border Color | `#2a2b2c` | The card's border. |
+| Accent Solar | `#ffcd33` | The yellow accent. |
+| Accent | `#c5ef57` | The lime accent, used for the action pill. |
+| Shadow | none | The card's shadow at rest. |
+| Hover Shadow | none | The card's shadow on hover. |
+| Heading Font | | The title's font. |
+| Body Font | 15 px, line height 1.5em | The body's font. |
+| Label Font | 11 px, line height 1.4em | The small labels' font. |

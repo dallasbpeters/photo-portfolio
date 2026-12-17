@@ -1,0 +1,46 @@
+---
+title: "Liquid Carousel"
+description: "A full-width hero carousel where slides melt into each other instead of sliding."
+keywords: ["framer", "carousel", "hero", "webgl", "video"]
+---
+
+**File:** `LiquidCarousel.tsx`
+
+A full-width hero carousel where slides don't slide, they melt. Drag, and a liquid front follows your hand across the photo. Let go past the halfway point and it finishes with momentum; let go before it and it springs back. The faster the drag, the thinner the liquid. The caption and the counter melt through the same effect.
+
+It also moves with its arrows, the left and right arrow keys, and autoplay with a segmented progress bar that pauses on hover. Where WebGL is missing, or the visitor has asked for less motion, it crossfades instead.
+
+## Slides
+
+**Slides** is a list. Each slide has:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Image | brand photo | The slide's photo. An empty image uses the brand photo. |
+| Video | none | An uploaded video. It plays in place of the image, with no sound, in a loop. |
+| Video URL | empty | A video's address, used when no file is chosen. Its server must allow CORS for the liquid effect. |
+| Title | Title | The slide's caption. |
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Title Font | | The caption's font: family, weight, size, line height and letter spacing. |
+| Fluid Size | On | The title's size is the largest it gets. It shrinks with the carousel's width, down to 32% of itself. |
+| Count | On | The slide number above the title, such as 01 / 06. |
+| Count Font | 15 px, line height 1.2 | The slide number's font. |
+| Autoplay | On | Moves on by itself. |
+| Interval | 6 s | How long each slide rests before autoplay moves on, 2 to 20. |
+| Video Rest | Interval | How long a video slide rests: the interval, or the length of its video. |
+| Label | Featured photographs | What a screen reader calls the carousel. |
+
+## Colors
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Base | `#070708` | The background. |
+| Contrast | `#f6f3ec` | The text. |
+| Lift | `#18191a` | A surface color from the gem's palette. |
+| Depth | `#2a2b2c` | A surface color from the gem's palette. |
+| Solar | `#ffcd33` | An accent color from the palette. |
+| Lime | `#c5ef57` | An accent color from the palette. |

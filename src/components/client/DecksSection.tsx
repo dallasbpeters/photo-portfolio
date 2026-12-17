@@ -13,11 +13,14 @@ import {
   clientBrandsApi,
 } from "../../services/clientBrandsApi";
 import { Button, buttonVariants } from "../ui/button";
+import { AddCanvasAsDeck, ImportDeckButton } from "./AddDeck";
 import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
 import { openCount } from "./deckWords";
 import { canvasLink } from "./makeCanvasDesign";
 import { useDeckDownload } from "./useDeckDownload";
+
+const NONE: ReadonlySet<string> = new Set();
 
 const isHome = (key: unknown) => Array.isArray(key) && key[0] === "client-home";
 
@@ -31,12 +34,15 @@ export function DecksSection({
   designer = false,
   kit,
   kitId,
+  taken = NONE,
 }: {
   decks: ClientDeck[];
   designer?: boolean;
   /** The brand's kit, once loaded: a new deck is made in its look. */
   kit?: BrandKit;
   kitId: string;
+  /** The boards that are already this brand's: decks, cards, letterheads. */
+  taken?: ReadonlySet<string>;
 }) {
   const { mutate } = useSWRConfig();
   const copies = useCopies(kitId);
@@ -81,6 +87,12 @@ export function DecksSection({
         <h2 className="client-area__title">Slides</h2>
         {designer ? (
           <div className="client-area__actions">
+            <AddCanvasAsDeck
+              kitId={kitId}
+              onAdded={() => mutate(isHome)}
+              taken={taken}
+            />
+            <ImportDeckButton kit={kit} onAdded={() => mutate(isHome)} />
             <Button
               disabled={!kit || making !== null}
               onClick={() => void make()}
@@ -93,8 +105,8 @@ export function DecksSection({
       </header>
       {decks.length === 0 ? (
         <p className="client-portal__note">
-          None yet. Make one: it starts in the brand's look, and you design each
-          slide on the canvas.
+          None yet. Make one in the brand's look, import a PowerPoint file or
+          template, or add a canvas: each of its frames is a slide.
         </p>
       ) : null}
       {decks.map((deck) => (
@@ -146,7 +158,10 @@ function DeckView({
   if (error) {
     note = "The slides couldn't be loaded.";
   } else if (data) {
-    note = `${slides.length} ${slides.length === 1 ? "slide" : "slides"}`;
+    note =
+      slides.length === 0
+        ? "No slides yet. On the canvas, each frame with something in it is a slide."
+        : `${slides.length} ${slides.length === 1 ? "slide" : "slides"}`;
   }
   return (
     <article className="client-portal__collection">

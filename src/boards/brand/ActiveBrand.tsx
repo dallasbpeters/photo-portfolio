@@ -50,6 +50,15 @@ const readStored = (boardId: string): string | null => {
   }
 };
 
+/** Has a board open with this brand chosen: one just made for it. */
+export const rememberBrand = (boardId: string, kitId: string) => {
+  try {
+    localStorage.setItem(storageKey(boardId), kitId);
+  } catch {
+    // Private windows can refuse storage; the brand is then picked by hand.
+  }
+};
+
 export function ActiveBrandProvider({
   boardId,
   children,

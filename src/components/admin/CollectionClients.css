@@ -65,7 +65,7 @@
   font-size: var(--text-sm);
 }
 
-/* One client's picture tools, opened under their row (ClientTools.tsx). */
+/* The picture tools of a brand's clients, or of one client (ClientTools.tsx). */
 .client-tools-pick {
   display: grid;
   gap: calc(var(--spacing) * 2);
@@ -74,9 +74,16 @@
   border: 0;
 }
 
+.client-tools-pick__legend {
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
 .client-tools-pick__actions {
   display: flex;
   gap: calc(var(--spacing) * 2);
+  justify-content: flex-end;
 }
 
 .client-tools-pick__list {

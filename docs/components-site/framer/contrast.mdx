@@ -1,0 +1,36 @@
+---
+title: "Contrast Overrides"
+description: "Overrides that pick a light or a dark color by what is behind a layer, so it stays readable."
+keywords: ["framer", "override", "contrast", "accessibility", "color"]
+---
+
+**Files:** `Pretext/Contrast.tsx` and `Pretext/ColorContrast.tsx`
+
+Put one of these on a layer and it picks a light or a dark color by what is behind it, so it stays readable. Use them for a navigation that is fixed over sections of different colors, a label over a tinted photo, or a button on a card whose fill changes.
+
+## Contrast.tsx
+
+| Override | What it does |
+| --- | --- |
+| `withContrastText` | The layer's text and icons take the color. |
+| `withContrastFill` | The layer's fill takes the color, and its text the other one. |
+| `withContrastBorder` | The layer's border takes the color. |
+
+It looks at what is painted behind the middle of the layer, and looks again when the page scrolls or the layer's size changes.
+
+An override has no panel, so its settings are constants at the top of the file:
+
+| Constant | Default | What it does |
+| --- | --- | --- |
+| `LIGHT` | `#ffffff` | The color used on a dark background. |
+| `DARK` | `#141414` | The color used on a light background. |
+| `FALLBACK` | `#ffffff` | The background assumed when none can be read. |
+| `FADE` | `0.25` | How long the color takes to change, in seconds. 0 changes at once. |
+
+## ColorContrast.tsx
+
+`withContrastText` here is made for a text layer inside a button. It finds the button's fill under the text, whether the fill is on a parent layer or on a layer behind the text, and sets the text to whichever of the dark or light color reads best on it by the WCAG contrast measure. It measures again when the button's variant or hover state changes.
+
+<Note>
+  Both files have an override named `withContrastText`. Pick it from the file that fits: `Contrast.tsx` for a layer over a page or a photo, `ColorContrast.tsx` for the words in a button.
+</Note>

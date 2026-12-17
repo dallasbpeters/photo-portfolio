@@ -1,0 +1,28 @@
+---
+title: "Guide Film"
+description: "A film that loops quietly in a card and opens to full screen with sound and its own controls."
+keywords: ["framer", "video", "film", "reel", "lightbox"]
+---
+
+**File:** `Pretext/GuideFilm.tsx`
+
+A film in a card. In the card it loops with no sound, and a "Play reel" pill follows the pointer over it. Pressed, the card grows to fill the window, and the film starts again from the top with sound and its own controls: close, play, time, seek and sound. Closing it, with the X, Escape, or the film ending, shrinks it back into the card, where it loops quietly again.
+
+The same video element travels both ways, so nothing reloads or jumps.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Video | none | The film, as an uploaded MP4, WebM, MOV or M4V file. |
+| Video URL | empty | The film's address, used when no file is chosen. It can be set from the CMS. |
+| Poster | none | The picture shown until the film loads. |
+| Name | Brand film | What a screen reader calls the film. |
+| Play Label | Play reel | The words on the pill over the card. |
+| Radius | 20 px | How round the card's corners are. |
+| Pill | `#f7f5f1` | The pill's color. |
+| Pill Text | `#141414` | The color of the pill's words. |
+| Pill Font | Sans-serif, 18 px, line height 1 | The font of the pill's words. |
+| Follow Pointer | On | The pill follows the pointer over the card. |
+| Controls | `rgba(20, 20, 20, 0.55)` | The color behind the full-screen controls. |
+| On Play | none | An interaction that runs when the film opens to full screen. |

@@ -146,7 +146,13 @@ export const brandSharingApi = {
       action: "removeDeck",
       deckId,
     }),
-  /** The picture tools one client may use; null for all of them. */
+  /** The picture tools the brand's clients may use; null for all of them. */
+  setBrandTools: (kitId: string, tools: string[] | null) =>
+    call<BrandSharing>(sharingPath(kitId), "Could not save the tools", {
+      action: "setBrandTools",
+      tools,
+    }),
+  /** One client's own picture tools; null to follow the brand's list. */
   setTools: (kitId: string, userId: string, tools: string[] | null) =>
     call<BrandSharing>(sharingPath(kitId), "Could not save the tools", {
       action: "setTools",

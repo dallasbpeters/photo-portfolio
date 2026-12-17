@@ -6,6 +6,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 
 import type { BoardItem } from "../types";
 import { AffinityIcon } from "./AffinityIcon";
+import { FrameBrandSlides } from "./brand/FrameBrandSlides";
 import { FrameGuidePage } from "./brand/FrameGuidePage";
 import { FrameGuideSlot } from "./brand/FrameGuideSlot";
 import { FrameLogoButton } from "./brand/FrameLogoButton";
@@ -456,6 +457,7 @@ export function BoardToolBar({
           <FrameLogoButton item={item} />
           <FrameStudioButton item={item} />
           <FrameGuidePage item={item} />
+          <FrameBrandSlides item={item} />
           <FrameSocialPosts item={item} />
           <FrameGuideSlot item={item} />
           {isRunning ? (

@@ -1,5 +1,5 @@
 import { STATIONERY_SIDES } from "../../../config/clientBrand";
-import { paletteSwatches } from "../../boards/brand/ActiveBrand";
+import { paletteSwatches, rememberBrand } from "../../boards/brand/ActiveBrand";
 import { compositionOnBoard } from "../../boards/studio/composition";
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
 import { layoutFrame } from "../../boards/studio/layouts/layoutFrame";
@@ -88,6 +88,7 @@ export const makeCanvasDesign = async (
   const board = await boardsApi.create(name);
   await boardsApi.update(board.id, { items });
   await brandSharingApi.addDeck(kit.id, board.id, name, draft.kind);
+  rememberBrand(board.id, kit.id);
   return { boardId: board.id, frameId: first };
 };
 

@@ -340,7 +340,7 @@ export const DECOR_PARAMS = [
     100,
     is("arc", "bar", "dots", "frame", "grid", "stripes")
   ),
-  slider("decorSize", "Size (%)", 10, 1000, 100),
+  slider("decorSize", "Size (%)", 10, 600, 100),
   slider("decorX", "Move across (%)", -100, 100, 0),
   slider("decorY", "Move up and down (%)", -100, 100, 0),
   slider("decorRotate", "Rotate (°)", -180, 180, 0),

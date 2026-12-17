@@ -13,11 +13,24 @@ import "./CollectionClients.css";
 const ClientTools = lazy(() =>
   import("./ClientTools").then((m) => ({ default: m.ClientTools }))
 );
+const BrandTools = lazy(() =>
+  import("./ClientTools").then((m) => ({ default: m.BrandTools }))
+);
 
 const EMAILED: Record<string, string> = {
   failed: "Shared, but the email failed: tell them yourself.",
   "not-configured": "Shared. Email isn't set up here, so tell them yourself.",
   sent: "Shared, and emailed.",
+};
+
+/** What a client's button says: their own list, or the brand's. */
+const ownLabel = (tools: string[] | null) => {
+  if (!tools) {
+    return "Brand's tools";
+  }
+  return tools.length === 1
+    ? "1 tool of their own"
+    : `${tools.length} tools of their own`;
 };
 
 /** The brand's clients and decks, read once for both blocks that show them. */
@@ -82,9 +95,7 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
                   type="button"
                   variant="ghost"
                 >
-                  {client.tools
-                    ? `${client.tools.length} picture tools`
-                    : "All picture tools"}
+                  {ownLabel(client.tools)}
                 </Button>
                 <Button
                   aria-label={`Stop sharing with ${client.email}`}
@@ -98,7 +109,12 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
               </div>
               {toolsOf === client.userId ? (
                 <Suspense fallback={null}>
-                  <ClientTools client={client} kitId={kitId} onSaved={put} />
+                  <ClientTools
+                    brandTools={data.tools}
+                    client={client}
+                    kitId={kitId}
+                    onSaved={put}
+                  />
                 </Suspense>
               ) : null}
             </li>
@@ -122,6 +138,15 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
           Share
         </Button>
       </form>
+      {data ? (
+        <Suspense fallback={null}>
+          <BrandTools kitId={kitId} onSaved={put} tools={data.tools} />
+        </Suspense>
+      ) : null}
+      <p className="collection-clients__hint">
+        The ticked tools are on every client's Make pictures page. To give one
+        client a different list, click the button beside their email.
+      </p>
       <p className="collection-clients__hint">
         <Link to={`/shared?kit=${encodeURIComponent(kitId)}`}>
           See it as a client

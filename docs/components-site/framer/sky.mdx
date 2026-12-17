@@ -1,0 +1,35 @@
+---
+title: "Sky"
+description: "A sky behind a page: a gradient, clouds that drift and fly past on scroll, and stars at night."
+keywords: ["framer", "sky", "clouds", "background", "parallax"]
+---
+
+**File:** `Pretext/Sky.tsx`
+
+A sky behind a page: a gradient, clouds at several depths that drift on their own and fly past as the page scrolls, and stars at night. The time of day sets the sky's colors and the clouds' tint. It draws on one canvas. You can give visitors a switch: one icon that steps to the next time of day.
+
+## Set it up
+
+- Add cloud pictures to **Clouds**. Transparent PNGs work best.
+- Set the layer to **Fixed** in Framer to keep it behind the page as it scrolls.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Time | Day | Dawn, Day, Dusk or Night. Sets the sky's colors and the clouds' tint. |
+| Visitor Clock | Off | Starts at the visitor's own time of day, by their clock, in place of Time. |
+| Visitor Switch | Off | An icon at the bottom right of the screen. Each press moves the sky to the next time of day. |
+| Switch Color | `#ffffff` | The color of the switch's icon. Shows when Visitor Switch is on. |
+| Clouds | none | Up to 24 cloud pictures. Each cloud in the sky uses one of them. |
+| Count | 14 | How many clouds are in the sky at once, 1 to 40. |
+| Size | 100% | The clouds' size, 20% to 300% of the usual. |
+| Drift | 100% | How fast the clouds drift on their own. 0 holds them still. |
+| Scroll | 100% | How far the clouds fly past as the page scrolls. |
+| Sky | On | Draws the sky's gradient. Off: only clouds, over whatever is behind the layer. |
+| Stars | On | Stars at night. Shows when Sky is on. |
+| Own Colors | Off | Set the sky's colors yourself, in place of the time's preset. |
+| Colors > Top | `#0f4fd8` | The sky's color at the top. |
+| Colors > Middle | `#3d8bf2` | The sky's color in the middle. |
+| Colors > Bottom | `#a9dcff` | The sky's color at the bottom. |
+| Colors > Cloud Tint | none | A color laid over the clouds. See-through washes them; solid recolors them. |
