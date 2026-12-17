@@ -78,7 +78,11 @@
           "framer/data-card",
           "framer/feature-screens",
           "framer/pixel-icon",
-          "framer/theme-toggle-button"
+          "framer/theme-toggle-button",
+          "framer/animated-avatar",
+          "framer/custom-cursor",
+          "framer/prompt-contact-form",
+          "framer/contrast"
         ]
       }
     ]

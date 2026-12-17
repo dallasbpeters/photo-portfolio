@@ -1,0 +1,25 @@
+---
+title: "Animated Avatar"
+description: "The [via]skai brackets drawing themselves in, as an animated avatar."
+keywords: ["framer", "avatar", "brackets", "animation", "logo"]
+---
+
+**File:** `AnimatedAvatar.tsx`
+
+The two [via]skai brackets, drawn as thick lines that flow into place on a square. The left bracket comes in from the top right, runs along the top, down the side and out along the bottom. The right bracket comes in from the bottom left and does the same the other way round. The second one starts a moment after the first.
+
+It can start when it scrolls into view and play again each time it comes back.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Stroke | `#00ab8b` | The color of the brackets. |
+| Background | `#080b0a` | The color of the square behind them. |
+| Thickness | 20 px | How thick the bracket lines are, 4 to 45. |
+| Trigger | On | Starts when it scrolls into view. |
+| Replay | On | Plays again each time it comes back into view. |
+| Visible % | 0.3 | How much of it must be in view before it starts, 0.1 to 1. |
+| Flow Time | 1.4 s | How long each bracket takes to draw in. |
+| Stagger | 0.2 s | How long the second bracket waits after the first. |
+| Loop | Off | Plays over and over. |
