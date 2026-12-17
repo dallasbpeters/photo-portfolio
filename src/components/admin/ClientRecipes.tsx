@@ -41,7 +41,9 @@ type Save = (
 export function ClientRecipes() {
   const { list, save, start } = useClientRecipes();
 
-  if (!list?.recipes.length) {
+  // Anything but a client's own list (an admin is answered with theirs) draws
+  // nothing rather than taking the page down.
+  if (!(list && Array.isArray(list.recipes) && list.recipes.length > 0)) {
     return null;
   }
   return (
