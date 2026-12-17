@@ -176,6 +176,7 @@ export function LogoTypeSaves({
     <>
       <KitLogoUpdate
         animatedSvg={() => cloudsSvg(values, ctx)}
+        clouds={values.clouds === true}
         stillSvg={(main) => logoTypeStill(values, ctx, main)}
       />
       <KitLogoButton name="Logo type" svg={() => logoTypeStill(values, ctx)} />
