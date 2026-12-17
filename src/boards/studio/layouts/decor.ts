@@ -309,7 +309,7 @@ export const DECOR_PARAMS = [
     100,
     is("arc", "bar", "dots", "frame", "grid", "stripes")
   ),
-  slider("decorSize", "Size (%)", 10, 300, 100),
+  slider("decorSize", "Size (%)", 10, 600, 100),
   slider("decorX", "Move across (%)", -100, 100, 0),
   slider("decorY", "Move up and down (%)", -100, 100, 0),
   slider("decorRotate", "Rotate (°)", -180, 180, 0),
@@ -328,7 +328,7 @@ export const DECOR_PARAMS = [
     when: shown,
   },
   slider("decorOpacity", "Opacity (%)", 0, 100, 100),
-  slider("decorDensity", "Density (%)", 25, 300, 100, (v) =>
+  slider("decorDensity", "Density (%)", 25, 600, 100, (v) =>
     REPEATED.has(String(v.decor))
   ),
 ];
