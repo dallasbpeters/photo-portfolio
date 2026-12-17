@@ -1,0 +1,35 @@
+---
+title: "Cloud Shader"
+description: "A picture drawn as dither dots in two colors, with a soft flow that follows the pointer."
+keywords: ["framer", "shader", "dither", "webgpu", "clouds"]
+---
+
+**File:** `CloudShader.tsx`
+
+A picture drawn as dither dots in two colors. A soft flow follows the pointer and wipes the dots where it passes.
+
+<Warning>
+  It needs WebGPU. In a browser without it, the layer stays clear.
+</Warning>
+
+The shader draws on the graphics card all the time, so it runs only where someone can see it: on the live page, while the layer is on screen. On the Framer canvas, and while the layer is off screen, a still stand-in in the dark color takes its place.
+
+It loads the Shaders library (`shaders@5.0.1`) from jsDelivr. Every code file that uses Shaders has to import that exact address, or a second copy of the engine loads.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Image | the cloud picture | The picture the dots are drawn from. |
+| Fit | Cover | How the picture fills the layer: Cover, Contain, Fill or Scale Down. |
+| Dark Color | `#1535b2` | The color of the dark dots. |
+| Light Color | `#ffffff` | The color of the light dots. |
+| Pattern | Bayer 4x4 | How the dots are arranged: Bayer 2x2, 4x4 or 8x8, Clustered Dot, Blue Noise, White Noise or Floyd-Steinberg. |
+| Dot Size | 2 | The size of one dot, 1 to 20. |
+| Threshold | 0.16 | How light a part must be to get a light dot. Lower gives more light dots. |
+| Spread | 1 | How much of the picture is dithered. Lower gives more solid areas. |
+| Flow Color | `#faf8f5` | The color the pointer's flow paints, before it is turned into dots. |
+| Flow Down | `#ff0000` | The flow's color when the pointer moves down. A darker color gives fewer light dots there. |
+| Flow Radius | 3.4 | How wide the flow is, 0 to 5. |
+| Flow Strength | 1.2 | How strong the flow is, 0.5 to 1.5. |
+| Flow Momentum | 30 | How long the flow keeps moving after the pointer, 10 to 60. |

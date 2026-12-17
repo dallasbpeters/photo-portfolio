@@ -1,0 +1,44 @@
+---
+title: "Story Chapter"
+description: "One chapter of a Story Particles field, made to be filled from the CMS."
+keywords: ["framer", "cms", "story", "particles", "chapter"]
+---
+
+**File:** `Pretext/StoryChapter.tsx`
+
+One chapter of a [Story Particles](/framer/story-particles) field, made to be filled from the CMS. It draws the chapter's words, and Story Particles reads each chapter's shape and word from it.
+
+## Set it up
+
+<Steps>
+  <Step title="Make a Collection List">
+    Add a Collection List and put a Story Chapter in its item.
+  </Step>
+  <Step title="Connect the fields">
+    Set Shape, Word, Heading and Body from the item's fields. Set Shape from the item's Formation field.
+  </Step>
+  <Step title="Hand the list to Story Particles">
+    Connect the Collection List to Story Particles' **CMS Chapters**.
+  </Step>
+</Steps>
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Shape | Scatter | The shape the particles gather into in this chapter: Scatter, Threads, Stream, Knot, Word or Logo. |
+| Word | empty | The word the particles spell, when the shape is Word. |
+| Height | 100 vh | How tall the chapter is, 20 to 400. Taller holds its shape longer. |
+| Eyebrow | empty | The small line above the heading. |
+| Heading | Chapter heading | The chapter's heading. |
+| Body | The words of this chapter. | The chapter's words. |
+| Link | none | Where the chapter's link goes. |
+| Link Label | empty | The words of the link. With no label, no link shows. |
+| Align | Left | Where the words sit across the page. |
+| Vertical | Middle | Where the words sit down the chapter. |
+| Width | 50% | How wide the words are, in % of the page. |
+| Padding | 64 px | The room around the words. |
+| Text Color | `#f4f6ff` | The color of the words. |
+| Eyebrow Color | none | The eyebrow's color. With none, it has the text color. |
+| Heading Font | Sans-serif, 56 px, line height 1.05 | The heading's font, size and spacing. |
+| Body Font | Sans-serif, 18 px, line height 1.5 | The font of the body, the eyebrow and the link. |

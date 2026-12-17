@@ -62,7 +62,11 @@
       {
         "group": "Framer components",
         "pages": [
-          "framer/overview"
+          "framer/overview",
+          "framer/story-particles",
+          "framer/story-chapter",
+          "framer/sky",
+          "framer/cloud-shader"
         ]
       }
     ]
