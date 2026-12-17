@@ -45,6 +45,13 @@ import { BLANK_ITEM } from "./placement";
  * version goes through its own endpoint, because `result` is not the canvas's
  * to write (see api/boards/[id]/version.ts).
  */
+
+/** A size a drag asked for, if it is a sensible one; else the fallback. */
+const droppedSide = (asked: number | undefined, fallback: number): number =>
+  typeof asked === "number" && Number.isFinite(asked) && asked >= 8
+    ? Math.min(Math.round(asked), 4000)
+    : fallback;
+
 export interface BoardItemEditDeps {
   boardId: string;
   change: (next: BoardItem[]) => void;
@@ -226,9 +233,12 @@ export const useBoardItemEdits = (deps: BoardItemEditDeps) => {
    * blob storage, so this pins the URL where it landed. The node keeps its own
    * copy in its history — pulling one out is taking a print, not moving the
    * original.
+   *
+   * A drag can say how big the picture should land (a brand kit icon is a
+   * small square); otherwise it takes the usual image size.
    */
   const dropImage = (
-    image: { url: string },
+    image: { height?: number; url: string; width?: number },
     point: { x: number; y: number }
   ) => {
     // A clip pulled off a Video node lands as a Clip, so it can be wired on as
@@ -246,18 +256,20 @@ export const useBoardItemEdits = (deps: BoardItemEditDeps) => {
       ]);
       return;
     }
+    const width = droppedSide(image.width, DEFAULT_IMAGE_WIDTH);
+    const height = droppedSide(image.height, DEFAULT_IMAGE_HEIGHT);
     change([
       ...items,
       {
         ...BLANK_ITEM,
-        height: DEFAULT_IMAGE_HEIGHT,
+        height,
         id: newItemId(),
         imageUrl: image.url,
         kind: "reference",
         thumbUrl: image.url,
-        width: DEFAULT_IMAGE_WIDTH,
-        x: Math.round(point.x - DEFAULT_IMAGE_WIDTH / 2),
-        y: Math.round(point.y - DEFAULT_IMAGE_HEIGHT / 2),
+        width,
+        x: Math.round(point.x - width / 2),
+        y: Math.round(point.y - height / 2),
         z: items.length + 1,
       },
     ]);
