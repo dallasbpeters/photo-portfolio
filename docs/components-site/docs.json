@@ -61,7 +61,9 @@
       },
       {
         "group": "Framer components",
-        "pages": []
+        "pages": [
+          "framer/overview"
+        ]
       }
     ]
   },
