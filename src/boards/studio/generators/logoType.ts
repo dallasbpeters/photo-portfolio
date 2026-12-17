@@ -38,14 +38,27 @@ const bracket = (
   t: number,
   opens: "left" | "right"
 ) => {
+  // Two decimal places, as the letters have: no float dust in the file.
+  const n = (value: number) => Number(value.toFixed(2));
   const arm = t * 2.4;
   const bar = opens === "right" ? x : x + arm - t;
   return [
-    `M${bar},${top}h${t}v${bottom - top}h${-t}z`,
-    `M${x},${top}h${arm}v${t}h${-arm}z`,
-    `M${x},${bottom - t}h${arm}v${t}h${-arm}z`,
+    `M${n(bar)},${n(top)}h${n(t)}v${n(bottom - top)}h${n(-t)}z`,
+    `M${n(x)},${n(top)}h${n(arm)}v${n(t)}h${n(-arm)}z`,
+    `M${n(x)},${n(bottom - t)}h${n(arm)}v${n(t)}h${n(-arm)}z`,
   ].join("");
 };
+
+const XML_UNSAFE = /[&<>"]/g;
+const XML_ENTITIES: Record<string, string> = {
+  '"': "&quot;",
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+};
+/** Typed words made safe to write into the SVG: a name may have an & in it. */
+const escaped = (text: string): string =>
+  text.replace(XML_UNSAFE, (char) => XML_ENTITIES[char] ?? char);
 
 const DOTLESS_I = "\u0131";
 
@@ -399,11 +412,22 @@ const stillSvg = (
   const beforeInk = color(v.beforeInk, restInk);
   const mint = color(v.bracketColor, palette[0] ?? "#00ab8c");
   const before2Ink = color(v.before2Ink, mint);
-  const shape = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
+  // One group for each part of the name, so the file says what each shape
+  // is. The fill stays on each path: the animated logo reads it from there
+  // (scripts/viaskai-logo/reveal.mjs).
+  const part = (id: string, shapes: string[], fill: string) =>
+    shapes.length
+      ? `<g data-part="${id}">${shapes.map((d) => `<path d="${d}" fill="${fill}"/>`).join("")}</g>`
+      : "";
   const ground = grounded
-    ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(v.groundColor, "#ffffff")}"/>`
+    ? `<rect data-part="ground" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${color(v.groundColor, "#ffffff")}"/>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.before ?? "")}${String(v.before2 ?? "")}${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${placed && !placed.front ? placed.svg : ""}${mark.before.map((d) => shape(d, beforeInk)).join("")}${mark.before2.map((d) => shape(d, before2Ink)).join("")}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}${placed?.front ? placed.svg : ""}</svg>`;
+  // The name as it is typed, for a screen reader: the letters are shapes.
+  const name = escaped(
+    `${String(v.before ?? "")}${String(v.before2 ?? "")}${String(v.lead ?? "")}${String(v.rest ?? "")}`
+  );
+  const named = name.trim() === "" ? "" : ` aria-label="${name}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"${named}><title>${name}</title>${ground}${placed && !placed.front ? placed.svg : ""}${part("before", mark.before, beforeInk)}${part("before-joined", mark.before2, before2Ink)}${part("brackets", mark.brackets, mint)}${part("bracketed", mark.lead, ink)}${part("after", mark.rest, restInk)}${placed?.front ? placed.svg : ""}</svg>`;
 };
 
 /** The cloud pictures, loaded the first time the clouds are asked for. */

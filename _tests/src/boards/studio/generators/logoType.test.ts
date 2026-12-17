@@ -13,6 +13,13 @@ import { withNewLogo } from "../../../../../src/boards/studio/KitLogoButton";
 import { defaultsOf } from "../../../../../src/boards/studio/tools";
 import type { StudioValues } from "../../../../../src/boards/studio/types";
 
+/** What an SVG with live text or a font in it would hold. */
+const LIVE_TEXT = /font|<style/;
+const HEX_FILL = /^#[0-9a-f]{6}$/i;
+/** A path that ends closed. */
+const CLOSED = /[zZ]$/;
+/** A number with more than two decimal places. */
+const FLOAT_DUST = /\d\.\d{3,}/;
 /** The width in a logo's viewBox. */
 const VIEWBOX_WIDTH = /viewBox="[^ ]+ [^ ]+ ([^ ]+)/;
 /** How far the first word starts pushed toward the second. */
@@ -158,6 +165,51 @@ it("draws the bracketed i without its dot, as the logo has it", async () => {
   };
   expect(contours(false)).toBe(2);
   expect(contours(true)).toBe(1);
+});
+
+it("is shapes only, grouped by part of the name, with the name for a screen reader", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const svg = logoTypeTool.render(
+    {
+      ...defaultsOf(logoTypeTool.params),
+      before: "pre",
+      before2: "tex",
+      ground: true,
+      lead: "a&b",
+      rest: "<c>",
+    },
+    { height: 300, image: null, palette: ["#00ab8c", "#020402"], width: 900 }
+  );
+  const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+  // A name with an & or a < in it is still a file that opens.
+  expect(doc.querySelector("parsererror")).toBeNull();
+  // No live text and no font: the letters are outlines that draw anywhere.
+  const tags = new Set([...doc.querySelectorAll("*")].map((el) => el.tagName));
+  expect([...tags].sort()).toEqual(["g", "path", "rect", "svg", "title"]);
+  expect(svg).not.toMatch(LIVE_TEXT);
+  const root = doc.documentElement;
+  expect(root.getAttribute("role")).toBe("img");
+  expect(root.getAttribute("aria-label")).toBe("pretexa&b<c>");
+  expect(doc.querySelector("title")?.textContent).toBe("pretexa&b<c>");
+  expect(
+    [...doc.querySelectorAll("[data-part]")].map((el) => [
+      el.getAttribute("data-part"),
+      el.querySelectorAll("path").length,
+    ])
+  ).toEqual([
+    ["ground", 0],
+    ["before", 3],
+    ["before-joined", 3],
+    ["brackets", 2],
+    ["bracketed", 3],
+    ["after", 3],
+  ]);
+  // Every shape is closed and filled, with no float dust in its numbers.
+  for (const path of doc.querySelectorAll("path")) {
+    expect(path.getAttribute("fill")).toMatch(HEX_FILL);
+    expect(path.getAttribute("d")).toMatch(CLOSED);
+    expect(path.getAttribute("d")).not.toMatch(FLOAT_DUST);
+  }
 });
 
 it("takes the dot off every i when asked, not only the bracketed one", async () => {
