@@ -5,7 +5,11 @@ import {
   deckKindOf,
   MAX_DECK_NAME,
 } from "../../config/clientBrand.js";
-import { brandDecks, brandMembers } from "../../db/clientBrandsSchema.js";
+import {
+  brandClientTools,
+  brandDecks,
+  brandMembers,
+} from "../../db/clientBrandsSchema.js";
 import { inviteClient } from "./clientAuth.js";
 import { isMissingTable } from "./clientBrands.js";
 import type { Answer } from "./clientPortal.js";
@@ -20,7 +24,8 @@ import { getDb, schema } from "./orm.js";
  *   GET  /api/brand-kits/<id>?part=clients   { clients, decks }
  *   POST /api/brand-kits/<id>?part=clients
  *        { action: "share", email } | { action: "unshare", userId }
- *        { action: "setTools", userId, tools }   tools: null for all
+ *        { action: "setTools", userId, tools }   tools: null for the brand's
+ *        { action: "setBrandTools", tools }      tools: null for all
  *        { action: "addDeck", boardId, name, kind } | { action: "removeDeck", deckId }
  *
  * Every change is a POST, never a DELETE: DELETE on this address deletes the
@@ -35,7 +40,7 @@ const refuse = (status: number, error: string): Answer => ({
 });
 
 const sharingOf = async (db: Db, kitId: string): Promise<BrandSharing> => {
-  const [clients, decks] = await Promise.all([
+  const [clients, decks, shared] = await Promise.all([
     db
       .select({
         email: schema.users.email,
@@ -56,6 +61,11 @@ const sharingOf = async (db: Db, kitId: string): Promise<BrandSharing> => {
       .from(brandDecks)
       .where(eq(brandDecks.kitId, kitId))
       .orderBy(asc(brandDecks.createdAt)),
+    db
+      .select({ tools: brandClientTools.tools })
+      .from(brandClientTools)
+      .where(eq(brandClientTools.kitId, kitId))
+      .limit(1),
   ]);
   return {
     clients: clients.map((client) => ({
@@ -63,6 +73,7 @@ const sharingOf = async (db: Db, kitId: string): Promise<BrandSharing> => {
       tools: cleanTools(client.tools),
     })),
     decks: decks.map((deck) => ({ ...deck, kind: deckKindOf(deck.kind) })),
+    tools: cleanTools(shared[0]?.tools),
   };
 };
 
@@ -169,6 +180,14 @@ const change = async (
       .where(
         and(eq(brandMembers.kitId, kitId), eq(brandMembers.userId, userId))
       );
+    return { body: await sharingOf(db, kitId), status: 200 };
+  }
+  if (body.action === "setBrandTools") {
+    const tools = cleanTools(body.tools);
+    await db
+      .insert(brandClientTools)
+      .values({ kitId, tools })
+      .onConflictDoUpdate({ set: { tools }, target: brandClientTools.kitId });
     return { body: await sharingOf(db, kitId), status: 200 };
   }
   if (

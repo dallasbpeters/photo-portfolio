@@ -14,7 +14,8 @@ const addDeck = vi.hoisted(() => vi.fn());
 vi.mock("../../../../src/services/clientBrandsApi", () => ({
   brandSharingApi: {
     addDeck,
-    load: () => Promise.resolve({ clients: [], decks: sharing.decks }),
+    load: () =>
+      Promise.resolve({ clients: [], decks: sharing.decks, tools: null }),
   },
 }));
 vi.mock("../../../../src/boards/brand/ActiveBrand", () => ({
@@ -59,7 +60,7 @@ beforeEach(() => {
   sharing.decks = [];
   addDeck.mockReset();
   addDeck.mockImplementation(() =>
-    Promise.resolve({ clients: [], decks: [deckOf("slides")] })
+    Promise.resolve({ clients: [], decks: [deckOf("slides")], tools: null })
   );
 });
 

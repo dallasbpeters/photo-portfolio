@@ -10,7 +10,8 @@ import {
 
 /**
  * The tables behind a brand shared with its clients, as Drizzle reads them.
- * Made by db/patches/072_client_brands.sql and 073_brand_deck_copies.sql; nothing here makes DDL.
+ * Made by db/patches/072_client_brands.sql, 073_brand_deck_copies.sql and
+ * 075_brand_client_tools.sql; nothing here makes DDL.
  */
 
 const stamp = (name: string) =>
@@ -21,12 +22,18 @@ export const brandMembers = pgTable(
   {
     createdAt: stamp("created_at").defaultNow().notNull(),
     kitId: uuid("kit_id").notNull(),
-    /** The picture tools this client may use; null is all (patch 074). */
+    /** This client's own picture tools; null follows the brand (patch 074). */
     tools: jsonb("tools"),
     userId: uuid("user_id").notNull(),
   },
   (table) => [primaryKey({ columns: [table.kitId, table.userId] })]
 );
+
+/** The picture tools a brand's clients may use; no row is all (patch 075). */
+export const brandClientTools = pgTable("brand_client_tools", {
+  kitId: uuid("kit_id").primaryKey().notNull(),
+  tools: jsonb("tools"),
+});
 
 export const brandDecks = pgTable(
   "brand_decks",

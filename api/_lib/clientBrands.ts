@@ -4,16 +4,17 @@ import {
   blankSides,
   type ClientHome,
   cleanSides,
-  cleanTools,
   deckKindOf,
   isStationeryKind,
   MAX_STATIONERY_NAME,
   type Stationery,
   type StationeryKind,
+  toolsFor,
   withContent,
 } from "../../config/clientBrand.js";
 import { withinFrame } from "../../config/graph.js";
 import {
+  brandClientTools,
   brandDecks,
   brandMembers,
   brandStationery,
@@ -101,13 +102,23 @@ const homeFor = async (
   const shown =
     user.role === "admin"
       ? db
-          .select({ ...columns, tools: sql<unknown>`null` })
+          .select({
+            ...columns,
+            shared: brandClientTools.tools,
+            tools: sql<unknown>`null`,
+          })
           .from(brandKits)
+          .leftJoin(brandClientTools, eq(brandClientTools.kitId, brandKits.id))
           .where(UUID.test(kitId) ? eq(brandKits.id, kitId) : sql`false`)
       : db
-          .select({ ...columns, tools: brandMembers.tools })
+          .select({
+            ...columns,
+            shared: brandClientTools.tools,
+            tools: brandMembers.tools,
+          })
           .from(brandMembers)
           .innerJoin(brandKits, eq(brandKits.id, brandMembers.kitId))
+          .leftJoin(brandClientTools, eq(brandClientTools.kitId, brandKits.id))
           .where(eq(brandMembers.userId, user.userId));
   const [kits, decks, recipes] = await Promise.all([
     shown.orderBy(asc(brandKits.name)),
@@ -127,7 +138,7 @@ const homeFor = async (
       .where(eq(recipeMembers.userId, user.userId)),
   ]);
   return {
-    brands: kits.map((kit) => ({
+    brands: kits.map(({ shared, tools, ...kit }) => ({
       ...kit,
       decks: decks
         .filter((deck) => deck.kitId === kit.id)
@@ -138,7 +149,8 @@ const homeFor = async (
           kind: deckKindOf(kind),
           name,
         })),
-      tools: cleanTools(kit.tools),
+      // The admin sees what a client without a list of their own sees.
+      tools: toolsFor(tools, shared),
     })),
     recipes: recipes.length,
   };
