@@ -14,6 +14,7 @@ import { meshTool } from "./generators/mesh";
 import { mosaicTool } from "./generators/mosaic";
 import { packingTool } from "./generators/packing";
 import { patternTool } from "./generators/pattern";
+import { pixelCloudTool } from "./generators/pixelCloud";
 import { pixelFieldTool } from "./generators/pixelField";
 import { radialTool } from "./generators/radial";
 import { shapesTool } from "./generators/shapes";
@@ -40,6 +41,7 @@ export const IMAGE_TOOLS: ImageTool[] = [
   ditherTool,
   gridBoxesTool,
   pixelFieldTool,
+  pixelCloudTool,
   halftoneTool,
   typeEchoTool,
   radialTool,
