@@ -92,7 +92,12 @@ it("opens full screen with sound and closes back into the card", async () => {
     timeout: 2000,
   });
   expect(host.querySelector("video")?.muted).toBe(true);
-  expect(document.documentElement.style.overflow).toBe("");
+  // The page scroll comes back in an effect's cleanup, which can run a frame
+  // after the stage closes.
+  await vi.waitFor(
+    () => expect(document.documentElement.style.overflow).toBe(""),
+    { timeout: 2000 }
+  );
   unmount();
   vi.mocked(HTMLMediaElement.prototype.play).mockRestore();
 });
