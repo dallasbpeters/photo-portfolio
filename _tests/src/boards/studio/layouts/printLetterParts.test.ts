@@ -120,4 +120,29 @@ describe("each section of the letterhead", () => {
     });
     expect(svg).toContain('opacity="0.4"');
   });
+
+  it("sets a formatted letter: bold, slanted italic, lists and links", async () => {
+    const plain = await draw({ kicker: "Dear reader, thanks." });
+    const rich = await draw({
+      kicker:
+        "Dear **reader**, *thanks*.\n• One thing\n2. Another, [here](https://example.com)",
+    });
+    expect(rich).not.toBe(plain);
+    expect(rich).toContain("skewX(");
+    // The link is underlined, in the letter's color.
+    expect(
+      await draw({
+        kicker: "See [here](https://example.com)",
+        printLetterColor: PICKED,
+      })
+    ).toMatch(new RegExp(`<rect [^>]*fill="${PICKED}"`));
+  });
+
+  it("brings a long formatted letter down to fit above the footer", async () => {
+    const long = Array.from({ length: 80 }, (_, i) => `**Line** ${i}`).join(
+      "\n"
+    );
+    const svg = await draw({ kicker: long });
+    expect(svg).toContain("<path");
+  });
 });

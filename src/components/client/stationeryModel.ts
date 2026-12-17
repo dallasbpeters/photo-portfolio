@@ -18,6 +18,7 @@ import {
   CARD_FRONT,
   LETTERHEAD,
 } from "../../boards/studio/layouts/printLayouts";
+import { richFacesReady } from "../../boards/studio/layouts/printLetterRich";
 import { PRINT_PARAMS } from "../../boards/studio/layouts/printParams";
 import { renderPicked } from "../../boards/studio/layouts/renderPicked";
 import { svgToPngBlob } from "../../boards/studio/render";
@@ -266,6 +267,7 @@ export const sideSvg = async (
   const image = logo ? await loadPicture(logo).catch(() => null) : null;
   const drawn = drawValues(kit, side, values);
   await layoutFontsReady(drawn, kitBrand.copy);
+  await richFacesReady(drawn, kitBrand.copy.bodyFont ?? undefined);
   const svg = brandLayoutsTool.render(drawn, contextFor(side, kitBrand, image));
   if (image) {
     URL.revokeObjectURL(image.src);

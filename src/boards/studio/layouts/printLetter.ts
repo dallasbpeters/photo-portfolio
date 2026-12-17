@@ -1,3 +1,4 @@
+import { isRich } from "../../../../config/richText";
 import { photo, rect, said, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
 import {
@@ -25,6 +26,7 @@ import {
   partInk,
   ruleWeight,
 } from "./printLetterParts";
+import { setRichLetter } from "./printLetterRich";
 
 /** The letterhead (Letter or A4): its head, the letter, and the contact block. */
 
@@ -159,6 +161,28 @@ const letterSide = (
       }).svg
   );
 
+/**
+ * The letter: plain words set as they always were, or, with any formatting
+ * from the editor, set run by run (printLetterRich.ts).
+ */
+const letterText = (
+  k: LayoutKit,
+  box: {
+    fill: string;
+    lead: number;
+    maxH: number;
+    size: number;
+    w: number;
+    x: number;
+    y: number;
+  }
+) => {
+  const words = said(k.v, "kicker");
+  return isRich(words)
+    ? setRichLetter(k.body, words, box, k.v, k.brand?.bodyFont ?? undefined)
+    : setText(k.body, words, box);
+};
+
 /** The letterhead: its head, the letter, and the contact block. */
 export const letterhead = (k: LayoutKit, words = printWords(k)): string => {
   const { c, u, W, H, v } = k;
@@ -241,7 +265,7 @@ export const letterhead = (k: LayoutKit, words = printWords(k)): string => {
   const bodyY = ruleY + u * 10;
   const down = blockShift(k, "Letter").y;
   const letter = movedText(k, "Letter", () =>
-    setText(k.body, said(v, "kicker"), {
+    letterText(k, {
       fill: partInk(v, "printLetterColor", c.text ?? c.muted),
       lead: percent(v, "printLetterLead", 1.55),
       maxH: Math.max(u * 4, H - m - footerH - bodyY - down),
