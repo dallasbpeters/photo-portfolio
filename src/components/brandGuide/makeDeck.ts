@@ -1,3 +1,4 @@
+import { rememberBrand } from "../../boards/brand/ActiveBrand";
 import {
   GUIDE_LAYOUTS,
   guideLayoutsTool,
@@ -65,5 +66,6 @@ export const makeDeck = async (
   const board = await boardsApi.create(name);
   // Its words are a client's to fill in; the rest stays as designed.
   await boardsApi.update(board.id, { items: openToClients(items) });
+  rememberBrand(board.id, kit.id);
   return board.id;
 };

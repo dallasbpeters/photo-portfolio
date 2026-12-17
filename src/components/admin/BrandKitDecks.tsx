@@ -2,18 +2,20 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import useSWR from "swr";
-import { type BrandDeck, MAX_DECK_NAME } from "../../../config/clientBrand";
+import {
+  type BrandDeck,
+  type BrandSharing,
+  MAX_DECK_NAME,
+} from "../../../config/clientBrand";
 import type { BrandKit } from "../../services/brandKitService";
 import {
   brandSharingApi,
   clientBrandsApi,
 } from "../../services/clientBrandsApi";
-import { boardsApi } from "../../services/portfolioService";
+import { AddCanvasAsDeck, ImportDeckButton } from "../client/AddDeck";
 import { useDeckDownload } from "../client/useDeckDownload";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { OptionSelect } from "../ui/option-select";
 import { useBrandSharing } from "./BrandKitClients";
 import "./CollectionClients.css";
 
@@ -23,7 +25,6 @@ const said = (e: unknown, fallback: string) =>
 /** The brand's slide decks: boards whose frames are the slides. */
 export function BrandKitDecks({ kit }: { kit: BrandKit }) {
   const { data, mutate } = useBrandSharing(kit.id);
-  const { data: boards } = useSWR(["boards-for-decks"], () => boardsApi.list());
   const [name, setName] = useState("");
   const [making, setMaking] = useState<string | null>(null);
   const all = data?.decks ?? [];
@@ -31,19 +32,7 @@ export function BrandKitDecks({ kit }: { kit: BrandKit }) {
   const decks = all.filter((deck) => deck.kind === "slides");
   const taken = new Set(all.map((deck) => deck.boardId));
 
-  const add = async (boardId: string, as?: string) => {
-    const next = await brandSharingApi.addDeck(kit.id, boardId, as);
-    await mutate(next, { revalidate: false });
-  };
-
-  const pick = async (boardId: string) => {
-    try {
-      await add(boardId);
-      toast.success("Added: clients see it under Slides");
-    } catch (e) {
-      said(e, "Could not add the slide deck");
-    }
-  };
+  const put = (next: BrandSharing) => mutate(next, { revalidate: false });
 
   const make = async () => {
     const title = name.trim() || `${kit.name} slides`;
@@ -53,7 +42,7 @@ export function BrandKitDecks({ kit }: { kit: BrandKit }) {
       const boardId = await makeDeck(kit, title, (done, total) =>
         setMaking(`Slide ${Math.min(done + 1, total)} of ${total}`)
       );
-      await add(boardId, title);
+      await put(await brandSharingApi.addDeck(kit.id, boardId, title));
       setName("");
       toast.success("Made. Open the board to write its slides.");
     } catch (e) {
@@ -90,15 +79,10 @@ export function BrandKitDecks({ kit }: { kit: BrandKit }) {
           ))}
         </ul>
       ) : null}
-      <OptionSelect
-        aria-label="Add a board as a deck"
-        onValueChange={(id) => void pick(id)}
-        options={(boards ?? [])
-          .filter((board) => !taken.has(board.id))
-          .map((board) => ({ label: board.title, value: board.id }))}
-        placeholder="Add a board as a deck"
-        value=""
-      />
+      <div className="collection-clients__form">
+        <AddCanvasAsDeck kitId={kit.id} onAdded={put} taken={taken} />
+        <ImportDeckButton kit={kit} onAdded={put} />
+      </div>
       <form
         className="collection-clients__form"
         onSubmit={(event) => {

@@ -50,6 +50,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 2);
+  align-items: center;
   justify-content: flex-end;
 }
 

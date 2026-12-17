@@ -47,6 +47,10 @@ const LABELS: Record<SectionId, string> = {
 const slidesOf = (brand: ClientHome["brands"][number]) =>
   brand.decks.filter((deck) => deck.kind === "slides");
 
+/** Every board that is one of the brand's designs already. */
+const boardsOf = (brand: ClientHome["brands"][number]) =>
+  new Set(brand.decks.flatMap((deck) => (deck.boardId ? [deck.boardId] : [])));
+
 const sectionsOf = (
   home: ClientHome,
   brand: ClientHome["brands"][number] | undefined,
@@ -173,6 +177,7 @@ function SectionBody({
         key={brand.id}
         kit={kit}
         kitId={brand.id}
+        taken={boardsOf(brand)}
       />
     );
   }
