@@ -1,4 +1,5 @@
 import type { SideValues } from "../../../config/clientBrand";
+import { RichTextField } from "../../boards/richText/RichTextField";
 import type { BrandCopy } from "../../boards/studio/layouts/brandCopy";
 import { Input } from "../ui/input";
 import {
@@ -63,17 +64,20 @@ function WordsField({
   const id = `stationery-${line.key}`;
   return (
     <div className="stationery-form__field">
-      <label htmlFor={id}>{line.label}</label>
+      {line.long ? <span>{line.label}</span> : null}
+      {line.long ? null : <label htmlFor={id}>{line.label}</label>}
       {line.long ? (
-        <textarea
-          className="client-portal__field"
-          id={id}
-          maxLength={maxLengthOf(true)}
-          onChange={(e) => onChange(line.key, e.target.value)}
-          placeholder={line.placeholder}
-          rows={10}
-          value={value}
-        />
+        <>
+          <RichTextField
+            className="stationery-form__rich"
+            label={line.label}
+            onChange={(next) =>
+              onChange(line.key, next.slice(0, maxLengthOf(true)))
+            }
+            value={value}
+          />
+          <p className="stationery-form__hint">{line.placeholder}</p>
+        </>
       ) : (
         <Input
           id={id}

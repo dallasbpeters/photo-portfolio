@@ -153,7 +153,8 @@ export const MAX_SIDE_TEXT = 3000;
 /** A Studio background is kept with every setting it was picked with. */
 const MAX_BACKGROUND = 40_000;
 const BACKGROUND_KEY = "cardBg";
-const MAX_SIDE_KEYS = 160;
+/** Room for every setting a side can have, the per-section ones included. */
+const MAX_SIDE_KEYS = 240;
 const KEY = /^[a-zA-Z][a-zA-Z0-9]{0,39}$/;
 
 export const isStationeryKind = (value: unknown): value is StationeryKind =>

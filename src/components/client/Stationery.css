@@ -71,6 +71,32 @@
   justify-content: space-between;
 }
 
+/* The letter: Tiptap, with the same well as the other fields. */
+.stationery-form__rich {
+  min-height: 14rem;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5);
+  line-height: 1.5;
+  background: color-mix(in oklch, var(--foreground) 5%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--foreground) 16%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.stationery-form__rich p {
+  margin: 0;
+}
+
+.stationery-form__rich:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+
+.stationery-form__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
 .stationery-form__legend {
   padding: 0;
   font-size: var(--text-sm);
