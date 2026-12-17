@@ -88,6 +88,13 @@ it("opens full screen with sound and closes back into the card", async () => {
   act(() => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   });
+  // The stage closes when its shrink finishes. A page in the background on a
+  // busy run can hold animation frames back, so play it to its end here.
+  act(() => {
+    for (const anim of stage?.getAnimations() ?? []) {
+      anim.finish();
+    }
+  });
   await vi.waitFor(() => expect(stage?.dataset.open).toBeUndefined(), {
     timeout: 2000,
   });
