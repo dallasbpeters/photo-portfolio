@@ -3023,6 +3023,78 @@
         "x-undocumented": true
       }
     },
+    "/api/brand-kits/film-render": {
+      "post": {
+        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "operationId": "post_api_brand-kits_film-render",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "4XX": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "POST /api/brand-kits/film-render",
+        "tags": [
+          "brand-kits"
+        ],
+        "x-undocumented": true
+      },
+      "get": {
+        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "operationId": "get_api_brand-kits_film-render",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "4XX": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "GET /api/brand-kits/film-render",
+        "tags": [
+          "brand-kits"
+        ],
+        "x-undocumented": true
+      }
+    },
     "/api/brand-kits": {
       "get": {
         "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
