@@ -1,0 +1,85 @@
+---
+title: "FAQ Item"
+description: "One question that opens to show its answer, with a highlighter and pen marks. Made for the CMS."
+keywords: ["framer", "faq", "accordion", "cms", "question"]
+---
+
+**File:** `Pretext/FaqItem.tsx`
+
+One question that opens to show its answer. It has a number, a question that a highlighter sweeps when open, a plus that becomes a minus, an answer and a link, with a rule below.
+
+## Use it with the CMS
+
+<Steps>
+  <Step title="Put it in a Collection List">
+    Add a FAQ Item to the item of a Collection List.
+  </Step>
+  <Step title="Connect the fields">
+    Set **Question** from the item's Title and **Answer** from the item's Answer.
+  </Step>
+</Steps>
+
+Items with the same **Group** number themselves (01, 02, 03) and close each other when **Expand** is set to Single. With **Open First** on, the first item of the group starts open.
+
+## Settings
+
+### Content
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Question | How long does a project usually take? | The question. |
+| Answer | Most websites go live within four to six weeks. | The answer, as formatted text where Framer offers it. |
+| Answer Layer | none | A layer to show as the answer in place of Answer, such as a text layer set from the CMS. |
+| Link | none | Where the link under the answer goes. |
+| Link Label | empty | The words of the link. With no label, no link shows. |
+| New Tab | Off | Opens the link in a new tab. |
+
+### Behavior
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Open | Closed | Open when the page loads. On the canvas, shows that state. |
+| Open First | On | The first item of the group starts open. |
+| Group | faq | Items with the same group are numbered together and close each other. |
+| Expand | Single | **Single** closes the group's other items when this one opens. **Many** leaves them open. |
+| Numbers | Auto | **Auto** counts the group's items on the page. **Custom** shows Number. **None** hides it. |
+| Number | 01 | The number to show, when Numbers is Custom. |
+| Sweep | 0.7 s | How long the highlighter and the pen take. |
+| Expand (duration) | 0.6 s | How long it takes to open and close. |
+
+### Marks and icon
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Circle | On | Draws a pen circle around the number when open. |
+| Marker | On | Sweeps a highlighter over the question when open. |
+| Marker Color | `#FFE14D` | The highlighter's color. |
+| Marker Edge | 0.6 | How rough the highlighter's edge is. 0 is a clean edge. |
+| Pen Color | `#E4432A` | The color of the circle, the open icon and the link's line. |
+| Pen Weight | 1.6 px | How thick the pen lines and the icon are. |
+| Icon | On | Shows the plus that becomes a minus. |
+| Icon Color | none | The icon's color when closed. With none, the question's color. |
+| Icon Size | 16 px | The icon's width and height. |
+
+### Type and color
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Heading Tag | H3 | The heading level of the question: H2 to H5, or None. |
+| Question Font | Sans-serif, 30 px, line height 1.15 | The question's font. |
+| Answer Font | Sans-serif, 16 px, line height 1.6 | The answer's font. |
+| Link Font | Sans-serif, 15 px, line height 1.4 | The link's font. |
+| Number Font | Monospace, 12 px | The number's font. |
+| Question Color | `#191712` | The color of the question and the link. |
+| Answer Color | `#5E584E` | The answer's color. |
+| Number Color | `#8E877B` | The number's color when closed. |
+
+### Layout
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Divider | On | Shows a rule under the item. |
+| Divider Color | `rgba(25, 23, 18, 0.18)` | The rule's color. |
+| Row Padding | 26 px | The room above and below the question. |
+| Indent | 72 px | The width of the number column. |
+| Answer Width | 580 px | The widest the answer gets. |
