@@ -3,8 +3,12 @@ import { MAX_LOGOS } from "../../../../../config/brandKit.js";
 import {
   logoTypeStill,
   logoTypeTool,
+  withoutDot,
 } from "../../../../../src/boards/studio/generators/logoType";
-import { fontReady } from "../../../../../src/boards/studio/generators/vectorType";
+import {
+  fontReady,
+  outlineFontFor,
+} from "../../../../../src/boards/studio/generators/vectorType";
 import { withNewLogo } from "../../../../../src/boards/studio/KitLogoButton";
 import { defaultsOf } from "../../../../../src/boards/studio/tools";
 import type { StudioValues } from "../../../../../src/boards/studio/types";
@@ -154,6 +158,49 @@ it("draws the bracketed i without its dot, as the logo has it", async () => {
   };
   expect(contours(false)).toBe(2);
   expect(contours(true)).toBe(1);
+});
+
+it("takes the dot off every i when asked, not only the bracketed one", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  // "skai" ends the mark, so its i is the last shape. A dot is a contour.
+  const lastContours = (dotlessAll: boolean) => {
+    const svg =
+      logoTypeStill(
+        { ...defaultsOf(logoTypeTool.params), dotlessAll, dotlessI: false },
+        { palette: ["#00ab8c"] }
+      ) ?? "";
+    const paths = [
+      ...new DOMParser()
+        .parseFromString(svg, "image/svg+xml")
+        .querySelectorAll("path"),
+    ];
+    return {
+      bracketed: paths[3]?.getAttribute("d")?.match(/M/g)?.length,
+      last: paths.at(-1)?.getAttribute("d")?.match(/M/g)?.length,
+    };
+  };
+  expect(lastContours(false)).toEqual({ bracketed: 2, last: 2 });
+  expect(lastContours(true)).toEqual({ bracketed: 1, last: 1 });
+});
+
+it("cuts the dot from an i's outline, for a face with no dotless i", async () => {
+  await fontReady("DM Sans", 400);
+  const font = outlineFontFor("DM Sans", 400);
+  if (!font) {
+    throw new Error("The face did not load");
+  }
+  const shapes = (letter: string) =>
+    withoutDot(font.getPath(letter, 0, 0, 100))
+      .toPathData(2)
+      .match(/M/g)?.length;
+  const dotted = font.getPath("i", 0, 0, 100);
+  const stemTop = withoutDot(font.getPath("i", 0, 0, 100)).getBoundingBox().y1;
+  expect(shapes("i")).toBe(1);
+  // What is left is the stem: lower than the dot was.
+  expect(stemTop).toBeGreaterThan(dotted.getBoundingBox().y1);
+  // A letter's counter is not a dot.
+  expect(shapes("o")).toBe(2);
+  expect(shapes("l")).toBe(1);
 });
 
 it("centres the brackets on the letters, then moves them up or down", async () => {
