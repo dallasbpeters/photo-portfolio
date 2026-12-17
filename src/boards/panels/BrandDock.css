@@ -86,7 +86,7 @@
   outline: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 10%, transparent);
   outline-offset: -1px;
-  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  background: color-mix(in oklch, var(--color-board-ink) 25%, transparent);
   border-radius: var(--radius-md);
 
   & img {
