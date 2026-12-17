@@ -160,7 +160,7 @@ function SectionBody({
     return <FilesSection kitId={brand?.id} own={own} />;
   }
   if (!brand) {
-    return section === "create" ? <ClientRecipes /> : null;
+    return section === "create" && own ? <ClientRecipes /> : null;
   }
   if (section === "library") {
     return <BrandBoard key={brand.id} kitId={brand.id} own={own} />;
@@ -180,7 +180,9 @@ function SectionBody({
     return <PageLoader label="Loading your brand" />;
   }
   if (section === "create") {
-    return <MakePictures key={kit.id} kit={kit} tools={brand.tools} />;
+    return (
+      <MakePictures key={kit.id} kit={kit} own={own} tools={brand.tools} />
+    );
   }
   return section === "stationery" ? (
     <StationerySection
