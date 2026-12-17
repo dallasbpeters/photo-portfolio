@@ -73,4 +73,15 @@ describe("kitIconSvg", () => {
     expect(svg).toContain('<circle cx="11" cy="11" r="8" stroke="#00ab8c"');
     expect(svg).toContain('<path d="m21 21-4.34-4.34" stroke="currentColor"');
   });
+
+  it("draws at the grid's size unless given another", () => {
+    const clean = cleanKitIcons(set);
+    const icon = clean?.icons[0];
+    if (!(clean && icon)) {
+      throw new Error("no icon");
+    }
+    expect(kitIconSvg(clean, icon)).toContain('width="24" height="24"');
+    const big = kitIconSvg(clean, icon, "#111111", "#00ab8c", 120);
+    expect(big).toContain('width="120" height="120" viewBox="0 0 24 24"');
+  });
 });

@@ -192,12 +192,16 @@ export function cleanKitIcons(value: unknown): KitIconSet | null {
   };
 }
 
-/** An icon as a standalone SVG, in the given main and accent colors. */
+/**
+ * An icon as a standalone SVG, in the given main and accent colors, at `size`
+ * pixels a side (the grid's own size unless asked).
+ */
 export function kitIconSvg(
   set: KitIconSet,
   icon: KitIcon,
   main = "currentColor",
-  accent = main
+  accent = main,
+  size = set.grid
 ): string {
   const accents = new Set(icon.accent);
   const parts = icon.parts
@@ -209,5 +213,5 @@ export function kitIconSvg(
       return `<${part.tag} ${attrs} stroke="${color}" fill="${part.filled ? color : "none"}"/>`;
     })
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${set.grid}" height="${set.grid}" viewBox="0 0 ${set.grid} ${set.grid}" fill="none" stroke-width="${set.stroke}" stroke-linecap="${set.cap}" stroke-linejoin="${set.join}">${parts}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${set.grid} ${set.grid}" fill="none" stroke-width="${set.stroke}" stroke-linecap="${set.cap}" stroke-linejoin="${set.join}">${parts}</svg>`;
 }
