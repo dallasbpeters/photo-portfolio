@@ -1,0 +1,31 @@
+---
+title: "Prompt Composer"
+description: "A prompt box in the style of an AI chat input, with mode pills and a send button."
+keywords: ["framer", "prompt", "input", "chat", "ai"]
+---
+
+**File:** `PromptComposer.tsx`
+
+A prompt box in the style of an AI chat input, with two mode pills and a send button. The placeholder follows the open mode. The send button is a microphone until there's something to send, then an arrow. Enter sends and Shift+Enter keeps a new line. After a send, a lime check shows for a moment and a screen reader hears the Sent message.
+
+It's a front-end piece: it doesn't send the prompt anywhere. The box grows as you type, and the bar is up to 520 px wide.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Prompt | Ask anything… | The placeholder when no mode is open. |
+| Modes | Search, Think | The pill labels. The first pill lights up in Lime, the second in Solar. |
+| Flash | 1400 ms | How long the lime check shows after a send. |
+| Sent | Message sent | What a screen reader hears after a send. |
+
+## Colors
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Base | `#070708` | The background. |
+| Contrast | `#f6f3ec` | The text. |
+| Lift | `#18191a` | A surface color from the gem's palette. |
+| Depth | `#2a2b2c` | A surface color from the gem's palette. |
+| Solar | `#ffcd33` | The second mode pill when open. |
+| Lime | `#c5ef57` | The first mode pill when open, and the check after a send. |

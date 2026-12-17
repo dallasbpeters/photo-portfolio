@@ -82,7 +82,11 @@
           "framer/animated-avatar",
           "framer/custom-cursor",
           "framer/prompt-contact-form",
-          "framer/contrast"
+          "framer/contrast",
+          "framer/liquid-carousel",
+          "framer/prompt-composer",
+          "framer/flip-card",
+          "framer/byq-motion"
         ]
       }
     ]
