@@ -1,9 +1,9 @@
+import type { ResumeContent } from "../../config/resumeContent";
 import type {
   ResumeRecord,
   ResumeStatus,
   ResumeSummary,
-} from "../../config/resume";
-import type { ResumeContent } from "../../config/resumeContent";
+} from "../../config/resumeRecord";
 import type { ResumeDesign } from "../../config/resumeTemplates";
 import { downloadPagePdf } from "../pages/pagePdf";
 import {

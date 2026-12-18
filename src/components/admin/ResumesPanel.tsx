@@ -11,7 +11,7 @@ import {
   type ResumeSummary,
   resumePath,
   resumeSlugOf,
-} from "../../../config/resume";
+} from "../../../config/resumeRecord";
 import { RESUME_TEMPLATES } from "../../../config/resumeTemplates";
 import { resumesApi } from "../../services/resumeService";
 import { ResumeEditor } from "../resume/ResumeEditor";

@@ -1,15 +1,15 @@
 import { expect, it } from "vitest";
 import {
-  cleanResumeDesign,
-  cleanResumeSlug,
-  resumeSlugOf,
-} from "../../config/resume";
-import {
   cleanResumeContent,
   SAMPLE_RESUME_CONTENT,
 } from "../../config/resumeContent";
 import { rulesUsed, walkLayout } from "../../config/resumeEdit";
 import { cleanResumeLayout } from "../../config/resumeLayout";
+import {
+  cleanResumeDesign,
+  cleanResumeSlug,
+  resumeSlugOf,
+} from "../../config/resumeRecord";
 import { RESUME_TEMPLATES, templateDesign } from "../../config/resumeTemplates";
 import { cleanResumeTheme, PAGE_RULE, ruleCss } from "../../config/resumeTheme";
 
