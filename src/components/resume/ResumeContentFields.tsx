@@ -1,4 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react";
+import ArrowDown01Icon from "@hugeicons-pro/core-stroke-standard/ArrowDown01Icon";
 import EyeIcon from "@hugeicons-pro/core-stroke-standard/EyeIcon";
 import ViewOffIcon from "@hugeicons-pro/core-stroke-standard/ViewOffIcon";
 import { Plus } from "lucide-react";
@@ -185,6 +186,8 @@ export function ResumeContentFields({
 
         {data.sections.map((section, index) => (
           <Accordion
+            defaultOpen={index === 0}
+            icon={<HugeiconsIcon icon={ArrowDown01Icon} size={14} />}
             key={section.id}
             summary={
               <span className="resume-order">

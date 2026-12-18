@@ -1,20 +1,14 @@
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Toaster } from "sonner";
 import useSWR from "swr";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
 import { brandGuidePath } from "../../config/kitSlug";
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
-import { SocialAccounts } from "../components/socialPosts/SocialAccounts";
-import { SocialPostsList } from "../components/socialPosts/SocialPostsList";
-import { SocialPostsTabs } from "../components/socialPosts/SocialPostsTabs";
+import { ClientSocialDesk } from "../components/socialPosts/ClientSocialDesk";
 import { PageLoader } from "../components/ui/PageLoader";
-import {
-  clientSocialApi,
-  setSocialClient,
-} from "../services/socialPostService";
+import { clientSocialApi } from "../services/socialPostService";
 
 /**
  * The client's own Social posts page, from the link they were sent
@@ -24,13 +18,6 @@ import {
  * adding posts, boards and the link itself stay with the owner.
  */
 export function ClientSocialPosts({ token }: { token: string }) {
-  // Set before the rows first fetch, so every call goes through the link.
-  useState(() => setSocialClient(token));
-  useEffect(() => {
-    setSocialClient(token);
-    return () => setSocialClient(null);
-  }, [token]);
-
   const {
     data: kit,
     error,
@@ -60,16 +47,6 @@ export function ClientSocialPosts({ token }: { token: string }) {
   }
 
   const posts = kit.doc.socialPosts;
-  const save = async (post: GuidePost, next: GuidePost) => {
-    // null takes a track or a date off: undefined would leave it as it was.
-    const saved = await clientSocialApi.savePost(token, post, {
-      caption: next.caption,
-      plannedFor: next.plannedFor ?? null,
-      platform: next.platform,
-      sound: next.sound ?? null,
-    });
-    await mutate(saved, { revalidate: false });
-  };
   return (
     <ConfirmProvider>
       <Toaster position="top-center" theme="dark" />
@@ -87,24 +64,10 @@ export function ClientSocialPosts({ token }: { token: string }) {
             </p>
           </header>
 
-          <SocialAccounts client kitId={kit.id} />
-
-          <SocialPostsTabs
-            kitId={kit.id}
-            list={
-              <SocialPostsList
-                empty="No social posts yet."
-                kitId={kit.id}
-                onChange={save}
-                posts={posts}
-                saveWords={(post, edits) =>
-                  clientSocialApi.saveWords(token, post, edits)
-                }
-                sounds={kit.resolvedDoc.sounds ?? []}
-              />
-            }
-            onChange={save}
-            posts={posts}
+          <ClientSocialDesk
+            kit={kit}
+            onKit={(saved) => mutate(saved, { revalidate: false })}
+            token={token}
           />
         </main>
       </SavedSocialBrand.Provider>

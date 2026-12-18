@@ -97,7 +97,6 @@ export const clientBrandsApi = {
       status,
       urls,
     }),
-  /** The social packs made from the brand's posts and designs. */
   packs: (kitId: string) =>
     call<ClientPack[]>(brandPath(kitId, "&packs=1"), "Could not load them"),
   saveCopy: (
@@ -122,6 +121,13 @@ export const clientBrandsApi = {
       kitId,
       ...item,
     }),
+  /** The social packs made from the brand's posts and designs. */
+  /** The key to the brand's Social posts desk; null when posting is off. */
+  socialLink: (kitId: string) =>
+    call<{ token: string | null }>(
+      brandPath(kitId, "&social=1"),
+      "Could not load the social posts"
+    ),
   stationery: (kitId: string) =>
     call<Stationery[]>(
       brandPath(kitId, "&stationery=1"),

@@ -2,12 +2,6 @@ import "./ResumeEditor.css";
 import { Redo2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  cleanResumeSlug,
-  type ResumeRecord,
-  type ResumeStatus,
-  resumePath,
-} from "../../../config/resume";
 import type { ResumeContent } from "../../../config/resumeContent";
 import {
   duplicateNode,
@@ -17,6 +11,12 @@ import {
   pathKey,
   removeNode,
 } from "../../../config/resumeEdit";
+import {
+  cleanResumeSlug,
+  type ResumeRecord,
+  type ResumeStatus,
+  resumePath,
+} from "../../../config/resumeRecord";
 import {
   RESUME_TEMPLATES,
   type ResumeDesign,

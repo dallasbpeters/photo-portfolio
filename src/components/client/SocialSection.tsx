@@ -14,15 +14,21 @@ import {
 import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { setGuideReader } from "../../services/guideReader";
-import { readPostBoard } from "../../services/socialPostService";
+import {
+  clientSocialApi,
+  readPostBoard,
+} from "../../services/socialPostService";
 import {
   postWidth,
   SocialPost,
   useLiveSocialPosts,
 } from "../brandGuide/GuideSocialPosts";
+import { ClientSocialDesk } from "../socialPosts/ClientSocialDesk";
 import { Button } from "../ui/button";
+import { PageLoader } from "../ui/PageLoader";
 import { downloadHref } from "./downloadHref";
 import "../brandGuide/GuideSocialPosts.css";
+import "../socialPosts/SocialPosting.css";
 import "./SocialSection.css";
 
 const FILE_SAFE = /[^a-z0-9]+/gi;
@@ -106,6 +112,24 @@ function PostCard({ post }: { post: GuidePost }) {
   );
 }
 
+/** The posts to change and to post, through the brand's client link. */
+function Desk({ token }: { token: string }) {
+  const { data: kit, mutate } = useSWR(["client-kit", token], () =>
+    clientSocialApi.kit(token)
+  );
+  return kit ? (
+    <div className="client-social__desk">
+      <ClientSocialDesk
+        kit={kit}
+        onKit={(saved) => mutate(saved, { revalidate: false })}
+        token={token}
+      />
+    </div>
+  ) : (
+    <PageLoader label="Loading social posts" size={20} />
+  );
+}
+
 const made = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, {
     day: "numeric",
@@ -115,8 +139,10 @@ const made = (iso: string) =>
 
 /**
  * The brand's social media: each post as its platform shows it, and the packs
- * of one design at every platform's size. A client takes them from here; the
- * studio makes and changes them on the canvas and the Social posts page.
+ * of one design at every platform's size. With posting set up, a client
+ * changes a post's caption, platform and words here, connects their accounts
+ * and posts: the same desk as the Social posts page. Without it, they take
+ * the picture and the caption. Adding and removing posts stay the studio's.
  */
 export function SocialSection({
   kit,
@@ -135,6 +161,14 @@ export function SocialSection({
   const { data: packs = [] } = useSWR(["client-packs", kit.id], () =>
     clientBrandsApi.packs(kit.id)
   );
+  // The key to change and post them. Until it is known, nothing is drawn:
+  // the plain cards would flash, then be replaced.
+  const { data: link, error: noLink } = useSWR(
+    ["client-social-link", kit.id],
+    () => clientBrandsApi.socialLink(kit.id)
+  );
+  const token = link?.token ?? null;
+  const waiting = !(link || noLink);
   const nothing = posts.length === 0 && packs.length === 0;
 
   return (
@@ -156,7 +190,15 @@ export function SocialSection({
             : "No social posts yet. On a canvas, select a frame and add it to the brand's social posts, or send a social pack from a design."}
         </p>
       ) : null}
-      {posts.length > 0 ? (
+      {waiting && posts.length > 0 ? (
+        <PageLoader label="Loading social posts" size={20} />
+      ) : null}
+      {token && posts.length > 0 ? (
+        <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
+          <Desk token={token} />
+        </SavedSocialBrand.Provider>
+      ) : null}
+      {posts.length > 0 && !token && !waiting ? (
         <div className="client-area__block">
           <h3 className="client-portal__name">Posts</h3>
           <SavedSocialBrand.Provider value={socialBrandFor(kit)}>

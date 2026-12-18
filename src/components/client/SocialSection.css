@@ -70,3 +70,22 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+/* The posting desk (ClientSocialDesk.tsx) is drawn in the board's colors.
+   Here they are the client area's own, so it follows its light and dark.
+   Both spellings: the desk's CSS reads --color-board-*, its controls
+   (tone="board") read --board-*. */
+.client-social__desk {
+  --board-ink: var(--foreground);
+  --board-surface: var(--background);
+  --board-panel: color-mix(in oklch, var(--foreground) 6%, var(--background));
+  --board-ground: var(--background);
+  --color-board-ink: var(--board-ink);
+  --color-board-surface: var(--board-surface);
+  --color-board-panel: var(--board-panel);
+  --color-board-ground: var(--board-ground);
+
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  min-width: 0;
+}
