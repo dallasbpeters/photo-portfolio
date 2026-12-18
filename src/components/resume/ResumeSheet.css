@@ -2,8 +2,8 @@
   --cv-gap: calc(var(--cv-base) * 1.8 * var(--cv-space));
   --cv-entry-gap: calc(var(--cv-base) * 1.05 * var(--cv-space));
   --cv-inner: calc(var(--cv-margin) * 0.6);
+  position: relative;
   box-sizing: border-box;
-
   display: flex;
   flex-direction: column;
   width: var(--cv-page-width);
@@ -15,6 +15,7 @@
   text-align: left;
   overflow-wrap: anywhere;
   background: var(--cv-paper);
+  isolation: isolate;
 
   * {
     box-sizing: border-box;
@@ -29,10 +30,12 @@
 }
 
 .cv-sheet__header {
+  position: relative;
   display: flex;
   gap: calc(var(--cv-base) * 1.6);
   align-items: center;
   padding: var(--cv-margin) var(--cv-margin) 0;
+  isolation: isolate;
 }
 
 .cv-sheet__identity {
@@ -58,8 +61,8 @@
 
 .cv-sheet__photo {
   flex: none;
-  width: 0.95in;
-  height: 0.95in;
+  width: var(--cv-photo);
+  height: var(--cv-photo);
   object-fit: cover;
 }
 
@@ -67,8 +70,27 @@
   border-radius: 50%;
 }
 
-.cv-sheet--photo-square .cv-sheet__photo {
-  border-radius: 4pt;
+.cv-sheet--photo-rounded .cv-sheet__photo {
+  border-radius: 22%;
+}
+
+.cv-sheet--panel-glass,
+.cv-sheet--panel-card {
+  .cv-sheet__section {
+    padding: calc(var(--cv-base) * 1.1) calc(var(--cv-base) * 1.25);
+    background: color-mix(
+      in oklch,
+      var(--cv-paper) var(--cv-panel),
+      transparent
+    );
+    border: 1px solid color-mix(in oklch, var(--cv-ink) 9%, transparent);
+    border-radius: var(--cv-radius);
+  }
+}
+
+.cv-sheet--panel-glass .cv-sheet__section {
+  border-color: color-mix(in oklch, var(--cv-paper) 70%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
 }
 
 .cv-sheet--header-center .cv-sheet__header {
@@ -145,10 +167,12 @@
 
 .cv-sheet__main,
 .cv-sheet__side {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--cv-gap);
   min-width: 0;
+  isolation: isolate;
 }
 
 .cv-sheet--sidebar-left .cv-sheet__body,

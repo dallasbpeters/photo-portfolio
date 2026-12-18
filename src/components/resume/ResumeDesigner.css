@@ -264,3 +264,17 @@
 .cv-themes__name {
   font-size: var(--text-xs);
 }
+
+.cv-photo {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.cv-photo__view {
+  flex: none;
+  width: calc(var(--spacing) * 14);
+  height: calc(var(--spacing) * 14);
+  object-fit: cover;
+  border-radius: 50%;
+}

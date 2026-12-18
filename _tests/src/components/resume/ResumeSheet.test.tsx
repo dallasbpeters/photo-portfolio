@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { ResumeDoc } from "../../../../config/resumePage";
 import { sampleResume } from "../../../../config/resumeSample";
-import { RESUME_THEMES } from "../../../../config/resumeThemes";
+import { RESUME_THEMES, themeOf } from "../../../../config/resumeThemes";
 import { ResumeSheet } from "../../../../src/components/resume/ResumeSheet";
 
 let host: HTMLDivElement;
@@ -82,4 +82,45 @@ it("follows a changed setting over the theme", () => {
   });
   expect(sheet.classList).toContain("cv-sheet--sidebar-right");
   expect(sheet.classList).toContain("cv-sheet--titles-bar");
+});
+
+it("draws a backdrop's glows behind the page, and sections as panels", () => {
+  const doc = sampleResume("aurora");
+  const sheet = draw(doc);
+  const backdrop = sheet.querySelector(":scope > .cv-backdrop");
+  expect(backdrop).not.toBeNull();
+  expect(backdrop?.querySelectorAll(".cv-backdrop__glow").length).toBe(3);
+  expect(sheet.classList.contains("cv-sheet--panel-glass")).toBe(true);
+  // Behind the words: nothing of the backdrop takes a click or covers text.
+  expect(getComputedStyle(backdrop as Element).zIndex).toBe("-1");
+});
+
+it("puts a backdrop meant for the header in the header", () => {
+  const doc = sampleResume("aurora");
+  const style = {
+    ...doc.style,
+    backdrop: {
+      ...themeOf("aurora").style.backdrop,
+      area: "header" as const,
+    },
+  };
+  const sheet = draw({ ...doc, style });
+  expect(sheet.querySelector(":scope > .cv-backdrop")).toBeNull();
+  expect(
+    sheet.querySelector(".cv-sheet__header > .cv-backdrop")
+  ).not.toBeNull();
+});
+
+it("draws the photo at the size the design asks for", () => {
+  const doc = sampleResume("aurora");
+  const sheet = draw({
+    ...doc,
+    data: {
+      ...doc.data,
+      photoUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+    },
+    style: { ...doc.style, photoSize: 1.5 },
+  });
+  const photo = sheet.querySelector(".cv-sheet__photo") as HTMLElement;
+  expect(Math.round(photo.getBoundingClientRect().width)).toBe(144);
 });

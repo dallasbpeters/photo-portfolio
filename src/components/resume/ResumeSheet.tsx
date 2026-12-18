@@ -1,5 +1,6 @@
 import "./ResumeSheet.css";
 import { type CSSProperties, useEffect } from "react";
+import { type BackdropArea, hasBackdrop } from "../../../config/resumeBackdrop";
 import {
   dateRange,
   linesOf,
@@ -14,6 +15,7 @@ import {
 import { resolveResumeStyle } from "../../../config/resumeThemes";
 import { findFont } from "../../../config/theme";
 import { loadFont } from "../../theme/fonts";
+import { ResumeBackdrop } from "./ResumeBackdrop";
 
 const stackOf = (font: string): string =>
   findFont(font)?.stack ?? "ui-sans-serif, system-ui, sans-serif";
@@ -36,7 +38,10 @@ const sheetVars = (style: ResumeStyle, doc: ResumeDoc): CSSProperties => {
     "--cv-name": `${style.nameSize}pt`,
     "--cv-page-height": `${page.height}in`,
     "--cv-page-width": `${page.width}in`,
+    "--cv-panel": `${style.panelOpacity}%`,
     "--cv-paper": style.paper,
+    "--cv-photo": `${style.photoSize}in`,
+    "--cv-radius": `${style.radius}pt`,
     "--cv-side": `${style.sideWidth}%`,
     "--cv-side-fill": style.sideFill,
     "--cv-side-ink": style.sideInk,
@@ -46,8 +51,8 @@ const sheetVars = (style: ResumeStyle, doc: ResumeDoc): CSSProperties => {
 
 const HAS_SCHEME = /^[a-z]+:/i;
 const PARAGRAPH_BREAK = /\n\s*\n/;
-/** The printed photo's size in CSS pixels: 0.95in. */
-const PHOTO_PX = 91;
+/** CSS pixels to the inch, as the sheet is drawn. */
+const PX_PER_INCH = 96;
 
 const hrefOf = (value: string): string =>
   HAS_SCHEME.test(value) ? value : `https://${value}`;
@@ -209,20 +214,24 @@ function Header({
   data,
   showContacts,
   photo,
+  style,
 }: {
   data: ResumeData;
   photo: boolean;
   showContacts: boolean;
+  style: ResumeStyle;
 }) {
+  const photoPx = Math.round(style.photoSize * PX_PER_INCH);
   return (
     <header className="cv-sheet__header">
+      <Backdrop at={["header"]} style={style} />
       {photo ? (
         <img
           alt=""
           className="cv-sheet__photo"
-          height={PHOTO_PX}
+          height={photoPx}
           src={data.photoUrl}
-          width={PHOTO_PX}
+          width={photoPx}
         />
       ) : null}
       <div className="cv-sheet__identity">
@@ -245,7 +254,20 @@ const modifiers = (style: ResumeStyle): string =>
     `cv-sheet--skills-${style.skillStyle}`,
     `cv-sheet--bullets-${style.bullet}`,
     `cv-sheet--photo-${style.photo}`,
+    `cv-sheet--panel-${style.panel}`,
   ].join(" ");
+
+/** The resume's colors, for a Studio picture that has none of its own. */
+const paletteOf = (style: ResumeStyle): string[] => [
+  ...new Set([style.accent, style.bandFill, style.sideFill, style.paper]),
+];
+
+/** The backdrop, when it belongs in this part of the sheet. */
+function Backdrop({ at, style }: { at: BackdropArea[]; style: ResumeStyle }) {
+  return at.includes(style.backdrop.area) && hasBackdrop(style.backdrop) ? (
+    <ResumeBackdrop backdrop={style.backdrop} palette={paletteOf(style)} />
+  ) : null;
+}
 
 /** Loads the theme's two faces, so the sheet is not measured in a fallback. */
 export const useResumeFonts = (style: ResumeStyle): void => {
@@ -274,18 +296,27 @@ export function ResumeSheet({ doc }: { doc: ResumeDoc }) {
     ? shown.filter((s) => s.column !== "side")
     : shown;
   const headerInMain = hasSide && style.header !== "band";
+  // With no side column, a backdrop meant for it covers the page.
+  const pageAreas: BackdropArea[] = hasSide ? ["page"] : ["page", "side"];
 
   return (
     <article
       className={`cv-sheet ${modifiers(style)}`}
       style={sheetVars(style, doc)}
     >
+      <Backdrop at={pageAreas} style={style} />
       {headerInMain ? null : (
-        <Header data={data} photo={photo} showContacts={!contactsInSide} />
+        <Header
+          data={data}
+          photo={photo}
+          showContacts={!contactsInSide}
+          style={style}
+        />
       )}
       <div className="cv-sheet__body">
         {hasSide ? (
           <aside className="cv-sheet__side">
+            <Backdrop at={["side"]} style={style} />
             {contactsInSide ? (
               <section className="cv-sheet__section">
                 <h2 className="cv-sheet__title">Contact</h2>
@@ -299,7 +330,12 @@ export function ResumeSheet({ doc }: { doc: ResumeDoc }) {
         ) : null}
         <div className="cv-sheet__main">
           {headerInMain ? (
-            <Header data={data} photo={photo} showContacts={!contactsInSide} />
+            <Header
+              data={data}
+              photo={photo}
+              showContacts={!contactsInSide}
+              style={style}
+            />
           ) : null}
           {mainSections.map((section) => (
             <Section key={section.id} section={section} />
