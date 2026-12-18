@@ -35,6 +35,7 @@ import { parseJsonBody } from "./parseBody.js";
 import { boardForKit, clientKitOf } from "./publicGuide.js";
 import { readBoard } from "./socialClient.js";
 import { packsOfBoards } from "./socialPacks.js";
+import { profileFor, zernioKey } from "./socialPosts.js";
 
 /**
  * A brand shared with its clients: the client area's own side
@@ -47,6 +48,7 @@ import { packsOfBoards } from "./socialPacks.js";
  *   GET ?portal=home                      the brands, decks and recipes open to them
  *   GET ?portal=brand&kit=                the guide's kit
  *                &board= | &collection=1 | &design=1 | &files=1 | &stationery=1
+ *                &social=1   the key to its Social posts desk
  *                | &copies=1   the words clients put in its designs (deckCopies.ts)
  *   GET ?portal=deck&id=                  a deck's board, its slides only
  *   POST { action: "portal.stationerySave" | "portal.stationeryDelete" |
@@ -225,6 +227,24 @@ const imageryOf = async (sqlOf: Sql, collectionId: string | null) => {
   };
 };
 
+/**
+ * The key to the brand's Social posts desk (socialClient.ts), for someone
+ * the brand is shared with: the same one its private link carries, so the
+ * client area edits and posts exactly as that link does. Null when posting
+ * is not set up, and the section then only shows the posts.
+ */
+const socialTokenOf = async (db: Db, kitId: string): Promise<string | null> => {
+  if (!zernioKey()) {
+    return null;
+  }
+  try {
+    return (await profileFor(db, kitId))?.connectToken ?? null;
+  } catch (e) {
+    console.error("[client social link]", e);
+    return null;
+  }
+};
+
 const brandPart = async (
   sqlOf: Sql,
   db: Db,
@@ -240,6 +260,9 @@ const brandPart = async (
   }
   if (query.copies === "1") {
     return { body: await copiesOf(db, kitId), status: 200 };
+  }
+  if (query.social === "1") {
+    return { body: { token: await socialTokenOf(db, kitId) }, status: 200 };
   }
   const found = await loadKit(sqlOf, kitId);
   if (!found) {
