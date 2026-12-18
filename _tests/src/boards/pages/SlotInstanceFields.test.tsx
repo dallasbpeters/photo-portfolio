@@ -136,31 +136,28 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
   await page.viewport(1440, 900);
   document.body.append(host);
   await act(() => root.render(<Board />));
-  // Pick the section on the canvas: its fields list what its slot holds.
-  // The editor is still settling as it mounts (the kit's styles and the
-  // insert panel update it after the first render), and a pick made in that
-  // window can be lost. Each click opens the section's panel afresh, so a
-  // second click must wait long enough for the first one's panel to show;
-  // clicking again sooner only restarts it.
+  // Pick the section in Layers: its fields list what its slot holds. A click
+  // on the canvas can land on the "+" that follows the pointer (it sits on
+  // the section's middle, at the foot of the window when the section runs
+  // past it), and a press on that "+" picks nothing however often it is
+  // tried. Picking on the canvas is SectionPopover.test's to check.
   const cardToggle = () =>
     [
       ...host.querySelectorAll<HTMLButtonElement>(
         ".review-concepts__element-toggle"
       ),
     ].find((b) => b.textContent?.toLowerCase().includes("card"));
-  // The section's heading on the canvas itself, not one of the same name in
-  // the builder's panels.
-  const canvasHeading = () =>
-    host.querySelector<HTMLElement>("section.site-section#list h2");
-  await expect.poll(canvasHeading).toBeTruthy();
-  const pickSection = async () => {
-    const heading = canvasHeading();
-    if (heading) {
-      await page.elementLocator(heading).click();
-    }
-    await expect.poll(cardToggle, { timeout: 5000 }).toBeTruthy();
-  };
-  await pickSection().catch(pickSection);
+  const layersTab = [
+    ...host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+  ].find((b) => b.textContent?.startsWith("Layers"));
+  await act(() => layersTab?.click());
+  const row = () =>
+    host.querySelector<HTMLButtonElement>(
+      '[aria-label="Sections"] .page-builder__layer'
+    );
+  await expect.poll(row).toBeTruthy();
+  await act(() => row()?.click());
+  await expect.poll(cardToggle).toBeTruthy();
   const toggle = cardToggle();
   await act(() => toggle?.click());
   await expect.element(page.getByText("Component: Card")).toBeVisible();
@@ -173,5 +170,4 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
     .poll(() => slotted()?.instance?.overrides?.title)
     .toEqual({ text: "Ours" });
   expect(slotted()?.group?.elements[0]?.text).toBe("Ours");
-  // Room for a second pick on a slow run.
-}, 30_000);
+});

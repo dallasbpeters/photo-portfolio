@@ -74,8 +74,10 @@ it("opens a section's properties in the right panel when it is clicked on the ca
   const open = panel();
   expect(open?.getAttribute("aria-label")).toBe("Pretext properties");
   expect(open?.closest(".page-builder__inspector")).toBeTruthy();
-  // The canvas outlines it.
-  expect(second.hasAttribute("data-section-picked")).toBe(true);
+  // The canvas outlines it, on the frame after the pick.
+  await expect
+    .poll(() => second.hasAttribute("data-section-picked"))
+    .toBe(true);
   // Its fields edit that section.
   const heading = open?.querySelector<HTMLInputElement>(
     '[aria-label="Section heading"]'
