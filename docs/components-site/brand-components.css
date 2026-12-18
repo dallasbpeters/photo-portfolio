@@ -8265,7 +8265,7 @@
   outline-offset: 2px;
 }
 
-.input-search { flex: 0 1 0px; min-width: 0; }
+.input-search { flex: 1 1 0px; min-width: 0; }
 }
 .bk-viaskai {
 .input-enter-you-email-address {
