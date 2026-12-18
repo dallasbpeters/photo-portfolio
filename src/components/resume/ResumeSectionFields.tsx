@@ -37,7 +37,7 @@ export function ResumeOrderButtons({
   onRemove: () => void;
 }) {
   return (
-    <span className="resume-order">
+    <span className="cv-order">
       <Button
         aria-label={`Move ${label} up`}
         disabled={index === 0}
@@ -127,7 +127,7 @@ function ItemFields({
       <ResumeText label="Title" onChange={set("title")} value={item.title} />
       <ResumeText label="Organization" onChange={set("org")} value={item.org} />
       <ResumeText label="Place" onChange={set("place")} value={item.place} />
-      <div className="resume-group__pair">
+      <div className="cv-group__pair">
         <ResumeText label="From" onChange={set("start")} value={item.start} />
         <ResumeText
           label="To"
@@ -177,13 +177,11 @@ export function ResumeSectionFields({
   const setItems = (items: ResumeItem[]) => onChange({ ...section, items });
 
   return (
-    <div className="resume-items">
+    <div className="cv-items">
       {section.items.map((item, index) => (
-        <div className="resume-item" key={item.id}>
-          <div className="resume-item__head">
-            <span className="resume-item__name">
-              {item.title || `New ${word}`}
-            </span>
+        <div className="cv-item" key={item.id}>
+          <div className="cv-item__head">
+            <span className="cv-item__name">{item.title || `New ${word}`}</span>
             <ResumeOrderButtons
               index={index}
               label={item.title || word}
@@ -194,7 +192,7 @@ export function ResumeSectionFields({
               }
             />
           </div>
-          <div className="resume-item__fields">
+          <div className="cv-item__fields">
             <ItemFields
               item={item}
               kind={section.kind}

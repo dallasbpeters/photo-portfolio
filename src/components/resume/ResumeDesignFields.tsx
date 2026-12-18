@@ -84,10 +84,10 @@ export function ResumeDesignFields({
     style.layout === "sidebar-left" || style.layout === "sidebar-right";
 
   return (
-    <div className="resume-panel">
-      <section className="resume-group">
-        <header className="resume-group__head">
-          <h3 className="resume-group__title">Theme</h3>
+    <div className="cv-panel">
+      <section className="cv-group">
+        <header className="cv-group__head">
+          <h3 className="cv-group__title">Theme</h3>
           {changed > 0 ? (
             <Button
               onClick={() => onChange({ ...doc, style: {} })}
@@ -106,13 +106,13 @@ export function ResumeDesignFields({
           pageSize={doc.page}
           themes={RESUME_THEMES}
         />
-        <p className="resume-field__hint">
+        <p className="cv-field__hint">
           Picking a theme clears your changes to the one before.
         </p>
       </section>
 
-      <section className="resume-group">
-        <h3 className="resume-group__title">Page and layout</h3>
+      <section className="cv-group">
+        <h3 className="cv-group__title">Page and layout</h3>
         <ResumeChoice
           label="Paper"
           labels={PAGE_LABELS}
@@ -140,9 +140,9 @@ export function ResumeDesignFields({
         <ResumeChoice label="Photo" {...choice("photo")} />
       </section>
 
-      <section className="resume-group">
-        <h3 className="resume-group__title">Type</h3>
-        <div className="resume-group__pair">
+      <section className="cv-group">
+        <h3 className="cv-group__title">Type</h3>
+        <div className="cv-group__pair">
           <ResumeFont
             label="Headings"
             onChange={(v) => set("headingFont", v)}
@@ -172,9 +172,9 @@ export function ResumeDesignFields({
         <ResumeRange label="Heading weight" {...range("headingWeight")} />
       </section>
 
-      <section className="resume-group">
-        <h3 className="resume-group__title">Colors</h3>
-        <div className="resume-group__swatches">
+      <section className="cv-group">
+        <h3 className="cv-group__title">Colors</h3>
+        <div className="cv-group__swatches">
           {COLOR_LABELS.map(([key, label]) => (
             <ResumeColor
               key={key}
@@ -186,8 +186,8 @@ export function ResumeDesignFields({
         </div>
       </section>
 
-      <section className="resume-group">
-        <h3 className="resume-group__title">Details</h3>
+      <section className="cv-group">
+        <h3 className="cv-group__title">Details</h3>
         <ResumeRange
           format={(v) => `${Math.round(v * 100)}%`}
           label="Space between"

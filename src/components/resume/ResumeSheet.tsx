@@ -22,25 +22,25 @@ const stackOf = (font: string): string =>
 const sheetVars = (style: ResumeStyle, doc: ResumeDoc): CSSProperties => {
   const page = PAGE_SIZES[doc.page];
   return {
-    "--resume-accent": style.accent,
-    "--resume-band-fill": style.bandFill,
-    "--resume-band-ink": style.bandInk,
-    "--resume-base": `${style.baseSize}pt`,
-    "--resume-body-font": stackOf(style.bodyFont),
-    "--resume-heading-font": stackOf(style.headingFont),
-    "--resume-heading-weight": style.headingWeight,
-    "--resume-ink": style.ink,
-    "--resume-leading": style.lineHeight,
-    "--resume-margin": `${style.margin}in`,
-    "--resume-muted": style.muted,
-    "--resume-name": `${style.nameSize}pt`,
-    "--resume-page-height": `${page.height}in`,
-    "--resume-page-width": `${page.width}in`,
-    "--resume-paper": style.paper,
-    "--resume-side": `${style.sideWidth}%`,
-    "--resume-side-fill": style.sideFill,
-    "--resume-side-ink": style.sideInk,
-    "--resume-space": style.spacing,
+    "--cv-accent": style.accent,
+    "--cv-band-fill": style.bandFill,
+    "--cv-band-ink": style.bandInk,
+    "--cv-base": `${style.baseSize}pt`,
+    "--cv-body-font": stackOf(style.bodyFont),
+    "--cv-heading-font": stackOf(style.headingFont),
+    "--cv-heading-weight": style.headingWeight,
+    "--cv-ink": style.ink,
+    "--cv-leading": style.lineHeight,
+    "--cv-margin": `${style.margin}in`,
+    "--cv-muted": style.muted,
+    "--cv-name": `${style.nameSize}pt`,
+    "--cv-page-height": `${page.height}in`,
+    "--cv-page-width": `${page.width}in`,
+    "--cv-paper": style.paper,
+    "--cv-side": `${style.sideWidth}%`,
+    "--cv-side-fill": style.sideFill,
+    "--cv-side-ink": style.sideInk,
+    "--cv-space": style.spacing,
   } as CSSProperties;
 };
 
@@ -73,11 +73,11 @@ const contactsOf = (data: ResumeData): Contact[] =>
 
 function ContactLine({ contact }: { contact: Contact }) {
   return contact.href ? (
-    <a className="resume-sheet__contact-value" href={contact.href}>
+    <a className="cv-sheet__contact-value" href={contact.href}>
       {contact.value}
     </a>
   ) : (
-    <span className="resume-sheet__contact-value">{contact.value}</span>
+    <span className="cv-sheet__contact-value">{contact.value}</span>
   );
 }
 
@@ -88,15 +88,12 @@ function Contacts({ data, stacked }: { data: ResumeData; stacked: boolean }) {
   }
   return (
     <ul
-      className={`resume-sheet__contacts ${stacked ? "resume-sheet__contacts--stacked" : ""}`}
+      className={`cv-sheet__contacts ${stacked ? "cv-sheet__contacts--stacked" : ""}`}
     >
       {contacts.map((contact) => (
-        <li
-          className="resume-sheet__contact"
-          key={contact.label + contact.value}
-        >
+        <li className="cv-sheet__contact" key={contact.label + contact.value}>
           {stacked ? (
-            <span className="resume-sheet__contact-label">{contact.label}</span>
+            <span className="cv-sheet__contact-label">{contact.label}</span>
           ) : null}
           <ContactLine contact={contact} />
         </li>
@@ -110,19 +107,19 @@ function Entry({ item }: { item: ResumeItem }) {
   const meta = [item.org, item.place].filter((part) => part.trim());
   const bullets = linesOf(item.detail);
   return (
-    <div className="resume-entry">
-      <p className="resume-entry__dates">{dates}</p>
-      <div className="resume-entry__head">
-        <h3 className="resume-entry__title">{item.title}</h3>
+    <div className="cv-entry">
+      <p className="cv-entry__dates">{dates}</p>
+      <div className="cv-entry__head">
+        <h3 className="cv-entry__title">{item.title}</h3>
         {meta.length > 0 ? (
-          <p className="resume-entry__meta">{meta.join(" · ")}</p>
+          <p className="cv-entry__meta">{meta.join(" · ")}</p>
         ) : null}
       </div>
       {bullets.length > 0 ? (
-        <ul className="resume-entry__bullets">
+        <ul className="cv-entry__bullets">
           {bullets.map((line, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: lines have no identity of their own
-            <li className="resume-entry__bullet" key={index}>
+            <li className="cv-entry__bullet" key={index}>
               {line}
             </li>
           ))}
@@ -134,15 +131,15 @@ function Entry({ item }: { item: ResumeItem }) {
 
 function Skills({ items }: { items: ResumeItem[] }) {
   return (
-    <div className="resume-skills">
+    <div className="cv-skills">
       {items.map((item) => (
-        <div className="resume-skills__group" key={item.id}>
+        <div className="cv-skills__group" key={item.id}>
           {item.title.trim() ? (
-            <h3 className="resume-skills__label">{item.title}</h3>
+            <h3 className="cv-skills__label">{item.title}</h3>
           ) : null}
-          <ul className="resume-skills__list">
+          <ul className="cv-skills__list">
             {skillsOf(item.detail).map((skill) => (
-              <li className="resume-skills__skill" key={skill}>
+              <li className="cv-skills__skill" key={skill}>
                 {skill}
               </li>
             ))}
@@ -155,15 +152,15 @@ function Skills({ items }: { items: ResumeItem[] }) {
 
 function List({ items }: { items: ResumeItem[] }) {
   return (
-    <ul className="resume-list">
+    <ul className="cv-list">
       {items.map((item) => (
-        <li className="resume-list__item" key={item.id}>
-          <span className="resume-list__title">{item.title}</span>
+        <li className="cv-list__item" key={item.id}>
+          <span className="cv-list__title">{item.title}</span>
           {item.org.trim() ? (
-            <span className="resume-list__meta">{item.org}</span>
+            <span className="cv-list__meta">{item.org}</span>
           ) : null}
           {dateRange(item.start, item.end) ? (
-            <span className="resume-list__date">
+            <span className="cv-list__date">
               {dateRange(item.start, item.end)}
             </span>
           ) : null}
@@ -175,13 +172,13 @@ function List({ items }: { items: ResumeItem[] }) {
 
 function Paragraphs({ text }: { text: string }) {
   return (
-    <div className="resume-text">
+    <div className="cv-text">
       {text
         .split(PARAGRAPH_BREAK)
         .map((para) => para.trim())
         .filter(Boolean)
         .map((para) => (
-          <p className="resume-text__para" key={para}>
+          <p className="cv-text__para" key={para}>
             {para}
           </p>
         ))}
@@ -194,9 +191,9 @@ function Section({ section }: { section: ResumeSection }) {
     [item.title, item.org, item.detail].some((v) => v.trim())
   );
   return (
-    <section className="resume-sheet__section">
-      <h2 className="resume-sheet__title">{section.title}</h2>
-      <div className="resume-sheet__section-body">
+    <section className="cv-sheet__section">
+      <h2 className="cv-sheet__title">{section.title}</h2>
+      <div className="cv-sheet__section-body">
         {section.kind === "text" ? <Paragraphs text={section.text} /> : null}
         {section.kind === "entries"
           ? items.map((item) => <Entry item={item} key={item.id} />)
@@ -218,20 +215,20 @@ function Header({
   showContacts: boolean;
 }) {
   return (
-    <header className="resume-sheet__header">
+    <header className="cv-sheet__header">
       {photo ? (
         <img
           alt=""
-          className="resume-sheet__photo"
+          className="cv-sheet__photo"
           height={PHOTO_PX}
           src={data.photoUrl}
           width={PHOTO_PX}
         />
       ) : null}
-      <div className="resume-sheet__identity">
-        <h1 className="resume-sheet__name">{data.name || "Your name"}</h1>
+      <div className="cv-sheet__identity">
+        <h1 className="cv-sheet__name">{data.name || "Your name"}</h1>
         {data.headline.trim() ? (
-          <p className="resume-sheet__headline">{data.headline}</p>
+          <p className="cv-sheet__headline">{data.headline}</p>
         ) : null}
         {showContacts ? <Contacts data={data} stacked={false} /> : null}
       </div>
@@ -241,13 +238,13 @@ function Header({
 
 const modifiers = (style: ResumeStyle): string =>
   [
-    `resume-sheet--${style.layout}`,
-    `resume-sheet--header-${style.header}`,
-    `resume-sheet--titles-${style.titleStyle}`,
-    `resume-sheet--dates-${style.dateStyle}`,
-    `resume-sheet--skills-${style.skillStyle}`,
-    `resume-sheet--bullets-${style.bullet}`,
-    `resume-sheet--photo-${style.photo}`,
+    `cv-sheet--${style.layout}`,
+    `cv-sheet--header-${style.header}`,
+    `cv-sheet--titles-${style.titleStyle}`,
+    `cv-sheet--dates-${style.dateStyle}`,
+    `cv-sheet--skills-${style.skillStyle}`,
+    `cv-sheet--bullets-${style.bullet}`,
+    `cv-sheet--photo-${style.photo}`,
   ].join(" ");
 
 /** Loads the theme's two faces, so the sheet is not measured in a fallback. */
@@ -280,18 +277,18 @@ export function ResumeSheet({ doc }: { doc: ResumeDoc }) {
 
   return (
     <article
-      className={`resume-sheet ${modifiers(style)}`}
+      className={`cv-sheet ${modifiers(style)}`}
       style={sheetVars(style, doc)}
     >
       {headerInMain ? null : (
         <Header data={data} photo={photo} showContacts={!contactsInSide} />
       )}
-      <div className="resume-sheet__body">
+      <div className="cv-sheet__body">
         {hasSide ? (
-          <aside className="resume-sheet__side">
+          <aside className="cv-sheet__side">
             {contactsInSide ? (
-              <section className="resume-sheet__section">
-                <h2 className="resume-sheet__title">Contact</h2>
+              <section className="cv-sheet__section">
+                <h2 className="cv-sheet__title">Contact</h2>
                 <Contacts data={data} stacked />
               </section>
             ) : null}
@@ -300,7 +297,7 @@ export function ResumeSheet({ doc }: { doc: ResumeDoc }) {
             ))}
           </aside>
         ) : null}
-        <div className="resume-sheet__main">
+        <div className="cv-sheet__main">
           {headerInMain ? (
             <Header data={data} photo={photo} showContacts={!contactsInSide} />
           ) : null}

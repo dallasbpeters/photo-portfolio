@@ -28,8 +28,8 @@ export function ResumeDesigner({
   const changed = Object.keys(doc.style).length;
 
   return (
-    <div className="resume-designer">
-      <div className="resume-designer__panel">
+    <div className="cv-designer">
+      <div className="cv-designer__panel">
         <Tabs defaultValue="content">
           <TabsList>
             <TabsTrigger value="content">Content</TabsTrigger>
@@ -44,9 +44,9 @@ export function ResumeDesigner({
         </Tabs>
       </div>
 
-      <div className="resume-designer__stage">
-        <div className="resume-designer__bar">
-          <p className="resume-designer__status">
+      <div className="cv-designer__stage">
+        <div className="cv-designer__bar">
+          <p className="cv-designer__status">
             {themeOf(doc.theme).label}
             {changed > 0 ? `, ${changed} changed` : ""} ·{" "}
             {pages === 1 ? "1 page" : `${pages} pages`}

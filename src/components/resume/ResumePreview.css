@@ -1,4 +1,4 @@
-.resume-preview {
+.cv-preview {
   min-width: 0;
   max-height: calc(100dvh - var(--admin-bar-height, 0px) - var(--spacing) * 20);
   padding: calc(var(--spacing) * 4);
@@ -12,32 +12,32 @@
 }
 
 /* On the public page: the page itself, no tray around it. */
-.resume-preview--public {
+.cv-preview--public {
   max-height: none;
   padding: 0;
   overflow: visible;
   background: none;
 }
 
-.resume-preview__frame {
+.cv-preview__frame {
   position: relative;
   width: var(--preview-width);
   height: var(--preview-height);
   margin-inline: auto;
   box-shadow: 0 0.5rem 2rem color-mix(in oklch, #000 45%, transparent);
 
-  .resume-preview--editing & a {
+  .cv-preview--editing & a {
     pointer-events: none;
   }
 }
 
-.resume-preview__sheet {
+.cv-preview__sheet {
   width: max-content;
   transform: scale(var(--preview-scale));
   transform-origin: top left;
 }
 
-.resume-preview__break {
+.cv-preview__break {
   position: absolute;
   top: var(--break-at);
   right: 0;

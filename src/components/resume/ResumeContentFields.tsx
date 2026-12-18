@@ -46,9 +46,9 @@ function Basics({
   const set = (key: keyof ResumeData) => (value: string) =>
     onChange({ ...data, [key]: value });
   return (
-    <section className="resume-group">
-      <h3 className="resume-group__title">You</h3>
-      <div className="resume-group__pair">
+    <section className="cv-group">
+      <h3 className="cv-group__title">You</h3>
+      <div className="cv-group__pair">
         <ResumeText label="Name" onChange={set("name")} value={data.name} />
         <ResumeText
           label="Headline"
@@ -76,9 +76,9 @@ function Basics({
         value={data.photoUrl}
         wide
       />
-      <div className="resume-items">
+      <div className="cv-items">
         {data.links.map((link, index) => (
-          <div className="resume-group__link" key={link.id}>
+          <div className="cv-group__link" key={link.id}>
             <ResumeText
               label="Link name"
               onChange={(label) =>
@@ -158,14 +158,14 @@ export function ResumeContentFields({
     setSections(data.sections.map((s) => (s.id === next.id ? next : s)));
 
   return (
-    <div className="resume-panel">
+    <div className="cv-panel">
       <Basics data={data} onChange={setData} />
 
-      <section className="resume-group">
-        <header className="resume-group__head">
-          <h3 className="resume-group__title">Sections</h3>
+      <section className="cv-group">
+        <header className="cv-group__head">
+          <h3 className="cv-group__title">Sections</h3>
           {data.sections.length < MAX_SECTIONS ? (
-            <span className="resume-group__add">
+            <span className="cv-group__add">
               <OptionSelect
                 aria-label="Add a section"
                 onValueChange={(id) => {
@@ -187,7 +187,7 @@ export function ResumeContentFields({
           <Accordion
             key={section.id}
             summary={
-              <span className="resume-order">
+              <span className="cv-order">
                 <Button
                   aria-label={section.hidden ? "Show section" : "Hide section"}
                   aria-pressed={section.hidden}
@@ -219,7 +219,7 @@ export function ResumeContentFields({
             }
             title={`${section.title || "Untitled"}${section.hidden ? " (hidden)" : ""}`}
           >
-            <div className="resume-panel resume-panel--nested">
+            <div className="cv-panel cv-panel--nested">
               <ResumeText
                 label={`Title · ${KIND_LABELS[section.kind]}`}
                 onChange={(title) => setSection({ ...section, title })}

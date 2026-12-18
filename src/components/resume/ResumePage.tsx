@@ -13,8 +13,8 @@ export function ResumePage({ resume }: { resume: unknown }) {
   const doc = useMemo(() => cleanResume(resume, RESUME_THEME_IDS), [resume]);
   const { copy, print, printing } = useResumePrint(doc);
   return (
-    <div className="resume-page">
-      <div className="resume-page__bar">
+    <div className="cv-page">
+      <div className="cv-page__bar">
         <Button
           disabled={printing}
           onClick={print}

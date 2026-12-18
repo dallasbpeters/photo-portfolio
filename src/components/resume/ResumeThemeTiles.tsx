@@ -31,18 +31,18 @@ export const ResumeThemeTiles = memo(
       "--tile-width": `${page.width}in`,
     } as CSSProperties;
     return (
-      <ul className="resume-themes">
+      <ul className="cv-themes">
         {themes.map((theme) => (
           <li key={theme.id}>
             <button
               aria-pressed={theme.id === current}
-              className="resume-themes__tile"
+              className="cv-themes__tile"
               onClick={() => onPick(theme.id)}
               title={theme.blurb}
               type="button"
             >
-              <span aria-hidden className="resume-themes__frame" style={frame}>
-                <span className="resume-themes__page">
+              <span aria-hidden className="cv-themes__frame" style={frame}>
+                <span className="cv-themes__page">
                   <ResumeSheet
                     doc={{
                       data,
@@ -54,7 +54,7 @@ export const ResumeThemeTiles = memo(
                   />
                 </span>
               </span>
-              <span className="resume-themes__name">{theme.label}</span>
+              <span className="cv-themes__name">{theme.label}</span>
             </button>
           </li>
         ))}
