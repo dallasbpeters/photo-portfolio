@@ -22,6 +22,7 @@ import { PagesPanel } from "../components/admin/PagesPanel";
 import { PeoplePanel } from "../components/admin/PeoplePanel";
 import { ProposalsPanel } from "../components/admin/ProposalsPanel";
 import { RecipesPanel } from "../components/admin/RecipesPanel";
+import { ResumesPanel } from "../components/admin/ResumesPanel";
 import { ReviewsPanel } from "../components/admin/ReviewsPanel";
 import { ScriptKey } from "../components/admin/ScriptKey";
 import { SiteSettingsPanel } from "../components/admin/SiteSettingsPanel";
@@ -83,6 +84,7 @@ const SECTIONS = [
   { end: false, label: "Lightroom", to: "/admin/lightroom" },
   { end: false, label: "Pages", to: "/admin/pages" },
   { end: false, label: "Proposals", to: "/admin/proposals" },
+  { end: false, label: "Resumes", to: "/admin/resumes" },
   { end: false, label: "Reviews", to: "/admin/reviews" },
   { end: false, label: "Comments", to: "/admin/comments" },
   { end: false, label: "Invoices", to: "/admin/invoices" },
@@ -245,6 +247,8 @@ export function AdminPage() {
                 <Route element={<PagesPanel />} path="pages/:slug" />
                 <Route element={<ProposalsPanel />} path="proposals" />
                 <Route element={<ProposalsPanel />} path="proposals/:slug" />
+                <Route element={<ResumesPanel />} path="resumes" />
+                <Route element={<ResumesPanel />} path="resumes/:slug" />
                 <Route element={<ReviewsPanel />} path="reviews" />
                 <Route element={<CommentsPanel />} path="comments" />
                 <Route element={<ReviewsPanel />} path="reviews/:slug" />
