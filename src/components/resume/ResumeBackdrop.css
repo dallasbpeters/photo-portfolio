@@ -1,0 +1,77 @@
+.cv-backdrop {
+  --cv-backdrop-to: to bottom;
+  --cv-backdrop-start: calc(100% - var(--cv-backdrop-reach));
+  --cv-backdrop-full: calc(100% - var(--cv-backdrop-reach) / 2);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.cv-backdrop--edge-top {
+  --cv-backdrop-to: to top;
+}
+
+.cv-backdrop--edge-left {
+  --cv-backdrop-to: to left;
+}
+
+.cv-backdrop--edge-right {
+  --cv-backdrop-to: to right;
+}
+
+.cv-backdrop__art {
+  position: absolute;
+  inset: 0;
+}
+
+.cv-backdrop__art--blurred {
+  filter: blur(var(--cv-backdrop-edge-blur));
+  mask-image: linear-gradient(
+    var(--cv-backdrop-to),
+    transparent var(--cv-backdrop-start),
+    black var(--cv-backdrop-full)
+  );
+  transform: scale(1.08);
+}
+
+.cv-backdrop__picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--cv-backdrop-picture);
+}
+
+.cv-backdrop__glows {
+  position: absolute;
+  inset: 0;
+  filter: blur(var(--cv-backdrop-blur));
+}
+
+.cv-backdrop__glow {
+  position: absolute;
+  top: var(--cv-glow-y);
+  left: var(--cv-glow-x);
+  width: var(--cv-glow-size);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--cv-glow-color) 0%, transparent 70%);
+  border-radius: 50%;
+  opacity: var(--cv-glow-opacity);
+  translate: -50% -50%;
+}
+
+.cv-backdrop__wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--cv-backdrop-to),
+    transparent var(--cv-backdrop-start),
+    color-mix(in oklch, var(--cv-paper) var(--cv-backdrop-wash), transparent)
+      var(--cv-backdrop-full)
+  );
+}

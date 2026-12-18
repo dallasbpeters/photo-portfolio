@@ -131,6 +131,10 @@ afterEach(async () => {
 });
 
 it("edits a site component's text in a section's slot, without a CMS field", async () => {
+  // The layer list remembers what was left open in this browser, and every
+  // test file shares it. One that opened a layer with this copy's id would
+  // open it here too, and an open layer's toggle shows its kind, not "Card".
+  localStorage.removeItem("admin-open-items");
   // A copy's own words are Content mode's.
   setBuilderMode("content");
   await page.viewport(1440, 900);

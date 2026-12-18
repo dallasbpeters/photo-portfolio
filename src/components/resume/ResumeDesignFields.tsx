@@ -12,6 +12,7 @@ import {
   withSetting,
 } from "../../../config/resumeThemes";
 import { Button } from "../ui/button";
+import { ResumeBackdropFields } from "./ResumeBackdropFields";
 import {
   ResumeChoice,
   ResumeColor,
@@ -31,7 +32,13 @@ const LABELS = {
     "sidebar-right": "Side right",
     single: "One column",
   },
-  photo: { circle: "Circle", none: "None", square: "Square" },
+  panel: { card: "Cards", glass: "Glass", none: "On the page" },
+  photo: {
+    circle: "Circle",
+    none: "None",
+    rounded: "Rounded",
+    square: "Square",
+  },
   skillStyle: { inline: "Inline", list: "List", tags: "Tags" },
   titleStyle: {
     bar: "Bar",
@@ -138,6 +145,39 @@ export function ResumeDesignFields({
           <ResumeChoice label="Contact details" {...choice("contactPlace")} />
         ) : null}
         <ResumeChoice label="Photo" {...choice("photo")} />
+        {style.photo === "none" ? null : (
+          <ResumeRange
+            format={(v) => `${v.toFixed(2)} in`}
+            label="Photo size"
+            {...range("photoSize")}
+          />
+        )}
+      </section>
+
+      <ResumeBackdropFields
+        backdrop={style.backdrop}
+        hasSide={hasSide}
+        onChange={(backdrop) => set("backdrop", backdrop)}
+        palette={[style.accent, style.bandFill, style.sideFill, style.paper]}
+      />
+
+      <section className="cv-group">
+        <h3 className="cv-group__title">Sections</h3>
+        <ResumeChoice label="Panels" {...choice("panel")} />
+        {style.panel === "none" ? null : (
+          <>
+            <ResumeRange
+              format={(v) => `${v}%`}
+              label="Panel fill"
+              {...range("panelOpacity")}
+            />
+            <ResumeRange
+              format={(v) => `${v} pt`}
+              label="Corner rounding"
+              {...range("radius")}
+            />
+          </>
+        )}
       </section>
 
       <section className="cv-group">
