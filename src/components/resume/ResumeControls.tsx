@@ -17,8 +17,8 @@ export function ResumeField({
 }) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the control is the child
-    <label className={`resume-field ${wide ? "resume-field--wide" : ""}`}>
-      <span className="resume-field__label">{label}</span>
+    <label className={`cv-field ${wide ? "cv-field--wide" : ""}`}>
+      <span className="cv-field__label">{label}</span>
       {children}
     </label>
   );
@@ -66,13 +66,13 @@ export function ResumeTextArea({
   return (
     <ResumeField label={label} wide>
       <textarea
-        className="admin-control resume-field__area"
+        className="admin-control cv-field__area"
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         rows={rows}
         value={value}
       />
-      {hint ? <span className="resume-field__hint">{hint}</span> : null}
+      {hint ? <span className="cv-field__hint">{hint}</span> : null}
     </ResumeField>
   );
 }
@@ -96,9 +96,9 @@ export function ResumeRange({
 }) {
   return (
     <ResumeField label={label}>
-      <span className="resume-range">
+      <span className="cv-range">
         <input
-          className="resume-range__slider"
+          className="cv-range__slider"
           max={max}
           min={min}
           onChange={(e) => onChange(Number(e.target.value))}
@@ -106,7 +106,7 @@ export function ResumeRange({
           type="range"
           value={value}
         />
-        <output className="resume-range__value">{format(value)}</output>
+        <output className="cv-range__value">{format(value)}</output>
       </span>
     </ResumeField>
   );
@@ -127,10 +127,10 @@ export function ResumeChoice<T extends string>({
   value: T;
 }) {
   return (
-    <div className="resume-field resume-field--wide">
-      <span className="resume-field__label">{label}</span>
-      <fieldset className="resume-choice">
-        <legend className="resume-choice__legend">{label}</legend>
+    <div className="cv-field cv-field--wide">
+      <span className="cv-field__label">{label}</span>
+      <fieldset className="cv-choice">
+        <legend className="cv-choice__legend">{label}</legend>
         {options.map((option) => (
           <Button
             aria-pressed={option === value}
@@ -158,7 +158,7 @@ export function ResumeColor({
   value: string;
 }) {
   return (
-    <div className="resume-color">
+    <div className="cv-color">
       <ColorWell
         alpha={false}
         label={label}
@@ -166,7 +166,7 @@ export function ResumeColor({
         onChange={onChange}
         value={value}
       />
-      <span className="resume-color__label">{label}</span>
+      <span className="cv-color__label">{label}</span>
     </div>
   );
 }

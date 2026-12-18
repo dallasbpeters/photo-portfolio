@@ -2,7 +2,7 @@ import "./ResumeDesigner.css";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Download04Icon from "@hugeicons-pro/core-stroke-standard/Download04Icon";
 import { useMemo, useState } from "react";
-import { cleanResume, type ResumeDoc } from "../../../config/resume";
+import { cleanResume, type ResumeDoc } from "../../../config/resumePage";
 import { RESUME_THEME_IDS, themeOf } from "../../../config/resumeThemes";
 import { Button } from "../ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
@@ -28,8 +28,8 @@ export function ResumeDesigner({
   const changed = Object.keys(doc.style).length;
 
   return (
-    <div className="resume-designer">
-      <div className="resume-designer__panel">
+    <div className="cv-designer">
+      <div className="cv-designer__panel">
         <Tabs defaultValue="content">
           <TabsList>
             <TabsTrigger value="content">Content</TabsTrigger>
@@ -44,9 +44,9 @@ export function ResumeDesigner({
         </Tabs>
       </div>
 
-      <div className="resume-designer__stage">
-        <div className="resume-designer__bar">
-          <p className="resume-designer__status">
+      <div className="cv-designer__stage">
+        <div className="cv-designer__bar">
+          <p className="cv-designer__status">
             {themeOf(doc.theme).label}
             {changed > 0 ? `, ${changed} changed` : ""} ·{" "}
             {pages === 1 ? "1 page" : `${pages} pages`}

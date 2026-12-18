@@ -2,7 +2,7 @@
  * Off screen but laid out, so the copy can be measured before it prints:
  * display: none would give it no height to measure.
  */
-.resume-print {
+.cv-print {
   position: fixed;
   top: 0;
   left: -200vw;
@@ -11,7 +11,7 @@
 }
 
 @media print {
-  body > :not(.resume-print) {
+  body > :not(.cv-print) {
     display: none !important;
   }
 
@@ -21,24 +21,24 @@
     background: none;
   }
 
-  .resume-print {
+  .cv-print {
     position: static;
     visibility: visible;
     print-color-adjust: exact;
   }
 
   /* A hair under the page, or rounding can start a blank second page. */
-  .resume-print:not(.resume-print--multi) .resume-sheet {
-    min-height: calc(var(--resume-page-height) - 2px);
+  .cv-print:not(.cv-print--multi) .cv-sheet {
+    min-height: calc(var(--cv-page-height) - 2px);
   }
 
-  .resume-print--multi {
-    .resume-sheet {
-      min-height: calc(var(--resume-page-height) - var(--resume-margin));
+  .cv-print--multi {
+    .cv-sheet {
+      min-height: calc(var(--cv-page-height) - var(--cv-margin));
     }
 
-    .resume-sheet__body,
-    .resume-sheet__body > * {
+    .cv-sheet__body,
+    .cv-sheet__body > * {
       padding-bottom: 0;
     }
   }
