@@ -1,6 +1,6 @@
 import "./ResumePreview.css";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { PAGE_SIZES, type ResumeDoc } from "../../../config/resume";
+import { PAGE_SIZES, type ResumeDoc } from "../../../config/resumePage";
 import { ResumeSheet } from "./ResumeSheet";
 
 const PX_PER_INCH = 96;

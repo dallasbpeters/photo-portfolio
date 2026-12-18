@@ -10,7 +10,7 @@ import {
   type ResumeSection,
   type ResumeStyle,
   skillsOf,
-} from "../../../config/resume";
+} from "../../../config/resumePage";
 import { resolveResumeStyle } from "../../../config/resumeThemes";
 import { findFont } from "../../../config/theme";
 import { loadFont } from "../../theme/fonts";

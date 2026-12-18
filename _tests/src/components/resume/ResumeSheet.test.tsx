@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { ResumeDoc } from "../../../../config/resume";
+import type { ResumeDoc } from "../../../../config/resumePage";
 import { sampleResume } from "../../../../config/resumeSample";
 import { RESUME_THEMES } from "../../../../config/resumeThemes";
 import { ResumeSheet } from "../../../../src/components/resume/ResumeSheet";

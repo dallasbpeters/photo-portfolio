@@ -3,7 +3,7 @@ import {
   PAGE_SIZES,
   type ResumeData,
   type ResumePageSize,
-} from "../../../config/resume";
+} from "../../../config/resumePage";
 import type { ResumeTheme } from "../../../config/resumeThemes";
 import { ResumeSheet } from "./ResumeSheet";
 

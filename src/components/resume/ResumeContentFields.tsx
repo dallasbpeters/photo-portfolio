@@ -9,7 +9,7 @@ import {
   type ResumeData,
   type ResumeDoc,
   type ResumeSection,
-} from "../../../config/resume";
+} from "../../../config/resumePage";
 import { SECTION_TEMPLATES, sectionFrom } from "../../../config/resumeSample";
 import { resolveResumeStyle } from "../../../config/resumeThemes";
 import { Accordion } from "../ui/accordion";

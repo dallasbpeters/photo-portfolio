@@ -1,4 +1,4 @@
-import type { ResumeDoc, ResumeStyle } from "./resume.js";
+import type { ResumeDoc, ResumeStyle } from "./resumePage.js";
 
 /**
  * The resume designer's starting points. Each sets every setting, so a theme

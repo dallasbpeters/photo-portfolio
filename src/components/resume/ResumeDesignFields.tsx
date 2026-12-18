@@ -5,7 +5,7 @@ import {
   type ResumeStyle,
   STYLE_CHOICES,
   STYLE_RANGES,
-} from "../../../config/resume";
+} from "../../../config/resumePage";
 import {
   RESUME_THEMES,
   resolveResumeStyle,

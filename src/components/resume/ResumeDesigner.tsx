@@ -2,7 +2,7 @@ import "./ResumeDesigner.css";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Download04Icon from "@hugeicons-pro/core-stroke-standard/Download04Icon";
 import { useMemo, useState } from "react";
-import { cleanResume, type ResumeDoc } from "../../../config/resume";
+import { cleanResume, type ResumeDoc } from "../../../config/resumePage";
 import { RESUME_THEME_IDS, themeOf } from "../../../config/resumeThemes";
 import { Button } from "../ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";

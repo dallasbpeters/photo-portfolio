@@ -8,7 +8,7 @@ import {
   MAX_ITEMS,
   type ResumeItem,
   type ResumeSection,
-} from "../../../config/resume";
+} from "../../../config/resumePage";
 import { Button } from "../ui/button";
 import { ResumeText, ResumeTextArea } from "./ResumeControls";
 

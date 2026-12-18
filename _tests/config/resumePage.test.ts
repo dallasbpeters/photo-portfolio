@@ -11,7 +11,7 @@ import {
   STYLE_COLORS,
   STYLE_RANGES,
   skillsOf,
-} from "../../config/resume";
+} from "../../config/resumePage";
 import { SECTION_TEMPLATES, sampleResume } from "../../config/resumeSample";
 import {
   RESUME_THEME_IDS,

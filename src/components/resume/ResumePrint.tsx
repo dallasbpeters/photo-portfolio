@@ -1,7 +1,7 @@
 import "./ResumePrint.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PAGE_SIZES, type ResumeDoc } from "../../../config/resume";
+import { PAGE_SIZES, type ResumeDoc } from "../../../config/resumePage";
 import { resolveResumeStyle } from "../../../config/resumeThemes";
 import { ResumeSheet } from "./ResumeSheet";
 
