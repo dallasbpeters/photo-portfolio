@@ -157,7 +157,10 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
     );
   await expect.poll(row).toBeTruthy();
   await act(() => row()?.click());
-  await expect.poll(cardToggle).toBeTruthy();
+  await expect.poll(() => row()?.getAttribute("aria-pressed")).toBe("true");
+  // The section's fields build its slot's component list after the pick,
+  // which on a busy run takes longer than a poll's default second.
+  await expect.poll(cardToggle, { timeout: 10_000 }).toBeTruthy();
   const toggle = cardToggle();
   await act(() => toggle?.click());
   await expect.element(page.getByText("Component: Card")).toBeVisible();
@@ -170,4 +173,4 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
     .poll(() => slotted()?.instance?.overrides?.title)
     .toEqual({ text: "Ours" });
   expect(slotted()?.group?.elements[0]?.text).toBe("Ours");
-});
+}, 30_000);
