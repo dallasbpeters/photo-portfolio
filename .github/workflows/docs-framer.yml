@@ -1,0 +1,59 @@
+name: Docs Framer components
+
+# Every night, puts the viaskai Framer project's code into the components
+# site's Framer pages (docs/components-site/framer): newer code into the pages
+# that document it, and a page of its own for a new code file. Reads the
+# project through Framer's Server API with the FRAMER_API_KEY secret, and
+# commits only when a page changed; Mintlify deploys from that commit.
+on:
+  schedule:
+    # 2 AM Central (8:00 UTC).
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs-framer
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Only the Framer client is needed, so it is installed on its own
+      # instead of the app's dependencies.
+      - name: Install the Framer Server API client
+        run: npm install --prefix /tmp/framer-sync --no-save --no-audit --no-fund framer-api@5
+
+      - name: Sync the Framer pages
+        run: node scripts/docs-framer.mjs
+        env:
+          FRAMER_API_KEY: ${{ secrets.FRAMER_API_KEY }}
+          FRAMER_API_MODULE: /tmp/framer-sync/node_modules/framer-api/dist/index.js
+
+      - name: Commit changed pages
+        run: |
+          git add docs/components-site scripts/docs-framer.json
+          if git diff --cached --quiet; then
+            echo "No Framer changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: sync Framer components"
+          # main moves often; replay this commit on top of it and retry
+          # instead of failing the run when another push got there first.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main || { git rebase --abort; exit 1; }
+            git push && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
