@@ -12,6 +12,7 @@
  * changed, and "Reset to theme" is only a matter of dropping the changes.
  */
 
+import { cleanBackdrop, type ResumeBackdrop } from "./resumeBackdrop.js";
 import { isHexColor } from "./theme.js";
 
 export type ResumeLayout =
@@ -24,7 +25,8 @@ export type ResumeTitleStyle = "caps" | "rule" | "bar" | "plain";
 export type ResumeDateStyle = "right" | "below" | "column";
 export type ResumeSkillStyle = "tags" | "list" | "inline";
 export type ResumeBullet = "dot" | "dash" | "none";
-export type ResumePhoto = "none" | "circle" | "square";
+export type ResumePhoto = "none" | "circle" | "rounded" | "square";
+export type ResumePanel = "none" | "glass" | "card";
 export type ResumeContactPlace = "header" | "side";
 export type ResumePageSize = "letter" | "a4";
 export type ResumeSectionKind = "entries" | "skills" | "list" | "text";
@@ -33,6 +35,8 @@ export type ResumeColumn = "main" | "side";
 /** Every setting a theme sets and a resume may change. */
 export interface ResumeStyle {
   accent: string;
+  /** What the page is drawn over (config/resumeBackdrop.ts). */
+  backdrop: ResumeBackdrop;
   bandFill: string;
   bandInk: string;
   /** Body text size, in points. */
@@ -52,8 +56,16 @@ export interface ResumeStyle {
   muted: string;
   /** The name's size, in points. */
   nameSize: number;
+  /** How sections sit on the page: on it, on frosted glass, or on cards. */
+  panel: ResumePanel;
+  /** How much paper shows through a section's glass or card, 0–100. */
+  panelOpacity: number;
   paper: string;
   photo: ResumePhoto;
+  /** The photo's width, in inches. */
+  photoSize: number;
+  /** Corner rounding for panels, tags and the band, in points. */
+  radius: number;
   sideFill: string;
   sideInk: string;
   /** The side column's share of the page, in percent. */
@@ -133,7 +145,10 @@ export const STYLE_RANGES = {
   headingWeight: { max: 900, min: 300, step: 100 },
   lineHeight: { max: 1.9, min: 1.05, step: 0.05 },
   margin: { max: 1.25, min: 0.3, step: 0.05 },
-  nameSize: { max: 64, min: 16, step: 1 },
+  nameSize: { max: 96, min: 16, step: 1 },
+  panelOpacity: { max: 100, min: 0, step: 5 },
+  photoSize: { max: 2.2, min: 0.5, step: 0.05 },
+  radius: { max: 28, min: 0, step: 1 },
   sideWidth: { max: 45, min: 20, step: 1 },
   spacing: { max: 1.8, min: 0.5, step: 0.05 },
 } as const satisfies Partial<
@@ -147,7 +162,8 @@ export const STYLE_CHOICES = {
   dateStyle: ["right", "below", "column"],
   header: ["left", "center", "band"],
   layout: ["single", "gutter", "sidebar-left", "sidebar-right"],
-  photo: ["none", "circle", "square"],
+  panel: ["none", "glass", "card"],
+  photo: ["none", "circle", "rounded", "square"],
   skillStyle: ["tags", "list", "inline"],
   titleStyle: ["caps", "rule", "bar", "plain"],
 } as const satisfies Partial<Record<keyof ResumeStyle, readonly string[]>>;
@@ -268,6 +284,9 @@ export const cleanStyle = (raw: unknown): Partial<ResumeStyle> => {
     if (typeof source[key] === "string" && source[key]) {
       style[key] = (source[key] as string).slice(0, 120);
     }
+  }
+  if (source.backdrop && typeof source.backdrop === "object") {
+    style.backdrop = cleanBackdrop(source.backdrop);
   }
   return style as Partial<ResumeStyle>;
 };

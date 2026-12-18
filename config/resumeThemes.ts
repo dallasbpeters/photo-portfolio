@@ -1,3 +1,4 @@
+import { NO_BACKDROP, studioPicture } from "./resumeBackdrop.js";
 import type { ResumeDoc, ResumeStyle } from "./resumePage.js";
 
 /**
@@ -13,6 +14,7 @@ export interface ResumeTheme {
 
 const BASE: ResumeStyle = {
   accent: "#1f1f1f",
+  backdrop: NO_BACKDROP,
   bandFill: "#1f1f1f",
   bandInk: "#ffffff",
   baseSize: 9.5,
@@ -29,8 +31,12 @@ const BASE: ResumeStyle = {
   margin: 0.7,
   muted: "#6b6b6b",
   nameSize: 28,
+  panel: "none",
+  panelOpacity: 70,
   paper: "#ffffff",
   photo: "none",
+  photoSize: 0.95,
+  radius: 4,
   sideFill: "#f3f3f1",
   sideInk: "#1f1f1f",
   sideWidth: 31,
@@ -176,6 +182,71 @@ export const RESUME_THEMES: ResumeTheme[] = [
       titleStyle: "rule",
     },
   },
+  {
+    blurb: "Soft color glows behind frosted-glass sections, in Manrope.",
+    id: "aurora",
+    label: "Aurora",
+    style: {
+      ...BASE,
+      accent: "#5b45d6",
+      backdrop: {
+        ...NO_BACKDROP,
+        blur: 96,
+        glows: [
+          { color: "#8f7bff", id: "a1", opacity: 70, size: 90, x: 92, y: 4 },
+          { color: "#4fd1c5", id: "a2", opacity: 55, size: 70, x: 6, y: 34 },
+          { color: "#ff9bc4", id: "a3", opacity: 45, size: 80, x: 70, y: 98 },
+        ],
+      },
+      bodyFont: "manrope",
+      headingFont: "manrope",
+      headingWeight: 800,
+      ink: "#17142b",
+      muted: "#5c5873",
+      nameSize: 38,
+      panel: "glass",
+      panelOpacity: 55,
+      paper: "#f7f6fb",
+      photo: "circle",
+      radius: 14,
+      skillStyle: "tags",
+      titleStyle: "plain",
+    },
+  },
+  {
+    blurb: "A Studio gradient across the top that blurs away into the page.",
+    id: "studio",
+    label: "Studio",
+    style: {
+      ...BASE,
+      accent: "#ff6a3d",
+      backdrop: {
+        ...NO_BACKDROP,
+        area: "page",
+        edge: "bottom",
+        edgeBlur: 28,
+        edgeReach: 75,
+        picture: studioPicture("mesh", {
+          colors: "#ffb38a,#ff6a3d,#ffd9a0,#f6c2d4,#fbf8f4",
+          grain: 10,
+        }),
+        wash: 100,
+      },
+      bandInk: "#ffffff",
+      bodyFont: "dm-sans",
+      header: "left",
+      headingFont: "space-grotesk",
+      headingWeight: 700,
+      ink: "#181512",
+      muted: "#615a53",
+      nameSize: 48,
+      paper: "#fbf8f4",
+      radius: 10,
+      sideFill: "#fbf8f4",
+      skillStyle: "tags",
+      titleStyle: "bar",
+    },
+  },
 ];
 
 export const RESUME_THEME_IDS = RESUME_THEMES.map((t) => t.id);
@@ -195,7 +266,7 @@ export const withSetting = <K extends keyof ResumeStyle>(
   value: ResumeStyle[K]
 ): Partial<ResumeStyle> => {
   const next = { ...doc.style };
-  if (themeOf(doc.theme).style[key] === value) {
+  if (JSON.stringify(themeOf(doc.theme).style[key]) === JSON.stringify(value)) {
     delete next[key];
   } else {
     next[key] = value;
