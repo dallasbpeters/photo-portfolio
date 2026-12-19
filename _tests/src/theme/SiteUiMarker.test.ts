@@ -12,5 +12,8 @@ it("leaves the admin and the client area in their own look", () => {
   expect(isSitePath("/admin")).toBe(false);
   expect(isSitePath("/admin/brand-kits")).toBe(false);
   expect(isSitePath("/shared")).toBe(false);
-  expect(isSitePath("/shared/anything")).toBe(false);
+});
+
+it("keeps a brand's guide page dressed as before", () => {
+  expect(isSitePath("/shared/brand/k1")).toBe(true);
 });
