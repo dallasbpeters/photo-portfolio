@@ -3,7 +3,6 @@ import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
 import MagicWand01Icon from "@hugeicons-pro/core-stroke-standard/MagicWand01Icon";
 import Search01Icon from "@hugeicons-pro/core-stroke-standard/Search01Icon";
 import SparklesIcon from "@hugeicons-pro/core-stroke-standard/SparklesIcon";
-import { Boxes } from "lucide-react";
 import { motion } from "motion/react";
 import {
   type RefObject,
@@ -22,12 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { NodeTypeId } from "../../../config/nodeTypes";
-import { useActiveBrand } from "../../boards/brand/ActiveBrand";
 import type { BrandComponent } from "../../boards/components/model";
-import { rememberComponents } from "../../boards/components/store";
-import { componentsApi } from "../../boards/creative/components/componentsApi";
 import { defaultPrompt } from "../../boards/defaultPrompt";
-import { pickDriveImages } from "../../boards/io/googleDrive";
 import { newItemId } from "../../boards/io/newItemId";
 import {
   ALL_SHADERS,
@@ -49,6 +44,8 @@ import type { BoardSource, Element, Photo } from "../../types";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { CollectionsTab } from "./CollectionsTab";
+import { ComponentsTab } from "./ComponentsTab";
+import { DriveTab } from "./DriveTab";
 import { ElementsTab } from "./ElementsTab";
 import { IconTab } from "./IconTab";
 
@@ -333,81 +330,6 @@ export function BoardInsertPanel({
         {tab === "icon" ? <IconTab onAdd={onAddExternal} /> : null}
       </div>
     </motion.div>
-  );
-}
-
-function ComponentsTab({
-  onAdd,
-}: {
-  onAdd: (component: BrandComponent) => void;
-}) {
-  const kitId = useActiveBrand()?.kit?.id;
-  const [components, setComponents] = useState<BrandComponent[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setComponents([]);
-    if (!kitId) {
-      setLoading(false);
-      return;
-    }
-    let alive = true;
-    setLoading(true);
-    componentsApi
-      .list(kitId)
-      .then((list) => {
-        if (alive) {
-          setComponents(list);
-          rememberComponents(list);
-        }
-      })
-      .catch((error: unknown) => {
-        if (alive) {
-          toast.error(
-            error instanceof Error ? error.message : "Couldn't load components"
-          );
-        }
-      })
-      .finally(() => {
-        if (alive) {
-          setLoading(false);
-        }
-      });
-    return () => {
-      alive = false;
-    };
-  }, [kitId]);
-
-  return (
-    <div className="space-y-2">
-      {kitId ? null : (
-        <p className="text-board-ink/50 text-micro-md">
-          Choose a brand to use its saved components.
-        </p>
-      )}
-      {loading ? (
-        <p className="text-board-ink/50 text-micro-md">Loading components…</p>
-      ) : null}
-      {kitId && !loading && components.length === 0 ? (
-        <p className="text-board-ink/50 text-micro-md">
-          This brand has no saved components yet.
-        </p>
-      ) : null}
-      {components.map((component) => (
-        <button
-          className="flex min-h-10 w-full items-center gap-2 border-board-ink/10 border-b px-2 text-left text-board-ink hover:bg-board-ink/5"
-          key={component.id}
-          onClick={() => onAdd(component)}
-          type="button"
-        >
-          <Boxes aria-hidden size={15} />
-          <span className="min-w-0 flex-1 truncate">{component.name}</span>
-          <span className="text-board-ink/45 text-micro-xs">
-            {Math.round(component.width)} × {Math.round(component.height)}
-          </span>
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -713,50 +635,6 @@ function UnsplashTab({
         </p>
       ) : null}
     </>
-  );
-}
-
-/**
- * Picking images out of Google Drive.
- *
- * The button is the whole interface: Google's own picker is the browser, which
- * is what lets this ask only for the files you choose rather than for your
- * whole Drive. The files are copied here, so a board keeps working if the
- * original moves.
- */
-function DriveTab({ onAdd }: { onAdd: (files: File[]) => void }) {
-  const [isPicking, setIsPicking] = useState(false);
-
-  const pick = async () => {
-    setIsPicking(true);
-    try {
-      const files = await pickDriveImages();
-      if (files.length > 0) {
-        onAdd(files);
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not open Drive");
-    } finally {
-      setIsPicking(false);
-    }
-  };
-
-  return (
-    <div className="space-y-2">
-      <Button
-        disabled={isPicking}
-        fullWidth
-        onClick={() => void pick()}
-        type="button"
-        variant="ghost"
-      >
-        {isPicking ? "Waiting for Google…" : "Choose from Drive"}
-      </Button>
-      <p className="text-board-ink/35 text-micro-xs leading-relaxed">
-        Only the files you pick are shared with this site. They are copied here,
-        so a board keeps working if the original moves.
-      </p>
-    </div>
   );
 }
 
