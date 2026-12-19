@@ -113,13 +113,31 @@ it("shows the studio the clients' rating and sends nothing", async () => {
     <BrandLogoSelection kitId="k1" own={false} />
   );
   await vi.waitFor(() =>
-    expect(host.textContent).toContain("Client rating: 3.5/5 · 2 ratings")
+    expect(host.textContent).toContain("3.5 of 5 · 2 ratings")
   );
+  expect(host.textContent).toContain("Selected by0 clients");
+  // Nothing to press: the studio reads the answers and gives none.
   expect(host.querySelector("textarea")).toBeNull();
-  expect(host.querySelector(".logo-selection__star")).toBeNull();
-  const select = host.querySelector<HTMLButtonElement>("li button");
-  expect(select?.disabled).toBe(true);
+  expect(host.querySelector("li button")).toBeNull();
   expect(clientBrandsApi.logoFeedback).not.toHaveBeenCalled();
+});
+
+it("takes a rating away when it is pressed again, and counts the chosen", async () => {
+  const host = draw(
+    {
+      comments: [],
+      options: [option("a", { rating: 4, selected: true }), option("b")],
+    },
+    <BrandLogoSelection kitId="k1" own />
+  );
+  await vi.waitFor(() => expect(host.textContent).toContain("1 of 2 selected"));
+  expect(host.textContent).toContain("4 of 5");
+  await page.getByRole("button", { name: "Rate Logo a 4 out of 5" }).click();
+  await vi.waitFor(() =>
+    expect(clientBrandsApi.logoFeedback).toHaveBeenCalledWith("k1", "a", {
+      rating: null,
+    })
+  );
 });
 
 it("says so when the studio has offered nothing yet", async () => {

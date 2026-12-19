@@ -21,6 +21,15 @@ type Logo = Pick<LogoEntry, "label" | "url">;
 
 const RATINGS = [1, 2, 3, 4, 5] as const;
 
+const DAY = new Intl.DateTimeFormat(undefined, {
+  day: "numeric",
+  month: "short",
+});
+
+/** "2 clients" or "1 client": a count with its word. */
+const counted = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`;
+
 /** The studio curates which saved kit logos clients can review. */
 export function BrandLogoSelectionAdmin({
   kitId,
@@ -173,7 +182,7 @@ export function BrandLogoSelection({
 
   const feedback = async (
     option: BrandLogoOption,
-    next: { rating?: number; selected?: boolean }
+    next: { rating?: number | null; selected?: boolean }
   ) => {
     if (!own) {
       return;
@@ -211,9 +220,16 @@ export function BrandLogoSelection({
         <div>
           <h2 className="client-area__title">Logo selection</h2>
           <p className="client-portal__note">
-            Choose the marks you want to use, rate each option, and leave a
-            comment for the studio.
+            {own
+              ? "Select the logos you want to use, rate each one, and leave a comment. Your answers are saved as you make them."
+              : "What the brand's clients selected, how they rated each logo, and what they said."}
           </p>
+          {own && data?.options.length ? (
+            <p aria-live="polite" className="logo-selection__count">
+              {data.options.filter((option) => option.selected).length} of{" "}
+              {data.options.length} selected
+            </p>
+          ) : null}
         </div>
       </header>
       {error ? (
@@ -256,7 +272,10 @@ function LogoOptionCard({
 }: {
   comments: BrandLogoComment[];
   onComment: (body: string) => Promise<boolean>;
-  onFeedback: (next: { rating?: number; selected?: boolean }) => Promise<void>;
+  onFeedback: (next: {
+    rating?: number | null;
+    selected?: boolean;
+  }) => Promise<void>;
   option: BrandLogoOption;
   own: boolean;
 }) {
@@ -276,8 +295,14 @@ function LogoOptionCard({
     setSaving(false);
   };
 
+  const replies = comments.filter((item) => item.parentId);
+  const name = option.label || "Logo option";
+
   return (
-    <li className="logo-selection__item">
+    <li
+      className="logo-selection__item"
+      data-selected={own && option.selected ? "" : undefined}
+    >
       <figure className="logo-selection__figure">
         <img
           alt={option.label}
@@ -286,58 +311,83 @@ function LogoOptionCard({
           src={option.url}
           width={640}
         />
-        <figcaption>{option.label || "Logo option"}</figcaption>
+        <figcaption>{name}</figcaption>
       </figure>
-      <Button
-        aria-pressed={option.selected}
-        disabled={!own}
-        onClick={() => void onFeedback({ selected: !option.selected })}
-        type="button"
-        variant={option.selected ? "default" : "outline"}
-      >
-        {option.selected ? <Check aria-hidden size={16} /> : null}
-        {option.selected ? "Selected" : "Select this logo"}
-      </Button>
       {own ? (
-        <fieldset className="logo-selection__rating">
-          <legend>Your rating</legend>
-          {RATINGS.map((rating) => (
-            <button
-              aria-label={`Rate ${option.label} ${rating} out of 5`}
-              aria-pressed={option.rating === rating}
-              className="logo-selection__star"
-              key={rating}
-              onClick={() => void onFeedback({ rating })}
-              type="button"
-            >
-              <Star
-                aria-hidden
-                fill={
-                  option.rating !== null && rating <= option.rating
-                    ? "currentColor"
-                    : "none"
+        <>
+          <Button
+            aria-pressed={option.selected}
+            onClick={() => void onFeedback({ selected: !option.selected })}
+            type="button"
+            variant={option.selected ? "default" : "outline"}
+          >
+            {option.selected ? <Check aria-hidden size={16} /> : null}
+            {option.selected ? "Selected" : "Select this logo"}
+          </Button>
+          <fieldset className="logo-selection__rating">
+            <legend>Your rating</legend>
+            {RATINGS.map((rating) => (
+              <button
+                aria-label={`Rate ${name} ${rating} out of 5`}
+                aria-pressed={option.rating === rating}
+                className="logo-selection__star"
+                key={rating}
+                // The rating they gave, pressed again, takes it away.
+                onClick={() =>
+                  void onFeedback({
+                    rating: option.rating === rating ? null : rating,
+                  })
                 }
-                size={18}
-              />
-            </button>
-          ))}
-        </fieldset>
+                type="button"
+              >
+                <Star
+                  aria-hidden
+                  fill={
+                    option.rating !== null && rating <= option.rating
+                      ? "currentColor"
+                      : "none"
+                  }
+                  size={20}
+                />
+              </button>
+            ))}
+            <span className="logo-selection__rating-value">
+              {option.rating === null ? "Not rated" : `${option.rating} of 5`}
+            </span>
+          </fieldset>
+        </>
       ) : (
-        // The studio's preview has no rating of its own: it reads the clients'.
-        <p className="client-portal__note">
-          {option.ratingCount > 0
-            ? `Client rating: ${option.ratingAverage}/5 · ${option.ratingCount} ratings`
-            : "No client ratings yet"}
-        </p>
+        // The studio's preview has no answer of its own: it reads the clients'.
+        <dl className="logo-selection__totals">
+          <div>
+            <dt>Selected by</dt>
+            <dd>{counted(option.selectionCount, "client")}</dd>
+          </div>
+          <div>
+            <dt>Rating</dt>
+            <dd>
+              {option.ratingCount > 0
+                ? `${option.ratingAverage} of 5 · ${counted(option.ratingCount, "rating")}`
+                : "None yet"}
+            </dd>
+          </div>
+        </dl>
       )}
       <div className="logo-selection__discussion">
-        <h3 className="client-portal__name">Comments</h3>
+        <h3 className="logo-selection__heading">Comments</h3>
+        {comments.length === 0 ? (
+          <p className="client-portal__note">No comments yet.</p>
+        ) : null}
         {comments.map((item) => (
-          <article className="logo-selection__comment" key={item.id}>
+          <article
+            className="logo-selection__comment"
+            data-reply={replies.includes(item) ? "" : undefined}
+            key={item.id}
+          >
             <p className="logo-selection__comment-byline">
               <strong>{item.author}</strong>
               <time dateTime={item.createdAt}>
-                {new Date(item.createdAt).toLocaleDateString()}
+                {DAY.format(new Date(item.createdAt))}
               </time>
             </p>
             <p>{item.body}</p>
@@ -346,23 +396,26 @@ function LogoOptionCard({
         {own ? (
           <form className="logo-selection__comment-form" onSubmit={submit}>
             <label className="sr-only" htmlFor={`logo-comment-${option.id}`}>
-              Comment on {option.label}
+              Comment on {name}
             </label>
             <textarea
               id={`logo-comment-${option.id}`}
               maxLength={MAX_COMMENT_BODY}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="What do you like or want changed?"
+              placeholder="What do you like, or want changed?"
+              rows={3}
               value={draft}
             />
-            <Button
-              disabled={saving || !draft.trim()}
-              size="sm"
-              type="submit"
-              variant="outline"
-            >
-              {saving ? "Sending…" : "Add comment"}
-            </Button>
+            <div className="logo-selection__comment-send">
+              <Button
+                disabled={saving || !draft.trim()}
+                size="sm"
+                type="submit"
+                variant="outline"
+              >
+                {saving ? "Sending…" : "Add comment"}
+              </Button>
+            </div>
           </form>
         ) : null}
       </div>

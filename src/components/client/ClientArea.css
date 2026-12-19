@@ -39,6 +39,23 @@
   margin-inline-start: auto;
 }
 
+/* On a phone every section and the brand stay in view: the row wraps, with
+   the brand on a line of its own, and gives up its place at the top. */
+@media (width < 40rem) {
+  .client-area__nav {
+    position: static;
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .client-area__pick,
+  .client-area__brand-name {
+    flex: 1 0 100%;
+    order: -1;
+    margin-inline-start: 0;
+  }
+}
+
 .client-area__brand-name {
   flex: 0 0 auto;
   margin-inline-start: auto;

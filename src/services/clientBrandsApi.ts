@@ -92,7 +92,7 @@ export const clientBrandsApi = {
   logoFeedback: (
     kitId: string,
     optionId: string,
-    change: { rating?: number; selected?: boolean }
+    change: { rating?: number | null; selected?: boolean }
   ) =>
     call<{ ok: true }>("collections", "Could not save your logo feedback", {
       action: "portal.logoFeedback",
