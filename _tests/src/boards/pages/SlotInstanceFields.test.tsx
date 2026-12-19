@@ -53,9 +53,13 @@ const cardFrame: BoardItem = {
   y: 0,
   z: 0,
 };
+// An id no other test uses. Whether a layer's fields are open is remembered
+// in localStorage by the layer's id, and every test file shares that storage:
+// ConceptWords.test opens a layer called "copy", and when it ran first this
+// one's row arrived open, without the summary ("Card") it is found by.
 const instance = createInstance(
   { id: "card", info: { name: "Card" }, page: cardPage },
-  "copy"
+  "slot-instance-fields-copy"
 );
 const home: BoardItem = {
   ...BLANK_ITEM,
