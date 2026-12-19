@@ -15,6 +15,7 @@ import { SocialBrandSync } from "../../boards/brand/SocialBrandSync";
 import { FloatingTools } from "../../boards/canvas/FloatingTools";
 import { useColorVarsDoc } from "../../boards/colorVars/ColorVarsContext";
 import { BoardLayerProviders } from "../../boards/components/BoardComponentMaker";
+import { newInstance } from "../../boards/components/model";
 import type { DrawStyle } from "../../boards/drawing/DrawToolbar";
 import {
   DEFAULT_STROKE,
@@ -547,6 +548,16 @@ function BoardEditorBody({
               <BoardInsertPanel
                 initialTab={pickAt}
                 key={pickAt}
+                onAddComponent={(component) => {
+                  const instance = newInstance(
+                    component,
+                    dropPoint(items, component.width, component.height),
+                    items
+                  );
+                  change([...items, instance]);
+                  selection.select([instance.id]);
+                  setIsPicking(false);
+                }}
                 onAddElement={(element) => {
                   addElement(element);
                   setIsPicking(false);

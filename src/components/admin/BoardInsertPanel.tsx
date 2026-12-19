@@ -3,6 +3,7 @@ import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
 import MagicWand01Icon from "@hugeicons-pro/core-stroke-standard/MagicWand01Icon";
 import Search01Icon from "@hugeicons-pro/core-stroke-standard/Search01Icon";
 import SparklesIcon from "@hugeicons-pro/core-stroke-standard/SparklesIcon";
+import { Boxes } from "lucide-react";
 import { motion } from "motion/react";
 import {
   type RefObject,
@@ -21,6 +22,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { NodeTypeId } from "../../../config/nodeTypes";
+import { useActiveBrand } from "../../boards/brand/ActiveBrand";
+import type { BrandComponent } from "../../boards/components/model";
+import { rememberComponents } from "../../boards/components/store";
+import { componentsApi } from "../../boards/creative/components/componentsApi";
 import { defaultPrompt } from "../../boards/defaultPrompt";
 import { pickDriveImages } from "../../boards/io/googleDrive";
 import { newItemId } from "../../boards/io/newItemId";
@@ -59,6 +64,7 @@ export interface ExternalImage {
 interface BoardInsertPanelProps {
   /** Which source to open on, for a panel opened *at* something. */
   initialTab?: InsertTab;
+  onAddComponent: (component: BrandComponent) => void;
   /** Places a saved style on the canvas as an Element node. */
   onAddElement: (element: Element) => void;
   onAddExternal: (image: ExternalImage) => void;
@@ -79,6 +85,7 @@ interface BoardInsertPanelProps {
 
 export type InsertTab =
   | "elements"
+  | "components"
   | "yours"
   | "collections"
   | "drive"
@@ -94,6 +101,7 @@ const TABS: { id: InsertTab; label: string }[] = [
   // First, and deliberately: a style you have already found and named beats
   // going looking for the same look again.
   { id: "elements", label: "Elements" },
+  { id: "components", label: "Components" },
   { id: "yours", label: "Your photos" },
   { id: "collections", label: "Collections" },
   { id: "drive", label: "Google Drive" },
@@ -122,6 +130,7 @@ const SCHEME_AND_HOST = /^https?:\/\/[^/]+\//;
  */
 export function BoardInsertPanel({
   initialTab,
+  onAddComponent,
   onAddElement,
   onAddExternal,
   onAddFiles,
@@ -228,6 +237,8 @@ export function BoardInsertPanel({
       <div className="min-h-0 flex-1 overflow-y-auto p-3" ref={scrollRootRef}>
         {tab === "elements" ? <ElementsTab onAdd={onAddElement} /> : null}
 
+        {tab === "components" ? <ComponentsTab onAdd={onAddComponent} /> : null}
+
         {tab === "yours" ? (
           <>
             {photos.length === 0 ? (
@@ -322,6 +333,81 @@ export function BoardInsertPanel({
         {tab === "icon" ? <IconTab onAdd={onAddExternal} /> : null}
       </div>
     </motion.div>
+  );
+}
+
+function ComponentsTab({
+  onAdd,
+}: {
+  onAdd: (component: BrandComponent) => void;
+}) {
+  const kitId = useActiveBrand()?.kit?.id;
+  const [components, setComponents] = useState<BrandComponent[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setComponents([]);
+    if (!kitId) {
+      setLoading(false);
+      return;
+    }
+    let alive = true;
+    setLoading(true);
+    componentsApi
+      .list(kitId)
+      .then((list) => {
+        if (alive) {
+          setComponents(list);
+          rememberComponents(list);
+        }
+      })
+      .catch((error: unknown) => {
+        if (alive) {
+          toast.error(
+            error instanceof Error ? error.message : "Couldn't load components"
+          );
+        }
+      })
+      .finally(() => {
+        if (alive) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [kitId]);
+
+  return (
+    <div className="space-y-2">
+      {kitId ? null : (
+        <p className="text-board-ink/50 text-micro-md">
+          Choose a brand to use its saved components.
+        </p>
+      )}
+      {loading ? (
+        <p className="text-board-ink/50 text-micro-md">Loading components…</p>
+      ) : null}
+      {kitId && !loading && components.length === 0 ? (
+        <p className="text-board-ink/50 text-micro-md">
+          This brand has no saved components yet.
+        </p>
+      ) : null}
+      {components.map((component) => (
+        <button
+          className="flex min-h-10 w-full items-center gap-2 border-board-ink/10 border-b px-2 text-left text-board-ink hover:bg-board-ink/5"
+          key={component.id}
+          onClick={() => onAdd(component)}
+          type="button"
+        >
+          <Boxes aria-hidden size={15} />
+          <span className="min-w-0 flex-1 truncate">{component.name}</span>
+          <span className="text-board-ink/45 text-micro-xs">
+            {Math.round(component.width)} × {Math.round(component.height)}
+          </span>
+        </button>
+      ))}
+    </div>
   );
 }
 

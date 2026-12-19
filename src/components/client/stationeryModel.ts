@@ -205,7 +205,7 @@ export const brandOf = (kit: BrandKit) => ({
 });
 
 /**
- * The logo for a side: the one picked for it, while the kit still has it;
+ * The logo for a side: the one picked for it, even if it has left the kit;
  * else the kit's own for that ground. Null when the kit has none.
  */
 export const logoFor = (
@@ -216,7 +216,7 @@ export const logoFor = (
 ): string | null => {
   const picked = values[LOGO_KEY];
   return (
-    kit.resolvedDoc.logos.find((logo) => logo.url === picked)?.url ??
+    (typeof picked === "string" && picked.trim() ? picked : null) ??
     brandLayoutsTool.brandImage?.(drawValues(kit, side, values), copy) ??
     null
   );

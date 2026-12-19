@@ -8,11 +8,18 @@
 }
 
 .client-area__nav {
+  position: sticky;
+  top: calc(var(--admin-bar-height, 4rem) + var(--spacing));
+  z-index: 40;
   display: flex;
   gap: calc(var(--spacing) * 1);
   align-items: center;
+  min-height: calc(var(--spacing) * 12);
+  padding-block: calc(var(--spacing) * 2);
   overflow-x: auto;
   scrollbar-width: none;
+  background: var(--background);
+  border-block-end: 1px solid var(--border);
 }
 
 .client-area__nav .admin-page__section {
