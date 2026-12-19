@@ -315,6 +315,14 @@
   font-size: 0.9375rem;
 }
 
+/* Where this version goes and what not to do with it, from the kit. */
+.hub-logo__rules {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--guide-muted);
+}
+
 /* Typography */
 
 .hub-tester {
