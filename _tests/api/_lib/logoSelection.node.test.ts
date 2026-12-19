@@ -182,6 +182,8 @@ describe("a client's answer about a logo", () => {
       OPTION,
       "Vin Diesel",
       "Warmer red?",
+      // Kept, so the thread is shown to this client alone.
+      "u1",
     ]);
   });
 });
@@ -292,11 +294,32 @@ describe("the options as they are listed", () => {
       totals: false,
     });
     expect(out.options.map((option) => option.id)).toEqual([OPTION]);
+    // Only the threads this client started: asked for by their own id.
     expect(db.sent(COMMENT_LIST)[0].values).toEqual([
       KIT,
       "Logo selection",
       [OPTION],
+      "u1",
+      "u1",
     ]);
+  });
+
+  it("gives the studio every client's comments", async () => {
+    const db = fakeSql([[OPTION_LIST, [row]]]);
+    await listLogoSelection(db.sql, KIT, "u1", {
+      includeInactive: true,
+      totals: true,
+    });
+    expect(db.sent(COMMENT_LIST)[0].values).toEqual([
+      KIT,
+      "Logo selection",
+      [OPTION],
+      null,
+      null,
+    ]);
+    expect(db.sent(COMMENT_LIST)[0].text).toContain(
+      "COALESCE(asked.user_id, c.user_id) = ?::uuid"
+    );
   });
 
   it("asks for no comments when there are no options", async () => {

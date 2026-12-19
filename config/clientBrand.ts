@@ -147,6 +147,23 @@ export const brandsInOrder = <B extends ShownBrand>(
   });
 };
 
+/**
+ * A brand with the brands around it: the brand it is a sub-brand of, and every
+ * sub-brand of that one. Asked for by any of them, the answer is the same, so
+ * moving from one to the next never loses the others.
+ */
+export const familyOf = <B extends { id: string; parentId?: string | null }>(
+  all: readonly B[],
+  id: string
+): B[] => {
+  const asked = all.find((brand) => brand.id === id);
+  if (!asked) {
+    return [];
+  }
+  const top = asked.parentId ?? asked.id;
+  return all.filter((brand) => brand.id === top || brand.parentId === top);
+};
+
 /** A brand's name in a list: a sub-brand says whose it is. */
 export const brandLabel = (
   brand: { name: string; parentId?: string | null },

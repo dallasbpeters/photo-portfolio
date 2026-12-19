@@ -75,4 +75,11 @@ describe("where an address lands", () => {
     );
     expect(at("").section).toBe("overview");
   });
+
+  it("opens on the recipes of a client who has no brand", () => {
+    const recipesOnly = sectionsOf({ brands: [], recipes: 1 }, undefined);
+    expect(at("", recipesOnly).section).toBe("create");
+    expect(at("section=library", recipesOnly).section).toBe("library");
+    expect(at("section=nope", recipesOnly).section).toBe("create");
+  });
 });

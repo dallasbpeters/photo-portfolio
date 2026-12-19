@@ -61,7 +61,7 @@ interface ListOptions {
    * to a client, though its answers are kept.
    */
   liveUrls?: readonly string[];
-  /** Counts and averages across every client: for the studio only. */
+  /** Every client's counts, averages and comments: for the studio only. */
   totals: boolean;
 }
 
@@ -96,7 +96,9 @@ export async function listLogoSelection(
       sql,
       kitId,
       LOGO_COMMENT_SECTION,
-      shown.map((row) => row.id)
+      shown.map((row) => row.id),
+      // The studio reads every thread; a client, the ones they started.
+      totals ? null : userId
     ),
     options: shown.map((row) => optionOf(row, totals)),
   };
@@ -250,6 +252,7 @@ export async function addLogoComment(
       comment: "add",
       section: LOGO_COMMENT_SECTION,
     },
-    user.email
+    user.email,
+    user.userId
   );
 }

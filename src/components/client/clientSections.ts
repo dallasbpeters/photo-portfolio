@@ -47,7 +47,12 @@ export const resolveLocation = (
   search: URLSearchParams,
   sections: readonly SectionId[]
 ): ClientLocation => {
-  const asked = search.get("section") ?? "overview";
+  // With no brand there is no overview to speak of: their recipes come first.
+  const home =
+    sections.includes("create") && !sections.includes("deliverables")
+      ? "create"
+      : "overview";
+  const asked = search.get("section") ?? home;
   const named = (sections as readonly string[]).includes(asked)
     ? (asked as SectionId)
     : LEGACY_SECTIONS[asked];
@@ -57,6 +62,6 @@ export const resolveLocation = (
     // An old `?section=library` link meant the approval board, now "Review".
     libraryView:
       search.get("libraryView") ?? (asked === "library" ? "review" : "browse"),
-    section: named && sections.includes(named) ? named : "overview",
+    section: named && sections.includes(named) ? named : home,
   };
 };

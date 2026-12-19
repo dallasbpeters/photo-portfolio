@@ -69,8 +69,11 @@ const boardsOf = (brand: ClientHome["brands"][number]) =>
  */
 export function ClientArea({ preview = null }: { preview?: string | null }) {
   const [search, setSearch] = useSearchParams();
-  const { data: home, error } = useSWR(["client-home", preview], () =>
-    clientBrandsApi.home(preview)
+  // Kept while the admin moves to another brand, so the page stays drawn.
+  const { data: home, error } = useSWR(
+    ["client-home", preview],
+    () => clientBrandsApi.home(preview),
+    { keepPreviousData: true }
   );
   const asked = search.get("kit");
   const brand = home?.brands.find((one) => one.id === asked) ?? home?.brands[0];

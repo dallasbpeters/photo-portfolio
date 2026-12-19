@@ -86,21 +86,30 @@ export const listAllKitComments = async (
   return rows.reverse().map(toDto);
 };
 
-/** One section's comments on the given anchors, oldest first. */
+/**
+ * One section's comments on the given anchors, oldest first. With `ownerId`,
+ * only the threads that account started: its comments and their answers.
+ */
 export const listKitComments = async (
   sql: Sql,
   kitId: string,
   section: string,
-  anchors: readonly string[]
+  anchors: readonly string[],
+  ownerId: string | null = null
 ): Promise<BrandKitCommentDto[]> => {
   const rows = (await sql`
     SELECT c.id, c.kit_id, k.name AS kit_name, c.parent_id, c.section,
       c.anchor, c.author, c.body, c.resolved, c.created_at
     FROM brand_kit_comments c
     JOIN brand_kits k ON k.id = c.kit_id
+    LEFT JOIN brand_kit_comments asked ON asked.id = c.parent_id
     WHERE c.kit_id = ${kitId}::uuid
       AND c.section = ${section}
       AND c.anchor = ANY(${anchors}::text[])
+      AND (
+        ${ownerId}::uuid IS NULL
+        OR COALESCE(asked.user_id, c.user_id) = ${ownerId}::uuid
+      )
     ORDER BY c.created_at
   `) as Row[];
   return rows.map(toDto);
@@ -117,7 +126,8 @@ const addComment = async (
   sql: Sql,
   kitId: string,
   input: Record<string, unknown>,
-  email: string
+  email: string,
+  userId: string | null
 ): Promise<Out> => {
   const section = text(input.section, MAX_SECTION);
   const body = text(input.body, MAX_COMMENT_BODY);
@@ -133,8 +143,10 @@ const addComment = async (
   }
   const author = authorOf(email);
   const rows = (await sql`
-    INSERT INTO brand_kit_comments (kit_id, section, anchor, author, body)
-    VALUES (${kitId}, ${section}, ${anchor}, ${author}, ${body})
+    INSERT INTO brand_kit_comments
+      (kit_id, section, anchor, author, body, user_id)
+    VALUES
+      (${kitId}, ${section}, ${anchor}, ${author}, ${body}, ${userId}::uuid)
     RETURNING id
   `) as { id: string }[];
   await notify(sql, {
@@ -174,15 +186,19 @@ const reply = async (
     : { body: { error: "Comment not found" }, status: 404 };
 };
 
-/** Adds, replies to, resolves or deletes a comment, by `input.comment`. */
+/**
+ * Adds, replies to, resolves or deletes a comment, by `input.comment`.
+ * `userId` is kept on a new comment, so its thread can be shown to them alone.
+ */
 export const kitCommentAction = async (
   sql: Sql,
   kitId: string,
   input: Record<string, unknown>,
-  email: string
+  email: string,
+  userId: string | null = null
 ): Promise<Out> => {
   if (input.comment === "add") {
-    return await addComment(sql, kitId, input, email);
+    return await addComment(sql, kitId, input, email, userId);
   }
   const id = typeof input.id === "string" ? input.id : "";
   if (!UUID.test(id)) {

@@ -6,6 +6,7 @@ import {
   type ClientHome,
   cleanSides,
   deckKindOf,
+  familyOf,
   isStationeryKind,
   MAX_STATIONERY_NAME,
   type Stationery,
@@ -137,7 +138,8 @@ const homeFor = async (
     name: brandKits.name,
     parentId: brandKits.parentId,
   };
-  // The admin looks at one brand, and sees its sub-brands as its clients do.
+  // The admin looks at one brand, and sees the brands around it (the brand
+  // it is part of, and that one's sub-brands) as that brand's clients do.
   const shown =
     user.role === "admin"
       ? db
@@ -147,11 +149,7 @@ const homeFor = async (
             tools: sql<unknown>`null`,
           })
           .from(brandKits)
-          .where(
-            UUID.test(kitId)
-              ? or(eq(brandKits.id, kitId), eq(brandKits.parentId, kitId))
-              : sql`false`
-          )
+          .where(UUID.test(kitId) ? undefined : sql`false`)
       : db
           .select({
             ...columns,
@@ -179,8 +177,9 @@ const homeFor = async (
     db.select().from(brandClientTools),
   ]);
   const listOf = new Map(lists.map((list) => [list.kitId, list.tools]));
+  const open = user.role === "admin" ? familyOf(kits, kitId) : kits;
   return {
-    brands: brandsInOrder(kits).map(({ memberOf: _, tools, ...kit }) => ({
+    brands: brandsInOrder(open).map(({ memberOf: _, tools, ...kit }) => ({
       ...kit,
       decks: decks
         .filter((deck) => deck.kitId === kit.id)
