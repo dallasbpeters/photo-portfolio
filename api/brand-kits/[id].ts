@@ -16,6 +16,7 @@ import { brandSharingRequest } from "../_lib/brandSharing.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
+import { listLogoSelection, saveLogoOptions } from "../_lib/logoSelection.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { changedLogos, replaceLogoUrl } from "../_lib/replaceLogoUrl.js";
@@ -45,6 +46,42 @@ const idOf = (req: VercelRequest): string | null => {
   const id = Array.isArray(raw) ? raw[0] : raw;
   return typeof id === "string" && id.length > 0 ? id : null;
 };
+
+async function handleLogoOptions(
+  sql: Sql,
+  user: User,
+  id: string,
+  req: VercelRequest,
+  res: VercelResponse
+) {
+  if (!user) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  if (req.method === "GET") {
+    return res.status(200).json(
+      await listLogoSelection(sql, id, user.userId, {
+        includeInactive: true,
+        totals: true,
+      })
+    );
+  }
+  if (req.method === "POST") {
+    const kit = await loadKit(sql, id);
+    if (!kit) {
+      return res.status(404).json({ error: "Brand kit not found" });
+    }
+    const input = parseJsonBody(req.body) as Record<string, unknown>;
+    const out = await saveLogoOptions(
+      sql,
+      id,
+      input.logos,
+      kit.resolvedDoc.logos
+    );
+    return res.status(out.status).json(out.body);
+  }
+  res.setHeader("Allow", "GET, POST");
+  return res.status(405).json({ error: "Method not allowed" });
+}
 
 async function handleGet(
   sql: Sql,
@@ -211,6 +248,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         originOf(req)
       );
       return res.status(out.status).json(out.body);
+    }
+    if (req.query.part === "logo-options") {
+      return await handleLogoOptions(sql, user, id, req, res);
     }
     if (req.method === "GET") {
       return await handleGet(sql, user, id, req, res);

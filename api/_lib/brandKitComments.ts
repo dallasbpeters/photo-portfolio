@@ -86,7 +86,27 @@ export const listAllKitComments = async (
   return rows.reverse().map(toDto);
 };
 
-interface Out {
+/** One section's comments on the given anchors, oldest first. */
+export const listKitComments = async (
+  sql: Sql,
+  kitId: string,
+  section: string,
+  anchors: readonly string[]
+): Promise<BrandKitCommentDto[]> => {
+  const rows = (await sql`
+    SELECT c.id, c.kit_id, k.name AS kit_name, c.parent_id, c.section,
+      c.anchor, c.author, c.body, c.resolved, c.created_at
+    FROM brand_kit_comments c
+    JOIN brand_kits k ON k.id = c.kit_id
+    WHERE c.kit_id = ${kitId}::uuid
+      AND c.section = ${section}
+      AND c.anchor = ANY(${anchors}::text[])
+    ORDER BY c.created_at
+  `) as Row[];
+  return rows.map(toDto);
+};
+
+export interface Out {
   body: unknown;
   status: number;
 }

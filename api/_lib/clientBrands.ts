@@ -29,6 +29,11 @@ import { type CollectionItemRow, rowToItemDto } from "./collections.js";
 import type { getSql } from "./db.js";
 import { copiesOf, deleteCopy, saveCopy } from "./deckCopies.js";
 import { sanitizeText } from "./httpUrl.js";
+import {
+  addLogoComment,
+  listLogoSelection,
+  saveLogoFeedback,
+} from "./logoSelection.js";
 import { designMdOf } from "./mcpBrandTools.js";
 import { getDb, schema } from "./orm.js";
 import { parseJsonBody } from "./parseBody.js";
@@ -59,6 +64,7 @@ import { profileFor, zernioKey } from "./socialPosts.js";
 type Sql = ReturnType<typeof getSql>;
 
 interface Session {
+  email: string;
   role: string;
   userId: string;
 }
@@ -72,6 +78,21 @@ const NOT_SHARED = refuse(403, "That brand isn't shared with you");
 
 const text = (value: unknown): string =>
   typeof value === "string" ? value : "";
+
+const logoAction = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const kitId = text(body.kitId);
+  if (!(await mayOpen(db, user, kitId))) {
+    return NOT_SHARED;
+  }
+  const act =
+    body.action === "portal.logoComment" ? addLogoComment : saveLogoFeedback;
+  return await act(sqlOf, kitId, user, body);
+};
 
 /** A share of the kit, or of the brand it is a sub-brand of. */
 const sharedWith = (userId: string) =>
@@ -269,6 +290,17 @@ const brandPart = async (
     return refuse(404, "That brand wasn't found");
   }
   const kit = clientKitOf(found);
+  if (query.logos === "1") {
+    return {
+      // The page a client sees: the admin's preview of it adds the totals.
+      body: await listLogoSelection(sqlOf, kitId, user.userId, {
+        includeInactive: false,
+        liveUrls: found.resolvedDoc.logos.map((logo) => logo.url),
+        totals: user.role === "admin",
+      }),
+      status: 200,
+    };
+  }
   if (query.files === "1") {
     const collectionId = kit.doc.libraryCollectionId;
     return { body: await filesOf(db, kitId, collectionId), status: 200 };
@@ -491,6 +523,12 @@ const answerFor = async (
     }
   }
   const body = req.method === "POST" ? parseJsonBody(req.body) : {};
+  if (
+    body.action === "portal.logoFeedback" ||
+    body.action === "portal.logoComment"
+  ) {
+    return await logoAction(sqlOf, db, user, body);
+  }
   if (body.action === "portal.stationerySave") {
     return await saveStationery(db, user, body);
   }

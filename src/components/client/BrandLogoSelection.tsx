@@ -1,0 +1,371 @@
+import { Check, Star } from "lucide-react";
+import { type FormEvent, useEffect, useState } from "react";
+import { toast } from "sonner";
+import useSWR from "swr";
+import type { LogoEntry } from "../../../config/brandKit";
+import type {
+  BrandLogoComment,
+  BrandLogoOption,
+} from "../../../config/brandLogoSelection";
+import { MAX_COMMENT_BODY } from "../../../config/comments.js";
+import {
+  brandSharingApi,
+  clientBrandsApi,
+} from "../../services/clientBrandsApi";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
+import { PageLoader } from "../ui/PageLoader";
+import "./BrandLogoSelection.css";
+
+type Logo = Pick<LogoEntry, "label" | "url">;
+
+const RATINGS = [1, 2, 3, 4, 5] as const;
+
+/** The studio curates which saved kit logos clients can review. */
+export function BrandLogoSelectionAdmin({
+  kitId,
+  logos,
+}: {
+  kitId: string;
+  logos: readonly Logo[];
+}) {
+  const { data, error, mutate } = useSWR(["brand-logo-options", kitId], () =>
+    brandSharingApi.logoOptions(kitId)
+  );
+  const [active, setActive] = useState<Set<string>>(new Set());
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setActive(
+      new Set(
+        data?.options.filter((item) => item.active).map((item) => item.url) ??
+          []
+      )
+    );
+  }, [data]);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await brandSharingApi.saveLogoOptions(
+        kitId,
+        logos.filter((logo) => active.has(logo.url))
+      );
+      await mutate();
+      toast.success("Logo options saved");
+    } catch (e) {
+      toast.error(
+        e instanceof Error ? e.message : "Could not save logo options"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!(data || error)) {
+    return <PageLoader label="Loading logo selection" size={20} />;
+  }
+
+  return (
+    <section className="logo-selection-admin">
+      <p className="client-portal__note">
+        Choose which logos clients can review. Their selections, ratings, and
+        comments stay attached to each option.
+      </p>
+      {error ? (
+        <p className="client-portal__note">
+          {error instanceof Error
+            ? error.message
+            : "Could not load logo options."}
+        </p>
+      ) : null}
+      {logos.length > 0 ? (
+        <ul className="logo-selection-admin__list">
+          {logos.map((logo, index) => {
+            const option = data?.options.find((item) => item.url === logo.url);
+            const comments = data?.comments.filter(
+              (comment) => comment.anchor === option?.id
+            );
+            return (
+              <li className="logo-selection-admin__item" key={logo.url}>
+                <label
+                  className="logo-selection-admin__choice"
+                  htmlFor={`logo-option-${kitId}-${index}`}
+                >
+                  <Checkbox
+                    aria-label={`Include ${logo.label || "this logo"} in client selection`}
+                    checked={active.has(logo.url)}
+                    id={`logo-option-${kitId}-${index}`}
+                    onChange={(event) => {
+                      // Read now: the event is gone by the time React updates.
+                      const { checked } = event.currentTarget;
+                      setActive((current) => {
+                        const next = new Set(current);
+                        if (checked) {
+                          next.add(logo.url);
+                        } else {
+                          next.delete(logo.url);
+                        }
+                        return next;
+                      });
+                    }}
+                  />
+                  <img
+                    alt=""
+                    height={64}
+                    loading="lazy"
+                    src={logo.url}
+                    width={128}
+                  />
+                  <span>{logo.label || "Untitled logo"}</span>
+                </label>
+                {option ? (
+                  <p className="client-portal__note">
+                    {option.selectionCount} selected · {option.ratingCount}{" "}
+                    rated
+                    {option.ratingAverage === null
+                      ? ""
+                      : ` · average ${option.ratingAverage}/5`}
+                  </p>
+                ) : null}
+                {comments?.map((comment) => (
+                  <blockquote
+                    className="logo-selection-admin__comment"
+                    key={comment.id}
+                  >
+                    <strong>{comment.author}</strong>
+                    <p>{comment.body}</p>
+                  </blockquote>
+                ))}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="client-portal__note">
+          Add logo files to this brand kit first.
+        </p>
+      )}
+      <Button
+        disabled={saving || !data}
+        onClick={() => void save()}
+        type="button"
+      >
+        {saving ? "Saving…" : "Save logo options"}
+      </Button>
+    </section>
+  );
+}
+
+/** The client rates, discusses, and selects the logo options the studio shared. */
+export function BrandLogoSelection({
+  kitId,
+  own,
+}: {
+  kitId: string;
+  /** False in admin preview: show the client view without submitting as them. */
+  own: boolean;
+}) {
+  const { data, error, mutate } = useSWR(
+    ["client-logo-selection", kitId, own],
+    () => clientBrandsApi.logoSelection(kitId)
+  );
+
+  const feedback = async (
+    option: BrandLogoOption,
+    next: { rating?: number; selected?: boolean }
+  ) => {
+    if (!own) {
+      return;
+    }
+    try {
+      await clientBrandsApi.logoFeedback(kitId, option.id, next);
+      await mutate();
+    } catch (e) {
+      toast.error(
+        e instanceof Error ? e.message : "Could not save your choice"
+      );
+    }
+  };
+
+  const comment = async (optionId: string, body: string): Promise<boolean> => {
+    try {
+      await clientBrandsApi.logoComment(kitId, optionId, body);
+      await mutate();
+      return true;
+    } catch (e) {
+      toast.error(
+        e instanceof Error ? e.message : "Could not save your comment"
+      );
+      return false;
+    }
+  };
+
+  if (!(data || error)) {
+    return <PageLoader label="Loading logo options" />;
+  }
+
+  return (
+    <section className="client-area__section logo-selection">
+      <header className="client-area__head">
+        <div>
+          <h2 className="client-area__title">Logo selection</h2>
+          <p className="client-portal__note">
+            Choose the marks you want to use, rate each option, and leave a
+            comment for the studio.
+          </p>
+        </div>
+      </header>
+      {error ? (
+        <p className="client-portal__note">
+          {error instanceof Error
+            ? error.message
+            : "Could not load logo options."}
+        </p>
+      ) : null}
+      {data?.options.length ? (
+        <ul className="logo-selection__grid">
+          {data.options.map((option) => (
+            <LogoOptionCard
+              comments={data.comments.filter(
+                (item) => item.anchor === option.id
+              )}
+              key={option.id}
+              onComment={(body) => comment(option.id, body)}
+              onFeedback={(next) => feedback(option, next)}
+              option={option}
+              own={own}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p className="client-portal__note">
+          The studio hasn’t added any logo options yet.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function LogoOptionCard({
+  comments,
+  onComment,
+  onFeedback,
+  option,
+  own,
+}: {
+  comments: BrandLogoComment[];
+  onComment: (body: string) => Promise<boolean>;
+  onFeedback: (next: { rating?: number; selected?: boolean }) => Promise<void>;
+  option: BrandLogoOption;
+  own: boolean;
+}) {
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!draft.trim()) {
+      return;
+    }
+    setSaving(true);
+    const saved = await onComment(draft.trim());
+    if (saved) {
+      setDraft("");
+    }
+    setSaving(false);
+  };
+
+  return (
+    <li className="logo-selection__item">
+      <figure className="logo-selection__figure">
+        <img
+          alt={option.label}
+          height={192}
+          loading="lazy"
+          src={option.url}
+          width={640}
+        />
+        <figcaption>{option.label || "Logo option"}</figcaption>
+      </figure>
+      <Button
+        aria-pressed={option.selected}
+        disabled={!own}
+        onClick={() => void onFeedback({ selected: !option.selected })}
+        type="button"
+        variant={option.selected ? "default" : "outline"}
+      >
+        {option.selected ? <Check aria-hidden size={16} /> : null}
+        {option.selected ? "Selected" : "Select this logo"}
+      </Button>
+      {own ? (
+        <fieldset className="logo-selection__rating">
+          <legend>Your rating</legend>
+          {RATINGS.map((rating) => (
+            <button
+              aria-label={`Rate ${option.label} ${rating} out of 5`}
+              aria-pressed={option.rating === rating}
+              className="logo-selection__star"
+              key={rating}
+              onClick={() => void onFeedback({ rating })}
+              type="button"
+            >
+              <Star
+                aria-hidden
+                fill={
+                  option.rating !== null && rating <= option.rating
+                    ? "currentColor"
+                    : "none"
+                }
+                size={18}
+              />
+            </button>
+          ))}
+        </fieldset>
+      ) : (
+        // The studio's preview has no rating of its own: it reads the clients'.
+        <p className="client-portal__note">
+          {option.ratingCount > 0
+            ? `Client rating: ${option.ratingAverage}/5 · ${option.ratingCount} ratings`
+            : "No client ratings yet"}
+        </p>
+      )}
+      <div className="logo-selection__discussion">
+        <h3 className="client-portal__name">Comments</h3>
+        {comments.map((item) => (
+          <article className="logo-selection__comment" key={item.id}>
+            <p className="logo-selection__comment-byline">
+              <strong>{item.author}</strong>
+              <time dateTime={item.createdAt}>
+                {new Date(item.createdAt).toLocaleDateString()}
+              </time>
+            </p>
+            <p>{item.body}</p>
+          </article>
+        ))}
+        {own ? (
+          <form className="logo-selection__comment-form" onSubmit={submit}>
+            <label className="sr-only" htmlFor={`logo-comment-${option.id}`}>
+              Comment on {option.label}
+            </label>
+            <textarea
+              id={`logo-comment-${option.id}`}
+              maxLength={MAX_COMMENT_BODY}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="What do you like or want changed?"
+              value={draft}
+            />
+            <Button
+              disabled={saving || !draft.trim()}
+              size="sm"
+              type="submit"
+              variant="outline"
+            >
+              {saving ? "Sending…" : "Add comment"}
+            </Button>
+          </form>
+        ) : null}
+      </div>
+    </li>
+  );
+}

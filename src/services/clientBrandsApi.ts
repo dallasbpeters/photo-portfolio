@@ -1,4 +1,5 @@
 import type { AssetStatus } from "../../config/assetLibrary";
+import type { BrandLogoSelection } from "../../config/brandLogoSelection";
 import type {
   BrandFile,
   BrandSharing,
@@ -80,6 +81,30 @@ export const clientBrandsApi = {
     ),
   kit: (kitId: string) =>
     call<BrandKit>(brandPath(kitId), "Could not load the brand"),
+  logoComment: (kitId: string, optionId: string, body: string) =>
+    call<{ id: string }>("collections", "Could not save your comment", {
+      action: "portal.logoComment",
+      body,
+      kitId,
+      optionId,
+    }),
+  /** Saves only what changed, so two quick answers cannot undo each other. */
+  logoFeedback: (
+    kitId: string,
+    optionId: string,
+    change: { rating?: number; selected?: boolean }
+  ) =>
+    call<{ ok: true }>("collections", "Could not save your logo feedback", {
+      action: "portal.logoFeedback",
+      kitId,
+      optionId,
+      ...change,
+    }),
+  logoSelection: (kitId: string) =>
+    call<BrandLogoSelection>(
+      brandPath(kitId, "&logos=1"),
+      "Could not load logo options"
+    ),
   /** Keeps a picture made in the client area among the brand's files. */
   made: (
     kitId: string,
@@ -151,11 +176,22 @@ export const brandSharingApi = {
     }),
   load: (kitId: string) =>
     call<BrandSharing>(sharingPath(kitId), "Could not load the clients"),
+  logoOptions: (kitId: string) =>
+    call<BrandLogoSelection>(
+      `brand-kits/${encodeURIComponent(kitId)}?part=logo-options`,
+      "Could not load logo options"
+    ),
   removeDeck: (kitId: string, deckId: string) =>
     call<BrandSharing>(sharingPath(kitId), "Could not take it off", {
       action: "removeDeck",
       deckId,
     }),
+  saveLogoOptions: (kitId: string, logos: { label: string; url: string }[]) =>
+    call<{ ok: true }>(
+      `brand-kits/${encodeURIComponent(kitId)}?part=logo-options`,
+      "Could not save logo options",
+      { logos }
+    ),
   /** The picture tools the brand's clients may use; null for all of them. */
   setBrandTools: (kitId: string, tools: string[] | null) =>
     call<BrandSharing>(sharingPath(kitId), "Could not save the tools", {
