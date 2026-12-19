@@ -175,7 +175,7 @@ function DeckView({
         <div className="client-area__actions">
           {designer && deck.boardId ? (
             <Link
-              className={buttonVariants({ size: "sm", variant: "ghost" })}
+              className={buttonVariants({ variant: "default" })}
               to={canvasLink(deck.boardId)}
             >
               Design
@@ -185,9 +185,8 @@ function DeckView({
             <Button
               disabled={!ready}
               onClick={onFill}
-              size="sm"
               type="button"
-              variant="ghost"
+              variant="default"
             >
               Fill in
             </Button>
@@ -195,24 +194,22 @@ function DeckView({
           <Button
             disabled={!ready}
             onClick={() => void download(deck.name, "pdf", load)}
-            size="sm"
             type="button"
-            variant="ghost"
+            variant="default"
           >
             PDF
           </Button>
           <Button
             disabled={!ready}
             onClick={() => void download(deck.name, "pptx", load)}
-            size="sm"
             type="button"
+            variant="default"
           >
             PowerPoint
           </Button>
           <Button
             disabled={!ready}
             onClick={() => setPlaying(true)}
-            size="sm"
             type="button"
             variant="default"
           >
