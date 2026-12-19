@@ -187,16 +187,26 @@ function SectionBody({
       />
     );
   }
+  if (section === "create") {
+    if (!brand) {
+      return own ? <ClientRecipes /> : null;
+    }
+    return (
+      <>
+        {own ? <ClientRecipes /> : null}
+        {kit ? (
+          <MakePictures key={kit.id} kit={kit} tools={brand.tools} />
+        ) : (
+          <PageLoader label="Loading your brand" />
+        )}
+      </>
+    );
+  }
   if (!kit) {
     return <PageLoader label="Loading your brand" />;
   }
   if (section === "social") {
     return <SocialSection key={kit.id} kit={kit} own={own} />;
-  }
-  if (section === "create") {
-    return (
-      <MakePictures key={kit.id} kit={kit} own={own} tools={brand.tools} />
-    );
   }
   return section === "stationery" ? (
     <StationerySection

@@ -8,7 +8,6 @@ import type { StudioRecipe } from "../../boards/studio/types";
 import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { portfolioService } from "../../services/portfolioService";
-import { ClientRecipes } from "../admin/ClientRecipes";
 import "../../boards/studio/Studio.css";
 
 const SAVE: StudioTarget = { label: "Save to the Library", where: "Library" };
@@ -20,15 +19,9 @@ const SAVE: StudioTarget = { label: "Save to the Library", where: "Library" };
  */
 export function MakePictures({
   kit,
-  own = true,
   tools = null,
 }: {
   kit: BrandKit;
-  /**
-   * The client's own account. The admin looking at their page has no
-   * recipes of a client's own, so that part is left out.
-   */
-  own?: boolean;
   /** The picture tools open to this client; all of them when null. */
   tools?: string[] | null;
 }) {
@@ -64,7 +57,6 @@ export function MakePictures({
 
   return (
     <div className="admin-page__member">
-      {own ? <ClientRecipes /> : null}
       {tools?.length === 0 ? null : (
         <section className="client-area__section">
           <header className="client-area__head">
