@@ -125,6 +125,32 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
   return [...posts.values()];
 }
 
+/**
+ * Why a post can't be put on the frame asked for, or null when it can. Only
+ * a post whose own frame left its board is moved, onto a frame still on that
+ * board that no other post on its platform shows.
+ */
+export const reconnectRefusal = (
+  post: GuidePost,
+  frameId: string,
+  frameIds: readonly string[],
+  posts: readonly GuidePost[]
+): string | null => {
+  if (frameIds.includes(post.frameId)) {
+    return "This post's frame is still on its board";
+  }
+  if (!frameIds.includes(frameId)) {
+    return "That frame isn't on this post's board";
+  }
+  const taken = posts.some(
+    (p) =>
+      p.boardId === post.boardId &&
+      p.platform === post.platform &&
+      p.frameId === frameId
+  );
+  return taken ? "Another post already shows that frame" : null;
+};
+
 /** The list with one post replaced, by its key; a duplicate of another merges. */
 export const withPost = (
   posts: GuidePost[],
