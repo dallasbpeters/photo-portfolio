@@ -307,6 +307,12 @@
   background: #fff;
 }
 
+/* The Studio is a picture and its settings side by side: it takes the whole
+   window, where the other sections keep to a reading width. */
+.client-area:has(.studio-image-pick) {
+  max-width: none;
+}
+
 /*
  * The Studio's tools on this dark page. Their colors are read from the theme
  * names, which are settled at the root from the light board: named again here,
@@ -320,6 +326,8 @@
 
 /* Room for the frame drawn around the preview, outside its own box. */
 .client-tools .studio-image-pick__tool-view {
+  /* The picker's dialog caps the tool's width; this page gives it all. */
+  max-width: none;
   padding: calc(var(--spacing) * 4);
 }
 
