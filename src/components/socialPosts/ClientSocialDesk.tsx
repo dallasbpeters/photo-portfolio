@@ -44,6 +44,8 @@ export function ClientSocialDesk({
     // null takes a track or a date off: undefined would leave it as it was.
     const saved = await clientSocialApi.savePost(token, post, {
       caption: next.caption,
+      // Only a reconnect changes the frame: the server refuses any other.
+      ...(next.frameId === post.frameId ? {} : { frameId: next.frameId }),
       plannedFor: next.plannedFor ?? null,
       platform: next.platform,
       sound: next.sound ?? null,

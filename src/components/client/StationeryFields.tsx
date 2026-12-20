@@ -11,6 +11,10 @@ import {
 
 type Change = (key: string, value: string) => void;
 
+/** Contact lines that run to more than one line, typed as they will print. */
+const MANY_LINES = new Set(["address"]);
+const MAX_LINES_TEXT = 240;
+
 /** One side's words: its own lines, then its contact lines. */
 export function StationeryFields({
   brand,
@@ -39,6 +43,7 @@ export function StationeryFields({
           line={{
             key: param.key,
             label: param.label,
+            lines: MANY_LINES.has(param.key),
             placeholder:
               param.type === "text"
                 ? (param.placeholder?.(values, brand) ?? "")
@@ -57,7 +62,7 @@ function WordsField({
   onChange,
   value,
 }: {
-  line: Omit<Field, "key"> & { key: string };
+  line: Omit<Field, "key"> & { key: string; lines?: boolean };
   onChange: Change;
   value: string;
 }) {
@@ -78,7 +83,19 @@ function WordsField({
           />
           <p className="stationery-form__hint">{line.placeholder}</p>
         </>
-      ) : (
+      ) : null}
+      {line.lines ? (
+        <textarea
+          className="stationery-form__lines"
+          id={id}
+          maxLength={MAX_LINES_TEXT}
+          onChange={(e) => onChange(line.key, e.target.value)}
+          placeholder={line.placeholder}
+          rows={3}
+          value={value}
+        />
+      ) : null}
+      {line.long || line.lines ? null : (
         <Input
           id={id}
           maxLength={maxLengthOf()}

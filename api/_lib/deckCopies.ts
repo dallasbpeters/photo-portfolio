@@ -4,7 +4,7 @@ import {
   type DeckCopy,
   MAX_STATIONERY_NAME,
 } from "../../config/clientBrand.js";
-import { isVisitorText } from "../../config/visitorText.js";
+import { isVisitorText, withAllTextOpen } from "../../config/visitorText.js";
 import { brandDeckCopies, brandDecks } from "../../db/clientBrandsSchema.js";
 import { loadItems } from "./boardItemsStore.js";
 import type { Answer } from "./clientPortal.js";
@@ -15,8 +15,9 @@ import { sanitizeText } from "./httpUrl.js";
 /**
  * A client's own words in a design made on the canvas (a card, a letterhead,
  * a slide deck: db/patches/073). A copy holds words and nothing else, and
- * only for the text layers the studio opened ("Let visitors edit these
- * words"), so how the piece looks is always the studio's board.
+ * only for the text layers open to change: every one on a slide deck, and
+ * on a card or letterhead those the studio opened ("Let visitors edit
+ * these words"). How the piece looks is always the studio's board.
  *
  * The caller has checked that the brand is open to whoever asks.
  */
@@ -56,7 +57,7 @@ const openLayers = async (
 ): Promise<Set<string> | null> => {
   const [deck] = UUID.test(deckId)
     ? await db
-        .select({ boardId: brandDecks.boardId })
+        .select({ boardId: brandDecks.boardId, kind: brandDecks.kind })
         .from(brandDecks)
         .where(and(eq(brandDecks.id, deckId), eq(brandDecks.kitId, kitId)))
         .limit(1)
@@ -64,7 +65,10 @@ const openLayers = async (
   if (!deck) {
     return null;
   }
-  const items = await loadItems(sqlOf, deck.boardId);
+  const loaded = await loadItems(sqlOf, deck.boardId);
+  // As the deck is served (clientBrands.ts deckBoard): all of a slide
+  // deck's words are open.
+  const items = deck.kind === "slides" ? withAllTextOpen(loaded) : loaded;
   return new Set(items.filter(isVisitorText).map((item) => item.id));
 };
 
