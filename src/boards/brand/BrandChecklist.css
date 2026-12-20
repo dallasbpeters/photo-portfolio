@@ -107,3 +107,49 @@
   font-size: var(--text-micro-xs, 0.6875rem);
   opacity: 0.6;
 }
+
+/* A line and the button that links it, side by side. */
+.brand-checklist__line {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  min-width: 0;
+}
+
+.brand-checklist__line > .brand-checklist__row {
+  flex: 1;
+  min-width: 0;
+}
+
+.brand-checklist__link {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  cursor: pointer;
+  border-radius: var(--radius-inner);
+  opacity: 0.6;
+}
+
+.brand-checklist__link:hover,
+.brand-checklist__link:focus-visible,
+.brand-checklist__link[data-popup-open] {
+  background: color-mix(in oklch, var(--board-ink) 8%, transparent);
+  opacity: 1;
+}
+
+.brand-checklist__link:disabled {
+  cursor: progress;
+}
+
+/* What the line answers to, under its label. */
+.brand-checklist__via {
+  padding-left: calc(var(--spacing) * 5.5);
+  margin: calc(var(--spacing) * -1) 0 calc(var(--spacing) * 1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-micro-xs, 0.6875rem);
+  white-space: nowrap;
+  opacity: 0.7;
+}

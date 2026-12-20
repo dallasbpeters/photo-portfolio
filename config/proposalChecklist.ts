@@ -1,3 +1,9 @@
+import {
+  type ChecklistSource,
+  cleanSource,
+  guessKitPart,
+  type KitPart,
+} from "./checklistSources.js";
 import { GUIDE_PLATFORMS, type GuidePlatform } from "./guideSocialPosts.js";
 
 /**
@@ -22,6 +28,12 @@ export interface ChecklistItem {
   label: string;
   /** The post types this line is made of, if it is social work. */
   postTypes: GuidePlatform[];
+  /**
+   * What answers the line, when it has been linked by hand: a kit part, a
+   * frame, or a tick (checklistSources.ts). Absent, the line answers to the
+   * kit part its words name, if any.
+   */
+  source?: ChecklistSource;
 }
 
 const MAX_ITEMS = 60;
@@ -61,6 +73,7 @@ export const cleanChecklist = (value: unknown): ChecklistItem[] => {
       typeof raw.id === "string"
         ? raw.id.replace(ID_CHARS, "").slice(0, MAX_ID)
         : "";
+    const source = cleanSource(raw.source);
     items.push({
       done: raw.done === true,
       id: id || `check-${index}`,
@@ -70,6 +83,7 @@ export const cleanChecklist = (value: unknown): ChecklistItem[] => {
           (Array.isArray(raw.postTypes) ? raw.postTypes : []).filter(isPlatform)
         ),
       ],
+      ...(source ? { source } : {}),
     });
     if (items.length >= MAX_ITEMS) {
       break;
@@ -131,6 +145,7 @@ export const alignChecklist = (
       id: kept?.id ?? `line-${index}`,
       label,
       postTypes: kept?.postTypes ?? [],
+      ...(kept?.source ? { source: kept.source } : {}),
     });
   }
   for (const item of doc.checklist ?? []) {
@@ -143,11 +158,12 @@ export const alignChecklist = (
 
 /** What is stored for a set of aligned lines: the state, without the origin. */
 export const toChecklist = (items: AlignedItem[]): ChecklistItem[] =>
-  items.map(({ done, id, label, postTypes }) => ({
+  items.map(({ done, id, label, postTypes, source }) => ({
     done,
     id,
     label,
     postTypes,
+    ...(source ? { source } : {}),
   }));
 
 export interface PostTypeStatus {
@@ -156,12 +172,57 @@ export interface PostTypeStatus {
   present: boolean;
 }
 
+/** What decided whether a line is present. */
+export type LineAnswer =
+  | { kind: "posts" }
+  | { guessed: boolean; kind: "kit"; part: KitPart }
+  | { kind: "frame"; label: string }
+  | { kind: "hand" };
+
 export interface ItemStatus {
+  /** What the line answers to, so the list can say why it is ticked. */
+  answer: LineAnswer;
   item: AlignedItem;
   postTypes: PostTypeStatus[];
-  /** Ticked, or every one of its post types has a post. */
+  /** Its post types all made, its kit part filled, its frame linked, or ticked. */
   present: boolean;
 }
+
+/** What the brand and the board have, for lines that answer to them. */
+export interface ChecklistFacts {
+  /** The frames on the board in view, to notice a linked frame removed. */
+  board?: { id: string; itemIds: ReadonlySet<string> };
+  /** The kit parts the brand has something in (kitPartsOf). */
+  parts?: ReadonlySet<KitPart>;
+}
+
+/** Whether a line with no post types is present, and why. */
+const answerFor = (
+  item: AlignedItem,
+  facts: ChecklistFacts
+): { answer: LineAnswer; present: boolean } => {
+  const { source } = item;
+  if (source?.kind === "frame") {
+    const gone =
+      facts.board?.id === source.boardId &&
+      !facts.board.itemIds.has(source.itemId);
+    return { answer: { kind: "frame", label: source.label }, present: !gone };
+  }
+  if (source?.kind === "kit") {
+    return {
+      answer: { guessed: false, kind: "kit", part: source.part },
+      present: facts.parts?.has(source.part) ?? false,
+    };
+  }
+  const guess = source?.kind === "manual" ? null : guessKitPart(item.label);
+  if (guess && facts.parts) {
+    return {
+      answer: { guessed: true, kind: "kit", part: guess },
+      present: facts.parts.has(guess) || item.done,
+    };
+  }
+  return { answer: { kind: "hand" }, present: item.done };
+};
 
 export interface ChecklistStatus {
   items: ItemStatus[];
@@ -179,7 +240,8 @@ export interface ChecklistStatus {
  */
 export const checklistStatus = (
   items: AlignedItem[],
-  posted: Iterable<GuidePlatform>
+  posted: Iterable<GuidePlatform>,
+  facts: ChecklistFacts = {}
 ): ChecklistStatus => {
   const made = new Set(posted);
   const owed = new Set<GuidePlatform>();
@@ -194,12 +256,15 @@ export const checklistStatus = (
         owed.add(type.platform);
       }
     }
-    return {
-      item,
-      postTypes,
-      present:
-        postTypes.length > 0 ? postTypes.every((t) => t.present) : item.done,
-    };
+    if (postTypes.length > 0) {
+      return {
+        answer: { kind: "posts" },
+        item,
+        postTypes,
+        present: postTypes.every((t) => t.present),
+      };
+    }
+    return { item, postTypes, ...answerFor(item, facts) };
   });
   return {
     items: statuses,

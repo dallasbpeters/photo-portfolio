@@ -1,19 +1,30 @@
-import { Check } from "lucide-react";
 import { Component, type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
+  type BrandDeliverables,
+  type ChecklistSource,
+  type KitPart,
+  kitPartsOf,
+} from "../../../config/checklistSources.js";
+import {
   type AlignedItem,
   alignChecklist,
+  type ChecklistItem,
   checklistStatus,
+  type ItemStatus,
   toChecklist,
 } from "../../../config/proposalChecklist.js";
+import { brandDeliverables } from "../../services/brandDeliverables";
 import {
   type ProposalRecord,
   type ProposalSummary,
   proposalsApi,
 } from "../../services/proposalService";
 import { useActiveBrand } from "./ActiveBrand";
+import { type ChecklistBoard, ChecklistRow } from "./BrandChecklistRow";
 import "./BrandChecklist.css";
+
+export type { ChecklistBoard } from "./BrandChecklistRow";
 
 /**
  * The proposal a brand's work answers to: the accepted one, else the newest.
@@ -34,22 +45,6 @@ export const proposalFor = (
   }
   return null;
 };
-
-/** The tick, or the empty box it goes in. */
-function Mark({ present }: { present: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={
-        present
-          ? "brand-checklist__mark brand-checklist__mark--present"
-          : "brand-checklist__mark"
-      }
-    >
-      {present ? <Check size={10} strokeWidth={3} /> : null}
-    </span>
-  );
-}
 
 /**
  * Keeps a fault in the checklist to the checklist. It is a list beside the
@@ -86,7 +81,12 @@ type Loaded =
   | { state: "loading" }
   | { state: "none" }
   | { message: string; state: "failed" }
-  | { proposal: ProposalRecord; state: "ready" };
+  | {
+      /** Unknown when they could not be read: no deliverable line ticks then. */
+      deliverables?: BrandDeliverables;
+      proposal: ProposalRecord;
+      state: "ready";
+    };
 
 /**
  * The proposal for a brand, read once when the brand is chosen.
@@ -106,9 +106,14 @@ const useBrandProposal = (kitId: string | null, parentId: string | null) => {
     let live = true;
     const load = async (): Promise<Loaded> => {
       const summary = proposalFor(await proposalsApi.list(), kitId, parentId);
-      return summary
-        ? { proposal: await proposalsApi.get(summary.slug), state: "ready" }
-        : { state: "none" };
+      if (!summary) {
+        return { state: "none" };
+      }
+      const [proposal, deliverables] = await Promise.all([
+        proposalsApi.get(summary.slug),
+        brandDeliverables(kitId),
+      ]);
+      return { deliverables, proposal, state: "ready" };
     };
     load()
       .catch(
@@ -135,17 +140,30 @@ const useBrandProposal = (kitId: string | null, parentId: string | null) => {
  * deliverable and each post type, present or missing.
  *
  * A post type is present once a frame has been given that platform's preview
- * (the Social post menu on a selected frame). A line with no post types is
- * ticked here by hand. Only the studio sees this: a client has no proposals
- * to list, and the section stays away.
+ * (the Social post menu on a selected frame). Any other line answers to the
+ * kit part its words name ("Logo suite" to the logos), or to what it was linked
+ * to: a kit part, or the frame on a board where the work was made. Only a line
+ * nothing answers is ticked by hand. Only the studio sees this: a client has
+ * no proposals to list, and the section stays away.
  */
-export function BrandChecklist() {
+export function BrandChecklist({ board }: { board?: ChecklistBoard }) {
   return (
     <ChecklistGuard>
-      <ChecklistBody />
+      <ChecklistBody board={board} />
     </ChecklistGuard>
   );
 }
+
+/**
+ * Whether a line may be ticked by hand: only when nothing else answers it, or
+ * its guessed part is empty (a hand tick then stands in, and can be taken back).
+ */
+const tickable = (
+  { answer }: ItemStatus,
+  parts: ReadonlySet<KitPart>
+): boolean =>
+  answer.kind === "hand" ||
+  (answer.kind === "kit" && answer.guessed && !parts.has(answer.part));
 
 /** The section with a line in place of the list. */
 function ChecklistNote({ children }: { children: ReactNode }) {
@@ -157,7 +175,7 @@ function ChecklistNote({ children }: { children: ReactNode }) {
   );
 }
 
-function ChecklistBody() {
+function ChecklistBody({ board }: { board?: ChecklistBoard }) {
   const brand = useActiveBrand();
   const kit = brand?.kit ?? null;
   const studio = Boolean(kit) && !brand?.client;
@@ -184,12 +202,21 @@ function ChecklistBody() {
       </ChecklistNote>
     );
   }
-  const { proposal } = loaded;
+  const { deliverables, proposal } = loaded;
 
   const option = proposal.acceptance?.option ?? null;
+  // The resolved kit, so a sub-brand that follows its parent's palette has
+  // one; and the brand's deliverables, so its cards and decks count.
+  const parts = kitPartsOf(kit.resolvedDoc, deliverables);
   const status = checklistStatus(
     alignChecklist(proposal.doc, option),
-    kit.doc.socialPosts.map((post) => post.platform)
+    kit.doc.socialPosts.map((post) => post.platform),
+    {
+      board: board
+        ? { id: board.id, itemIds: new Set(board.frames.map((f) => f.id)) }
+        : undefined,
+      parts,
+    }
   );
   if (status.items.length === 0) {
     return (
@@ -199,8 +226,11 @@ function ChecklistBody() {
     );
   }
 
-  /** Ticks a line against the proposal as it is now, not as it was read. */
-  const tick = async (item: AlignedItem) => {
+  /** Changes one line against the proposal as it is now, not as it was read. */
+  const save = async (
+    item: AlignedItem,
+    change: Partial<Pick<ChecklistItem, "done" | "source">>
+  ) => {
     setBusy(true);
     try {
       const fresh = await proposalsApi.get(proposal.slug);
@@ -208,12 +238,12 @@ function ChecklistBody() {
         fresh.doc,
         fresh.acceptance?.option ?? null
       ).map((line) =>
-        line.label === item.label ? { ...line, done: !item.done } : line
+        line.label === item.label ? { ...line, ...change } : line
       );
       const saved = await proposalsApi.update(proposal.slug, {
         doc: { ...fresh.doc, checklist: toChecklist(next) },
       });
-      setLoaded({ proposal: saved, state: "ready" });
+      setLoaded({ deliverables, proposal: saved, state: "ready" });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Couldn't save the checklist."
@@ -235,46 +265,18 @@ function ChecklistBody() {
       </div>
       <p className="brand-checklist__source">{proposal.title}</p>
       <ul className="brand-checklist__list">
-        {status.items.map(({ item, postTypes, present }) => (
-          <li key={item.id}>
-            {postTypes.length > 0 ? (
-              <div className="brand-checklist__row">
-                <Mark present={present} />
-                <span className="brand-checklist__label">{item.label}</span>
-                {present ? null : (
-                  <span className="brand-checklist__missing">Missing</span>
-                )}
-              </div>
-            ) : (
-              <button
-                aria-pressed={present}
-                className="brand-checklist__row brand-checklist__row--tick"
-                disabled={busy}
-                onClick={() => void tick(item)}
-                title={present ? "Mark as missing" : "Mark as here"}
-                type="button"
-              >
-                <Mark present={present} />
-                <span className="brand-checklist__label">{item.label}</span>
-                {present ? null : (
-                  <span className="brand-checklist__missing">Missing</span>
-                )}
-              </button>
-            )}
-            {postTypes.length > 0 ? (
-              <ul className="brand-checklist__types">
-                {postTypes.map((type) => (
-                  <li className="brand-checklist__row" key={type.platform}>
-                    <Mark present={type.present} />
-                    <span className="brand-checklist__label">{type.label}</span>
-                    {type.present ? null : (
-                      <span className="brand-checklist__missing">Missing</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </li>
+        {status.items.map((line) => (
+          <ChecklistRow
+            board={board}
+            busy={busy}
+            canTick={tickable(line, parts)}
+            key={line.item.id}
+            onLink={(source: ChecklistSource | undefined) =>
+              void save(line.item, { source })
+            }
+            onTick={() => void save(line.item, { done: !line.present })}
+            status={line}
+          />
         ))}
       </ul>
       {status.missingPostTypes.length > 0 ? (

@@ -19,10 +19,16 @@ import {
   brandKitsApi,
 } from "../../../../src/services/brandKitService";
 import {
+  brandSharingApi,
+  clientBrandsApi,
+} from "../../../../src/services/clientBrandsApi";
+import {
   type ProposalRecord,
   type ProposalSummary,
   proposalsApi,
 } from "../../../../src/services/proposalService";
+
+const BUSINESS_CARDS = /^Business Cards/;
 
 const summary = (patch: Partial<ProposalSummary>): ProposalSummary => ({
   acceptance: null,
@@ -98,6 +104,12 @@ it("shows each deliverable and post type as here or missing, and ticks a line", 
     }),
   };
   vi.spyOn(brandKitsApi, "list").mockResolvedValue([kit]);
+  vi.spyOn(brandSharingApi, "load").mockResolvedValue({
+    clients: [],
+    decks: [],
+    tools: null,
+  });
+  vi.spyOn(clientBrandsApi, "stationery").mockResolvedValue([]);
   vi.spyOn(brandKitsApi, "get").mockResolvedValue(kit);
   vi.spyOn(proposalsApi, "list").mockResolvedValue([summary({})]);
   vi.spyOn(proposalsApi, "get").mockImplementation(async () => proposal);
@@ -135,7 +147,7 @@ it("shows each deliverable and post type as here or missing, and ticks a line", 
       "LinkedIn · PostMissing",
     ]);
 
-    const cards = page.getByRole("button", { name: "Business Cards" });
+    const cards = page.getByRole("button", { name: BUSINESS_CARDS });
     await act(() => cards.click());
     await expect.element(list).toHaveTextContent("1 missing");
     await expect.element(cards).toHaveAttribute("aria-pressed", "true");

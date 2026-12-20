@@ -15,6 +15,10 @@ import {
   type BrandKit,
   brandKitsApi,
 } from "../../../../src/services/brandKitService";
+import {
+  brandSharingApi,
+  clientBrandsApi,
+} from "../../../../src/services/clientBrandsApi";
 
 let latest: ProposalDoc = DEFAULT_PROPOSAL_DOC;
 
@@ -33,14 +37,22 @@ function Harness({ start }: { start: ProposalDoc }) {
 }
 
 it("lists the option's lines, ticks one, and counts a social line by its posts", async () => {
+  const kitDoc = {
+    ...EMPTY_KIT,
+    socialPosts: [
+      { boardId: "board", frameId: "frame", platform: "linkedin-post" },
+    ],
+  };
+  vi.spyOn(brandSharingApi, "load").mockResolvedValue({
+    clients: [],
+    decks: [],
+    tools: null,
+  });
+  vi.spyOn(clientBrandsApi, "stationery").mockResolvedValue([]);
   vi.spyOn(brandKitsApi, "get").mockResolvedValue({
-    doc: {
-      ...EMPTY_KIT,
-      socialPosts: [
-        { boardId: "board", frameId: "frame", platform: "linkedin-post" },
-      ],
-    },
+    doc: kitDoc,
     id: "kit",
+    resolvedDoc: kitDoc,
   } as BrandKit);
   const start = sanitizeProposalDoc({
     ...DEFAULT_PROPOSAL_DOC,

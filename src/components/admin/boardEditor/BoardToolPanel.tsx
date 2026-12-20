@@ -20,6 +20,7 @@ import WebDesign01Icon from "@hugeicons-pro/core-stroke-standard/WebDesign01Icon
 import { motion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import type { NodeTypeId } from "../../../../config/nodeTypes.js";
+import type { ChecklistBoard } from "../../../boards/brand/BrandChecklist";
 import { ICON_PLACED_SIDE } from "../../../boards/brand/kitIconPlace";
 import { BrandDock } from "../../../boards/panels/BrandDock";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
@@ -43,6 +44,8 @@ import "./boardEditorChrome.css";
  * operation is never a side effect of editing.
  */
 export interface BoardToolPanelProps {
+  /** The board, for the Brand panel's checklist to link lines to frames. */
+  checklistBoard?: ChecklistBoard;
   onAddFrame: () => void;
   onAddNode: (nodeType: NodeTypeId, config?: Record<string, unknown>) => void;
   /** Places a brand kit's shader stack. */
@@ -65,6 +68,7 @@ export interface BoardToolPanelProps {
 }
 
 export function BoardToolPanel({
+  checklistBoard,
   onAddFrame,
   onAddNode,
   onAddShader,
@@ -83,6 +87,7 @@ export function BoardToolPanel({
       {showPage && pageDock ? pageDock(() => setShowPage(false)) : null}
       {showBrand ? (
         <BrandDock
+          checklistBoard={checklistBoard}
           onAddIcon={(icon) =>
             onInsertImage(
               {

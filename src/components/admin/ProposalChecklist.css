@@ -96,3 +96,10 @@
   gap: calc(var(--spacing) * 2);
   align-items: center;
 }
+
+/* What answers the line, when it is not a tick by hand. */
+.proposal-checklist__via {
+  flex: none;
+  font-size: var(--text-micro-xs, 0.6875rem);
+  opacity: 0.6;
+}

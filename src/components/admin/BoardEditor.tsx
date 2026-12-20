@@ -63,6 +63,7 @@ import { useBoardItemEdits } from "./boardEditor/useBoardItemEdits";
 import { useBoardRun } from "./boardEditor/useBoardRun";
 import { useBoardUploads } from "./boardEditor/useBoardUploads";
 import { useBoardVectorTools } from "./boardEditor/useBoardVectorTools";
+import { useChecklistBoard } from "./boardEditor/useChecklistBoard";
 import { useDropPoint } from "./boardEditor/useDropPoint";
 import { useFrameDesign } from "./boardEditor/useFrameDesign";
 import { useLiveFrameRenders } from "./boardEditor/useLiveFrameRenders";
@@ -135,6 +136,7 @@ function BoardEditorBody({
   const history = useBoardHistory();
   const [drawTool, setDrawTool] = useState<DrawTool | null>(null);
   const selection = useSelectedItem(items);
+  const checklistBoard = useChecklistBoard(boardId, items, selection);
   const [drawStyle, setDrawStyle] = useState<DrawStyle>({
     fill: NO_FILL,
     stroke: DEFAULT_STROKE,
@@ -387,6 +389,7 @@ function BoardEditorBody({
             />
           </BoardImagesContext.Provider>
           <BoardToolPanel
+            checklistBoard={checklistBoard}
             onAddFrame={addFrame}
             onAddNode={addNode}
             onAddShader={addShader}

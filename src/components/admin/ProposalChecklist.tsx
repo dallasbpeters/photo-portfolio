@@ -2,6 +2,12 @@ import { Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import useSWR from "swr";
 import {
+  isDeliverablePart,
+  KIT_PARTS,
+  type KitPart,
+  kitPartsOf,
+} from "../../../config/checklistSources.js";
+import {
   GUIDE_PLATFORMS,
   type GuidePlatform,
 } from "../../../config/guideSocialPosts.js";
@@ -10,8 +16,10 @@ import {
   type AlignedItem,
   alignChecklist,
   checklistStatus,
+  type LineAnswer,
   toChecklist,
 } from "../../../config/proposalChecklist.js";
+import { brandDeliverables } from "../../services/brandDeliverables";
 import { brandKitsApi } from "../../services/brandKitService";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
@@ -44,6 +52,29 @@ const summaryOf = (missing: number, total: number): string => {
  * here when the brand has a post for each one, which is what the canvas
  * shows too.
  */
+/**
+ * Ticked by hand only when nothing else answers the line: the kit part its
+ * words name, or what it was linked to on the canvas.
+ */
+const tickableByHand = (
+  answer: LineAnswer,
+  parts: ReadonlySet<KitPart> | undefined
+): boolean =>
+  answer.kind === "hand" ||
+  (answer.kind === "kit" && answer.guessed && !parts?.has(answer.part));
+
+/** Where a line's answer came from, or null when it was ticked by hand. */
+const viaText = (answer: LineAnswer): string | null => {
+  if (answer.kind === "kit") {
+    const where = isDeliverablePart(answer.part) ? "Deliverables" : "Brand kit";
+    return `${where}: ${KIT_PARTS[answer.part]}`;
+  }
+  if (answer.kind === "frame") {
+    return `Frame: ${answer.label || "Untitled frame"}`;
+  }
+  return null;
+};
+
 export function ProposalChecklist({
   acceptedOption,
   doc,
@@ -65,9 +96,15 @@ export function ProposalChecklist({
     brandKitsApi.get(kitId as string)
   );
   const items = alignChecklist(doc, acceptedOption);
+  const { data: deliverables } = useSWR(
+    kitId ? ["kit-deliverables", kitId] : null,
+    () => brandDeliverables(kitId as string)
+  );
+  const parts = kit ? kitPartsOf(kit.resolvedDoc, deliverables) : undefined;
   const status = checklistStatus(
     items,
-    (kit?.doc.socialPosts ?? []).map((post) => post.platform)
+    (kit?.doc.socialPosts ?? []).map((post) => post.platform),
+    { parts }
   );
 
   const write = (next: AlignedItem[]) =>
@@ -102,18 +139,23 @@ export function ProposalChecklist({
       </div>
 
       <ul className="proposal-checklist__list">
-        {status.items.map(({ item, postTypes, present }) => {
+        {status.items.map(({ answer, item, postTypes, present }) => {
           const free = PLATFORMS.filter((p) => !item.postTypes.includes(p));
+          const byHand = tickableByHand(answer, parts);
+          const via = viaText(answer);
           return (
             <li className="proposal-checklist__item" key={item.id}>
               <div className="proposal-checklist__row">
                 <Checkbox
                   aria-label={item.label}
                   checked={present}
-                  disabled={postTypes.length > 0}
+                  disabled={!byHand}
                   onChange={(e) => update(item.id, { done: e.target.checked })}
                 />
                 <span className="proposal-checklist__label">{item.label}</span>
+                {via ? (
+                  <span className="proposal-checklist__via">{via}</span>
+                ) : null}
                 <span
                   className={
                     present

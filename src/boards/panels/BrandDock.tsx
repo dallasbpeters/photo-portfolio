@@ -11,7 +11,7 @@ import {
 import { isKitModel, type KitShader } from "../../../config/kitShaders.js";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useActiveBrand } from "../brand/ActiveBrand";
-import { BrandChecklist } from "../brand/BrandChecklist";
+import { BrandChecklist, type ChecklistBoard } from "../brand/BrandChecklist";
 import { KitShaderPreview, shaderConfigOf } from "../brand/KitShaderPreview";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import type { ShaderConfig } from "../shaders/shaderConfig";
@@ -144,11 +144,14 @@ function MadeImages({
 }
 
 export function BrandDock({
+  checklistBoard,
   onAddIcon,
   onAddShader,
   onClose,
   onInsert,
 }: {
+  /** The board in view, so a checklist line can be linked to its frames. */
+  checklistBoard?: ChecklistBoard;
   /** Places one of the kit's icons as an SVG; absent where icons can't go. */
   onAddIcon?: (icon: DockIcon) => void;
   /** Places one of the kit's shaders; absent where shaders can't go. */
@@ -208,7 +211,7 @@ export function BrandDock({
 
       {doc ? (
         <div className="brand-dock__body">
-          <BrandChecklist />
+          <BrandChecklist board={checklistBoard} />
           <ReferenceSearch onInsert={onInsert} />
 
           <section>
