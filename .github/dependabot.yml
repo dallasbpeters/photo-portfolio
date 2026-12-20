@@ -1,11 +1,19 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
+# Dependabot's settings for this repository.
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+#
+# Security updates only. The limit of 0 turns off the weekly version-update
+# pull requests and leaves security updates as they were: each pull request
+# here builds every Vercel project, and Dependabot's own runs cannot read the
+# Hugeicons token CI needs to install.
+#
+# This file was the unfilled template, with an empty package-ecosystem.
+# Dependabot refused it, and showed that as a failed check on its own pull
+# requests.
 
 version: 2
 updates:
-  - package-ecosystem: "" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  - package-ecosystem: "npm"
+    directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 0
