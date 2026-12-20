@@ -72,16 +72,16 @@ it("shows the admin the recipes a brand's clients see, with Generate off", async
   const host = draw("kit-1");
   await settle();
   expect(host.textContent).toContain("Product shot");
-  expect(host.textContent).toContain("5 of 5 pictures left this month");
+  expect(host.textContent).toContain("Generate works only for them");
   const generate = [...host.querySelectorAll("button")].find(
     (b) => b.textContent === "Generate"
   );
   expect(generate?.disabled).toBe(true);
 });
 
-it("tells the admin when no recipe is shared with the brand's clients", async () => {
+it("draws nothing in a preview when no recipe is shared", async () => {
   preview.recipes = [];
   const host = draw("kit-2");
   await settle();
-  expect(host.textContent).toContain("No recipe is shared");
+  expect(host.textContent).toBe("");
 });

@@ -237,12 +237,17 @@ function SectionBody({
             <h2 className="client-area__title">Create</h2>
             <p className="client-portal__note">
               Start with a recipe or make something with your picture tools.
+              Download what you make, or save it to the Library.
             </p>
           </div>
         </header>
-        <ClientRecipes preview={own ? undefined : brand.id} />
         {kit ? (
-          <MakePictures key={kit.id} kit={kit} tools={brand.tools} />
+          <MakePictures
+            key={kit.id}
+            kit={kit}
+            preview={own ? undefined : brand.id}
+            tools={brand.tools}
+          />
         ) : (
           <PageLoader label="Loading your brand" />
         )}

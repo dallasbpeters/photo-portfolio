@@ -63,7 +63,7 @@ const stepOnce = async (
  * is over. A run left unfinished (the page closed) goes on when it is opened
  * again; the server lets only one tab work on it at a time.
  */
-export const useClientRecipes = () => {
+export const useClientRecipes = (enabled = true) => {
   const [list, setList] = useState<ClientRecipes | null>(null);
   const alive = useRef<boolean>(true);
   const driving = useRef(new Set<string>());
@@ -115,6 +115,9 @@ export const useClientRecipes = () => {
 
   useEffect(() => {
     alive.current = true;
+    if (!enabled) {
+      return;
+    }
     void refresh().then((loaded) => {
       const unfinished = (loaded?.recipes ?? [])
         .flatMap((recipe) => recipe.runs)
@@ -126,7 +129,7 @@ export const useClientRecipes = () => {
     return () => {
       alive.current = false;
     };
-  }, [refresh, drive]);
+  }, [enabled, refresh, drive]);
 
   const start = async (recipeId: string, inputs: Record<string, string>) => {
     const { run } = await clientRecipesApi.start(recipeId, inputs);

@@ -36,67 +36,63 @@ type Save = (
   collectionId?: string
 ) => Promise<Library>;
 
-/**
- * The client's own place to make pictures: each recipe shared with them, as
- * the few fields that are theirs, with everything they have made under it.
- *
- * `preview` is the admin looking at one brand: the recipes shared with its
- * clients, as a client first sees them, with Generate turned off.
- */
-export function ClientRecipes({ preview }: { preview?: string }) {
-  return preview ? <PreviewRecipes kitId={preview} /> : <OwnRecipes />;
-}
-
-function OwnRecipes() {
-  const { list, save, start } = useClientRecipes();
-
-  // Anything but a client's own list (an admin is answered with theirs) draws
-  // nothing rather than taking the page down.
-  if (!(list && Array.isArray(list.recipes) && list.recipes.length > 0)) {
-    return null;
-  }
-  return (
-    <section className="client-portal client-recipes">
-      <h2 className="client-portal__title">Assigned recipes</h2>
-      {list.recipes.map((recipe) => (
-        <RecipeView
-          key={recipe.id}
-          libraries={list.libraries}
-          onSave={save}
-          onStart={(inputs) => start(recipe.id, inputs)}
-          recipe={recipe}
-        />
-      ))}
-    </section>
-  );
-}
-
 const noSave: Save = () => Promise.reject(new Error("Not in a preview"));
 const noStart = () => Promise.resolve();
 
-function PreviewRecipes({ kitId }: { kitId: string }) {
-  const { data, error } = useSWR(["brand-recipes", kitId], () =>
-    clientRecipesApi.preview(kitId)
+/**
+ * The recipes to show: the client's own, or for `preview` (the admin looking
+ * at one brand) the recipes shared with its clients, as a client first sees
+ * them. `null` while they load.
+ */
+export const useRecipeList = (preview?: string) => {
+  const own = useClientRecipes(!preview);
+  const { data, error } = useSWR(
+    preview ? ["brand-recipes", preview] : null,
+    () => clientRecipesApi.preview(preview ?? "")
   );
-  if (!(data || error)) {
+  if (preview) {
+    return {
+      libraries: [] as Library[],
+      recipes: data?.recipes ?? (error ? [] : null),
+      save: noSave,
+      start: noStart,
+    };
+  }
+  // Anything but a client's own list (an admin is answered with theirs) shows
+  // as no recipes rather than taking the page down.
+  const { list } = own;
+  const ok = list && Array.isArray(list.recipes);
+  let recipes: ClientRecipe[] | null = null;
+  if (list) {
+    recipes = ok ? list.recipes : [];
+  }
+  return {
+    libraries: ok ? list.libraries : [],
+    recipes,
+    save: own.save,
+    start: own.start,
+  };
+};
+
+/**
+ * The client's recipes on their own, for a client with no brand: each shared
+ * recipe, its fields and what it has made.
+ */
+export function ClientRecipes({ preview }: { preview?: string }) {
+  const { libraries, recipes, save, start } = useRecipeList(preview);
+  if (!recipes?.length) {
     return null;
   }
-  const recipes = data?.recipes ?? [];
   return (
     <section className="client-portal client-recipes">
       <h2 className="client-portal__title">Assigned recipes</h2>
-      <p className="client-portal__note">
-        {recipes.length > 0
-          ? "What this brand's clients see. Generate works only for them."
-          : "No recipe is shared with this brand's clients yet. Share one from a recipe's Clients setup."}
-      </p>
       {recipes.map((recipe) => (
         <RecipeView
           key={recipe.id}
-          libraries={[]}
-          onSave={noSave}
-          onStart={noStart}
-          preview
+          libraries={libraries}
+          onSave={save}
+          onStart={(inputs) => start(recipe.id, inputs)}
+          preview={Boolean(preview)}
           recipe={recipe}
         />
       ))}
@@ -104,7 +100,7 @@ function PreviewRecipes({ kitId }: { kitId: string }) {
   );
 }
 
-function RecipeView({
+export function RecipeView({
   libraries,
   onSave,
   onStart,
@@ -138,49 +134,59 @@ function RecipeView({
   };
 
   return (
-    <article className="client-portal__collection">
-      <header>
-        <h3 className="client-portal__name">{recipe.name}</h3>
-        <p className="client-portal__note">
-          {recipe.left} of {recipe.limit} pictures left this month
-        </p>
-      </header>
-      <form className="client-recipes__form" onSubmit={submit}>
-        <fieldset className="client-recipes__fields" disabled={preview}>
-          {recipe.fields.map((field) => (
-            <FieldInput
-              field={field}
-              key={field.key}
-              onChange={(value) =>
-                setInputs((current) => ({ ...current, [field.key]: value }))
+    <article className="client-recipes__view">
+      <div className="client-recipes__side">
+        <header>
+          <h3 className="client-portal__name">{recipe.name}</h3>
+          <p className="client-portal__note">
+            {preview
+              ? "What your clients see. Generate works only for them."
+              : `${recipe.left} of ${recipe.limit} pictures left this month`}
+          </p>
+        </header>
+        <form className="client-recipes__form" onSubmit={submit}>
+          <fieldset className="client-recipes__fields" disabled={preview}>
+            {recipe.fields.map((field) => (
+              <FieldInput
+                field={field}
+                key={field.key}
+                onChange={(value) =>
+                  setInputs((current) => ({ ...current, [field.key]: value }))
+                }
+                recipeId={recipe.id}
+                value={inputs[field.key] ?? ""}
+              />
+            ))}
+          </fieldset>
+          <div className="client-portal__actions">
+            <Button
+              disabled={
+                preview || starting || running || isMissing || recipe.left === 0
               }
-              recipeId={recipe.id}
-              value={inputs[field.key] ?? ""}
+              type="submit"
+            >
+              {starting || running ? "Making your picture…" : "Generate"}
+            </Button>
+          </div>
+        </form>
+      </div>
+      {recipe.runs.length > 0 ? (
+        <ul className="client-portal__grid client-recipes__made">
+          {recipe.runs.map((run) => (
+            <RunTiles
+              key={run.id}
+              libraries={libraries}
+              name={recipe.name}
+              onSave={onSave}
+              run={run}
             />
           ))}
-        </fieldset>
-        <div className="client-portal__actions">
-          <Button
-            disabled={
-              preview || starting || running || isMissing || recipe.left === 0
-            }
-            type="submit"
-          >
-            {starting || running ? "Making your picture…" : "Generate"}
-          </Button>
-        </div>
-      </form>
-      <ul className="client-portal__grid">
-        {recipe.runs.map((run) => (
-          <RunTiles
-            key={run.id}
-            libraries={libraries}
-            name={recipe.name}
-            onSave={onSave}
-            run={run}
-          />
-        ))}
-      </ul>
+        </ul>
+      ) : (
+        <p className="client-recipes__empty">
+          The pictures you make show here.
+        </p>
+      )}
     </article>
   );
 }

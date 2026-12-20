@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { portfolioService } from "../../services/portfolioService";
 import { useActiveBrand } from "../brand/ActiveBrand";
@@ -39,13 +39,24 @@ const startOf = (id: string): StudioValues | undefined => {
 const firstTool = (tools: typeof TOOLS, start?: string) =>
   tools.some((t) => t.id === start) ? (start ?? "") : (tools[0]?.id ?? "");
 
+/** Something offered before the tools, drawn in their place when chosen. */
+export interface PickExtra {
+  id: string;
+  name: string;
+  title?: string;
+  view: ReactNode;
+}
+
 export function StudioImagePick({
+  extras = [],
   only,
   onPick,
   start,
   store = storeUpload,
   target = USE_IMAGE,
 }: {
+  /** Offered first, such as a client's recipes; the first is open at the start. */
+  extras?: readonly PickExtra[];
   /** The tools offered, by id; all of them when absent. */
   only?: readonly string[] | null;
   onPick: (url: string, recipe: StudioRecipe) => Promise<void> | void;
@@ -60,20 +71,40 @@ export function StudioImagePick({
   const palette =
     entries.length > 0 ? entries.map((p) => p.value) : DEFAULT_PALETTE;
   const tools = only ? TOOLS.filter((t) => only.includes(t.id)) : TOOLS;
-  const [toolId, setToolId] = useState(() => firstTool(tools, start?.tool));
+  const [toolId, setToolId] = useState(() =>
+    start || extras.length === 0
+      ? firstTool(tools, start?.tool)
+      : (extras[0]?.id ?? "")
+  );
   const [byTool, setByTool] = useState<Record<string, StudioValues>>(() =>
     start ? { [start.tool]: start.values } : {}
   );
-  const tool = tools.find((t) => t.id === toolId) ?? tools[0];
-  if (!tool) {
+  const extra = extras.find((e) => e.id === toolId);
+  const tool = extra
+    ? undefined
+    : (tools.find((t) => t.id === toolId) ?? tools[0]);
+  const shown = extra ?? (tool ? undefined : extras[0]);
+  if (!(tool || shown)) {
     return null;
   }
   return (
     <div className="studio-image-pick">
       <div className="studio-image-pick__tools" role="toolbar">
+        {extras.map((e) => (
+          <button
+            aria-pressed={e.id === shown?.id}
+            className="studio-image-pick__tool studio-image-pick__tool--extra"
+            key={e.id}
+            onClick={() => setToolId(e.id)}
+            title={e.title}
+            type="button"
+          >
+            {e.name}
+          </button>
+        ))}
         {tools.map((t) => (
           <button
-            aria-pressed={t.id === tool.id}
+            aria-pressed={t.id === tool?.id}
             className="studio-image-pick__tool"
             key={t.id}
             onClick={() => setToolId(t.id)}
@@ -84,29 +115,34 @@ export function StudioImagePick({
           </button>
         ))}
       </div>
-      <div className="studio-image-pick__tool-view">
-        <ImageToolView
-          key={tool.id}
-          onAdd={async (file, recipe) => {
-            try {
-              await onPick(await store(file), recipe);
-            } catch (e) {
-              toast.error(
-                e instanceof Error ? e.message : "Couldn't store the picture"
-              );
-              throw e;
-            }
-          }}
-          onValues={(values) => {
-            rememberValues(tool.id, values);
-            setByTool((was) => ({ ...was, [tool.id]: values }));
-          }}
-          palette={palette}
-          target={target}
-          tool={tool}
-          values={byTool[tool.id] ?? startOf(tool.id)}
-        />
-      </div>
+      {shown ? (
+        <div className="studio-image-pick__extra-view">{shown.view}</div>
+      ) : null}
+      {tool ? (
+        <div className="studio-image-pick__tool-view">
+          <ImageToolView
+            key={tool.id}
+            onAdd={async (file, recipe) => {
+              try {
+                await onPick(await store(file), recipe);
+              } catch (e) {
+                toast.error(
+                  e instanceof Error ? e.message : "Couldn't store the picture"
+                );
+                throw e;
+              }
+            }}
+            onValues={(values) => {
+              rememberValues(tool.id, values);
+              setByTool((was) => ({ ...was, [tool.id]: values }));
+            }}
+            palette={palette}
+            target={target}
+            tool={tool}
+            values={byTool[tool.id] ?? startOf(tool.id)}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

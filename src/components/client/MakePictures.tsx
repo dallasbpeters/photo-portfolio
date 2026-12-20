@@ -3,11 +3,15 @@ import useSWR from "swr";
 import { CLIENT_UPLOAD_PREFIX } from "../../../config/clientPortal";
 import { FixedBrand } from "../../boards/brand/ActiveBrand";
 import type { StudioTarget } from "../../boards/studio/ImageToolView";
-import { StudioImagePick } from "../../boards/studio/StudioImagePick";
+import {
+  type PickExtra,
+  StudioImagePick,
+} from "../../boards/studio/StudioImagePick";
 import type { StudioRecipe } from "../../boards/studio/types";
 import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { portfolioService } from "../../services/portfolioService";
+import { RecipeView, useRecipeList } from "../admin/ClientRecipes";
 import "../../boards/studio/Studio.css";
 
 const SAVE: StudioTarget = { label: "Save to the Library", where: "Library" };
@@ -19,9 +23,12 @@ const SAVE: StudioTarget = { label: "Save to the Library", where: "Library" };
  */
 export function MakePictures({
   kit,
+  preview,
   tools = null,
 }: {
   kit: BrandKit;
+  /** The admin looking at this brand: its clients' recipes, Generate off. */
+  preview?: string;
   /** The picture tools open to this client; all of them when null. */
   tools?: string[] | null;
 }) {
@@ -35,6 +42,22 @@ export function MakePictures({
         .map((file) => file.url),
     [files]
   );
+
+  const { libraries, recipes, save, start } = useRecipeList(preview);
+  const extras: PickExtra[] = (recipes ?? []).map((recipe) => ({
+    id: `recipe:${recipe.id}`,
+    name: recipe.name,
+    title: "A recipe shared with you",
+    view: (
+      <RecipeView
+        libraries={libraries}
+        onSave={save}
+        onStart={(inputs) => start(recipe.id, inputs)}
+        preview={Boolean(preview)}
+        recipe={recipe}
+      />
+    ),
+  }));
 
   const store = async (file: File) =>
     (
@@ -55,29 +78,36 @@ export function MakePictures({
     await mutate();
   };
 
+  // Wait for the recipes, so the first one is open when the card is drawn.
+  if (recipes === null) {
+    return null;
+  }
+  if (tools?.length === 0 && extras.length === 0) {
+    return preview ? <NoRecipes /> : null;
+  }
   return (
     <div className="admin-page__member">
-      {tools?.length === 0 ? null : (
-        <section className="client-area__section">
-          <header className="client-area__head">
-            <h2 className="client-area__title">Picture tools</h2>
-            <p className="client-portal__note">
-              In your brand's colors. Download what you make, or save it to the
-              Library.
-            </p>
-          </header>
-          <FixedBrand kit={kit} pictures={pictures}>
-            <div className="board-fixed client-tools">
-              <StudioImagePick
-                only={tools}
-                onPick={keep}
-                store={store}
-                target={SAVE}
-              />
-            </div>
-          </FixedBrand>
-        </section>
-      )}
+      {preview && extras.length === 0 ? <NoRecipes /> : null}
+      <FixedBrand kit={kit} pictures={pictures}>
+        <div className="board-fixed client-tools">
+          <StudioImagePick
+            extras={extras}
+            only={tools}
+            onPick={keep}
+            store={store}
+            target={SAVE}
+          />
+        </div>
+      </FixedBrand>
     </div>
+  );
+}
+
+function NoRecipes() {
+  return (
+    <p className="client-portal__note">
+      No recipe is shared with this brand's clients yet. Share one from a
+      recipe's Clients setup.
+    </p>
   );
 }

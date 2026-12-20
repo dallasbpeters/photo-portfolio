@@ -322,6 +322,14 @@
   --color-board-ink: var(--board-ink);
   --color-board-panel: var(--board-panel);
   --color-board-surface: var(--board-surface);
+  padding: calc(var(--spacing) * 4);
+
+  /* One card holds the recipes and the picture tools; its width decides
+     when a recipe's two columns stack. */
+  container: client-tools / inline-size;
+  color: var(--color-board-ink);
+  background: var(--color-board-panel);
+  border-radius: var(--radius-surface);
 }
 
 /* Room for the frame drawn around the preview, outside its own box. */

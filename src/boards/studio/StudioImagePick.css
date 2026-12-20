@@ -34,3 +34,10 @@
 .studio-image-pick__tool-view {
   max-width: 48rem;
 }
+
+/* The last extra (a client's recipe) stands apart from the tools after it. */
+.studio-image-pick__tool--extra:has(
+  + .studio-image-pick__tool:not(.studio-image-pick__tool--extra)
+) {
+  margin-inline-end: calc(var(--spacing) * 3);
+}
