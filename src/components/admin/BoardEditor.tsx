@@ -555,7 +555,7 @@ function BoardEditorBody({
                     items
                   );
                   change([...items, instance]);
-                  selection.select([instance.id]);
+                  selection.select(instance);
                   setIsPicking(false);
                 }}
                 onAddElement={(element) => {
