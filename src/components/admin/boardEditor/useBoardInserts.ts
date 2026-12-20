@@ -16,6 +16,10 @@ import {
 import { containedBy } from "../../../../config/graph.js";
 import { BROWSER_NODE_SIZE } from "../../../../config/nodes/browser.js";
 import type { NodeTypeId } from "../../../../config/nodeTypes.js";
+import {
+  type BrandComponent,
+  newInstance,
+} from "../../../boards/components/model";
 import { elementConfig } from "../../../boards/elementNode";
 import { gridLayout, readingOrder } from "../../../boards/geometry/arrange";
 import { findFreeSpot } from "../../../boards/geometry/placement";
@@ -76,6 +80,8 @@ export interface BoardInsertDeps {
     height: number
   ) => { x: number; y: number };
   items: BoardItem[];
+  /** Selects a freshly placed item, so its settings are the ones showing. */
+  select: (item: BoardItem | null) => void;
   /** Opens a freshly placed note or text item for typing. */
   setAutoEditId: (id: string | null) => void;
   setElementDraft: (
@@ -93,6 +99,7 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
     change,
     dropPoint,
     items,
+    select,
     setAutoEditId,
     setElementDraft,
     setIsPicking,
@@ -199,6 +206,23 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
         z: items.length + 1,
       },
     ]);
+    setIsPicking(false);
+  };
+
+  /**
+   * Places one of the brand's components, from the insert panel's Components
+   * tab, and selects it: the panel closes, so what was just added is what the
+   * settings show.
+   */
+  const addComponent = (component: BrandComponent) => {
+    const instance = newInstance(
+      component,
+      dropPoint(items, component.width, component.height),
+      items
+    );
+    change([...items, instance]);
+    select(instance);
+    setIsPicking(false);
   };
 
   /**
@@ -536,6 +560,7 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
   };
 
   return {
+    addComponent,
     addElement,
     addExternal,
     addFrame,

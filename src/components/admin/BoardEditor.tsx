@@ -47,7 +47,7 @@ import type {
 import { BoardEditorDialogs } from "./BoardEditorDialogs";
 import { BoardInsertPanel, type InsertTab } from "./BoardInsertPanel";
 import { FrameDeepLink, FramesPanel } from "./boardEditor/FramesPanel";
-import { choosePaletteAction, placeComponent } from "./boardEditor/palette";
+import { choosePaletteAction } from "./boardEditor/palette";
 import { useKitNodes } from "./boardEditor/useKitNodes";
 import { CustomCursor } from "./CustomCursor";
 import "./BoardEditor.css";
@@ -222,6 +222,7 @@ function BoardEditorBody({
   });
 
   const {
+    addComponent,
     addElement,
     addExternal,
     addSvg,
@@ -239,6 +240,7 @@ function BoardEditorBody({
     change,
     dropPoint,
     items,
+    select: selection.select,
     setAutoEditId,
     setElementDraft,
     setIsPicking,
@@ -539,16 +541,8 @@ function BoardEditorBody({
               <BoardInsertPanel
                 initialTab={pickAt}
                 key={pickAt}
-                onAddComponent={(component) => {
-                  const instance = placeComponent(component, items, dropPoint);
-                  change([...items, instance]);
-                  selection.select(instance);
-                  setIsPicking(false);
-                }}
-                onAddElement={(element) => {
-                  addElement(element);
-                  setIsPicking(false);
-                }}
+                onAddComponent={addComponent}
+                onAddElement={addElement}
                 onAddExternal={addExternal}
                 onAddFiles={(files) =>
                   void dropFiles(

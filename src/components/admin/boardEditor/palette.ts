@@ -1,10 +1,5 @@
 import type { NodeTypeId } from "../../../../config/nodeTypes.js";
-import {
-  type BrandComponent,
-  newInstance,
-} from "../../../boards/components/model";
 import type { InsertAction } from "../../../boards/panels/InsertPalette";
-import type { BoardItem } from "../../../types";
 
 /** What the insert palette's choices do on the board. */
 export interface PaletteHandlers {
@@ -39,21 +34,3 @@ export const choosePaletteAction = (
     handlers.openPicker();
   }
 };
-
-type DropPoint = (
-  list: BoardItem[],
-  width: number,
-  height: number
-) => { x: number; y: number };
-
-/** A new instance of a brand component, placed where the board drops things. */
-export const placeComponent = (
-  component: BrandComponent,
-  items: BoardItem[],
-  dropPoint: DropPoint
-): BoardItem =>
-  newInstance(
-    component,
-    dropPoint(items, component.width, component.height),
-    items
-  );
