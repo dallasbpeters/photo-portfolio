@@ -12,7 +12,7 @@ import {
   brandSharingApi,
   clientBrandsApi,
 } from "../../services/clientBrandsApi";
-import { Button, buttonVariants } from "../ui/button";
+import { Button } from "../ui/button";
 import { AddCanvasAsDeck, ImportDeckButton } from "./AddDeck";
 import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
@@ -174,20 +174,15 @@ function DeckView({
         </div>
         <div className="client-area__actions">
           {designer && deck.boardId ? (
-            <Link
-              className={buttonVariants({ variant: "default" })}
-              to={canvasLink(deck.boardId)}
+            <Button
+              nativeButton={false}
+              render={<Link to={canvasLink(deck.boardId)} />}
             >
               Design
-            </Link>
+            </Button>
           ) : null}
           {open > 0 ? (
-            <Button
-              disabled={!ready}
-              onClick={onFill}
-              type="button"
-              variant="default"
-            >
+            <Button disabled={!ready} onClick={onFill} type="button">
               Edit words
             </Button>
           ) : null}
@@ -195,7 +190,6 @@ function DeckView({
             disabled={!ready}
             onClick={() => void download(deck.name, "pdf", load)}
             type="button"
-            variant="default"
           >
             PDF
           </Button>
@@ -203,7 +197,6 @@ function DeckView({
             disabled={!ready}
             onClick={() => void download(deck.name, "pptx", load)}
             type="button"
-            variant="default"
           >
             PowerPoint
           </Button>
@@ -211,7 +204,6 @@ function DeckView({
             disabled={!ready}
             onClick={() => setPlaying(true)}
             type="button"
-            variant="default"
           >
             Present
           </Button>
