@@ -1,0 +1,109 @@
+/* What the brand's proposal promises, in the Brand panel. */
+
+/* The panel's body is a grid: without this, one long line widens the column. */
+.brand-checklist {
+  min-width: 0;
+}
+
+.brand-checklist__head {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.brand-checklist__title {
+  font-size: var(--text-micro-xs, 0.6875rem);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+
+.brand-checklist__count {
+  font-size: var(--text-micro-xs, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.brand-checklist__source {
+  margin-bottom: calc(var(--spacing) * 1.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-micro-xs, 0.6875rem);
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+.brand-checklist__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.brand-checklist__row {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  width: 100%;
+  min-height: calc(var(--spacing) * 7);
+  font-size: var(--text-sm-ui, 0.8125rem);
+  text-align: left;
+}
+
+.brand-checklist__row--tick {
+  cursor: pointer;
+  border-radius: var(--radius-inner);
+}
+
+.brand-checklist__row--tick:hover,
+.brand-checklist__row--tick:focus-visible {
+  background: color-mix(in oklch, var(--board-ink) 8%, transparent);
+}
+
+.brand-checklist__row--tick:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.brand-checklist__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+  border: 1px solid color-mix(in oklch, var(--board-ink) 40%, transparent);
+  border-radius: var(--radius-inner);
+}
+
+.brand-checklist__mark--present {
+  color: var(--board-surface);
+  background: var(--board-ink);
+  border-color: var(--board-ink);
+}
+
+.brand-checklist__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The one word on the list that asks for something. */
+.brand-checklist__missing {
+  flex: none;
+  font-size: var(--text-micro-xs, 0.6875rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.brand-checklist__types {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: calc(var(--spacing) * 5.5);
+}
+
+.brand-checklist__hint {
+  margin-top: calc(var(--spacing) * 1.5);
+  font-size: var(--text-micro-xs, 0.6875rem);
+  opacity: 0.6;
+}

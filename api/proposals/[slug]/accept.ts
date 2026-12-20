@@ -28,6 +28,7 @@ import {
   PROPOSAL_SELECT,
   type ProposalRow,
   rowToDto,
+  withoutChecklist,
 } from "../../_lib/proposals.js";
 import { emailBrand, getSite } from "../../_lib/site.js";
 
@@ -165,6 +166,15 @@ const slugFrom = (req: VercelRequest): string => {
   return raw?.trim().toLowerCase() ?? "";
 };
 
+// The client who signs is not shown the owner's checklist.
+const acceptedBody = (fresh: ProposalRow | undefined, isAdmin: boolean) => {
+  if (!fresh) {
+    return {};
+  }
+  const accepted = rowToDto(fresh);
+  return isAdmin ? accepted : withoutChecklist(accepted);
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
@@ -256,7 +266,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       title,
     });
 
-    return res.status(200).json({ ...(fresh ? rowToDto(fresh) : {}), emailed });
+    return res
+      .status(200)
+      .json({ ...acceptedBody(fresh, Boolean(admin)), emailed });
   } catch (e) {
     return failure(res, e);
   }

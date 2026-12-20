@@ -32,6 +32,7 @@ import {
 import { AdminCard, AdminFrame } from "./AdminFrame";
 import { BackButton } from "./BackButton";
 import { ProposalActivity } from "./ProposalActivity";
+import { ProposalChecklist } from "./ProposalChecklist";
 import { ProposalContract } from "./ProposalContract";
 import { ProposalInvoices } from "./ProposalInvoices";
 import { ProposalPackagesEditor } from "./ProposalPackagesEditor";
@@ -366,6 +367,14 @@ export function ProposalEditor({
               </div>
             </div>
           </section>
+
+          <ProposalChecklist
+            acceptedOption={draft.acceptance?.option ?? null}
+            doc={draft.doc}
+            kitId={draft.brandKitId}
+            onChange={setDoc}
+            titleClass={fieldsetTitleClass}
+          />
 
           <ProposalSendPanel
             busy={isSaving}
