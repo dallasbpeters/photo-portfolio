@@ -152,6 +152,15 @@ export const rowToDto = (row: ProposalRow): ProposalDto => ({
   doc: sanitizeProposalDoc(row.doc),
 });
 
+/**
+ * A proposal as someone who is not signed in gets it: without the owner's
+ * checklist, which is working state and not part of the offer.
+ */
+export const withoutChecklist = <T extends { doc: ProposalDoc }>(dto: T): T => {
+  const { checklist: _checklist, ...doc } = dto.doc;
+  return { ...dto, doc };
+};
+
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type SlugCheck =

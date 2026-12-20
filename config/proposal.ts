@@ -14,6 +14,8 @@
  * rather than 400s.
  */
 
+import { type ChecklistItem, cleanChecklist } from "./proposalChecklist.js";
+
 export type ProposalStatus = "draft" | "published";
 
 /**
@@ -132,6 +134,12 @@ export interface ProposalStep {
 
 export interface ProposalDoc {
   addOns: ProposalAddOn[];
+  /**
+   * The owner's checklist of what was promised (proposalChecklist.ts). Never
+   * sent to a client, and absent until a line is ticked or added, so a
+   * proposal written before it reads exactly as it did.
+   */
+  checklist?: ChecklistItem[];
   /** The closing line above the signatures. */
   closing: RichText;
   /** The opening paragraph under the title, addressed to the client. */
@@ -352,8 +360,10 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const sanitizeProposalDoc = (value: unknown): ProposalDoc => {
   const raw = isRecord(value) ? value : {};
   const validUntil = cleanText(raw.validUntil, 10);
+  const checklist = cleanChecklist(raw.checklist);
   return {
     addOns: cleanList(raw.addOns, cleanAddOn),
+    ...(checklist.length > 0 ? { checklist } : {}),
     closing: cleanRich(raw.closing, MAX_BODY),
     intro: cleanRich(raw.intro, MAX_BODY),
     packages: cleanList(raw.packages, cleanPackage),

@@ -31,12 +31,12 @@ const Checkbox = function Checkbox({
       {/* Check */}
       <Check
         aria-hidden
-        className="pointer-events-none absolute inset-0 m-auto h-2.5 w-2.5 stroke-3 text-white opacity-0 transition-opacity peer-checked:opacity-100 peer-indeterminate:opacity-0 peer-disabled:opacity-50"
+        className="pointer-events-none absolute inset-0 m-auto h-2.5 w-2.5 stroke-3 text-white opacity-0 transition-opacity peer-checked:opacity-100 peer-indeterminate:opacity-0 peer-checked:peer-disabled:opacity-50"
       />
       {/* Dash for indeterminate */}
       <Minus
         aria-hidden
-        className="pointer-events-none absolute inset-0 m-auto h-2.5 w-2.5 stroke-3 text-white opacity-0 transition-opacity peer-indeterminate:opacity-100 peer-disabled:opacity-50"
+        className="pointer-events-none absolute inset-0 m-auto h-2.5 w-2.5 stroke-3 text-white opacity-0 transition-opacity peer-indeterminate:opacity-100 peer-indeterminate:peer-disabled:opacity-50"
       />
     </span>
   );

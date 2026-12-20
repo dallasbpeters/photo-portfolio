@@ -11,6 +11,7 @@ import {
 import { isKitModel, type KitShader } from "../../../config/kitShaders.js";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useActiveBrand } from "../brand/ActiveBrand";
+import { BrandChecklist } from "../brand/BrandChecklist";
 import { KitShaderPreview, shaderConfigOf } from "../brand/KitShaderPreview";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import type { ShaderConfig } from "../shaders/shaderConfig";
@@ -207,6 +208,7 @@ export function BrandDock({
 
       {doc ? (
         <div className="brand-dock__body">
+          <BrandChecklist />
           <ReferenceSearch onInsert={onInsert} />
 
           <section>

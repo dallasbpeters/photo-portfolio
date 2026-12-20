@@ -1,0 +1,98 @@
+/* The proposal's checklist, in the proposal editor. */
+
+.proposal-checklist {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.proposal-checklist__head {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.proposal-checklist__summary {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.proposal-checklist__list {
+  display: grid;
+  border: 1px solid color-mix(in oklch, currentColor 12%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.proposal-checklist__item {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+}
+
+.proposal-checklist__item + .proposal-checklist__item {
+  border-top: 1px solid color-mix(in oklch, currentColor 12%, transparent);
+}
+
+.proposal-checklist__row {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-height: calc(var(--spacing) * 9);
+}
+
+.proposal-checklist__label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.proposal-checklist__state {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+
+/* Missing is the state to act on, so it is the one at full strength. */
+.proposal-checklist__state--missing {
+  font-weight: 600;
+  opacity: 1;
+}
+
+.proposal-checklist__types {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 1) 0 calc(var(--spacing) * 1)
+    calc(var(--spacing) * 7);
+}
+
+.proposal-checklist__type {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+.proposal-checklist__drop {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  border-radius: var(--radius-control);
+  opacity: 0.6;
+}
+
+.proposal-checklist__drop:hover,
+.proposal-checklist__drop:focus-visible {
+  background: color-mix(in oklch, currentColor 12%, transparent);
+  opacity: 1;
+}
+
+.proposal-checklist__note {
+  font-size: var(--text-sm);
+  opacity: 0.7;
+}
+
+.proposal-checklist__add {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}

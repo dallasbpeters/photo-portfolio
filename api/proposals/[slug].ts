@@ -17,6 +17,7 @@ import {
   PROPOSAL_SELECT,
   type ProposalRow,
   rowToDto,
+  withoutChecklist,
 } from "../_lib/proposals.js";
 
 /**
@@ -69,7 +70,8 @@ async function handleGet(
       await recordView(sql, row);
     }
   }
-  return res.status(200).json(rowToDto(row));
+  const dto = rowToDto(row);
+  return res.status(200).json(user ? dto : withoutChecklist(dto));
 }
 
 async function handlePatch(
