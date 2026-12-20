@@ -72,6 +72,7 @@ describe("brand tools on the connector", () => {
         "get_design_md",
         "set_brand_palette",
         "set_brand_imagery",
+        "set_brand_logo_rules",
         "set_brand_scan",
       ])
     );
@@ -254,6 +255,87 @@ describe("brand tools on the connector", () => {
       tool("set_brand_imagery").run({ kit: "Bird Creek Roofing" }, ctx)
     ).rejects.toThrow("Give imagery, artwork or both.");
     expect(tool("set_brand_imagery").writes).toBe(true);
+  });
+
+  it("sets logo rules by index or unique label, keeping the rest", async () => {
+    const [bird] = kits;
+    const logo = (label: string, rules = "") => ({
+      clearSpace: 0.25,
+      label,
+      minWidth: 120,
+      rules,
+      url: `https://example.com/${label}.svg`,
+    });
+    if (bird) {
+      bird.doc = {
+        ...bird.doc,
+        logos: [
+          logo("Mark"),
+          logo("Wordmark", "Old."),
+          logo("Wordmark"),
+          logo("Avatar", "Keep."),
+        ],
+      };
+    }
+    const out = (await tool("set_brand_logo_rules").run(
+      {
+        kit: "Bird Creek Roofing",
+        rules: [
+          { logo: "mark", rules: "Use on light grounds." },
+          { logo: 2, rules: "x".repeat(400) },
+        ],
+      },
+      ctx
+    )) as { logos: { index: number; rules: number }[] };
+    const saved = writes.at(-1)?.doc as {
+      logos: { label: string; rules: string; url: string }[];
+    };
+    expect(saved.logos.map((l) => l.rules)).toEqual([
+      "Use on light grounds.",
+      "Old.",
+      "x".repeat(300),
+      "Keep.",
+    ]);
+    expect(saved.logos[0]?.url).toBe("https://example.com/Mark.svg");
+    expect(out.logos[2]?.rules).toBe(300);
+    expect(tool("set_brand_logo_rules").writes).toBe(true);
+  });
+
+  it("refuses an ambiguous or unknown logo and saves nothing", async () => {
+    const [bird] = kits;
+    const logo = (label: string) => ({
+      clearSpace: 0,
+      label,
+      minWidth: 0,
+      rules: "",
+      url: `https://example.com/${label}.svg`,
+    });
+    if (bird) {
+      bird.doc = { ...bird.doc, logos: [logo("Wordmark"), logo("Wordmark")] };
+    }
+    const before = writes.length;
+    await expect(
+      tool("set_brand_logo_rules").run(
+        {
+          kit: "Bird Creek Roofing",
+          rules: [{ logo: "Wordmark", rules: "Hi" }],
+        },
+        ctx
+      )
+    ).rejects.toThrow("give its index");
+    await expect(
+      tool("set_brand_logo_rules").run(
+        { kit: "Bird Creek Roofing", rules: [{ logo: 5, rules: "Hi" }] },
+        ctx
+      )
+    ).rejects.toThrow("No logo at index 5");
+    await expect(
+      tool("set_brand_logo_rules").run(
+        { kit: "TSRP", rules: [{ logo: 0, rules: "Hi" }] },
+        ctx
+      )
+    ).rejects.toThrow("has no logos of its own");
+    expect(writes.length).toBe(before);
   });
 
   it("saves a website scan, keeping the site on the kit", async () => {

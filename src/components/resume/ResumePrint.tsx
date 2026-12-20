@@ -1,11 +1,30 @@
 import "./ResumePrint.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PAGE_SIZES, type ResumeDoc } from "../../../config/resume";
+import { PAGE_SIZES, type ResumeDoc } from "../../../config/resumePage";
 import { resolveResumeStyle } from "../../../config/resumeThemes";
 import { ResumeSheet } from "./ResumeSheet";
 
 const PX_PER_INCH = 96;
+/** The longest a backdrop's Studio picture may take before printing anyway. */
+const PICTURE_WAIT_MS = 4000;
+
+/**
+ * Resolves once the copy is ready to print: every backdrop's Studio picture
+ * drawn (they load the Studio's tools on first use) and every picture decoded.
+ */
+const sheetReady = async (holder: HTMLElement | null): Promise<void> => {
+  const started = performance.now();
+  while (
+    holder?.querySelector('.cv-backdrop:not([data-ready="true"])') &&
+    performance.now() - started < PICTURE_WAIT_MS
+  ) {
+    // biome-ignore lint/performance/noAwaitInLoops: waits on the picture, one check at a time
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  const images = Array.from(holder?.querySelectorAll("img") ?? []);
+  await Promise.all(images.map((img) => img.decode().catch(() => undefined)));
+};
 
 /**
  * The paper's margins. A one-page resume prints edge to edge, so a band or a
@@ -40,19 +59,20 @@ export function useResumePrint(doc: ResumeDoc) {
       return;
     }
     let cancelled = false;
-    void document.fonts.ready.then(() => {
-      requestAnimationFrame(() => {
-        if (cancelled) {
-          return;
-        }
-        const sheet =
-          holder.current?.querySelector<HTMLElement>(".resume-sheet");
-        const pageHeight = PAGE_SIZES[doc.page].height * PX_PER_INCH;
-        // A pixel of slack: rounding must not push a full page onto two.
-        setMulti((sheet?.scrollHeight ?? 0) > pageHeight + 1);
-        setPhase("printing");
+    void document.fonts.ready
+      .then(() => sheetReady(holder.current))
+      .then(() => {
+        requestAnimationFrame(() => {
+          if (cancelled) {
+            return;
+          }
+          const sheet = holder.current?.querySelector<HTMLElement>(".cv-sheet");
+          const pageHeight = PAGE_SIZES[doc.page].height * PX_PER_INCH;
+          // A pixel of slack: rounding must not push a full page onto two.
+          setMulti((sheet?.scrollHeight ?? 0) > pageHeight + 1);
+          setPhase("printing");
+        });
       });
-    });
     return () => {
       cancelled = true;
     };
@@ -78,7 +98,7 @@ export function useResumePrint(doc: ResumeDoc) {
       ? null
       : createPortal(
           <div
-            className={`resume-print ${multi ? "resume-print--multi" : ""}`}
+            className={`cv-print ${multi ? "cv-print--multi" : ""}`}
             ref={holder}
           >
             <style>{pageRule(doc, multi)}</style>

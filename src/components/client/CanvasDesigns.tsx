@@ -8,7 +8,7 @@ import { deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
-import { Button, buttonVariants } from "../ui/button";
+import { Button } from "../ui/button";
 import { withWords } from "./deckWords";
 import { canvasLink } from "./makeCanvasDesign";
 import "./Stationery.css";
@@ -174,12 +174,14 @@ function Designs({
             </button>
             <div className="deck-fill__tile-actions">
               {designer && deck.boardId ? (
-                <Link
-                  className={buttonVariants({ size: "sm", variant: "ghost" })}
-                  to={canvasLink(deck.boardId)}
+                <Button
+                  nativeButton={false}
+                  render={<Link to={canvasLink(deck.boardId)} />}
+                  size="sm"
+                  variant="ghost"
                 >
                   Design
-                </Link>
+                </Button>
               ) : null}
               <Button onClick={() => onOpen({ deck })} size="sm" type="button">
                 Fill in

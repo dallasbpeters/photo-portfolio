@@ -6,10 +6,7 @@ import type { BrandComponent } from "../../boards/components/model";
 import { rememberComponents } from "../../boards/components/store";
 import { componentsApi } from "../../boards/creative/components/componentsApi";
 
-/**
- * The active brand's saved components, in the insert panel: one click places
- * an instance on the board.
- */
+/** The active brand's saved components, each placed on the board in a click. */
 export function ComponentsTab({
   onAdd,
 }: {

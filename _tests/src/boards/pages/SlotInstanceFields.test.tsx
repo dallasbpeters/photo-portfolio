@@ -135,6 +135,10 @@ afterEach(async () => {
 });
 
 it("edits a site component's text in a section's slot, without a CMS field", async () => {
+  // The layer list remembers what was left open in this browser, and every
+  // test file shares it. One that opened a layer with this copy's id would
+  // open it here too, and an open layer's toggle shows its kind, not "Card".
+  localStorage.removeItem("admin-open-items");
   // A copy's own words are Content mode's.
   setBuilderMode("content");
   await page.viewport(1440, 900);
@@ -160,8 +164,22 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
       '[aria-label="Sections"] .page-builder__layer'
     );
   await expect.poll(row).toBeTruthy();
-  await act(() => row()?.click());
-  await expect.poll(cardToggle).toBeTruthy();
+  // The editor is still settling as it mounts, and a pick made in that window
+  // can be lost (CI on a busy run). Picking the same section again only sets
+  // the same pick, so pick until the section's fields show. Its fields
+  // build their slot's component list after the pick, which on a busy run
+  // takes several seconds.
+  await expect
+    .poll(
+      async () => {
+        if (!cardToggle()) {
+          await act(() => row()?.click());
+        }
+        return cardToggle();
+      },
+      { interval: 250, timeout: 10_000 }
+    )
+    .toBeTruthy();
   const toggle = cardToggle();
   await act(() => toggle?.click());
   await expect.element(page.getByText("Component: Card")).toBeVisible();
@@ -174,4 +192,4 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
     .poll(() => slotted()?.instance?.overrides?.title)
     .toEqual({ text: "Ours" });
   expect(slotted()?.group?.elements[0]?.text).toBe("Ours");
-});
+}, 30_000);

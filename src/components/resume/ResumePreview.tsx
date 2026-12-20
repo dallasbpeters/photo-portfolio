@@ -1,6 +1,6 @@
 import "./ResumePreview.css";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { PAGE_SIZES, type ResumeDoc } from "../../../config/resume";
+import { PAGE_SIZES, type ResumeDoc } from "../../../config/resumePage";
 import { ResumeSheet } from "./ResumeSheet";
 
 const PX_PER_INCH = 96;
@@ -63,16 +63,16 @@ export function ResumePreview({
   } as CSSProperties;
 
   return (
-    <div className={`resume-preview resume-preview--${variant}`} ref={pane}>
-      <div className="resume-preview__frame" style={frame}>
-        <div className="resume-preview__sheet" ref={sheet}>
+    <div className={`cv-preview cv-preview--${variant}`} ref={pane}>
+      <div className="cv-preview__frame" style={frame}>
+        <div className="cv-preview__sheet" ref={sheet}>
           <ResumeSheet doc={doc} />
         </div>
         {variant === "public"
           ? null
           : Array.from({ length: pages - 1 }, (_, i) => i + 2).map((n) => (
               <span
-                className="resume-preview__break"
+                className="cv-preview__break"
                 key={n}
                 style={
                   {

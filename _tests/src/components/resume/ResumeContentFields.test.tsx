@@ -44,5 +44,5 @@ it("shows that a section opens, and opens it to its fields", async () => {
     await Promise.resolve();
   });
   expect(second.getAttribute("aria-expanded")).toBe("true");
-  expect(host.querySelectorAll(".resume-item").length).toBeGreaterThan(0);
+  expect(host.querySelectorAll(".cv-item").length).toBeGreaterThan(0);
 });

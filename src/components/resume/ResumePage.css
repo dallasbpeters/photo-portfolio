@@ -1,4 +1,4 @@
-.resume-page {
+.cv-page {
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 3);
@@ -7,7 +7,7 @@
   margin-inline: auto;
 }
 
-.resume-page__bar {
+.cv-page__bar {
   display: flex;
   justify-content: flex-end;
 }

@@ -16,7 +16,7 @@ import {
   isResumeContent,
   resumeContent,
   resumeOfContent,
-} from "../../../config/resume.js";
+} from "../../../config/resumePage.js";
 import { sampleResume } from "../../../config/resumeSample.js";
 import { IconPicker } from "../../cms/IconPicker";
 import { PageEditor } from "../../cms/PageEditor";

@@ -3,6 +3,7 @@ import ArrowDown01Icon from "@hugeicons-pro/core-stroke-standard/ArrowDown01Icon
 import EyeIcon from "@hugeicons-pro/core-stroke-standard/EyeIcon";
 import ViewOffIcon from "@hugeicons-pro/core-stroke-standard/ViewOffIcon";
 import { Plus } from "lucide-react";
+import { useState } from "react";
 import {
   MAX_LINKS,
   MAX_SECTIONS,
@@ -10,9 +11,10 @@ import {
   type ResumeData,
   type ResumeDoc,
   type ResumeSection,
-} from "../../../config/resume";
+} from "../../../config/resumePage";
 import { SECTION_TEMPLATES, sectionFrom } from "../../../config/resumeSample";
-import { resolveResumeStyle } from "../../../config/resumeThemes";
+import { resolveResumeStyle, withSetting } from "../../../config/resumeThemes";
+import { ImagePickerDialog } from "../admin/ImagePickerDialog";
 import { Accordion } from "../ui/accordion";
 import { Button } from "../ui/button";
 import { OptionSelect } from "../ui/option-select";
@@ -37,19 +39,80 @@ const ADD_OPTIONS = SECTION_TEMPLATES.map((t) => ({
   value: t.id,
 }));
 
+/** The photo: picked from the library or uploaded, or pasted as an address. */
+function Photo({
+  onChange,
+  url,
+}: {
+  onChange: (url: string) => void;
+  url: string;
+}) {
+  const [picking, setPicking] = useState(false);
+  return (
+    <div className="cv-field cv-field--wide">
+      <span className="cv-field__label">Photo</span>
+      <div className="cv-photo">
+        {url.trim() ? (
+          <img
+            alt=""
+            className="cv-photo__view"
+            height={56}
+            src={url}
+            width={56}
+          />
+        ) : null}
+        <Button
+          onClick={() => setPicking(true)}
+          size="xs"
+          type="button"
+          variant="outline"
+        >
+          {url.trim() ? "Change photo" : "Choose photo"}
+        </Button>
+        {url.trim() ? (
+          <Button
+            onClick={() => onChange("")}
+            size="xs"
+            type="button"
+            variant="ghost"
+          >
+            Remove
+          </Button>
+        ) : null}
+      </div>
+      <ResumeText
+        label="Or paste its address"
+        onChange={onChange}
+        placeholder="https://…"
+        value={url}
+        wide
+      />
+      <ImagePickerDialog
+        current={url || null}
+        onClose={() => setPicking(false)}
+        onPick={onChange}
+        open={picking}
+        title="Choose a photo"
+      />
+    </div>
+  );
+}
+
 function Basics({
   data,
   onChange,
+  onPhoto,
 }: {
   data: ResumeData;
   onChange: (data: ResumeData) => void;
+  onPhoto: (url: string) => void;
 }) {
   const set = (key: keyof ResumeData) => (value: string) =>
     onChange({ ...data, [key]: value });
   return (
-    <section className="resume-group">
-      <h3 className="resume-group__title">You</h3>
-      <div className="resume-group__pair">
+    <section className="cv-group">
+      <h3 className="cv-group__title">You</h3>
+      <div className="cv-group__pair">
         <ResumeText label="Name" onChange={set("name")} value={data.name} />
         <ResumeText
           label="Headline"
@@ -70,16 +133,10 @@ function Basics({
           value={data.website}
         />
       </div>
-      <ResumeText
-        label="Photo address"
-        onChange={set("photoUrl")}
-        placeholder="https://… (shows when Photo is on in Design)"
-        value={data.photoUrl}
-        wide
-      />
-      <div className="resume-items">
+      <Photo onChange={onPhoto} url={data.photoUrl} />
+      <div className="cv-items">
         {data.links.map((link, index) => (
-          <div className="resume-group__link" key={link.id}>
+          <div className="cv-group__link" key={link.id}>
             <ResumeText
               label="Link name"
               onChange={(label) =>
@@ -159,14 +216,28 @@ export function ResumeContentFields({
     setSections(data.sections.map((s) => (s.id === next.id ? next : s)));
 
   return (
-    <div className="resume-panel">
-      <Basics data={data} onChange={setData} />
+    <div className="cv-panel">
+      <Basics
+        data={data}
+        onChange={setData}
+        onPhoto={(photoUrl) =>
+          onChange({
+            ...doc,
+            data: { ...data, photoUrl },
+            // A photo picked while the design hides photos turns them on.
+            style:
+              photoUrl.trim() && resolveResumeStyle(doc).photo === "none"
+                ? withSetting(doc, "photo", "circle")
+                : doc.style,
+          })
+        }
+      />
 
-      <section className="resume-group">
-        <header className="resume-group__head">
-          <h3 className="resume-group__title">Sections</h3>
+      <section className="cv-group">
+        <header className="cv-group__head">
+          <h3 className="cv-group__title">Sections</h3>
           {data.sections.length < MAX_SECTIONS ? (
-            <span className="resume-group__add">
+            <span className="cv-group__add">
               <OptionSelect
                 aria-label="Add a section"
                 onValueChange={(id) => {
@@ -190,7 +261,7 @@ export function ResumeContentFields({
             icon={<HugeiconsIcon icon={ArrowDown01Icon} size={14} />}
             key={section.id}
             summary={
-              <span className="resume-order">
+              <span className="cv-order">
                 <Button
                   aria-label={section.hidden ? "Show section" : "Hide section"}
                   aria-pressed={section.hidden}
@@ -222,7 +293,7 @@ export function ResumeContentFields({
             }
             title={`${section.title || "Untitled"}${section.hidden ? " (hidden)" : ""}`}
           >
-            <div className="resume-panel resume-panel--nested">
+            <div className="cv-panel cv-panel--nested">
               <ResumeText
                 label={`Title · ${KIND_LABELS[section.kind]}`}
                 onChange={(title) => setSection({ ...section, title })}

@@ -48,7 +48,7 @@ export function ClientRecipes() {
   }
   return (
     <section className="client-portal client-recipes">
-      <h2 className="client-portal__title">Make pictures</h2>
+      <h2 className="client-portal__title">Assigned recipes</h2>
       {list.recipes.map((recipe) => (
         <RecipeView
           key={recipe.id}

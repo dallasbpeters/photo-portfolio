@@ -46,16 +46,6 @@ import { FoldSection } from "./FoldSection";
 
 const WORKING = "…";
 
-/** "Make every size" lays out the feed and story sizes a campaign needs. */
-const SOCIAL_SET = [
-  "ig-square",
-  "ig-portrait",
-  "ig-story",
-  "fb-link",
-  "li-post",
-  "x-post",
-  "pin",
-];
 const LANGUAGES = ["English", "Español", "Français", "Deutsch", "日本語"];
 
 /** New words for every text box, by layer id (api/_lib/frameCopy.ts). */
@@ -109,7 +99,7 @@ export function BrandPanel({
     toast.success("Layout applied. ⌘Z to undo.");
   };
 
-  const everySize = packSizesFor(frame, AD_SIZES, SOCIAL_SET);
+  const everySize = packSizesFor(frame, AD_SIZES);
   const packSizes = packSizesFor(frame, AD_SIZES).length;
   const { boardId } = useParams<{ boardId: string }>();
   const [sharing, setSharing] = useState(false);
@@ -251,9 +241,9 @@ export function BrandPanel({
           <CopyIcon size={14} /> Make every size
         </button>
         <p className="creative__hint">
-          Copies this design to {everySize.length} social sizes (Instagram post,
-          portrait and story, Facebook, LinkedIn, X, Pinterest), laid out on the
-          board beside it.
+          Copies this design to the other {everySize.length} social sizes,
+          including ChatGPT and Google Business, laid out on the board beside
+          it.
         </p>
         <button
           className="creative__button"
