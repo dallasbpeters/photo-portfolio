@@ -71,6 +71,26 @@
   justify-content: space-between;
 }
 
+/* The address: a few lines, typed as they will print. */
+.stationery-form__lines {
+  width: 100%;
+  min-height: calc(var(--spacing) * 20);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5);
+  font: inherit;
+  line-height: 1.5;
+  color: inherit;
+  resize: vertical;
+  background: color-mix(in oklch, var(--foreground) 5%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--foreground) 16%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.stationery-form__lines:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
 /* The letter: Tiptap, with the same well as the other fields. */
 .stationery-form__rich {
   min-height: 14rem;
