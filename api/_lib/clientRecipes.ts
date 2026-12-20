@@ -1,5 +1,5 @@
 import type { VercelRequest } from "@vercel/node";
-import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import {
   type ClientRecipes,
   clientFieldsOf,
@@ -13,6 +13,7 @@ import {
   type RecipeSetup,
   recipeFieldsOf,
 } from "../../config/clientRecipes.js";
+import { brandMembers } from "../../db/clientBrandsSchema.js";
 import {
   clientRecipes,
   collectionMembers,
@@ -378,6 +379,62 @@ export const listClientRecipes = async (
   } catch (err) {
     if (isMissingTable(err)) {
       return { libraries: [], recipes: [] };
+    }
+    throw err;
+  }
+};
+
+/**
+ * The admin's preview of one brand: every recipe shared with a client who can
+ * open it (a member of the brand, or of the brand it is a sub-brand of). Each
+ * is shown as a client first sees it: a full month, nothing made yet.
+ */
+export const listBrandRecipes = async (
+  kitId: string
+): Promise<ClientRecipes> => {
+  const empty: ClientRecipes = { libraries: [], recipes: [] };
+  if (!UUID.test(kitId)) {
+    return empty;
+  }
+  const db = getDb();
+  try {
+    const [kit] = await db
+      .select({ parentId: schema.brandKits.parentId })
+      .from(schema.brandKits)
+      .where(eq(schema.brandKits.id, kitId));
+    if (!kit) {
+      return empty;
+    }
+    const kits = kit.parentId ? [kitId, kit.parentId] : [kitId];
+    const shared = await db
+      .selectDistinct({
+        id: schema.recipes.id,
+        name: schema.recipes.name,
+        setup: clientRecipes,
+      })
+      .from(brandMembers)
+      .innerJoin(recipeMembers, eq(recipeMembers.userId, brandMembers.userId))
+      .innerJoin(
+        clientRecipes,
+        eq(clientRecipes.recipeId, recipeMembers.recipeId)
+      )
+      .innerJoin(schema.recipes, eq(schema.recipes.id, recipeMembers.recipeId))
+      .where(inArray(brandMembers.kitId, kits))
+      .orderBy(asc(schema.recipes.name));
+    return {
+      libraries: [],
+      recipes: shared.map(({ id, name, setup }) => ({
+        fields: clientFieldsOf(settingsOf(setup.fields)),
+        id,
+        left: setup.monthlyLimit,
+        limit: setup.monthlyLimit,
+        name,
+        runs: [],
+      })),
+    };
+  } catch (err) {
+    if (isMissingTable(err)) {
+      return empty;
     }
     throw err;
   }

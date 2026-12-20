@@ -240,7 +240,7 @@ function SectionBody({
             </p>
           </div>
         </header>
-        {own ? <ClientRecipes /> : null}
+        <ClientRecipes preview={own ? undefined : brand.id} />
         {kit ? (
           <MakePictures key={kit.id} kit={kit} tools={brand.tools} />
         ) : (

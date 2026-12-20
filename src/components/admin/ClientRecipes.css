@@ -57,3 +57,11 @@
   align-items: center;
   justify-content: flex-end;
 }
+
+/* Groups the fields so a preview can turn them all off; adds no box. */
+.client-recipes__fields {
+  display: contents;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}

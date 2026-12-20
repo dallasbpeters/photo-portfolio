@@ -27,6 +27,7 @@ import { addMadePicture, filesOf, moveFiles } from "./brandBoard.js";
 import { loadKit } from "./brandKitStore.js";
 import type { Answer } from "./clientPortal.js";
 import { type Db, UUID } from "./clientRecipeStore.js";
+import { listBrandRecipes } from "./clientRecipes.js";
 import { type CollectionItemRow, rowToItemDto } from "./collections.js";
 import type { getSql } from "./db.js";
 import { copiesOf, deleteCopy, saveCopy } from "./deckCopies.js";
@@ -506,6 +507,34 @@ export const isMissingTable = (err: unknown): boolean => {
   return code === "42P01" || cause?.code === "42P01";
 };
 
+/** The client area's reads, for a client or the admin previewing a brand. */
+const answerGet = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  req: VercelRequest
+): Promise<Answer | null> => {
+  switch (req.query.portal) {
+    case "home":
+      return {
+        body: await homeFor(db, user, text(req.query.kit)),
+        status: 200,
+      };
+    case "brand":
+      return await brandPart(sqlOf, db, user, req.query);
+    case "deck":
+      return await deckBoard(sqlOf, db, user, text(req.query.id));
+    // The admin previewing a brand sees its clients' recipes; a client's
+    // own list is the portal's (clientPortal.ts).
+    case "recipes":
+      return user.role === "admin"
+        ? { body: await listBrandRecipes(text(req.query.kit)), status: 200 }
+        : null;
+    default:
+      return null;
+  }
+};
+
 const answerFor = async (
   sqlOf: Sql,
   user: Session,
@@ -513,19 +542,7 @@ const answerFor = async (
 ): Promise<Answer | null> => {
   const db = getDb();
   if (req.method === "GET") {
-    switch (req.query.portal) {
-      case "home":
-        return {
-          body: await homeFor(db, user, text(req.query.kit)),
-          status: 200,
-        };
-      case "brand":
-        return await brandPart(sqlOf, db, user, req.query);
-      case "deck":
-        return await deckBoard(sqlOf, db, user, text(req.query.id));
-      default:
-        return null;
-    }
+    return await answerGet(sqlOf, db, user, req);
   }
   const body = req.method === "POST" ? parseJsonBody(req.body) : {};
   if (

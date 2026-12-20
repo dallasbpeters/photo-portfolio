@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
+import useSWR from "swr";
 import { CLIENT_UPLOAD_PREFIX } from "../../../config/clientPortal";
 import {
   type ClientField,
@@ -16,6 +17,7 @@ import {
   MAX_CLIENT_WORDS,
 } from "../../../config/clientRecipes";
 import { downloadImage } from "../../boards/io/downloadImage";
+import { clientRecipesApi } from "../../services/clientRecipesApi";
 import { portfolioService } from "../../services/portfolioService";
 import { optimizedImageSrc } from "../OptimizedImage";
 import { Button } from "../ui/button";
@@ -37,8 +39,15 @@ type Save = (
 /**
  * The client's own place to make pictures: each recipe shared with them, as
  * the few fields that are theirs, with everything they have made under it.
+ *
+ * `preview` is the admin looking at one brand: the recipes shared with its
+ * clients, as a client first sees them, with Generate turned off.
  */
-export function ClientRecipes() {
+export function ClientRecipes({ preview }: { preview?: string }) {
+  return preview ? <PreviewRecipes kitId={preview} /> : <OwnRecipes />;
+}
+
+function OwnRecipes() {
   const { list, save, start } = useClientRecipes();
 
   // Anything but a client's own list (an admin is answered with theirs) draws
@@ -62,15 +71,51 @@ export function ClientRecipes() {
   );
 }
 
+const noSave: Save = () => Promise.reject(new Error("Not in a preview"));
+const noStart = () => Promise.resolve();
+
+function PreviewRecipes({ kitId }: { kitId: string }) {
+  const { data, error } = useSWR(["brand-recipes", kitId], () =>
+    clientRecipesApi.preview(kitId)
+  );
+  if (!(data || error)) {
+    return null;
+  }
+  const recipes = data?.recipes ?? [];
+  return (
+    <section className="client-portal client-recipes">
+      <h2 className="client-portal__title">Assigned recipes</h2>
+      <p className="client-portal__note">
+        {recipes.length > 0
+          ? "What this brand's clients see. Generate works only for them."
+          : "No recipe is shared with this brand's clients yet. Share one from a recipe's Clients setup."}
+      </p>
+      {recipes.map((recipe) => (
+        <RecipeView
+          key={recipe.id}
+          libraries={[]}
+          onSave={noSave}
+          onStart={noStart}
+          preview
+          recipe={recipe}
+        />
+      ))}
+    </section>
+  );
+}
+
 function RecipeView({
   libraries,
   onSave,
   onStart,
+  preview = false,
   recipe,
 }: {
   libraries: Library[];
   onSave: Save;
   onStart: (inputs: Record<string, string>) => Promise<void>;
+  /** The admin's look: the fields show, nothing can be made. */
+  preview?: boolean;
   recipe: ClientRecipe;
 }) {
   const [inputs, setInputs] = useState<Record<string, string>>({});
@@ -101,20 +146,24 @@ function RecipeView({
         </p>
       </header>
       <form className="client-recipes__form" onSubmit={submit}>
-        {recipe.fields.map((field) => (
-          <FieldInput
-            field={field}
-            key={field.key}
-            onChange={(value) =>
-              setInputs((current) => ({ ...current, [field.key]: value }))
-            }
-            recipeId={recipe.id}
-            value={inputs[field.key] ?? ""}
-          />
-        ))}
+        <fieldset className="client-recipes__fields" disabled={preview}>
+          {recipe.fields.map((field) => (
+            <FieldInput
+              field={field}
+              key={field.key}
+              onChange={(value) =>
+                setInputs((current) => ({ ...current, [field.key]: value }))
+              }
+              recipeId={recipe.id}
+              value={inputs[field.key] ?? ""}
+            />
+          ))}
+        </fieldset>
         <div className="client-portal__actions">
           <Button
-            disabled={starting || running || isMissing || recipe.left === 0}
+            disabled={
+              preview || starting || running || isMissing || recipe.left === 0
+            }
             type="submit"
           >
             {starting || running ? "Making your picture…" : "Generate"}

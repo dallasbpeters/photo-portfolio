@@ -64,6 +64,12 @@ export const clientRecipesApi = {
       "collections?portal=recipes",
       "Could not load your recipes"
     ),
+  /** The admin's preview: the recipes shared with one brand's clients. */
+  preview: (kitId: string) =>
+    call<ClientRecipes>(
+      `collections?portal=recipes&kit=${encodeURIComponent(kitId)}`,
+      "Could not load the brand's recipes"
+    ),
   save: (input: { collectionId?: string; runId: string; url: string }) =>
     call<{ library: { id: string; name: string } }>(
       "collections",
