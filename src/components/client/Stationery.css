@@ -330,3 +330,94 @@
   font-size: var(--text-sm);
   opacity: 0.7;
 }
+
+.stationery-drag__frame {
+  pointer-events: auto;
+}
+
+.stationery-drag__part[aria-pressed="true"] {
+  outline: 2px solid var(--color-ring, currentColor);
+}
+
+/* The part's settings, opened from a click on the preview. */
+.stationery-design .studio-section[data-found] {
+  outline: 2px solid var(--color-ring, currentColor);
+  outline-offset: 2px;
+  transition: outline-color 0.6s;
+}
+
+/* A right-click on a part (StationeryPartMenu.tsx). */
+.stationery-menu {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 12rem;
+  padding: var(--spacing);
+  color: var(--popover-foreground);
+  outline: none;
+  background: var(--popover);
+  border-radius: var(--radius-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent),
+    0 8px 24px oklch(0 0 0 / 0.2);
+}
+
+.stationery-menu__label {
+  padding: var(--spacing) calc(var(--spacing) * 1.5);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.stationery-menu__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
+  max-width: 13rem;
+  padding: var(--spacing) calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+}
+
+.stationery-menu__swatch {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  color: oklch(1 0 0);
+  cursor: default;
+  outline: none;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--foreground) 20%, transparent);
+  mix-blend-mode: normal;
+}
+
+.stationery-menu__swatch[data-highlighted] {
+  box-shadow: 0 0 0 2px var(--color-ring, currentColor);
+}
+
+.stationery-menu__swatch svg {
+  filter: drop-shadow(0 0 1px oklch(0 0 0 / 0.8));
+}
+
+/* The layout's own color: a slash, as "none picked". */
+.stationery-menu__swatch--auto {
+  color: inherit;
+  background: linear-gradient(
+    135deg,
+    transparent calc(50% - 1px),
+    color-mix(in oklch, var(--foreground) 50%, transparent) 50%,
+    transparent calc(50% + 1px)
+  );
+}
+
+.stationery-menu__item {
+  padding: var(--spacing) calc(var(--spacing) * 1.5);
+  font-size: var(--text-sm);
+  cursor: default;
+  outline: none;
+  border-radius: var(--radius-inner);
+}
+
+.stationery-menu__item[data-highlighted] {
+  color: var(--accent-foreground);
+  background: var(--accent);
+}

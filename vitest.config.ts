@@ -60,6 +60,7 @@ export default defineConfig({
       "web-push",
       "@base-ui/react/avatar",
       "@base-ui/react/collapsible",
+      "@base-ui/react/context-menu",
       "@base-ui/react/menu",
       "@base-ui/react/popover",
       "@base-ui/react/select",

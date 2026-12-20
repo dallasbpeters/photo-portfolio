@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -21,6 +21,7 @@ import { canvasLink, makeCanvasDesign } from "./makeCanvasDesign";
 import { StationeryDesign } from "./StationeryDesign";
 import { StationeryDrag } from "./StationeryDrag";
 import { StationeryFields } from "./StationeryFields";
+import { StationeryPartMenu } from "./StationeryPartMenu";
 import {
   brandOf,
   contextFor,
@@ -32,6 +33,7 @@ import {
   sideSvg,
   sidesPdf,
 } from "./stationeryModel";
+import { sectionOfPart } from "./stationeryParts";
 import "./Stationery.css";
 
 const NOT_FILE = /[^\w.-]+/g;
@@ -66,6 +68,9 @@ export function StationeryEditor({
   const sides = STATIONERY_SIDES[item.kind];
   const [side, setSide] = useState(sides[0] ?? "");
   const [busy, setBusy] = useState(false);
+  // The part clicked on the preview, whose settings are open beside it.
+  const [picked, setPicked] = useState<string | null>(null);
+  const forms = useRef<HTMLDivElement>(null);
   const brand = useMemo(() => brandOf(kit), [kit]);
   const values: SideValues = draft.sides[side] ?? {};
   const { image } = useBrandPicture(logoFor(kit, brand.copy, side, values));
@@ -89,6 +94,28 @@ export function StationeryEditor({
       ...was,
       sides: { ...was.sides, [side]: { ...was.sides[side], [key]: value } },
     }));
+
+  /** Opens a part's settings in the sidebar, and brings them into view. */
+  const showPart = (part: string) => {
+    setPicked(part);
+    const fold = forms.current?.querySelector<HTMLDetailsElement>(
+      `details[data-section="${sectionOfPart(part, side)}"]`
+    );
+    if (!fold) {
+      return;
+    }
+    fold.open = true;
+    fold.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    fold.dataset.found = "";
+    setTimeout(() => {
+      delete fold.dataset.found;
+    }, 1200);
+  };
+
+  const putBack = (part: string) => {
+    change(`print${part}X`, 0);
+    change(`print${part}Y`, 0);
+  };
 
   const during = async (work: () => Promise<void>, fallback: string) => {
     setBusy(true);
@@ -219,7 +246,10 @@ export function StationeryEditor({
                 <Button
                   aria-pressed={id === side}
                   key={id}
-                  onClick={() => setSide(id)}
+                  onClick={() => {
+                    setSide(id);
+                    setPicked(null);
+                  }}
                   size="sm"
                   type="button"
                   variant={id === side ? "outline" : "ghost"}
@@ -236,13 +266,30 @@ export function StationeryEditor({
               values={drawnValues}
             />
             {designer ? (
-              <StationeryDrag onChange={change} svg={dragSvg} values={values} />
+              <StationeryDrag
+                menu={(part) => (
+                  <StationeryPartMenu
+                    onChange={change}
+                    onReset={putBack}
+                    onShow={showPart}
+                    palette={brand.palette}
+                    part={part}
+                    side={side}
+                    values={values}
+                  />
+                )}
+                onChange={change}
+                onPick={showPart}
+                picked={picked}
+                svg={dragSvg}
+                values={values}
+              />
             ) : null}
           </div>
           {designer ? (
             <p className="stationery__hint">
-              Drag any part to move it. Arrow keys move the part you picked;
-              double-click puts it back.
+              Click a part to open its settings. Drag it to move it, or
+              right-click it for its colors. Double-click puts it back.
             </p>
           ) : null}
           <div className="stationery__actions">
@@ -272,7 +319,7 @@ export function StationeryEditor({
             </Button>
           </div>
         </div>
-        <div className="stationery__forms" key={side}>
+        <div className="stationery__forms" key={side} ref={forms}>
           <StationeryFields
             brand={brand.copy}
             onChange={change}

@@ -1,11 +1,15 @@
+import { ContextMenu } from "@base-ui/react/context-menu";
 import {
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
+  type ReactNode,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import type { SideValues } from "../../../config/clientBrand";
+import { PAGE } from "./stationeryParts";
 
 /**
  * Drag the parts of a card or letterhead on its preview: the logo, the name,
@@ -25,6 +29,9 @@ const LABELS: Record<string, string> = {
   Tagline: "tagline",
   Title: "job title",
 };
+
+/** How far a press may wander and still be a click, not a drag. */
+const CLICK_SLOP = 3;
 
 /** As far as the sliders let a part go. */
 const LIMIT = 80;
@@ -96,11 +103,20 @@ const boxesIn = (host: HTMLElement): Box[] => {
 };
 
 export function StationeryDrag({
+  menu,
   onChange,
+  onPick,
+  picked = null,
   svg,
   values,
 }: {
+  /** What a right-click on a part (or on the page, PAGE) offers. */
+  menu?: (part: string) => ReactNode;
   onChange: (key: string, value: number) => void;
+  /** A part clicked: its settings are shown. */
+  onPick?: (part: string) => void;
+  /** The part whose settings are shown. */
+  picked?: string | null;
   /** The side drawn, as the preview has it. */
   svg: string;
   values: SideValues;
@@ -110,6 +126,7 @@ export function StationeryDrag({
   const [frame, setFrame] = useState<Frame | null>(null);
   const [boxes, setBoxes] = useState<Box[]>([]);
   const [held, setHeld] = useState<string | null>(null);
+  const [menuFor, setMenuFor] = useState<string>(PAGE);
   const drag = useRef<{
     block: string;
     startX: number;
@@ -164,6 +181,10 @@ export function StationeryDrag({
   };
 
   const start = (block: string) => (e: PointerEvent<HTMLButtonElement>) => {
+    // A right-click opens the menu; it never drags.
+    if (e.button !== 0) {
+      return;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = {
       block,
@@ -187,9 +208,25 @@ export function StationeryDrag({
     );
   };
 
-  const stop = () => {
+  const stop = (e?: PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
     drag.current = null;
     setHeld(null);
+    // Pressed and let go in place: a click, which shows the part's settings.
+    if (
+      d &&
+      e?.type === "pointerup" &&
+      Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < CLICK_SLOP
+    ) {
+      onPick?.(d.block);
+    }
+  };
+
+  // Enter or Space on a part picks it too (a click with no pointer).
+  const pickByKey = (block: string) => (e: MouseEvent<HTMLButtonElement>) => {
+    if (e.detail === 0) {
+      onPick?.(block);
+    }
   };
 
   const nudge = (block: string) => (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -212,38 +249,69 @@ export function StationeryDrag({
     );
   };
 
+  const parts = frame ? (
+    <div
+      className="stationery-drag__frame"
+      style={{
+        height: frame.h,
+        left: frame.x,
+        top: frame.y,
+        width: frame.w,
+      }}
+    >
+      <div aria-hidden className="stationery-drag__ghost" ref={ghost} />
+      {boxes.map((box) => {
+        const name = LABELS[box.block] ?? box.block;
+        return (
+          <button
+            aria-label={`The ${name}. Click to show its settings, drag or use the arrow keys to move it, right-click for its colors. Double-click puts it back.`}
+            aria-pressed={picked === box.block}
+            className="stationery-drag__part"
+            data-held={held === box.block || undefined}
+            data-part={box.block}
+            key={box.block}
+            onClick={pickByKey(box.block)}
+            onDoubleClick={() => move(box.block, 0, 0)}
+            onKeyDown={nudge(box.block)}
+            onLostPointerCapture={() => stop()}
+            onPointerDown={start(box.block)}
+            onPointerMove={follow}
+            onPointerUp={stop}
+            style={{ height: box.h, left: box.x, top: box.y, width: box.w }}
+            title={`Drag the ${name}, or right-click it`}
+            type="button"
+          />
+        );
+      })}
+    </div>
+  ) : null;
+
   return (
     <div className="stationery-drag" ref={layer}>
-      {frame ? (
-        <div
-          className="stationery-drag__frame"
-          style={{
-            height: frame.h,
-            left: frame.x,
-            top: frame.y,
-            width: frame.w,
+      {menu && parts ? (
+        <ContextMenu.Root
+          onOpenChange={(open, details) => {
+            // The part right-clicked, else the page around the parts.
+            const hit = (details.event?.target as Element | null)?.closest?.(
+              "[data-part]"
+            ) as HTMLElement | null;
+            if (open) {
+              setMenuFor(hit?.dataset.part ?? PAGE);
+            }
           }}
         >
-          <div aria-hidden className="stationery-drag__ghost" ref={ghost} />
-          {boxes.map((box) => (
-            <button
-              aria-label={`Move the ${LABELS[box.block] ?? box.block}. Drag it, or use the arrow keys. Double-click to put it back.`}
-              className="stationery-drag__part"
-              data-held={held === box.block || undefined}
-              key={box.block}
-              onDoubleClick={() => move(box.block, 0, 0)}
-              onKeyDown={nudge(box.block)}
-              onLostPointerCapture={stop}
-              onPointerDown={start(box.block)}
-              onPointerMove={follow}
-              onPointerUp={stop}
-              style={{ height: box.h, left: box.x, top: box.y, width: box.w }}
-              title={`Drag the ${LABELS[box.block] ?? box.block}`}
-              type="button"
-            />
-          ))}
-        </div>
-      ) : null}
+          <ContextMenu.Trigger render={parts} />
+          <ContextMenu.Portal>
+            <ContextMenu.Positioner className="isolate z-50 outline-none">
+              <ContextMenu.Popup className="stationery-menu">
+                {menu(menuFor)}
+              </ContextMenu.Popup>
+            </ContextMenu.Positioner>
+          </ContextMenu.Portal>
+        </ContextMenu.Root>
+      ) : (
+        parts
+      )}
     </div>
   );
 }

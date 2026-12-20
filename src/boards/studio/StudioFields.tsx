@@ -118,7 +118,11 @@ export function SectionFold({
   section: StudioSection;
 }) {
   return (
-    <details className="studio-section" open={section.open}>
+    <details
+      className="studio-section"
+      data-section={section.id}
+      open={section.open}
+    >
       <summary className="studio-section__head">
         {section.title}
         {section.enable && enabled ? (
