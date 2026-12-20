@@ -153,3 +153,52 @@ it("shows each deliverable and post type as here or missing, and ticks a line", 
     vi.restoreAllMocks();
   }
 });
+
+it("keeps a fault in the checklist out of the rest of the panel", async () => {
+  const kit = {
+    createdAt: "",
+    doc: EMPTY_KIT,
+    id: "kit",
+    inherited: [],
+    name: "Studio",
+    parentId: null,
+    parentName: null,
+    resolvedDoc: EMPTY_KIT,
+    updatedAt: "",
+    version: 1,
+    versionCount: 1,
+    versionId: "v1",
+  } as BrandKit;
+  vi.spyOn(brandKitsApi, "list").mockResolvedValue([kit]);
+  vi.spyOn(proposalsApi, "list").mockResolvedValue([summary({})]);
+  // A record with no document: drawing it throws.
+  vi.spyOn(proposalsApi, "get").mockResolvedValue({
+    ...summary({}),
+  } as ProposalRecord);
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  localStorage.setItem("board-brand:board", "kit");
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(() =>
+      root.render(
+        <SWRConfig value={{ provider: () => new Map() }}>
+          <ActiveBrandProvider boardId="board">
+            <BrandChecklist />
+            <p>The rest of the panel</p>
+          </ActiveBrandProvider>
+        </SWRConfig>
+      )
+    );
+    await expect
+      .element(page.getByText("The deliverables checklist could not be shown."))
+      .toBeVisible();
+    await expect.element(page.getByText("The rest of the panel")).toBeVisible();
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    localStorage.removeItem("board-brand:board");
+    vi.restoreAllMocks();
+  }
+});

@@ -1,7 +1,6 @@
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { Component, type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
-import useSWR from "swr";
 import {
   type AlignedItem,
   alignChecklist,
@@ -9,6 +8,7 @@ import {
   toChecklist,
 } from "../../../config/proposalChecklist.js";
 import {
+  type ProposalRecord,
   type ProposalSummary,
   proposalsApi,
 } from "../../services/proposalService";
@@ -41,6 +41,67 @@ function Mark({ present }: { present: boolean }) {
 }
 
 /**
+ * Keeps a fault in the checklist to the checklist. It is a list beside the
+ * work, so the board is never what pays for it going wrong: the section says
+ * so in a line and the rest of the Brand panel carries on.
+ */
+class ChecklistGuard extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state: { failed: boolean } = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error("The deliverables checklist could not be drawn", error);
+  }
+
+  render() {
+    return this.state.failed ? (
+      <p className="brand-checklist__hint">
+        The deliverables checklist could not be shown.
+      </p>
+    ) : (
+      this.props.children
+    );
+  }
+}
+
+/**
+ * The proposal for a brand, read once when the brand is chosen.
+ *
+ * A plain fetch held in this component's own state, not the shared cache:
+ * nothing else on the board reads a proposal, so there is nothing to share,
+ * and the board has no part in when it loads.
+ */
+const useBrandProposal = (kitId: string | null) => {
+  const [proposal, setProposal] = useState<ProposalRecord | null>(null);
+  useEffect(() => {
+    setProposal(null);
+    if (!kitId) {
+      return;
+    }
+    let live = true;
+    const load = async () => {
+      const summary = proposalFor(await proposalsApi.list(), kitId);
+      const record = summary ? await proposalsApi.get(summary.slug) : null;
+      if (live) {
+        setProposal(record);
+      }
+    };
+    // A client has no proposals to list: the section then stays away.
+    load().catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [kitId]);
+  return [proposal, setProposal] as const;
+};
+
+/**
  * What the brand's proposal promises, on the board where it gets made: each
  * deliverable and each post type, present or missing.
  *
@@ -50,19 +111,19 @@ function Mark({ present }: { present: boolean }) {
  * to list, and the section stays away.
  */
 export function BrandChecklist() {
+  return (
+    <ChecklistGuard>
+      <ChecklistBody />
+    </ChecklistGuard>
+  );
+}
+
+function ChecklistBody() {
   const brand = useActiveBrand();
   const kit = brand?.kit ?? null;
-  const studio = Boolean(kit) && !brand?.client;
   const [busy, setBusy] = useState(false);
-  const { data: proposals } = useSWR(
-    studio ? "proposals" : null,
-    () => proposalsApi.list(),
-    { shouldRetryOnError: false }
-  );
-  const summary = kit && proposals ? proposalFor(proposals, kit.id) : null;
-  const { data: proposal, mutate } = useSWR(
-    summary ? ["proposal", summary.slug] : null,
-    () => proposalsApi.get((summary as ProposalSummary).slug)
+  const [proposal, setProposal] = useBrandProposal(
+    kit && !brand?.client ? kit.id : null
   );
   if (!(kit && proposal)) {
     return null;
@@ -91,7 +152,7 @@ export function BrandChecklist() {
       const saved = await proposalsApi.update(proposal.slug, {
         doc: { ...fresh.doc, checklist: toChecklist(next) },
       });
-      await mutate(saved, { revalidate: false });
+      setProposal(saved);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Couldn't save the checklist."
