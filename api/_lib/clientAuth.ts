@@ -5,6 +5,11 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { magicLink } from "better-auth/plugins";
 import { clientAuthSchema } from "../../db/clientAuthSchema.js";
 import {
+  clientPassword,
+  RESET_SECONDS,
+  sendPasswordResetEmail,
+} from "./clientPassword.js";
+import {
   sendBrandShareEmail,
   sendCollectionShareEmail,
   sendRecipeShareEmail,
@@ -19,10 +24,12 @@ import { emailBrand, getSite } from "./site.js";
  * Client sign-in, with Better Auth (db/patches/068_client_auth.sql).
  *
  * A client is anyone a collection is shared with. They may have no Google
- * account, so they sign in with their email: a one-time link (magic link),
- * or a password they set. Nobody signs themselves up: the account is made
- * when the admin shares a collection with the address (inviteClient), and
- * that share's email carries the first sign-in link.
+ * account, so they sign in with their email. Nobody signs themselves up: the
+ * account is made when the admin shares a collection with the address
+ * (inviteClient), and that share's email carries the first sign-in link
+ * (magic link). Signed in by it, the client chooses a password
+ * (clientPassword.ts), and signs in with email and password from then on.
+ * A link by email stays as the way back in for anyone without one.
  *
  * Better Auth only proves who the client is. Once it has, the browser trades
  * its session for the site's own token (clientSessionUser, api/auth/google.ts),
@@ -76,6 +83,8 @@ type ShareMeta =
  */
 interface PendingShare {
   email: string;
+  /** They chose a password already, so the email doesn't ask for one. */
+  hasPassword: boolean;
   result?: Awaited<ReturnType<typeof sendCollectionShareEmail>>;
   share: ShareMeta;
 }
@@ -90,7 +99,12 @@ const ticketOf = (meta: unknown): string | null => {
 /** The share's email, with the sign-in link in it. */
 const sendShare = (
   share: ShareMeta,
-  link: { origin: string; signInUrl: string; to: string }
+  link: {
+    hasPassword: boolean;
+    origin: string;
+    signInUrl: string;
+    to: string;
+  }
 ) => {
   if ("kitId" in share) {
     return sendBrandShareEmail(getSql(), { ...share, ...link });
@@ -106,7 +120,7 @@ const sendSignInLink = async (to: string, url: string) => {
   const brand = emailBrand(getSite());
   const subject = `Sign in to ${brand.ownerName}`;
   const note =
-    "The link works once, for three days. If you didn't ask for it, ignore this email.";
+    "The link works once, for three days. If you haven't chosen a password yet, you'll be asked to choose one after it signs you in. If you didn't ask for this, ignore this email.";
   await sendEmail({
     html: emailFrame({
       brand,
@@ -170,10 +184,17 @@ const makeAuth = (origin: string) =>
       autoSignIn: true,
       disableSignUp: true,
       enabled: true,
+      resetPasswordTokenExpiresIn: RESET_SECONDS,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: ({ user, url }) => sendSignInLink(user.email, url),
+      sendResetPassword: ({ user, url }) =>
+        sendPasswordResetEmail(user.email, url).catch((err: unknown) => {
+          if (!(err instanceof EmailNotConfiguredError)) {
+            console.error("Password reset email failed", err);
+          }
+        }),
     },
     plugins: [
+      clientPassword(),
       magicLink({
         disableSignUp: true,
         expiresIn: LINK_SECONDS,
@@ -181,7 +202,12 @@ const makeAuth = (origin: string) =>
           const ticket = ticketOf(metadata);
           const invite = ticket ? pending.get(ticket) : undefined;
           if (invite && invite.email === email) {
-            const link = { origin, signInUrl: url, to: email };
+            const link = {
+              hasPassword: invite.hasPassword,
+              origin,
+              signInUrl: url,
+              to: email,
+            };
             invite.result = await sendShare(invite.share, link);
             return;
           }
@@ -241,8 +267,15 @@ export const inviteClient = async (
       { method: "admin" }
     );
   }
+  const account = known
+    ? await ctx.internalAdapter.findCredentialAccount(known.user.id)
+    : null;
   const ticket = randomUUID();
-  const invite: PendingShare = { email, share };
+  const invite: PendingShare = {
+    email,
+    hasPassword: Boolean(account?.password),
+    share,
+  };
   pending.set(ticket, invite);
   try {
     await auth.api.signInMagicLink({
