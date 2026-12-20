@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { ResumeDoc } from "../../../../config/resume";
+import type { ResumeDoc } from "../../../../config/resumePage";
 import { sampleResume } from "../../../../config/resumeSample";
 import { RESUME_THEMES } from "../../../../config/resumeThemes";
 import { ResumeSheet } from "../../../../src/components/resume/ResumeSheet";
@@ -11,7 +11,7 @@ let root: Root;
 
 const draw = (doc: ResumeDoc) => {
   act(() => root.render(<ResumeSheet doc={doc} />));
-  return host.querySelector(".resume-sheet") as HTMLElement;
+  return host.querySelector(".cv-sheet") as HTMLElement;
 };
 
 beforeEach(() => {
@@ -28,11 +28,11 @@ afterEach(() => {
 it("draws every theme with the name, each section and the page's width", () => {
   for (const theme of RESUME_THEMES) {
     const sheet = draw(sampleResume(theme.id));
-    expect(sheet.querySelector(".resume-sheet__name")?.textContent).toBe(
+    expect(sheet.querySelector(".cv-sheet__name")?.textContent).toBe(
       "Alex Morgan"
     );
     expect(
-      sheet.querySelectorAll(".resume-sheet__section").length
+      sheet.querySelectorAll(".cv-sheet__section").length
     ).toBeGreaterThanOrEqual(7);
     // 8.5in at 96 CSS pixels to the inch.
     expect(Math.round(sheet.getBoundingClientRect().width)).toBe(816);
@@ -47,7 +47,7 @@ it("leaves hidden sections out", () => {
     first.hidden = true;
   }
   const sheet = draw(doc);
-  const titles = [...sheet.querySelectorAll(".resume-sheet__title")].map(
+  const titles = [...sheet.querySelectorAll(".cv-sheet__title")].map(
     (t) => t.textContent
   );
   expect(titles).not.toContain(first?.title);
@@ -55,8 +55,8 @@ it("leaves hidden sections out", () => {
 
 it("puts side sections and contact details in the side column", () => {
   const sheet = draw(sampleResume("modern"));
-  const side = sheet.querySelector(".resume-sheet__side") as HTMLElement;
-  const sideTitles = [...side.querySelectorAll(".resume-sheet__title")].map(
+  const side = sheet.querySelector(".cv-sheet__side") as HTMLElement;
+  const sideTitles = [...side.querySelectorAll(".cv-sheet__title")].map(
     (t) => t.textContent
   );
   expect(sideTitles).toContain("Contact");
@@ -66,7 +66,7 @@ it("puts side sections and contact details in the side column", () => {
 
 it("ignores columns in a one-column layout", () => {
   const sheet = draw(sampleResume("classic"));
-  expect(sheet.querySelector(".resume-sheet__side")).toBeNull();
+  expect(sheet.querySelector(".cv-sheet__side")).toBeNull();
   expect(sheet.textContent).toContain("Skills");
 });
 
@@ -80,6 +80,6 @@ it("follows a changed setting over the theme", () => {
     ...sampleResume("classic"),
     style: { layout: "sidebar-right", titleStyle: "bar" },
   });
-  expect(sheet.classList).toContain("resume-sheet--sidebar-right");
-  expect(sheet.classList).toContain("resume-sheet--titles-bar");
+  expect(sheet.classList).toContain("cv-sheet--sidebar-right");
+  expect(sheet.classList).toContain("cv-sheet--titles-bar");
 });

@@ -1,7 +1,7 @@
 import "./ResumePrint.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PAGE_SIZES, type ResumeDoc } from "../../../config/resume";
+import { PAGE_SIZES, type ResumeDoc } from "../../../config/resumePage";
 import { resolveResumeStyle } from "../../../config/resumeThemes";
 import { ResumeSheet } from "./ResumeSheet";
 
@@ -45,8 +45,7 @@ export function useResumePrint(doc: ResumeDoc) {
         if (cancelled) {
           return;
         }
-        const sheet =
-          holder.current?.querySelector<HTMLElement>(".resume-sheet");
+        const sheet = holder.current?.querySelector<HTMLElement>(".cv-sheet");
         const pageHeight = PAGE_SIZES[doc.page].height * PX_PER_INCH;
         // A pixel of slack: rounding must not push a full page onto two.
         setMulti((sheet?.scrollHeight ?? 0) > pageHeight + 1);
@@ -78,7 +77,7 @@ export function useResumePrint(doc: ResumeDoc) {
       ? null
       : createPortal(
           <div
-            className={`resume-print ${multi ? "resume-print--multi" : ""}`}
+            className={`cv-print ${multi ? "cv-print--multi" : ""}`}
             ref={holder}
           >
             <style>{pageRule(doc, multi)}</style>

@@ -158,7 +158,9 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
   await expect.poll(row).toBeTruthy();
   // The editor is still settling as it mounts, and a pick made in that window
   // can be lost (CI on a busy run). Picking the same section again only sets
-  // the same pick, so pick until the section's fields show.
+  // the same pick, so pick until the section's fields show. Its fields
+  // build their slot's component list after the pick, which on a busy run
+  // takes several seconds.
   await expect
     .poll(
       async () => {
@@ -167,7 +169,7 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
         }
         return cardToggle();
       },
-      { interval: 250, timeout: 5000 }
+      { interval: 250, timeout: 10_000 }
     )
     .toBeTruthy();
   const toggle = cardToggle();
@@ -182,4 +184,4 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
     .poll(() => slotted()?.instance?.overrides?.title)
     .toEqual({ text: "Ours" });
   expect(slotted()?.group?.elements[0]?.text).toBe("Ours");
-});
+}, 30_000);

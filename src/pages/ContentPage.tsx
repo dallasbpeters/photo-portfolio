@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Toaster } from "sonner";
 import { parsePageIcon } from "../../config/pageIcon.js";
-import { isResumeContent, resumeOfContent } from "../../config/resume.js";
+import { isResumeContent, resumeOfContent } from "../../config/resumePage.js";
 import { PageContent } from "../cms/PageContent";
 import { SiteNav } from "../cms/SiteNav";
 import { iconFrom, useIconMap } from "../cms/useIconMap";
