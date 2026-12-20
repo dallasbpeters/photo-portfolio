@@ -86,7 +86,23 @@
           "framer/liquid-carousel",
           "framer/prompt-composer",
           "framer/flip-card",
-          "framer/byq-motion"
+          "framer/byq-motion",
+          "framer/cross-background",
+          "framer/theme-toggle-button-2",
+          "framer/bio-card",
+          "framer/card-looks",
+          "framer/data-card-2",
+          "framer/flip-card-2",
+          "framer/pricing-card",
+          "framer/liquid-carousel-2",
+          "framer/animated-avatar-2",
+          "framer/pixel-icon-2",
+          "framer/feature-screens-2",
+          "framer/wheel-slider",
+          "framer/feature-tabs-2",
+          "framer/prompt-composer-2",
+          "framer/prompt-contact-form-2",
+          "framer/tab-video-2"
         ]
       }
     ]

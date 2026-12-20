@@ -1,0 +1,66 @@
+---
+title: "Theme Toggle Button"
+description: "A code component in the viaskai Framer project."
+keywords: ["framer","theme","toggle","button"]
+---
+
+**File:** `ThemeToggleButton.tsx`
+
+<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the code but no picture or write-up yet.</Note>
+
+## Code
+
+The whole file, `ThemeToggleButton.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name":"ThemeToggleButton.tsx","src":"import * as React from \"react\"\nimport { addPropertyControls, ControlType } from \"framer\"\nimport PixelIcon from \"../Icons/PixelIcon.tsx\"\n\ntype Props = {\n    toggleType: \"Pixel Icon\" | \"Switch\"\n    iconColor?: string\n    size: number\n    defaultTheme: \"Light\" | \"Dark\"\n    sunSVG: string\n    moonSVG: string\n}\n\nconst INK = \"var(--token-95d777ca-e102-4dba-93ef-ab1ce90d37ca, rgb(13, 13, 8))\"\n\n/**\n * The pasted SVG as a mask: its shape, in the icon color. The SVG code is not\n * put in the page as HTML, so the page's HTML is valid whatever was pasted.\n */\nconst maskOf = (svg: string): string => {\n    const code = String(svg || \"\").trim()\n    if (!code) return \"none\"\n    const named = code.includes(\"xmlns=\")\n        ? code\n        : code.replace(\"<svg\", '<svg xmlns=\"http://www.w3.org/2000/svg\"')\n    return `url(\"data:image/svg+xml,${encodeURIComponent(named)}\")`\n}\n\nconst THEME_ATTR = \"data-framer-theme\"\nconst STORAGE_KEY = \"custom-framer-theme\"\n\nexport default function ThemeToggleButton(props: Props) {\n    const { toggleType, iconColor, size, defaultTheme, sunSVG, moonSVG } = props\n\n    const [isDark, setIsDark] = React.useState(defaultTheme === \"Dark\")\n\n    // --- NEU: Die Funktion, die auch die Framer-Farben zwingt, sich zu ändern ---\n    const applyThemeStyles = React.useCallback((darkState: boolean) => {\n        const themeString = darkState ? \"dark\" : \"light\"\n\n        // 1. Attribute setzen (wie bisher, für unseren Logo-Switcher)\n        document.documentElement.setAttribute(THEME_ATTR, themeString)\n\n        // Zur Sicherheit auch dem Body mitgeben (manche Framer-Komponenten lauschen hierauf)\n        document.body.setAttribute(THEME_ATTR, themeString)\n\n        // 2. Klassen setzen (hilft bei einigen Framer-Updates)\n        document.documentElement.classList.toggle(\"dark\", darkState)\n\n        // 3. Der entscheidende Trick aus dem Medium-Artikel:\n        // Wir suchen Framers versteckte CSS-Regeln und schreiben \"light\" zu \"dark\" um.\n        const styleTags = document.querySelectorAll(\"style\")\n        styleTags.forEach((styleTag) => {\n            if (styleTag.textContent?.includes(\"prefers-color-scheme\")) {\n                styleTag.innerHTML = styleTag.textContent.replace(\n                    /prefers-color-scheme:\\s*(light|dark)/g,\n                    `prefers-color-scheme: ${themeString}`\n                )\n            }\n        })\n    }, [])\n\n    React.useEffect(() => {\n        // Initiale Lade-Logik (LocalStorage prüfen)\n        const savedTheme = localStorage.getItem(STORAGE_KEY)\n        let initialIsDark = defaultTheme === \"Dark\"\n\n        if (savedTheme) {\n            initialIsDark = savedTheme === \"dark\"\n        } else {\n            const existingTheme =\n                document.documentElement.getAttribute(THEME_ATTR)\n            if (existingTheme === \"dark\" || existingTheme === \"light\") {\n                initialIsDark = existingTheme === \"dark\"\n            }\n        }\n\n        setIsDark(initialIsDark)\n        applyThemeStyles(initialIsDark) // Wendet die Farben direkt beim Laden an\n    }, [defaultTheme, applyThemeStyles])\n\n    const toggleTheme = () => {\n        setIsDark((prev) => {\n            const next = !prev\n            const themeString = next ? \"dark\" : \"light\"\n\n            // Farben und Attribute umschreiben\n            applyThemeStyles(next)\n\n            // Im LocalStorage speichern\n            localStorage.setItem(STORAGE_KEY, themeString)\n\n            // Event an den Logo-Switcher senden\n            window.dispatchEvent(\n                new CustomEvent(\"themechange\", { detail: { isDark: next } })\n            )\n\n            return next\n        })\n    }\n\n    // The sun and the moon of the site's own icon set: squares on a grid.\n    // With no color chosen, they are the Ink color style.\n    if (toggleType !== \"Switch\") {\n        return (\n            <button\n                type=\"button\"\n                onClick={toggleTheme}\n                aria-label={\n                    isDark ? \"Change to light mode\" : \"Change to dark mode\"\n                }\n                aria-pressed={isDark}\n                style={{\n                    width: size,\n                    height: size,\n                    padding: 0,\n                    border: \"none\",\n                    background: \"none\",\n                    cursor: \"pointer\",\n                    display: \"block\",\n                }}\n            >\n                <PixelIcon\n                    name={isDark ? \"moon\" : \"sun\"}\n                    tone={iconColor ? \"custom\" : \"ink\"}\n                    color={iconColor}\n                />\n            </button>\n        )\n    }\n\n    return (\n        <div\n            onClick={toggleTheme}\n            style={{\n                width: size * 2,\n                height: size,\n                borderRadius: size,\n                background: \"transparent\",\n                position: \"relative\",\n                cursor: \"pointer\",\n                transition: \"background 0.3s\",\n            }}\n        >\n            <div\n                aria-hidden=\"true\"\n                style={{\n                    width: size,\n                    height: size,\n                    position: \"absolute\",\n                    top: 0,\n                    left: isDark ? size : 0,\n                    transition: \"left 0.3s\",\n                    backgroundColor: iconColor,\n                    WebkitMaskImage: maskOf(isDark ? moonSVG : sunSVG),\n                    maskImage: maskOf(isDark ? moonSVG : sunSVG),\n                    WebkitMaskSize: \"80%\",\n                    maskSize: \"80%\",\n                    WebkitMaskRepeat: \"no-repeat\",\n                    maskRepeat: \"no-repeat\",\n                    WebkitMaskPosition: \"center\",\n                    maskPosition: \"center\",\n                }}\n            />\n        </div>\n    )\n}\n\naddPropertyControls(ThemeToggleButton, {\n    toggleType: {\n        type: ControlType.Enum,\n        options: [\"Pixel Icon\", \"Switch\"],\n        title: \"Toggle Type\",\n        defaultValue: \"Switch\",\n    },\n    iconColor: {\n        type: ControlType.Color,\n        title: \"Icon Color\",\n        description: \"With none, the icon is the Ink color style.\",\n    },\n    size: {\n        type: ControlType.Number,\n        title: \"Size\",\n        min: 16,\n        max: 100,\n        defaultValue: 30,\n    },\n    defaultTheme: {\n        type: ControlType.Enum,\n        options: [\"Light\", \"Dark\"],\n        title: \"Default Theme\",\n        defaultValue: \"Dark\",\n    },\n    sunSVG: {\n        type: ControlType.String,\n        title: \"Sun SVG\",\n        displayTextArea: true,\n        hidden: (props) => props.toggleType !== \"Switch\",\n    },\n    moonSVG: {\n        type: ControlType.String,\n        title: \"Moon SVG\",\n        displayTextArea: true,\n        hidden: (props) => props.toggleType !== \"Switch\",\n    },\n})\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};

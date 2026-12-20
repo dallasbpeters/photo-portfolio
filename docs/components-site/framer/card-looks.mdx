@@ -1,0 +1,66 @@
+---
+title: "Card Looks"
+description: "A code component in the viaskai Framer project."
+keywords: ["framer","card","looks"]
+---
+
+**File:** `CardLooks.tsx`
+
+<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the code but no picture or write-up yet.</Note>
+
+## Code
+
+The whole file, `CardLooks.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name":"CardLooks.tsx","src":"// @ts-nocheck\n\n/** Brand colors from the project's color styles, with a fallback for each. */\nexport const T = {\n    primary: \"var(--token-433c589b-9a73-444f-9939-c004c58abcc4, rgb(13, 35, 189))\",\n    ink: \"var(--token-95d777ca-e102-4dba-93ef-ab1ce90d37ca, rgb(0, 0, 0))\",\n    mutedInk: \"var(--token-8b21ac0e-5d4d-4249-8724-105c52bf3cb0, rgb(99, 104, 97))\",\n    white: \"var(--token-5cbaba32-89df-4df0-b096-a5d0022d1b78, rgb(250, 249, 245))\",\n    surface: \"var(--token-ba2c5bac-566f-4188-be9f-c11644de84da, rgb(241, 238, 231))\",\n    border: \"var(--token-6f4c567d-25ee-4ec9-bb2d-e9982cb08efa, rgb(215, 212, 205))\",\n    mint: \"var(--token-83ac6499-12b2-44f8-a43c-f6b498af2aca, rgb(0, 171, 140))\",\n    yellow: \"var(--token-b212fda5-25a7-4974-9ff6-1d0134debad4, rgb(227, 197, 31))\",\n    lightYellow: \"var(--token-e87d277a-d797-45d6-a7dc-32c9b0e446c1, rgb(221, 250, 35))\",\n    purple: \"var(--token-b3522fde-94e4-4bfe-9ff8-9182f7d1519a, rgb(132, 137, 255))\",\n}\n\n/** Each look sets every color on the card, so a card only needs one pick. */\nexport const LOOKS: Record<string, any> = {\n    light: { background: T.surface, text: T.ink, accent: T.mint, icon: T.mint, button: T.primary, buttonText: T.white, chip: T.ink, chipText: T.white, rule: T.border, border: 1, tint: T.primary },\n    blue: { background: T.primary, text: T.white, accent: T.lightYellow, icon: T.lightYellow, button: T.white, buttonText: T.ink, chip: T.lightYellow, chipText: T.ink, rule: \"rgba(250, 249, 245, 0.35)\", border: 0, tint: T.primary },\n    yellow: { background: T.yellow, text: T.ink, accent: T.primary, icon: T.primary, button: T.primary, buttonText: T.white, chip: T.ink, chipText: T.white, rule: \"rgba(0, 0, 0, 0.2)\", border: 0, tint: T.yellow },\n    mint: { background: T.mint, text: T.ink, accent: T.primary, icon: T.ink, button: T.ink, buttonText: T.white, chip: T.ink, chipText: T.white, rule: \"rgba(0, 0, 0, 0.2)\", border: 0, tint: T.mint },\n    purple: { background: T.purple, text: T.ink, accent: T.lightYellow, icon: T.primary, button: T.primary, buttonText: T.white, chip: T.ink, chipText: T.white, rule: \"rgba(0, 0, 0, 0.2)\", border: 0, tint: T.purple },\n}\nexport const LOOK_NAMES = [\"light\", \"blue\", \"yellow\", \"mint\", \"purple\"]\nexport const LOOK_TITLES = [\"Light\", \"Blue\", \"Yellow\", \"Mint\", \"Purple\"]\n\nexport const HEADING_STACK = '\"Literata\", Georgia, serif'\nexport const BODY_STACK = '\"Geist\", \"Supreme\", \"Inter\", sans-serif'\n\n/**\n * A picked font with a size of its own for each text. The picked family,\n * weight and style win; the size and spacing come from the text that uses it.\n */\nexport const fontFor = (picked: any, fallbackFamily: string, size: number, lineHeight: string, letterSpacing = \"0em\", weight?: number) => {\n    const { fontSize, lineHeight: lh, letterSpacing: ls, textAlign, ...rest } = picked || {}\n    return {\n        fontFamily: fallbackFamily,\n        ...(weight ? { fontWeight: weight } : {}),\n        ...rest,\n        fontSize: size + \"px\",\n        lineHeight,\n        letterSpacing,\n    }\n}\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};
