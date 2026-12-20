@@ -52,6 +52,8 @@ export default defineConfig({
       "@ai-sdk/anthropic",
       "better-auth",
       "better-auth/adapters/drizzle",
+      // The client-password plugin's endpoint helpers (api/_lib/clientPassword.ts).
+      "better-auth/api",
       "better-auth/plugins",
       "@base-ui/react/accordion",
       "react-dom/server",
@@ -93,6 +95,8 @@ export default defineConfig({
       // Turns a font into WOFF2 for the outlined-type tests; found mid-run
       // otherwise, which reloads the browser and fails whichever test is loading.
       "wawoff2",
+      // The client-password plugin's request body schema.
+      "zod",
     ],
   },
   // Tailwind must run here too. A test that asks what sits under the pointer
