@@ -130,9 +130,27 @@
 }
 
 .social-row__missing {
-  margin: 0;
+  display: grid;
+  gap: 0.5rem;
   font-size: 0.8125rem;
+}
+
+.social-row__missing-text {
+  margin: 0;
   color: var(--color-destructive);
+}
+
+.social-row__missing-text a {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.social-row__reconnect {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .social-row__field {
