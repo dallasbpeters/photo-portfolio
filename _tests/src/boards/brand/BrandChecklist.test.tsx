@@ -51,6 +51,9 @@ it("takes the brand's accepted proposal, else its newest", () => {
   expect(proposalFor([other, newest, signed], "kit")?.slug).toBe("signed");
   expect(proposalFor([other, newest], "kit")?.slug).toBe("new");
   expect(proposalFor([other], "kit")).toBeNull();
+  // A sub-brand with no proposal of its own answers to its parent's.
+  expect(proposalFor([other], "kit", "other")?.slug).toBe("o");
+  expect(proposalFor([other, newest], "kit", "other")?.slug).toBe("new");
 });
 
 it("shows each deliverable and post type as here or missing, and ticks a line", async () => {
@@ -198,6 +201,62 @@ it("keeps a fault in the checklist out of the rest of the panel", async () => {
   } finally {
     act(() => root.unmount());
     host.remove();
+    localStorage.removeItem("board-brand:board");
+    vi.restoreAllMocks();
+  }
+});
+
+it("says why there is no list: no proposal for the brand, or a failed request", async () => {
+  const kit = {
+    createdAt: "",
+    doc: EMPTY_KIT,
+    id: "kit",
+    inherited: [],
+    name: "Studio",
+    parentId: null,
+    parentName: null,
+    resolvedDoc: EMPTY_KIT,
+    updatedAt: "",
+    version: 1,
+    versionCount: 1,
+    versionId: "v1",
+  } as BrandKit;
+  vi.spyOn(brandKitsApi, "list").mockResolvedValue([kit]);
+  const list = vi
+    .spyOn(proposalsApi, "list")
+    .mockResolvedValue([summary({ brandKitId: "another" })]);
+  localStorage.setItem("board-brand:board", "kit");
+  const draw = async () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(() =>
+      root.render(
+        <SWRConfig value={{ provider: () => new Map() }}>
+          <ActiveBrandProvider boardId="board">
+            <BrandChecklist />
+          </ActiveBrandProvider>
+        </SWRConfig>
+      )
+    );
+    return () => {
+      act(() => root.unmount());
+      host.remove();
+    };
+  };
+  let clear = await draw();
+  try {
+    await expect
+      .element(page.getByText("No proposal names Studio as its brand kit."))
+      .toBeVisible();
+    clear();
+    list.mockRejectedValue(new Error("Unauthorized"));
+    clear = await draw();
+    await expect
+      .element(page.getByText("The proposal could not be read: Unauthorized"))
+      .toBeVisible();
+  } finally {
+    clear();
     localStorage.removeItem("board-brand:board");
     vi.restoreAllMocks();
   }

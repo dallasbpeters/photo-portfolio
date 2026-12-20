@@ -15,13 +15,24 @@ import {
 import { useActiveBrand } from "./ActiveBrand";
 import "./BrandChecklist.css";
 
-/** The proposal a brand's work answers to: the accepted one, else the newest. */
+/**
+ * The proposal a brand's work answers to: the accepted one, else the newest.
+ * A sub-brand with none of its own answers to its parent's, since one
+ * proposal often covers both ("viaskai and Pretext launch").
+ */
 export const proposalFor = (
   proposals: ProposalSummary[],
-  kitId: string
+  kitId: string,
+  parentId?: string | null
 ): ProposalSummary | null => {
-  const mine = proposals.filter((p) => p.brandKitId === kitId);
-  return mine.find((p) => p.acceptance) ?? mine[0] ?? null;
+  for (const id of [kitId, parentId]) {
+    const mine = id ? proposals.filter((p) => p.brandKitId === id) : [];
+    const found = mine.find((p) => p.acceptance) ?? mine[0];
+    if (found) {
+      return found;
+    }
+  }
+  return null;
 };
 
 /** The tick, or the empty box it goes in. */
@@ -70,35 +81,53 @@ class ChecklistGuard extends Component<
   }
 }
 
+/** What the section has to show: the proposal, or why there is none. */
+type Loaded =
+  | { state: "loading" }
+  | { state: "none" }
+  | { message: string; state: "failed" }
+  | { proposal: ProposalRecord; state: "ready" };
+
 /**
  * The proposal for a brand, read once when the brand is chosen.
  *
  * A plain fetch held in this component's own state, not the shared cache:
  * nothing else on the board reads a proposal, so there is nothing to share,
- * and the board has no part in when it loads.
+ * and the board has no part in when it loads. Each way of having no list is
+ * kept apart, so the section can say which it is.
  */
-const useBrandProposal = (kitId: string | null) => {
-  const [proposal, setProposal] = useState<ProposalRecord | null>(null);
+const useBrandProposal = (kitId: string | null, parentId: string | null) => {
+  const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
   useEffect(() => {
-    setProposal(null);
+    setLoaded({ state: "loading" });
     if (!kitId) {
       return;
     }
     let live = true;
-    const load = async () => {
-      const summary = proposalFor(await proposalsApi.list(), kitId);
-      const record = summary ? await proposalsApi.get(summary.slug) : null;
-      if (live) {
-        setProposal(record);
-      }
+    const load = async (): Promise<Loaded> => {
+      const summary = proposalFor(await proposalsApi.list(), kitId, parentId);
+      return summary
+        ? { proposal: await proposalsApi.get(summary.slug), state: "ready" }
+        : { state: "none" };
     };
-    // A client has no proposals to list: the section then stays away.
-    load().catch(() => undefined);
+    load()
+      .catch(
+        (error): Loaded => ({
+          message:
+            error instanceof Error ? error.message : "The request failed.",
+          state: "failed",
+        })
+      )
+      .then((next) => {
+        if (live) {
+          setLoaded(next);
+        }
+      });
     return () => {
       live = false;
     };
-  }, [kitId]);
-  return [proposal, setProposal] as const;
+  }, [kitId, parentId]);
+  return [loaded, setLoaded] as const;
 };
 
 /**
@@ -118,16 +147,44 @@ export function BrandChecklist() {
   );
 }
 
+/** The section with a line in place of the list. */
+function ChecklistNote({ children }: { children: ReactNode }) {
+  return (
+    <section aria-label="Deliverables" className="brand-checklist">
+      <h4 className="brand-checklist__title">Deliverables</h4>
+      <p className="brand-checklist__hint">{children}</p>
+    </section>
+  );
+}
+
 function ChecklistBody() {
   const brand = useActiveBrand();
   const kit = brand?.kit ?? null;
+  const studio = Boolean(kit) && !brand?.client;
   const [busy, setBusy] = useState(false);
-  const [proposal, setProposal] = useBrandProposal(
-    kit && !brand?.client ? kit.id : null
+  const [loaded, setLoaded] = useBrandProposal(
+    kit && studio ? kit.id : null,
+    kit?.parentId ?? null
   );
-  if (!(kit && proposal)) {
+  if (!(kit && studio) || loaded.state === "loading") {
     return null;
   }
+  if (loaded.state === "failed") {
+    return (
+      <ChecklistNote>
+        The proposal could not be read: {loaded.message}
+      </ChecklistNote>
+    );
+  }
+  if (loaded.state === "none") {
+    return (
+      <ChecklistNote>
+        No proposal names {kit.name} as its brand kit. Choose it on the
+        proposal, under Brand kit.
+      </ChecklistNote>
+    );
+  }
+  const { proposal } = loaded;
 
   const option = proposal.acceptance?.option ?? null;
   const status = checklistStatus(
@@ -135,7 +192,11 @@ function ChecklistBody() {
     kit.doc.socialPosts.map((post) => post.platform)
   );
   if (status.items.length === 0) {
-    return null;
+    return (
+      <ChecklistNote>
+        {proposal.title} lists nothing under its option yet.
+      </ChecklistNote>
+    );
   }
 
   /** Ticks a line against the proposal as it is now, not as it was read. */
@@ -152,7 +213,7 @@ function ChecklistBody() {
       const saved = await proposalsApi.update(proposal.slug, {
         doc: { ...fresh.doc, checklist: toChecklist(next) },
       });
-      setProposal(saved);
+      setLoaded({ proposal: saved, state: "ready" });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Couldn't save the checklist."
