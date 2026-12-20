@@ -24,9 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # setup-node sees package.json's packageManager and turns pnpm's cache
+      # on by itself, then stops with "Unable to locate executable file:
+      # pnpm": this job never installs pnpm, and has nothing to cache.
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          package-manager-cache: false
 
       # Only the Framer client is needed, so it is installed on its own
       # instead of the app's dependencies.
