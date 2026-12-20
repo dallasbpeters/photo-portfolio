@@ -15,6 +15,7 @@ import {
   withContent,
 } from "../../config/clientBrand.js";
 import { withinFrame } from "../../config/graph.js";
+import { withAllTextOpen } from "../../config/visitorText.js";
 import {
   brandClientTools,
   brandDecks,
@@ -343,7 +344,12 @@ const deckBoard = async (
   if (!board) {
     return refuse(404, "That slide deck wasn't found");
   }
-  const items = board.items ?? [];
+  // Every word on a slide is the client's to change; a card or a
+  // letterhead keeps to the words the studio opened.
+  const items =
+    deck.kind === "slides"
+      ? withAllTextOpen(board.items ?? [])
+      : (board.items ?? []);
   const shown = new Set(
     items
       .filter((item) => item.kind === "frame")
