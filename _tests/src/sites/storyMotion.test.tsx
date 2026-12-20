@@ -82,17 +82,21 @@ it("keeps a Story moving and lets the pointer push its particles away", async ()
       }),
     Promise.resolve()
   );
-  await wait(300);
   const scale = canvas.width / canvas.getBoundingClientRect().width;
-  const data = painted(canvas);
-  let lit = 0;
-  for (let y = 400; y < 440; y += 1) {
-    for (let x = 630; x < 670; x += 1) {
-      const at =
-        (Math.round(y * scale) * canvas.width + Math.round(x * scale)) * 4;
-      lit += data[at + 3] > 0 ? 1 : 0;
+  /** Painted pixels in the 40px square under the pointer. */
+  const lit = () => {
+    const data = painted(canvas);
+    let count = 0;
+    for (let y = 400; y < 440; y += 1) {
+      for (let x = 630; x < 670; x += 1) {
+        const at =
+          (Math.round(y * scale) * canvas.width + Math.round(x * scale)) * 4;
+        count += data[at + 3] > 0 ? 1 : 0;
+      }
     }
-  }
-  // Nothing is left under the pointer: it pushed them all aside.
-  expect(lit).toBe(0);
+    return count;
+  };
+  // Nothing is left under the pointer: it pushed them all aside. The pointer
+  // stays where it stopped, so on a slow run this only takes more frames.
+  await expect.poll(lit, { interval: 100, timeout: 3000 }).toBe(0);
 });

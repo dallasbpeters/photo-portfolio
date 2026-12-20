@@ -1,4 +1,6 @@
+import { cleanHref } from "./conceptLink.js";
 import { slugify } from "./pageRoute.js";
+import { cleanStudio } from "./pageSectionStyle.js";
 
 /**
  * A site's content, Framer CMS style: collections of items, each item a set
@@ -19,12 +21,15 @@ export const CMS_FIELD_TYPES = [
   "toggle",
   "color",
   "reference",
+  /** Several items of another collection, as their ids (referencedIds). */
+  "references",
   "select",
+  "icon",
 ] as const;
 export type CmsFieldType = (typeof CMS_FIELD_TYPES)[number];
 
 export interface CmsField {
-  /** For a reference: the collection it points into. */
+  /** For a reference or multi-reference: the collection it points into. */
   collectionId?: string;
   /** Stable key the values are stored under; survives a rename. */
   id: string;
@@ -85,6 +90,20 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const text = (value: unknown, max: number): string =>
   typeof value === "string" ? value.slice(0, max) : "";
 
+const ITEM_ID = /^[\w-]{1,64}$/;
+const MAX_REFERENCES = 100;
+
+/**
+ * The items a multi-reference field names, in its order: stored as their
+ * ids joined by commas, as a field's value is one plain value.
+ */
+export const referencedIds = (value: unknown): string[] => {
+  const ids = (typeof value === "string" ? value.split(",") : [])
+    .map((id) => id.trim())
+    .filter((id) => ITEM_ID.test(id));
+  return [...new Set(ids)].slice(0, MAX_REFERENCES);
+};
+
 /** A field key from its name: "Cover image" becomes "coverImage". */
 export const fieldIdOf = (name: string): string => {
   const words = name
@@ -106,6 +125,14 @@ export const fieldIdOf = (name: string): string => {
 };
 
 /** Only web addresses and site-relative paths reach a page. */
+/** An icon field's value: an icon's name from the pack, as layers keep it. */
+const ICON_NAME = /^[A-Za-z][A-Za-z0-9]{0,79}$/;
+const cleanIconName = (value: unknown): string | null =>
+  typeof value === "string" && ICON_NAME.test(value) ? value : null;
+
+/** A link field's value, or null when it isn't a link (conceptLink.ts). */
+const cleanLink = (value: unknown): string | null => cleanHref(value) || null;
+
 const safeUrl = (value: unknown): string | null => {
   if (typeof value !== "string" || !value || value.length > MAX_URL) {
     return null;
@@ -151,7 +178,8 @@ export const cleanField = (value: unknown): CmsField | null => {
       ? value.id
       : fieldIdOf(name);
   const collectionId =
-    type === "reference" && typeof value.collectionId === "string"
+    (type === "reference" || type === "references") &&
+    typeof value.collectionId === "string"
       ? value.collectionId.slice(0, 64)
       : undefined;
   const options = type === "select" ? cleanOptions(value.options) : undefined;
@@ -200,6 +228,14 @@ export const cleanCollection = (value: unknown): CmsCollection | null => {
   };
 };
 
+/** One item's id, or several joined (a multi-reference): null for none. */
+const referenceValue = (type: CmsFieldType, value: unknown): CmsValue => {
+  if (type === "references") {
+    return referencedIds(value).join(",") || null;
+  }
+  return typeof value === "string" ? value.slice(0, 64) || null : null;
+};
+
 /** One field's value as its type allows, or null when it doesn't fit. */
 export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
   switch (field.type) {
@@ -208,8 +244,13 @@ export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
     case "richText":
       return text(value, MAX_RICH_TEXT) || null;
     case "image":
-    case "link":
       return safeUrl(value);
+    case "icon":
+      return cleanIconName(value);
+    case "link":
+      // Anywhere a link may go (conceptLink.ts): an address or path, a
+      // #section, mail or phone, or a site page or CMS item, kept by name.
+      return cleanLink(value);
     case "date":
       return typeof value === "string" && DATE.test(value) ? value : null;
     case "number":
@@ -221,7 +262,8 @@ export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
         ? value.toLowerCase()
         : null;
     case "reference":
-      return typeof value === "string" ? value.slice(0, 64) || null : null;
+    case "references":
+      return referenceValue(field.type, value);
     case "select":
       // One of its options, or none: a removed option leaves items blank.
       return typeof value === "string" && field.options?.includes(value)
@@ -230,6 +272,34 @@ export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
     default:
       return null;
   }
+};
+
+/**
+ * What a field keeps beside its value: a link's words and title, and how an
+ * image made in the Studio was made.
+ */
+const besideValue = (
+  field: CmsField,
+  raw: Record<string, unknown>,
+  value: CmsValue
+): Record<string, string> => {
+  const kept: Record<string, string> = {};
+  if (field.type === "link") {
+    for (const key of [linkTextKey(field.id), linkTitleKey(field.id)]) {
+      const words = text(raw[key], MAX_NAME * 2).trim();
+      if (words) {
+        kept[key] = words;
+      }
+    }
+  }
+  const studio =
+    field.type === "image" && value !== null
+      ? studioJson(raw[imageStudioKey(field.id)])
+      : null;
+  if (studio) {
+    kept[imageStudioKey(field.id)] = studio;
+  }
+  return kept;
 };
 
 export const cleanItem = (
@@ -250,6 +320,7 @@ export const cleanItem = (
     if (clean !== null) {
       values[field.id] = clean;
     }
+    Object.assign(values, besideValue(field, raw, clean));
   }
   return {
     collectionId: collection.id,
@@ -263,6 +334,36 @@ export const cleanItem = (
     title,
     values,
   };
+};
+
+/**
+ * A link field holds an address, and beside it the words it shows (a
+ * button's "Sign up") and its title (the hover note): kept in the item's
+ * values under the field's id with ".text" and ".title".
+ */
+export const linkTextKey = (fieldId: string): string => `${fieldId}.text`;
+export const linkTitleKey = (fieldId: string): string => `${fieldId}.title`;
+
+/**
+ * An image made in the Studio keeps how it was made (its tool and every
+ * setting, as JSON) beside its address, under the field's id with
+ * ".studio", so "Edit in Studio" opens it again as it was left.
+ */
+export const imageStudioKey = (fieldId: string): string => `${fieldId}.studio`;
+
+const MAX_STUDIO_JSON = 60_000;
+
+/** A Studio recipe as stored JSON, or null when it isn't one. */
+const studioJson = (value: unknown): string | null => {
+  if (typeof value !== "string" || value.length > MAX_STUDIO_JSON) {
+    return null;
+  }
+  try {
+    const studio = cleanStudio(JSON.parse(value));
+    return studio ? JSON.stringify(studio) : null;
+  } catch {
+    return null;
+  }
 };
 
 /** A field's value on an item, with the built-in title and slug. */

@@ -10,6 +10,7 @@ import {
 } from "../_lib/assetComments.js";
 import {
   AssetError,
+  deleteAssets,
   deleteView,
   listAssets,
   listVersions,
@@ -25,6 +26,7 @@ import {
   skillsRequest,
 } from "../_lib/assetSkills.js";
 import { getBearerUser, getSessionUser } from "../_lib/auth.js";
+import { clientBrandRequest } from "../_lib/clientBrands.js";
 import { isPortalRequest, portalRequest } from "../_lib/clientPortal.js";
 import {
   collectionSelection,
@@ -120,6 +122,10 @@ async function handleAssets(
     }
     case "assets.version":
       return res.status(200).json(await setVersion(sql, userId, body));
+    case "assets.delete":
+      return res
+        .status(200)
+        .json({ deleted: await deleteAssets(sql, body.urls) });
     case "assets.saveView":
       return res.status(201).json(await saveView(sql, userId, body));
     case "assets.deleteView":
@@ -225,6 +231,18 @@ async function serve(req: VercelRequest, res: VercelResponse) {
   }
   // A client (a member) reaches only their portal; everything else is the admin's.
   const session = getSessionUser(req.headers.authorization);
+  // A shared brand is the one part the admin may open too, to see what its
+  // clients see.
+  const brand =
+    session && isPortalRequest(req)
+      ? await clientBrandRequest(getSql(), session, req)
+      : null;
+  if (brand) {
+    res.setHeader("Cache-Control", "private, no-store");
+    return brand.status === 204
+      ? res.status(204).end()
+      : res.status(brand.status).json(brand.body);
+  }
   if (session?.role === "member" && isPortalRequest(req)) {
     const answer = await portalRequest(getSql(), session, req);
     return answer.status === 204

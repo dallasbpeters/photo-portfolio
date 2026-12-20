@@ -1,6 +1,10 @@
 import { ArrowUpLeft, GripVertical, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  type ConceptSlot,
+  everyElement,
+} from "../../../config/conceptSlots.js";
+import {
   type ConceptStyle,
   linkStyle,
   withOverrides,
@@ -10,15 +14,28 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import {
   findSectionElement,
   findSectionParent,
+  mapSectionElements,
   patchSectionElement,
 } from "../../../config/sectionElements.js";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
-import { StackEditedElsewhere } from "../../components/admin/stackPanel";
+import {
+  ContentOnly,
+  ListedLayerStyle,
+  LookEditedElsewhere,
+  lookInStylePanel,
+  StackEditedElsewhere,
+  WordsEditedElsewhere,
+} from "../../components/admin/stackPanel";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
+import { useBuilderMode } from "./builderMode";
 import { CmsSectionFields } from "./cms/CmsLayerFields";
 import { templateId } from "./cms/cmsEdit";
+import { KitComponentSave } from "./KitComponentSave";
+import { listedLayerStyle } from "./listedLayerStyle";
 import { LayerDragScope } from "./PageLayerDrag";
+import { PageStylePanel } from "./PageStylePanel";
 import { SectionFields } from "./SectionFields";
+import { sectionLabel } from "./sectionSelection";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./SectionPopover.css";
 
@@ -26,6 +43,8 @@ type Editor = ReturnType<typeof usePageCanvas>;
 
 /** What a click on the canvas picked, and where, in the window. */
 export interface SectionPick {
+  /** A Story chapter clicked: the Story's panel opens on it. */
+  chapterId?: string;
   /** An item inside the section (a card in its slot, a chapter's button). */
   elementId?: string;
   id: string;
@@ -56,7 +75,11 @@ const sectionOf = (target: Element, sections: PageContentSection[]) => {
 export const sectionAt = (
   target: EventTarget | null,
   sections: PageContentSection[]
-): { elementId?: string; section: PageContentSection } | null => {
+): {
+  chapterId?: string;
+  elementId?: string;
+  section: PageContentSection;
+} | null => {
   if (
     !(target instanceof Element) ||
     target.closest(".page-design__component")
@@ -72,9 +95,14 @@ export const sectionAt = (
     .closest("[data-element-id]")
     ?.getAttribute("data-element-id");
   const elementId = drawnId ? templateId(drawnId) : undefined;
-  return elementId && findSectionElement([section], elementId)
-    ? { elementId, section }
-    : { section };
+  if (elementId && findSectionElement([section], elementId)) {
+    return { elementId, section };
+  }
+  // A Story chapter's own words or space: that chapter.
+  const chapterId =
+    target.closest("[data-chapter-id]")?.getAttribute("data-chapter-id") ??
+    undefined;
+  return chapterId ? { chapterId, section } : { section };
 };
 
 /**
@@ -84,11 +112,14 @@ export const sectionAt = (
  * click, or where it was last dragged to; Esc or its close button shuts it.
  */
 export function SectionPopover({
+  docked = false,
   editor,
   onCanvas,
   onClose,
   pick,
 }: {
+  /** In the right panel, as Framer edits a selected section, not floating. */
+  docked?: boolean;
   editor: Editor;
   /** Whether the page itself is on the canvas (not a component or the CMS). */
   onCanvas: boolean;
@@ -99,9 +130,10 @@ export function SectionPopover({
     // Slots edited here hold their own contents (stackPanel.ts).
     <StackEditedElsewhere.Provider value={false}>
       <PickPanel
+        docked={docked}
         editor={editor}
         // A new click starts from what it hit.
-        key={`${pick.id}:${pick.elementId}:${pick.x}:${pick.y}`}
+        key={`${pick.id}:${pick.elementId}:${pick.chapterId}:${pick.x}:${pick.y}`}
         onClose={onClose}
         pick={pick}
       />
@@ -109,11 +141,75 @@ export function SectionPopover({
   ) : null;
 }
 
+/**
+ * An item's CMS binding first; then, in Design mode, Save to brand kit and
+ * the Style panel a canvas layer has: its layout, spacing, size, position,
+ * type, fill, border and shadow.
+ */
+function ItemHead({
+  design,
+  editor,
+  element,
+  layers,
+  onLink,
+  onPatch,
+  slots,
+}: {
+  design: boolean;
+  editor: Editor;
+  element: ReviewConceptElement;
+  /** The page's section layers, to find the grid this one sits in. */
+  layers: readonly ReviewConceptElement[];
+  /** The sections' own slots: a part straight in one sits in its grid. */
+  slots: readonly ConceptSlot[];
+  onLink: (style: ConceptStyle) => void;
+  onPatch: (patch: Partial<ReviewConceptElement>) => void;
+}) {
+  return (
+    <>
+      {design ? null : (
+        <CmsSectionFields editor={editor} elementId={element.id} />
+      )}
+      {design ? (
+        <>
+          <KitComponentSave
+            component={element}
+            onLinked={onLink}
+            styles={editor.doc?.componentStyles}
+          />
+          <PageStylePanel
+            brandDoc={editor.doc}
+            element={element}
+            layers={layers}
+            look={lookInStylePanel(element)}
+            onChange={onPatch}
+            slots={slots}
+          />
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** Every layer in the page's sections, top ones and what they hold. */
+const sectionLayers = (sections: PageContentSection[]) => {
+  const tops: ReviewConceptElement[] = [];
+  for (const section of sections) {
+    mapSectionElements(section, (el) => {
+      tops.push(el);
+      return el;
+    });
+  }
+  return everyElement(tops);
+};
+
 function PickPanel({
+  docked,
   editor,
   onClose,
   pick,
 }: {
+  docked: boolean;
   editor: Editor;
   onClose: () => void;
   pick: SectionPick;
@@ -126,13 +222,14 @@ function PickPanel({
   // What the panel shows: the item clicked, or one that holds it (Select
   // parent), to reach a card's own variant from a word in it.
   const [chosen, setChosen] = useState(pick.elementId);
+  const design = useBuilderMode() === "design";
   const element = chosen ? findSectionElement(sections, chosen) : null;
   const parent = chosen ? findSectionParent(sections, chosen) : null;
   // Beside the click, kept inside the window, unless it was dragged
   // somewhere: then it opens there (useDraggablePanel remembers).
   useLayoutEffect(() => {
     const el = panel.current;
-    if (!el) {
+    if (!el || docked) {
       return;
     }
     const { width, height } = el.getBoundingClientRect();
@@ -145,7 +242,7 @@ function PickPanel({
         Math.min(pick.y - 24, window.innerHeight - height - EDGE)
       ),
     });
-  }, [pick]);
+  }, [pick, docked]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -179,32 +276,42 @@ function PickPanel({
         styleId: style?.id,
       }))
     );
+  const layers = sectionLayers(sections);
+  const slots = sections.flatMap((s) => [
+    ...(s.slot ? [s.slot] : []),
+    ...(s.story?.chapters ?? []).flatMap((c) => (c.slot ? [c.slot] : [])),
+  ]);
+  const listedStyle = listedLayerStyle(editor);
   const title = element
     ? element.layerName || element.text.split("\n")[0] || element.kind
-    : section.heading || section.anchor || "Section";
+    : sectionLabel(section);
   return (
     <aside
       aria-label={`${title} properties`}
-      className={[
-        "panel-surface",
-        "page-builder__inspector",
-        "section-popover",
-        drag.dragging ? "section-popover--dragging" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={
+        docked
+          ? "section-dock"
+          : [
+              "panel-surface",
+              "page-builder__inspector",
+              "section-popover",
+              drag.dragging ? "section-popover--dragging" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")
+      }
       data-surface="board"
       onPointerDown={(event) => event.stopPropagation()}
       ref={panel}
-      role="dialog"
-      style={drag.style ?? place}
+      role={docked ? "region" : "dialog"}
+      style={docked ? undefined : (drag.style ?? place)}
     >
       <header
         className="panel-header section-popover__head"
-        {...drag.handleProps}
+        {...(docked ? {} : drag.handleProps)}
       >
         <span className="panel-header__title">
-          <GripVertical aria-hidden size={13} />
+          {docked ? null : <GripVertical aria-hidden size={13} />}
           <strong>{title}</strong>
         </span>
         {parent ? (
@@ -228,39 +335,57 @@ function PickPanel({
         </button>
       </header>
       {element ? (
-        <CmsSectionFields editor={editor} elementId={element.id} />
-      ) : null}
-      {element ? (
-        <LayerDragScope>
-          <ReviewConceptElementFields
-            brandDoc={editor.doc}
-            element={element}
-            initiallyOpen
-            key={element.id}
-            onChange={(next) => patch(next)}
-            onLink={link}
-            // As in the sidebar: a linked item shows what its kit style lets
-            // a copy change; one that follows none, everything.
-            showAllProps={element.kind === "group" || !element.styleId}
-            styles={editor.doc?.componentStyles.filter(
-              (style) => style.kind === element.kind
-            )}
-          />
-        </LayerDragScope>
-      ) : (
-        <SectionFields
+        <ItemHead
+          design={design}
           editor={editor}
-          // Removing the section closes its panel.
-          save={(all) => {
-            save(all);
-            if (!all.some((s) => s.id === section.id)) {
-              onClose();
-            }
-          }}
-          section={section}
-          sections={sections}
+          element={element}
+          layers={layers}
+          onLink={link}
+          onPatch={(next) => patch(next)}
+          slots={slots}
         />
-      )}
+      ) : null}
+      <WordsEditedElsewhere.Provider value={design}>
+        <ListedLayerStyle.Provider value={design ? listedStyle : null}>
+          {element ? (
+            <LayerDragScope>
+              <ContentOnly.Provider value={!design}>
+                <LookEditedElsewhere.Provider
+                  value={design && lookInStylePanel(element)}
+                >
+                  <ReviewConceptElementFields
+                    brandDoc={editor.doc}
+                    element={element}
+                    initiallyOpen
+                    key={element.id}
+                    onChange={(next) => patch(next)}
+                    onLink={link}
+                    // As in the sidebar: a linked item shows what its kit style lets
+                    // a copy change; one that follows none, everything.
+                    showAllProps={element.kind === "group" || !element.styleId}
+                    styles={editor.doc?.componentStyles.filter(
+                      (style) => style.kind === element.kind
+                    )}
+                  />
+                </LookEditedElsewhere.Provider>
+              </ContentOnly.Provider>
+            </LayerDragScope>
+          ) : (
+            <SectionFields
+              editor={editor}
+              // Removing the section closes its panel.
+              save={(all) => {
+                save(all);
+                if (!all.some((s) => s.id === section.id)) {
+                  onClose();
+                }
+              }}
+              section={section}
+              sections={sections}
+            />
+          )}
+        </ListedLayerStyle.Provider>
+      </WordsEditedElsewhere.Provider>
     </aside>
   );
 }

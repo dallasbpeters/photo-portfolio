@@ -1,0 +1,94 @@
+/*
+ * A resume's public page: the sheet on a desk. Literal colors, since the
+ * page stands outside the site's theme: the sheet brings its own.
+ */
+
+.resume-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 1.5rem 1rem 4rem;
+  color: #1b1a17;
+  background: #e9e8e4;
+}
+
+.resume-page__note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #55534d;
+  text-align: center;
+}
+
+.resume-page__missing {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 20vh;
+  text-align: center;
+}
+
+.resume-page__missing-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.resume-page__bar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 8.5in;
+  margin: 0 auto 1rem;
+}
+
+.resume-page__error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #a12b1b;
+}
+
+.resume-page__download {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #1b1a17;
+  cursor: pointer;
+  background: #fbfaf7;
+  border: 1px solid #b9b7b0;
+  border-radius: 0.25rem;
+}
+
+.resume-page__download:hover {
+  background: #fff;
+}
+
+.resume-page__download:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.resume-page__sheet {
+  max-width: 8.5in;
+  margin: 0 auto;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 12%),
+    0 12px 32px rgb(0 0 0 / 10%);
+}
+
+@media print {
+  .resume-page {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .resume-page__bar {
+    display: none;
+  }
+
+  .resume-page__sheet {
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+}

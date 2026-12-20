@@ -86,6 +86,7 @@ describe("the Layout section", () => {
       "headLead",
       "headTrack",
       "bodyFont",
+      "bodyWeight",
       "bodyPx",
       "bodyLead",
       "bodyTrack",

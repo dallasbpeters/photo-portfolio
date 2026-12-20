@@ -1,0 +1,75 @@
+{
+  "title": "Manuscript Drafting",
+  "subtitle": "Turn your approved work into a manuscript",
+  "end": "Pretext",
+  "endNote": "From raw results to a finished draft",
+  "start": "/#/project/RF-0569/draft",
+  "before": [
+    {
+      "named": "Dismiss"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Manuscript Drafting starts with Drafting Setup.",
+      "do": [
+        {
+          "hover": {
+            "role": "heading",
+            "name": "Drafting Setup"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 1800
+    },
+    {
+      "caption": "Choose the findings this manuscript covers.",
+      "do": [
+        {
+          "click": {
+            "named": "CFindings to Include"
+          },
+          "wait": 1300
+        }
+      ],
+      "hold": 2400
+    },
+    {
+      "caption": "The Manuscript Plan sets the sections and their order.",
+      "do": [
+        {
+          "click": {
+            "named": "Manuscript Plan"
+          },
+          "wait": 1400
+        }
+      ],
+      "hold": 2600
+    },
+    {
+      "caption": "Open any section to read the draft.",
+      "do": [
+        {
+          "click": {
+            "named": "Results"
+          },
+          "wait": 1500
+        }
+      ],
+      "hold": 2800
+    },
+    {
+      "caption": "Export the manuscript when it is ready.",
+      "do": [
+        {
+          "hover": {
+            "named": "Export Manuscript Draft"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 2600
+    }
+  ]
+}

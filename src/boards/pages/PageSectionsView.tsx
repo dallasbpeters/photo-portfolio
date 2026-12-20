@@ -30,6 +30,7 @@ import {
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
 import { PageView } from "./pageView";
+import { headingInstead, placed } from "./placedSlot";
 import { SkySection } from "./SkySection";
 import { StorySection } from "./StorySection";
 import { fontStyle } from "./sectionFontStyle";
@@ -43,9 +44,17 @@ const SIDE = { center: "center", left: "start", right: "end" } as const;
 const layoutStyle = (layout?: SectionLayout): CSSProperties | undefined =>
   layout
     ? ({
-        "--section-max": `${layout.maxWidth}rem`,
+        // 0: as wide as the page, less its padding.
+        "--section-max": layout.maxWidth ? `${layout.maxWidth}rem` : "none",
+        ...(layout.paddingX === undefined
+          ? {}
+          : { paddingInline: layout.paddingX }),
+        ...(layout.paddingY === undefined
+          ? {}
+          : { paddingBlock: layout.paddingY }),
+        // The column sits in the middle; its words line up by `align`.
+        "--section-side": SIDE[layout.position ?? "center"],
         alignContent: EDGE[layout.valign],
-        justifyItems: SIDE[layout.align],
         minHeight: layout.minHeight ? `${layout.minHeight}vh` : 0,
         textAlign: layout.align,
         // A fixed height: the words scroll inside when they run longer.
@@ -79,9 +88,12 @@ function stageSlots(stage: Record<string, unknown>) {
 /** A section's words: eyebrow, heading, body and link, in its own fonts. */
 function SectionCopy({
   heading: Heading,
+  headingSlot,
   section,
 }: {
   heading: "h1" | "h2";
+  /** The slot, drawn where the heading goes (its place "heading"). */
+  headingSlot?: ReactNode;
   section: PageContentSection;
 }) {
   return (
@@ -100,11 +112,12 @@ function SectionCopy({
           {section.eyebrow}
         </p>
       ) : null}
-      {section.heading ? (
-        <Heading style={fontStyle(section.headingFont, "heading")}>
-          {section.heading}
-        </Heading>
-      ) : null}
+      {headingSlot ??
+        (section.heading ? (
+          <Heading style={fontStyle(section.headingFont, "heading")}>
+            {section.heading}
+          </Heading>
+        ) : null)}
       {section.body ? (
         <p
           className="site-section__body"
@@ -273,12 +286,13 @@ export function PageSectionsView({
                   shader={section.shader}
                 />
               ) : null}
-              <SectionCopy heading={Heading} section={section} />
-              {section.slot?.elements.length ? (
-                <div className="site-section__slot">
-                  <Slot draw={drawElement} name="body" slot={section.slot} />
-                </div>
-              ) : null}
+              {placed(section.slot, "before", drawElement)}
+              <SectionCopy
+                heading={Heading}
+                headingSlot={headingInstead(section, drawElement)}
+                section={section}
+              />
+              {placed(section.slot, undefined, drawElement)}
             </Tag>
           );
         }) ?? null}

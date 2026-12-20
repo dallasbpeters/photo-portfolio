@@ -1,0 +1,608 @@
+/*
+ * The page builder's two sidebars, as the owner's reference draws them: a
+ * dark panel, quiet sentence-case group titles, names above filled controls
+ * with no outlines, choices as filled tracks with the chosen one raised, and
+ * a hairline between groups, edge to edge.
+ *
+ * The panels re-state the board's colors (and carry data-surface="board", so
+ * every color derived from them follows), which turns every control drawn
+ * inside, whichever editor drew it, without restyling each one.
+ */
+
+.page-builder .page-builder__inspector,
+.page-builder .page-builder__library {
+  --board-ink: oklch(0.93 0.004 265);
+  --board-surface: oklch(0.18 0.004 265);
+  --board-panel: oklch(0.215 0.004 265);
+  --board-ground: oklch(0.18 0.004 265);
+  /* What controls read: the theme's names for the same four, re-stated
+     here, since a name declared at the root keeps the root's value. */
+  --color-board-ink: var(--board-ink);
+  --color-board-surface: var(--board-surface);
+  --color-board-panel: var(--board-panel);
+  --color-board-ground: var(--board-ground);
+  --foreground: var(--board-ink);
+  --muted-foreground: color-mix(in oklch, var(--board-ink) 55%, transparent);
+  --border: color-mix(in oklch, var(--board-ink) 12%, transparent);
+  --input: color-mix(in oklch, var(--board-ink) 12%, transparent);
+  /* The well every control sits in, and the raised chosen option. */
+  --sidebar-well: color-mix(in oklch, var(--board-ink) 5%, transparent);
+  --sidebar-raised: color-mix(in oklch, var(--board-ink) 13%, transparent);
+  --sidebar-rule: color-mix(in oklch, var(--board-ink) 9%, transparent);
+  --sidebar-muted: color-mix(in oklch, var(--board-ink) 55%, transparent);
+  font-family: "Public Sans Variable", var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--board-ink);
+  color-scheme: dark;
+  background: var(--board-panel);
+  border-color: var(--sidebar-rule);
+}
+
+.page-builder .page-builder__inspector {
+  gap: 0;
+  padding: 0;
+}
+
+/* The Style panel straight in the inspector keeps the panel's side room. */
+.page-builder .page-builder__inspector > .style-panel {
+  padding-inline: 0.75rem;
+}
+
+/* ---- Groups: a quiet title, room inside, a hairline between. */
+
+.page-builder .page-builder__inspector .page-builder__section,
+.page-builder .page-builder__library .page-builder__section {
+  background: none;
+  border-radius: 0;
+}
+.page-builder
+  .page-builder__inspector
+  .page-builder__section
+  + .page-builder__section {
+  border-top: 1px solid var(--sidebar-rule);
+}
+.page-builder .page-builder__inspector .page-builder__section > summary,
+.page-builder .page-builder__library .page-builder__section > summary {
+  min-height: 2rem;
+  padding: 0.375rem 0.75rem 0.125rem;
+}
+.page-builder .page-builder__inspector .page-builder__section > summary h2,
+.page-builder .page-builder__library .page-builder__section > summary h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--sidebar-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* The fold is there, but not what the eye lands on. */
+.page-builder .page-builder__inspector .page-builder__section-chevron,
+.page-builder .page-builder__library .page-builder__section-chevron {
+  opacity: 0.45;
+}
+.page-builder .page-builder__inspector .page-builder__section-body {
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.75rem;
+}
+
+/* A layer's own sub-groups (Type, Box, Shadow…): the same quiet titles. */
+.page-builder .page-builder__inspector .review-concepts__group-name {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--sidebar-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__inspector .review-concepts__group {
+  gap: 0.375rem;
+  padding-block: 0.5rem 0.125rem;
+  border-color: var(--sidebar-rule);
+}
+
+/* ---- Names: above their control, brighter than the group titles. */
+
+.page-builder .page-builder__inspector .page-builder__field > span:first-child,
+.page-builder
+  .page-builder__inspector
+  .review-concepts__field
+  > span:first-child {
+  font-size: 0.6875rem;
+  color: color-mix(in oklch, var(--board-ink) 70%, transparent);
+}
+.page-builder .page-builder__inspector .page-builder__field,
+.page-builder .page-builder__inspector .review-concepts__field {
+  row-gap: 0.25rem;
+}
+.page-builder .page-builder__inspector .review-concepts__group-fields {
+  gap: 0.375rem 0.5rem;
+}
+.page-builder .page-builder__inspector .review-concepts__check {
+  font-size: 0.75rem;
+}
+
+/* ---- Controls: filled wells, no outline, one height. */
+
+.page-builder
+  .page-builder__inspector
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+.page-builder .page-builder__inspector textarea,
+.page-builder .page-builder__inspector [data-slot="select-trigger"],
+.page-builder .page-builder__inspector .font-popover__trigger,
+.page-builder .page-builder__library .page-builder__search {
+  block-size: 1.75rem;
+  padding-inline: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--board-ink);
+  background: var(--sidebar-well);
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+}
+.page-builder .page-builder__inspector textarea {
+  block-size: auto;
+  padding-block: 0.375rem;
+}
+.page-builder
+  .page-builder__inspector
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"]
+  ):focus,
+.page-builder .page-builder__inspector textarea:focus,
+.page-builder
+  .page-builder__inspector
+  [data-slot="select-trigger"]:focus-visible {
+  outline: none;
+  border-color: color-mix(in oklch, var(--board-ink) 30%, transparent);
+}
+
+/* ---- Choices of a few: a filled track, the chosen one raised in it. */
+
+.page-builder .page-builder__inspector .segmented {
+  padding: 0.1875rem;
+  background: var(--sidebar-well);
+  border: 0;
+  border-radius: 0.375rem;
+}
+.page-builder .page-builder__inspector .segmented__option {
+  height: 1.375rem;
+  font-size: 0.6875rem;
+  color: var(--sidebar-muted);
+  border-radius: 0.375rem;
+}
+.page-builder .page-builder__inspector .segmented > .segmented__option:hover {
+  color: var(--board-ink);
+  background: none;
+}
+.page-builder
+  .page-builder__inspector
+  .segmented
+  > .segmented__option[aria-pressed="true"] {
+  color: var(--board-ink);
+  background: var(--sidebar-raised);
+}
+
+/* ---- Buttons: the panel's actions, filled, no outline. */
+
+.page-builder .page-builder__inspector .page-builder__button,
+.page-builder .page-builder__library .page-builder__button {
+  justify-content: center;
+  min-height: 1.75rem;
+  font-size: 0.75rem;
+  color: var(--board-ink);
+  background: var(--sidebar-well);
+  border: 0;
+  border-radius: 0.375rem;
+}
+.page-builder .page-builder__inspector .page-builder__button:hover,
+.page-builder .page-builder__library .page-builder__button:hover {
+  background: var(--sidebar-raised);
+}
+
+/* ---- Hints and the selected layer's head. */
+
+.page-builder .page-builder__inspector .page-builder__hint,
+.page-builder .page-builder__library .page-builder__hint {
+  font-size: 0.6875rem;
+  color: var(--sidebar-muted);
+}
+.page-builder .page-builder__inspector .section-popover__head,
+.page-builder .page-builder__inspector .page-builder__selected {
+  padding: 0.625rem 0.75rem 0.375rem;
+  background: var(--board-panel);
+}
+.page-builder .page-builder__inspector .section-popover__head strong {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__inspector .kit-component-save {
+  padding-inline: 0.75rem;
+}
+
+/* ---- The left panel: its tabs and rows on the same dark ground. */
+
+.page-builder .page-builder__library .page-builder__tab {
+  font-size: 0.8125rem;
+  color: var(--sidebar-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__library .page-builder__tab[aria-selected="true"] {
+  color: var(--board-ink);
+}
+.page-builder .page-builder__library .page-builder__layers-heading {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sidebar-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__library .page-builder__layer {
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  border-radius: 0.375rem;
+}
+.page-builder .page-builder__library .page-builder__layer[aria-pressed="true"] {
+  background: var(--sidebar-raised);
+}
+.page-builder .page-builder__library .section-tile__label,
+.page-builder .page-builder__library .kit-tile__name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.page-builder .page-builder__library .section-tile__frame,
+.page-builder .page-builder__library .kit-tile__frame {
+  border-color: var(--sidebar-rule);
+  border-radius: 0.5rem;
+}
+
+/* ---- A layer's own fields: the panel's side room, as every group has. */
+
+/* Each level steps in a little, not 20px each side: three deep kept
+   less than half the panel for its controls. */
+.page-builder .page-builder__inspector .review-concepts__element {
+  gap: 0.375rem;
+  padding: 0.125rem 0 0.5rem 0.5rem;
+}
+.page-builder .page-builder__inspector .review-concepts__element-toggle > span {
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--sidebar-muted);
+  /* Its kind, "button", as a title: "Button". */
+  text-transform: capitalize;
+  letter-spacing: 0;
+}
+
+/* ---- Colors: the name as any other, the swatch visible when empty. */
+
+.page-builder .page-builder__inspector .review-concepts__field--color > span {
+  font-size: 0.6875rem;
+  color: color-mix(in oklch, var(--board-ink) 70%, transparent);
+}
+.page-builder .page-builder__inspector .color-well__swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-color: color-mix(in oklch, var(--board-ink) 22%, transparent);
+  border-radius: 0.375rem;
+}
+
+/* ---- The font picker and the icon picker: wells, as every control. */
+
+.page-builder .page-builder__inspector .board-font-picker__trigger {
+  width: 100%;
+  height: 1.75rem;
+  padding-inline: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--board-ink);
+  background: var(--sidebar-well);
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+}
+.page-builder
+  .page-builder__inspector
+  button[aria-haspopup="listbox"][aria-label$=" icon"] {
+  height: 1.75rem;
+  padding-inline: 0.5rem;
+  background: var(--sidebar-well);
+  border-color: transparent;
+  border-radius: 0.375rem;
+}
+.page-builder
+  .page-builder__inspector
+  button[aria-haspopup="listbox"][aria-label$=" icon"]
+  span {
+  font-size: 0.75rem;
+  color: var(--board-ink);
+  text-transform: none;
+}
+
+/* ---- Checkboxes on the dark panel. */
+
+.page-builder .page-builder__inspector input[type="checkbox"].peer + span {
+  background: var(--sidebar-well);
+  border-color: color-mix(in oklch, var(--board-ink) 28%, transparent);
+}
+.page-builder
+  .page-builder__inspector
+  input[type="checkbox"].peer:checked
+  + span {
+  background: var(--board-ink);
+  border-color: var(--board-ink);
+}
+.page-builder
+  .page-builder__inspector
+  input[type="checkbox"].peer
+  + span
+  + svg {
+  color: var(--board-panel);
+}
+
+/* ---- A selected section's or item's settings (SectionPopover, docked):
+   the panel's side room and spacing, as every group has. */
+
+.page-builder .page-builder__inspector .section-dock {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0.75rem 1rem;
+}
+.page-builder .page-builder__inspector .section-dock > .section-popover__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-inline: -0.75rem;
+}
+/* Its groups, however deep, line up with its other fields: the dock's
+   own side room is theirs, so none adds more (a group in a group stepped
+   20px in, and Section type and the fields under it no longer lined up). */
+.page-builder .page-builder__inspector .section-dock .page-builder__section {
+  margin-inline: 0;
+}
+.page-builder
+  .page-builder__inspector
+  .section-dock
+  .page-builder__section
+  > summary,
+.page-builder
+  .page-builder__inspector
+  .section-dock
+  .page-builder__section-body {
+  padding-inline: 0;
+}
+/* The panel's actions fill its width. */
+.page-builder .page-builder__inspector .section-dock .page-builder__button {
+  width: 100%;
+}
+/* A hint sits close under the control it explains. */
+.page-builder .page-builder__inspector .section-dock .page-builder__hint {
+  margin-top: -0.25rem;
+}
+
+/* ---- A sky's colors: one row, each swatch named under it. */
+
+.sky-colors {
+  display: flex;
+  gap: 0.75rem;
+}
+.sky-colors__stop {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+.sky-colors__stop > small {
+  font-size: 0.6875rem;
+  color: var(--sidebar-muted, currentColor);
+}
+
+/* A slot's list name ("In the slot") and its Add component: the panel's
+   quiet names, and the menu under the name, full width. */
+.page-builder .page-builder__inspector .review-concepts__element-head > label,
+.page-builder
+  .page-builder__inspector
+  .review-concepts__element-head
+  > :first-child {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: color-mix(in oklch, var(--board-ink) 70%, transparent);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__inspector .review-concepts__element-head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* A card field's CMS connection (StageCardCms.tsx): the field, or the
+   item's value once connected, and under it where it comes from. */
+.stage-cms {
+  display: grid;
+  gap: 0.5rem;
+}
+.stage-cms__value {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-height: 1.75rem;
+  padding: 0.3125rem 0.5rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--board-ink, currentColor) 75%, transparent);
+  background: color-mix(
+    in oklch,
+    var(--board-ink, currentColor) 4%,
+    transparent
+  );
+  border: 1px dashed
+    color-mix(in oklch, var(--board-ink, currentColor) 18%, transparent);
+  border-radius: 0.375rem;
+}
+.stage-cms__value > svg {
+  flex: none;
+  margin-top: 0.1875rem;
+  color: var(--color-selection-bright);
+}
+
+/* ---- One line for a short control: its name on the left, the control
+   on the right, as Framer's panel sets them. A paragraph, a picker of
+   fonts or a row of choices keeps its own line under its name. */
+.page-builder
+  .page-builder__inspector
+  .page-builder__field:has(
+    > [data-slot="select-trigger"],
+    > input[type="number"],
+    > .color-well
+  ),
+.page-builder
+  .page-builder__inspector
+  .review-concepts__field:has(
+    > [data-slot="select-trigger"],
+    > input[type="number"],
+    > .color-well
+  ) {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: 0.5rem;
+  align-items: center;
+}
+
+/* ---- The tools under a component (move, select, style, copy, remove):
+   small, in one row. */
+.page-builder .page-builder__inspector .review-concepts__element-footer {
+  gap: 0;
+  padding-block-start: 0.25rem;
+}
+.page-builder
+  .page-builder__inspector
+  .review-concepts__element-footer
+  :is(button, [role="button"]) {
+  width: 1.5rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0;
+}
+.page-builder .page-builder__inspector .review-concepts__element-footer svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* The name in the first column, the control in the second: a name set to
+   span its row elsewhere would push the control under it. */
+.page-builder
+  .page-builder__inspector
+  .page-builder__field:has(
+    > [data-slot="select-trigger"],
+    > input[type="number"],
+    > .color-well
+  )
+  > :first-child,
+.page-builder
+  .page-builder__inspector
+  .review-concepts__field:has(
+    > [data-slot="select-trigger"],
+    > input[type="number"],
+    > .color-well
+  )
+  > :first-child {
+  grid-column: 1;
+}
+.page-builder
+  .page-builder__inspector
+  .page-builder__field:has(
+    > [data-slot="select-trigger"],
+    > input[type="number"],
+    > .color-well
+  )
+  > :not(:first-child),
+.page-builder
+  .page-builder__inspector
+  .review-concepts__field:has(
+    > [data-slot="select-trigger"],
+    > input[type="number"],
+    > .color-well
+  )
+  > :not(:first-child) {
+  grid-column: 2;
+  justify-self: stretch;
+}
+
+/* A control set to fit its words fills its column on a one-line row. */
+.page-builder
+  .page-builder__inspector
+  .review-concepts__field
+  > [data-slot="select-trigger"],
+.page-builder
+  .page-builder__inspector
+  .page-builder__field
+  > [data-slot="select-trigger"] {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---- A Story's chapters: rows as Layers draws them, the picked one
+   raised, not boxed. */
+.page-builder .page-builder__inspector .story-chapters {
+  gap: 0.125rem;
+}
+.page-builder .page-builder__inspector .story-chapters__title {
+  font-size: 0.6875rem;
+  color: color-mix(in oklch, var(--board-ink) 70%, transparent);
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 1;
+}
+.page-builder .page-builder__inspector .story-chapters__row {
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding: 0 0.125rem;
+  border: 0;
+  border-radius: 0.375rem;
+}
+.page-builder .page-builder__inspector .story-chapters__row[data-selected] {
+  background: var(--sidebar-raised);
+}
+.page-builder .page-builder__inspector .story-chapters__pick {
+  gap: 0.5rem;
+  padding: 0.25rem;
+}
+.page-builder .page-builder__inspector .story-chapters__remove {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ---- What folds shows what it holds: each component in a slot's list,
+   and each group folded inside another, sits on a lighter ground from its
+   name to its last setting. A component inside one steps lighter again,
+   so the nesting reads without a box drawn round it. */
+.page-builder .page-builder__inspector .review-concepts__element {
+  padding: 0.25rem 0.5rem 0.5rem;
+  background: color-mix(in oklch, var(--board-ink) 4%, transparent);
+  border: 0;
+  border-radius: 0.375rem;
+}
+.page-builder
+  .page-builder__inspector
+  .page-builder__section
+  .page-builder__section,
+.page-builder
+  .page-builder__inspector
+  .review-concepts__element
+  .page-builder__section {
+  padding-inline: 0.5rem;
+  background: color-mix(in oklch, var(--board-ink) 4%, transparent);
+  border-radius: 0.375rem;
+}
+.page-builder
+  .page-builder__inspector
+  .page-builder__section
+  .page-builder__section
+  + .page-builder__section {
+  margin-top: 0.25rem;
+  border-top: 0;
+}

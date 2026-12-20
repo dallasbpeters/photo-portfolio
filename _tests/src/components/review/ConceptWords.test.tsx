@@ -17,6 +17,16 @@ import {
 import { ReviewConceptElementFields } from "../../../../src/components/admin/ReviewConceptElementFields";
 import { ReviewConceptElementView } from "../../../../src/components/review/ReviewConceptElementView";
 
+/** Font 2 is off until asked for: switch it on wherever it is offered. */
+const secondFont = () =>
+  act(() => {
+    for (const toggle of document.querySelectorAll<HTMLInputElement>(
+      '[aria-label="Second font for some words"]:not(:checked)'
+    )) {
+      toggle.click();
+    }
+  });
+
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -137,6 +147,7 @@ it("styles a word of a text nested in a card, and the card draws it", async () =
     );
   }
   // Font 2 first: weight 800.
+  await secondFont();
   const weight = child.querySelector<HTMLElement>(
     '[aria-label="Font 2 weight"]'
   );
@@ -217,7 +228,7 @@ it("sets a component's words in the kit Text component it picks", () => {
   expect(own.wordStyles).toEqual([{ fontWeight: 900, word: 2 }]);
 });
 
-it("shows a button's word chips on every copy: its painted words are its own", () => {
+it("shows a button's word chips on every copy: its painted words are its own", async () => {
   const exposed = {
     id: "button-a",
     kind: "button" as const,
@@ -246,8 +257,10 @@ it("shows a button's word chips on every copy: its painted words are its own", (
       )
     );
   draw("button-a");
+  await secondFont();
   expect(host.querySelectorAll(".word-styles__word")).toHaveLength(3);
   draw("button-b");
+  await secondFont();
   expect(host.querySelectorAll(".word-styles__word")).toHaveLength(3);
 });
 
@@ -390,6 +403,7 @@ it("paints words with Font 2, a Shift-click run, and back with Font 1", async ()
       )
     );
   draw();
+  await secondFont();
   const chip = (word: string) =>
     [...host.querySelectorAll<HTMLButtonElement>(".word-styles__word")].find(
       (b) => b.textContent === word
@@ -434,6 +448,7 @@ it("keeps a word painted before Font 2 is set", async () => {
       )
     );
   draw();
+  await secondFont();
   await userEvent.click(
     [...host.querySelectorAll<HTMLButtonElement>(".word-styles__word")].find(
       (b) => b.textContent === "two"

@@ -8,6 +8,9 @@
 /** biome-ignore-all lint/suspicious/noUnnecessaryConditions: reasons */
 
 import type { FontId } from "./fontId.js";
+// A cycle (fontRef reads FONT_CHOICES), safe because neither module uses the
+// other until a function is called.
+import { isFontRef } from "./fontRef.js";
 import { PIN_KINDS, type PinKind } from "./review.js";
 import { STATIC_FONTS } from "./staticFonts.js";
 
@@ -302,6 +305,21 @@ export const findFont = (id: string | undefined): FontChoice | undefined =>
   FONT_CHOICES.find((f) => f.id === id);
 
 /**
+ * A site font: one of the app's own (an id from FONT_CHOICES), or a font ref
+ * from the font picker used everywhere else (config/fontRef.ts: Google,
+ * Fontshare, Adobe, an upload, a brand kit's face).
+ */
+export type ThemeFont = FontId | (string & {});
+
+/** The value as a site font, or undefined when it is neither kind. */
+export const themeFontOf = (value: unknown): ThemeFont | undefined => {
+  if (typeof value !== "string") {
+    return;
+  }
+  return findFont(value)?.id ?? (isFontRef(value) ? value : undefined);
+};
+
+/**
  * Everything an admin may restyle. Deliberately small: these three drive the
  * existing @theme custom properties, so there is no combination that leaves the
  * site unstyled — only ones that leave it ugly, which `contrastRatio` warns about.
@@ -321,7 +339,7 @@ export interface SiteTheme {
    * in display type. Any family, so a condensed sans can head a body set in
    * a wider one. Falls back to the sans when unset.
    */
-  displayFont: FontId;
+  displayFont: ThemeFont;
   foreground: string;
   /**
    * The fill of each kind of review note. Its number and ring are drawn in
@@ -329,8 +347,8 @@ export interface SiteTheme {
    * can make a number unreadable.
    */
   pinColors: Record<PinKind, string>;
-  sansFont: FontId;
-  serifFont: FontId;
+  sansFont: ThemeFont;
+  serifFont: ThemeFont;
 }
 
 /**
@@ -436,7 +454,7 @@ export const normalizeTheme = (
   fallback: SiteTheme
 ): SiteTheme => {
   const t = (raw ?? {}) as Partial<SiteTheme>;
-  const sansFont = findFont(t.sansFont)?.id ?? fallback.sansFont;
+  const sansFont = themeFontOf(t.sansFont) ?? fallback.sansFont;
   return {
     accent: isHexColor(t.accent) ? t.accent : fallback.accent,
     background: isHexColor(t.background) ? t.background : fallback.background,
@@ -445,11 +463,10 @@ export const normalizeTheme = (
         ? t.brandKitId
         : null,
     // Themes saved before there was a display font head with their sans.
-    displayFont:
-      findFont(t.displayFont)?.id ?? fallback.displayFont ?? sansFont,
+    displayFont: themeFontOf(t.displayFont) ?? fallback.displayFont ?? sansFont,
     foreground: isHexColor(t.foreground) ? t.foreground : fallback.foreground,
     pinColors: normalizePinColors(t.pinColors, fallback.pinColors),
     sansFont,
-    serifFont: findFont(t.serifFont)?.id ?? fallback.serifFont,
+    serifFont: themeFontOf(t.serifFont) ?? fallback.serifFont,
   };
 };

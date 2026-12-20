@@ -64,7 +64,7 @@ it("saves the animated logo, clouds and all, from its own button", async () => {
       ?.click();
     await new Promise((done) => setTimeout(done, 50));
   });
-  expect(uploaded[0]).toContain("vsk-sky");
+  expect(uploaded[0]).toContain("data-viaskai-reveal");
   expect(uploaded[0]).toContain("<style");
   expect(saved[0]?.[0]).toMatchObject({
     label: "Logo type, clouds",

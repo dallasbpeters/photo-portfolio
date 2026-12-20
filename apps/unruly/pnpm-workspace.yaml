@@ -1,8 +1,0 @@
-packages:
-  - '.'
-allowBuilds:
-  # core-js's install script only prints a donation message; denying it
-  # is a decision, so pnpm 11 no longer stops the install over it.
-  core-js: false
-  esbuild: true
-  sharp: true

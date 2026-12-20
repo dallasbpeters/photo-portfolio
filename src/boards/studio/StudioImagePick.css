@@ -16,19 +16,19 @@
   font-size: 0.75rem;
   color: inherit;
   cursor: pointer;
-  background: color-mix(in oklch, #fff 6%, transparent);
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
   border: var(--border-hairline) solid
-    color-mix(in oklch, #fff 12%, transparent);
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
   border-radius: var(--radius-control);
 }
 
 .studio-image-pick__tool:hover {
-  background: color-mix(in oklch, #fff 12%, transparent);
+  background: color-mix(in oklch, var(--color-board-ink) 12%, transparent);
 }
 
 .studio-image-pick__tool[aria-pressed="true"] {
-  color: #000;
-  background: #fff;
+  color: var(--color-board-surface);
+  background: var(--color-board-ink);
 }
 
 .studio-image-pick__tool-view {

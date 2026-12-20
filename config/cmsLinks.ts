@@ -1,8 +1,10 @@
-import type { CmsCollection, CmsItem } from "./cmsModel.js";
+import { type CmsCollection, type CmsItem, referencedIds } from "./cmsModel.js";
 import { mapChildren } from "./conceptSlots.js";
 import { stepsOf } from "./conceptSteps.js";
+import type { FramerValue } from "./framerComponent.js";
 import type { PageDesign } from "./pageDesign.js";
 import type { PageLink } from "./pageRoute.js";
+import type { PageContentSection } from "./pageSections.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
 import { mapSectionElements } from "./sectionElements.js";
 
@@ -119,6 +121,57 @@ const resolvedHref = (
   return isPageHref(href) ? siteHref(href, options) : href;
 };
 
+/** Where a Stage header keeps a link: a card's button, a panel row's own. */
+const STAGE_LINK_KEYS = new Set(["href", "link", "sectionCtaUrl"]);
+
+/** Every card link in a Stage header's settings (its cards, its links panel). */
+const stageLinks = (
+  value: FramerValue,
+  resolve: (href: string) => string | undefined
+): FramerValue => {
+  if (Array.isArray(value)) {
+    return value.map((v) => stageLinks(v, resolve));
+  }
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, v]) =>
+      STAGE_LINK_KEYS.has(key) && typeof v === "string"
+        ? [key, resolve(v) ?? v]
+        : [key, stageLinks(v, resolve)]
+    )
+  );
+};
+
+/**
+ * A section's own links beyond its components': a Story chapter's link, and
+ * each card's in a Stage header (its opening card, its links panel's cards).
+ */
+const withPartLinks = (
+  section: PageContentSection,
+  resolve: (href: string) => string | undefined
+): PageContentSection => ({
+  ...section,
+  ...(section.stage
+    ? {
+        stage: stageLinks(section.stage, resolve) as typeof section.stage,
+      }
+    : {}),
+  ...(section.story
+    ? {
+        story: {
+          ...section.story,
+          chapters: section.story.chapters.map((chapter) =>
+            chapter.href
+              ? { ...chapter, href: resolve(chapter.href) ?? chapter.href }
+              : chapter
+          ),
+        },
+      }
+    : {}),
+});
+
 /** The page with every CMS item link turned into its item page's address. */
 export const resolveCmsLinks = (
   page: PageDesign,
@@ -165,9 +218,12 @@ export const resolveCmsLinks = (
           sections: page.sections.map((section) => {
             const mapped = mapSectionElements(section, visit);
             const href = resolvedHref(mapped.href, content, options);
+            const linked = withPartLinks(mapped, (h) =>
+              resolvedHref(h, content, options)
+            );
             return href === mapped.href
-              ? mapped
-              : { ...mapped, href: href ?? "" };
+              ? linked
+              : { ...linked, href: href ?? "" };
           }),
         }
       : {}),
@@ -183,13 +239,26 @@ export const withReferenceTitles = (
   collection: CmsCollection | undefined,
   content: CmsLinkContent
 ): CmsItem => {
-  const refs = collection?.fields.filter((f) => f.type === "reference") ?? [];
+  const refs =
+    collection?.fields.filter(
+      (f) => f.type === "reference" || f.type === "references"
+    ) ?? [];
   if (refs.length === 0) {
     return item;
   }
   const values = { ...item.values };
   for (const field of refs) {
     const id = values[field.id];
+    if (field.type === "references") {
+      // Several items: their titles, in the field's order.
+      const titles = referencedIds(id)
+        .map((one) => content.items.find((other) => other.id === one)?.title)
+        .filter(Boolean);
+      if (titles.length) {
+        values[field.id] = titles.join(", ");
+      }
+      continue;
+    }
     const target =
       typeof id === "string"
         ? content.items.find((other) => other.id === id)

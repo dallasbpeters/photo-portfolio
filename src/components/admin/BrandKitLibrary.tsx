@@ -1,4 +1,6 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+import { mutate } from "swr";
 import {
   type BrandKitDoc,
   type BrandReference,
@@ -9,6 +11,7 @@ import {
 import { newItemId } from "../../../config/proposal.js";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useCollections } from "../../hooks/useCollections";
+import { collectionsApi } from "../../services/libraryService";
 import { Button } from "../ui/button";
 import {
   Select,
@@ -100,18 +103,37 @@ function LibraryImages({ collectionId }: { collectionId: string }) {
       </p>
     );
   }
+  // Takes a picture out of the collection; its file stays (collectionsApi).
+  const remove = async (id: string) => {
+    try {
+      await collectionsApi.removeItem(collectionId, id);
+      await mutate(["collection", collectionId]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't remove it");
+    }
+  };
   return (
-    <div className="brand-kit__library">
+    <div className="brand-images__grid">
       {images.map((item) => (
-        <img
-          alt={item.alt ?? ""}
-          height={96}
-          key={item.id}
-          loading="lazy"
-          src={item.url}
-          title={item.title ?? undefined}
-          width={96}
-        />
+        <figure className="brand-images__item" key={item.id}>
+          <img
+            alt={item.alt ?? ""}
+            height={96}
+            loading="lazy"
+            src={item.url}
+            title={item.title ?? undefined}
+            width={96}
+          />
+          <button
+            aria-label="Remove from the library"
+            className="brand-images__remove"
+            onClick={() => void remove(item.id)}
+            title="Take it out of the library (the file is kept)"
+            type="button"
+          >
+            <X size={12} />
+          </button>
+        </figure>
       ))}
     </div>
   );

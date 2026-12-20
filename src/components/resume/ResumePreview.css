@@ -1,0 +1,50 @@
+.cv-preview {
+  min-width: 0;
+  max-height: calc(100dvh - var(--admin-bar-height, 0px) - var(--spacing) * 20);
+  padding: calc(var(--spacing) * 4);
+  overflow: auto;
+  background: color-mix(in oklch, var(--admin-ink, #fff) 6%, transparent);
+  border-radius: var(--radius-control, 0.5rem);
+
+  @media (max-width: 63.99rem) {
+    max-height: none;
+  }
+}
+
+/* On the public page: the page itself, no tray around it. */
+.cv-preview--public {
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  background: none;
+}
+
+.cv-preview__frame {
+  position: relative;
+  width: var(--preview-width);
+  height: var(--preview-height);
+  margin-inline: auto;
+  box-shadow: 0 0.5rem 2rem color-mix(in oklch, #000 45%, transparent);
+
+  .cv-preview--editing & a {
+    pointer-events: none;
+  }
+}
+
+.cv-preview__sheet {
+  width: max-content;
+  transform: scale(var(--preview-scale));
+  transform-origin: top left;
+}
+
+.cv-preview__break {
+  position: absolute;
+  top: var(--break-at);
+  right: 0;
+  left: 0;
+  font-size: var(--text-xs);
+  color: #e0301e;
+  text-align: right;
+  pointer-events: none;
+  border-top: 1px dashed color-mix(in oklch, #e0301e 80%, transparent);
+}

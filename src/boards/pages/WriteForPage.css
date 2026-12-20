@@ -1,0 +1,12 @@
+/* Write for this page: what to say and the button, on one row. */
+.write-for-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.page-builder .page-builder__inspector .write-for-page > .page-builder__button {
+  width: auto;
+  padding-inline: 0.75rem;
+}

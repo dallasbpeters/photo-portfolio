@@ -1,17 +1,14 @@
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { Toaster } from "sonner";
 import useSWR from "swr";
 import { brandGuidePath } from "../../config/kitSlug";
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
-import { SocialAccounts } from "../components/socialPosts/SocialAccounts";
-import { SocialPostsList } from "../components/socialPosts/SocialPostsList";
+import { ClientSocialDesk } from "../components/socialPosts/ClientSocialDesk";
 import { PageLoader } from "../components/ui/PageLoader";
-import {
-  clientSocialApi,
-  setSocialClient,
-} from "../services/socialPostService";
+import { clientSocialApi } from "../services/socialPostService";
 
 /**
  * The client's own Social posts page, from the link they were sent
@@ -21,13 +18,6 @@ import {
  * adding posts, boards and the link itself stay with the owner.
  */
 export function ClientSocialPosts({ token }: { token: string }) {
-  // Set before the rows first fetch, so every call goes through the link.
-  useState(() => setSocialClient(token));
-  useEffect(() => {
-    setSocialClient(token);
-    return () => setSocialClient(null);
-  }, [token]);
-
   const {
     data: kit,
     error,
@@ -59,6 +49,7 @@ export function ClientSocialPosts({ token }: { token: string }) {
   const posts = kit.doc.socialPosts;
   return (
     <ConfirmProvider>
+      <Toaster position="top-center" theme="dark" />
       <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
         <main className="social-page dark" data-surface="board">
           <header className="social-page__head">
@@ -73,25 +64,10 @@ export function ClientSocialPosts({ token }: { token: string }) {
             </p>
           </header>
 
-          <SocialAccounts client kitId={kit.id} />
-
-          <SocialPostsList
-            empty="No social posts yet."
-            kitId={kit.id}
-            onChange={async (post, next) => {
-              // null takes a track off: undefined would leave it as it was.
-              const saved = await clientSocialApi.savePost(token, post, {
-                caption: next.caption,
-                platform: next.platform,
-                sound: next.sound ?? null,
-              });
-              await mutate(saved, { revalidate: false });
-            }}
-            posts={posts}
-            saveWords={(post, edits) =>
-              clientSocialApi.saveWords(token, post, edits)
-            }
-            sounds={kit.resolvedDoc.sounds ?? []}
+          <ClientSocialDesk
+            kit={kit}
+            onKit={(saved) => mutate(saved, { revalidate: false })}
+            token={token}
           />
         </main>
       </SavedSocialBrand.Provider>

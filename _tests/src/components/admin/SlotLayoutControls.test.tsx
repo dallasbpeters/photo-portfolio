@@ -55,7 +55,11 @@ it("sets grid tracks, per-side padding, distribution and clip on a group", async
     // The layout's settings open from its button (SlotLayoutPopover).
     await page.getByRole("button", { name: LAYOUT_BUTTON }).click();
     // Columns at least 250px wide: two fit in 600px.
-    await userEvent.fill(page.getByLabelText("Min column width"), "250");
+    await page
+      .getByRole("group", { name: "Columns by" })
+      .getByRole("button", { name: "As many as fit" })
+      .click();
+    await userEvent.fill(page.getByLabelText("Least column width"), "250");
     await expect
       .poll(
         () =>
@@ -64,9 +68,11 @@ it("sets grid tracks, per-side padding, distribution and clip on a group", async
           ).length
       )
       .toBe(2);
-    expect(page.getByLabelText("Columns", { exact: true }).query()).toBeNull();
+    expect(
+      page.getByRole("group", { name: "Column count" }).query()
+    ).toBeNull();
 
-    await userEvent.fill(page.getByLabelText("Row height"), "90");
+    await userEvent.fill(page.getByLabelText("Row height (0: fits)"), "90");
     await userEvent.fill(page.getByLabelText("Row gap"), "30");
     const style = getComputedStyle(items() as HTMLElement);
     expect(style.gridAutoRows).toBe("90px");

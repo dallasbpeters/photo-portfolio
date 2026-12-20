@@ -10,14 +10,14 @@
   "navbar": {
     "links": [
       {
-        "href": "https://github.com/Dallas-Peters-Design-Co/photo-portfolio",
+        "href": "https://github.com/dallasbpeters/photo-portfolio",
         "label": "GitHub"
       }
     ]
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/Dallas-Peters-Design-Co/photo-portfolio"
+      "github": "https://github.com/dallasbpeters/photo-portfolio"
     }
   },
   "contextual": {
@@ -53,6 +53,7 @@
               "guide/site-builder",
               "guide/brand-kits",
               "guide/proposals-contracts-invoices",
+              "guide/resumes",
               "guide/design-reviews",
               "guide/client-access",
               "developers/api",

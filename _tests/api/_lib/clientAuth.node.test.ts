@@ -1,6 +1,9 @@
 import { expect, it } from "vitest";
 import { originOf } from "../../../api/_lib/clientAuth";
-import { collectionShareEmail } from "../../../api/_lib/clientPortalEmail";
+import {
+  collectionShareEmail,
+  recipeShareEmail,
+} from "../../../api/_lib/clientPortalEmail";
 import { getSite } from "../../../api/_lib/site";
 import { clientAuthSchema } from "../../../db/clientAuthSchema";
 
@@ -17,6 +20,17 @@ it("invites with a link that signs the client in, not a Google sign-in", () => {
   expect(email.text).toContain("magic-link/verify?token=t");
   expect(email.text).toContain("no password needed");
   expect(email.text).not.toContain("Google");
+});
+
+it("says what a client can do with a recipe", () => {
+  const email = recipeShareEmail({
+    name: "Chairs",
+    signsIn: true,
+    to: "client@example.com",
+    url: "https://site.example/verify",
+  });
+  expect(email.text).toContain("make your own pictures with it");
+  expect(email.text).not.toContain("approve");
 });
 
 it("names Better Auth's models as its Drizzle adapter looks them up", () => {

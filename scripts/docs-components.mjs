@@ -344,6 +344,16 @@ const handPages = (target) => {
     .sort();
 };
 
+/** The groups this script writes. Any other group in a site's navigation was
+ * added by hand or by another tool (the Framer components pages, say), and a
+ * regenerated navigation keeps it, after these. */
+const OWN_GROUPS = new Set(["Overview", "Brands", "Logos", "Code components"]);
+
+const keptGroups = (groups) =>
+  (groups ?? []).filter(
+    (group) => typeof group === "object" && !OWN_GROUPS.has(group.group)
+  );
+
 const componentGroups = (kits, target) => {
   const hand = handPages(target);
   return [
@@ -369,13 +379,22 @@ const setNavigation = (kits, target) => {
   const config = JSON.parse(readFileSync(file, "utf8"));
   const before = JSON.stringify(config.navigation);
   if (tab) {
+    const old = config.navigation.tabs.find((t) => t.tab === tab);
     const tabs = config.navigation.tabs.filter((t) => t.tab !== tab);
     if (kits.length > 0) {
-      tabs.push({ groups: componentGroups(kits, target), tab });
+      tabs.push({
+        groups: [...componentGroups(kits, target), ...keptGroups(old?.groups)],
+        tab,
+      });
     }
     config.navigation.tabs = tabs;
   } else {
-    config.navigation = { groups: componentGroups(kits, target) };
+    config.navigation = {
+      groups: [
+        ...componentGroups(kits, target),
+        ...keptGroups(config.navigation.groups),
+      ],
+    };
   }
   // Written only when the navigation changed: the formatter lays this file
   // out its own way, and rewriting it unchanged would commit on every run.

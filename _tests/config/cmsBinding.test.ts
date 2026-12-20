@@ -1,9 +1,6 @@
 import { expect, it } from "vitest";
-import {
-  bindPage,
-  cleanPageCms,
-  valueAsText,
-} from "../../config/cmsBinding.js";
+import { bindPage, cleanPageCms } from "../../config/cmsBinding.js";
+import { valueAsText } from "../../config/cmsBindProps.js";
 import type { CmsCollection, CmsItem } from "../../config/cmsModel.js";
 import { expandCmsPages } from "../../config/cmsSite.js";
 import {
@@ -155,6 +152,10 @@ it("draws a collection page per published item and links list items to them", ()
 it("writes values as words", () => {
   expect(valueAsText(true)).toBe("Yes");
   expect(valueAsText("<p>One</p><p>Two<br>three</p>", "richText")).toBe(
-    "One\nTwo\nthree"
+    "One\n\nTwo\nthree"
   );
+  // Paragraphs stay apart; a list's items stay on their own lines.
+  expect(
+    valueAsText("<p>One</p><ul><li>a</li><li>b</li></ul><p>Two</p>", "richText")
+  ).toBe("One\n\na\nb\nTwo");
 });

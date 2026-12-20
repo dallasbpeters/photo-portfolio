@@ -58,6 +58,36 @@
           "components/pretext-manuscript-lines",
           "components/pretext-process-sequence"
         ]
+      },
+      {
+        "group": "Framer components",
+        "pages": [
+          "framer/overview",
+          "framer/story-particles",
+          "framer/story-chapter",
+          "framer/sky",
+          "framer/cloud-shader",
+          "framer/plus-pattern",
+          "framer/typewriter-text",
+          "framer/inline-images",
+          "framer/faq-item",
+          "framer/guide-film",
+          "framer/feature-tabs",
+          "framer/tab-video",
+          "framer/slider",
+          "framer/data-card",
+          "framer/feature-screens",
+          "framer/pixel-icon",
+          "framer/theme-toggle-button",
+          "framer/animated-avatar",
+          "framer/custom-cursor",
+          "framer/prompt-contact-form",
+          "framer/contrast",
+          "framer/liquid-carousel",
+          "framer/prompt-composer",
+          "framer/flip-card",
+          "framer/byq-motion"
+        ]
       }
     ]
   },

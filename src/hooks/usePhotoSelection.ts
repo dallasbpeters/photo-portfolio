@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useConfirm } from "../components/admin/ConfirmProvider";
+import { downloadPhotos } from "../lib/photoDownload";
 import posthog from "../lib/posthog";
 import { portfolioService } from "../services/portfolioService";
 import type { Category, Photo } from "../types";
@@ -9,10 +10,12 @@ export interface PhotoSelectionResult {
   allSelected: boolean;
   batchCategoryId: string;
   batchDelete: () => Promise<void>;
+  batchDownload: () => Promise<void>;
   batchSetCategory: () => Promise<void>;
   clear: () => void;
   deletePhoto: (id: string) => Promise<void>;
   isBatchDeleting: boolean;
+  isBatchDownloading: boolean;
   isBatchUpdating: boolean;
   selectAllRef: React.RefObject<HTMLInputElement | null>;
   selectedIds: string[];
@@ -43,6 +46,7 @@ export const usePhotoSelection = (
   const [batchCategoryId, setBatchCategoryId] = useState("");
   const [isBatchUpdating, setIsBatchUpdating] = useState(false);
   const [isBatchDeleting, setIsBatchDeleting] = useState(false);
+  const [isBatchDownloading, setIsBatchDownloading] = useState(false);
   const selectAllRef = useRef<HTMLInputElement>(null);
 
   const allSelected =
@@ -175,6 +179,30 @@ export const usePhotoSelection = (
     }
   };
 
+  /**
+   * Saves the selected photos to this computer: one file, or a ZIP of many.
+   * In the order the library shows them, and the selection is kept, so a
+   * download can be followed by a move or a delete.
+   */
+  const batchDownload = async (): Promise<void> => {
+    const chosen = photos.filter((p) => selectedIds.includes(p.id));
+    if (chosen.length === 0) {
+      return;
+    }
+    setIsBatchDownloading(true);
+    try {
+      const saved = await downloadPhotos(chosen);
+      posthog.capture("photos_downloaded", { photo_count: saved });
+      toast.success(
+        saved === 1 ? "Photo downloaded" : `Downloaded ${saved} photos as a ZIP`
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Download failed");
+    } finally {
+      setIsBatchDownloading(false);
+    }
+  };
+
   const deletePhoto = async (id: string): Promise<void> => {
     const ok = await confirm({
       confirmLabel: "Delete",
@@ -206,10 +234,12 @@ export const usePhotoSelection = (
     allSelected,
     batchCategoryId,
     batchDelete,
+    batchDownload,
     batchSetCategory,
     clear,
     deletePhoto,
     isBatchDeleting,
+    isBatchDownloading,
     isBatchUpdating,
     selectAllRef,
     selectedIds,

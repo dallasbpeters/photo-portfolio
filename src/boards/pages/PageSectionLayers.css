@@ -1,0 +1,52 @@
+/* A section's CMS button at the end of its row: a database mark, then what
+   it is connected to, cut short so the section's name keeps its room. */
+.page-builder__layer-row:has(.page-builder__layer-cms) {
+  grid-template-columns:
+    var(--layer-handle-width)
+    var(--layer-toggle-width)
+    minmax(0, 1fr)
+    auto;
+}
+
+.page-builder__layer-row:has(.page-builder__layer-cms):not(
+    :has(.page-builder__layer-ungroup)
+  )
+  .page-builder__layer {
+  grid-column: 3;
+}
+
+.page-builder__layer-cms {
+  display: inline-flex;
+  grid-area: 1 / 4;
+  gap: 0.25rem;
+  align-items: center;
+  max-width: 9rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  font: inherit;
+  font-size: 0.6875rem;
+  color: color-mix(in oklch, var(--color-board-ink) 50%, transparent);
+  background: transparent;
+  border: 0;
+  border-radius: 0.25rem;
+}
+
+.page-builder__layer-cms:hover {
+  color: var(--color-board-ink);
+  background: color-mix(in oklch, var(--color-board-ink) 8%, transparent);
+}
+
+.page-builder__layer-cms[data-connected] {
+  color: var(--color-selection-bright);
+  background: color-mix(
+    in oklch,
+    var(--color-selection-bright) 12%,
+    transparent
+  );
+}
+
+.page-builder__layer-cms > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -10,6 +10,7 @@ import {
 } from "./pathPoints";
 import { rotateZoneAt, showRotateCue, startRotation } from "./rotate";
 import { grabCorner, scaleSelection } from "./scale";
+import { selectionMoved } from "./selectionMoved";
 import {
   applyStyle,
   eyedropperTool,
@@ -253,6 +254,9 @@ function selectTool(engine: SvgEditorEngine) {
     } else if (mode === "marquee") {
       marquee?.remove();
       marquee = drawMarquee(scope, event);
+    }
+    if (mode === "move" || mode === "scale" || mode === "rotate") {
+      selectionMoved(engine);
     }
   };
 

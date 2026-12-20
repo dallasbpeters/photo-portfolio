@@ -68,7 +68,13 @@ export function PageRouteFields({ editor }: { editor: Editor }) {
       <button
         className="page-builder__button"
         onClick={() =>
-          save({ description: "", home: false, slug: "page", title: "" })
+          save({
+            description: "",
+            home: false,
+            // Its name's address: where links to it on the canvas point.
+            slug: slugify(editor.page.concept.title) || "page",
+            title: "",
+          })
         }
         type="button"
       >
@@ -177,9 +183,6 @@ const linkFrom = (kind: string, value: string): PageLink | null => {
 export function PageLinkFields({ editor, id }: { editor: Editor; id: string }) {
   const firstItem = useSiteCms()?.content?.items[0]?.id;
   const pages = useBoardPages();
-  if (!editor.page.route) {
-    return null;
-  }
   const link = editor.page.links?.[id];
   const kind = link?.kind ?? "none";
   const save = (next: PageLink | null) => {

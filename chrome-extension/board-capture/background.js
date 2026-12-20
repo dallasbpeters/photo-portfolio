@@ -269,8 +269,107 @@ chrome.runtime.onMessage.addListener((message, _sender, respond) => {
   return true;
 });
 
-// The keyboard shortcut: the whole page, to the first open board.
+/**
+ * Copy element: starts the picker in the tab you're on (picker.js). Pick a
+ * part of the page and it's copied as HTML and CSS, to paste into the page
+ * builder with ⌘V.
+ */
+const pickElement = async () => {
+  const [tab] = await chrome.tabs.query({
+    active: true,
+    lastFocusedWindow: true,
+  });
+  if (!(tab?.id && WEB_PAGE.test(tab.url ?? ""))) {
+    return { error: "This page can't be copied from.", ok: false };
+  }
+  try {
+    await chrome.scripting.executeScript({
+      files: ["picker.js"],
+      target: { tabId: tab.id },
+    });
+  } catch (e) {
+    return { error: `Couldn't start here: ${e?.message ?? e}`, ok: false };
+  }
+  // Into each frame of the page too: a section library (BYQ) draws its
+  // sections in frames from another site. One at a time, so a frame it may
+  // not reach (an ad, a tracker) doesn't stop the rest.
+  const frames =
+    (await chrome.webNavigation.getAllFrames({ tabId: tab.id })) ?? [];
+  await Promise.all(
+    frames
+      .filter((frame) => frame.frameId !== 0 && WEB_PAGE.test(frame.url))
+      .map((frame) =>
+        chrome.scripting
+          .executeScript({
+            files: ["picker.js"],
+            target: { frameIds: [frame.frameId], tabId: tab.id },
+          })
+          // A frame the extension may not read: the picker skips it.
+          .catch(() => undefined)
+      )
+  );
+  return { ok: true };
+};
+
+/** Stops the picker in every frame of the tab, once one has copied. */
+const stopPickers = (tabId) =>
+  chrome.scripting
+    .executeScript({
+      func: () => window.__boardCopyStop?.(),
+      target: { allFrames: true, tabId },
+    })
+    .catch(() => undefined);
+
+/**
+ * Words onto the clipboard from the extension's own hidden page: a frame from
+ * another site may not write to it. The HTML goes as text, which the page
+ * builder reads as HTML all the same.
+ */
+const copyText = async (text) => {
+  const has = await chrome.offscreen.hasDocument?.();
+  if (!has) {
+    await chrome.offscreen.createDocument({
+      justification: "Copy an element picked in a frame to the clipboard",
+      reasons: ["CLIPBOARD"],
+      url: "offscreen.html",
+    });
+  }
+  return chrome.runtime.sendMessage({ text, to: "offscreen-copy" });
+};
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message?.to === "picker-done" && sender.tab?.id) {
+    stopPickers(sender.tab.id);
+    return;
+  }
+  if (message?.to === "picker-copy") {
+    copyText(message.text).then(
+      (ok) => respond({ ok: ok !== false }),
+      () => respond({ ok: false })
+    );
+    return true;
+  }
+  if (message?.to !== "picker") {
+    return;
+  }
+  pickElement().then(respond, (e) =>
+    respond({ error: String(e?.message ?? e), ok: false })
+  );
+  return true;
+});
+
+// The keyboard shortcuts: the whole page to the first open board, or the
+// element picker.
 chrome.commands.onCommand.addListener((command) => {
+  if (command === "copy-element") {
+    pickElement().then((result) => {
+      if (!result.ok) {
+        chrome.action.setBadgeText({ text: "!" });
+        setTimeout(() => chrome.action.setBadgeText({ text: "" }), 2500);
+      }
+    });
+    return;
+  }
   if (command === "capture-full") {
     captureToBoard({ whole: true }).then((result) => {
       chrome.action.setBadgeText({ text: result.ok ? "✓" : "!" });

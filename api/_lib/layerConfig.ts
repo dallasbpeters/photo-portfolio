@@ -1,4 +1,5 @@
 import { cleanInstancePorts } from "../../config/componentNodes.js";
+import { isCopyRole } from "../../config/copyRoles.js";
 import { parsePaletteToken } from "../../config/paletteBinding.js";
 import { parseItemFilter } from "./itemFilter.js";
 import { clamp, text } from "./values.js";
@@ -23,7 +24,7 @@ import { clamp, text } from "./values.js";
  * Settings kept per Studio picture. Shapes has the most, near 70 (curves,
  * connections, symmetry, text); a recipe cut short loses the last ones.
  */
-const MAX_SETTINGS = 120;
+const MAX_SETTINGS = 200;
 const MAX_SETTING_TEXT = 500;
 /**
  * Settings longer than most: a mosaic's hand-painted tiles (a few thousand
@@ -268,6 +269,8 @@ export const parseTextConfig = (raw: unknown): Bag | null => {
     ...opacityOf(o),
     ...componentOf(o),
     ...(autosize ? { autosize } : {}),
+    // What the words are for: headline, body, button (config/copyRoles.ts).
+    ...(isCopyRole(o?.copyRole) ? { copyRole: o.copyRole } : {}),
     ...visitorOf(o),
   });
 };

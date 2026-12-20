@@ -1,3 +1,4 @@
+import { markedLinesOf } from "../../config/brandMarks.js";
 import { kitForSlug } from "../../config/kitSlug.js";
 import { type BrandKitDto, loadKits } from "./brandKitStore.js";
 import { type CollectionItemRow, rowToItemDto } from "./collections.js";
@@ -28,6 +29,33 @@ export const publicGuideKit = async (
   // Licensed music is for the kit's clients, not the public: its files
   // are paid for per brand.
   const shown = { ...kit.resolvedDoc, references: [], scans: [], sounds: [] };
+  return {
+    ...kit,
+    doc: shown,
+    inherited: [],
+    parentId: null,
+    resolvedDoc: shown,
+  };
+};
+
+/**
+ * A kit as the clients it is shared with get it (clientBrands.ts): what the
+ * guide shows, with the licensed music, which is theirs. The references are
+ * the studio's own notes and stay here, but for the lines in them that fill
+ * the stationery ("EMAIL: hello@example.com").
+ */
+export const clientKitOf = (kit: BrandKitDto): BrandKitDto => {
+  const marks = kit.resolvedDoc.references
+    .map((reference) => markedLinesOf(reference.body))
+    .filter(Boolean)
+    .join("\n");
+  const shown = {
+    ...kit.resolvedDoc,
+    references: marks
+      ? [{ body: marks, date: "", id: "marks", source: "", title: "" }]
+      : [],
+    scans: [],
+  };
   return {
     ...kit,
     doc: shown,
@@ -70,9 +98,18 @@ export const publicGuideBoard = async (
   boardId: string
 ) => {
   const kit = await publicGuideKit(sql, param);
+  return kit ? await boardForKit(sql, kit, boardId) : null;
+};
+
+/** What a kit points to on one board, for a reader of its guide. */
+export const boardForKit = async (
+  sql: Sql,
+  kit: BrandKitDto,
+  boardId: string
+) => {
   // Every id the kit's own document names: its posts', slots' and pages'.
-  const named = kit ? JSON.stringify(kit.doc) : "";
-  if (!(kit && boardId && named.includes(`"${boardId}"`))) {
+  const named = JSON.stringify(kit.doc);
+  if (!(boardId && named.includes(`"${boardId}"`))) {
     return null;
   }
   const board = await readBoard(sql, boardId);

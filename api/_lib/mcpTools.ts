@@ -19,6 +19,8 @@ import { CANVAS_TOOLS } from "./mcpCanvasTools.js";
 import { KIT_NODE_MCP_TOOLS } from "./mcpKitNodeTools.js";
 import { LIBRARY_TOOLS } from "./mcpLibraryTools.js";
 import { PAGE_TOOLS } from "./mcpPageTools.js";
+import { PROPOSAL_TOOLS } from "./mcpProposalTools.js";
+import { REVIEW_TOOLS } from "./mcpReviewTools.js";
 import { notify } from "./notify.js";
 import {
   cleanEmail,
@@ -35,9 +37,10 @@ import {
 /**
  * What Claude can do with the site through the MCP connector. Reads cover the
  * business side (proposals, agreements, invoices, reviews, activity) and the
- * photo library; the one write is an invoice draft, which still has to be
- * sent from the admin. Sending, signing and deleting stay in the admin on
- * purpose: those reach clients or can't be undone.
+ * photo library. The writes are proposal edits and invoice drafts, which
+ * still have to be published or sent from the admin. Sending, signing and
+ * deleting stay in the admin on purpose: those reach clients or can't be
+ * undone.
  */
 
 type Sql = ReturnType<typeof getSql>;
@@ -88,17 +91,22 @@ const readableProposal = (row: ProposalRow) => {
     intro: richToText(doc.intro).trim(),
     options: doc.packages.map((p) => ({
       bestFor: p.bestFor,
+      id: p.id,
       includes: p.includes,
       name: p.name,
       payment: p.payment,
       price: p.price,
       priceNote: p.priceNote,
+      recommended: p.recommended,
+      revisions: p.revisions,
+      timeline: p.timeline,
     })),
     process: doc.process,
     publicUrl: `/proposal/${row.slug}`,
     sections: doc.sections.map((s) => ({
       body: richToText(s.body).trim(),
       heading: s.heading,
+      id: s.id,
     })),
     summary: richToText(doc.summary).trim(),
     terms: doc.terms,
@@ -349,10 +357,12 @@ export const SITE_TOOLS: McpTool<ToolCtx>[] = [
   overview,
   listProposals,
   getProposal,
+  ...PROPOSAL_TOOLS,
   getAgreement,
   listInvoices,
   draftInvoice,
   listReviews,
+  ...REVIEW_TOOLS,
   recentActivity,
   searchPhotos,
   ...BRAND_TOOLS,

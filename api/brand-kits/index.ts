@@ -4,7 +4,7 @@ import {
   MAX_KIT_NAME,
   sanitizeKitDoc,
 } from "../../config/brandKit.js";
-import { getBearerUser } from "../_lib/auth.js";
+import { getBearerUser, getSessionUser } from "../_lib/auth.js";
 import { UUID_RE } from "../_lib/boardItemParse.js";
 import {
   deleteComponent,
@@ -26,6 +26,7 @@ import {
   fontshareCatalog,
   googleCatalog,
 } from "../_lib/fontCatalog.js";
+import { frameCopyFor } from "../_lib/frameCopy.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { kitReveal, REVEAL_KITS } from "../_lib/kitReveal.js";
 import { designMdOf } from "../_lib/mcpBrandTools.js";
@@ -206,15 +207,25 @@ async function handlePublicGuide(sql: Sql, param: string, res: VercelResponse) {
   return res.status(200).json(kit);
 }
 
+/**
+ * A font file for Convert to outlines (see _lib/outlineFont.ts), for anyone
+ * signed in: a client's business cards and letterheads are drawn from it.
+ */
+const outlineFontFor = (req: VercelRequest, res: VercelResponse) =>
+  req.query.outlineFont !== undefined &&
+  getSessionUser(req.headers.authorization)
+    ? handleOutlineFont(req, res)
+    : null;
+
 async function handleGet(
   sql: Sql,
   user: User,
   req: VercelRequest,
   res: VercelResponse
 ) {
-  const picture = publicPicture(sql, req, res);
-  if (picture) {
-    return picture;
+  const open = publicPicture(sql, req, res) ?? outlineFontFor(req, res);
+  if (open) {
+    return open;
   }
   // The docs site's component pages. Client work under NDA, so only a
   // signed-in owner or a reader with the feed key gets it, and nothing caches
@@ -247,10 +258,6 @@ async function handleGet(
     return res
       .status(200)
       .json(await listComponents(sql, req.query.components));
-  }
-  // A font file for Convert to outlines (see _lib/outlineFont.ts).
-  if (req.query.outlineFont !== undefined) {
-    return handleOutlineFont(req, res);
   }
   // Brand font lookups ride here too (see _lib/fontCatalog.ts).
   if (req.query.fonts === "google") {
@@ -408,7 +415,11 @@ async function handleGuidelines(
     return res.status(404).json({ error: "That brand kit wasn't found" });
   }
   try {
-    const guidelines = await writeGuidelines(kit);
+    // The artwork rules are written by hand, so a rewrite keeps them.
+    const guidelines = {
+      ...(await writeGuidelines(kit)),
+      artwork: kit.doc.guidelines.artwork,
+    };
     // Stored on the kit's own document as a new version, not on the resolved
     // one, so a parent's values are not copied into the child.
     const written = await writeKitVersion(sql, kit.id, {
@@ -443,6 +454,12 @@ async function handleKitAction(
   // Ad copy in a kit's voice, for the creative editor (_lib/creativeCopy.ts).
   if (body.action === "copy") {
     await handleCopy(sql, body, res);
+    return true;
+  }
+  // Words for every text box of a design (_lib/frameCopy.ts).
+  if (body.action === "frameCopy") {
+    const out = await frameCopyFor(sql, body);
+    res.status(out.status).json(out.body);
     return true;
   }
   // A page section's words, written for its page and brand.

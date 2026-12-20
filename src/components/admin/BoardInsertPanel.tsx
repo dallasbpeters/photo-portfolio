@@ -21,13 +21,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { NodeTypeId } from "../../../config/nodeTypes";
+import type { BrandComponent } from "../../boards/components/model";
 import { defaultPrompt } from "../../boards/defaultPrompt";
 import { pickDriveImages } from "../../boards/io/googleDrive";
 import { newItemId } from "../../boards/io/newItemId";
-import {
-  ALL_SHADERS,
-  SHADER_CATEGORIES,
-} from "../../boards/shaders/shaderConfig";
 import {
   aiApi,
   type FalLibraryItem,
@@ -44,8 +41,10 @@ import type { BoardSource, Element, Photo } from "../../types";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { CollectionsTab } from "./CollectionsTab";
+import { ComponentsTab } from "./ComponentsTab";
 import { ElementsTab } from "./ElementsTab";
 import { IconTab } from "./IconTab";
+import { ShaderTab } from "./ShaderTab";
 
 /** What the board needs to pin an image that is not one of their own. */
 export interface ExternalImage {
@@ -59,6 +58,7 @@ export interface ExternalImage {
 interface BoardInsertPanelProps {
   /** Which source to open on, for a panel opened *at* something. */
   initialTab?: InsertTab;
+  onAddComponent: (component: BrandComponent) => void;
   /** Places a saved style on the canvas as an Element node. */
   onAddElement: (element: Element) => void;
   onAddExternal: (image: ExternalImage) => void;
@@ -79,6 +79,7 @@ interface BoardInsertPanelProps {
 
 export type InsertTab =
   | "elements"
+  | "components"
   | "yours"
   | "collections"
   | "drive"
@@ -94,6 +95,7 @@ const TABS: { id: InsertTab; label: string }[] = [
   // First, and deliberately: a style you have already found and named beats
   // going looking for the same look again.
   { id: "elements", label: "Elements" },
+  { id: "components", label: "Components" },
   { id: "yours", label: "Your photos" },
   { id: "collections", label: "Collections" },
   { id: "drive", label: "Google Drive" },
@@ -122,6 +124,7 @@ const SCHEME_AND_HOST = /^https?:\/\/[^/]+\//;
  */
 export function BoardInsertPanel({
   initialTab,
+  onAddComponent,
   onAddElement,
   onAddExternal,
   onAddFiles,
@@ -227,6 +230,8 @@ export function BoardInsertPanel({
 
       <div className="min-h-0 flex-1 overflow-y-auto p-3" ref={scrollRootRef}>
         {tab === "elements" ? <ElementsTab onAdd={onAddElement} /> : null}
+
+        {tab === "components" ? <ComponentsTab onAdd={onAddComponent} /> : null}
 
         {tab === "yours" ? (
           <>
@@ -921,69 +926,6 @@ function FalLibraryTab({ onAdd }: { onAdd: (image: ExternalImage) => void }) {
           Load more
         </Button>
       ) : null}
-    </div>
-  );
-}
-
-/**
- * The shader picker.
- *
- * Built entirely from the installed package's registry — 189 effects across ten
- * categories, none of them listed here. A package update changes what this
- * offers without a line of code changing, which is the whole reason the
- * registry is worth leaning on.
- */
-function ShaderTab({ onAdd }: { onAdd: (name: string) => void }) {
-  const [category, setCategory] = useState<string>(SHADER_CATEGORIES[0] ?? "");
-  const shown = ALL_SHADERS.filter((shader) => shader.category === category);
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-1">
-        {SHADER_CATEGORIES.map((name) => (
-          <button
-            className={`min-h-7 rounded px-2 text-micro-xs tracking-micro-tight transition-colors ${
-              category === name
-                ? "bg-board-ink/10 text-board-ink"
-                : "text-board-ink/40 hover:text-board-ink/80"
-            }`}
-            key={name}
-            onClick={() => setCategory(name)}
-            type="button"
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-
-      <div className="space-y-1">
-        {shown.map((shader) => (
-          <button
-            className="block w-full rounded-control border border-board-ink/10 px-2 py-2 text-left transition-colors hover:border-board-ink/40"
-            key={shader.name}
-            onClick={() => onAdd(shader.name)}
-            type="button"
-          >
-            <span className="flex items-center justify-between gap-2">
-              <span className="truncate text-board-ink/85 text-micro-md">
-                {shader.name}
-              </span>
-              {/* Half the library transforms whatever sits inside it rather
-                  than drawing alone, and that changes how it is used. */}
-              {shader.requiresChild ? (
-                <span className="shrink-0 text-micro-2xs text-sky-300/60 uppercase tracking-widest">
-                  wraps
-                </span>
-              ) : null}
-            </span>
-            {shader.description ? (
-              <span className="mt-0.5 block truncate text-board-ink/35 text-micro-xs">
-                {shader.description}
-              </span>
-            ) : null}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

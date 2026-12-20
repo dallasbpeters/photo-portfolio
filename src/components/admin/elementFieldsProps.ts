@@ -19,6 +19,8 @@ export interface ElementFieldsProps {
   handle?: ReactNode;
   /** Open this control by default even when it sits in a slot. */
   initiallyOpen?: boolean;
+  /** One of a slot's listed components (ConceptElementList), not a panel's own. */
+  listed?: boolean;
   /** The kit style editor: only the look (type, box, color), not content. */
   lookOnly?: boolean;
   onChange: (patch: Partial<ReviewConceptElement>) => void;

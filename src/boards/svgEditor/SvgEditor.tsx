@@ -7,7 +7,7 @@ import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
 import { togglePointAt } from "./pathPoints";
-import { RotateHandle } from "./RotateHandle";
+import { SelectBox } from "./SelectionFrame";
 import { SvgEditorContextMenu } from "./SvgEditorContextMenu";
 import { SvgEditorDocument } from "./SvgEditorDocument";
 import { SvgEditorInspector } from "./SvgEditorInspector";
@@ -525,7 +525,7 @@ export function SvgEditor({
           onWheel={onWheel}
           ref={canvasRef}
         />
-        {engine && tool === "select" ? <RotateHandle engine={engine} /> : null}
+        {engine && tool === "select" ? <SelectBox engine={engine} /> : null}
         {ready ? (
           <SvgEditorContextMenu
             canvas={canvasRef}

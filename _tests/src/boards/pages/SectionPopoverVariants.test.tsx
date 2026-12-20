@@ -23,8 +23,7 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
 
 afterEach(cleanup);
 
-const panel = () =>
-  document.querySelector<HTMLElement>('.section-popover[role="dialog"]');
+const panel = () => document.querySelector<HTMLElement>(".section-dock");
 
 it("steps up from a button to its card, and links the button to a kit variant", async () => {
   await page.viewport(1440, 1000);

@@ -11,7 +11,10 @@ import { toast } from "sonner";
 import { holdLayers } from "../../../../config/frameMembership.js";
 import { containedBy } from "../../../../config/graph.js";
 import { siteComponentsOf } from "../../../../config/pageComponents.js";
-import { pageDesignOf } from "../../../../config/pageDesign.js";
+import {
+  type PageDesign,
+  pageDesignOf,
+} from "../../../../config/pageDesign.js";
 import { CreativeEditor } from "../../../boards/creative/CreativeEditor";
 import { frameSvg } from "../../../boards/creative/exportSvg";
 import { markDesigned } from "../../../boards/geometry/frameLock";
@@ -73,6 +76,12 @@ const itemShowing = (
       )
     : undefined;
 
+const BoardPageInsert = lazy(() =>
+  import("../../../boards/pages/BoardPageInsert").then((m) => ({
+    default: m.BoardPageInsert,
+  }))
+);
+
 const PageCanvasEditor = lazy(() =>
   import("../../../boards/pages/PageCanvasEditor").then((m) => ({
     default: m.PageCanvasEditor,
@@ -108,6 +117,10 @@ const studioSourceFor = (
 /** A frame used in the page builder: it reopens there, not in the designer. */
 export const opensPageBuilder = (frame: BoardItem) =>
   frame.config?.pageBuilder === true || pageDesignOf(frame.config) !== null;
+
+/** The selected item, when it is a page frame. */
+const pageFrameOf = (item: BoardItem | null | undefined) =>
+  item?.kind === "frame" && opensPageBuilder(item) ? item : null;
 
 export const useFrameDesign = (
   items: BoardItem[],
@@ -284,50 +297,62 @@ export const useFrameDesign = (
     setDesigning(page.id);
     setPageMode(true);
   };
+  /** A page frame's new design, on the board, with its height to match. */
+  const writePage = (frameId: string, pageDesign: PageDesign) => {
+    const edited = live.current.map((item) =>
+      item.id === frameId
+        ? {
+            ...item,
+            config: { ...item.config, designed: true, pageDesign },
+            height: (item.width * pageDesign.height) / pageDesign.width,
+          }
+        : item
+    );
+    // A component's instances on other frames follow its changes.
+    const next = pageDesign.component
+      ? syncBoardComponents(edited, frameId)
+      : edited;
+    live.current = next;
+    change(next);
+  };
+  /** The board's site components, as a page placing one sees them. */
+  const siteValue = (frame: BoardItem) => ({
+    components: siteComponentsOf(items),
+    create: (pageDesign: PageDesign) => {
+      const made = componentFrame(live.current, frame, pageDesign, BLANK_ITEM);
+      const next = [...live.current, made];
+      live.current = next;
+      change(next);
+      return made.id;
+    },
+    open: (id: string) => {
+      setDesigning(id);
+      setPageMode(true);
+    },
+  });
+  const pageFrame = pageFrameOf(selectedItem);
+  /** Sections and components, added to the selected page from the board. */
+  const pageDock = (onClose: () => void) => (
+    <SiteComponentsContext.Provider
+      value={pageFrame ? siteValue(pageFrame) : null}
+    >
+      <Suspense fallback={null}>
+        <BoardPageInsert
+          frame={pageFrame}
+          onChange={writePage}
+          onClose={onClose}
+        />
+      </Suspense>
+    </SiteComponentsContext.Provider>
+  );
   let designer: ReactNode = null;
   if (editingFrame && (pageMode || opensPageBuilder(editingFrame))) {
     designer = (
-      <SiteComponentsContext.Provider
-        value={{
-          components: siteComponentsOf(items),
-          create: (pageDesign) => {
-            const frame = componentFrame(
-              live.current,
-              editingFrame,
-              pageDesign,
-              BLANK_ITEM
-            );
-            const next = [...live.current, frame];
-            live.current = next;
-            change(next);
-            return frame.id;
-          },
-          open: (id) => {
-            setDesigning(id);
-            setPageMode(true);
-          },
-        }}
-      >
+      <SiteComponentsContext.Provider value={siteValue(editingFrame)}>
         <PageCanvasEditor
           frame={editingFrame}
           key={editingFrame.id}
-          onChange={(pageDesign) => {
-            const edited = live.current.map((item) =>
-              item.id === editingFrame.id
-                ? {
-                    ...item,
-                    config: { ...item.config, designed: true, pageDesign },
-                    height: (item.width * pageDesign.height) / pageDesign.width,
-                  }
-                : item
-            );
-            // A component's instances on other frames follow its changes.
-            const next = pageDesign.component
-              ? syncBoardComponents(edited, editingFrame.id)
-              : edited;
-            live.current = next;
-            change(next);
-          }}
+          onChange={(pageDesign) => writePage(editingFrame.id, pageDesign)}
           onClose={() => {
             setDesigning(null);
             setPageMode(false);
@@ -469,6 +494,7 @@ export const useFrameDesign = (
       );
       return { height: frame.height, url, width: frame.width };
     },
+    pageDock,
     /** Every picture on the board, for the pickers that offer them. */
     pictures,
     resetScale,

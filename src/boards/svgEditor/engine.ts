@@ -5,7 +5,7 @@ import { installEffectsPreview, writeFilters } from "./effects";
 import { adoptLetterSpacing, installLetterSpacing } from "./letterSpacing";
 import { asFontRef, outlineSourceFor, textToPath } from "./outlineText";
 import { tagTextFonts, textFontRefs } from "./svgFonts";
-import { frameOf, inOwnUnits } from "./svgFrame";
+import { backToOwnUnits, frameOf, inOwnUnits } from "./svgFrame";
 import { imagesToLinks } from "./svgImages";
 import {
   groupsToMasks,
@@ -14,7 +14,7 @@ import {
   MASK_SOURCE_PREFIX,
   masksToGroups,
 } from "./svgMasks";
-import { tidySvg, titleOf } from "./svgTidy";
+import { formatSvg, serializeSvg, tidySvg, titleOf } from "./svgTidy";
 
 /**
  * The SVG editor's document: one SVG held in a paper.js scope, with the
@@ -196,9 +196,9 @@ export class SvgEditorEngine {
         insert: true,
       }
     );
-    // paper.js clips an imported file to its frame with a rectangle of its
-    // own. It is not part of the drawing (the frame is written back on save),
-    // and left in it would be picked, combined and clipped like a shape.
+    backToOwnUnits(imported, this.frame);
+    // paper.js clips the file to its frame with a rectangle that isn't part of
+    // the drawing; left in, it'd be picked, combined and clipped like a shape.
     if (imported instanceof paper.Group && imported.clipped) {
       imported.firstChild?.remove();
       imported.clipped = false;
@@ -1085,6 +1085,6 @@ export class SvgEditorEngine {
     // Blur, grain, dither and posterize, as real filters (effects.ts).
     writeFilters(element);
     tidySvg(element, this.name);
-    return groupsToMasks(new XMLSerializer().serializeToString(element));
+    return formatSvg(groupsToMasks(serializeSvg(element)));
   }
 }

@@ -1,5 +1,6 @@
 import type { NodeType, SettingDef } from "../nodeTypes.js";
 import { OUTPUT_PORT_KEY } from "../ports.js";
+import { VIDEO_ASPECT, VIDEO_RESOLUTION } from "./videoFormat.js";
 
 /**
  * Animating a still.
@@ -123,5 +124,7 @@ export const VIDEO: NodeType = {
       video: true,
     },
     DURATION,
+    VIDEO_ASPECT,
+    VIDEO_RESOLUTION,
   ],
 };

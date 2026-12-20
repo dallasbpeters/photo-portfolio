@@ -1,4 +1,8 @@
 import { useState } from "react";
+import {
+  chapterCmsKey,
+  type SectionCmsPart,
+} from "../../../config/cmsSections.js";
 import { createConceptElement } from "../../../config/conceptDefaults.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import {
@@ -26,14 +30,19 @@ import {
   chapterContent,
   chapterFromDesign,
 } from "./chapterDesigns";
+import { SectionItemFields } from "./cms/SectionItemFields";
+import { SlotCmsFill } from "./cms/SlotCmsFill";
+import { CmsBoundField } from "./cms/StageCardCms";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
+import { HeadingSlotSwitch } from "./HeadingSlotSwitch";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
 import { StoryChapterList } from "./StoryChapterList";
+import { useSectionSelection } from "./sectionSelection";
 import type { usePageCanvas } from "./usePageCanvas";
 import { intoChapter, useWriteForPage } from "./useWriteForPage";
 import { WriteForPage } from "./WriteForPage";
@@ -74,7 +83,10 @@ export function StoryFields({
   section: PageContentSection;
 }) {
   const story = section.story ?? defaultStory();
-  const [selected, select] = useState("");
+  // Clicked on the canvas: that chapter, first in the panel.
+  const { pick } = useSectionSelection();
+  const fromCanvas = pick?.id === section.id ? pick.chapterId : undefined;
+  const [selected, select] = useState(fromCanvas ?? "");
   const [design, setDesign] = useState<SectionDesignId>("blank");
   const index = Math.max(
     0,
@@ -99,78 +111,82 @@ export function StoryFields({
   }));
   return (
     <>
-      <DraftField
-        label="Section anchor"
-        onCommit={(anchor) => change({ anchor })}
-        value={section.anchor}
-      />
-      <PageNumber
-        label="Particles (desktop)"
-        max={STORY_COUNT.max}
-        min={STORY_COUNT.min}
-        onChange={(count) => set({ count })}
-        value={story.count}
-      />
-      {colorRows.map(({ color, i, key }) => (
-        <ColorWell
-          key={key}
-          label={`Particle color ${i + 1}`}
-          noVars
-          onChange={(next) =>
-            set({
-              colors: next
-                ? story.colors.map((c, j) => (j === i ? next : c))
-                : story.colors.filter((_, j) => j !== i),
-            })
-          }
-          value={color}
+      {/* The Story's own settings, folded when a chapter was clicked: that
+          chapter is what the click was for. */}
+      <PageSection open={!fromCanvas} title="Story settings">
+        <DraftField
+          label="Section anchor"
+          onCommit={(anchor) => change({ anchor })}
+          value={section.anchor}
         />
-      ))}
-      <div className="page-builder__numbers">
-        {story.colors.length < MAX_STORY_COLORS ? (
-          <button
-            className="page-builder__button"
-            onClick={() =>
+        <PageNumber
+          label="Particles (desktop)"
+          max={STORY_COUNT.max}
+          min={STORY_COUNT.min}
+          onChange={(count) => set({ count })}
+          value={story.count}
+        />
+        {colorRows.map(({ color, i, key }) => (
+          <ColorWell
+            key={key}
+            label={`Particle color ${i + 1}`}
+            noVars
+            onChange={(next) =>
               set({
-                colors: [
-                  ...story.colors,
-                  palette[story.colors.length] ?? editor.page.concept.color,
-                ],
+                colors: next
+                  ? story.colors.map((c, j) => (j === i ? next : c))
+                  : story.colors.filter((_, j) => j !== i),
               })
             }
-            type="button"
-          >
-            Add color
-          </button>
-        ) : null}
-        {palette.length > 0 ? (
-          <button
-            className="page-builder__button"
-            onClick={() => set({ colors: palette })}
-            type="button"
-          >
-            Use brand colors
-          </button>
-        ) : null}
-        {story.colors.length > 0 ? (
-          <button
-            className="page-builder__button"
-            onClick={() => set({ colors: story.colors.slice(0, -1) })}
-            type="button"
-          >
-            Remove last color
-          </button>
-        ) : null}
-      </div>
-      <PageSelect
-        label="Logo for the Logo shape"
-        onChange={(logo) => set({ logo: logo === "none" ? "" : logo })}
-        options={[
-          { label: "None (spell the word)", value: "none" },
-          ...logos.map((l) => ({ label: l.label || l.url, value: l.url })),
-        ]}
-        value={story.logo || "none"}
-      />
+            value={color}
+          />
+        ))}
+        <div className="page-builder__numbers">
+          {story.colors.length < MAX_STORY_COLORS ? (
+            <button
+              className="page-builder__button"
+              onClick={() =>
+                set({
+                  colors: [
+                    ...story.colors,
+                    palette[story.colors.length] ?? editor.page.concept.color,
+                  ],
+                })
+              }
+              type="button"
+            >
+              Add color
+            </button>
+          ) : null}
+          {palette.length > 0 ? (
+            <button
+              className="page-builder__button"
+              onClick={() => set({ colors: palette })}
+              type="button"
+            >
+              Use brand colors
+            </button>
+          ) : null}
+          {story.colors.length > 0 ? (
+            <button
+              className="page-builder__button"
+              onClick={() => set({ colors: story.colors.slice(0, -1) })}
+              type="button"
+            >
+              Remove last color
+            </button>
+          ) : null}
+        </div>
+        <PageSelect
+          label="Logo for the Logo shape"
+          onChange={(logo) => set({ logo: logo === "none" ? "" : logo })}
+          options={[
+            { label: "None (spell the word)", value: "none" },
+            ...logos.map((l) => ({ label: l.label || l.url, value: l.url })),
+          ]}
+          value={story.logo || "none"}
+        />
+      </PageSection>
       <PageSelect
         label="New chapter design"
         onChange={(next) => setDesign(next as SectionDesignId)}
@@ -255,6 +271,15 @@ function ChapterFields({
   setChapter: (patch: Partial<StoryChapter>) => void;
 }) {
   const writer = useWriteForPage(editor);
+  // Its CMS connection, kept under the Story and the chapter together.
+  const cmsKey = chapterCmsKey(section.id, chapter.id);
+  const bound = (part: SectionCmsPart, label: string) => ({
+    bindingKey: cmsKey,
+    editor,
+    label,
+    part,
+    section,
+  });
   // The page around the chapter: the other sections, and the chapters
   // before and after it in this Story.
   const writeFor = (target: StoryChapter, design = "", note = "") => {
@@ -333,21 +358,39 @@ function ChapterFields({
         chapter={chapter}
         setChapter={setChapter}
       />
-      <DraftField
-        label="Eyebrow"
-        onCommit={(eyebrow) => setChapter({ eyebrow })}
-        placeholder="A short line over the heading"
-        value={chapter.eyebrow ?? ""}
+      {/* The chapter's own CMS item, and each of its words from it. */}
+      <SectionItemFields
+        bindingKey={cmsKey}
+        editor={editor}
+        section={section}
+        title="Chapter shows a CMS item"
       />
-      <DraftField
-        label="Chapter heading"
-        onCommit={(heading) => setChapter({ heading })}
-        value={chapter.heading}
+      <CmsBoundField {...bound("eyebrow", "Eyebrow")}>
+        <DraftField
+          label="Eyebrow"
+          onCommit={(eyebrow) => setChapter({ eyebrow })}
+          placeholder="A short line over the heading"
+          value={chapter.eyebrow ?? ""}
+        />
+      </CmsBoundField>
+      <CmsBoundField {...bound("heading", "Chapter heading")}>
+        <DraftField
+          label="Chapter heading"
+          onCommit={(heading) => setChapter({ heading })}
+          value={chapter.heading}
+        />
+      </CmsBoundField>
+      <HeadingSlotSwitch
+        brandDoc={editor.doc}
+        onChange={(headingSlot) => setChapter({ headingSlot })}
+        slot={chapter.headingSlot}
       />
-      <SectionTextField
-        save={(body) => setChapter({ body })}
-        value={chapter.body}
-      />
+      <CmsBoundField {...bound("body", "Section text")}>
+        <SectionTextField
+          save={(body) => setChapter({ body })}
+          value={chapter.body}
+        />
+      </CmsBoundField>
       {chapter.body ? (
         // The body's words in two fonts, painted as on any text or card.
         <WordStyleFields
@@ -361,18 +404,22 @@ function ChapterFields({
           onChange={({ wordStyles }) => setChapter({ bodyWords: wordStyles })}
         />
       ) : null}
-      <DraftField
-        label="Link text"
-        onCommit={(linkLabel) => setChapter({ linkLabel })}
-        placeholder="Learn more"
-        value={chapter.linkLabel ?? ""}
-      />
-      <DraftField
-        label="Link address"
-        onCommit={(href) => setChapter({ href })}
-        placeholder="#contact or https://…"
-        value={chapter.href ?? ""}
-      />
+      <CmsBoundField {...bound("linkLabel", "Link text")}>
+        <DraftField
+          label="Link text"
+          onCommit={(linkLabel) => setChapter({ linkLabel })}
+          placeholder="Learn more"
+          value={chapter.linkLabel ?? ""}
+        />
+      </CmsBoundField>
+      <CmsBoundField {...bound("link", "Link address")}>
+        <DraftField
+          label="Link address"
+          onCommit={(href) => setChapter({ href })}
+          placeholder="#contact or https://…"
+          value={chapter.href ?? ""}
+        />
+      </CmsBoundField>
       <PageSection open={false} title="This chapter's own fonts">
         <FramerBrandContext.Provider value={editor.doc ?? null}>
           {CHAPTER_FONTS.map((key) => (
@@ -389,6 +436,7 @@ function ChapterFields({
         busy={writer.busy}
         onWrite={(note) => writeFor(chapter, "", note)}
       />
+      <SlotCmsFill editor={editor} slot={chapter.slot ?? { elements: [] }} />
       <SlotFields
         brandDoc={editor.doc}
         depth={-1}

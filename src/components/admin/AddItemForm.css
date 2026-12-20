@@ -27,12 +27,12 @@
   gap: var(--spacing);
   align-items: center;
   font-size: var(--text-micro-xs);
-  color: color-mix(in oklch, #fff 90%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 90%, transparent);
 }
 
 .add-item__file-note {
   font-size: var(--text-micro-xs);
-  color: color-mix(in oklch, #fff 90%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 90%, transparent);
 }
 
 .add-item__truncate {

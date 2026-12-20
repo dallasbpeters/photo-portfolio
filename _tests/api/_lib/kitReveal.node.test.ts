@@ -111,6 +111,6 @@ describe("kitReveal with an avatar listed first", () => {
       )
     );
     const svg = await kitReveal(sql, "viaskai");
-    expect(svg).toContain("vsk-sky");
+    expect(svg).toContain("data-viaskai-reveal");
   });
 });

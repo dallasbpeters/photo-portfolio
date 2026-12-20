@@ -1,5 +1,4 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import GridTableIcon from "@hugeicons-pro/core-stroke-standard/GridTableIcon";
 import Image01Icon from "@hugeicons-pro/core-stroke-standard/Image01Icon";
 import Layers01Icon from "@hugeicons-pro/core-stroke-standard/Layers01Icon";
@@ -19,8 +18,8 @@ import { portfolioService } from "../services/portfolioService";
 import type { Photo } from "../types";
 import { AddItemForm } from "./admin/AddItemForm";
 import { AdminListPage } from "./admin/AdminList";
+import { BatchActions } from "./admin/BatchActions";
 import { CategoriesManageDialog } from "./admin/CategoriesManageDialog";
-import { CategoryPicker } from "./admin/CategoryPicker";
 import { DailyChallengePanel } from "./admin/DailyChallengePanel";
 import { ForgotPasswordForm } from "./admin/ForgotPasswordForm";
 import { LoginScreen } from "./admin/LoginScreen";
@@ -56,77 +55,6 @@ const ViewToggleButton = ({ onToggle, stackedView }: ViewToggleButtonProps) => (
     )}
     {stackedView ? "Grid" : "Stack"}
   </Button>
-);
-
-// ── Batch actions ─────────────────────────────────────────────────────────────
-
-interface BatchActionsProps {
-  categoryOptionsDisabled: boolean;
-  data: AdminDataResult;
-  selection: PhotoSelectionResult;
-}
-
-const BatchActions = ({
-  categoryOptionsDisabled,
-  data,
-  selection,
-}: BatchActionsProps) => (
-  <section
-    aria-label="Batch actions for selected photos"
-    className="flex w-full flex-col gap-2 md:ml-auto md:w-auto md:flex-row md:items-center"
-  >
-    <span className="shrink-0 text-sm text-white/90 uppercase tracking-widest">
-      {selection.selectedIds.length} selected
-    </span>
-    <div className="w-full min-w-0 md:max-w-48 md:flex-1">
-      <CategoryPicker
-        categories={data.categories}
-        className="[&_label]:sr-only"
-        disabled={categoryOptionsDisabled}
-        id="batch-category"
-        isCreating={data.isSavingCategory}
-        label="Category"
-        onChange={selection.setBatchCategoryId}
-        onCreate={data.createCategoryFromLabel}
-        value={selection.batchCategoryId}
-      />
-    </div>
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        disabled={
-          selection.isBatchUpdating ||
-          selection.isBatchDeleting ||
-          categoryOptionsDisabled
-        }
-        onClick={() => void selection.batchSetCategory()}
-        size="sm"
-        type="button"
-        variant="default"
-      >
-        {selection.isBatchUpdating ? "Applying…" : "Set category"}
-      </Button>
-      <Button
-        disabled={selection.isBatchDeleting || selection.isBatchUpdating}
-        onClick={() => void selection.batchDelete()}
-        size="sm"
-        tone="danger"
-        type="button"
-        variant="outline"
-      >
-        <HugeiconsIcon icon={Delete02Icon} size={14} />
-        {selection.isBatchDeleting ? "Deleting…" : "Delete"}
-      </Button>
-      <Button
-        disabled={selection.isBatchDeleting || selection.isBatchUpdating}
-        onClick={selection.clear}
-        size="sm"
-        type="button"
-        variant="ghost"
-      >
-        Clear
-      </Button>
-    </div>
-  </section>
 );
 
 // ── Stacked view ──────────────────────────────────────────────────────────────

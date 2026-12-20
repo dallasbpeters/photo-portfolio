@@ -83,6 +83,9 @@ function LogoCard({
         <span className="hub-logo__name">{logo.label || "Logo"}</span>
         <LogoDownloads logo={logo} />
       </figcaption>
+      {logo.rules.trim() ? (
+        <p className="hub-logo__rules">{logo.rules.trim()}</p>
+      ) : null}
     </figure>
   );
 }

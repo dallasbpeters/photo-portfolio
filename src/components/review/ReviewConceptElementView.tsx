@@ -163,7 +163,7 @@ function MenuPreview({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="concept-menu-trigger"
+        look="concept"
         style={{
           ...style,
           alignItems: "center",
@@ -548,7 +548,6 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
 }
 
 /** An element as a concept draws it, with its hover look when it has one. */
-
 export function ReviewConceptElementView({
   element,
   fillGroup = false,

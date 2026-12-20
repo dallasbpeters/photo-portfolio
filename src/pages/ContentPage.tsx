@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Toaster } from "sonner";
 import { parsePageIcon } from "../../config/pageIcon.js";
+import { isResumeContent, resumeOfContent } from "../../config/resumePage.js";
 import { PageContent } from "../cms/PageContent";
 import { SiteNav } from "../cms/SiteNav";
 import { iconFrom, useIconMap } from "../cms/useIconMap";
+import { ResumePage } from "../components/resume/ResumePage";
 import {
   type PageRecord,
   type PageSummary,
@@ -67,6 +69,10 @@ export function ContentPage() {
     (pageIcon?.svg as IconSvgElement | null | undefined) ??
     iconFrom(icons, pageIcon?.name);
 
+  // A resume is a printed page, wider than the reading measure and with its
+  // own name at the top, so it takes the page without the article's title.
+  const isResume = isResumeContent(page?.content);
+
   return (
     <div className="page content-page">
       <Toaster position="top-center" theme="dark" />
@@ -78,7 +84,9 @@ export function ContentPage() {
         <SiteNav pages={pages} />
       </header>
 
-      <main className="page__body page__body--reading content-page__main">
+      <main
+        className={`page__body content-page__main ${isResume ? "" : "page__body--reading"}`}
+      >
         {state === "loading" && <p className="label label--quiet">Loading</p>}
 
         {state === "missing" && (
@@ -115,7 +123,9 @@ export function ContentPage() {
               </ol>
             </nav>
 
-            <h1 className="content-page__title">{page.title}</h1>
+            {isResume ? null : (
+              <h1 className="content-page__title">{page.title}</h1>
+            )}
 
             {page.status === "draft" && (
               <p className="label content-page__draft">
@@ -123,7 +133,11 @@ export function ContentPage() {
               </p>
             )}
 
-            <PageContent doc={page.content} />
+            {isResume ? (
+              <ResumePage resume={resumeOfContent(page.content)} />
+            ) : (
+              <PageContent doc={page.content} />
+            )}
           </article>
         )}
       </main>

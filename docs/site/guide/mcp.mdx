@@ -78,6 +78,8 @@ Every brand tool except `list_brand_kits` takes `kit`, which accepts a brand kit
 | `get_brand_kit`          |        | One kit in full with the parent folded in; `inherited` lists the parts that come from the parent                 |
 | `get_design_md`          |        | The kit as a `DESIGN.md` file                                                                                    |
 | `set_brand_palette`      |  Yes   | Replaces the palette, in order, with up to 24 six-digit hex colors, each with an optional name and role          |
+| `set_brand_imagery`      |  Yes   | Sets the photography brief and the rules for the brand's own artwork, which the guide's Imagery section shows   |
+| `set_brand_logo_rules`   |  Yes   | Sets the usage rules on a kit's own logos, which the guide shows under each logo                                 |
 | `set_brand_scan`         |  Yes   | Saves website scan results (components, type scale, radii, spacing) and replaces earlier scans of the same sites |
 | `add_brand_reference`    |  Yes   | Adds a dated note with its source; skips an exact duplicate with the same title, date and source                 |
 | `remove_brand_reference` |  Yes   | Removes one reference by the id shown in `get_brand_kit`                                                         |

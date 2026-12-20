@@ -46,7 +46,7 @@
   > .review-concepts__card-preview,
 .page-design__component[data-group]
   .concept-slot__items[data-layout="row"]
-  > .concept-flex-item[data-kind="card"] {
+  > .concept-flex-item[data-kind="card"]:not([data-w]) {
   flex: 1 1 0;
   min-inline-size: 0;
   width: auto;

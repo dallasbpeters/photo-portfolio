@@ -1,0 +1,413 @@
+/*
+ * The resume builder: words and layout on the left, the sheet in the middle,
+ * the settings of what is picked on the right. Colors come from --foreground
+ * and --background, so it follows the admin's light and dark tones.
+ */
+
+.resume-editor {
+  --resume-line: color-mix(in oklch, var(--foreground) 12%, transparent);
+  --resume-quiet: color-mix(in oklch, var(--foreground) 62%, transparent);
+  --resume-well: color-mix(in oklch, var(--foreground) 5%, transparent);
+
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+.resume-editor__head {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.resume-editor__identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4);
+}
+
+.resume-editor__name {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: calc(var(--spacing) * 1.5);
+  max-width: 28rem;
+}
+
+.resume-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.resume-editor__view {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--spacing) * 11);
+  padding-inline: calc(var(--spacing) * 3);
+  font-size: var(--text-sm);
+  color: var(--resume-quiet);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.resume-editor__view:hover {
+  color: var(--foreground);
+}
+
+.resume-editor__body {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  align-items: start;
+}
+
+.resume-editor__side {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  align-content: start;
+  min-width: 0;
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid var(--resume-line);
+  border-radius: var(--radius-md);
+}
+
+.resume-editor__tabs {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+}
+
+.resume-editor__stage {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.resume-editor__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+/* The desk the sheet lies on: a little darker than the page around it. */
+.resume-editor__desk {
+  padding: calc(var(--spacing) * 4);
+  overflow: auto;
+  background: var(--resume-well);
+  border: 1px solid var(--resume-line);
+  border-radius: var(--radius-md);
+}
+
+/* The sheet takes the desk's width up to its real size, and no more. */
+.resume-editor__paper {
+  width: 100%;
+  max-width: 8.5in;
+  margin-inline: auto;
+}
+
+.resume-editor__paper .resume-fit__sheet {
+  margin-inline: auto;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+}
+
+.resume-editor__pick {
+  width: 11rem;
+}
+
+@media (width >= 1280px) {
+  .resume-editor__body {
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr) minmax(
+        17rem,
+        20rem
+      );
+  }
+
+  .resume-editor__side {
+    position: sticky;
+    top: calc(var(--admin-bar-height, 5rem) + var(--spacing) * 4);
+    max-height: calc(
+      100vh -
+      var(--admin-bar-height, 5rem) -
+      var(--spacing) *
+      8
+    );
+    overflow: hidden auto;
+  }
+}
+
+/* A label over a control (ResumeFields.tsx). */
+.resume-field {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+}
+
+.resume-field__label {
+  font-size: var(--text-xs);
+  color: var(--resume-quiet);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.resume-field__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--resume-quiet);
+}
+
+.resume-field__area {
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5);
+  font: inherit;
+  line-height: 1.45;
+  color: var(--foreground);
+  resize: vertical;
+  background: var(--resume-well);
+  border: 1px solid var(--resume-line);
+  border-radius: var(--radius-md);
+}
+
+.resume-field__area:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+
+.resume-field__check {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: calc(var(--spacing) * 8);
+}
+
+/* A group of the words form, opened and closed (ResumeContentForm.tsx). */
+.resume-content {
+  display: grid;
+}
+
+.resume-group {
+  border-block-end: 1px solid var(--resume-line);
+}
+
+.resume-group__title {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: calc(var(--spacing) * 11);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resume-group__count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--resume-quiet);
+}
+
+.resume-group__body {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding-block-end: calc(var(--spacing) * 4);
+}
+
+.resume-rows {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.resume-rows__row {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  background: var(--resume-well);
+  border-radius: var(--radius-md);
+}
+
+.resume-rows__head {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+.resume-rows__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.resume-rows__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+}
+
+.resume-rows__add {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The layout as a tree (ResumeOutline.tsx). */
+.resume-outline {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.resume-outline__list {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.resume-outline__row {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  padding-inline-start: calc(var(--outline-depth, 0) * var(--spacing) * 3);
+  border-radius: var(--radius-sm);
+}
+
+.resume-outline__row--current {
+  background: color-mix(in oklch, var(--foreground) 10%, transparent);
+}
+
+.resume-outline__pick {
+  display: flex;
+  flex: 1;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  min-width: 0;
+  min-height: calc(var(--spacing) * 8);
+  padding-inline: calc(var(--spacing) * 2);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.resume-outline__id {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resume-outline__type {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--resume-quiet);
+}
+
+.resume-outline__tools {
+  display: flex;
+  flex-shrink: 0;
+  gap: calc(var(--spacing) * 3);
+  padding-inline-end: calc(var(--spacing) * 2);
+}
+
+/* The settings of what is picked (ResumeInspector.tsx). */
+.resume-inspector {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+
+.resume-inspector__section {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.resume-inspector__heading {
+  padding-block-end: calc(var(--spacing) * 1.5);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-block-end: 1px solid var(--resume-line);
+}
+
+.resume-inspector__make {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: end;
+}
+
+/* What a text prints (ResumeExprEditor.tsx). */
+.resume-expr {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.resume-expr__parts {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.resume-expr__part {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: start;
+  padding: calc(var(--spacing) * 2);
+  background: var(--resume-well);
+  border-radius: var(--radius-md);
+}
+
+.resume-expr__sample {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--resume-quiet);
+  overflow-wrap: anywhere;
+}
+
+/* A rule's properties (ResumeRuleEditor.tsx). */
+.resume-rule {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.resume-rule__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.resume-rule__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.resume-rule__number {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+}
+
+.resume-rule__unit {
+  font-size: var(--text-xs);
+  color: var(--resume-quiet);
+}
+
+.resume-rule__color {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+}
+
+.resume-rule__swatch {
+  flex-shrink: 0;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--resume-line);
+  border-radius: var(--radius-sm);
+}

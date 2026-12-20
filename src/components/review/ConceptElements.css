@@ -251,7 +251,8 @@
    full width. Any concept container marks its direction (data-direction). */
 [data-direction="row"] > .review-concepts__card-preview,
 [data-direction="row"] > .concept-hover > .review-concepts__card-preview,
-[data-direction="row"] > .concept-flex-item[data-kind="card"] {
+/* Only a card with no width of its own (data-w): a set width wins. */
+[data-direction="row"] > .concept-flex-item[data-kind="card"]:not([data-w]) {
   flex: 1 1 24rem;
   align-self: stretch;
   min-inline-size: min(100%, 24rem);
@@ -283,7 +284,8 @@
 [data-direction="row"][data-scroll]
   > .concept-hover
   > .review-concepts__card-preview,
-[data-direction="row"][data-scroll] > .concept-flex-item[data-kind="card"],
+[data-direction="row"][data-scroll]
+  > .concept-flex-item[data-kind="card"]:not([data-w]),
 [data-direction="row"][data-scroll] > .concept-panel,
 [data-direction="row"][data-scroll] > .concept-hover > .concept-panel {
   flex: 0 0 var(--concept-item-width, 280px);

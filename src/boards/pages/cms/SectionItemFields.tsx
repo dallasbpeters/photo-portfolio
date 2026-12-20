@@ -23,6 +23,14 @@ type Editor = ReturnType<typeof usePageCanvas>;
 const NONE = "__none";
 const PAGE = "__page";
 
+/** The parts connected here, rather than under their own fields. */
+const partsHere = (section: PageContentSection): SectionCmsPart[] =>
+  // A Stage header's card connects each part under its own field
+  // (StageCardCms.tsx), as a section's words do.
+  section.placement === "stage" || section.placement === "story"
+    ? []
+    : SECTION_CMS_PARTS.filter((part) => part === "image");
+
 const withSectionCms = (
   cms: PageCms | undefined,
   id: string,
@@ -36,19 +44,25 @@ const withSectionCms = (
 };
 
 export function SectionItemFields({
+  bindingKey,
   editor,
   section,
+  title = "Shows a CMS item",
 }: {
+  /** Where its connection is kept: the section's id, or a chapter's key. */
+  bindingKey?: string;
   editor: Editor;
   section: PageContentSection;
+  title?: string;
 }) {
+  const key = bindingKey ?? section.id;
   const cms = useSiteCms();
   const collections = cms?.content?.collections ?? [];
   if (!(cms && collections.length)) {
     return null;
   }
   const own = editor.page.cms;
-  const binding = own?.sections?.[section.id];
+  const binding = own?.sections?.[key];
   const pageOf = own?.pageOf;
   const sourceId = binding ? (binding.collectionId ?? pageOf) : undefined;
   const source = collections.find((c) => c.id === sourceId);
@@ -56,7 +70,7 @@ export function SectionItemFields({
     (i) => i.collectionId === binding?.collectionId && i.status === "published"
   );
   const save = (next: SectionCms | null) =>
-    editor.setCms(withSectionCms(own, section.id, next));
+    editor.setCms(withSectionCms(own, key, next));
   const shows = binding ? (binding.collectionId ?? PAGE) : NONE;
   const setPart = (part: SectionCmsPart, field: string) => {
     if (!binding) {
@@ -78,7 +92,7 @@ export function SectionItemFields({
     return bindableFields(source, part === "image" ? "image" : "text");
   };
   return (
-    <PageSection open title="Shows a CMS item">
+    <PageSection open title={title}>
       <PageSelect
         label="Shows"
         onChange={(value) => {
@@ -113,9 +127,10 @@ export function SectionItemFields({
         />
       ) : null}
       {binding && source
-        ? // The words and link connect under their own fields above; the
-          // background picture has no field of its own there.
-          SECTION_CMS_PARTS.filter((part) => part === "image").map((part) => (
+        ? // A section's words and link connect under their own fields above,
+          // so only its background picture is here; a Stage header's card
+          // has no such connections, so each of its parts is (cmsSections.ts).
+          partsHere(section).map((part) => (
             <PageSelect
               key={part}
               label={`${SECTION_CMS_LABELS[part]} from`}

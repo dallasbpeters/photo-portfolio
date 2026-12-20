@@ -80,7 +80,7 @@ it("lists every kit variant as a tile, picks up newly saved ones and inserts the
               .querySelector("summary")
               ?.textContent?.includes("Brand components")
           )
-          ?.querySelectorAll(".page-builder__tile strong") ?? []),
+          ?.querySelectorAll(".kit-tile__name") ?? []),
       ].map((tile) => tile.textContent)
     ).toEqual(["Plain", "Study Results", "Primary"]);
     const signIn: ConceptStyle = {

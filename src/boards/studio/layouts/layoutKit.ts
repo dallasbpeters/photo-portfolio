@@ -124,6 +124,8 @@ export interface TextStyle {
 export interface SetText {
   /** How tall the block came out, so the next thing can sit under it. */
   h: number;
+  /** Where the letters' ink starts and how wide its longest line is. */
+  ink?: { w: number; x: number };
   size: number;
   svg: string;
 }
@@ -232,6 +234,8 @@ export const setText = (
     };
     shown = lines.join(" ");
   }
+  let left = Number.POSITIVE_INFINITY;
+  let right = Number.NEGATIVE_INFINITY;
   const d = fit.lines
     .map((line, i) => {
       const w = fit.measure(line);
@@ -241,6 +245,8 @@ export const setText = (
       } else if (style.align === "right") {
         x = style.x + style.w - w;
       }
+      left = Math.min(left, x);
+      right = Math.max(right, x + w);
       const y = style.y + fit.ascent + i * fit.lead;
       return font.getPath(line, x, y, size, fit.options).toPathData(1);
     })
@@ -264,6 +270,7 @@ export const setText = (
     : "";
   return {
     h: spacedHeight(font, fit.h),
+    ...(d ? { ink: { w: right - left, x: left } } : {}),
     size,
     svg: d ? `${mark}<path d="${d}" fill="${style.fill}"/>` : "",
   };

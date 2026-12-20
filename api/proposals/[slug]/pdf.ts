@@ -4,6 +4,7 @@ import { handleCors } from "../../_lib/cors.js";
 import { getSql } from "../../_lib/db.js";
 import { ADMIN_TOKEN_KEY, allowedPageOrigin } from "../../_lib/pageOrigin.js";
 import { parseJsonBody } from "../../_lib/parseBody.js";
+import { resumeStatusOf } from "../../_lib/resumes.js";
 import { renderPagePdf } from "../../_lib/screenshot.js";
 
 /**
@@ -17,7 +18,31 @@ import { renderPagePdf } from "../../_lib/screenshot.js";
  *
  * The browser needs the page's address; see allowedPageOrigin for which
  * origins it may be.
+ *
+ * A resume prints here too: POST {kind: "resume"} with the resume's address
+ * in the proposal's place (the project is at Vercel's function limit).
  */
+
+/** What is printed: its status, its page and what to wait for on it. */
+const targetOf = async (kind: unknown, slug: string) => {
+  if (kind === "resume") {
+    return {
+      name: `resume-${slug}.pdf`,
+      path: `/resume/${encodeURIComponent(slug)}`,
+      status: await resumeStatusOf(slug),
+      waitFor: ".resume-page__sheet",
+    };
+  }
+  const rows = (await getSql()`
+    SELECT status FROM proposals WHERE slug = ${slug} LIMIT 1
+  `) as { status: string }[];
+  return {
+    name: `proposal-${slug}.pdf`,
+    path: `/proposal/${encodeURIComponent(slug)}`,
+    status: rows[0]?.status ?? null,
+    waitFor: ".proposal-page__sheet",
+  };
+};
 
 export const config = { maxDuration: 60 };
 
@@ -44,24 +69,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const admin = getBearerUser(auth);
 
   try {
-    const sql = getSql();
-    const rows = (await sql`
-      SELECT status FROM proposals WHERE slug = ${slug} LIMIT 1
-    `) as { status: string }[];
-    const [row] = rows;
-    if (!row || (row.status !== "published" && !admin)) {
-      return res.status(404).json({ error: "Proposal not found" });
+    const target = await targetOf(body.kind, slug);
+    if (!target.status || (target.status !== "published" && !admin)) {
+      return res.status(404).json({ error: "Not found" });
     }
     const token = admin && auth ? auth.slice("Bearer ".length) : null;
     const pdf = await renderPagePdf({
       localStorage: token ? { [ADMIN_TOKEN_KEY]: token } : undefined,
-      url: `${origin}/proposal/${encodeURIComponent(slug)}`,
-      waitFor: ".proposal-page__sheet",
+      url: `${origin}${target.path}`,
+      waitFor: target.waitFor,
     });
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="proposal-${slug}.pdf"`
+      `attachment; filename="${target.name}"`
     );
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).send(pdf);

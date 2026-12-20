@@ -2,14 +2,21 @@ import type { VercelRequest } from "@vercel/node";
 import { isAssetStatus } from "../../config/assetLibrary.js";
 import {
   CHANGES_TAG,
-  CLIENT_UPLOAD_PREFIX,
   type CollectionClient,
   type PortalAsset,
   type PortalCollection,
 } from "../../config/clientPortal.js";
 import { addComment, listComments, resolveComment } from "./assetComments.js";
 import { AssetError, type Sql, updateAssets } from "./assetLibrary.js";
+import { isInSharedBrand } from "./brandBoard.js";
 import { inviteClient } from "./clientAuth.js";
+import { addClientFile, isClientUpload } from "./clientFiles.js";
+import { stepRun } from "./clientRecipeRun.js";
+import {
+  listClientRecipes,
+  saveRunPicture,
+  startRun,
+} from "./clientRecipes.js";
 import { parseJsonBody } from "./parseBody.js";
 
 /**
@@ -25,6 +32,9 @@ import { parseJsonBody } from "./parseBody.js";
  *   client  /api/collections?portal=1 | portal=comments&url=
  *           POST { action: "portal.comment" | "portal.resolve" |
  *                  "portal.decide" | "portal.add" }
+ *           portal=recipes, POST { action: "portal.recipeStart" |
+ *                  "portal.recipeStep" | "portal.recipeSave" }: the recipes
+ *                  they may run (clientRecipes.ts, clientRecipeRun.ts)
  */
 
 interface User {
@@ -39,8 +49,6 @@ export interface Answer {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Our own blob store: a client may only add files it uploaded there. */
-const BLOB_HOST = /\.public\.blob\.vercel-storage\.com$/;
 
 /** Postgres's "relation does not exist": the patch has not been run here. */
 const isMissingTable = (err: unknown): boolean =>
@@ -229,7 +237,7 @@ const listPortal = async (
   }));
 };
 
-/** Whether the file is in a collection shared with this client. */
+/** Whether the file is in a collection or a brand shared with this client. */
 const sees = async (sql: Sql, userId: string, url: unknown) => {
   if (typeof url !== "string" || !url) {
     return false;
@@ -240,7 +248,7 @@ const sees = async (sql: Sql, userId: string, url: unknown) => {
     WHERE m.user_id = ${userId} AND i.url = ${url}
     LIMIT 1
   `) as unknown[];
-  return rows.length > 0;
+  return rows.length > 0 || (await isInSharedBrand(sql, userId, url));
 };
 
 /** The file a comment is on, so a reply or a resolve can be checked. */
@@ -306,12 +314,7 @@ const addUpload = async (
   if (!(UUID.test(collectionId) && URL.canParse(url))) {
     return { body: { error: "Which file, and where?" }, status: 400 };
   }
-  const address = new URL(url);
-  const ours =
-    address.protocol === "https:" &&
-    BLOB_HOST.test(address.hostname) &&
-    address.pathname.startsWith(`/${CLIENT_UPLOAD_PREFIX}/`);
-  if (!ours) {
+  if (!isClientUpload(url)) {
     return { body: { error: "Upload the file here first" }, status: 400 };
   }
   const [share] = (await sql`
@@ -321,24 +324,13 @@ const addUpload = async (
   if (!share?.can_upload) {
     return { body: { error: "You can't add files here" }, status: 403 };
   }
-  const kind = body.kind === "video" ? "video" : "image";
-  const size = (v: unknown) =>
-    typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v) : null;
-  const title =
-    typeof body.title === "string" ? body.title.trim().slice(0, 200) : null;
-  await sql`
-    INSERT INTO collection_items
-      (collection_id, url, kind, width, height, title, sort_order)
-    VALUES (
-      ${collectionId}, ${url}, ${kind}, ${size(body.width)}, ${size(body.height)},
-      ${title || null},
-      (SELECT COALESCE(max(sort_order), 0) + 1 FROM collection_items
-       WHERE collection_id = ${collectionId})
-    )
-  `;
-  await sql`UPDATE collections SET updated_at = now() WHERE id = ${collectionId}`;
-  // New from the client: it waits for the studio's review.
-  await updateAssets(sql, user.userId, [url], { status: "review" });
+  await addClientFile(sql, user.userId, collectionId, {
+    height: body.height,
+    kind: body.kind,
+    title: body.title,
+    url,
+    width: body.width,
+  });
   return {
     body: { collections: await listPortal(sql, user.userId) },
     status: 201,
@@ -371,6 +363,12 @@ const portalPost = async (
       return await decide(sql, user, body);
     case "portal.add":
       return await addUpload(sql, user, body);
+    case "portal.recipeStart":
+      return await startRun(user.userId, body);
+    case "portal.recipeStep":
+      return await stepRun(user.userId, body.runId);
+    case "portal.recipeSave":
+      return await saveRunPicture(user, body);
     default:
       return { body: { error: "Unknown portal action" }, status: 400 };
   }
@@ -397,6 +395,9 @@ export const portalRequest = async (
         return (await sees(sql, user.userId, req.query.url))
           ? { body: await listComments(sql, req.query.url), status: 200 }
           : NOT_YOURS;
+      }
+      if (req.query.portal === "recipes") {
+        return { body: await listClientRecipes(user.userId), status: 200 };
       }
       return { body: await listPortal(sql, user.userId), status: 200 };
     }

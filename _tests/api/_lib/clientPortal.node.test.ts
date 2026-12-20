@@ -16,6 +16,10 @@ const USER = { email: "client@example.com", userId: "u1" };
 const COLLECTION = "11111111-1111-4111-8111-111111111111";
 const OWN_UPLOAD = `https://abc.public.blob.vercel-storage.com/client-uploads/${COLLECTION}/a.jpg`;
 const SHARED_ITEM_QUERY = /FROM collection_items i\s+JOIN collection_members/;
+// A brand shared with them, or the brand it is a sub-brand of.
+const BRAND_QUERY =
+  /JOIN brand_members m\s+ON m\.user_id = \? AND \(m\.kit_id = k\.id OR m\.kit_id = k\.parent_id\)/;
+const BRAND_FILE_QUERY = /FROM asset_meta\s+WHERE url = \? AND tags/;
 const ASSET_META_INSERT = /INSERT INTO asset_meta/;
 const CAN_UPLOAD_QUERY = /can_upload/;
 
@@ -64,6 +68,21 @@ describe("what a client may reach", () => {
     );
     expect(answer).toEqual({ body: { status: "approved" }, status: 200 });
     expect(ran.some((q) => q.includes("INSERT INTO asset_meta"))).toBe(true);
+  });
+
+  it("lets them answer on a file of a brand shared with them", async () => {
+    const { ran, sql } = fakeSql([
+      [BRAND_QUERY, [{ kit_id: COLLECTION }]],
+      [BRAND_FILE_QUERY, [{ "?column?": 1 }]],
+    ]);
+    const answer = await portalRequest(
+      sql,
+      USER,
+      post({ action: "portal.decide", decision: "maybe", url: "https://x/a" })
+    );
+    // Past the guard: refused for the decision, not for the file.
+    expect(answer.status).toBe(400);
+    expect(ran.some((q) => BRAND_FILE_QUERY.test(q))).toBe(true);
   });
 
   it("needs a note to ask for changes", async () => {

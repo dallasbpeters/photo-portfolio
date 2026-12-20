@@ -122,3 +122,45 @@ describe("profile pictures", () => {
     ).toEqual({ error: "This kind of picture isn't set by hand." });
   });
 });
+
+describe("posting a video to TikTok", () => {
+  const TIKTOK = {
+    ...POST,
+    imageUrl: URL.replace("a.png", "a.mp4"),
+    kind: "tiktok-post",
+    tiktok: { consent: true, privacy: "SELF_ONLY" },
+  };
+
+  it("takes TikTok's choices, off unless ticked", () => {
+    const request = cleanPostRequest(TIKTOK, NOW);
+    expect(request).toMatchObject({
+      network: "tiktok",
+      tiktok: {
+        allowComment: false,
+        allowDuet: false,
+        allowStitch: false,
+        madeWithAi: false,
+        privacy: "SELF_ONLY",
+      },
+    });
+  });
+
+  it("refuses a TikTok with no privacy chosen or no agreement to its terms", () => {
+    for (const tiktok of [
+      undefined,
+      { consent: true },
+      { consent: false, privacy: "SELF_ONLY" },
+      { consent: true, privacy: "EVERYONE" },
+    ]) {
+      expect(cleanPostRequest({ ...TIKTOK, tiktok }, NOW)).toHaveProperty(
+        "error"
+      );
+    }
+  });
+
+  it("posts a Story to the same Instagram account", () => {
+    expect(
+      cleanPostRequest({ ...POST, kind: "instagram-story" }, NOW)
+    ).toMatchObject({ kind: "instagram-story", network: "instagram" });
+  });
+});

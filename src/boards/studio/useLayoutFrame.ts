@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { portfolioService } from "../../services/portfolioService";
+import { useBrandSwatches } from "../brand/ActiveBrand";
 import type { StudioComposition } from "./composition";
 import type { BrandCopy } from "./layouts/brandCopy";
 import { layoutFrame } from "./layouts/layoutFrame";
@@ -68,6 +69,8 @@ export const useLayoutFrame = ({
   /** The picture button's class: it steps back when a frame is the main way out. */
   mainClass: string;
 } => {
+  // The brand's colors with their tokens: the frame links its colors.
+  const swatches = useBrandSwatches(true) ?? [];
   if (!(onAddComposition && tool.group === "Layouts" && !editing)) {
     return {
       addFrame: null,
@@ -91,6 +94,7 @@ export const useLayoutFrame = ({
       const composition = await layoutFrame({
         ctx,
         pictureUrl,
+        swatches,
         title: `${label ?? tool.name} ${ctx.width}×${ctx.height}`,
         tool,
         upload,

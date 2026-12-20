@@ -82,6 +82,24 @@ export async function replaceLogoUrl(
         UPDATE collection_items SET url = ${to} WHERE url = ${from}
         RETURNING id`
     ),
+    // Skipped where the kit already offers the new file: one option per logo.
+    logoOptions: await counted(
+      () => sql`
+        UPDATE brand_kit_logo_options o SET logo_url = ${to}
+        WHERE o.logo_url = ${from}
+          AND NOT EXISTS (
+            SELECT 1 FROM brand_kit_logo_options x
+            WHERE x.kit_id = o.kit_id AND x.logo_url = ${to}
+          )
+        RETURNING o.id`
+    ),
+    // What is left had a twin on the new file already: it is switched off.
+    logoOptionsRetired: await counted(
+      () => sql`
+        UPDATE brand_kit_logo_options SET active = false
+        WHERE logo_url = ${from} AND active
+        RETURNING id`
+    ),
     pages: await counted(
       () => sql`
         UPDATE pages SET content = replace(content::text, ${from}, ${to})::jsonb

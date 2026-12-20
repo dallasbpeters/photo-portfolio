@@ -14,6 +14,7 @@ import { stepsOf } from "./conceptSteps.js";
 import { boxOf, type PageDesign } from "./pageDesign.js";
 import { remapInteractions } from "./pageInteractions.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
+import { mapSectionElements } from "./sectionElements.js";
 
 /**
  * Site components, as Framer has them: a frame on the board marked as a
@@ -299,11 +300,28 @@ export const syncInstances = (
   const elements = (list: ReviewConceptElement[]) =>
     list.map((element) => refill(element, 0));
   const steps = stepsOf(page.concept);
-  if (!steps.some((step) => hasInstance(step.elements))) {
+  // An instance in a section's slot (one the CMS repeats too) is refilled
+  // as one on the canvas is.
+  const inSections = (page.sections ?? []).some((section) => {
+    let found = false;
+    mapSectionElements(section, (element) => {
+      found ||= hasInstance([element]);
+      return element;
+    });
+    return found;
+  });
+  if (!(inSections || steps.some((step) => hasInstance(step.elements)))) {
     return page;
   }
   return {
     ...page,
+    ...(inSections && page.sections
+      ? {
+          sections: page.sections.map((section) =>
+            mapSectionElements(section, (element) => refill(element, 0))
+          ),
+        }
+      : {}),
     concept: {
       ...page.concept,
       elements: elements(page.concept.elements),

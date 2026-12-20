@@ -17,7 +17,7 @@ import { ResultImages } from "./ResultImages";
 import { SettingField } from "./SettingField";
 import { SocialNode } from "./SocialNode";
 import { SteerBar } from "./SteerBar";
-import { VideoDurationField } from "./VideoDurationField";
+import { isVideoMenu, VideoSettingField } from "./VideoSettingField";
 import "./OpNodeView.css";
 import { Button } from "@/components/ui/button";
 
@@ -422,15 +422,15 @@ function NodeBody({
               />
             );
           }
-          // The Seconds menu is drawn from the endpoint's own schema, not from
-          // a fixed pair; see VideoDurationField.
-          if (item.nodeType === "video" && setting.key === "duration") {
+          // Seconds, Format and Quality are drawn from the endpoint's own
+          // schema, not a fixed list; see VideoSettingField.
+          if (item.nodeType === "video" && isVideoMenu(setting.key)) {
             return (
-              <VideoDurationField
-                label={setting.label}
+              <VideoSettingField
                 model={typeof config.model === "string" ? config.model : ""}
                 onChange={(value) => set(setting.key, value)}
                 readOnly={readOnly}
+                setting={setting}
                 stored={fieldValue(setting.key, config)}
               />
             );

@@ -85,3 +85,32 @@ it("lists guide comments by kit and section, and answers one", async () => {
   act(() => root.unmount());
   host.remove();
 });
+
+it("links a logo comment to the logo selection, not to the guide", async () => {
+  stored.rows = [
+    {
+      ...base,
+      anchor: "22222222-2222-4222-8222-222222222222",
+      author: "Vin",
+      body: "The second one",
+      id: "c3",
+      parentId: null,
+      section: "Logo selection",
+    },
+  ];
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() =>
+    root.render(
+      <ConfirmProvider>
+        <CommentsPanel />
+      </ConfirmProvider>
+    )
+  );
+  await vi.waitFor(() => expect(host.textContent).toContain("The second one"));
+  const hrefs = [...host.querySelectorAll("a")].map((a) =>
+    a.getAttribute("href")
+  );
+  expect(hrefs).toContain("/shared?kit=kit-1&section=logo-selection");
+});

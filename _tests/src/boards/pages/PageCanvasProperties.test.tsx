@@ -7,6 +7,7 @@ import {
   createConceptElement,
 } from "../../../../config/conceptDefaults.js";
 import { cleanPageDesign } from "../../../../config/pageDesign.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 
 import {
   cleanup,
@@ -24,7 +25,10 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
   useActiveBrand: () => ({ kit, kits: [kit] }),
 }));
 
-afterEach(cleanup);
+afterEach(async () => {
+  setBuilderMode("design");
+  await cleanup();
+});
 
 const SELECT_LAYER = /^select\s*Choose an option/i;
 
@@ -87,6 +91,8 @@ it("edits the Select placeholder and keeps it when the page reopens", async () =
     name: SELECT_LAYER,
   });
   await act(() => layer.click());
+  // Words, links and what reads the CMS are Content mode's.
+  await act(() => setBuilderMode("content"));
   await act(() =>
     page
       .getByRole("textbox", { exact: true, name: "Placeholder" })
@@ -219,6 +225,8 @@ it("edits multiline Text content inside a panel once its folded child is opened"
       ?.querySelector<HTMLButtonElement>(".review-concepts__element-toggle")
       ?.click()
   );
+  // Words, links and what reads the CMS are Content mode's.
+  await act(() => setBuilderMode("content"));
   const content = page.getByRole("textbox", {
     exact: true,
     name: "Text content",

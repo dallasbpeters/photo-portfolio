@@ -38,7 +38,7 @@ CACHE = pathlib.Path("/tmp/falschema")
 
 # The parameters the panel can set, and nothing else — this table exists to
 # answer "may I send this field", not to mirror fal's whole schema.
-TRACKED = ("image_size", "aspect_ratio", "output_format", "num_inference_steps", "quality")
+TRACKED = ("image_size", "aspect_ratio", "output_format", "num_inference_steps", "quality", "resolution")
 
 # Endpoints no row names, but which runs actually reach. See endpointFor in
 # api/_lib/fal.ts: a LoRA resolves to flux-lora, a mask to an inpainting

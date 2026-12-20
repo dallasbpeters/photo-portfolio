@@ -190,8 +190,17 @@ describe("brand copy", () => {
     const announce = SOCIAL_LAYOUTS.find((l) => l.id === "announce");
     const event = SOCIAL_LAYOUTS.find((l) => l.id === "event");
     expect(wordFor(announce, "headline", "", b)).toBe(b.headline);
-    // No button unless one is typed: it is a picture, never a link.
-    expect(wordFor(announce, "cta", "", b)).toBe("");
+    // A layout made with a button shows the brand's call to action.
+    expect(wordFor(announce, "cta", "", b)).toBe(b.cta);
+    // A layout made without one shows none.
+    expect(
+      wordFor(
+        SOCIAL_LAYOUTS.find((l) => l.id === "quote"),
+        "cta",
+        "",
+        b
+      )
+    ).toBe("");
     expect(wordFor(announce, "cta", "Shop", b)).toBe("Shop");
     expect(wordFor(announce, "handle", "", b)).toBe("unrulychain.com");
     expect(wordFor(announce, "headline", "Typed", b)).toBe("Typed");

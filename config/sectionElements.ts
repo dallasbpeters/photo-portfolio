@@ -1,4 +1,4 @@
-import { everyElement, mapChildren } from "./conceptSlots.js";
+import { type ConceptSlot, everyElement, mapChildren } from "./conceptSlots.js";
 import type { PageContentSection } from "./pageSections.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
 import { mapStageElements } from "./sanityElements.js";
@@ -15,6 +15,15 @@ export const mapSectionElements = (
   visit: Visit
 ): PageContentSection => {
   let next = mapStageElements(section, visit);
+  if (next.headingSlot) {
+    next = {
+      ...next,
+      headingSlot: {
+        ...next.headingSlot,
+        elements: next.headingSlot.elements.map(visit),
+      },
+    };
+  }
   if (next.slot) {
     next = {
       ...next,
@@ -27,21 +36,34 @@ export const mapSectionElements = (
       story: {
         ...next.story,
         chapters: next.story.chapters.map((chapter) =>
-          chapter.slot
-            ? {
-                ...chapter,
-                slot: {
-                  ...chapter.slot,
-                  elements: chapter.slot.elements.map(visit),
-                },
-              }
-            : chapter
+          mapChapterSlots(chapter, visit)
         ),
       },
     };
   }
   return next;
 };
+
+/** A chapter with each component in its slot and heading slot visited. */
+const mapChapterSlots = <
+  C extends { headingSlot?: ConceptSlot; slot?: ConceptSlot },
+>(
+  chapter: C,
+  visit: Visit
+): C => ({
+  ...chapter,
+  ...(chapter.slot
+    ? { slot: { ...chapter.slot, elements: chapter.slot.elements.map(visit) } }
+    : {}),
+  ...(chapter.headingSlot
+    ? {
+        headingSlot: {
+          ...chapter.headingSlot,
+          elements: chapter.headingSlot.elements.map(visit),
+        },
+      }
+    : {}),
+});
 
 /** The element with this id, wherever in the page's sections it sits. */
 export const findSectionElement = (

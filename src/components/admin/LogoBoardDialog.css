@@ -40,10 +40,10 @@
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 3);
   font-size: var(--text-micro-md);
-  color: color-mix(in oklch, #fff 70%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 70%, transparent);
   cursor: pointer;
   border: var(--border-hairline) solid
-    color-mix(in oklch, #fff 15%, transparent);
+    color-mix(in oklch, var(--admin-ink, #fff) 15%, transparent);
   border-radius: var(--radius-pill);
   transition:
     color var(--default-transition-duration) var(--ease-in-out),
@@ -53,7 +53,7 @@
 
 .logo-board-dialog__style:hover {
   color: #fff;
-  border-color: color-mix(in oklch, #fff 35%, transparent);
+  border-color: color-mix(in oklch, var(--admin-ink, #fff) 35%, transparent);
 }
 
 .logo-board-dialog__style--on {
@@ -67,7 +67,8 @@
 }
 
 .logo-board-dialog__style:has(:focus-visible) {
-  outline: 2px solid color-mix(in oklch, #fff 60%, transparent);
+  outline: 2px solid
+    color-mix(in oklch, var(--admin-ink, #fff) 60%, transparent);
   outline-offset: 2px;
 }
 
@@ -128,11 +129,11 @@
   width: calc(var(--spacing) * 12);
   height: calc(var(--spacing) * 12);
   padding: 0;
-  color: color-mix(in oklch, #fff 60%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 60%, transparent);
   cursor: pointer;
   background: transparent;
   border: var(--border-hairline) solid
-    color-mix(in oklch, #fff 20%, transparent);
+    color-mix(in oklch, var(--admin-ink, #fff) 20%, transparent);
   border-radius: var(--radius-control);
 }
 
@@ -161,18 +162,18 @@
 
 .logo-colors__add:hover {
   color: #fff;
-  border-color: color-mix(in oklch, #fff 45%, transparent);
+  border-color: color-mix(in oklch, var(--admin-ink, #fff) 45%, transparent);
 }
 
 .logo-colors__hex {
   font-size: var(--text-micro-xs);
   font-variant-numeric: tabular-nums;
-  color: color-mix(in oklch, #fff 60%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 60%, transparent);
   text-transform: uppercase;
 }
 
 .logo-colors__hex--quiet {
-  color: color-mix(in oklch, #fff 35%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 35%, transparent);
   text-transform: none;
 }
 
@@ -189,7 +190,7 @@
   cursor: pointer;
   background: #000;
   border: var(--border-hairline) solid
-    color-mix(in oklch, #fff 30%, transparent);
+    color-mix(in oklch, var(--admin-ink, #fff) 30%, transparent);
   border-radius: var(--radius-pill);
 }
 

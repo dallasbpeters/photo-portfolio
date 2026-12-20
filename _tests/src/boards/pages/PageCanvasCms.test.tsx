@@ -7,6 +7,7 @@ import {
   createConceptElement,
 } from "../../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../../config/pageDesign.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   host,
@@ -62,7 +63,12 @@ beforeEach(() => {
     return Promise.resolve(saved);
   });
 });
-afterEach(cleanup);
+// What reads the CMS is Content mode's: these tests work there.
+beforeEach(() => setBuilderMode("content"));
+afterEach(async () => {
+  setBuilderMode("design");
+  await cleanup();
+});
 
 const headline = { ...createConceptElement("text"), text: "Designed words" };
 const design: PageDesign = {
@@ -77,6 +83,14 @@ const design: PageDesign = {
 
 const click = (role: "button" | "tab" | "option", name: string) =>
   act(() => page.getByRole(role, { exact: true, name }).click());
+/** Opens the section's content dialog from its fields. */
+const sectionContent = () =>
+  act(() =>
+    page
+      .getByRole("complementary", { name: "Properties" })
+      .getByRole("button", { name: "Connect to CMS" })
+      .click()
+  );
 const choose = async (
   select: string,
   option: string,
@@ -117,15 +131,17 @@ it("builds a collection, adds an item, and shows it on a collection page", async
     "Words from the CMS"
   );
   await act(() => page.getByRole("checkbox", { name: "Published" }).click());
-  await click("button", "Add item");
-  expect(store.items).toMatchObject([
-    {
-      slug: "first-post",
-      status: "published",
-      title: "First post",
-      values: { summary: "Words from the CMS" },
-    },
-  ]);
+  // It adds itself once it has a title, and saves each change after.
+  await expect
+    .poll(() => store.items)
+    .toMatchObject([
+      {
+        slug: "first-post",
+        status: "published",
+        title: "First post",
+        values: { summary: "Words from the CMS" },
+      },
+    ]);
 
   // Back on the page: make it the collection's page and bind the headline.
   await click("button", "Back to page");
@@ -213,7 +229,7 @@ it("repeats a card in a section for each item, its title from the CMS", async ()
       })
     );
   });
-  const popover = page.getByRole("dialog", {
+  const popover = page.getByRole("region", {
     name: "Designed title properties",
   });
   await choose("Repeat for each item in", "The Wire", popover);
@@ -243,18 +259,19 @@ it("repeats a card in a section for each item, its title from the CMS", async ()
   await expect.element(page.getByText("Story 1")).toBeVisible();
   await expect.element(page.getByText("Story 2")).toBeVisible();
   await click("button", "Edit page");
-  // The card's own CMS shows its list's settings: skip the first item.
-  const skip = popover.getByRole("spinbutton", { name: "Skip first" });
-  await userEvent.fill(skip, "1");
-  await userEvent.keyboard("{Tab}");
-  const listId = latest?.sections?.[0]?.slot?.elements[0]?.id ?? "";
-  expect(latest?.cms?.lists[listId]?.offset).toBe(1);
+  // The card names its list; the list's settings are the list's alone,
+  // not shown again on the card (they showed twice).
   await expect
-    .poll(() => host.querySelector(".site-section#wire")?.textContent ?? "")
-    .not.toContain("Story 1");
+    .element(
+      popover.getByText("Repeats once per item of The Wire", { exact: false })
+    )
+    .toBeInTheDocument();
+  await expect
+    .element(popover.getByRole("spinbutton", { name: "Skip first" }))
+    .not.toBeInTheDocument();
 });
 
-it("wires a section's component to the CMS from the right panel", async () => {
+it("repeats a section's cards for a collection, from its Section content", async () => {
   await page.viewport(1440, 1000);
   store = {
     collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
@@ -285,14 +302,72 @@ it("wires a section's component to the CMS from the right panel", async () => {
     },
     { boardId: "board" }
   );
-  const inspector = page.getByRole("complementary", { name: "Properties" });
-  await expect
-    .element(inspector.getByRole("combobox", { name: "CMS for" }))
-    .toBeVisible();
-  await choose("Repeat for each item in", "The Wire", inspector);
+  // One place: the section's content, opened from its fields (or Layers).
+  await sectionContent();
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Its cards" }),
+    "One for each item of The Wire"
+  );
   const group = latest?.sections?.[0]?.slot?.elements[0];
   expect(group?.kind).toBe("group");
   expect(latest?.cms?.lists[group?.id ?? ""]?.collectionId).toBe("wire");
+});
+
+it("repeats one group inside a section, keeping the section's own heading row", async () => {
+  await page.viewport(1440, 1000);
+  store = {
+    collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
+    items: [],
+  };
+  const cards = ["one", "two", "three"].map((id) => ({
+    ...createConceptElement("card"),
+    id: `card-${id}`,
+    text: `Card ${id}\nWords`,
+  }));
+  const grid = {
+    ...createConceptElement("group"),
+    group: { columns: 2, elements: cards, gap: 25, layout: "grid" as const },
+    id: "card-grid",
+  };
+  const lead = { ...createConceptElement("text"), id: "lead", text: "Lead" };
+  await mount(
+    {
+      ...design,
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "desk",
+          body: "",
+          eyebrow: "",
+          heading: "The Desk",
+          href: "",
+          id: "desk",
+          linkLabel: "",
+          placement: "section",
+          slot: { elements: [lead, grid] },
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  await sectionContent();
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "What repeats" }),
+    "card-grid"
+  );
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Its cards" }),
+    "One for each item of The Wire"
+  );
+  // The grid itself is the list: its first card the template, its layout
+  // kept, and the text beside it left alone.
+  const slot = latest?.sections?.[0]?.slot;
+  expect(slot?.elements.map((e) => e.id)).toEqual(["lead", "card-grid"]);
+  expect(latest?.cms?.lists["card-grid"]?.collectionId).toBe("wire");
+  const kept = slot?.elements[1]?.group;
+  expect(kept?.elements.map((e) => e.id)).toEqual(["card-one"]);
+  expect(kept?.layout).toBe("grid");
+  expect(kept?.columns).toBe(2);
 });
 
 it("adds a section of any design from the Insert tab", async () => {
@@ -336,11 +411,11 @@ it("still repeats a section's card on a collection page", async () => {
     },
     { boardId: "board" }
   );
-  const inspector = page.getByRole("complementary", { name: "Properties" });
-  await expect
-    .element(inspector.getByRole("combobox", { name: "Title from" }))
-    .toBeVisible();
-  await choose("Repeat for each item in", "The Wire", inspector);
+  await sectionContent();
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Its cards" }),
+    "One for each item of The Wire"
+  );
   expect(latest?.sections?.[0]?.slot?.elements[0]?.kind).toBe("group");
 });
 
@@ -445,7 +520,20 @@ it("puts a card's Category into the badge inside it", async () => {
     { boardId: "board" }
   );
   const inspector = page.getByRole("complementary", { name: "Properties" });
-  await choose("Badge “Designed badge”", "Category", inspector);
+  // The badge is set from its own CMS group, in the card's slot list.
+  const open = (kind: string) =>
+    act(() =>
+      [
+        ...host.querySelectorAll<HTMLButtonElement>(
+          ".review-concepts__element-toggle"
+        ),
+      ]
+        .find((b) => b.textContent?.toLowerCase().includes(kind))
+        ?.click()
+    );
+  await open("card");
+  await open("badge");
+  await choose("Words from", "Category", inspector);
   expect(latest?.cms?.props?.["kind-badge"]).toEqual({ text: "category" });
   // The canvas shows the referenced item's title, not its id.
   await expect
@@ -509,7 +597,19 @@ it("sets a hero to show the first item of a collection", async () => {
     { boardId: "board" }
   );
   const inspector = page.getByRole("complementary", { name: "Properties" });
-  await choose("Shows", "An item of The Wire", inspector);
+  await sectionContent();
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "The section shows" }),
+    "An item of The Wire"
+  );
+  // Clicked in the page: mounted alone here, the builder covers dialogs
+  // (on a board, its container keeps them above it).
+  await act(() =>
+    document
+      .querySelector<HTMLButtonElement>('button[aria-label="Close content"]')
+      ?.click()
+  );
+  // The right panel's field then picks what it reads.
   await choose("Heading from CMS", "Title", inspector);
   expect(latest?.cms?.sections?.hero).toEqual({
     collectionId: "wire",
@@ -612,4 +712,111 @@ it("links a section to one CMS item's page", async () => {
   const inspector = page.getByRole("complementary", { name: "Properties" });
   await choose("Or link to a page or CMS item", "The Wire: Story 1", inspector);
   expect(latest?.sections?.[0]?.href).toBe("cms:w1");
+});
+
+it("shows a section's item, and repeats its cards for the items that item names", async () => {
+  await page.viewport(1440, 1000);
+  const feature = (id: string, title: string) => ({
+    collectionId: "features",
+    id,
+    slug: id,
+    sortOrder: 0,
+    status: "published" as const,
+    title,
+    values: {},
+  });
+  store = {
+    collections: [
+      {
+        fields: [
+          {
+            collectionId: "features",
+            id: "features",
+            name: "Features",
+            type: "references",
+          },
+        ],
+        id: "sections",
+        name: "Pretext Sections",
+        slug: "sections",
+      },
+      { fields: [], id: "features", name: "Features", slug: "features" },
+    ],
+    items: [
+      feature("f1", "Drafts in your voice"),
+      feature("f2", "Results, organized"),
+      feature("f3", "Not for this section"),
+      {
+        collectionId: "sections",
+        id: "s1",
+        slug: "s1",
+        sortOrder: 0,
+        status: "published",
+        title: "Built for the way you work",
+        values: { features: "f2,f1" },
+      },
+    ],
+  };
+  const card = {
+    ...createConceptElement("card"),
+    id: "feature-card",
+    text: "Designed\nBody",
+  };
+  await mount(
+    {
+      ...design,
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "work",
+          body: "",
+          eyebrow: "",
+          heading: "Designed heading",
+          href: "",
+          id: "work",
+          linkLabel: "",
+          placement: "section",
+          slot: { elements: [card] },
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  // From the section's row in Layers.
+  await act(() =>
+    page
+      .getByRole("button", { name: "Connect Designed heading to CMS" })
+      .click()
+  );
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "The section shows" }),
+    "An item of Pretext Sections"
+  );
+  // Its item's own Features are offered first, by name.
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Its cards" }),
+    "One for each of this item's Features"
+  );
+  const [list] = Object.values(latest?.cms?.lists ?? {});
+  expect(list).toMatchObject({ collectionId: "features", from: "features" });
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Heading from" }),
+    "Title"
+  );
+  // The canvas: the section's item's heading, and only its two features.
+  await expect
+    .poll(() => host.querySelector(".site-section#work h2")?.textContent)
+    .toBe("Built for the way you work");
+  await expect
+    .poll(
+      () =>
+        host.querySelectorAll(
+          ".site-section#work .review-concepts__card-preview"
+        ).length
+    )
+    .toBe(2);
+  // Layers says what it shows.
+  expect(
+    host.querySelector(".page-builder__layer-cms")?.getAttribute("aria-label")
+  ).toBe("Designed heading: from Pretext Sections · Features");
 });

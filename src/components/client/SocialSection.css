@@ -1,0 +1,91 @@
+/* The client area's Social media section (SocialSection.tsx). */
+.client-social__posts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 8);
+  align-items: flex-start;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.client-social__post {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  max-width: 100%;
+}
+
+.client-social__caption {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.client-social__note {
+  max-width: 60ch;
+  font-size: var(--text-sm);
+  color: color-mix(in oklch, var(--foreground) 65%, transparent);
+}
+
+.client-social__packs {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.client-social__pack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4);
+  align-items: center;
+  padding-block: calc(var(--spacing) * 3);
+  border-bottom: 1px solid
+    color-mix(in oklch, var(--foreground) 12%, transparent);
+}
+
+.client-social__pack-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.client-social__pack-facts {
+  margin-inline-end: auto;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklch, var(--foreground) 65%, transparent);
+}
+
+.client-social__link {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: calc(var(--spacing) * 9);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.client-social__link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The posting desk (ClientSocialDesk.tsx) is drawn in the board's colors.
+   Here they are the client area's own, so it follows its light and dark.
+   Both spellings: the desk's CSS reads --color-board-*, its controls
+   (tone="board") read --board-*. */
+.client-social__desk {
+  --board-ink: var(--foreground);
+  --board-surface: var(--background);
+  --board-panel: color-mix(in oklch, var(--foreground) 6%, var(--background));
+  --board-ground: var(--background);
+  --color-board-ink: var(--board-ink);
+  --color-board-surface: var(--board-surface);
+  --color-board-panel: var(--board-panel);
+  --color-board-ground: var(--board-ground);
+
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  min-width: 0;
+}

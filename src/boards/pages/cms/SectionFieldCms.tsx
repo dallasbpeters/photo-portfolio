@@ -6,8 +6,8 @@ import {
   type SectionCmsPart,
 } from "../../../../config/cmsSections.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
-import { PageSelect } from "../PageFields";
 import type { usePageCanvas } from "../usePageCanvas";
+import { CmsChip } from "./CmsChip";
 import { bindableFields, linkFields } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
 
@@ -47,11 +47,17 @@ const withBinding = (
 };
 
 export function SectionFieldCms({
+  bindingKey,
   editor,
+  label: named,
   part,
   section,
 }: {
+  /** Where its connection is kept: the section's id, or a chapter's key. */
+  bindingKey?: string;
   editor: Editor;
+  /** Its name, where the part has another (a Stage card's Title). */
+  label?: string;
   part: SectionCmsPart;
   section: PageContentSection;
 }) {
@@ -61,17 +67,18 @@ export function SectionFieldCms({
     return null;
   }
   const own = editor.page.cms;
-  const binding = own?.sections?.[section.id];
+  const key = bindingKey ?? section.id;
+  const binding = own?.sections?.[key];
   const pageOf = own?.pageOf;
   const sourceId = binding ? (binding.collectionId ?? pageOf) : undefined;
   const source = collections.find((c) => c.id === sourceId);
-  const label = `${SECTION_CMS_LABELS[part]} from CMS`;
+  const label = named ?? `${SECTION_CMS_LABELS[part]} from CMS`;
   const save = (next: SectionCms | null) =>
-    editor.setCms(withBinding(own, section.id, next));
+    editor.setCms(withBinding(own, key, next));
 
   if (binding && source) {
     return (
-      <PageSelect
+      <CmsChip
         label={label}
         onChange={(field) => {
           const { [part]: _old, ...fields } = binding.fields;
@@ -80,10 +87,8 @@ export function SectionFieldCms({
             fields: field === TYPED ? fields : { ...fields, [part]: field },
           });
         }}
-        options={[
-          { label: "Typed above", value: TYPED },
-          ...fieldsFor(source, part),
-        ]}
+        options={[{ label: "Typed", value: TYPED }, ...fieldsFor(source, part)]}
+        typed={TYPED}
         value={binding.fields[part] ?? TYPED}
       />
     );
@@ -91,7 +96,7 @@ export function SectionFieldCms({
   // No item yet: each choice names where the item comes from as well.
   const pageCollection = collections.find((c) => c.id === pageOf);
   const options = [
-    { label: "Typed above", value: TYPED },
+    { label: "Typed", value: TYPED },
     ...(pageCollection
       ? fieldsFor(pageCollection, part).map((f) => ({
           label: `This page's item: ${f.label}`,
@@ -106,7 +111,7 @@ export function SectionFieldCms({
     ),
   ];
   return (
-    <PageSelect
+    <CmsChip
       label={label}
       onChange={(choice) => {
         if (choice === TYPED) {
@@ -120,6 +125,7 @@ export function SectionFieldCms({
         );
       }}
       options={options}
+      typed={TYPED}
       value={TYPED}
     />
   );

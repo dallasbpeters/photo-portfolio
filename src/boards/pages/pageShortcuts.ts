@@ -36,7 +36,7 @@ const keyName = (event: KeyboardEvent<HTMLElement>) => {
   return event.key.toLowerCase();
 };
 
-const typing = (target: EventTarget) =>
+export const typing = (target: EventTarget) =>
   target instanceof HTMLElement &&
   Boolean(target.closest("input, textarea, select, [contenteditable=true]"));
 
@@ -75,6 +75,8 @@ const restack = (event: KeyboardEvent<HTMLElement>, editor: Editor) => {
     editor.reorderLayers(restacked(elements, element.id, to));
   }
 };
+
+const COPIES = new Set(["c", "x"]);
 
 /** ⌘ shortcuts that act on the selected layers. */
 const selectionShortcuts: Record<
@@ -133,9 +135,8 @@ export const canvasShortcut = (
     editor.selectMany(editor.elements.map((el) => el.id));
     return;
   }
+  // ⌘V is the paste event's (usePagePaste.ts): it may hold HTML.
   if (command && keyName(event) === "v") {
-    event.preventDefault();
-    editor.paste();
     return;
   }
   if (!editor.selected) {
@@ -152,7 +153,11 @@ export const canvasShortcut = (
   }
   const action = command ? selectionShortcuts[keyName(event)] : undefined;
   if (action) {
-    event.preventDefault();
+    // ⌘C and ⌘X go on to the copy and cut events, which mark the clipboard
+    // as the builder's own layers (usePagePaste.ts).
+    if (!COPIES.has(keyName(event))) {
+      event.preventDefault();
+    }
     action(editor, event);
   }
 };

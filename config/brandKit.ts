@@ -26,6 +26,7 @@ import { cleanGuidePages, type GuidePage } from "./guidePages.js";
 import { cleanGuideSlots, type GuideSlot } from "./guideSlots.js";
 import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
 import { cleanKitFilm, type KitFilm } from "./kitFilm.js";
+import { cleanKitIcons, type KitIconSet } from "./kitIcons.js";
 import { cleanKitMotion, type KitMotion } from "./kitMotion.js";
 import { cleanKitShaders, type KitShader } from "./kitShaders.js";
 import { type KitShadows, sanitizeKitShadows } from "./kitShadows.js";
@@ -41,7 +42,7 @@ export const HEX = /^#[0-9a-f]{6}$/i;
 
 export const MAX_PALETTE = 24;
 export const MAX_TYPEFACES = 16;
-export const MAX_LOGOS = 8;
+export const MAX_LOGOS = 24;
 
 /** The same handful an element allows, and for the same reason. */
 export const MAX_ONBRAND = 24;
@@ -202,6 +203,8 @@ export interface BrandKitDoc {
   guidelines: BrandGuidelines;
   /** Pictures from boards placed in the guide's slots (guideSlots.ts). */
   guideSlots: GuideSlot[];
+  /** The brand's icon set and its rules (config/kitIcons.ts), or none. */
+  icons?: KitIconSet | null;
   /**
    * The collection that is this brand's image library: photography, product
    * shots, past work. A link rather than a copy, so the library is managed
@@ -388,6 +391,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
     guidelinePages: cleanGuidePages(raw.guidelinePages),
     guidelines: sanitizeGuidelines(raw.guidelines),
     guideSlots: cleanGuideSlots(raw.guideSlots),
+    icons: cleanKitIcons(raw.icons),
     libraryCollectionId:
       typeof raw.libraryCollectionId === "string" &&
       UUID.test(raw.libraryCollectionId)
@@ -526,6 +530,7 @@ export const resolveKitDoc = (
       ? child.guidelines
       : parent.guidelines,
     guideSlots: child.guideSlots,
+    icons: child.icons ?? parent.icons ?? null,
     libraryCollectionId:
       child.libraryCollectionId ?? parent.libraryCollectionId,
     logos: ownOrInherited(child.logos, parent.logos),
@@ -579,6 +584,7 @@ export const inheritedParts = (
     ["shadows", !child.shadows && Boolean(parent.shadows)],
     ["look", !child.look && Boolean(parent.look)],
     ["film", !child.film && Boolean(parent.film)],
+    ["icons", !child.icons && Boolean(parent.icons)],
     ["sounds", !child.sounds?.length && Boolean(parent.sounds?.length)],
     ["voice", !child.voice.trim() && Boolean(parent.voice.trim())],
     [

@@ -1,10 +1,12 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { docsSlugOf } from "../../../config/docsSite.js";
 import { KIT_APPS } from "../../../config/kitApps.js";
 import { pageDesignOf } from "../../../config/pageDesign.js";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
 import { livePath } from "../../pages/LiveSitePage";
+import { brandKitsApi } from "../../services/brandKitService";
 import { useSlotItem } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import "./GuideWebsite.css";
@@ -41,6 +43,79 @@ function useWidth() {
   return { ref, width };
 }
 
+const WWW = /^www\./;
+
+/** A site's name as people say it: its host, without www. */
+const hostOf = (url: string): string => {
+  try {
+    return new URL(url).hostname.replace(WWW, "");
+  } catch {
+    return url;
+  }
+};
+
+/**
+ * For the kit's owner, when a page from a board fills the Website slot and
+ * the kit also names a website: says which one is shown, and switches to
+ * the kit's website by emptying the slot.
+ *
+ * The slot wins over the kit's Websites list, and was emptied only from the
+ * frame's toolbar on its board. So a change to the list changed nothing
+ * here, with nothing on the page to say why.
+ */
+function SlotNote({
+  kitId,
+  onSaved,
+  owner,
+  site,
+  slotted,
+}: {
+  /** Absent for a public reader, who is shown nothing. */
+  kitId?: string;
+  onSaved?: () => unknown;
+  /** The kit's owner is reading, not a public reader. */
+  owner: boolean;
+  /** A page from a board fills the Website slot. */
+  slotted: boolean;
+  /** The kit's website, or null when it has none. */
+  site: string | null;
+}) {
+  const [busy, setBusy] = useState(false);
+  if (!(owner && slotted && kitId && onSaved && site)) {
+    return null;
+  }
+  const showKitSite = async () => {
+    setBusy(true);
+    try {
+      // The kit as saved, not as shown: a sub-brand's doc holds only its own.
+      const fresh = await brandKitsApi.get(kitId);
+      await brandKitsApi.save(kitId, {
+        ...fresh.doc,
+        guideSlots: fresh.doc.guideSlots.filter((s) => s.slot !== "website"),
+      });
+      await onSaved();
+      toast.success(`The guide now shows ${hostOf(site)}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't change it");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <p className="guide-website__slot-note">
+      This shows a page from a board (its Website slot), not the kit's website.
+      <button
+        className="guide-website__width"
+        disabled={busy}
+        onClick={() => void showKitSite()}
+        type="button"
+      >
+        {busy ? "Changing…" : `Show ${hostOf(site)}`}
+      </button>
+    </p>
+  );
+}
+
 /**
  * The brand's website, running, in the guide: a website page put in the
  * Website slot from its board (Guide slot), shown live in a frame that can
@@ -54,17 +129,26 @@ function useWidth() {
  */
 export function GuideWebsite({
   doc,
+  kitId,
   kitName,
+  onSaved,
+  owner = true,
 }: {
   doc: BrandKitDoc;
+  /** With onSaved, for the kit's owner: lets them switch what is shown. */
+  kitId?: string;
   kitName: string;
+  onSaved?: () => unknown;
+  /** False for a public reader: the guide is then only read. */
+  owner?: boolean;
 }) {
   const slot = doc.guideSlots.find((s) => s.slot === "website");
   const { item } = useSlotItem(slot?.boardId ?? null, slot?.itemId ?? "");
   const [shown, setShown] = useState<number>(WIDTHS[0].width);
   const box = useWidth();
   const app = KIT_APPS[docsSlugOf(kitName)];
-  const demo = slot ? null : (app?.url ?? doc.websites[0] ?? null);
+  const kitSite = app?.url ?? doc.websites[0] ?? null;
+  const demo = slot ? null : kitSite;
   if (!(slot || demo)) {
     return null;
   }
@@ -82,6 +166,13 @@ export function GuideWebsite({
       <GuideSectionHead
         intro="The brand's website, running. Scroll it, click through it, and see it at each screen size."
         title="Website"
+      />
+      <SlotNote
+        kitId={kitId}
+        onSaved={onSaved}
+        owner={owner}
+        site={kitSite}
+        slotted={Boolean(slot)}
       />
       {href ? (
         <div className="guide-website__bar">

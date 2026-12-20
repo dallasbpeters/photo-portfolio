@@ -10,7 +10,7 @@ thumbnail:
   surface: "brand"
 ---
 
-The app lives in `apps/unruly`, with its own packages, its own Vercel project (`unruly-authors`) and its own Neon database. Nothing in it is shared with the photo sites.
+The app lives in its own private repository, `dallasbpeters/unrulyauthors`, with its own Vercel project (`unruly-authors`) and its own Neon database. Nothing in it is shared with the photo sites.
 
 | Part | What it uses |
 | --- | --- |
@@ -25,7 +25,7 @@ The app lives in `apps/unruly`, with its own packages, its own Vercel project (`
 ## Run it
 
 ```bash
-cd apps/unruly
+cd unrulyauthors
 pnpm install
 vercel env pull .env.local   # the project's settings
 pnpm db:migrate              # drizzle/ into the database
@@ -264,4 +264,4 @@ In the kit editor on dallaspeters.com, the **Unruly Authors** kit shows whether 
 
 ## Deploys
 
-A push to `main` that changes `apps/unruly` deploys it. A production deploy runs the database migrations first (`vercel.json`). `next.config.ts` keeps Next to the app's own folder. Without it, Next builds the photo sites' `middleware.ts` into the app.
+A push to `main` in `dallasbpeters/unrulyauthors` deploys it. A production deploy runs the database migrations first (`vercel.json`). `next.config.ts` keeps Next to the app's own folder. Without it, Next builds the photo sites' `middleware.ts` into the app.

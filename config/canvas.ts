@@ -75,11 +75,16 @@ export const MIN_SCALE = 0.05;
 export const MAX_SCALE = 3;
 
 /**
+ * Items per board. A slide deck is the biggest board there is: a template's
+ * slide is about twenty layers, so this holds some thirty slides.
+ */
+export const MAX_BOARD_ITEMS = 600;
+
+/**
  * Connections per board.
  *
- * Twice the item ceiling, which is the shape a real graph takes: most items
- * carry one wire, a few fan out to several. Guards a runaway client the way
- * MAX_ITEMS does — a board past this is already unreadable.
+ * Most items carry one wire at most, a few fan out to several. Guards a
+ * runaway client the way MAX_BOARD_ITEMS does — a board past this is already unreadable.
  */
 export const MAX_WIRES = 600;
 

@@ -16,9 +16,11 @@ import SearchVisualIcon from "@hugeicons-pro/core-stroke-standard/SearchVisualIc
 import SparklesIcon from "@hugeicons-pro/core-stroke-standard/SparklesIcon";
 import TextIcon from "@hugeicons-pro/core-stroke-standard/TextIcon";
 import VideoReplayIcon from "@hugeicons-pro/core-stroke-standard/VideoReplayIcon";
+import WebDesign01Icon from "@hugeicons-pro/core-stroke-standard/WebDesign01Icon";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { NodeTypeId } from "../../../../config/nodeTypes.js";
+import { ICON_PLACED_SIDE } from "../../../boards/brand/kitIconPlace";
 import { BrandDock } from "../../../boards/panels/BrandDock";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
 import { openStudio } from "../../../boards/studio/studioEvents";
@@ -48,10 +50,18 @@ export interface BoardToolPanelProps {
   /** A new, empty SVG of this size, opened in the SVG editor. */
   onAddSvg: (width: number, height: number) => void;
   onAddWritable: (kind: "note" | "text") => void;
-  /** Drops a brand logo or library image onto the board. */
-  onInsertImage: (image: ExternalImage) => void;
+  /**
+   * Drops a brand logo, library image or icon onto the board, at the usual
+   * image size or the size given.
+   */
+  onInsertImage: (
+    image: ExternalImage,
+    size?: { height: number; width: number }
+  ) => void;
   /** Opens or closes the image picker; with a tab, opens it on that tab. */
   onTogglePicker: (tab?: InsertTab) => void;
+  /** The page builder's sections and components, for the selected page. */
+  pageDock?: (onClose: () => void) => ReactNode;
 }
 
 export function BoardToolPanel({
@@ -62,14 +72,29 @@ export function BoardToolPanel({
   onAddWritable,
   onInsertImage,
   onTogglePicker,
+  pageDock,
 }: BoardToolPanelProps) {
   // The Brand panel lives with its button: nothing else on the board needs to
   // know whether it is open.
   const [showBrand, setShowBrand] = useState(false);
+  const [showPage, setShowPage] = useState(false);
   return (
     <>
+      {showPage && pageDock ? pageDock(() => setShowPage(false)) : null}
       {showBrand ? (
         <BrandDock
+          onAddIcon={(icon) =>
+            onInsertImage(
+              {
+                altText: icon.altText,
+                creditName: null,
+                creditUrl: null,
+                imageUrl: icon.url,
+                thumbUrl: icon.url,
+              },
+              { height: ICON_PLACED_SIDE, width: ICON_PLACED_SIDE }
+            )
+          }
           onAddShader={onAddShader}
           onClose={() => setShowBrand(false)}
           onInsert={(img) =>
@@ -310,6 +335,22 @@ export function BoardToolPanel({
             <HugeiconsIcon aria-hidden icon={FrameIcon} size={14} />
           </Button>
         </Tooltip>
+        {pageDock ? (
+          <Tooltip content="Sections and components" side="right">
+            <Button
+              aria-label="Sections and components"
+              aria-pressed={showPage}
+              onClick={() => setShowPage((v) => !v)}
+              size="icon"
+              stacked
+              title="Add sections and components to the selected page"
+              type="button"
+              variant="noborder"
+            >
+              <HugeiconsIcon aria-hidden icon={WebDesign01Icon} size={14} />
+            </Button>
+          </Tooltip>
+        ) : null}
       </motion.div>
     </>
   );

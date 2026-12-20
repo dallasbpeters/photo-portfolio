@@ -1,9 +1,13 @@
 import {
+  ALL_FORMATS,
   AudioBufferSource,
+  BlobSource,
   BufferTarget,
+  CanvasSink,
   CanvasSource,
   canEncodeAudio,
   canEncodeVideo,
+  Input,
   Mp4OutputFormat,
   Output,
   QUALITY_HIGH,
@@ -38,15 +42,19 @@ const ease = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
 const drawFrame = (
   ctx: CanvasRenderingContext2D,
   picture: ImageBitmap,
-  zoom: number
+  zoom: number,
+  /** Black under it first; not for a layer drawn over another. */
+  clear = true
 ) => {
   const { height, width } = ctx.canvas;
   const cover = Math.max(width / picture.width, height / picture.height);
   const scale = cover * (1 + zoom);
   const w = picture.width * scale;
   const h = picture.height * scale;
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, width, height);
+  if (clear) {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, width, height);
+  }
   ctx.drawImage(picture, (width - w) / 2, (height - h) / 2, w, h);
 };
 
@@ -145,6 +153,127 @@ export const makeVideo = async ({
     throw e;
   } finally {
     bitmap.close();
+  }
+  if (!target.buffer) {
+    throw new VideoExportError("The video came out empty.");
+  }
+  return new Blob([target.buffer], { type: "video/mp4" });
+};
+
+/** A clip's frames, read in order, each drawn to fill the video. */
+const clipFrames = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new VideoExportError(
+      `A shot's clip couldn't be read (${res.status}).`
+    );
+  }
+  const input = new Input({
+    formats: ALL_FORMATS,
+    source: new BlobSource(await res.blob()),
+  });
+  const track = await input.getPrimaryVideoTrack();
+  if (!track) {
+    throw new VideoExportError("A shot's clip has no picture in it.");
+  }
+  const { height, width } = VIDEO_SIZE;
+  const duration = await track.computeDuration();
+  const sink = new CanvasSink(track, { fit: "cover", height, width });
+  return { duration, frames: sink.canvases() };
+};
+
+/**
+ * A post's shots made into one video: each shot's clip in turn, the
+ * post's words (`words`, a clear picture of the frame's text layers) laid
+ * over every picture, sharp, and its sound track under all of it. What a
+ * Story or TikTok post goes out as once its shots have clips.
+ */
+export const makeShotsVideo = async ({
+  clips,
+  onProgress,
+  sound,
+  words,
+}: {
+  clips: readonly string[];
+  /** 0 to 1, shot by shot. */
+  onProgress?: (share: number) => void;
+  sound?: string;
+  words: Blob | null;
+}): Promise<Blob> => {
+  const { height, width } = VIDEO_SIZE;
+  if (!(await canEncodeVideo("avc", { height, width }))) {
+    throw new VideoExportError(
+      "This browser can't make MP4 videos. Use Chrome, Edge or Safari."
+    );
+  }
+  if (sound && !(await canEncodeAudio("aac"))) {
+    throw new VideoExportError(
+      "This browser can't add sound to an MP4. Use Chrome, Edge or Safari."
+    );
+  }
+  // Read in order, each one whole, before any is encoded: the sound
+  // needs the total length.
+  const shots: Awaited<ReturnType<typeof clipFrames>>[] = [];
+  for (const url of clips) {
+    // biome-ignore lint/performance/noAwaitInLoops: in order, one at a time.
+    shots.push(await clipFrames(url));
+  }
+  const total = shots.reduce((sum, shot) => sum + shot.duration, 0);
+  const [overlay, audio] = await Promise.all([
+    words ? createImageBitmap(words) : Promise.resolve(null),
+    sound ? soundFor(sound, total) : Promise.resolve(null),
+  ]);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new VideoExportError("The video couldn't be drawn.");
+  }
+  const target = new BufferTarget();
+  const output = new Output({
+    format: new Mp4OutputFormat({ fastStart: "in-memory" }),
+    target,
+  });
+  const video = new CanvasSource(canvas, {
+    codec: "avc",
+    quality: QUALITY_HIGH,
+  });
+  output.addVideoTrack(video, { frameRate: FPS });
+  const track = audio
+    ? new AudioBufferSource({ codec: "aac", quality: QUALITY_HIGH })
+    : null;
+  if (track) {
+    output.addAudioTrack(track);
+  }
+  await output.start();
+  try {
+    let offset = 0;
+    for (const shot of shots) {
+      // biome-ignore lint/performance/noAwaitInLoops: frame by frame, in order.
+      for await (const frame of shot.frames) {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(frame.canvas, 0, 0, width, height);
+        if (overlay) {
+          // Fitted as the clip is (cover), so the words sit where the
+          // frame had them over the picture.
+          drawFrame(ctx, overlay, 0, false);
+        }
+        await video.add(offset + frame.timestamp, frame.duration);
+        onProgress?.(Math.min(1, (offset + frame.timestamp) / total));
+      }
+      offset += shot.duration;
+    }
+    if (track && audio) {
+      await track.add(audio);
+    }
+    await output.finalize();
+  } catch (e) {
+    await output.cancel();
+    throw e;
+  } finally {
+    overlay?.close();
   }
   if (!target.buffer) {
     throw new VideoExportError("The video came out empty.");

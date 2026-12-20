@@ -15,6 +15,7 @@ import { KitShaderPreview, shaderConfigOf } from "../brand/KitShaderPreview";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import type { ShaderConfig } from "../shaders/shaderConfig";
 import { useImageShelf } from "../studio/imageShelf";
+import { BrandDockIcons, type DockIcon } from "./BrandDockIcons";
 import { ReferenceSearch } from "./ReferenceSearch";
 import "./BrandDock.css";
 
@@ -24,7 +25,8 @@ import "./BrandDock.css";
  *
  * Choosing a brand here also gives every color picker on the board that
  * brand's palette as its swatches (see ActiveBrand). Colors copy their hex on
- * click; logos and library images drop onto the board as image items.
+ * click; logos and library images drop onto the board as image items, and the
+ * kit's icons go on as SVGs, by click or drag.
  */
 
 export interface BrandDockInsert {
@@ -141,10 +143,13 @@ function MadeImages({
 }
 
 export function BrandDock({
+  onAddIcon,
   onAddShader,
   onClose,
   onInsert,
 }: {
+  /** Places one of the kit's icons as an SVG; absent where icons can't go. */
+  onAddIcon?: (icon: DockIcon) => void;
   /** Places one of the kit's shaders; absent where shaders can't go. */
   onAddShader?: (shader: ShaderConfig) => void;
   onClose: () => void;
@@ -251,6 +256,12 @@ export function BrandDock({
             </section>
           ) : null}
 
+          <BrandDockIcons
+            onAddIcon={onAddIcon}
+            palette={doc.palette}
+            set={doc.icons}
+          />
+
           {doc.typefaces.length > 0 ? (
             <section>
               <h4 className="brand-dock__label">Type</h4>
@@ -350,8 +361,8 @@ export function BrandDock({
         <div className="brand-dock__body">
           <ReferenceSearch onInsert={onInsert} />
           <p className="brand-dock__empty">
-            Pick a brand to see its colors, logos and library here. Its colors
-            also become the swatches in every color picker on this board.
+            Pick a brand to see its colors, logos, icons and library here. Its
+            colors also become the swatches in every color picker on this board.
           </p>
         </div>
       )}

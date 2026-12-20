@@ -59,13 +59,23 @@ export function WriteForBrand({
   const asked = useRef(new Set<string>());
   const layout = String(values.layout ?? "");
   const empty = !(values.headline || values.body);
+  // A layout that would show no words for this brand (its own lines are
+  // another business's, so they're left out): written for the brand.
+  const showing = tool.shownWords?.(values, brand) ?? null;
+  const blank = Boolean(showing && !(showing.headline || showing.body));
   const writeRef = useRef<() => Promise<void>>(async () => undefined);
   // Only a change of layout starts this; the rest is read as it is then.
   // biome-ignore lint/correctness/useExhaustiveDependencies: on layout change only
   useEffect(() => {
     setTakes([]);
     setShown(-1);
-    if (writing && empty && layout && !asked.current.has(layout)) {
+    if (
+      kit &&
+      (writing || blank) &&
+      empty &&
+      layout &&
+      !asked.current.has(layout)
+    ) {
       asked.current.add(layout);
       void writeRef.current();
     }

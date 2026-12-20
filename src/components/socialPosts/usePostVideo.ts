@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { renderFrameAt } from "../../boards/io/frameRender";
-import { makeVideo } from "../../boards/io/videoExport";
+import type { GuidePost } from "../../../config/guideSocialPosts.js";
 import type { BoardItem } from "../../types";
+import { postVideoBlob } from "./postVideoBlob";
 
 /**
- * A video post as an MP4: its frame drawn with the words it has now, made
- * into a short vertical video with its sound track (boards/io/videoExport).
+ * A video post as an MP4 (postVideoBlob): its shots' clips with its words
+ * over them, or its frame moving, with its sound track.
  * `progress` is 0–100 while it is being made, else null.
  */
 export const usePostVideo = () => {
@@ -15,17 +15,14 @@ export const usePostVideo = () => {
   const make = async (
     frame: BoardItem,
     items: BoardItem[],
-    sound: string | undefined
+    post: GuidePost
   ): Promise<Blob | null> => {
     setProgress(0);
     try {
-      // Drawn at twice its size, so the 1080 × 1920 video is sharp.
-      const picture = await renderFrameAt(frame, items, 2);
-      return await makeVideo({
-        onProgress: (share) => setProgress(Math.round(share * 100)),
-        picture,
-        sound,
-      });
+      // Its shots' clips when they have them, else the frame moving.
+      return await postVideoBlob(frame, items, post, (share) =>
+        setProgress(Math.round(share * 100))
+      );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't make the video");
       return null;

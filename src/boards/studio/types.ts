@@ -137,6 +137,11 @@ export type StudioParam = (
   section?: string;
   /** Shown only when this is true of the settings; always, without it. */
   when?: (values: StudioValues) => boolean;
+  /**
+   * Settings this one empties when it is given a value (setValue.ts): two
+   * ways to pick the same thing, where the newer pick must be the one drawn.
+   */
+  clears?: string[];
 };
 
 /**
@@ -299,6 +304,15 @@ export interface ImageTool {
   render: (values: StudioValues, ctx: RenderContext) => string;
   /** Folding sections the settings are grouped in (StudioParam.section). */
   sections?: StudioSection[];
+  /**
+   * The words each line shows for these settings and brand (typed, or the
+   * brand's): with nothing to show, the words are written for the brand.
+   * Layout tools only.
+   */
+  shownWords?: (
+    values: StudioValues,
+    brand: BrandCopy | null
+  ) => Partial<Record<string, string>>;
   /** The colors a "remap" setting lists, for these settings. */
   sources?: (values: StudioValues, ctx: RenderContext) => string[];
   /**
