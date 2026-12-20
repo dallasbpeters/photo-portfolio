@@ -13,7 +13,7 @@ import { useFrameActions } from "../FrameOpenContext";
 import { isSvgUrl } from "../io/affinity";
 import { type Collectable, collectablesFor } from "../io/collectFrames";
 import { frameSummary } from "../io/copyToBoard";
-import { downloadImage } from "../io/downloadImage";
+import { savePicture } from "../io/savePicture";
 import { saveTargetOf } from "../io/saveTarget";
 import { outputImageOf, outputImagesOf } from "../itemOutput";
 import { BrandImageRow } from "./BrandImageRow";
@@ -225,7 +225,7 @@ function SingleItemRows({
       {save ? (
         <SaveRow
           noun={save.noun}
-          onSave={() => void downloadImage(save.url, save.label)}
+          onSave={() => void savePicture(onlyPicked, save)}
         />
       ) : null}
 

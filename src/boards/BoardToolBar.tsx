@@ -18,8 +18,8 @@ import {
   FALLBACK_EDITOR,
   useVectorEditorName,
 } from "./hooks/useVectorEditorName";
-import { downloadImage } from "./io/downloadImage";
 import { isVideoUrl } from "./io/isVideo";
+import { savePicture } from "./io/savePicture";
 import { saveTargetOf } from "./io/saveTarget";
 import { isSvgUrl } from "./io/svgRaster";
 import { SvgColors } from "./panels/SvgColors";
@@ -278,10 +278,12 @@ function FrameLinkButton({ href }: { href: string | null }) {
   );
 }
 
-/** Saves the picture as it is on screen; nothing when the item has none. */
+/** Saves the picture as it is on screen, filter included; nothing when the item has none. */
 function SaveImageButton({
+  item,
   shown,
 }: {
+  item: BoardItem;
   shown: ReturnType<typeof saveTargetOf>;
 }) {
   if (!shown) {
@@ -291,7 +293,7 @@ function SaveImageButton({
     <BarTip tip={`Save this ${shown.noun}`}>
       <Button
         onClick={() => {
-          void downloadImage(shown.url, shown.label);
+          void savePicture(item, shown);
         }}
         size="xs"
         variant="ghost"
@@ -495,7 +497,7 @@ export function BoardToolBar({
            * does not change the item, and the only one anybody needs when they
            * have finished rather than started.
            */}
-          <SaveImageButton shown={shown} />
+          <SaveImageButton item={item} shown={shown} />
           <ImageLinkButton item={item} shown={Boolean(shown)} />
           {/* Beside the AI tools rather than buried in the picker: the choice
             between describing a change and making it by hand is the first one,
