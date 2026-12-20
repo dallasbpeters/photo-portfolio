@@ -90,7 +90,17 @@ const kindOf = (exports) => {
   return "A code component";
 };
 
-/** The page for a file that has none yet: its code, ready to copy. */
+/** One export of a Framer file. @typedef {{ name: string, type: string }} CodeExport */
+
+/**
+ * A file of the Framer project, as the sync reads it.
+ * @typedef {{ path: string, content: string, exports?: CodeExport[] }} CodeFile
+ */
+
+/**
+ * The page for a file that has none yet: its code, ready to copy.
+ * @param {CodeFile} file
+ */
 export const newPage = ({ path: filePath, content, exports = [] }) => {
   const name = baseName(filePath);
   const title = titleFor(filePath);
@@ -127,7 +137,9 @@ export const newPage = ({ path: filePath, content, exports = [] }) => {
 export const planSync = ({ codeFiles, manifest, pages }) => {
   const byPath = new Map(codeFiles.map((file) => [file.path, file]));
   const documented = new Set(Object.values(manifest.pages).flat());
+  /** @type {Record<string, string>} */
   const updated = {};
+  /** @type {string[]} */
   const missing = [];
 
   for (const [slug, paths] of Object.entries(manifest.pages)) {

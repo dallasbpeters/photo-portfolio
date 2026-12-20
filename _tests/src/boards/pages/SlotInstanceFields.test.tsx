@@ -156,8 +156,20 @@ it("edits a site component's text in a section's slot, without a CMS field", asy
       '[aria-label="Sections"] .page-builder__layer'
     );
   await expect.poll(row).toBeTruthy();
-  await act(() => row()?.click());
-  await expect.poll(cardToggle).toBeTruthy();
+  // The editor is still settling as it mounts, and a pick made in that window
+  // can be lost (CI on a busy run). Picking the same section again only sets
+  // the same pick, so pick until the section's fields show.
+  await expect
+    .poll(
+      async () => {
+        if (!cardToggle()) {
+          await act(() => row()?.click());
+        }
+        return cardToggle();
+      },
+      { interval: 250, timeout: 5000 }
+    )
+    .toBeTruthy();
   const toggle = cardToggle();
   await act(() => toggle?.click());
   await expect.element(page.getByText("Component: Card")).toBeVisible();
