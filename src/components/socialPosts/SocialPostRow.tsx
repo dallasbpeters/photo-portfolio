@@ -201,8 +201,11 @@ export function SocialPostRow({
             boardTitle={board.title}
             canOpenBoard={Boolean(onRemove)}
             items={items}
+            kitId={kitId}
+            lostFrameId={post.frameId}
             onReconnect={(frameId) => onChange({ ...post, frameId })}
             taken={taken}
+            wires={board.wires ?? []}
           />
         ) : null}
         <div className="social-row__field">
