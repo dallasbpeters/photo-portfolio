@@ -53,6 +53,11 @@ export const MOTION_FOR: Record<string, StudioMotion> = {
   mesh: { build: "none", drift: false, sway: [{ by: 12, key: "scale" }] },
   mosaic: { build: "across", drift: false, sway: [] },
   pattern: { build: "across", drift: false, sway: [{ by: 8, key: "angle" }] },
+  "pixel-cloud": {
+    build: "across",
+    drift: false,
+    sway: [{ by: 8, key: "amount" }],
+  },
   "pixel-field": {
     build: "across",
     drift: true,

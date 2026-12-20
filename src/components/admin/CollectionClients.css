@@ -64,3 +64,41 @@
   align-items: center;
   font-size: var(--text-sm);
 }
+
+/* The picture tools of a brand's clients, or of one client (ClientTools.tsx). */
+.client-tools-pick {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 4);
+  margin: 0;
+  border: 0;
+}
+
+.client-tools-pick__legend {
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.client-tools-pick__actions {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  justify-content: flex-end;
+}
+
+.client-tools-pick__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.client-tools-pick__tool {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}

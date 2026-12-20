@@ -32,7 +32,11 @@
 
 .sortable__gap {
   background: color-mix(in oklch, var(--review-accent, #fff) 18%, transparent);
-  border: 2px dashed var(--review-accent, rgb(255 255 255 / 0.6));
+  border: 2px dashed
+    var(
+      --review-accent,
+      color-mix(in oklch, var(--admin-ink, #fff) 60%, transparent)
+    );
   border-radius: var(--radius-md);
 }
 
@@ -43,14 +47,14 @@
   justify-content: center;
   width: calc(var(--spacing) * 7);
   height: calc(var(--spacing) * 8);
-  color: rgb(255 255 255 / 0.5);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 50%, transparent);
   touch-action: none;
   cursor: grab;
   border-radius: var(--radius-sm);
 }
 
 .sortable__handle:hover {
-  color: rgb(255 255 255 / 0.9);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 90%, transparent);
 }
 
 .sortable__handle:focus-visible {

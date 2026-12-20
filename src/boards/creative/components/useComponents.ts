@@ -303,11 +303,20 @@ export const useComponents = ({
       if (!component) {
         return;
       }
-      const layers = expandInstance(item, component).map((l, k) => ({
-        ...l,
-        id: newItemId(),
+      const expanded = expandInstance(item, component);
+      const ids = new Map(expanded.map((layer) => [layer.id, newItemId()]));
+      const layers = expanded.map((layer, k) => ({
+        ...layer,
+        config: layer.config
+          ? stackChildrenAs(layer.config, (id) => ids.get(id))
+          : null,
+        id: ids.get(layer.id) ?? newItemId(),
         z: item.z + k * 0.001,
       }));
+      if (layers.length === 0) {
+        toast.error("This component has no layers to detach.");
+        return;
+      }
       onChange([...latest.current.filter((i) => i.id !== item.id), ...layers]);
       select(layers.map((l) => l.id));
     },

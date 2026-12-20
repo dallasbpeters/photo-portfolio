@@ -35,6 +35,12 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
     label: "No dot on the bracketed i",
     type: "checkbox",
   },
+  {
+    default: false,
+    key: "dotlessAll",
+    label: "No dot on any i",
+    type: "checkbox",
+  },
   { default: "skai", key: "rest", label: "After them", type: "text" },
   {
     default: 100,

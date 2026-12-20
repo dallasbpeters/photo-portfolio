@@ -1,11 +1,11 @@
 import { LogOut } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
-import { ClientPortal } from "../components/admin/ClientPortal";
+import { AdminThemeToggle } from "../components/admin/AdminThemeToggle";
 import { ClientSignIn } from "../components/admin/ClientSignIn";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
-import { MemberBoards } from "../components/admin/MemberBoards";
+import { ClientArea } from "../components/client/ClientArea";
 import { Button } from "../components/ui/button";
 import { clientAuthApi } from "../services/clientAuthService";
 import { authStorage } from "../services/portfolioService";
@@ -28,7 +28,9 @@ export function SharedPage() {
   const [state, setState] = useState<State>(() =>
     authStorage.getToken() ? "checking" : "out"
   );
-  const [shared, setShared] = useState(0);
+  // The admin opens it for one brand, to see what its clients see.
+  const [search] = useSearchParams();
+  const preview = search.get("kit");
 
   const check = useCallback(() => {
     sharingApi
@@ -63,6 +65,7 @@ export function SharedPage() {
             <Link className="quiet-link admin-page__back" to="/">
               Back to site
             </Link>
+            <AdminThemeToggle />
             {state === "client" ? (
               <Button onClick={signOut} type="button" variant="ghost">
                 <LogOut aria-hidden size={16} />
@@ -79,13 +82,18 @@ export function SharedPage() {
               Something is taking a long time. Hunting for what that might be...
             </p>
           ) : null}
-          {state === "client" ? (
-            <div className="admin-page__member">
-              <ClientPortal onCount={setShared} />
-              <MemberBoards quietWhenEmpty={shared > 0} />
+          {state === "client" ? <ClientArea /> : null}
+          {state === "admin" && preview ? (
+            <div className="admin-page__preview">
+              <p className="admin-page__note">
+                You're looking at this as the admin. A client sees this brand
+                the same way, with their own recipes and shared collections.{" "}
+                <Link to="/admin/brand-kits">Back to brand kits</Link>
+              </p>
+              <ClientArea preview={preview} />
             </div>
           ) : null}
-          {state === "admin" ? (
+          {state === "admin" && !preview ? (
             <p className="admin-gate__note">
               You're signed in as the admin. Clients see their shared work here.{" "}
               <Link to="/admin">Go to the admin</Link>

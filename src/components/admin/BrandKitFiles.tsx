@@ -15,6 +15,12 @@ import { optimizedImageSrc } from "../OptimizedImage";
 /** As many as a glance takes in; the Library has the rest. */
 const SHOWN = 24;
 
+/**
+ * The smallest width the site's image service gives (vercel.json, images.sizes).
+ * A width not on that list is refused, and the picture shows as broken.
+ */
+const THUMB_WIDTH = 256;
+
 export function BrandKitFiles({ kitId }: { kitId: string }) {
   const tag = brandTag(kitId);
   const { data, error, isLoading } = useSWR(
@@ -54,17 +60,33 @@ export function BrandKitFiles({ kitId }: { kitId: string }) {
       </p>
       {files.length > 0 ? (
         <div className="brand-kit__library">
-          {files.slice(0, SHOWN).map((asset) => (
-            <img
-              alt={asset.alt ?? ""}
-              height={96}
-              key={asset.url}
-              loading="lazy"
-              src={optimizedImageSrc(asset.url, 192)}
-              title={asset.title}
-              width={96}
-            />
-          ))}
+          {files
+            .slice(0, SHOWN)
+            .map((asset) =>
+              asset.kind === "video" ? (
+                <video
+                  aria-label={asset.title}
+                  height={96}
+                  key={asset.url}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  src={asset.url}
+                  title={asset.title}
+                  width={96}
+                />
+              ) : (
+                <img
+                  alt={asset.alt ?? ""}
+                  height={96}
+                  key={asset.url}
+                  loading="lazy"
+                  src={optimizedImageSrc(asset.url, THUMB_WIDTH)}
+                  title={asset.title}
+                  width={96}
+                />
+              )
+            )}
         </div>
       ) : null}
       {collections.length > 0 ? (

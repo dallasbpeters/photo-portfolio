@@ -73,8 +73,8 @@ describe("what Tailwind supplies rather than this file", () => {
   });
 
   it("keeps the custom type scale, which is not Tailwind's", () => {
-    // The app's own scale, as src/index.css declares it. These have to stay
-    // declared or every size in the app falls back to Tailwind's.
+    // These have to stay declared or every size in the app changes. The scale
+    // was tightened: body text is 0.75rem and the bottom step 0.6rem.
     expect(value("--text-xs")).toBe("0.6rem");
     expect(value("--text-base")).toBe("0.75rem");
     expect(value("--text-6xl")).toBe("3.4rem");

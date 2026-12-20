@@ -1,0 +1,101 @@
+/* The kit's icon set: how to add icons, the set's drawing rules, and a tile per icon. */
+.brand-kit-icons__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.brand-kit-icons__field {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.brand-kit-icons__spec {
+  display: grid;
+  grid-template-columns: minmax(10rem, 2fr) repeat(4, minmax(5rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.brand-kit-icons__paste > summary {
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.brand-kit-icons__paste[open] > summary {
+  margin-bottom: 0.5rem;
+}
+
+.brand-kit-icons__code {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: inherit;
+  resize: vertical;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+}
+
+.brand-kit-icons__grid {
+  --brand-kit-icons-accent: var(--primary);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.brand-kit-icons__tile {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  padding: 0.75rem 0.5rem 0.5rem;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.brand-kit-icons__tile > button {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  opacity: 0;
+}
+
+.brand-kit-icons__tile:hover > button,
+.brand-kit-icons__tile:focus-within > button {
+  opacity: 1;
+}
+
+.brand-kit-icons__svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.brand-kit-icons__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.brand-kit-icons__group {
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 40rem) {
+  .brand-kit-icons__spec {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

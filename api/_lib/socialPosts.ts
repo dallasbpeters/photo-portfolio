@@ -310,6 +310,7 @@ export const shown = (row: Row): SocialPost => ({
   error: row.error,
   frameId: row.frameId,
   id: row.id,
+  imageUrl: row.imageUrl,
   kind: row.postKind,
   network: row.network,
   postUrl: row.postUrl,

@@ -9,6 +9,12 @@ import {
 import { useTagLabel } from "../../hooks/useTagLabel";
 import { optimizedImageSrc } from "../OptimizedImage";
 
+/** The tags, by name. Apart, as the names need the kits, which only an admin has. */
+function TileTags({ tags }: { tags: string[] }) {
+  const label = useTagLabel();
+  return <span className="asset-tile__tags">{tags.map(label).join(", ")}</span>;
+}
+
 /** One asset in the library grid: opens on click, selects from its box. */
 export function AssetTile({
   asset,
@@ -26,7 +32,6 @@ export function AssetTile({
   onOpen: () => void;
   onToggle: (event: MouseEvent) => void;
 }) {
-  const label = useTagLabel();
   const className = [
     "asset-tile",
     isSelected ? "asset-tile--selected" : "",
@@ -75,11 +80,7 @@ export function AssetTile({
                 {asset.openComments} open
               </span>
             ) : null}
-            {asset.tags.length > 0 ? (
-              <span className="asset-tile__tags">
-                {asset.tags.map(label).join(", ")}
-              </span>
-            ) : null}
+            {asset.tags.length > 0 ? <TileTags tags={asset.tags} /> : null}
           </span>
         </span>
       </button>

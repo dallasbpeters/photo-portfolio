@@ -33,6 +33,15 @@ const post = async (
   return res;
 };
 
+/** Cut into the batches the server accepts, so any size of selection works. */
+const batchesOf = (urls: string[]): string[][] => {
+  const batches: string[][] = [];
+  for (let i = 0; i < urls.length; i += MAX_BULK) {
+    batches.push(urls.slice(i, i + MAX_BULK));
+  }
+  return batches;
+};
+
 export const assetLibraryApi = {
   /** A new comment (pinned with x, y or at) or a reply (with parentId). */
   addComment: async (comment: {
@@ -107,6 +116,20 @@ export const assetLibraryApi = {
     };
   },
 
+  /** Out of the portfolio and every collection. Boards keep their pictures. */
+  remove: async (urls: string[]): Promise<number> => {
+    let deleted = 0;
+    for (const batch of batchesOf(urls)) {
+      // biome-ignore lint/performance/noAwaitInLoops: one at a time, so a failure stops the rest
+      const res = await post(
+        { action: "assets.delete", urls: batch },
+        "Could not delete"
+      );
+      deleted += ((await res.json()) as { deleted: number }).deleted;
+    }
+    return deleted;
+  },
+
   resolveComment: async (id: string, resolved: boolean): Promise<void> => {
     await post(
       { action: "assets.resolveComment", id, resolved },
@@ -139,12 +162,8 @@ export const assetLibraryApi = {
 
   /** Sent in batches the server accepts, so any size of selection saves. */
   update: async (urls: string[], change: AssetChange): Promise<number> => {
-    const batches: string[][] = [];
-    for (let i = 0; i < urls.length; i += MAX_BULK) {
-      batches.push(urls.slice(i, i + MAX_BULK));
-    }
     const counts = await Promise.all(
-      batches.map(async (batch) => {
+      batchesOf(urls).map(async (batch) => {
         const res = await post(
           { action: "assets.update", change, urls: batch },
           "Could not save the change"

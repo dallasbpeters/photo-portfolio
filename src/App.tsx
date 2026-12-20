@@ -88,6 +88,9 @@ const DesktopSignInPage = lazyRoute(() =>
     default: m.DesktopSignInPage,
   }))
 );
+const ResumePage = lazyRoute(() =>
+  import("./pages/ResumePage").then((m) => ({ default: m.ResumePage }))
+);
 const ProposalPage = lazyRoute(() =>
   import("./pages/ProposalPage").then((m) => ({ default: m.ProposalPage }))
 );
@@ -148,6 +151,7 @@ export default function App() {
               <Route element={<ResetPasswordPage />} path="/reset-password" />
               {/* What a client sees: their shared work, never the admin. */}
               <Route element={<SharedPage />} path="/shared" />
+              <Route element={<BrandGuidePage />} path="/shared/brand/:kitId" />
               {/* The desktop app's Google sign-in, opened in the browser. */}
               <Route element={<DesktopSignInPage />} path="/desktop-signin" />
               <Route element={<PhotoPage />} path="/photo/:id" />
@@ -183,6 +187,8 @@ export default function App() {
               {/* Its own prefix, so a proposal's address can never shadow a
                 CMS page or the admin. */}
               <Route element={<ProposalPage />} path="/proposal/:slug" />
+              {/* A resume at its own address (config/resume.ts). */}
+              <Route element={<ResumePage />} path="/resume/:slug" />
               <Route element={<ReviewPage />} path="/review/:slug" />
               <Route element={<SocialPackPage />} path="/pack/:token" />
               <Route element={<GalleryPage />} path="/gallery/:token" />

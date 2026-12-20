@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSql } from "../_lib/db.js";
 import { handleRpc, keyMatches, type RpcResponse } from "../_lib/mcp.js";
 import { SITE_TOOLS } from "../_lib/mcpTools.js";
+import { withRequestIdentity } from "../_lib/requestIdentity.js";
 
 /**
  * The site as a Claude connector (Model Context Protocol, Streamable HTTP,
@@ -38,7 +39,7 @@ const parse = (body: unknown): unknown => {
   return body ?? null;
 };
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+const serve = async (req: VercelRequest, res: VercelResponse) => {
   res.setHeader("Cache-Control", "no-store");
   if (!keyMatches(presentedKey(req), process.env.MCP_ACCESS_TOKEN)) {
     return res.status(401).json({ error: "Unauthorized" });
@@ -80,4 +81,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(202).end();
   }
   return res.status(200).json(batch ? responses : responses[0]);
+};
+
+/*
+ * Wrapped so tools that ask Claude (look_at_picture) can reach it with this
+ * request's Vercel identity. Without it they only worked on an instance that
+ * still held a token another route had traded for. See withRequestIdentity.
+ */
+export default function handler(req: VercelRequest, res: VercelResponse) {
+  return withRequestIdentity(req.headers, () => serve(req, res));
 }

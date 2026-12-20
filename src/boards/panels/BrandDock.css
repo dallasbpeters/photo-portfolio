@@ -86,7 +86,7 @@
   outline: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 10%, transparent);
   outline-offset: -1px;
-  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  background: color-mix(in oklch, var(--color-board-ink) 25%, transparent);
   border-radius: var(--radius-md);
 
   & img {
@@ -165,4 +165,55 @@
   text-align: start;
   white-space: nowrap;
   background: color-mix(in oklch, #000 55%, transparent);
+}
+
+.brand-dock__label-row {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: calc(var(--spacing) * 1.5);
+
+  & .brand-dock__label {
+    margin-bottom: 0;
+  }
+}
+
+.brand-dock__switch {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+}
+
+.brand-dock__switch-option {
+  padding-block: calc(var(--spacing) * 0.5);
+  font-size: var(--text-micro-xs, 0.6875rem);
+  color: inherit;
+  opacity: 0.6;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &[aria-pressed="true"] {
+    box-shadow: inset 0 calc(var(--border-hairline) * -2) 0 currentColor;
+    opacity: 1;
+  }
+}
+
+.brand-dock__grid--icons {
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--spacing);
+}
+
+.brand-dock__tile--icon {
+  cursor: grab;
+
+  & img {
+    padding: calc(var(--spacing) * 1.5);
+    object-fit: contain;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
 }

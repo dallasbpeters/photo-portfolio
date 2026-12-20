@@ -90,6 +90,9 @@ export default defineConfig({
       // Every icon the site's picker offers, read from the map so the list
       // can never fall out of step with it.
       ...ICON_MAP_IMPORTS,
+      // Turns a font into WOFF2 for the outlined-type tests; found mid-run
+      // otherwise, which reloads the browser and fails whichever test is loading.
+      "wawoff2",
     ],
   },
   // Tailwind must run here too. A test that asks what sits under the pointer

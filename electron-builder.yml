@@ -36,7 +36,7 @@ mac:
 # update.electronjs.org reads (electron/updates.mjs).
 publish:
   provider: github
-  owner: Dallas-Peters-Design-Co
+  owner: dallasbpeters
   repo: photo-portfolio
   releaseType: release
 npmRebuild: false

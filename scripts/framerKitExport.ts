@@ -27,6 +27,7 @@ import {
 import { INLINE_RUNTIME, inlineStyles } from "./framerKitInline.js";
 import { lookOf } from "./framerKitLook.js";
 import { withoutBaseUi } from "./framerKitNative.js";
+import { tableData } from "./framerKitTable.js";
 
 interface KitFile {
   doc: {
@@ -65,6 +66,44 @@ const HUGS = new Set([
   "tooltip",
 ]);
 
+/**
+ * The size a component has when it is first put on Framer's canvas, by kind:
+ * width, then height. Framer reads it from the comment above the component.
+ * With none, every component starts as the same small box, whatever it is.
+ */
+const INTRINSIC: Record<string, [number, number]> = {
+  accordion: [420, 48],
+  alert: [420, 56],
+  avatar: [36, 36],
+  badge: [64, 20],
+  button: [120, 36],
+  buttonGroup: [240, 36],
+  card: [320, 160],
+  checkbox: [180, 20],
+  dialog: [420, 220],
+  divider: [320, 1],
+  group: [320, 44],
+  icon: [24, 24],
+  input: [280, 36],
+  label: [80, 16],
+  link: [80, 20],
+  menu: [200, 40],
+  navbar: [960, 56],
+  panel: [320, 240],
+  progress: [240, 8],
+  select: [240, 36],
+  skeleton: [240, 16],
+  table: [640, 160],
+  tabs: [360, 40],
+  tag: [80, 20],
+  text: [320, 40],
+  textarea: [320, 96],
+  toast: [320, 48],
+  tooltip: [120, 28],
+  upload: [360, 140],
+};
+const INTRINSIC_OTHER: [number, number] = [320, 48];
+
 const SIGNATURE = /export function (\w+)\(\{([\s\S]*?)\}: \w+Props\)/;
 const PROPS = /interface \w+Props \{([\s\S]*?)\n\}/;
 const PROPS_TYPE = /type \w+Props = \{([^\n]*)\};/;
@@ -76,8 +115,15 @@ const SPACES = / /g;
 const CAMEL = /([a-z])([A-Z])/g;
 const FIRST = /^./;
 
-/** The kit's Google faces, loaded with the component: Framer has no kit. */
-const fontImport = (): string => {
+/**
+ * The address of the kit's Google faces: Framer has no kit.
+ *
+ * Each component adds one link for it to the page, and only when no other
+ * component has. Before, every instance had its own @import: a page with
+ * two hundred kit components loaded the same stylesheet two hundred times,
+ * and Framer's canvas, which draws every page at once, slowed to a stop.
+ */
+const fontAddress = (): string => {
   const families = (kit.doc.typefaces ?? []).flatMap((face) => {
     const family = GOOGLE.exec(face.ref ?? "")?.[1];
     if (!family) {
@@ -87,7 +133,7 @@ const fontImport = (): string => {
     return [`family=${family.replace(SPACES, "+")}:wght@${weights.join(";")}`];
   });
   return families.length
-    ? `@import url("https://fonts.googleapis.com/css2?${families.join("&")}&display=swap");\n`
+    ? `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`
     : "";
 };
 
@@ -157,7 +203,7 @@ const controlOf = (
   if (type.includes("=>")) {
     return `{ type: ControlType.EventHandler, ${about} }`;
   }
-  if (type === "React.ReactNode" || type === "ReactNode") {
+  if (NODE_TYPES.has(type)) {
     // Words typed in the panel; a layer cannot be passed where words go.
     return typeof fallback === "string" || fallback === undefined
       ? plain("String", ", displayTextArea: true")
@@ -209,6 +255,9 @@ function descriptionOf(prop: string): string {
 /** The control that carries a component's words: `children` is Framer's. */
 const TEXT_PROP = "text";
 
+/** Props that take layers in code and words in Framer's panel. */
+const NODE_TYPES = new Set(["React.ReactNode", "ReactNode"]);
+
 /** Props the panel does not offer: Framer's own, or held by the component. */
 const NO_CONTROL = new Set(["className", "open"]);
 
@@ -219,6 +268,32 @@ const propsOf = (tsx: string): [string, string][] => {
     .map((line) => PROP_LINE.exec(`${line.trim()};`))
     .filter((found): found is RegExpExecArray => found !== null)
     .map((found) => [found[1], found[2]]);
+};
+
+/**
+ * A table's sample rows are fixed markup; in Framer they come from the panel.
+ * Any other kind passes through as it is.
+ */
+const withTableData = (
+  kind: string,
+  name: string,
+  body: string,
+  warnings: string[]
+): { body: string; controls: string[]; warnings: string[] } => {
+  if (kind !== "table") {
+    return { body, controls: [], warnings };
+  }
+  const table = tableData(body);
+  return table
+    ? { body: table.code, controls: table.controls, warnings }
+    : {
+        body,
+        controls: [],
+        warnings: [
+          ...warnings,
+          `${name}: its rows could not be read, so it has no row controls`,
+        ],
+      };
 };
 
 /** The component's source as a Framer code component. */
@@ -234,13 +309,20 @@ const framerCode = (
   const defaults = defaultsOf(SIGNATURE.exec(native)?.[2] ?? "");
   const controls: string[] = [];
   let hasText = false;
+  const look = lookOf(kind, inlined.rootStyle, inlined.rootHover);
+  /** Props typed as words in the panel where the kit's own start is drawn. */
+  const drawn: string[] = [];
   if (propsOf(native).some(([prop]) => prop === TEXT_PROP)) {
     throw new Error(`${source.name} has a prop named ${TEXT_PROP} already`);
   }
   for (const [prop, type] of propsOf(native)) {
-    const control = NO_CONTROL.has(prop)
-      ? null
-      : controlOf(prop, type, defaults.get(prop));
+    const control =
+      NO_CONTROL.has(prop) || look.props.includes(prop)
+        ? null
+        : controlOf(prop, type, defaults.get(prop));
+    if (control && NODE_TYPES.has(type) && prop !== "children") {
+      drawn.push(prop);
+    }
     if (control) {
       // Framer keeps `children` for the layers put inside a component, and
       // gives a code component its own value there. A control of that name
@@ -251,25 +333,39 @@ const framerCode = (
       hasText ||= prop === "children";
     }
   }
-  const look = lookOf(kind, inlined.rootStyle, inlined.rootHover);
-  const body = inlined.tsx
+  const plain = inlined.tsx
     .replace(CSS_IMPORT, "")
     .replace(TYPE_REACT, "")
     // One component for Framer's Insert panel: the wrapper, which has the controls.
     .replace(`export function ${source.name}(`, `function ${source.name}(`)
     .trimEnd();
-  const css = `${fontImport()}${inlined.leftover}`
+  const tabled = withTableData(kind, source.name, plain, inlined.warnings);
+  const { body, warnings } = tabled;
+  controls.push(...tabled.controls);
+  const fonts = fontAddress();
+  const css = inlined.leftover
     .replaceAll("\\", "\\\\")
     .replaceAll("`", "\\`")
     .replaceAll("${", "\\${");
   const hug = HUGS.has(kind);
+  const [width, height] = INTRINSIC[kind] ?? INTRINSIC_OTHER;
   const code = `// Made from the ${kit.name} brand kit (${kind}: ${styleName}). Do not edit:
 // change the kit and sync again.
 import * as React from "react"
 import { addPropertyControls, ControlType } from "framer"
 
-// The kit's fonts, and the few rules a style attribute cannot say.
+// The few rules a style attribute cannot say.
 const KIT_CSS = \`${css}\`
+
+// The kit's fonts: one link for the page, however many kit components it has.
+const KIT_FONTS = ${JSON.stringify(fonts)}
+if (KIT_FONTS && typeof document !== "undefined" && !document.querySelector('link[data-kit-fonts="' + KIT_FONTS + '"]')) {
+    const link = document.createElement("link")
+    link.rel = "stylesheet"
+    link.href = KIT_FONTS
+    link.setAttribute("data-kit-fonts", KIT_FONTS)
+    document.head.appendChild(link)
+}
 
 ${body}
 
@@ -280,6 +376,8 @@ ${INLINE_RUNTIME}
 /**
  * ${styleName} ${kind}, from the ${kit.name} brand kit.
  *
+ * @framerIntrinsicWidth ${width}
+ * @framerIntrinsicHeight ${height}
  * @framerSupportedLayoutWidth ${hug ? "auto" : "any-prefer-fixed"}
  * @framerSupportedLayoutHeight auto
  */
@@ -290,10 +388,10 @@ export default function ${source.name}Framer(props: any) {
     let as: any
     // Props the wrapper gives the component itself: an icon made here.
     const inner: any = {}
-${hasText ? `    // The words, from the Text control: Framer holds \`children\` for itself.\n    inner.children = props.${TEXT_PROP} === undefined ? undefined : props.${TEXT_PROP}\n` : ""}${look.lines.map((line) => `    ${line}`).join("\n")}
+${hasText ? `    // The words, from the Text control: Framer holds \`children\` for itself.\n    inner.children = props.${TEXT_PROP} === undefined ? undefined : props.${TEXT_PROP}\n` : ""}${drawn.length ? `    // Framer gives an empty control "", not nothing: the kit's own start\n    // would be gone, and an accordion would open onto nothing.\n${drawn.map((prop) => `    if (props.${prop} === "") inner.${prop} = undefined`).join("\n")}\n` : ""}${look.lines.map((line) => `    ${line}`).join("\n")}
     return (
         <KitOverride.Provider value={{ as, attrs, hover, style }}>
-            <style>{KIT_CSS}</style>
+            {KIT_CSS.trim() ? <style>{KIT_CSS}</style> : null}
             <${source.name} {...props} {...inner} />
         </KitOverride.Provider>
     )
@@ -303,7 +401,7 @@ addPropertyControls(${source.name}Framer, {
 ${[...controls, ...look.controls].join("\n")}
 })
 `;
-  return { code, warnings: inlined.warnings };
+  return { code, warnings };
 };
 
 /** Hugeicons by name, when the set can be read here; else icons by name stay out. */

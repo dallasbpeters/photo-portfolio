@@ -150,19 +150,14 @@ function MenuPreview({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={
-          <button
-            className="concept-menu-trigger"
-            style={{
-              ...style,
-              alignItems: "center",
-              cursor: "pointer",
-              display: "inline-flex",
-              gap: Math.round(element.fontSize * 0.4),
-            }}
-            type="button"
-          />
-        }
+        look="concept"
+        style={{
+          ...style,
+          alignItems: "center",
+          cursor: "pointer",
+          display: "inline-flex",
+          gap: Math.round(element.fontSize * 0.4),
+        }}
       >
         {text}
         <ChevronDown aria-hidden size={element.fontSize} />
@@ -540,7 +535,6 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
 }
 
 /** An element as a concept draws it, with its hover look when it has one. */
-
 export function ReviewConceptElementView({
   element,
   fillGroup = false,

@@ -7,6 +7,7 @@ import { KIT_APPS } from "../../config/kitApps.js";
 import {
   downloadDesignMd,
   GuideBarActions,
+  type GuideFor,
   GuideSocialSection,
 } from "../components/brandGuide/GuideAdmin";
 import { ColorHub } from "../components/brandGuide/GuideColor";
@@ -22,6 +23,7 @@ import {
 } from "../components/brandGuide/GuideGuidelines";
 import { GuideHero } from "../components/brandGuide/GuideHero";
 import { sectionHasSlots } from "../components/brandGuide/GuideHub";
+import { IconsSection } from "../components/brandGuide/GuideIcons";
 import {
   DownloadsHub,
   ImageryHub,
@@ -63,6 +65,7 @@ const LIGHT_LOGO = /light/i;
 
 /** The page in three parts, each listing its sections in reading order. */
 const guideParts = (
+  hasIcons: boolean,
   hasShaders: boolean,
   hasPages: boolean,
   hasMotion: boolean,
@@ -91,6 +94,7 @@ const guideParts = (
       { id: "logo", label: "Logo" },
       { id: "type", label: "Typography" },
       { id: "color", label: "Color" },
+      ...(hasIcons ? [{ id: "icons", label: "Icons" }] : []),
       { id: "imagery", label: "Imagery" },
       ...(hasShaders ? [{ id: "shaders", label: "Shaders" }] : []),
       ...(hasMotion ? [{ id: "motion", label: "Motion" }] : []),
@@ -112,8 +116,54 @@ const guideParts = (
   },
 ];
 
+/** Where the bar's arrow goes: the admin's kits, the client's page, nowhere. */
+const backOf = (authed: boolean, client: boolean) => {
+  if (client) {
+    return { label: "Your page", to: "/shared" };
+  }
+  return authed ? { label: "Brand kits", to: "/admin/brand-kits" } : null;
+};
+
+/** Why there is no guide here, and where to go instead. */
+function GuideProblem({
+  authed,
+  client,
+}: {
+  authed: boolean;
+  client: boolean;
+}) {
+  if (client) {
+    return (
+      <div className="guide guide--message">
+        <p>This brand isn't shared with you.</p>
+        <Link to="/shared">Back to your page</Link>
+      </div>
+    );
+  }
+  return authed ? (
+    <div className="guide guide--message">
+      <p>This brand kit couldn't be loaded.</p>
+      <Link to="/admin/brand-kits">Back to brand kits</Link>
+    </div>
+  ) : (
+    <div className="guide guide--message">
+      <p>This brand guide isn't shared publicly.</p>
+      <Link to="/admin">Sign in</Link>
+    </div>
+  );
+}
+
+/** Who the guide is drawn for. */
+const guideForOf = (authed: boolean, client: boolean): GuideFor => {
+  if (authed) {
+    return "admin";
+  }
+  return client ? "client" : "public";
+};
+
 export function BrandGuidePage() {
-  const { authed, error, kit, missing, mutate, signedIn, slug } = useGuideKit();
+  const { authed, client, error, kit, missing, mutate, signedIn, slug } =
+    useGuideKit();
 
   const doc = kit?.resolvedDoc;
   // Pages whose frames are still on their board (GuideGuidelines.tsx).
@@ -180,17 +230,7 @@ export function BrandGuidePage() {
   }, [ground]);
 
   if (error || missing) {
-    return authed ? (
-      <div className="guide guide--message">
-        <p>This brand kit couldn't be loaded.</p>
-        <Link to="/admin/brand-kits">Back to brand kits</Link>
-      </div>
-    ) : (
-      <div className="guide guide--message">
-        <p>This brand guide isn't shared publicly.</p>
-        <Link to="/admin">Sign in</Link>
-      </div>
-    );
+    return <GuideProblem authed={authed} client={client} />;
   }
   if (!(kit && doc)) {
     return (
@@ -214,6 +254,7 @@ export function BrandGuidePage() {
   } as React.CSSProperties;
 
   const parts = guideParts(
+    Boolean(doc.icons),
     doc.shaders.length > 0,
     hasPages,
     doc.motion.length > 0,
@@ -229,6 +270,7 @@ export function BrandGuidePage() {
         Boolean(KIT_APPS[docsSlugOf(kit.name)]),
     }
   );
+  const guideFor = guideForOf(authed, client);
   const lightLogo =
     doc.logos.find((l) => LIGHT_LOGO.test(l.label)) ?? doc.logos[0];
 
@@ -250,6 +292,7 @@ export function BrandGuidePage() {
           actions={
             <GuideBarActions
               authed={authed}
+              client={client}
               hasPages={hasPages}
               hasPosts={livePosts.length > 0}
               kit={kit}
@@ -258,7 +301,7 @@ export function BrandGuidePage() {
               slug={slug}
             />
           }
-          back={authed}
+          back={backOf(authed, client)}
           logo={lightLogo?.url}
           name={kit.name}
         />
@@ -291,6 +334,7 @@ export function BrandGuidePage() {
           <LogoHub doc={doc} />
           <TypeHub doc={doc} />
           <ColorHub brand={kit.name} doc={doc} />
+          <IconsSection set={doc.icons} />
           <ImageryHub doc={doc} />
           {doc.shaders.length > 0 ? (
             <section className="guide-sec" id="shaders">
@@ -346,7 +390,7 @@ export function BrandGuidePage() {
           <DownloadsHub
             brand={kit.name}
             doc={doc}
-            onDesignMd={() => void downloadDesignMd(kit.id, !authed)}
+            onDesignMd={() => void downloadDesignMd(kit.id, guideFor)}
           />
 
           {authed ? (

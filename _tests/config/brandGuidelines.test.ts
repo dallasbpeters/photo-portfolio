@@ -32,6 +32,14 @@ it("keeps well-formed fields and drops the rest", () => {
   expect(g.headlines).toEqual(["one"]);
 });
 
+it("keeps the artwork rules, trimmed", () => {
+  const g = sanitizeGuidelines({
+    artwork: "  Square cells only.\n\nOne edge.  ",
+  });
+  expect(g.artwork).toBe("Square cells only.\n\nOne edge.");
+  expect(sanitizeGuidelines({ artwork: 3 }).artwork).toBe("");
+});
+
 it("reports whether a kit actually states guidelines", () => {
   expect(hasGuidelines(EMPTY_GUIDELINES)).toBe(false);
   expect(hasGuidelines(sanitizeGuidelines({ story: "A story." }))).toBe(true);

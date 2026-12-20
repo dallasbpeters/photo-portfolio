@@ -30,3 +30,21 @@ it("takes a track off when a post moves to a picture platform", () => {
   });
   expect(moved?.sound).toBeUndefined();
 });
+
+it("moves only a post whose frame is gone, onto a free frame of its board", async () => {
+  const { reconnectRefusal } = await import("../../config/guideSocialPosts.js");
+  const lost = { boardId: "b1", frameId: "gone", platform: "instagram-story" };
+  const other = { boardId: "b1", frameId: "f2", platform: "instagram-story" };
+  const posts = [lost, other] as never;
+  const frames = ["f2", "f3"];
+  expect(reconnectRefusal(lost as never, "f3", frames, posts)).toBeNull();
+  expect(reconnectRefusal(lost as never, "f2", frames, posts)).toContain(
+    "Another post"
+  );
+  expect(reconnectRefusal(lost as never, "f9", frames, posts)).toContain(
+    "isn't on"
+  );
+  expect(reconnectRefusal(other as never, "f3", frames, posts)).toContain(
+    "still on"
+  );
+});

@@ -27,6 +27,20 @@ vi.mock("../../../../src/services/portfolioService", async (orig) => ({
   unsplashApi: { search: vi.fn(), searchPage, trackDownload },
 }));
 
+// The shelf also lists pictures made in this browser, kept in localStorage,
+// which other test files write to as they run alongside this one. Here the
+// shelf is the board's pictures alone, so a picture another file just made
+// can't add a "This board" tab or a tile.
+vi.mock("../../../../src/boards/studio/imageShelf", async (orig) => {
+  const real =
+    await orig<typeof import("../../../../src/boards/studio/imageShelf")>();
+  const { useContext } = await import("react");
+  return {
+    ...real,
+    useImageShelf: () => [...useContext(real.BoardImagesContext)],
+  };
+});
+
 const { BrandImagePicker } = await import(
   "../../../../src/components/admin/BrandImagePicker"
 );

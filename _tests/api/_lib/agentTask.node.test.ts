@@ -1,7 +1,11 @@
 import { expect, it } from "vitest";
-import { reportOf, taskPrompt } from "../../../api/_lib/agentTask";
+import { isLastStep, reportOf, taskPrompt } from "../../../api/_lib/agentTask";
 import { SITE_TOOLS } from "../../../api/_lib/mcpTools";
-import { isTaskSkill } from "../../../config/assetSkills";
+import {
+  isTaskSkill,
+  TASK_MAX_STEPS,
+  TASK_SPEND_CENTS,
+} from "../../../config/assetSkills";
 
 /** A task skill: told what to do, with every tool the MCP has. */
 
@@ -57,4 +61,14 @@ it("reports what a run did even when it stopped before writing a report", () => 
     "Stopped at its limit before writing a report. It did: read_board, add_page_section ×2."
   );
   expect(reportOf("  ", [])).toContain("before doing anything");
+});
+
+it("keeps the last step for the report, by count or by money", () => {
+  expect(isLastStep(0, 0)).toBe(false);
+  expect(isLastStep(TASK_MAX_STEPS - 2, 0)).toBe(false);
+  expect(isLastStep(TASK_MAX_STEPS - 1, 0)).toBe(true);
+  // One costly step can pass the whole limit: the report step still comes.
+  expect(isLastStep(8, TASK_SPEND_CENTS - 15)).toBe(true);
+  expect(isLastStep(8, TASK_SPEND_CENTS + 40)).toBe(true);
+  expect(isLastStep(8, TASK_SPEND_CENTS - 16)).toBe(false);
 });

@@ -1,4 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react";
+import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -26,6 +27,7 @@ export function AssetBulkBar({
   onAddToCollection,
   onChange,
   onClear,
+  onDelete,
   onExport,
   onRan,
   onShare,
@@ -37,6 +39,8 @@ export function AssetBulkBar({
   onAddToCollection: (id: string) => void;
   onChange: (change: AssetChange) => void;
   onClear: () => void;
+  /** Asks first, then deletes everything selected. */
+  onDelete: () => void;
   /** Saves the selected files to this computer (assetExport.ts). */
   onExport: () => Promise<void>;
   /** After a skill has run: the library read again, with its results. */
@@ -200,6 +204,10 @@ export function AssetBulkBar({
       </Button>
       <Button onClick={onShare} size="sm" type="button" variant="outline">
         Share with a client
+      </Button>
+      <Button onClick={onDelete} size="sm" type="button" variant="outline">
+        <HugeiconsIcon icon={Delete02Icon} />
+        Delete
       </Button>
       <Button onClick={onClear} size="sm" variant="ghost">
         Clear

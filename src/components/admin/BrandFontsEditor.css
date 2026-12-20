@@ -7,9 +7,9 @@
 .brand-fonts__chip {
   padding: calc(var(--spacing) * 0.75) calc(var(--spacing) * 2.5);
   font-size: var(--text-xs);
-  color: color-mix(in oklch, #fff 70%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 70%, transparent);
   border: var(--border-hairline) solid
-    color-mix(in oklch, #fff 15%, transparent);
+    color-mix(in oklch, var(--admin-ink, #fff) 15%, transparent);
   border-radius: var(--radius-pill);
 }
 
@@ -40,7 +40,7 @@
 }
 
 .brand-fonts__result:hover:not(:disabled) {
-  background: color-mix(in oklch, #fff 6%, transparent);
+  background: color-mix(in oklch, var(--admin-ink, #fff) 6%, transparent);
 }
 
 .brand-fonts__result:disabled {
@@ -59,7 +59,7 @@
 .brand-fonts__meta {
   flex: none;
   font-size: var(--text-xs);
-  color: color-mix(in oklch, #fff 50%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 50%, transparent);
 }
 
 .brand-fonts__face {
@@ -92,7 +92,7 @@
 }
 
 .brand-fonts__file:hover {
-  background: color-mix(in oklch, #fff 4%, transparent);
+  background: color-mix(in oklch, var(--admin-ink, #fff) 4%, transparent);
 }
 
 .brand-fonts__file-sample {
@@ -110,7 +110,7 @@
 
 .brand-fonts__file-name small {
   font-size: var(--text-xs);
-  color: color-mix(in oklch, #fff 55%, transparent);
+  color: color-mix(in oklch, var(--admin-ink, #fff) 55%, transparent);
 }
 
 .brand-fonts__weight {

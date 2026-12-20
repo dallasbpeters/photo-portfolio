@@ -25,6 +25,7 @@ const sent = (extra: Partial<SocialPost>): SocialPost => ({
   error: null,
   frameId: "f1",
   id: "s1",
+  imageUrl: "",
   kind: "instagram-post",
   network: "instagram",
   postUrl: null,

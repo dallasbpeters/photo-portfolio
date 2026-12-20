@@ -9,12 +9,8 @@ import {
 import { rect, setText } from "./layoutKit";
 import { rolesOf } from "./layoutRoles";
 import type { LayoutKit } from "./layoutTool";
-import {
-  cardBack,
-  cardFront,
-  letterhead,
-  type PrintWords,
-} from "./printLayouts";
+import { cardBack, cardFront, type PrintWords } from "./printLayouts";
+import { letterhead } from "./printLetter";
 import { PRINT_PARAMS, PRINT_SECTIONS } from "./printParams";
 import { raw, shifted } from "./tape";
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import { Admin, AdminGate } from "../components/Admin";
+import { AdminThemeToggle } from "../components/admin/AdminThemeToggle";
 import { AgentsPanel } from "../components/admin/AgentsPanel";
 import { AssetLibrary } from "../components/admin/AssetLibrary";
 import { BoardsPanel } from "../components/admin/BoardsPanel";
@@ -20,6 +21,8 @@ import { NotificationBell } from "../components/admin/NotificationBell";
 import { PagesPanel } from "../components/admin/PagesPanel";
 import { PeoplePanel } from "../components/admin/PeoplePanel";
 import { ProposalsPanel } from "../components/admin/ProposalsPanel";
+import { RecipesPanel } from "../components/admin/RecipesPanel";
+import { ResumesPanel } from "../components/admin/ResumesPanel";
 import { ReviewsPanel } from "../components/admin/ReviewsPanel";
 import { ScriptKey } from "../components/admin/ScriptKey";
 import { SiteSettingsPanel } from "../components/admin/SiteSettingsPanel";
@@ -74,12 +77,14 @@ const SECTIONS = [
   { end: false, label: "Library", to: "/admin/library" },
   { end: false, label: "Agents", to: "/admin/agents" },
   { end: false, label: "Canvas", to: "/admin/boards" },
+  { end: false, label: "Recipes", to: "/admin/recipes" },
   { end: false, label: "Frames", to: "/admin/frames" },
   { end: false, label: "Collections", to: "/admin/collections" },
   { end: false, label: "Brand kits", to: "/admin/brand-kits" },
   { end: false, label: "Lightroom", to: "/admin/lightroom" },
   { end: false, label: "Pages", to: "/admin/pages" },
   { end: false, label: "Proposals", to: "/admin/proposals" },
+  { end: false, label: "Resumes", to: "/admin/resumes" },
   { end: false, label: "Reviews", to: "/admin/reviews" },
   { end: false, label: "Comments", to: "/admin/comments" },
   { end: false, label: "Invoices", to: "/admin/invoices" },
@@ -188,6 +193,7 @@ export function AdminPage() {
             <Link className="quiet-link admin-page__back" to="/">
               Back to site
             </Link>
+            <AdminThemeToggle />
             {isAuthenticated ? <NotificationBell /> : null}
             {isAuthenticated ? (
               <Button onClick={handleLogout} type="button" variant="ghost">
@@ -229,6 +235,7 @@ export function AdminPage() {
                 <Route element={<BoardsPanel />} path="boards" />
                 <Route element={<AssetLibrary />} path="library" />
                 <Route element={<AgentsPanel />} path="agents" />
+                <Route element={<RecipesPanel />} path="recipes" />
                 <Route element={<FramesInventory />} path="frames" />
                 <Route element={<CollectionsPanel />} path="collections" />
                 <Route element={<BrandKitsPanel />} path="brand-kits" />
@@ -240,6 +247,8 @@ export function AdminPage() {
                 <Route element={<PagesPanel />} path="pages/:slug" />
                 <Route element={<ProposalsPanel />} path="proposals" />
                 <Route element={<ProposalsPanel />} path="proposals/:slug" />
+                <Route element={<ResumesPanel />} path="resumes" />
+                <Route element={<ResumesPanel />} path="resumes/:slug" />
                 <Route element={<ReviewsPanel />} path="reviews" />
                 <Route element={<CommentsPanel />} path="comments" />
                 <Route element={<ReviewsPanel />} path="reviews/:slug" />

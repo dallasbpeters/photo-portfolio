@@ -126,6 +126,14 @@ export function SocialPostsList({
               saveWords ? (edits) => saveWords(post, edits) : undefined
             }
             sounds={sounds}
+            taken={posts
+              .filter(
+                (other) =>
+                  other !== post &&
+                  other.boardId === post.boardId &&
+                  other.platform === post.platform
+              )
+              .map((other) => other.frameId)}
           />
         ))}
       </div>

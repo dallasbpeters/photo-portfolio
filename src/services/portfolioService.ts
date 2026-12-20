@@ -873,6 +873,8 @@ export const pagesApi = {
   create: async (input: {
     title: string;
     slug: string;
+    /** The starting document; the API starts an empty one without it. */
+    content?: unknown;
     icon?: string | null;
     status?: "draft" | "published";
   }): Promise<PageRecord> => {

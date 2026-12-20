@@ -34,10 +34,13 @@ const stored = (tool: string, values: StudioValues) =>
   JSON.stringify({ tool, values });
 
 export function StudioPictureField({
+  editable = false,
   label,
   onChange,
   value,
 }: {
+  /** Its settings are right below it, so no word on where to change them. */
+  editable?: boolean;
   label: string;
   onChange: (next: string) => void;
   value: unknown;
@@ -188,7 +191,7 @@ export function StudioPictureField({
           </Select>
         </div>
       ) : null}
-      {tool ? (
+      {tool && !editable ? (
         <p className="studio__blurb">
           To change this picture, set it in {tool.name}, then come back and pick
           "As you last left it", or save it there and pick it here.

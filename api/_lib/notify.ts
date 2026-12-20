@@ -28,6 +28,7 @@ export type ActivityKind =
   | "proposal.bounced"
   | "proposal.viewed"
   | "proposal.accepted"
+  | "proposal.edited"
   | "invoice.drafted"
   | "invoice.sent"
   | "invoice.paid"

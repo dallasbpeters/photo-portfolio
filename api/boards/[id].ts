@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { MAX_WIRES } from "../../config/canvas.js";
+import { MAX_BOARD_ITEMS, MAX_WIRES } from "../../config/canvas.js";
 import {
   checkWire,
   type GraphItem,
@@ -47,9 +47,6 @@ import { handleSiteDeploy } from "../_lib/siteDeploy.js";
 
 type Sql = ReturnType<typeof getSql>;
 type User = ReturnType<typeof getBearerUser>;
-
-/** Guards a runaway client; a moodboard this size is already unusable. */
-const MAX_ITEMS = 300;
 
 /** A planning board draws on a handful of places, not hundreds. */
 const MAX_SOURCES = 50;
@@ -336,10 +333,10 @@ async function handlePatch(
 
   let parsedItems: IncomingItem[] | null = null;
   if (Array.isArray(body.items)) {
-    if (body.items.length > MAX_ITEMS) {
+    if (body.items.length > MAX_BOARD_ITEMS) {
       return res
         .status(400)
-        .json({ error: `A board is limited to ${MAX_ITEMS} items.` });
+        .json({ error: `A board is limited to ${MAX_BOARD_ITEMS} items.` });
     }
     // Malformed items are dropped rather than failing the save, so one bad
     // entry cannot cost the user the rest of their arrangement.

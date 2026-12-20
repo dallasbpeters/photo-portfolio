@@ -1,0 +1,88 @@
+---
+title: "Animated Avatar"
+description: "The [via]skai brackets drawing themselves in, as an animated avatar."
+keywords: ["framer", "avatar", "brackets", "animation", "logo"]
+---
+
+**File:** `AnimatedAvatar.tsx`
+
+## See it
+
+<Note>
+  This component isn't placed anywhere in the viaskai Framer project yet, so there's no picture of it here. Drop it on a page in Framer to see it.
+</Note>
+
+The two [via]skai brackets, drawn as thick lines that flow into place on a square. The left bracket comes in from the top right, runs along the top, down the side and out along the bottom. The right bracket comes in from the bottom left and does the same the other way round. The second one starts a moment after the first.
+
+It can start when it scrolls into view and play again each time it comes back.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Stroke | `#00ab8b` | The color of the brackets. |
+| Background | `#080b0a` | The color of the square behind them. |
+| Thickness | 20 px | How thick the bracket lines are, 4 to 45. |
+| Trigger | On | Starts when it scrolls into view. |
+| Replay | On | Plays again each time it comes back into view. |
+| Visible % | 0.3 | How much of it must be in view before it starts, 0.1 to 1. |
+| Flow Time | 1.4 s | How long each bracket takes to draw in. |
+| Stagger | 0.2 s | How long the second bracket waits after the first. |
+| Loop | Off | Plays over and over. |
+
+## Code
+
+The whole file, `AnimatedAvatar.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name": "AnimatedAvatar.tsx", "src": "// Get Started: https://framer.com\n\nimport * as React from \"react\"\nimport { addPropertyControls, ControlType } from \"framer\"\nimport { motion } from \"framer-motion\"\n\n/**\n * @framerSupportedLayoutWidth any\n * @framerSupportedLayoutHeight any\n * @framerIntrinsicWidth 200\n * @framerIntrinsicHeight 200\n */\n\ninterface Props {\n    strokeColor: string\n    backgroundColor: string\n    strokeWidth: number\n    duration: number\n    staggerDelay: number\n    triggerOnScroll: boolean\n    playOnce: boolean\n    viewportAmount: number\n    loop: boolean\n    style?: React.CSSProperties\n}\n\nexport default function AnimatedAvatar({\n    strokeColor = \"#00ab8b\",\n    backgroundColor = \"#080b0a\",\n    strokeWidth = 20,\n    duration = 1.4,\n    staggerDelay = 0.2,\n    triggerOnScroll = true,\n    playOnce = true,\n    viewportAmount = 0.3,\n    loop = false,\n    style,\n}: Props) {\n    /**\n     * Left Bracket Track:\n     * Enters from top-right edge (220, 51.1) -> travels left to top-left corner (49.2, 51)\n     * -> goes down to bottom-left corner (49.1, 150.6) -> finishes at bottom-right tip (80.7, 150.7)\n     */\n    const leftTrack = \"220 51.105 49.275 50.963 49.082 150.618 80.657 150.701\"\n    const leftFinalLength = 0.54\n    const leftFinalOffset = 1 - leftFinalLength // 0.46\n\n    /**\n     * Right Bracket Track:\n     * Enters from bottom-left edge (-20, 150.7) -> travels right to bottom-right corner (148, 150.6)\n     * -> goes up to top-right corner (147.8, 51) -> finishes at top-left tip (116.2, 51.1)\n     */\n    const rightTrack =\n        \"-20 150.701 147.996 150.618 147.803 50.963 116.195 51.105\"\n    const rightFinalLength = 0.544\n    const rightFinalOffset = 1 - rightFinalLength // 0.456\n\n    const shapeStyle: React.CSSProperties = {\n        strokeWidth,\n        strokeLinecap: \"butt\",\n        strokeLinejoin: \"miter\",\n        stroke: strokeColor,\n        fill: \"transparent\",\n    }\n\n    const leftTarget = {\n        pathLength: leftFinalLength,\n        pathOffset: leftFinalOffset,\n        opacity: 1,\n    }\n\n    const rightTarget = {\n        pathLength: rightFinalLength,\n        pathOffset: rightFinalOffset,\n        opacity: 1,\n    }\n\n    const viewportConfig = {\n        once: playOnce,\n        amount: viewportAmount,\n    }\n\n    return (\n        <div\n            style={{\n                ...style,\n                width: \"100%\",\n                height: \"100%\",\n                backgroundColor,\n                display: \"flex\",\n                alignItems: \"center\",\n                justifyContent: \"center\",\n                overflow: \"hidden\",\n            }}\n        >\n            <motion.svg\n                viewBox=\"0 0 200 200\"\n                preserveAspectRatio=\"xMidYMid meet\"\n                style={{\n                    width: \"100%\",\n                    height: \"100%\",\n                    display: \"block\",\n                }}\n            >\n                {/* Left Bracket: slides in from top-right edge along the track into `[` */}\n                <motion.polyline\n                    points={leftTrack}\n                    initial={{\n                        pathLength: 0.01,\n                        pathOffset: 0,\n                        opacity: 0,\n                    }}\n                    animate={!triggerOnScroll ? leftTarget : undefined}\n                    whileInView={triggerOnScroll ? leftTarget : undefined}\n                    viewport={viewportConfig}\n                    transition={{\n                        opacity: { duration: 0.05 },\n                        pathLength: {\n                            duration,\n                            ease: [0.22, 1, 0.36, 1],\n                            repeat: loop ? Infinity : 0,\n                            repeatType: \"reverse\",\n                            repeatDelay: 0.6,\n                        },\n                        pathOffset: {\n                            duration,\n                            ease: [0.22, 1, 0.36, 1],\n                            repeat: loop ? Infinity : 0,\n                            repeatType: \"reverse\",\n                            repeatDelay: 0.6,\n                        },\n                    }}\n                    style={shapeStyle}\n                />\n\n                {/* Right Bracket: slides in from bottom-left edge along the track into `]` */}\n                <motion.polyline\n                    points={rightTrack}\n                    initial={{\n                        pathLength: 0.01,\n                        pathOffset: 0,\n                        opacity: 0,\n                    }}\n                    animate={!triggerOnScroll ? rightTarget : undefined}\n                    whileInView={triggerOnScroll ? rightTarget : undefined}\n                    viewport={viewportConfig}\n                    transition={{\n                        opacity: { delay: staggerDelay, duration: 0.05 },\n                        pathLength: {\n                            delay: staggerDelay,\n                            duration,\n                            ease: [0.22, 1, 0.36, 1],\n                            repeat: loop ? Infinity : 0,\n                            repeatType: \"reverse\",\n                            repeatDelay: 0.6,\n                        },\n                        pathOffset: {\n                            delay: staggerDelay,\n                            duration,\n                            ease: [0.22, 1, 0.36, 1],\n                            repeat: loop ? Infinity : 0,\n                            repeatType: \"reverse\",\n                            repeatDelay: 0.6,\n                        },\n                    }}\n                    style={shapeStyle}\n                />\n            </motion.svg>\n        </div>\n    )\n}\n\naddPropertyControls(AnimatedAvatar, {\n    strokeColor: {\n        type: ControlType.Color,\n        title: \"Stroke\",\n        defaultValue: \"#00ab8b\",\n    },\n    backgroundColor: {\n        type: ControlType.Color,\n        title: \"Background\",\n        defaultValue: \"#080b0a\",\n    },\n    strokeWidth: {\n        type: ControlType.Number,\n        title: \"Thickness\",\n        defaultValue: 20,\n        min: 4,\n        max: 45,\n        step: 1,\n        unit: \"px\",\n    },\n    triggerOnScroll: {\n        type: ControlType.Boolean,\n        title: \"Trigger\",\n        defaultValue: true,\n        enabledTitle: \"In View\",\n        disabledTitle: \"On Load\",\n    },\n    playOnce: {\n        type: ControlType.Boolean,\n        title: \"Replay\",\n        defaultValue: true,\n        enabledTitle: \"Once\",\n        disabledTitle: \"Every Time\",\n        hidden: (props) => !props.triggerOnScroll,\n    },\n    viewportAmount: {\n        type: ControlType.Number,\n        title: \"Visible %\",\n        defaultValue: 0.3,\n        min: 0.1,\n        max: 1,\n        step: 0.1,\n        hidden: (props) => !props.triggerOnScroll,\n    },\n    duration: {\n        type: ControlType.Number,\n        title: \"Flow Time\",\n        defaultValue: 1.4,\n        min: 0.3,\n        max: 4,\n        step: 0.1,\n        unit: \"s\",\n    },\n    staggerDelay: {\n        type: ControlType.Number,\n        title: \"Stagger\",\n        defaultValue: 0.2,\n        min: 0,\n        max: 2,\n        step: 0.1,\n        unit: \"s\",\n    },\n    loop: {\n        type: ControlType.Boolean,\n        title: \"Loop\",\n        defaultValue: false,\n        enabledTitle: \"On\",\n        disabledTitle: \"Off\",\n    },\n})\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};

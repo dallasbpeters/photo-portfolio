@@ -1,0 +1,93 @@
+/* The kit's icon set on the guide: a spec line, the rules, then each group
+   as a grid of tiles that copy their SVG. */
+.guide-icons__spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 6);
+  margin: 0 0 calc(var(--spacing) * 4);
+}
+
+.guide-icons__spec div {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.guide-icons__spec dt {
+  font-family: var(--guide-mono-font, ui-monospace, monospace);
+  font-size: 0.75rem;
+  color: var(--guide-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.guide-icons__spec dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.guide-icons__rule {
+  max-width: 44rem;
+  margin: 0 0 calc(var(--spacing) * 3);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.guide-icons__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: calc(var(--spacing) * 3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.guide-icons__tile {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 3);
+  color: var(--guide-ink);
+  text-align: center;
+  cursor: copy;
+  background: var(--guide-surface);
+  border: 1px solid var(--guide-rule);
+  border-radius: calc(var(--spacing) * 2);
+  transition: border-color 0.15s ease;
+}
+
+.guide-icons__tile:hover,
+.guide-icons__tile:focus-visible {
+  border-color: var(--guide-ink);
+}
+
+.guide-icons__svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: calc(var(--spacing) * 2);
+  overflow: visible;
+}
+
+.guide-icons__name {
+  font-family: var(--guide-mono-font, ui-monospace, monospace);
+  font-size: 0.75rem;
+}
+
+.guide-icons__use {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--guide-muted);
+}
+
+@media print {
+  .guide-icons__grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .guide-icons__tile {
+    break-inside: avoid;
+  }
+}

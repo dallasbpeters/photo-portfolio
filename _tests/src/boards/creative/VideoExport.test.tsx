@@ -11,15 +11,16 @@ import type { BoardItem } from "../../../../src/types";
  * there closed the menu and the choice went with it.
  */
 
-// Unmount before the page is emptied: React taking a menu out of a body that
-// has already lost it throws, after the test, as an unhandled error.
+// Unmount before the page is cleared: the menu's popups live in portals on
+// the body, and clearing the body under a mounted root left React removing
+// nodes that were already gone ("removeChild … not a child of this node"),
+// which Vitest counts as an unhandled error and fails the run on.
 const roots: Root[] = [];
-const rootIn = (host: HTMLElement): Root => {
+const mount = (host: HTMLElement) => {
   const root = createRoot(host);
   roots.push(root);
   return root;
 };
-
 afterEach(async () => {
   await act(() => {
     for (const root of roots.splice(0)) {
@@ -40,7 +41,7 @@ it("keeps the menu open and the 4K size when 4K is picked", async () => {
     width: 1920,
   } as BoardItem;
   await act(() =>
-    rootIn(host).render(
+    mount(host).render(
       <ExportMenu
         frame={frame}
         items={[frame]}
@@ -77,7 +78,7 @@ it("still closes on a press away from it", async () => {
     width: 1920,
   } as BoardItem;
   await act(() =>
-    rootIn(host).render(
+    mount(host).render(
       <ExportMenu
         frame={frame}
         items={[frame]}

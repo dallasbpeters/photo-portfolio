@@ -20,6 +20,7 @@ import WebDesign01Icon from "@hugeicons-pro/core-stroke-standard/WebDesign01Icon
 import { motion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import type { NodeTypeId } from "../../../../config/nodeTypes.js";
+import { ICON_PLACED_SIDE } from "../../../boards/brand/kitIconPlace";
 import { BrandDock } from "../../../boards/panels/BrandDock";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
 import { openStudio } from "../../../boards/studio/studioEvents";
@@ -49,8 +50,14 @@ export interface BoardToolPanelProps {
   /** A new, empty SVG of this size, opened in the SVG editor. */
   onAddSvg: (width: number, height: number) => void;
   onAddWritable: (kind: "note" | "text") => void;
-  /** Drops a brand logo or library image onto the board. */
-  onInsertImage: (image: ExternalImage) => void;
+  /**
+   * Drops a brand logo, library image or icon onto the board, at the usual
+   * image size or the size given.
+   */
+  onInsertImage: (
+    image: ExternalImage,
+    size?: { height: number; width: number }
+  ) => void;
   /** Opens or closes the image picker; with a tab, opens it on that tab. */
   onTogglePicker: (tab?: InsertTab) => void;
   /** The page builder's sections and components, for the selected page. */
@@ -76,6 +83,18 @@ export function BoardToolPanel({
       {showPage && pageDock ? pageDock(() => setShowPage(false)) : null}
       {showBrand ? (
         <BrandDock
+          onAddIcon={(icon) =>
+            onInsertImage(
+              {
+                altText: icon.altText,
+                creditName: null,
+                creditUrl: null,
+                imageUrl: icon.url,
+                thumbUrl: icon.url,
+              },
+              { height: ICON_PLACED_SIDE, width: ICON_PLACED_SIDE }
+            )
+          }
           onAddShader={onAddShader}
           onClose={() => setShowBrand(false)}
           onInsert={(img) =>

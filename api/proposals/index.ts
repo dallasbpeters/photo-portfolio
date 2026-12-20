@@ -19,6 +19,7 @@ import {
   rowToDto,
   rowToSummary,
 } from "../_lib/proposals.js";
+import { isResumeRequest, resumeRequest } from "../_lib/resumes.js";
 
 /**
  * The proposals: what exists, and making a new one.
@@ -30,6 +31,8 @@ import {
  * A new proposal starts from DEFAULT_PROPOSAL_DOC rather than empty: the
  * sections about how the work runs are the same every time, and the point of
  * writing them down once is not typing them again.
+ *
+ * Resumes ride on this endpoint too (see _lib/resumes.ts).
  */
 
 type Sql = ReturnType<typeof getSql>;
@@ -127,6 +130,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const sql = getSql();
     const user = getBearerUser(req.headers.authorization);
+    if (isResumeRequest(req)) {
+      return await resumeRequest(req, res, user);
+    }
 
     if (req.method === "GET") {
       return await handleGet(sql, user, res);

@@ -1,0 +1,45 @@
+/*
+ * Off screen but laid out, so the copy can be measured before it prints:
+ * display: none would give it no height to measure.
+ */
+.cv-print {
+  position: fixed;
+  top: 0;
+  left: -200vw;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media print {
+  body > :not(.cv-print) {
+    display: none !important;
+  }
+
+  html,
+  body {
+    margin: 0;
+    background: none;
+  }
+
+  .cv-print {
+    position: static;
+    visibility: visible;
+    print-color-adjust: exact;
+  }
+
+  /* A hair under the page, or rounding can start a blank second page. */
+  .cv-print:not(.cv-print--multi) .cv-sheet {
+    min-height: calc(var(--cv-page-height) - 2px);
+  }
+
+  .cv-print--multi {
+    .cv-sheet {
+      min-height: calc(var(--cv-page-height) - var(--cv-margin));
+    }
+
+    .cv-sheet__body,
+    .cv-sheet__body > * {
+      padding-bottom: 0;
+    }
+  }
+}
