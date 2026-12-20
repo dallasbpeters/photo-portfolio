@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { originOf } from "../../../api/_lib/clientAuth";
+import { passwordResetEmail } from "../../../api/_lib/clientPassword";
 import {
+  brandShareEmail,
   collectionShareEmail,
   recipeShareEmail,
 } from "../../../api/_lib/clientPortalEmail";
@@ -58,4 +60,46 @@ it("never builds a link to a host the request made up", () => {
 
 it("builds links to a local dev server", () => {
   expect(reached("localhost:5173", "http")).toBe("http://localhost:5173");
+});
+
+it("walks a new client through the first sign-in and choosing a password", () => {
+  const email = collectionShareEmail({
+    canUpload: true,
+    name: "Spring shoot",
+    signsIn: true,
+    siteUrl: "https://site.example/shared",
+    to: "client@example.com",
+    url: "https://site.example/api/client-auth/magic-link/verify?token=t",
+  });
+  expect(email.text).toContain("Choose a password");
+  expect(email.text).toContain("at least 8 characters");
+  expect(email.text).toContain(
+    "Go to https://site.example/shared and sign in with client@example.com and your password"
+  );
+  expect(email.text).toContain("Forgot your password?");
+  expect(email.text).toContain("Email me a sign-in link");
+  expect(email.html).toContain("Sign in and choose a password");
+});
+
+it("doesn't ask a client who has a password to choose one again", () => {
+  const email = brandShareEmail({
+    hasPassword: true,
+    name: "Acme",
+    signsIn: true,
+    siteUrl: "https://site.example/shared",
+    to: "client@example.com",
+    url: "https://site.example/verify",
+  });
+  expect(email.text).not.toContain("Choose a password");
+  expect(email.text).toContain("and your password");
+});
+
+it("sends a reset link that says how long it works and changes nothing unasked", () => {
+  const email = passwordResetEmail({
+    to: "client@example.com",
+    url: "https://site.example/api/client-auth/reset-password/t",
+  });
+  expect(email.text).toContain("reset-password/t");
+  expect(email.text).toContain("next hour");
+  expect(email.text).toContain("ignore this email");
 });
