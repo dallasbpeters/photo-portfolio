@@ -22,7 +22,7 @@ export function BrandFiles({ kitId }: { kitId: string }) {
   return (
     <section className="client-area__section">
       <header className="client-area__head">
-        <h2 className="client-area__title">Files</h2>
+        <h2 className="client-area__title">Brand assets</h2>
         <p className="client-portal__note">{note}</p>
       </header>
       <ul className="client-portal__grid">

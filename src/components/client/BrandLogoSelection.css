@@ -1,0 +1,242 @@
+.logo-selection__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: calc(var(--spacing) * 4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.logo-selection__count {
+  margin: calc(var(--spacing) * 2) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.logo-selection__item {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  align-content: start;
+  min-width: 0;
+  padding: calc(var(--spacing) * 4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  transition: border-color 150ms ease-out;
+}
+
+/* The ones they chose stand out in the row: a full, darker edge. */
+.logo-selection__item[data-selected] {
+  border-color: var(--foreground);
+}
+
+.logo-selection__figure {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+}
+
+/* A logo is made for a dark or a light ground: a middle grey shows both,
+   in the page's light and its dark. */
+.logo-selection__figure img {
+  display: block;
+  width: 100%;
+  height: 12rem;
+  padding: calc(var(--spacing) * 6);
+  object-fit: contain;
+  background: oklch(62% 0.008 265deg);
+  border-radius: var(--radius-sm, 4px);
+}
+
+.logo-selection__figure figcaption {
+  /* Room for two lines, so a long name leaves the row of cards level. */
+  min-height: 2lh;
+  font-size: var(--text-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.logo-selection__rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.logo-selection__rating legend,
+.logo-selection__heading {
+  width: 100%;
+  padding: 0;
+  margin: 0 0 calc(var(--spacing) * 1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.logo-selection__star {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--spacing) * 10);
+  height: calc(var(--spacing) * 10);
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm, 4px);
+  transition: background-color 120ms ease-out;
+}
+
+.logo-selection__star:hover {
+  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+}
+
+.logo-selection__star:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.logo-selection__rating-value {
+  margin-inline-start: calc(var(--spacing) * 2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.logo-selection__totals {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.logo-selection__totals div {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  justify-content: space-between;
+}
+
+.logo-selection__totals dt {
+  opacity: 0.7;
+}
+
+.logo-selection__totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.logo-selection__discussion {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding-block-start: calc(var(--spacing) * 4);
+  border-block-start: 1px solid var(--border);
+}
+
+.logo-selection__comment {
+  padding: calc(var(--spacing) * 3);
+  background: color-mix(in oklch, var(--foreground) 5%, transparent);
+  border-radius: var(--radius-sm, 4px);
+}
+
+/* An answer sits in from the comment it answers. */
+.logo-selection__comment[data-reply] {
+  margin-inline-start: calc(var(--spacing) * 5);
+}
+
+.logo-selection__comment p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.logo-selection__comment .logo-selection__comment-byline {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  margin-block-end: calc(var(--spacing) * 1);
+  font-size: var(--text-xs);
+}
+
+.logo-selection__comment-byline time {
+  opacity: 0.7;
+}
+
+.logo-selection__comment-form {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.logo-selection__comment-form textarea {
+  width: 100%;
+  min-height: calc(var(--spacing) * 20);
+  padding: calc(var(--spacing) * 3);
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.logo-selection__comment-form textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.logo-selection__comment-send {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.logo-selection-admin {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.logo-selection-admin__list {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.logo-selection-admin__item {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding-block-end: calc(var(--spacing) * 3);
+  border-block-end: 1px solid var(--border);
+}
+
+.logo-selection-admin__choice {
+  display: grid;
+  grid-template-columns: auto minmax(4rem, 8rem) 1fr;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-height: calc(var(--spacing) * 12);
+  cursor: pointer;
+}
+
+.logo-selection-admin__choice img {
+  width: 100%;
+  height: 4rem;
+  padding: calc(var(--spacing) * 2);
+  object-fit: contain;
+  background: oklch(62% 0.008 265deg);
+  border-radius: var(--radius-sm, 4px);
+}
+
+.logo-selection-admin__comment {
+  padding: calc(var(--spacing) * 3);
+  margin: 0;
+  font-size: var(--text-sm);
+  background: color-mix(in oklch, var(--foreground) 5%, transparent);
+  border-radius: var(--radius-sm, 4px);
+}
+
+.logo-selection-admin__comment p {
+  margin: 0;
+}

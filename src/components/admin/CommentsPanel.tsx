@@ -5,6 +5,7 @@ import Tick02Icon from "@hugeicons-pro/core-stroke-standard/Tick02Icon";
 import UndoIcon from "@hugeicons-pro/core-stroke-standard/UndoIcon";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { LOGO_COMMENT_SECTION } from "../../../config/brandLogoSelection";
 import { MAX_COMMENT_BODY } from "../../../config/comments.js";
 import { adminGuidePath } from "../../../config/kitSlug";
 import {
@@ -93,14 +94,24 @@ function CommentRow({
   onDelete: (comment: BrandKitComment) => void;
   replies: BrandKitComment[];
 }) {
+  // A logo comment's anchor is an option's id, not a place in the guide.
+  const isLogoComment = comment.section === LOGO_COMMENT_SECTION;
   return (
     <AdminListRow
       actions={
         <>
           <AdminRowAction
-            href={`${adminGuidePath(comment.kitId)}#${comment.anchor}`}
+            href={
+              isLogoComment
+                ? `/shared?kit=${encodeURIComponent(comment.kitId)}&section=logo-selection`
+                : `${adminGuidePath(comment.kitId)}#${comment.anchor}`
+            }
             icon={LinkSquare02Icon}
-            label="Open the section in the guide"
+            label={
+              isLogoComment
+                ? "Open the logo selection"
+                : "Open the section in the guide"
+            }
           />
           <AdminRowAction
             icon={comment.resolved ? UndoIcon : Tick02Icon}
