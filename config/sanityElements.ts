@@ -236,11 +236,22 @@ const visitSlot = (value: FramerValue | undefined, visit: Visit) => {
   };
 };
 
+/** A card's slot and its heading slot (in place of its title), visited. */
 const visitCard = (card: FramerValue | undefined, visit: Visit) =>
-  isRecord(card) && card.sectionSlot !== undefined
+  isRecord(card)
     ? {
         ...card,
-        sectionSlot: visitSlot(card.sectionSlot, visit) as FramerValue,
+        ...(card.sectionSlot === undefined
+          ? {}
+          : { sectionSlot: visitSlot(card.sectionSlot, visit) as FramerValue }),
+        ...(card.sectionHeadingSlot === undefined
+          ? {}
+          : {
+              sectionHeadingSlot: visitSlot(
+                card.sectionHeadingSlot,
+                visit
+              ) as FramerValue,
+            }),
       }
     : card;
 

@@ -1,17 +1,24 @@
+import { act } from "react";
 import "../../../../src/index.css";
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { createConcept } from "../../../../config/conceptDefaults.js";
 import { cleanPageSections } from "../../../../config/pageSections.js";
 import { designedSection } from "../../../../config/sectionDesigns.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   latest,
   mount,
+  pickSection,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 
-const asked: { before: string[]; note: string; words: { text: string }[] }[] =
-  [];
+const asked: {
+  after: string[];
+  before: string[];
+  note: string;
+  words: { text: string }[];
+}[] = [];
 
 vi.mock("../../../../src/services/brandKitService", async (original) => {
   const real =
@@ -31,6 +38,7 @@ vi.mock("../../../../src/services/brandKitService", async (original) => {
 });
 
 afterEach(async () => {
+  setBuilderMode("design");
   asked.length = 0;
   await cleanup();
 });
@@ -59,8 +67,9 @@ it("rewrites a section's words for the page, with the sections before it, and ke
     version: 1 as const,
     width: 900,
   });
-  await page.getByRole("combobox", { name: "Edit section" }).click();
-  await page.getByRole("option", { exact: true, name: "Pick a plan" }).click();
+  // Words, links and what reads the CMS are Content mode's.
+  await act(() => setBuilderMode("content"));
+  await pickSection("Pick a plan");
   await page
     .getByRole("textbox", { name: "What it should say (optional)" })
     .fill("three packages");
@@ -80,17 +89,20 @@ it("rewrites a section's words for the page, with the sections before it, and ke
 });
 
 it("writes a new section in a design for the page as it is added", async () => {
-  await mount({
-    boxes: {},
-    concept: { ...createConcept(), elements: [] },
-    height: 600,
-    kitId: null,
-    sections: cleanPageSections([
-      { ...base, anchor: "work", heading: "Our work", id: "work" },
-    ]),
-    version: 1 as const,
-    width: 900,
-  });
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: null,
+      sections: cleanPageSections([
+        { ...base, anchor: "work", heading: "Our work", id: "work" },
+      ]),
+      version: 1 as const,
+      width: 900,
+    },
+    { pick: false }
+  );
   await page.getByRole("combobox", { name: "New section design" }).click();
   await page.getByRole("option", { exact: true, name: "FAQ" }).click();
   await page.getByRole("button", { name: "Add page section" }).click();
@@ -98,4 +110,52 @@ it("writes a new section in a design for the page as it is added", async () => {
     .poll(() => latest?.sections?.[1]?.heading)
     .toBe("Written: Questions, answered");
   expect(asked[0]?.before).toEqual(["Our work"]);
+});
+
+it("writes a Stage header's opening card for the page: its title, words and button", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "menu",
+        id: "menu",
+        placement: "stage",
+        stage: {
+          frontCard: {
+            sectionCtaLabel: "Start",
+            sectionCtaUrl: "/start",
+            sectionText: "Words under it",
+            sectionTitle: "Pretext",
+          },
+          links: [],
+        },
+      },
+      { ...base, anchor: "work", heading: "Our work", id: "work" },
+    ]),
+    version: 1 as const,
+    width: 900,
+  });
+  await pickSection("Stage header");
+  await page.getByRole("button", { name: "Write for this page" }).click();
+  await expect
+    .poll(
+      () =>
+        (
+          latest?.sections?.[0]?.stage?.frontCard as
+            | Record<string, unknown>
+            | undefined
+        )?.sectionTitle
+    )
+    .toBe("Written: Pretext");
+  const card = latest?.sections?.[0]?.stage?.frontCard as Record<
+    string,
+    unknown
+  >;
+  expect(card.sectionText).toBe("Written: Words under it");
+  expect(card.sectionCtaLabel).toBe("Written: Start");
+  // The page after it goes with the request.
+  expect(asked[0]?.after).toEqual(["Our work"]);
 });

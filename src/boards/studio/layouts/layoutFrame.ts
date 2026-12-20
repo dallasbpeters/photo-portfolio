@@ -11,6 +11,7 @@ import type { StudioComposition } from "../composition";
 import { OUTLINE_FONTS } from "../generators/outlineFonts";
 import { svgDoc } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
+import { withCopyRoles, withPaletteLinks } from "./frameTags";
 import { LOGO_SLOT } from "./layoutControls";
 import { faceOf, type Op, recording } from "./tape";
 
@@ -217,12 +218,15 @@ export const photoUrlsOf = (values: StudioValues): string[] =>
 export const layoutFrame = async ({
   ctx,
   pictureUrl,
+  swatches = [],
   title,
   tool,
   upload,
   values,
 }: {
   ctx: RenderContext;
+  /** The brand's colors with their tokens: a color of theirs is linked. */
+  swatches?: { color: string; token?: string }[];
   pictureUrl: string | null;
   title: string;
   tool: ImageTool;
@@ -289,7 +293,12 @@ export const layoutFrame = async ({
     }
   }
   flush();
-  const items = (await Promise.all(runs)).filter((i) => i.kind);
+  const made = (await Promise.all(runs)).filter((i) => i.kind);
+  // Each text labelled with its job; each brand color linked (frameTags.ts).
+  const items = withPaletteLinks(
+    withCopyRoles(made, tool.shownWords?.(values, ctx.brand ?? null) ?? {}),
+    swatches
+  );
   return {
     height: ctx.height,
     items: items.map((item, z) => ({ ...item, z })),

@@ -121,7 +121,8 @@ const submit = async (
         { id: known.id, imageParam: known.image_param },
         media,
         prompt,
-        duration
+        duration,
+        { aspect: body.aspect, resolution: body.resolution }
       )
     );
     return res.status(200).json(receipt);
@@ -202,6 +203,36 @@ const collect = async (
   }
 };
 
+/**
+ * A finished clip copied into the store and handed back, for a social
+ * post's shot (config/postShots.ts): it belongs to the post, not to a node,
+ * so nothing on the board is written.
+ */
+const collectClip = async (
+  res: VercelResponse,
+  key: string,
+  body: { responseUrl?: unknown }
+) => {
+  const responseUrl =
+    typeof body.responseUrl === "string" ? body.responseUrl : "";
+  if (!responseUrl) {
+    return res.status(400).json({ error: "A receipt is required" });
+  }
+  try {
+    const found = videoUrlOf(await collectFromQueue(key, responseUrl));
+    if (!found) {
+      return res
+        .status(502)
+        .json({ error: "The video finished but returned nothing." });
+    }
+    return res
+      .status(200)
+      .json({ url: await persistGenerated(found, "boards/video") });
+  } catch (e) {
+    return failed(res, e, "Could not collect the video");
+  }
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
@@ -243,6 +274,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     case "collect":
       return collect(res, key, boardId, body);
+    case "collect-clip":
+      return collectClip(res, key, body);
     default:
       return res.status(400).json({ error: "Unknown action" });
   }

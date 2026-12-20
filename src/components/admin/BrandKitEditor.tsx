@@ -15,13 +15,17 @@ import { withLinkedPalette } from "../../../config/kitComponentLink.js";
 import { KitFolderButton } from "../../boards/brand/kitSync/KitFolderButton";
 import { useProofBoard } from "../../boards/brand/useProofBoard";
 import type { BrandKit } from "../../services/brandKitService";
+import { BrandLogoSelectionAdmin } from "../client/BrandLogoSelection";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { BrandKitCanvasComponents } from "./BrandKitCanvasComponents";
+import { BrandKitClients } from "./BrandKitClients";
 import { BrandKitComponents } from "./BrandKitComponents";
+import { BrandKitDecks } from "./BrandKitDecks";
 import { CssImport, LookPicker, PaletteEditor } from "./BrandKitFields";
 import { BrandKitFiles } from "./BrandKitFiles";
 import { BrandKitFilm } from "./BrandKitFilm";
+import { BrandKitIcons } from "./BrandKitIcons";
 import { LibraryPicker } from "./BrandKitLibrary";
 import { LogoEditor } from "./BrandKitLogoEditor";
 import { BrandKitLogoLink } from "./BrandKitLogoLink";
@@ -30,6 +34,7 @@ import { BrandKitPaletteLink, usePaletteSource } from "./BrandKitPaletteLink";
 import { FormatPreviews, PalettePreview } from "./BrandKitPreviews";
 import { BrandKitShaders } from "./BrandKitShaders";
 import { BrandKitShadows } from "./BrandKitShadows";
+import { BrandKitSounds } from "./BrandKitSounds";
 import { BrandSources } from "./BrandKitWebsites";
 import { useConfirm } from "./ConfirmProvider";
 import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
@@ -73,16 +78,21 @@ const SAVE_LABELS: Record<KitSaveState, string> = {
 
 /** The editor's blocks, for Collapse all. */
 const BLOCK_IDS = [
+  "clients",
+  "logoSelection",
+  "decks",
   "components",
   "nodeStyle",
   "canvasComponents",
   "shaders",
   "film",
+  "sounds",
   "motion",
   "preview",
   "palette",
   "css",
   "logos",
+  "icons",
   "typefaces",
   "look",
   "voice",
@@ -287,6 +297,13 @@ export function KitEditor({
             </section>
           </div>
         )}
+        {block("clients", "Clients", <BrandKitClients kitId={kit.id} />)}
+        {block(
+          "logoSelection",
+          "Logo selection",
+          <BrandLogoSelectionAdmin kitId={kit.id} logos={effective.logos} />
+        )}
+        {block("decks", "Slide decks", <BrandKitDecks kit={kit} />)}
         {block(
           "palette",
           "Palette",
@@ -355,6 +372,11 @@ export function KitEditor({
           />
         )}
         {block(
+          "icons",
+          "Icons",
+          <BrandKitIcons doc={doc} effective={effective} onChange={setDoc} />
+        )}
+        {block(
           "shadows",
           "Shadows",
           <BrandKitShadows doc={doc} effective={effective} onChange={setDoc} />
@@ -364,7 +386,21 @@ export function KitEditor({
           "Shaders",
           <BrandKitShaders doc={doc} effective={effective} onChange={setDoc} />
         )}
-        {block("film", "Film", <BrandKitFilm doc={doc} onChange={setDoc} />)}
+        {block(
+          "film",
+          "Film",
+          <BrandKitFilm doc={doc} kit={kit} onChange={setDoc} />
+        )}
+        {block(
+          "sounds",
+          "Sounds",
+          <BrandKitSounds
+            doc={doc}
+            kitId={kit.id}
+            kitName={kit.name}
+            onChange={setDoc}
+          />
+        )}
         {block(
           "motion",
           "Motion",

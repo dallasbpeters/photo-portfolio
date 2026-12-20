@@ -134,10 +134,19 @@ export const STAGE_CARD_FIELDS = {
  * and Panel bottom sit above the links and under the footer links.
  */
 export const STAGE_SLOT_FIELDS = {
-  endSlot: { title: "Header end slot", type: "cardslot" },
-  panelBottomSlot: { title: "Panel bottom slot", type: "cardslot" },
-  panelTopSlot: { title: "Panel top slot", type: "cardslot" },
-  startSlot: { title: "Header start slot", type: "cardslot" },
+  endSlot: {
+    title: "Header end slot (before the Menu button)",
+    type: "cardslot",
+  },
+  panelBottomSlot: {
+    title: "Panel bottom slot (in the open menu, under the footer)",
+    type: "cardslot",
+  },
+  panelTopSlot: {
+    title: "Panel top slot (in the open menu, above the links)",
+    type: "cardslot",
+  },
+  startSlot: { title: "Header start slot (beside the logo)", type: "cardslot" },
 } as const;
 
 /** Where each slot draws, by the key the menu reads (StageMenu.js). */

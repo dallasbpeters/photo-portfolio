@@ -12,6 +12,10 @@
  *   ELECTRON_ORIGIN=https://<branch-preview>.vercel.app pnpm electron:dev
  *   pnpm electron:dev -- --origin=https://<branch-preview>.vercel.app
  *
+ * Or at the dev server on this computer (pnpm dev), so a change shows
+ * without a deploy:
+ *   pnpm electron:local
+ *
  * An origin wins over a site. Reviewing a branch means naming a deployment, and
  * a preview URL belongs to no site key — so there is nothing to add to
  * SITE_URLS and nothing to remember to take out again afterwards.
@@ -55,6 +59,14 @@ const START_PATH = "/admin";
 // shows it. The packaged app gets it from electron-builder; this covers dev.
 app.setName(APP_NAME);
 
+// More room for what Chromium has drawn. A long page in the page builder, at
+// a Retina screen's two pixels a point, with full-width pictures, went past
+// the default budget: the console filled with "tile memory limits exceeded,
+// some content may not draw", and section backgrounds were left blank. Set
+// before the app is ready, as command-line switches must be.
+app.commandLine.appendSwitch("force-gpu-mem-available-mb", "4096");
+app.commandLine.appendSwitch("force-gpu-mem-discardable-limit-mb", "2048");
+
 /** Where each site lives. Keys match VITE_SITE / SITE. */
 const SITE_URLS = {
   addison: "https://addisonsphotos.com",
@@ -85,9 +97,15 @@ const LEADING_SCHEMES = /^(?:https?:?\/*)+/i;
 /** A path, query or fragment after the host. */
 const AFTER_HOST = /[/?#].*$/;
 
+/** This computer: the dev server (pnpm dev), which speaks plain http. */
+const LOCAL_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/;
+
 const normaliseOrigin = (raw) => {
   const host = raw.trim().replace(LEADING_SCHEMES, "").replace(AFTER_HOST, "");
-  return host ? `https://${host}` : "";
+  if (!host) {
+    return "";
+  }
+  return LOCAL_HOST.test(host) ? `http://${host}` : `https://${host}`;
 };
 
 const originOverride = normaliseOrigin(

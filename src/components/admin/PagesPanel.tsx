@@ -12,6 +12,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { parsePageIcon, storePageIcon } from "../../../config/pageIcon.js";
+import {
+  isResumeContent,
+  resumeContent,
+  resumeOfContent,
+} from "../../../config/resumePage.js";
+import { sampleResume } from "../../../config/resumeSample.js";
 import { IconPicker } from "../../cms/IconPicker";
 import { PageEditor } from "../../cms/PageEditor";
 import {
@@ -19,10 +25,12 @@ import {
   type PageSummary,
   pagesApi,
 } from "../../services/portfolioService";
+import { ResumeDesigner } from "../resume/ResumeDesigner";
 import { Button } from "../ui/button";
 import { CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { OptionSelect } from "../ui/option-select";
 import { AdminCard, AdminFrame } from "./AdminFrame";
 import {
   AdminEmpty,
@@ -55,6 +63,7 @@ export function PagesPanel() {
   const [editing, setEditing] = useState<PageRecord | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [newTitle, setNewTitle] = useState("");
+  const [newKind, setNewKind] = useState<"page" | "resume">("page");
   const [isBusy, setIsBusy] = useState(false);
 
   const reload = useCallback(async () => {
@@ -81,12 +90,17 @@ export function PagesPanel() {
     setIsBusy(true);
     try {
       const created = await pagesApi.create({
+        // A resume starts filled in, so its density shows before any of it
+        // is replaced.
+        content:
+          newKind === "resume" ? resumeContent(sampleResume()) : undefined,
         slug: slugify(title),
         status: "draft",
         title,
       });
       toast.success(`"${created.title}" created as a draft`);
       setNewTitle("");
+      setNewKind("page");
       setIsCreating(false);
       await reload();
       openPage(created.slug);
@@ -212,6 +226,21 @@ export function PagesPanel() {
                     /{slugify(newTitle)}
                   </p>
                 ) : null}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="new-page-kind">Kind</Label>
+                <OptionSelect
+                  id="new-page-kind"
+                  onValueChange={(kind) =>
+                    setNewKind(kind === "resume" ? "resume" : "page")
+                  }
+                  options={[
+                    { label: "Page", value: "page" },
+                    { label: "Resume", value: "resume" },
+                  ]}
+                  size="lg"
+                  value={newKind}
+                />
               </div>
             </CardContent>
             <CardFooter>
@@ -351,10 +380,19 @@ function PageEditorPanel({
             </div>
           </div>
 
-          <PageEditor
-            onChange={(content) => setDraft({ ...draft, content })}
-            value={draft.content}
-          />
+          {isResumeContent(draft.content) ? (
+            <ResumeDesigner
+              onChange={(resume) =>
+                setDraft({ ...draft, content: resumeContent(resume) })
+              }
+              value={resumeOfContent(draft.content)}
+            />
+          ) : (
+            <PageEditor
+              onChange={(content) => setDraft({ ...draft, content })}
+              value={draft.content}
+            />
+          )}
 
           <div className="flex flex-wrap items-center gap-3">
             <Button

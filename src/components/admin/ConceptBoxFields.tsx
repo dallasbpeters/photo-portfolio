@@ -51,9 +51,15 @@ export function BoxGroup({
         onChange={onChange}
       />
     ) : null;
-  if (
-    !(fullHeight || contentAlign || showPaddingX || showPaddingY || showRadius)
-  ) {
+  // What this kind really shows here: a group's padding is its layout's,
+  // and only a card or panel can fill its row's height.
+  const isGroup = element.kind === "group";
+  const padX = showPaddingX && element.kind !== "tabs" && !isGroup;
+  const padY = showPaddingY && !isGroup;
+  const tall =
+    fullHeight && (element.kind === "card" || element.kind === "panel");
+  // Nothing to show: no empty Box heading.
+  if (!(tall || contentAlign || padX || padY || showRadius)) {
     return look;
   }
   return (

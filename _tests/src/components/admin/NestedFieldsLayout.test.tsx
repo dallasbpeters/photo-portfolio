@@ -58,7 +58,9 @@ it("keeps a Text in a card's body at the panel's full width", () => {
   const typeface = [...item.querySelectorAll<HTMLElement>("span")].find(
     (span) => span.textContent === "Typeface"
   )?.parentElement as HTMLElement;
-  expect(typeface.getBoundingClientRect().width).toBeGreaterThan(200);
+  // Paired with Size on one row, its name above it: half the panel, not a
+  // sliver beside a long name.
+  expect(typeface.getBoundingClientRect().width).toBeGreaterThan(120);
   act(() => root.unmount());
   builder.remove();
 });

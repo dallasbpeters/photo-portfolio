@@ -1,0 +1,79 @@
+{
+  "title": "Project Setup",
+  "subtitle": "Create a project in under a minute",
+  "end": "Next: Ingestion",
+  "endNote": "Add your study data",
+  "steps": [
+    {
+      "caption": "Your projects are on the dashboard.",
+      "do": [
+        { "hover": { "role": "heading", "name": "Your Projects" }, "wait": 600 }
+      ],
+      "hold": 1800
+    },
+    {
+      "caption": "Choose New project to start one.",
+      "do": [
+        { "click": { "role": "button", "name": "New project" }, "wait": 900 }
+      ],
+      "hold": 1200
+    },
+    {
+      "caption": "Give the project a name.",
+      "do": [
+        {
+          "type": { "label": "Project name" },
+          "text": "KRAS G12C inhibitor study",
+          "wait": 500
+        }
+      ],
+      "hold": 1000
+    },
+    {
+      "caption": "Choose the study type that matches your study as it was run.",
+      "do": [
+        { "click": { "role": "combobox" }, "wait": 1100 },
+        {
+          "click": { "role": "option", "name": "Lab based project" },
+          "wait": 700
+        }
+      ],
+      "hold": 1800
+    },
+    {
+      "caption": "Add a short description for your team.",
+      "do": [
+        {
+          "type": { "label": "Description" },
+          "text": "Response of KRAS G12C mutant cell lines to combination treatment.",
+          "delay": 35,
+          "wait": 500
+        }
+      ],
+      "hold": 1200
+    },
+    {
+      "caption": "Choose Create project.",
+      "do": [
+        {
+          "click": { "role": "button", "name": "Create project" },
+          "wait": 1200
+        }
+      ],
+      "hold": 1500
+    },
+    {
+      "caption": "The new project is at the top of your list, ready to open.",
+      "do": [
+        {
+          "hover": {
+            "role": "button",
+            "name": "Continue KRAS G12C inhibitor study"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 2600
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { ArrowLeft, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { toast } from "sonner";
+import { Toaster, toast } from "sonner";
 import useSWR from "swr";
 import {
   type GuidePost,
@@ -14,6 +14,7 @@ import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { AddSocialPost } from "../components/socialPosts/AddSocialPost";
 import { SocialAccounts } from "../components/socialPosts/SocialAccounts";
 import { SocialPostsList } from "../components/socialPosts/SocialPostsList";
+import { SocialPostsTabs } from "../components/socialPosts/SocialPostsTabs";
 import {
   saveSocialPosts,
   withoutPost,
@@ -116,6 +117,8 @@ function OwnerSocialPosts() {
 
   return (
     <ConfirmProvider>
+      {/* Every row's messages (posted, failed, saved) show here. */}
+      <Toaster position="top-center" theme="dark" />
       <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
         <main className="social-page dark" data-surface="board">
           <header className="social-page__head">
@@ -130,33 +133,43 @@ function OwnerSocialPosts() {
 
           <SocialAccounts kitId={kit.id} />
 
-          <SocialPostsList
-            added={adding ? <AddSocialPost onAdd={add} /> : null}
-            empty="No social posts yet. Add one from a board's frame above, or from a frame's toolbar on the canvas."
+          <SocialPostsTabs
             kitId={kit.id}
+            list={
+              <SocialPostsList
+                added={adding ? <AddSocialPost onAdd={add} /> : null}
+                empty="No social posts yet. Add one from a board's frame above, or from a frame's toolbar on the canvas."
+                kitId={kit.id}
+                onChange={(post, next) =>
+                  change((all) => withPost(all, post, next))
+                }
+                onRemove={async (post) => {
+                  try {
+                    await change((all) => withoutPost(all, post));
+                    toast.success("Removed");
+                  } catch (e) {
+                    toast.error(
+                      e instanceof Error ? e.message : "Couldn't remove it"
+                    );
+                  }
+                }}
+                posts={posts}
+                sounds={kit.resolvedDoc.sounds ?? []}
+                tools={
+                  <Button
+                    aria-expanded={adding}
+                    onClick={() => setAdding((was) => !was)}
+                    size="sm"
+                  >
+                    <Plus aria-hidden size={14} /> Add a post
+                  </Button>
+                }
+              />
+            }
             onChange={(post, next) =>
               change((all) => withPost(all, post, next))
             }
-            onRemove={async (post) => {
-              try {
-                await change((all) => withoutPost(all, post));
-                toast.success("Removed");
-              } catch (e) {
-                toast.error(
-                  e instanceof Error ? e.message : "Couldn't remove it"
-                );
-              }
-            }}
             posts={posts}
-            tools={
-              <Button
-                aria-expanded={adding}
-                onClick={() => setAdding((was) => !was)}
-                size="sm"
-              >
-                <Plus aria-hidden size={14} /> Add a post
-              </Button>
-            }
           />
         </main>
       </SavedSocialBrand.Provider>

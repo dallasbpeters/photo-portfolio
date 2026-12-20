@@ -1,0 +1,99 @@
+/*
+ * The sheet a resume is drawn on: US Letter, 8.5in wide. Its look comes from
+ * the resume's own theme, set inline; this is only what every sheet shares.
+ */
+
+.resume-sheet {
+  box-sizing: border-box;
+  /* A column, so a part that grows (a full-height side column) reaches the
+     foot of the sheet. */
+  display: flex;
+  flex-direction: column;
+  width: 8.5in;
+  min-height: 11in;
+  padding-top: var(--resume-pad-top, 0);
+  padding-bottom: var(--resume-pad-bottom, 0);
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.resume-sheet--editing {
+  cursor: default;
+}
+
+.resume-sheet__view {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.resume-sheet__view--together {
+  break-inside: avoid;
+}
+
+.resume-sheet__text {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: pre-line;
+}
+
+.resume-sheet__span {
+  white-space: pre-line;
+}
+
+.resume-sheet__link {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.resume-sheet__image {
+  display: block;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.resume-sheet__rule {
+  box-sizing: border-box;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 0.75pt solid currentcolor;
+}
+
+.resume-sheet__node--selected {
+  outline: 1.5pt solid oklch(0.62 0.19 255deg);
+  outline-offset: 1pt;
+}
+
+/* A sheet scaled to the room it has (ResumeFit.tsx). */
+.resume-fit {
+  width: 100%;
+}
+
+.resume-fit__sheet {
+  width: 8.5in;
+  zoom: var(--resume-zoom, 1);
+}
+
+@media print {
+  /* The printed sheet's top and bottom margins are the page's (@page). */
+  /* One printed page less its margins, less a hair so a rounding error does
+     not start an empty second page. */
+  .resume-sheet {
+    min-height: calc(
+      11in -
+      var(--resume-pad-top, 0pt) -
+      var(--resume-pad-bottom, 0pt) -
+      2px
+    );
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .resume-fit__sheet {
+    zoom: 1;
+  }
+}

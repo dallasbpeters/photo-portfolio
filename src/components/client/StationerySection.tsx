@@ -1,0 +1,244 @@
+import { Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import useSWR from "swr";
+import {
+  type ClientDeck,
+  STATIONERY_KINDS,
+  STATIONERY_SIDES,
+  type Stationery,
+} from "../../../config/clientBrand";
+import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
+import { StudioPreview } from "../../boards/studio/StudioPreview";
+import { useBrandPicture } from "../../boards/studio/useBrandPicture";
+import type { BrandKit } from "../../services/brandKitService";
+import { clientBrandsApi } from "../../services/clientBrandsApi";
+import { useConfirm } from "../admin/ConfirmProvider";
+import { Button } from "../ui/button";
+import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
+import { DeckFill } from "./DeckFill";
+import { type Draft, StationeryEditor } from "./StationeryEditor";
+import {
+  blankStationery,
+  brandOf,
+  contextFor,
+  drawValues,
+  KIND_LABELS,
+  logoFor,
+} from "./stationeryModel";
+import "./Stationery.css";
+
+/** A client's own copy of a design: its look, for their words. */
+const copyOf = ({ id, kind, name, sides }: Stationery): Draft => ({
+  design: false,
+  from: id,
+  kind,
+  name: `${name}, copy`,
+  sides,
+});
+
+/**
+ * The brand's business cards and letterheads. The studio designs them
+ * (`designer`): with settings here, or freely on the canvas (`decks`). A
+ * client starts from a design, and fills in their words.
+ */
+export function StationerySection({
+  decks = [],
+  designer = false,
+  kit,
+}: {
+  /** The cards and letterheads designed on the canvas. */
+  decks?: ClientDeck[];
+  designer?: boolean;
+  kit: BrandKit;
+}) {
+  const { confirm } = useConfirm();
+  const [open, setOpen] = useState<Draft | null>(null);
+  const [filling, setFilling] = useState<Opened | null>(null);
+  const copies = useCopies(kit.id);
+  const { data, error, mutate } = useSWR(["client-stationery", kit.id], () =>
+    clientBrandsApi.stationery(kit.id)
+  );
+
+  const remove = async (item: Stationery) => {
+    const ok = await confirm({
+      confirmLabel: "Delete",
+      description:
+        "It is gone for everyone this brand is shared with. This can't be undone.",
+      destructive: true,
+      title: `Delete "${item.name}"?`,
+    });
+    if (!ok) {
+      return;
+    }
+    try {
+      await clientBrandsApi.deleteStationery(kit.id, item.id);
+      await mutate();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not delete it");
+    }
+  };
+
+  if (filling) {
+    return (
+      <DeckFill
+        copy={filling.copy}
+        deck={filling.deck}
+        kitId={kit.id}
+        onClose={() => setFilling(null)}
+        onSaved={() => copies.mutate()}
+      />
+    );
+  }
+  if (open) {
+    return (
+      <StationeryEditor
+        designer={designer}
+        item={open}
+        kit={kit}
+        onClose={() => setOpen(null)}
+        onSaved={mutate}
+      />
+    );
+  }
+  const designs = data?.filter((item) => item.design) ?? [];
+  const filled = data?.filter((item) => !item.design) ?? [];
+  // A kind with a design is started from the design, not from nothing.
+  const kinds = STATIONERY_KINDS.filter(
+    (kind) =>
+      designer ||
+      (data &&
+        !designs.some((design) => design.kind === kind) &&
+        !decks.some((deck) => deck.kind === kind))
+  );
+  return (
+    <section className="client-area__section">
+      <header className="client-area__head">
+        <h2 className="client-area__title">Cards and letterheads</h2>
+        <div className="client-area__actions">
+          {kinds.map((kind) => (
+            <Button
+              key={kind}
+              onClick={() => setOpen(blankStationery(kind))}
+              type="button"
+            >
+              New {KIND_LABELS[kind].toLowerCase()}
+            </Button>
+          ))}
+        </div>
+      </header>
+      {error ? (
+        <p className="client-portal__note">
+          The cards and letterheads couldn't be loaded.
+        </p>
+      ) : null}
+      {data?.length === 0 && decks.length === 0 ? (
+        <p className="client-portal__note">
+          {designer
+            ? "None yet. Design one here: each client then starts from it and fills in the words."
+            : "None yet. Make one: it starts with the brand's logo, colors and type."}
+        </p>
+      ) : null}
+      <Tiles
+        items={designs}
+        kit={kit}
+        note={
+          designer
+            ? "Clients start from these. They change the words, and nothing else."
+            : "Open one to fill in your own copy."
+        }
+        onOpen={(item) => setOpen(designer ? item : copyOf(item))}
+        onRemove={designer ? remove : undefined}
+        title="Designs"
+      />
+      <Tiles
+        items={filled}
+        kit={kit}
+        onOpen={setOpen}
+        onRemove={remove}
+        title={designer ? "Filled in by clients" : "Filled in"}
+      />
+      <CanvasDesigns
+        decks={decks}
+        designer={designer}
+        kitId={kit.id}
+        onOpen={setFilling}
+      />
+    </section>
+  );
+}
+
+/** One group of cards and letterheads; nothing when it is empty. */
+function Tiles({
+  items,
+  kit,
+  note,
+  onOpen,
+  onRemove,
+  title,
+}: {
+  items: Stationery[];
+  kit: BrandKit;
+  note?: string;
+  onOpen: (item: Stationery) => void;
+  onRemove?: (item: Stationery) => Promise<void>;
+  title: string;
+}) {
+  if (items.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <div>
+        <h3 className="client-portal__name">{title}</h3>
+        {note ? <p className="client-portal__note">{note}</p> : null}
+      </div>
+      <ul className="client-portal__grid">
+        {items.map((item) => (
+          <li className="stationery-tile" key={item.id}>
+            <button
+              className="client-portal__tile"
+              onClick={() => onOpen(item)}
+              type="button"
+            >
+              <Thumb item={item} kit={kit} />
+              <span>{item.name}</span>
+            </button>
+            <div className="stationery-tile__foot">
+              <span className="client-portal__note">
+                {KIND_LABELS[item.kind]}
+              </span>
+              {onRemove ? (
+                <Button
+                  aria-label={`Delete ${item.name}`}
+                  onClick={() => void onRemove(item)}
+                  size="icon-sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  <Trash2 size={14} />
+                </Button>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Thumb({ item, kit }: { item: Stationery; kit: BrandKit }) {
+  const side = STATIONERY_SIDES[item.kind][0] ?? "";
+  const brand = useMemo(() => brandOf(kit), [kit]);
+  const values = item.sides[side] ?? {};
+  const { image } = useBrandPicture(logoFor(kit, brand.copy, side, values));
+  return (
+    <span className="stationery-tile__sheet">
+      <StudioPreview
+        ctx={contextFor(side, brand, image)}
+        tool={brandLayoutsTool}
+        values={drawValues(kit, side, values)}
+      />
+    </span>
+  );
+}

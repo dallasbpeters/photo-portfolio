@@ -569,3 +569,237 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
+
+/* Sections on the canvas (sectionSelection.tsx): the one under the pointer
+   outlined thin, the selected one firm, as Framer marks them. */
+/* The canvas is drawn shrunk, so these are thicker than they show. */
+.page-builder__screen [data-section-hover] {
+  outline: 2px solid var(--color-selection-bright);
+  outline-offset: -2px;
+}
+.page-builder__screen [data-section-picked] {
+  outline: 4px solid var(--color-selection-bright);
+  outline-offset: -4px;
+}
+/* The name of the section under the pointer, at its top-left corner. */
+.page-builder__section-tag {
+  position: fixed;
+  z-index: var(--z-menu);
+  padding: 0.125rem 0.375rem;
+  font-family: Archivo, var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-board-panel);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--color-selection-bright);
+}
+/* Layers: Sections, then what is placed on the canvas. */
+.page-builder__section-layers {
+  margin-bottom: 0.75rem;
+}
+.page-builder__layers-heading {
+  margin: 0 0 0.375rem;
+  font-family: Archivo, var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-board-muted, currentColor);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* The "+" between sections (SectionAddButton.tsx), centred on the bottom
+   edge of the section under the pointer, and the designs it opens. */
+.section-add {
+  position: fixed;
+  z-index: var(--z-menu);
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+}
+.section-add__button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-board-panel);
+  cursor: pointer;
+  background: var(--color-selection-bright);
+  border: 0;
+  border-radius: 50%;
+}
+.section-add__menu {
+  display: grid;
+  width: 16rem;
+  max-height: 22rem;
+  padding: 0.25rem;
+  margin-top: 0.375rem;
+  overflow: auto;
+  background: var(--color-board-panel);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 25%, transparent);
+}
+.section-add__item {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.375rem 0.5rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--color-board-ink);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.section-add__item:hover,
+.section-add__item:focus-visible {
+  background: color-mix(in oklch, var(--color-board-ink) 8%, transparent);
+}
+.section-add__item > small {
+  color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
+  white-space: nowrap;
+}
+
+/* Insert's Sections (PageSectionTiles.tsx): each design a picture of itself,
+   drawn at full width and shrunk into its tile; the types by their icons. */
+.section-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.section-tile {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: grab;
+  background: none;
+  border: 0;
+}
+.section-tile:active {
+  cursor: grabbing;
+}
+.section-tile__frame {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  content-visibility: auto;
+  overflow: hidden;
+  pointer-events: none;
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+}
+.section-tile:hover .section-tile__frame,
+.section-tile:focus-visible .section-tile__frame {
+  border-color: var(--color-board-ink);
+}
+.section-tile__page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-height: 100%;
+  transform-origin: 0 0;
+}
+.section-tile__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* A type: its icon and name on one row, a plain tile. */
+.section-tile[data-kind="type"] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  padding: 0.5rem;
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+}
+.section-tile[data-kind="type"]:hover {
+  border-color: var(--color-board-ink);
+}
+.section-tile__icon {
+  display: grid;
+  place-items: center;
+}
+.section-tile:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Save to brand kit (KitComponentSave.tsx), at the top of a layer's panel. */
+.kit-component-save {
+  display: flex;
+  gap: 0.375rem;
+  margin-block: 0.25rem 0.5rem;
+}
+.kit-component-save__main {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: 0.375rem;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Insert's Brand components (PageKitTiles.tsx): each drawn as itself,
+   shrunk to fit, two to a row. */
+.kit-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.kit-tile {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: grab;
+  background: none;
+  border: 0;
+}
+.kit-tile:active {
+  cursor: grabbing;
+}
+.kit-tile:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.kit-tile__frame {
+  display: grid;
+  place-items: center;
+  height: 5.5rem;
+  padding: 0.5rem;
+  content-visibility: auto;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--board-surface, transparent);
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+}
+.kit-tile:hover .kit-tile__frame,
+.kit-tile:focus-visible .kit-tile__frame {
+  border-color: var(--color-board-ink);
+}
+.kit-tile__component {
+  width: max-content;
+  max-width: 24rem;
+  transform-origin: center;
+}
+.kit-tile__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kit-tile__kind {
+  font-size: 0.6875rem;
+  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
+}
+
+/* With a collection open there is no page settings panel: two columns. */
+.page-builder[data-view="cms"] {
+  grid-template-columns: var(--library-width) minmax(0, 1fr);
+}

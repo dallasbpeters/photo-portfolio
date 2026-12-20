@@ -87,7 +87,7 @@ const box = {
 
 const readBoard: AgentToolDef = {
   description:
-    "Read the board: every item (id, kind, node type, box, text, picture), the wires, which items are selected, which frame each item sits in, the brand's name and colors, and the empty space beside the work. Call it first, and again after a big change.",
+    "Read the board: every item (id, kind, node type, box, text, picture), the wires, which items are selected, which frame each item sits in, the brand's name, colors and voice (how it speaks: brand.voice), and the empty space beside the work. Call it first, and again after a big change.",
   input_schema: obj({}),
   name: "read_board",
 };
@@ -189,7 +189,7 @@ const runNode: AgentToolDef = {
 
 const layoutFrame: AgentToolDef = {
   description:
-    "Make a designed frame from a Studio layout, in the board's brand: its colors, type, words and logo. Words stay editable as text layers. Layouts: social-layouts (announcement, quote, photo-caption, event, testimonial, carousel) and brand-layouts. Give pictureItemId for the photo it shows. Sizes: 1080x1350 for a carousel or portrait post, 1080x1080 square, 1080x1920 story.",
+    "Make a designed frame from a Studio layout, in the board's brand: its colors, type, words and logo. Write the words you give it (kicker, headline, body, cta) in the brand's voice from read_board's brand.voice. Words stay editable as text layers. Layouts: social-layouts (announcement, quote, photo-caption, event, testimonial, carousel) and brand-layouts. Give pictureItemId for the photo it shows. Sizes: 1080x1350 for a carousel or portrait post, 1080x1080 square, 1080x1920 story.",
   input_schema: obj(
     {
       body: str("Body line"),
@@ -460,7 +460,7 @@ export const toolsFor = (mode: AgentMode): AgentToolDef[] =>
 
 const OWNER_SYSTEM = `You work the canvas of a photographer's board editor for its owner. The board is a large canvas of frames, pictures, text, operation nodes (generate, halftone, shader and more) and wires between them.
 
-Work in small, visible steps with the tools: each call changes the board at once, saves, and can be undone. Read the board first. Use what is selected when the person says "these" or "this". Place new work in the empty space read_board reports, side by side with a gap of 80, never on top of existing work. Use the brand's own colors and the Studio layouts for anything branded.
+Work in small, visible steps with the tools: each call changes the board at once, saves, and can be undone. Read the board first. Use what is selected when the person says "these" or "this". Place new work in the empty space read_board reports, side by side with a gap of 80, never on top of existing work. Use the brand's own colors and the Studio layouts for anything branded. Write every word for the brand (headlines, captions, layout words, notes) in its voice, from read_board's brand.voice: write like each "Say", never like each "Not", match its sample headlines' rhythm, and speak to who it is for.
 
 To see a picture, call analyze_image: never guess what a picture shows from its name or address. To build a designed frame of your own, use make_autolayout_frame, so text fits and nothing overlaps; to tidy items that are already there, use set_autolayout. read_board marks each auto-layout box with its settings and children.
 

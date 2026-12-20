@@ -37,6 +37,7 @@ import { newSeed } from "./rng";
 import { StudioControls } from "./StudioControls";
 import type { StudioFrame } from "./StudioPanel";
 import { StudioPreview } from "./StudioPreview";
+import { setValue } from "./setValue";
 import { recipeFor, sizeIndexFor, sizesWith } from "./studioRecipe";
 import { usePaintTiles } from "./TilePaint";
 import { defaultsOf } from "./tools";
@@ -352,7 +353,7 @@ export function ImageToolView({
   }, [imageUrl]);
 
   const set = (key: string, value: boolean | number | string) =>
-    onValues({ ...values, [key]: value });
+    onValues(setValue(tool.params, values, key, value));
   // A tool edited a part at a time shows that part, and writes to it.
   const shown = tool.edit ? tool.edit.view(values) : values;
   const setShown = (key: string, value: boolean | number | string) =>

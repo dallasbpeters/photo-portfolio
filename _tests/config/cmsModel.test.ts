@@ -56,3 +56,32 @@ it("keeps only values that fit their field", () => {
   expect(cleanItem(blog, { id: "x", title: " " })).toBeNull();
   expect(item && fieldValue(item, "title")).toBe("Hello World");
 });
+
+it("keeps how a Studio picture was made beside its address", () => {
+  if (!blog) {
+    throw new Error("No collection");
+  }
+  const recipe = JSON.stringify({ tool: "mesh", values: { seed: 4 } });
+  const made = cleanItem(blog, {
+    id: "i",
+    title: "Post",
+    values: {
+      coverImage: "https://blob.test/mesh.png",
+      "coverImage.studio": recipe,
+    },
+  });
+  expect(made?.values["coverImage.studio"]).toBe(recipe);
+  // With no picture, or no recipe to read, nothing is kept.
+  const none = cleanItem(blog, {
+    id: "i",
+    title: "Post",
+    values: { "coverImage.studio": recipe },
+  });
+  expect(none?.values["coverImage.studio"]).toBeUndefined();
+  const broken = cleanItem(blog, {
+    id: "i",
+    title: "Post",
+    values: { coverImage: "https://blob.test/a.png", "coverImage.studio": "{" },
+  });
+  expect(broken?.values["coverImage.studio"]).toBeUndefined();
+});

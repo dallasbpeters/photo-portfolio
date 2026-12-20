@@ -15,10 +15,11 @@ import { passHeaders } from "../services/reviewPass";
 export const downloadPagePdf = async (
   endpoint: string,
   filename: string,
-  extraHeaders: Record<string, string> = {}
+  extraHeaders: Record<string, string> = {},
+  extraBody: Record<string, string> = {}
 ): Promise<void> => {
   const res = await fetch(`${apiBase()}${endpoint}`, {
-    body: JSON.stringify({ origin: window.location.origin }),
+    body: JSON.stringify({ ...extraBody, origin: window.location.origin }),
     headers: { ...(jsonHeaders() as Record<string, string>), ...extraHeaders },
     method: "POST",
   });

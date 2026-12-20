@@ -5,16 +5,16 @@ import type {
   LayoutItem,
 } from "../../../config/conceptLayoutItem.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
-import { PageNumber, PageSelect } from "./PageFields";
+import { PageNumber, PageSegmented, PageSelect } from "./PageFields";
 
 const AUTO = "auto";
 
-const SIZE_OPTIONS = [
-  { label: "Auto", value: AUTO },
-  { label: "Fit", value: "fit" },
-  { label: "Fill", value: "fill" },
-  { label: "Fixed", value: "fixed" },
-  { label: "Relative %", value: "relative" },
+const SIZE_OPTIONS: { label: string; title: string; value: string }[] = [
+  { label: "Auto", title: "Its natural size", value: AUTO },
+  { label: "Fit", title: "Hugs what it holds", value: "fit" },
+  { label: "Fill", title: "Takes the room left", value: "fill" },
+  { label: "px", title: "A fixed size in pixels", value: "fixed" },
+  { label: "%", title: "A share of what holds it", value: "relative" },
 ];
 
 const POSITION_OPTIONS = [
@@ -56,8 +56,8 @@ function SizeField({
 }) {
   const measured = size?.mode === "fixed" || size?.mode === "relative";
   return (
-    <div className="page-builder__numbers">
-      <PageSelect
+    <div className="size-field">
+      <PageSegmented
         label={label}
         onChange={(mode) =>
           onChange(
@@ -65,7 +65,7 @@ function SizeField({
               ? undefined
               : {
                   mode: mode as ItemSizeMode,
-                  ...(mode === "fixed" ? { value: 200 } : {}),
+                  ...(mode === "fixed" ? { value: size?.value ?? 200 } : {}),
                   ...(mode === "relative" ? { value: 100 } : {}),
                 }
           )
@@ -94,9 +94,18 @@ function SizeField({
 export function PageLayoutItemFields({
   element,
   onChange,
+  sizeOnly = false,
+  positionOnly = false,
 }: {
   element: ReviewConceptElement;
   onChange: (layoutItem: LayoutItem | undefined) => void;
+  /** Width, height and their limits only: an item in a section's flow. */
+  sizeOnly?: boolean;
+  /**
+   * No width or height, nor the limits the Style panel's Size sets (max
+   * width, min height): set there (PageStylePanel).
+   */
+  positionOnly?: boolean;
 }) {
   const item = element.layoutItem ?? {};
   const set = (patch: Partial<LayoutItem>) =>
@@ -104,18 +113,25 @@ export function PageLayoutItemFields({
   const positioned = item.position && item.position !== "relative";
   return (
     <>
-      <SizeField
-        label="Width"
-        onChange={(width) => set({ width })}
-        size={item.width}
-      />
-      <SizeField
-        label="Height"
-        onChange={(height) => set({ height })}
-        size={item.height}
-      />
+      {positionOnly ? null : (
+        <>
+          <SizeField
+            label="Width"
+            onChange={(width) => set({ width })}
+            size={item.width}
+          />
+          <SizeField
+            label="Height"
+            onChange={(height) => set({ height })}
+            size={item.height}
+          />
+        </>
+      )}
       <div className="page-builder__numbers">
-        {LIMITS.map(([key, label]) => (
+        {LIMITS.filter(
+          ([key]) =>
+            !(positionOnly && (key === "maxWidth" || key === "minHeight"))
+        ).map(([key, label]) => (
           <PageNumber
             key={key}
             label={label}
@@ -124,48 +140,54 @@ export function PageLayoutItemFields({
           />
         ))}
       </div>
-      <PageSelect
-        label="Position"
-        onChange={(position) =>
-          set(
-            position === "relative"
-              ? {
-                  bottom: undefined,
-                  left: undefined,
-                  position: undefined,
-                  right: undefined,
-                  top: undefined,
-                }
-              : {
-                  position: position as ItemPosition,
-                  top: item.top ?? 0,
-                  ...(position === "absolute" ? { left: item.left ?? 0 } : {}),
-                }
-          )
-        }
-        options={POSITION_OPTIONS}
-        value={item.position ?? "relative"}
-      />
-      {positioned ? (
-        <div className="page-builder__numbers">
-          {OFFSETS.map(([key, label]) => (
-            <PageNumber
-              key={key}
-              label={label}
-              min={-12_000}
-              onChange={(value) => set({ [key]: value })}
-              value={item[key] ?? 0}
-            />
-          ))}
-        </div>
-      ) : null}
-      <PageNumber
-        label="Z index"
-        max={100}
-        min={-100}
-        onChange={(z) => set({ z: z || undefined })}
-        value={item.z ?? 0}
-      />
+      {sizeOnly ? null : (
+        <>
+          <PageSelect
+            label="Position"
+            onChange={(position) =>
+              set(
+                position === "relative"
+                  ? {
+                      bottom: undefined,
+                      left: undefined,
+                      position: undefined,
+                      right: undefined,
+                      top: undefined,
+                    }
+                  : {
+                      position: position as ItemPosition,
+                      top: item.top ?? 0,
+                      ...(position === "absolute"
+                        ? { left: item.left ?? 0 }
+                        : {}),
+                    }
+              )
+            }
+            options={POSITION_OPTIONS}
+            value={item.position ?? "relative"}
+          />
+          {positioned ? (
+            <div className="page-builder__numbers">
+              {OFFSETS.map(([key, label]) => (
+                <PageNumber
+                  key={key}
+                  label={label}
+                  min={-12_000}
+                  onChange={(value) => set({ [key]: value })}
+                  value={item[key] ?? 0}
+                />
+              ))}
+            </div>
+          ) : null}
+          <PageNumber
+            label="Z index"
+            max={100}
+            min={-100}
+            onChange={(z) => set({ z: z || undefined })}
+            value={item.z ?? 0}
+          />
+        </>
+      )}
     </>
   );
 }

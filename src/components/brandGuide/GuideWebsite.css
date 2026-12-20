@@ -57,3 +57,14 @@
   font-size: 0.9rem;
   color: var(--guide-ink);
 }
+
+/* For the kit's owner: what the frame shows, and a way to change it. */
+.guide-website__slot-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--guide-ink);
+}

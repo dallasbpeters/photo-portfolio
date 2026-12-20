@@ -45,6 +45,36 @@ describe("decoration settings", () => {
     expect(dense).toBeGreaterThan(plain * 3);
   });
 
+  it("draws a grid finer than the old 300% limit", () => {
+    const count = (svg: string) => (svg.match(/M/g) ?? []).length;
+    const at300 = count(decorLayer({ decor: "grid", decorDensity: 300 }, box));
+    const at1000 = count(
+      decorLayer({ decor: "grid", decorDensity: 1000 }, box)
+    );
+    expect(at1000).toBeGreaterThan(at300 * 3);
+  });
+
+  it("keeps a very dense dot pattern to a size that opens", () => {
+    const count = (svg: string) => (svg.match(/h0\.01/g) ?? []).length;
+    const big = { ...box, H: 3300, W: 2550 };
+    const dots = count(decorLayer({ decor: "dots", decorDensity: 2000 }, big));
+    expect(dots).toBeLessThanOrEqual(62_000);
+  });
+
+  it("draws the grid's lines in a picked color, else its own tint", () => {
+    const plain = decorLayer({ decor: "grid" }, box);
+    expect(plain).not.toContain("#123456");
+    expect(
+      decorLayer({ decor: "grid", decorLineColor: "#123456" }, box)
+    ).toContain('stroke="#123456"');
+    expect(
+      decorLayer({ decor: "dots", decorLineColor: "#123456" }, box)
+    ).toContain('stroke="#123456"');
+    expect(decorLayer({ decor: "grid", decorLineColor: "nope" }, box)).toBe(
+      plain
+    );
+  });
+
   it("draws nothing for no decoration", () => {
     expect(decorLayer({ decor: "none" }, box)).toBe("");
   });

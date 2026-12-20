@@ -19,10 +19,14 @@ import type { SiteCmsValue } from "./SiteCms";
 export const TYPE_LABEL: Record<CmsFieldType, string> = {
   color: "Color",
   date: "Date",
+  icon: "Icon",
   image: "Image",
-  link: "Link",
+  // A link holds its words and title beside its address.
+  link: "Link + text",
   number: "Number",
   reference: "Reference",
+  // Several items of another collection: a project's services.
+  references: "Multi-reference",
   richText: "Rich text",
   select: "Select",
   text: "Text",
@@ -39,7 +43,10 @@ function FieldRow({
   onRemove,
   onRename,
   onRenameOption,
+  onRetarget,
+  onRetype,
   refName,
+  targets = [],
 }: {
   field: CmsField;
   first: boolean;
@@ -49,7 +56,13 @@ function FieldRow({
   onRemove: () => void;
   onRename: (name: string) => void;
   onRenameOption: (from: string, to: string) => void;
+  /** Text and rich text trade places: words are words in either. */
+  onRetype: (type: "text" | "richText") => void;
+  /** A reference's collection, changed: what it points into. */
+  onRetarget?: (collectionId: string) => void;
   refName?: string;
+  /** The collections a reference can point into. */
+  targets?: readonly { id: string; name: string }[];
 }) {
   return (
     <li className="cms-fields__row">
@@ -64,10 +77,44 @@ function FieldRow({
           }
         }}
       />
-      <span className="cms-fields__type">
-        {TYPE_LABEL[field.type]}
-        {refName ? ` → ${refName}` : ""}
-      </span>
+      {field.type === "text" || field.type === "richText" ? (
+        <select
+          aria-label={`${field.name} type`}
+          className="cms-item__input cms-fields__retype"
+          onChange={(e) => onRetype(e.target.value as "text" | "richText")}
+          title="Rich text gives it headings, bold, lists and links"
+          value={field.type}
+        >
+          <option value="text">{TYPE_LABEL.text}</option>
+          <option value="richText">{TYPE_LABEL.richText}</option>
+        </select>
+      ) : null}
+      {pointsInto(field.type) && onRetarget ? (
+        <select
+          aria-label={`${field.name} points to`}
+          className="cms-item__input cms-fields__retype"
+          onChange={(e) => onRetarget(e.target.value)}
+          title={`${TYPE_LABEL[field.type]}: which collection it picks from`}
+          value={field.collectionId ?? ""}
+        >
+          {field.collectionId ? null : (
+            <option value="">Pick a collection…</option>
+          )}
+          {targets.map((t) => (
+            <option key={t.id} value={t.id}>
+              {TYPE_LABEL[field.type]} → {t.name}
+            </option>
+          ))}
+        </select>
+      ) : null}
+      {field.type === "text" ||
+      field.type === "richText" ||
+      (pointsInto(field.type) && onRetarget) ? null : (
+        <span className="cms-fields__type">
+          {TYPE_LABEL[field.type]}
+          {refName ? ` → ${refName}` : ""}
+        </span>
+      )}
       <button
         aria-label={`Move ${field.name} up`}
         className="cms-button cms-button--icon"
@@ -107,6 +154,10 @@ function FieldRow({
   );
 }
 
+/** Whether a field type points into another collection. */
+const pointsInto = (type: CmsFieldType) =>
+  type === "reference" || type === "references";
+
 /** A new field: its name, its type, and for a reference what it points to. */
 function AddField({
   collection,
@@ -121,7 +172,7 @@ function AddField({
   const [type, setType] = useState<CmsFieldType>("text");
   const [target, setTarget] = useState(others[0]?.id ?? "");
   const types = CMS_FIELD_TYPES.filter(
-    (t) => t !== "reference" || others.length > 0
+    (t) => !pointsInto(t) || others.length > 0
   );
   return (
     <form
@@ -132,7 +183,7 @@ function AddField({
         if (!name.trim()) {
           return;
         }
-        const ref = type === "reference" ? target || others[0]?.id : undefined;
+        const ref = pointsInto(type) ? target || others[0]?.id : undefined;
         save({
           fields: [
             ...collection.fields,
@@ -167,7 +218,7 @@ function AddField({
           </option>
         ))}
       </select>
-      {type === "reference" ? (
+      {pointsInto(type) ? (
         <select
           aria-label="Points to"
           className="cms-item__input"
@@ -297,11 +348,18 @@ export function CmsCollectionSettings({
                 onRenameOption={(from, to) =>
                   void renameOption(field, from, to)
                 }
+                onRetarget={(collectionId) =>
+                  save({ fields: withField(field.id, { collectionId }) })
+                }
+                onRetype={(type) =>
+                  save({ fields: withField(field.id, { type }) })
+                }
                 refName={
-                  field.type === "reference"
+                  pointsInto(field.type)
                     ? others.find((c) => c.id === field.collectionId)?.name
                     : undefined
                 }
+                targets={cms.content?.collections ?? []}
               />
             ))}
           </ul>

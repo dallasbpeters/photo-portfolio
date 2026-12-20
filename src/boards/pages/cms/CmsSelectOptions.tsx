@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useState } from "react";
 import type { CmsField } from "../../../../config/cmsModel.js";
+import { splitOptions } from "./CmsSelectField";
 
 /**
  * A select field's options, one row each: renamed in place, moved, removed,
@@ -27,9 +28,10 @@ export function CmsSelectOptions({
     }
   };
   const add = () => {
-    const option = added.trim();
-    if (option && !options.includes(option)) {
-      onChange([...options, option]);
+    // "top, background" is two options, not one with a comma in it.
+    const fresh = splitOptions(added).filter((o) => !options.includes(o));
+    if (fresh.length) {
+      onChange([...options, ...fresh]);
     }
     setAdded("");
   };

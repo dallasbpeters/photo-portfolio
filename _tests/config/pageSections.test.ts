@@ -117,3 +117,20 @@ it("keeps a section's slot with any components, laid out its own way", () => {
   );
   expect(stage?.slot).toBeUndefined();
 });
+
+it("keeps a section's full width, pixel widths and exact padding", () => {
+  const layout = (patch: Record<string, unknown>) =>
+    cleanPageSections([
+      { id: "a1", layout: { maxWidth: 64, ...patch }, placement: "section" },
+    ])[0]?.layout;
+  // 0 is the page's whole width; a width keeps to the pixel (1140px).
+  expect(layout({ maxWidth: 0 })?.maxWidth).toBe(0);
+  expect(layout({ maxWidth: 1140 / 16 })?.maxWidth).toBe(71.25);
+  expect(layout({ maxWidth: 9999 })?.maxWidth).toBe(250);
+  // No padding set: the named padding's. One set: kept, in bounds.
+  expect(layout({})?.paddingX).toBeUndefined();
+  expect(layout({ paddingX: 24, paddingY: 0 })).toMatchObject({
+    paddingX: 24,
+    paddingY: 0,
+  });
+});

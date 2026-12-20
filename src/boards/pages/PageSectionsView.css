@@ -27,6 +27,8 @@
    words, a heading had no room to sit left or centre in. */
 .site-section__copy {
   position: relative;
+  /* In the middle of the page, as a container is, unless it is placed. */
+  justify-self: var(--section-side, center);
   width: 100%;
   max-width: var(--section-max, 64rem);
 }
@@ -34,6 +36,7 @@
 .site-section__slot {
   position: relative;
   box-sizing: border-box;
+  justify-self: var(--section-side, center);
   width: 100%;
   max-width: var(--section-max, 64rem);
 }

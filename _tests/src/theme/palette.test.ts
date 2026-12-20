@@ -73,10 +73,11 @@ describe("what Tailwind supplies rather than this file", () => {
   });
 
   it("keeps the custom type scale, which is not Tailwind's", () => {
-    // A perfect fourth above the bottom step. These have to stay declared or
-    // every size in the app changes. The bottom step was raised to 0.75rem.
-    expect(value("--text-xs")).toBe("0.75rem");
-    expect(value("--text-6xl")).toBe("6.011rem");
+    // These have to stay declared or every size in the app changes. The scale
+    // was tightened: body text is 0.75rem and the bottom step 0.6rem.
+    expect(value("--text-xs")).toBe("0.6rem");
+    expect(value("--text-base")).toBe("0.75rem");
+    expect(value("--text-6xl")).toBe("3.4rem");
   });
 });
 

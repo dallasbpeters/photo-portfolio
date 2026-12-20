@@ -9,6 +9,7 @@ import type {
   StudioValues,
 } from "../types";
 import type { BrandCopy } from "./brandCopy";
+import { contrast } from "./colorMath";
 import {
   DECOR_OPTIONS,
   DECOR_PARAMS,
@@ -16,6 +17,7 @@ import {
   decorLayer,
 } from "./decor";
 import { withTrack } from "./fontControls";
+import { buttonFor } from "./layoutButton";
 import {
   BACKGROUND_SECTION,
   BODY_SIZE,
@@ -36,6 +38,7 @@ import {
 } from "./layoutControls";
 import { colorParams, rect, setText } from "./layoutKit";
 import { briefOf, looksOf } from "./layoutLooks";
+import { freshLayout, onlyLayoutPicked } from "./layoutReset";
 import { type Roles, rolesOf } from "./layoutRoles";
 import { keepLayoutWords } from "./layoutWords";
 import { photoPlaceParam, withLoosePhotos } from "./photoBehind";
@@ -136,10 +139,10 @@ export const wordFor = (
   if (typeof typed === "string" && typed !== "") {
     return typed.trim();
   }
-  // A button only where one was typed: it is part of a picture, so it can't
-  // be clicked anywhere it goes, and nobody should get one they didn't ask for.
+  // A button only on a layout made with one: the brand's own call to
+  // action, or the layout's where it is generic (RSVP, Swipe), or Learn more.
   if (field === "cta") {
-    return "";
+    return buttonFor(layout, brand);
   }
   // A layout's own mapping wins, null included: null means "this layout's
   // sample, not the brand's generic line" (an event's date, a review).
@@ -166,6 +169,8 @@ const LANDSCAPE = 1.4;
 export const MAX_PHOTOS = 8;
 export const DEFAULT_FACE = "DM Sans";
 const DEFAULT_WEIGHT = 800;
+/** The body's weight: regular, unless another is picked. */
+const bodyWeightOf = (v: StudioValues): number => Number(v.bodyWeight) || 400;
 
 /**
  * Waits for a layout's faces, for a drawing that has to have its words (a
@@ -178,7 +183,7 @@ export const layoutFontsReady = async (
   const weight = Number(v.headWeight) || brand?.headWeight || DEFAULT_WEIGHT;
   const faces: [string, number][] = [
     [String(v.headFont || brand?.headFont || DEFAULT_FACE), weight],
-    [String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400],
+    [String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), bodyWeightOf(v)],
   ];
   await Promise.all(
     faces.map(async ([family, w]) => {
@@ -191,7 +196,7 @@ export const layoutFontsReady = async (
 };
 
 /** A face for drawing, remembered as the face it stands for (tape.ts). */
-const faced = (family: string, weight: number): Font | null => {
+export const faced = (family: string, weight: number): Font | null => {
   const font = outlineFontFor(family, weight);
   if (!font) {
     return null;
@@ -236,7 +241,10 @@ export const kitOf = (
       numOr(v.headTrack, 0) / 1000
     ),
     withTrack(
-      faced(String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400),
+      faced(
+        String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE),
+        bodyWeightOf(v)
+      ),
       numOr(v.bodyTrack, 0) / 1000
     ),
     u * scale,
@@ -284,9 +292,14 @@ export const pill = (
   if (!(k.body && label)) {
     return { svg: "", w: 0 };
   }
-  // A button in a color of its own, when one is picked.
+  // A button in a color of its own, when one is picked; its label in
+  // whichever reads on it, so no accent leaves it unreadable.
   const back = k.c.button ?? fill;
-  const front = k.c.buttonInk ?? ink;
+  const front =
+    k.c.buttonInk ??
+    [ink, k.c.ink, "#ffffff", "#0b0b0b"].reduce((a, b) =>
+      contrast(b, back) > contrast(a, back) ? b : a
+    );
   const size = k.u * 3.4;
   const textW = k.body.getAdvanceWidth(label, size);
   const h = size * 2.4;
@@ -395,6 +408,18 @@ export const copyParams = (
         label: "Body font",
         type: "font",
       },
+      {
+        default: "",
+        key: "bodyWeight",
+        label: "Body weight",
+        options: [
+          { label: "Regular", value: "" },
+          { label: "Light", value: "300" },
+          { label: "Medium", value: "500" },
+          { label: "Bold", value: "700" },
+        ],
+        type: "select",
+      },
       ...BODY_SIZE,
       tracking("bodyTrack", "Body letter spacing"),
       ...SMALL_SIZE,
@@ -451,16 +476,36 @@ export const layoutsTool = (spec: {
   const [first] = spec.layouts;
   const find = (v: StudioValues) =>
     spec.layouts.find((l) => l.id === v.layout) ?? first;
+  const params: StudioParam[] = [
+    {
+      default: first?.id ?? "",
+      key: "layout",
+      label: "Layout",
+      options: spec.layouts.map((l) => ({ label: l.label, value: l.id })),
+      type: "select",
+    },
+    ...copyParams(find, spec.pictureLabel).map((p) =>
+      p.key === "photoSize"
+        ? { ...p, when: (v: StudioValues) => !find(v)?.fullBleed }
+        : p
+    ),
+    ...(spec.photoBehind ? [photoPlaceParam(find)] : []),
+    ...(spec.extraParams ?? []),
+  ];
   return {
+    // A layout picked starts fresh (layoutReset.ts); anything else that
+    // changes the layout (a preset) carries the words across.
     adjust: (before, after, brand) =>
-      keepLayoutWords(before, after, (v) =>
-        Object.fromEntries(
-          FIELDS.map((f) => [
-            f,
-            wordFor(find(v), f, v[f], brand ?? null, spec.brandOnly),
-          ])
-        )
-      ),
+      onlyLayoutPicked(before, after)
+        ? freshLayout(params, after)
+        : keepLayoutWords(before, after, (v) =>
+            Object.fromEntries(
+              FIELDS.map((f) => [
+                f,
+                wordFor(find(v), f, v[f], brand ?? null, spec.brandOnly),
+              ])
+            )
+          ),
     blurb: spec.blurb,
     brandImage: (v, brand) => {
       const want = find(v)?.picture;
@@ -479,22 +524,7 @@ export const layoutsTool = (spec: {
     kind: "image",
     looks: looksOf(spec.layouts),
     name: spec.name,
-    params: [
-      {
-        default: first?.id ?? "",
-        key: "layout",
-        label: "Layout",
-        options: spec.layouts.map((l) => ({ label: l.label, value: l.id })),
-        type: "select",
-      },
-      ...copyParams(find, spec.pictureLabel).map((p) =>
-        p.key === "photoSize"
-          ? { ...p, when: (v: StudioValues) => !find(v)?.fullBleed }
-          : p
-      ),
-      ...(spec.photoBehind ? [photoPlaceParam(find)] : []),
-      ...(spec.extraParams ?? []),
-    ],
+    params,
     render: (v, ctx) => {
       const layout = find(v);
       const k = kitOf(v, ctx, layout, spec.brandOnly, spec.uniformType);
@@ -556,6 +586,10 @@ export const layoutsTool = (spec: {
       DECOR_SECTION,
       STYLE_SECTION,
     ],
+    shownWords: (v, brand) =>
+      Object.fromEntries(
+        FIELDS.map((f) => [f, wordFor(find(v), f, v[f], brand, spec.brandOnly)])
+      ),
     vector: true,
     writeBrief: (v) => briefOf(find(v)),
   };

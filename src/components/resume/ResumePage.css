@@ -1,0 +1,13 @@
+.cv-page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+  width: 100%;
+  max-width: 8.5in;
+  margin-inline: auto;
+}
+
+.cv-page__bar {
+  display: flex;
+  justify-content: flex-end;
+}

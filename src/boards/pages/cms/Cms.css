@@ -890,3 +890,147 @@
   color: var(--cms-muted);
   cursor: pointer;
 }
+
+/*
+ * The CMS on a laptop, in the sidebars' manner: the item list narrower,
+ * each field's name above its control (a name column took a third of the
+ * form), names in sentence case, and controls as filled wells. The image
+ * field stacks when the form is narrow, rather than pushing its buttons
+ * past the edge.
+ */
+.cms__body {
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+}
+.cms-item__fields {
+  container-type: inline-size;
+}
+.cms-item__field {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4375rem;
+  padding-block: 0.875rem;
+}
+.cms-item__field dt {
+  padding-block-start: 0;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  color: color-mix(in oklch, var(--color-board-ink) 78%, transparent);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.cms-item__input {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border-color: transparent;
+  border-radius: 0.5rem;
+}
+.cms-item__input:focus {
+  outline: none;
+  border-color: color-mix(in oklch, var(--color-board-ink) 30%, transparent);
+}
+/* Words that grow with what is written, a line to start. */
+.cms-item__input--text {
+  display: block;
+  min-height: 2.25rem;
+  padding-block: 0.5rem;
+  line-height: 1.45;
+  resize: vertical;
+  field-sizing: content;
+}
+@container (max-width: 34rem) {
+  .cms-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cms-image__frame {
+    width: 100%;
+  }
+}
+/* Why the save button is greyed: the one thing it is waiting for. */
+.cms-item__needs {
+  font-size: 0.8125rem;
+  color: var(--cms-muted);
+}
+/* A Text field's name, and beside it the press that makes it Rich text. */
+.cms-item__field dt {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.cms-item__make-rich {
+  padding: 0.125rem 0.5rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--cms-muted);
+  cursor: pointer;
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+  border: 0;
+  border-radius: 0.375rem;
+}
+.cms-item__make-rich:hover {
+  color: var(--color-board-ink);
+  background: color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+/* An Icon field's picker (src/cms/IconPicker.tsx), drawn for the dark
+   admin: here a well like every other field, its name in plain case. */
+.cms-item__field button[aria-haspopup="listbox"] {
+  height: 2.25rem;
+  padding-inline: 0.75rem;
+  color: var(--color-board-ink);
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border-color: transparent;
+  border-radius: 0.5rem;
+}
+.cms-item__field button[aria-haspopup="listbox"] span {
+  font-size: 0.875rem;
+  color: var(--color-board-ink);
+  text-transform: none;
+}
+
+/* A link field's words and title, side by side under its address. */
+.cms-item__link-words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.cms-item__link-word {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.cms-item__link-word > span {
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+}
+
+/* A multi-reference field: the items it names, then a menu to add one. */
+.cms-refs {
+  display: grid;
+  gap: 0.375rem;
+}
+.cms-refs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.cms-refs__item {
+  display: inline-flex;
+  gap: 0.125rem;
+  align-items: center;
+  min-height: 1.75rem;
+  padding-left: 0.5rem;
+  font-size: 0.8125rem;
+  background: var(--color-board-surface);
+  border: 1px solid var(--cms-line);
+  border-radius: 0.375rem;
+}
+.cms-refs__item .cms-button--icon {
+  width: 1.5rem;
+  min-height: 1.5rem;
+}

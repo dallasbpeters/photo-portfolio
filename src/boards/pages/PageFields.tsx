@@ -1,4 +1,5 @@
 import { type PointerEvent, type ReactNode, useRef } from "react";
+import { Segmented } from "../../components/admin/Segmented";
 import { Input } from "../../components/ui/input";
 import {
   Select,
@@ -61,6 +62,46 @@ export function PageNumber({
         tone="board"
         type="number"
         value={value}
+      />
+    </div>
+  );
+}
+
+/** A number that may be left empty: empty hands back undefined. */
+export function PageOptionalNumber({
+  label,
+  max = 12_000,
+  onChange,
+  placeholder,
+  value,
+}: {
+  label: string;
+  max?: number;
+  onChange: (value: number | undefined) => void;
+  placeholder?: string;
+  value: number | undefined;
+}) {
+  return (
+    <div className="page-builder__field">
+      <span>{label}</span>
+      <Input
+        aria-label={label}
+        face="numeric"
+        max={max}
+        min={0}
+        onChange={(e) => {
+          const number = e.target.valueAsNumber;
+          onChange(
+            e.target.value === "" || !Number.isFinite(number)
+              ? undefined
+              : Math.max(0, Math.min(max, number))
+          );
+        }}
+        placeholder={placeholder}
+        size="sm"
+        tone="board"
+        type="number"
+        value={value ?? ""}
       />
     </div>
   );
@@ -151,6 +192,21 @@ export function PageSelect({
           ))}
         </SelectContent>
       </Select>
+    </div>
+  );
+}
+
+/** A choice of a few as a row of buttons (Segmented), with its name. */
+export function PageSegmented<T extends string>(props: {
+  label: string;
+  onChange: (value: T) => void;
+  options: { label: string; title?: string; value: T }[];
+  value: T;
+}) {
+  return (
+    <div className="page-builder__field">
+      <span>{props.label}</span>
+      <Segmented {...props} />
     </div>
   );
 }

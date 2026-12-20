@@ -103,3 +103,62 @@ export const intoChapter =
           : s
       ),
     });
+
+/** A Stage header's opening card's words, as a section's (its title is the heading). */
+export const stageCardWords = (
+  section: PageContentSection
+): SectionWords & { id: string } => {
+  const card = section.stage?.frontCard;
+  const value =
+    card && typeof card === "object" && !Array.isArray(card)
+      ? (card as Record<string, unknown>)
+      : {};
+  const text = (key: string) =>
+    typeof value[key] === "string" ? (value[key] as string) : "";
+  const slot = value.sectionSlot;
+  return {
+    body: text("sectionText"),
+    heading: text("sectionTitle"),
+    href: text("sectionCtaUrl"),
+    id: `${section.id}/front`,
+    linkLabel: text("sectionCtaLabel"),
+    ...(slot && typeof slot === "object" && !Array.isArray(slot)
+      ? { slot: slot as unknown as SectionWords["slot"] }
+      : {}),
+  };
+};
+
+/** Saves a Stage header's written opening card, into its card settings. */
+export const intoStageCard =
+  (sectionId: string) =>
+  (
+    edit: (current: SectionWords & { id: string }) => SectionWords,
+    now: Editor
+  ) =>
+    now.write({
+      ...now.resolved,
+      sections: (now.page.sections ?? []).map((s) => {
+        if (s.id !== sectionId) {
+          return s;
+        }
+        const card = s.stage?.frontCard;
+        const own =
+          card && typeof card === "object" && !Array.isArray(card) ? card : {};
+        const written = edit(stageCardWords(s));
+        return {
+          ...s,
+          stage: {
+            ...s.stage,
+            frontCard: {
+              ...own,
+              sectionCtaLabel: written.linkLabel ?? "",
+              sectionText: written.body,
+              sectionTitle: written.heading,
+              ...(written.slot
+                ? { sectionSlot: JSON.parse(JSON.stringify(written.slot)) }
+                : {}),
+            },
+          },
+        };
+      }),
+    });

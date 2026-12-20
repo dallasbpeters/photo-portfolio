@@ -27,6 +27,12 @@ import type { BrandKit } from "../../services/brandKitService";
  */
 
 interface ActiveBrandValue {
+  /**
+   * Set in a client's own area: the tools leave out what only the studio may
+   * use (its collections and presets, changing the kit, paid writing), and
+   * offer these, the brand's files, as pictures to work with.
+   */
+  client?: { pictures: string[] };
   kit: BrandKit | null;
   kits: BrandKit[];
   setKitId: (id: string | null) => void;
@@ -41,6 +47,15 @@ const readStored = (boardId: string): string | null => {
     return localStorage.getItem(storageKey(boardId));
   } catch {
     return null;
+  }
+};
+
+/** Has a board open with this brand chosen: one just made for it. */
+export const rememberBrand = (boardId: string, kitId: string) => {
+  try {
+    localStorage.setItem(storageKey(boardId), kitId);
+  } catch {
+    // Private windows can refuse storage; the brand is then picked by hand.
   }
 };
 
@@ -85,6 +100,45 @@ export function ActiveBrandProvider({
         ...kits.map((k) => paletteProperties(k.resolvedDoc.palette, `${k.id}-`))
       ),
     [kits]
+  );
+  return (
+    <ActiveBrandContext.Provider value={value}>
+      <div
+        data-board-palette=""
+        style={{ display: "contents", ...variables } as CSSProperties}
+      >
+        {children}
+      </div>
+    </ActiveBrandContext.Provider>
+  );
+}
+
+/**
+ * One brand, with no choosing: a page that is about that brand (the client
+ * area), whose tools then work in its colors, faces and logos.
+ */
+export function FixedBrand({
+  children,
+  kit,
+  pictures,
+}: {
+  children: ReactNode;
+  kit: BrandKit;
+  /** For a client's own tools: the brand's files, to make pictures from. */
+  pictures?: string[];
+}) {
+  const value = useMemo<ActiveBrandValue>(
+    () => ({
+      client: pictures ? { pictures } : undefined,
+      kit,
+      kits: [kit],
+      setKitId: () => undefined,
+    }),
+    [kit, pictures]
+  );
+  const variables = useMemo(
+    () => paletteProperties(kit.resolvedDoc.palette, `${kit.id}-`),
+    [kit]
   );
   return (
     <ActiveBrandContext.Provider value={value}>

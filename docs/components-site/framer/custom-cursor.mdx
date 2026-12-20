@@ -1,0 +1,92 @@
+---
+title: "Custom Cursor"
+description: "A dot on the pointer and a ring that follows it, growing over links and shrinking on a press."
+keywords: ["framer", "cursor", "pointer", "hover"]
+---
+
+**File:** `Circle_Cursor.tsx`
+
+## See it
+
+<Note>
+  It draws over the page only for a real mouse, so a picture of the canvas doesn't show it.
+</Note>
+
+A dot that sits on the pointer and a ring that follows it. The ring grows over a link or a button and shrinks while the mouse button is down.
+
+Put one on a page, anywhere: it draws over the whole page, not in its own layer. It shows only for a mouse, so touch screens keep their own behavior.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Dot Size | 6 px | The width of the dot on the pointer, 2 to 20. |
+| Dot Color | `#ffffff` | The dot's color. |
+| Ring Size | 32 px | The width of the ring, 10 to 100. |
+| Ring Color | `#ffffff` | The ring's color. |
+| Ring Width | 1 px | How thick the ring's line is, 1 to 5. |
+| Follow | 0.2 | How fast the ring follows the pointer. 1 is at once; lower trails more. |
+| Hover Scale | 1.5 | The ring's size over a link or a button. |
+| Click Scale | 0.75 | The ring's size while the mouse button is down. |
+| Fade | 200 ms | How long the cursor takes to show and hide. |
+| Blend Mode | Difference | How the cursor mixes with the page. Difference in white stays visible on light and dark. |
+| Opacity | 1 | How solid the cursor is. |
+| System Cursor | Hide | Hides the system's own pointer while this one shows. |
+| Touch Screens | Hide | Draws nothing where there is no mouse. |
+
+## Code
+
+The whole file, `Circle_Cursor.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name": "Circle_Cursor.tsx", "src": "// @ts-nocheck\nimport * as React from \"react\"\nimport { useEffect, useRef, useState } from \"react\"\nimport { createPortal } from \"react-dom\"\nimport { addPropertyControls, ControlType, RenderTarget } from \"framer\"\n\n/**\n * Custom Cursor\n * A dot that sits on the pointer and a ring that follows it. The ring grows\n * over a link or a button and shrinks on a press. Put one on a page, at any\n * place: it draws over the whole page, not in its own layer. It shows only\n * for a mouse, so touch screens keep their own behavior.\n *\n */\n\nconst CLICKABLE =\n    'a, button, summary, label, select, input, textarea, [role=\"button\"], [role=\"link\"], [role=\"tab\"], [data-cursor=\"hover\"], [data-framer-name*=\"button\" i]'\n\nconst STYLES = {\n    layer: {\n        position: \"fixed\",\n        left: 0,\n        top: 0,\n        borderRadius: \"50%\",\n        pointerEvents: \"none\",\n        willChange: \"transform, opacity\",\n    } satisfies React.CSSProperties,\n    preview: {\n        position: \"relative\",\n        display: \"flex\",\n        alignItems: \"center\",\n        justifyContent: \"center\",\n        width: \"100%\",\n        height: \"100%\",\n        borderRadius: 8,\n        background: \"rgba(128, 128, 128, 0.35)\",\n    } satisfies React.CSSProperties,\n} as const\n\n/**\n * @framerIntrinsicWidth 64\n * @framerIntrinsicHeight 64\n * @framerSupportedLayoutWidth fixed\n * @framerSupportedLayoutHeight fixed\n */\nexport default function CustomCursor(props) {\n    const {\n        dotSize,\n        dotColor,\n        ringSize,\n        ringColor,\n        ringBorderWidth,\n        hoverScale,\n        clickScale,\n        animationDuration,\n        follow,\n        blendMode,\n        opacity,\n        hideOnMobile,\n        hideNative,\n        style,\n    } = props\n    const onCanvas = RenderTarget.current() === RenderTarget.canvas\n    const dot = useRef(null)\n    const ring = useRef(null)\n    // Known only in the browser: a server render and a touch screen draw nothing.\n    const [active, setActive] = useState(false)\n\n    useEffect(() => {\n        if (onCanvas) return\n        const fine = window.matchMedia(\"(hover: hover) and (pointer: fine)\")\n        const update = () => setActive(hideOnMobile ? fine.matches : true)\n        update()\n        fine.addEventListener(\"change\", update)\n        return () => fine.removeEventListener(\"change\", update)\n    }, [hideOnMobile, onCanvas])\n\n    useEffect(() => {\n        if (!active) return\n        const dotEl = dot.current\n        const ringEl = ring.current\n        if (!(dotEl && ringEl)) return\n\n        // The system's own pointer is hidden while this one is shown.\n        let hide = null\n        if (hideNative) {\n            hide = document.createElement(\"style\")\n            hide.textContent = \"html, html * { cursor: none !important; }\"\n            document.head.appendChild(hide)\n        }\n\n        const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches\n        const ease = still ? 1 : Math.min(1, Math.max(0.05, follow))\n        const at = { x: -100, y: -100 }\n        const ringAt = { x: -100, y: -100 }\n        let scale = 1\n        let over = false\n        let down = false\n        let seen = false\n        let frame = 0\n\n        const show = (shown) => {\n            const value = shown ? String(opacity) : \"0\"\n            dotEl.style.opacity = value\n            ringEl.style.opacity = value\n        }\n\n        // Position is written here, not held in React state: a state change\n        // on every mouse move would draw the whole component again each time.\n        const draw = () => {\n            ringAt.x += (at.x - ringAt.x) * ease\n            ringAt.y += (at.y - ringAt.y) * ease\n            const target = down ? clickScale : over ? hoverScale : 1\n            scale += (target - scale) * (still ? 1 : 0.2)\n            dotEl.style.transform = `translate3d(${at.x - dotSize / 2}px, ${at.y - dotSize / 2}px, 0)`\n            ringEl.style.transform = `translate3d(${ringAt.x - ringSize / 2}px, ${ringAt.y - ringSize / 2}px, 0) scale(${scale})`\n            const settled =\n                Math.abs(at.x - ringAt.x) < 0.1 &&\n                Math.abs(at.y - ringAt.y) < 0.1 &&\n                Math.abs(target - scale) < 0.005\n            frame = settled ? 0 : requestAnimationFrame(draw)\n        }\n        const wake = () => {\n            if (!frame) frame = requestAnimationFrame(draw)\n        }\n\n        const onMove = (event) => {\n            if (event.pointerType && event.pointerType !== \"mouse\") return\n            at.x = event.clientX\n            at.y = event.clientY\n            if (!seen) {\n                // The first move: the ring starts on the pointer, not at a corner.\n                seen = true\n                ringAt.x = at.x\n                ringAt.y = at.y\n                show(true)\n            }\n            const target = event.target\n            over = Boolean(target && target.closest && target.closest(CLICKABLE))\n            wake()\n        }\n        const onDown = () => {\n            down = true\n            wake()\n        }\n        const onUp = () => {\n            down = false\n            wake()\n        }\n        // The pointer left the window, or came back.\n        const onLeave = () => show(false)\n        const onEnter = () => seen && show(true)\n\n        window.addEventListener(\"pointermove\", onMove, { passive: true })\n        window.addEventListener(\"pointerdown\", onDown, { passive: true })\n        window.addEventListener(\"pointerup\", onUp, { passive: true })\n        document.documentElement.addEventListener(\"mouseleave\", onLeave)\n        document.documentElement.addEventListener(\"mouseenter\", onEnter)\n        window.addEventListener(\"blur\", onLeave)\n\n        return () => {\n            cancelAnimationFrame(frame)\n            window.removeEventListener(\"pointermove\", onMove)\n            window.removeEventListener(\"pointerdown\", onDown)\n            window.removeEventListener(\"pointerup\", onUp)\n            document.documentElement.removeEventListener(\"mouseleave\", onLeave)\n            document.documentElement.removeEventListener(\"mouseenter\", onEnter)\n            window.removeEventListener(\"blur\", onLeave)\n            if (hide) hide.remove()\n        }\n    }, [active, dotSize, ringSize, hoverScale, clickScale, follow, opacity, hideNative])\n\n    const dotStyle = {\n        width: dotSize,\n        height: dotSize,\n        backgroundColor: dotColor,\n        mixBlendMode: blendMode,\n    }\n    const ringStyle = {\n        boxSizing: \"border-box\",\n        width: ringSize,\n        height: ringSize,\n        border: `${ringBorderWidth}px solid ${ringColor}`,\n        mixBlendMode: blendMode,\n    }\n\n    // On the canvas: a picture of the cursor in its layer. The real one would\n    // hide the pointer in the Framer editor.\n    if (onCanvas) {\n        return (\n            <div style={{ ...STYLES.preview, ...style }}>\n                <div style={{ ...ringStyle, position: \"absolute\", borderRadius: \"50%\", mixBlendMode: \"normal\" }} />\n                <div style={{ ...dotStyle, borderRadius: \"50%\", mixBlendMode: \"normal\" }} />\n            </div>\n        )\n    }\n    if (!active || typeof document === \"undefined\") return null\n\n    const fade = `opacity ${animationDuration}ms ease`\n    // On the page's body, not in this layer: a `fixed` element inside a\n    // layer that Framer moves with a transform is placed by that layer, and\n    // the cursor would sit away from the pointer.\n    return createPortal(\n        <>\n            <div ref={ring} aria-hidden=\"true\" style={{ ...STYLES.layer, ...ringStyle, zIndex: 2147483646, opacity: 0, transition: fade }} />\n            <div ref={dot} aria-hidden=\"true\" style={{ ...STYLES.layer, ...dotStyle, zIndex: 2147483647, opacity: 0, transition: fade }} />\n        </>,\n        document.body\n    )\n}\n\nCustomCursor.defaultProps = {\n    dotSize: 6,\n    dotColor: \"#ffffff\",\n    ringSize: 32,\n    ringColor: \"#ffffff\",\n    ringBorderWidth: 1,\n    hoverScale: 1.5,\n    clickScale: 0.75,\n    animationDuration: 200,\n    follow: 0.2,\n    blendMode: \"difference\",\n    opacity: 1,\n    hideOnMobile: true,\n    hideNative: true,\n}\n\naddPropertyControls(CustomCursor, {\n    dotSize: { type: ControlType.Number, title: \"Dot Size\", defaultValue: 6, min: 2, max: 20, step: 1, displayStepper: true, unit: \"px\", description: \"The width of the dot on the pointer.\" },\n    dotColor: { type: ControlType.Color, title: \"Dot Color\", defaultValue: \"#ffffff\", description: \"The dot's color.\" },\n    ringSize: { type: ControlType.Number, title: \"Ring Size\", defaultValue: 32, min: 10, max: 100, step: 2, displayStepper: true, unit: \"px\", description: \"The width of the ring.\" },\n    ringColor: { type: ControlType.Color, title: \"Ring Color\", defaultValue: \"#ffffff\", description: \"The ring's color.\" },\n    ringBorderWidth: { type: ControlType.Number, title: \"Ring Width\", defaultValue: 1, min: 1, max: 5, step: 1, displayStepper: true, unit: \"px\", description: \"How thick the ring's line is.\" },\n    follow: { type: ControlType.Number, title: \"Follow\", defaultValue: 0.2, min: 0.05, max: 1, step: 0.05, description: \"How fast the ring follows the pointer. 1 is at once; lower trails more.\" },\n    hoverScale: { type: ControlType.Number, title: \"Hover Scale\", defaultValue: 1.5, min: 0.5, max: 3, step: 0.1, displayStepper: true, description: \"The ring's size over a link or a button.\" },\n    clickScale: { type: ControlType.Number, title: \"Click Scale\", defaultValue: 0.75, min: 0.2, max: 2, step: 0.05, displayStepper: true, description: \"The ring's size while the mouse button is down.\" },\n    animationDuration: { type: ControlType.Number, title: \"Fade\", defaultValue: 200, min: 0, max: 1000, step: 50, displayStepper: true, unit: \"ms\", description: \"How long the cursor takes to show and hide.\" },\n    blendMode: {\n        type: ControlType.Enum,\n        title: \"Blend Mode\",\n        defaultValue: \"difference\",\n        options: [\"normal\", \"multiply\", \"screen\", \"overlay\", \"darken\", \"lighten\", \"color-dodge\", \"color-burn\", \"hard-light\", \"soft-light\", \"difference\", \"exclusion\"],\n        optionTitles: [\"Normal\", \"Multiply\", \"Screen\", \"Overlay\", \"Darken\", \"Lighten\", \"Color Dodge\", \"Color Burn\", \"Hard Light\", \"Soft Light\", \"Difference\", \"Exclusion\"],\n        description: \"How the cursor mixes with the page. Difference in white stays visible on light and dark.\",\n    },\n    opacity: { type: ControlType.Number, title: \"Opacity\", defaultValue: 1, min: 0, max: 1, step: 0.1, displayStepper: true, description: \"How solid the cursor is.\" },\n    hideNative: { type: ControlType.Boolean, title: \"System Cursor\", defaultValue: true, enabledTitle: \"Hide\", disabledTitle: \"Keep\", description: \"Hide the system's own pointer while this one shows.\" },\n    hideOnMobile: { type: ControlType.Boolean, title: \"Touch Screens\", defaultValue: true, enabledTitle: \"Hide\", disabledTitle: \"Show\", description: \"Draw nothing where there is no mouse.\" },\n})\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};

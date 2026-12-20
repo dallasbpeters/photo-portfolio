@@ -45,7 +45,13 @@ const settingsOf = (item: BoardItem) => {
   // shot, where models draw it as an object in the scene.
   const motion = text("motion");
   const prompt = [text("prompt"), motion].filter(Boolean).join(". ");
-  return { duration: text("duration") || "5", model: text("model"), prompt };
+  return {
+    aspect: text("aspect") || "auto",
+    duration: text("duration") || "5",
+    model: text("model"),
+    prompt,
+    resolution: text("resolution") || "auto",
+  };
 };
 
 /**
@@ -124,7 +130,7 @@ export const useVideoRunner = (
         toast.error(`This model needs ${missing.join(" and ")}`);
         return;
       }
-      const { duration, model } = settings;
+      const { aspect, duration, model, resolution } = settings;
 
       // Written onto the item, not into a hook-local flag: the node reads its
       // own `runState`, and that is the only thing on screen that can say a
@@ -144,6 +150,7 @@ export const useVideoRunner = (
           boardId,
           item.id,
           {
+            aspect,
             duration,
             inputs: {
               end: wired.end ?? undefined,
@@ -153,6 +160,7 @@ export const useVideoRunner = (
             },
             model,
             prompt,
+            resolution,
           },
           {
             // Queue position while it waits, so a long generation reads as

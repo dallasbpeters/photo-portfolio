@@ -1,8 +1,8 @@
-import { interactionsFor } from "../../../config/componentInteractions.js";
 import { initialState } from "../../../config/componentStates.js";
 import { everyElement } from "../../../config/conceptSlots.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import { useSanityPageSync } from "./cms/useSanityPageSync";
+import { insertValue } from "./pageInsertValue";
 import { insertSection } from "./sectionInsert";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
@@ -15,13 +15,8 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import {
-  framerModuleUrl,
-  framerName,
-} from "../../../config/framerComponent.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
-import { MAX_CONCEPT_ELEMENTS } from "../../../config/reviewConcept.js";
 import { KitStyleSyncProvider } from "../../components/admin/kitStyleSync";
 import { CanvasComponentKit } from "../../components/admin/ReviewCanvasComponents";
 import { ElementPickContext } from "../../components/review/pageLayers";
@@ -30,15 +25,10 @@ import { openComponentEditor } from "../components/componentEditorEvents";
 import { rememberComponents } from "../components/store";
 import { PanelEdge } from "../creative/PanelEdge";
 import { usePanelWidths } from "../creative/usePanelWidths";
-import {
-  ALL_SHADERS,
-  newLayerId,
-  newShaderConfig,
-} from "../shaders/shaderConfig";
 import { CanvasLayerPick } from "./CanvasVariantLayerFields";
 import { CmsCollectionView } from "./cms/CmsCollectionView";
-import { CmsPanel } from "./cms/CmsPanel";
 import { CmsPreviewPage } from "./cms/cmsPreview";
+import { SectionContentHost } from "./cms/SectionContentHost";
 import { useSiteCms } from "./cms/SiteCms";
 import { PagePlayback } from "./FramerPagePreview";
 import { PageBuilderHeader } from "./PageBuilderHeader";
@@ -46,21 +36,64 @@ import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasMenu } from "./PageCanvasMenu";
 import { PageCanvasStage } from "./PageCanvasStage";
 import { PageComponentEditor } from "./PageComponentEditor";
-import { FRAMER_INSERT } from "./PageFramerFields";
-import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
-import { PageLayerList } from "./PageLayerList";
+import { PageLeftPanel } from "./PageLeftPanel";
 import { useTextTyping } from "./PageTextEdit";
 import { selectedComponent } from "./PageVariantFields";
 import { useCanvasNav } from "./pageCanvasNav";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { canvasShortcut, escapeSelection } from "./pageShortcuts";
 import { usePageZoom } from "./pageZoom";
-import { type SectionPick, SectionPopover, sectionAt } from "./SectionPopover";
+import { SectionAddButton } from "./SectionAddButton";
+import { type SectionPick, sectionAt } from "./SectionPopover";
+import {
+  SectionSelectionContext,
+  sectionAtPoint,
+  useSectionCanvasMarks,
+} from "./sectionSelection";
+import { sectionShortcut } from "./sectionShortcuts";
 import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
+import { usePagePaste } from "./usePagePaste";
 import "./PageCanvasEditor.css";
+// Last: the sidebars' look sits over the rules above.
+import "./PageSidebar.css";
+
+/** The right panel: its edge to drag, and the selection's properties. */
+function PageRightPanel({
+  editor,
+  onEditComponent,
+  view,
+  widths,
+}: {
+  editor: ReturnType<typeof usePageCanvas>;
+  onEditComponent: (id: string, variantId?: string) => void;
+  view: ReturnType<typeof mainView>;
+  widths: ReturnType<typeof usePanelWidths>;
+}) {
+  if (view === "cms") {
+    return null;
+  }
+  return (
+    <>
+      <PanelEdge label="inspector" panels={widths} side="right" />
+      <CanvasComponentKit.Provider value={editor.page.kitId}>
+        <KitStyleSyncProvider kitId={editor.page.kitId}>
+          <PageCanvasInspector
+            editor={editor}
+            // A component's variants are open: no way into another.
+            onEditComponent={view === "component" ? undefined : onEditComponent}
+            sectionsOnCanvas={view === "page"}
+          />
+        </KitStyleSyncProvider>
+      </CanvasComponentKit.Provider>
+    </>
+  );
+}
+
+/** The page builder's narrowest panels: Insert's tiles, and a row of fields. */
+const PANEL_LEAST = { left: 248, right: 320 };
 
 function rememberedVariant(frameId: string, componentId: string) {
   try {
@@ -70,116 +103,6 @@ function rememberedVariant(frameId: string, componentId: string) {
   } catch {
     return null;
   }
-}
-
-/** The root layers left out at the narrow width being edited, if any. */
-const hiddenLayers = (editor: ReturnType<typeof usePageCanvas>) =>
-  editor.atBreakpoint
-    ? {
-        ids: editor.page.breakpoints?.[editor.atBreakpoint.at]?.hidden ?? [],
-        on: editor.atBreakpoint.at,
-      }
-    : undefined;
-
-/** The Layers tab: the page's layers, or a nudge toward Insert. */
-function LayersTab({ editor }: { editor: ReturnType<typeof usePageCanvas> }) {
-  const { elements, setSelected, setPlaying } = editor;
-  return (
-    <div className="page-builder__layers">
-      {elements.length ? (
-        <PageLayerList
-          elements={elements}
-          hidden={hiddenLayers(editor)}
-          initiallyHidden={new Set(interactionsFor(editor.resolved)?.hidden)}
-          onChange={editor.reorderLayers}
-          onSelect={(id) => {
-            setSelected(id);
-            setPlaying(false);
-          }}
-          onToggle={editor.toggleSelected}
-          onUngroup={editor.ungroupLayer}
-          selected={editor.selected}
-          selection={editor.selection}
-        />
-      ) : (
-        <p className="page-builder__hint">
-          Nothing on this page yet. Add something from Insert.
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** The left panel: Insert, Layers and the site's CMS. */
-function PageLeftPanel({
-  editor,
-  onInsert,
-  onOpenCollection,
-}: {
-  editor: ReturnType<typeof usePageCanvas>;
-  onInsert: (value: string) => void;
-  onOpenCollection: (id: string) => void;
-}) {
-  const { canvasComponents, canvasError, doc, elements, page, playing } =
-    editor;
-  const cms = useSiteCms();
-  const full = elements.length >= MAX_CONCEPT_ELEMENTS;
-  // A page with something on it opens on its layers; an empty one on what
-  // can go on it. A click on a tile shows the layer it made, as Framer's
-  // insert menu closes; a drag leaves Insert open for the next one.
-  const [tab, setTab] = useState<"insert" | "layers" | "cms">(
-    elements.length ? "layers" : "insert"
-  );
-  return (
-    <aside className="page-builder__library">
-      <div
-        aria-label="Left panel"
-        className="page-builder__tabs"
-        role="tablist"
-      >
-        {(["insert", "layers", "cms"] as const).map((name) => (
-          <button
-            aria-controls={`page-builder-${name}`}
-            aria-selected={tab === name}
-            className="page-builder__tab"
-            id={`page-builder-tab-${name}`}
-            key={name}
-            onClick={() => setTab(name)}
-            role="tab"
-            type="button"
-          >
-            {TAB_LABEL[name](elements.length)}
-          </button>
-        ))}
-      </div>
-      <div
-        aria-labelledby={`page-builder-tab-${tab}`}
-        className="page-builder__tab-panel"
-        data-sortable-scroll=""
-        id={`page-builder-${tab}`}
-        role="tabpanel"
-      >
-        {tab === "cms" ? (
-          <CmsPanel cms={cms} onOpen={onOpenCollection} />
-        ) : null}
-        {tab === "insert" ? (
-          <PageInsertPanel
-            canvasComponents={canvasComponents}
-            canvasError={Boolean(canvasError)}
-            disabled={full || playing}
-            key={page.kitId}
-            kitShaders={doc?.shaders ?? []}
-            onInsert={(value) => {
-              onInsert(value);
-              setTab("layers");
-            }}
-            styles={doc?.componentStyles ?? []}
-          />
-        ) : null}
-        {tab === "layers" ? <LayersTab editor={editor} /> : null}
-      </div>
-    </aside>
-  );
 }
 
 /** What fills the middle: a CMS collection, a component, or the page. */
@@ -192,57 +115,6 @@ const mainView = (
     return "cms";
   }
   return component && !playing ? "component" : "page";
-};
-
-/** Adds a tile's layer: a kit or stock shader, or a plain kind. */
-const insertValue = (
-  editor: ReturnType<typeof usePageCanvas>,
-  value: string,
-  placement?: LibraryPlacement
-) => {
-  if (insertSection(editor, value)) {
-    return;
-  }
-  const { add, doc } = editor;
-  if (value.startsWith(KIT_SHADER)) {
-    const saved = doc?.shaders.find(
-      (shader) => shader.id === value.slice(KIT_SHADER.length)
-    );
-    if (saved) {
-      add("shader", saved, placement);
-    }
-    return;
-  }
-  if (value.startsWith(STOCK_SHADER)) {
-    const name = value.slice(STOCK_SHADER.length);
-    if (ALL_SHADERS.some((shader) => shader.name === name)) {
-      add(
-        "shader",
-        { id: newLayerId(), name, ...newShaderConfig(name) },
-        placement
-      );
-    }
-    return;
-  }
-  if (value.startsWith(FRAMER_INSERT)) {
-    const url = framerModuleUrl(value.slice(FRAMER_INSERT.length));
-    if (url) {
-      const name = framerName(url);
-      add("framer", undefined, placement, {
-        canvasSize: { height: 240, width: 360 },
-        framer: { name, props: {}, url },
-        text: name,
-      });
-    }
-    return;
-  }
-  add(value, undefined, placement);
-};
-
-const TAB_LABEL = {
-  cms: () => "CMS",
-  insert: () => "Insert",
-  layers: (count: number) => `Layers (${count})`,
 };
 
 /**
@@ -275,11 +147,22 @@ const pickOnCanvas = (
     return;
   }
   to.deselect();
-  const hit = sectionAt(target, sections ?? []);
+  // A Sky takes no clicks (it is drawn behind the page): find it by place.
+  const under = sectionAtPoint(
+    event.currentTarget,
+    sections ?? [],
+    event.clientX,
+    event.clientY
+  );
+  const hit =
+    sectionAt(target, sections ?? []) ?? (under ? { section: under } : null);
   to.pickSection(
     hit
       ? {
           ...(hit.elementId ? { elementId: hit.elementId } : {}),
+          ...("chapterId" in hit && hit.chapterId
+            ? { chapterId: hit.chapterId }
+            : {}),
           id: hit.section.id,
           x: event.clientX,
           y: event.clientY,
@@ -298,14 +181,14 @@ export function PageCanvasEditor({
   onClose: () => void;
 }) {
   const editor = usePageCanvas(frame, onChange);
-  const widths = usePanelWidths("page-builder:panels", 0.32);
+  const widths = usePanelWidths("page-builder:panels", 0.32, PANEL_LEAST);
   const dialog = usePageEditorDialog(onClose);
   const zoom = usePageZoom(editor.layout.width);
   const canvasRef = useCanvasNav({
     pageWidth: editor.layout.width,
     setZoom: zoom.setZoom,
   });
-  const { page, doc, selected, setSelected, playing, setPlaying, at } = editor;
+  const { doc, selected, setSelected, playing, setPlaying, at } = editor;
   const paletteStyle = useMemo(
     () => paletteProperties(doc?.palette) as CSSProperties,
     [doc?.palette]
@@ -319,6 +202,11 @@ export function PageCanvasEditor({
   const [componentId, setComponentId] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [sectionPick, setSectionPick] = useState<SectionPick | null>(null);
+  const sectionSelection = useMemo(
+    () => ({ pick: sectionPick, setPick: setSectionPick }),
+    [sectionPick]
+  );
+  const canvasMarks = useSectionCanvasMarks(editor.page.sections, sectionPick);
   const component = editor.all.find(
     (el) => el.id === componentId && el.group?.stateful
   );
@@ -396,11 +284,23 @@ export function PageCanvasEditor({
   const insert = (value: string, placement?: LibraryPlacement) =>
     value.startsWith(SITE_COMPONENT)
       ? siteComponents?.place(value.slice(SITE_COMPONENT.length), placement)
-      : insertValue(editor, value, placement);
+      : insertValue(editor, value, placement, (id) =>
+          setSectionPick({ id, x: 0, y: 0 })
+        );
+  const clipboard = usePagePaste(editor);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!component) {
+      clipboard.onKeyDown(event);
+    }
     if (component && event.key === "Escape") {
       event.preventDefault();
       setComponentId(null);
+      return;
+    }
+    if (
+      !(playing || component) &&
+      sectionShortcut(event, editor, sectionPick, setSectionPick)
+    ) {
       return;
     }
     if (!(playing || component)) {
@@ -418,7 +318,12 @@ export function PageCanvasEditor({
       className="page-builder"
       data-frame-editor=""
       data-surface="board"
+      // The CMS takes the page settings' room (PageCanvasEditor.css).
+      data-view={view}
+      onCopy={clipboard.onCopy}
+      onCut={clipboard.onCut}
       onKeyDown={onKeyDown}
+      onPaste={component ? undefined : clipboard.onPaste}
       ref={dialog.ref}
       role="dialog"
       style={
@@ -472,7 +377,22 @@ export function PageCanvasEditor({
                 pickSection: setSectionPick,
               })
             }
+            onPointerLeave={canvasMarks.leave}
+            onPointerMove={canvasMarks.move}
           >
+            <SectionAddButton
+              disabled={playing}
+              hovered={canvasMarks.hovered}
+              onAdd={(value, after) =>
+                insertSection(
+                  editor,
+                  value,
+                  (id) => setSectionPick({ id, x: 0, y: 0 }),
+                  after
+                )
+              }
+              sections={editor.page.sections}
+            />
             <div
               {...(playing
                 ? {}
@@ -543,38 +463,36 @@ export function PageCanvasEditor({
           </div>
         ) : null}
       </main>
-      <PanelEdge label="inspector" panels={widths} side="right" />
-      <CanvasComponentKit.Provider value={page.kitId}>
-        <KitStyleSyncProvider kitId={page.kitId}>
-          <PageCanvasInspector
-            editor={editor}
-            onEditComponent={view === "component" ? undefined : openComponent}
-          />
-          <SectionPopover
-            editor={editor}
-            onCanvas={view === "page"}
-            onClose={() => setSectionPick(null)}
-            pick={sectionPick}
-          />
-        </KitStyleSyncProvider>
-      </CanvasComponentKit.Provider>
+      {/* The page's settings say nothing about a collection: hidden while
+          the CMS is open, which takes their width. */}
+      <PageRightPanel
+        editor={editor}
+        onEditComponent={openComponent}
+        view={view}
+        widths={widths}
+      />
     </div>
   );
   return (
-    <LayerDragProvider move={editor.moveLayer}>
-      <CanvasLayerPick.Provider
-        value={{ pick: (variant, lid) => setPicked({ lid, variant }), picked }}
-      >
-        {builder}
-      </CanvasLayerPick.Provider>
-      {menu && editor.selected ? (
-        <PageCanvasMenu
-          at={menu}
-          editor={editor}
-          onClose={() => setMenu(null)}
-          onEditComponent={openComponent}
-        />
-      ) : null}
-    </LayerDragProvider>
+    <SectionSelectionContext.Provider value={sectionSelection}>
+      <LayerDragProvider move={editor.moveLayer}>
+        <CanvasLayerPick.Provider
+          value={{
+            pick: (variant, lid) => setPicked({ lid, variant }),
+            picked,
+          }}
+        >
+          <SectionContentHost editor={editor}>{builder}</SectionContentHost>
+        </CanvasLayerPick.Provider>
+        {menu && editor.selected ? (
+          <PageCanvasMenu
+            at={menu}
+            editor={editor}
+            onClose={() => setMenu(null)}
+            onEditComponent={openComponent}
+          />
+        ) : null}
+      </LayerDragProvider>
+    </SectionSelectionContext.Provider>
   );
 }

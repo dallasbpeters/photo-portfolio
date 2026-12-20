@@ -13,11 +13,10 @@ import {
   type ResolvedSiteSettings,
 } from "../../config/siteSettings";
 import { typographyVars } from "../../config/siteType";
-import { findFont } from "../../config/theme";
 import { settingsApi } from "../services/portfolioService";
 import { siteConfig } from "../site";
-import { loadFont } from "./fonts";
 import { loadFontRef } from "./remoteFonts";
+import { applyThemeFonts } from "./themeFonts";
 
 interface SiteSettingsContextValue {
   /** True until the first fetch settles; the built-in defaults render meanwhile. */
@@ -129,22 +128,7 @@ const applyTheme = (settings: ResolvedSiteSettings): void => {
     root.style.setProperty(`--color-${name}`, value);
   }
 
-  const sans = findFont(theme.sansFont);
-  const serif = findFont(theme.serifFont);
-  const display = findFont(theme.displayFont) ?? sans;
-  if (sans) {
-    root.style.setProperty("--font-sans", sans.stack);
-  }
-  if (serif) {
-    root.style.setProperty("--font-serif", serif.stack);
-  }
-  if (display) {
-    root.style.setProperty("--font-display", display.stack);
-  }
-
-  void loadFont(theme.sansFont);
-  void loadFont(theme.serifFont);
-  void loadFont(theme.displayFont);
+  applyThemeFonts(theme);
 
   applyTypography(settings);
   applyComponents(settings);

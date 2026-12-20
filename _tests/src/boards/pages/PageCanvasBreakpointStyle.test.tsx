@@ -6,6 +6,7 @@ import {
   createConceptElement,
 } from "../../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../../config/pageDesign.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   host,
@@ -21,7 +22,10 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
   useActiveBrand: () => ({ kit, kits: [kit] }),
 }));
 
-afterEach(cleanup);
+afterEach(async () => {
+  setBuilderMode("design");
+  await cleanup();
+});
 
 const heading = { ...createConceptElement("text"), fontSize: 48, text: "Hi" };
 const one = { ...createConceptElement("button"), text: "One" };
@@ -57,7 +61,10 @@ it("sets a heading's type size for phone alone, then matches desktop again", asy
   await mount(design);
   await userEvent.click(widths.getByRole("button", { name: "Phone" }));
   await pick(heading.id);
-  const size = page.getByRole("spinbutton", { exact: true, name: "Size" });
+  const size = page.getByRole("spinbutton", {
+    exact: true,
+    name: "Font size",
+  });
   await expect.element(size).toHaveValue(48);
   await userEvent.fill(size, "28");
   // Phone draws its own size; desktop keeps 48.
@@ -69,10 +76,13 @@ it("sets a heading's type size for phone alone, then matches desktop again", asy
   await expect
     .element(page.getByText("Set for phone: type size."))
     .toBeVisible();
+  // Words, links and what reads the CMS are Content mode's.
+  await act(() => setBuilderMode("content"));
   // Words typed at phone change every width.
   const words = page.getByRole("textbox", { name: "Text content" });
   await userEvent.fill(words, "Hello");
   expect(latest?.concept.elements[0]?.text).toBe("Hello");
+  await act(() => setBuilderMode("design"));
 
   await userEvent.click(widths.getByRole("button", { name: "Desktop" }));
   expect(drawnSize()).toBe("48px");
@@ -83,20 +93,29 @@ it("sets a heading's type size for phone alone, then matches desktop again", asy
   expect(drawnSize()).toBe("48px");
 });
 
-it("sets a stack's direction under its size, and stacks it differently on phone", async () => {
+it("sets a stack's direction in Style, and stacks it differently on phone", async () => {
   await page.viewport(1440, 900);
   await mount(design);
   await pick(stack.id);
+  // Style's Layout comes after the layer's position and size.
   const inspector = host.querySelector(".page-builder__inspector");
-  const titles = [
-    ...(inspector?.querySelectorAll(".page-builder__section > summary") ?? []),
+  const order = [
+    ...(inspector?.querySelectorAll(
+      ".page-builder__section > summary, .style-panel__group > summary"
+    ) ?? []),
   ].map((title) => title.textContent?.trim());
-  expect(titles.indexOf("Stack")).toBe(titles.indexOf("Position and size") + 1);
+  expect(order.indexOf("Layout")).toBeGreaterThan(
+    order.indexOf("Position and size")
+  );
+  // A group with a gap is a stack, its direction set here.
+  await userEvent.click(
+    page.getByRole("button", { exact: true, name: "Stack" })
+  );
   // The group's own fields don't repeat the stack controls or its layers.
   expect(
     page.getByRole("combobox", { name: "Group layout" }).query()
   ).toBeNull();
-  await userEvent.click(page.getByRole("button", { name: "Horizontal" }));
+  await userEvent.click(page.getByRole("button", { name: "Across" }));
   expect(latest?.concept.elements[1]?.group?.layout).toBe("row");
   const items = () =>
     host.querySelector<HTMLElement>(
@@ -107,9 +126,9 @@ it("sets a stack's direction under its size, and stacks it differently on phone"
   await userEvent.click(widths.getByRole("button", { name: "Phone" }));
   await pick(stack.id);
   await expect
-    .element(page.getByRole("button", { name: "Horizontal" }))
+    .element(page.getByRole("button", { name: "Across" }))
     .toHaveAttribute("aria-pressed", "true");
-  await userEvent.click(page.getByRole("button", { name: "Vertical" }));
+  await userEvent.click(page.getByRole("button", { name: "Down" }));
   expect(items()).toBe("column");
   expect(latest?.concept.elements[1]?.group?.layout).toBe("row");
   expect(latest?.breakpoints?.phone?.styles?.[stack.id]).toEqual({
@@ -138,8 +157,12 @@ it("sizes a layer in a stack for phone alone, with no Hide for a nested layer", 
       )
     );
   await doubleClick();
-  await act(() => page.getByRole("combobox", { name: "Width" }).click());
-  await act(() => page.getByRole("option", { name: "Fill" }).click());
+  const fill = [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      'fieldset[aria-label="Width"] button'
+    ),
+  ].find((button) => button.textContent === "Fill");
+  await act(() => fill?.click());
   expect(
     latest?.breakpoints?.phone?.styles?.[two.id]?.layoutItem
   ).toMatchObject({ width: { mode: "fill" } });

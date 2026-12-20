@@ -1,0 +1,91 @@
+{
+  "title": "Evidence Screening",
+  "subtitle": "Search the literature for each Key finding",
+  "end": "Next: Full Text Review",
+  "endNote": "Read the papers in full",
+  "start": "/#/project/RF-0569/evidence",
+  "before": [
+    {
+      "named": "Dismiss"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Evidence Screening searches the literature for each Key finding.",
+      "do": [
+        {
+          "hover": {
+            "role": "heading",
+            "name": "Evidence Screening Results"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 1800
+    },
+    {
+      "caption": "Recommended shows the papers Pretext judged relevant.",
+      "do": [
+        {
+          "click": {
+            "named": "Recommended (4)"
+          },
+          "wait": 1100
+        }
+      ],
+      "hold": 2200
+    },
+    {
+      "caption": "Read an abstract without leaving the page.",
+      "do": [
+        {
+          "click": {
+            "named": "View abstract"
+          },
+          "wait": 1400
+        }
+      ],
+      "hold": 2600
+    },
+    {
+      "caption": "Shortlist the papers you want to read in full.",
+      "do": [
+        {
+          "key": "Escape",
+          "wait": 400
+        },
+        {
+          "click": {
+            "named": "Shortlist"
+          },
+          "wait": 1200
+        }
+      ],
+      "hold": 2200
+    },
+    {
+      "caption": "All Results shows every paper your searches returned.",
+      "do": [
+        {
+          "click": {
+            "named": "All Results (8)"
+          },
+          "wait": 1200
+        }
+      ],
+      "hold": 2200
+    },
+    {
+      "caption": "Then continue to Full Text Review.",
+      "do": [
+        {
+          "hover": {
+            "named": "Continue to Full Text Review"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 2400
+    }
+  ]
+}

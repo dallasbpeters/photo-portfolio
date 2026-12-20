@@ -1,6 +1,6 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../../../../src/hooks/usePhotos", () => ({
   usePhotos: () => ({ isLoading: false, photos: [] }),
@@ -27,12 +27,33 @@ vi.mock("../../../../src/services/portfolioService", async (orig) => ({
   unsplashApi: { search: vi.fn(), searchPage, trackDownload },
 }));
 
+// The shelf also lists pictures made in this browser, kept in localStorage,
+// which other test files write to as they run alongside this one. Here the
+// shelf is the board's pictures alone, so a picture another file just made
+// can't add a "This board" tab or a tile.
+vi.mock("../../../../src/boards/studio/imageShelf", async (orig) => {
+  const real =
+    await orig<typeof import("../../../../src/boards/studio/imageShelf")>();
+  const { useContext } = await import("react");
+  return {
+    ...real,
+    useImageShelf: () => [...useContext(real.BoardImagesContext)],
+  };
+});
+
 const { BrandImagePicker } = await import(
   "../../../../src/components/admin/BrandImagePicker"
 );
 
 let host: HTMLDivElement | null = null;
 let root: Root | null = null;
+
+// Pictures another test file made stay in this browser's storage, and the
+// picker lists them: one more tile, and a This board tab away from a board.
+beforeEach(() => {
+  localStorage.removeItem("studio:made-images");
+  localStorage.removeItem("studio:hidden-images");
+});
 
 afterEach(() => {
   act(() => root?.unmount());

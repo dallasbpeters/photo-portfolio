@@ -28,10 +28,14 @@ export interface VideoSubmitInputs {
 
 /** One submission: the node's settings and whatever is wired into it. */
 export interface VideoSubmit {
+  /** "9:16" and the like, or "auto"; the server sends it only where taken. */
+  aspect?: string;
   duration: string;
   inputs: VideoSubmitInputs;
   model: string;
   prompt: string;
+  /** "1080p" and the like, or "auto". */
+  resolution?: string;
 }
 
 export interface VideoProgress {
@@ -181,4 +185,28 @@ export const runVideo = async (
 
   const { result } = await collectVideo(boardId, itemId, receipt.responseUrl);
   return result;
+};
+
+/**
+ * A clip that belongs to no node (a social post's shot): submit, wait, and
+ * the clip's address in the store. Nothing on the board is written.
+ */
+export const runClip = async (
+  boardId: string,
+  args: VideoSubmit,
+  options: RunOptions = {}
+): Promise<string> => {
+  const receipt = await submitVideo(boardId, args);
+  await pollUntilDone(
+    boardId,
+    receipt.statusUrl,
+    Date.now() + POLL_TIMEOUT_MS,
+    options
+  );
+  const { url } = await post<{ url: string }>(
+    boardId,
+    { action: "collect-clip", responseUrl: receipt.responseUrl },
+    "Could not collect the video"
+  );
+  return url;
 };

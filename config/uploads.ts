@@ -52,6 +52,30 @@ export const VIDEO_UPLOAD_TYPES = [
   "video/x-m4v",
 ] as const;
 
+/**
+ * Sound tracks, for a brand kit's music (config/kitSound.ts). Accepted only
+ * under brand-sounds/ (api/upload.ts), so no picture or clip button starts
+ * taking audio.
+ */
+export const AUDIO_UPLOAD_TYPES = [
+  "audio/mpeg",
+  "audio/mp4",
+  "audio/x-m4a",
+  "audio/aac",
+  "audio/wav",
+  "audio/x-wav",
+  "audio/wave",
+] as const;
+
+/** Where kit sound tracks go in the blob store. */
+export const SOUND_UPLOAD_PREFIX = "brand-sounds";
+
+export const AUDIO_REFUSAL = "Choose an MP3, M4A, AAC or WAV track";
+
+/** Whether a file is a sound track this app can take. */
+export const isAudioUploadType = (type: string): boolean =>
+  (AUDIO_UPLOAD_TYPES as readonly string[]).includes(type);
+
 /** Everything the signing handler will accept, of either kind. */
 export const UPLOAD_TYPES = [
   ...IMAGE_UPLOAD_TYPES,
@@ -74,16 +98,20 @@ export const isVideoUploadType = (type: string): boolean =>
 
 /** Each type by its file name's ending, for a file the computer gave no type. */
 const BY_ENDING: Record<string, string> = {
+  aac: "audio/aac",
   avif: "image/avif",
   gif: "image/gif",
   jpeg: "image/jpeg",
   jpg: "image/jpeg",
+  m4a: "audio/x-m4a",
   m4v: "video/x-m4v",
   mov: "video/quicktime",
+  mp3: "audio/mpeg",
   mp4: "video/mp4",
   png: "image/png",
   psd: "image/vnd.adobe.photoshop",
   svg: "image/svg+xml",
+  wav: "audio/wav",
   webm: "video/webm",
   webp: "image/webp",
 };
@@ -105,7 +133,18 @@ export const uploadTypeOf = (file: { name: string; type: string }): string =>
 /** What every upload button lets the file picker show: types and endings both. */
 export const UPLOAD_ACCEPT = [
   ...UPLOAD_TYPES,
-  ...Object.keys(BY_ENDING).map((ending) => `.${ending}`),
+  // Only the endings of pictures and clips: a sound track has its own button.
+  ...Object.entries(BY_ENDING)
+    .filter(([, type]) => (UPLOAD_TYPES as readonly string[]).includes(type))
+    .map(([ending]) => `.${ending}`),
+].join(",");
+
+/** What a sound track button lets the file picker show. */
+export const AUDIO_ACCEPT = [
+  ...AUDIO_UPLOAD_TYPES,
+  ...Object.entries(BY_ENDING)
+    .filter(([, type]) => isAudioUploadType(type))
+    .map(([ending]) => `.${ending}`),
 ].join(",");
 
 /**

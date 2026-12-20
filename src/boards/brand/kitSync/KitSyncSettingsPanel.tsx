@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Button } from "../../../components/ui/button";
 import { Checkbox } from "../../../components/ui/checkbox";
 import type { BrandKit } from "../../../services/brandKitService";
+import { SHARED_FOLDER } from "./sharedSounds";
 import { syncsKit, useKitSyncSettings } from "./useKitSyncSettings";
 import "./KitSyncSettings.css";
 
@@ -62,7 +63,13 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
             </span>
             <Button
               onClick={() => {
-                chooseFolder().catch(() => undefined);
+                chooseFolder().catch((e: unknown) => {
+                  toast.error(
+                    e instanceof Error
+                      ? `Couldn't open the folder picker: ${e.message}`
+                      : "Couldn't open the folder picker."
+                  );
+                });
               }}
               size="xs"
               type="button"
@@ -112,6 +119,23 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
                   </label>
                 ))}
           </fieldset>
+          {sync.parts ? (
+            <p className="kit-sync__shared">
+              Sounds for every kit: drop a track in {settings.folder}/
+              {SHARED_FOLDER}/Sounds and it is added to every brand kit. Take it
+              out and it comes off them.{" "}
+              <Button
+                onClick={() => {
+                  sync.reveal(SHARED_FOLDER, "Sounds").catch(() => undefined);
+                }}
+                size="xs"
+                type="button"
+                variant="outline"
+              >
+                Show in Finder
+              </Button>
+            </p>
+          ) : null}
         </>
       ) : null}
     </section>

@@ -1,3 +1,4 @@
+import { useContext } from "react";
 import {
   type ConceptIconSvg,
   conceptIconName,
@@ -11,6 +12,7 @@ import { IconPicker } from "../../cms/IconPicker";
 import { Input } from "../ui/input";
 import { ConceptField } from "./ConceptControls";
 import { ConceptLinkField } from "./ConceptLinkField";
+import { ContentOnly } from "./stackPanel";
 import { WordStyleFields } from "./WordStyleFields";
 
 /** Kinds whose words are drawn as words, so each can take its own type. */
@@ -30,9 +32,12 @@ export function ReviewConceptContentField({
   /** Each word's own type (WordStyleFields): when the kit lets it change. */
   showWords?: boolean;
 }) {
-  const words = showWords ? (
-    <WordStyleFields element={element} onChange={onChange} />
-  ) : null;
+  // Content mode: the words, not each word's own type.
+  const contentOnly = useContext(ContentOnly);
+  const words =
+    showWords && !contentOnly ? (
+      <WordStyleFields element={element} onChange={onChange} />
+    ) : null;
   if (element.kind === "text") {
     return (
       <>

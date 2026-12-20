@@ -1,0 +1,65 @@
+---
+title: "Framer components"
+sidebarTitle: "Overview"
+description: "The custom code components and overrides in the viaskai Framer project, with what each one does and its settings."
+keywords: ["framer", "code components", "overrides", "viaskai", "pretext"]
+---
+
+The viaskai Framer project holds three kinds of code. This section covers the custom pieces: the components and overrides written by hand for the site. Each page says what the piece does, how to set it up, and every setting in its panel with its default.
+
+You find all of them in the project under **Assets > Code**. A component goes on the canvas like any other. An override goes on a layer from the layer's **Code Overrides** setting.
+
+## Components
+
+| Component | File | What it does |
+| --- | --- | --- |
+| [Story Particles](/framer/story-particles) | `Pretext/StoryParticles.tsx` | A particle field that changes shape as its chapters scroll past. |
+| [Story Chapter](/framer/story-chapter) | `Pretext/StoryChapter.tsx` | One chapter of Story Particles, filled from the CMS. |
+| [Sky](/framer/sky) | `Pretext/Sky.tsx` | A sky behind the page, with drifting clouds and a time of day. |
+| [Cloud Shader](/framer/cloud-shader) | `CloudShader.tsx` | A picture drawn as two-color dither dots that the pointer wipes. |
+| [Plus Pattern](/framer/plus-pattern) | `CrossBackground.tsx` | A background of small plus signs on a grid. |
+| [Typewriter Text](/framer/typewriter-text) | `Typography/TypewriterText.tsx` | A headline that types its phrases with a human rhythm. |
+| [Inline Images](/framer/inline-images) | `Pretext/InlineImages.tsx` | Text with images and pixel icons set inside the line. |
+| [FAQ Item](/framer/faq-item) | `Pretext/FaqItem.tsx` | One question that opens to its answer, made for the CMS. |
+| [Guide Film](/framer/guide-film) | `Pretext/GuideFilm.tsx` | A looping film in a card that opens to full screen with sound. |
+| [Tab Video](/framer/tab-video) | `TabVideo.tsx` | A background video that changes with the open feature tab. |
+| [Data Card](/framer/data-card) | `DataCard.tsx` | A card of flat color blocks: words, and a drawing made from numbers or a pattern. |
+| [Feature Screens](/framer/feature-screens) | `FeatureScreens.tsx` | The Pretext app's screens, drawn with the kit's own components. |
+| [Pixel Icon](/framer/pixel-icon) | `PixelIcon.tsx` | The viaskai icon set: square-cut line icons with one accent color. |
+| [Theme Toggle Button](/framer/theme-toggle-button) | `ThemeToggleButton.tsx` | A switch between the light and dark theme. |
+| [Animated Avatar](/framer/animated-avatar) | `AnimatedAvatar.tsx` | The bracket mark, drawn on as a line. |
+| [Custom Cursor](/framer/custom-cursor) | `Circle_Cursor.tsx` | A dot on the pointer and a ring that follows it. |
+| [Prompt Contact Form](/framer/prompt-contact-form) | `PromptContactForm.tsx` | A contact form in the shape of an AI prompt bar, or a 404 message. |
+
+## Overrides
+
+| Override | File | What it does |
+| --- | --- | --- |
+| [Feature Tabs](/framer/feature-tabs) | `FeatureTabs.tsx` | A click on a tab title shows its pane, and tells Tab Video which tab is open. |
+| [Slider](/framer/slider) | `Slider.tsx` | Two buttons move a row of slides one at a time. |
+| [Contrast](/framer/contrast) | `Pretext/Contrast.tsx`, `Pretext/ColorContrast.tsx` | A layer picks a light or a dark color by what is behind it. |
+| [BYQ Motion](/framer/byq-motion) | `BYQMotion.tsx` | Appear, button hover and pane tabs for the Hero 1 component. |
+
+## Adapted from BYQ Supply
+
+These three components started as BYQ Supply gems and were changed for this project. Their pages cover the settings only.
+
+| Component | File | What it does |
+| --- | --- | --- |
+| [Liquid Carousel](/framer/liquid-carousel) | `LiquidCarousel.tsx` | A full-bleed carousel of photos or videos with large titles. |
+| [Prompt Composer](/framer/prompt-composer) | `PromptComposer.tsx` | A prompt box with two mode pills and a send button. |
+| [Flip Card](/framer/flip-card) | `FlipCard.tsx` | A card that flips to show stats and an action on its back. |
+
+## Built from the Pretext app
+
+These three files are built from the Pretext app's own components. Change the app and build again; don't edit them in Framer.
+
+| Framer file | Built from | Docs |
+| --- | --- | --- |
+| `Pretext/PretextLoginAnimation.tsx` | `ManuscriptLines.tsx` | [Manuscript lines](/components/pretext-manuscript-lines) |
+| `Pretext/PretextLogoutAnimation.tsx` | `ProcessSequence.tsx` | [Process sequence](/components/pretext-process-sequence) |
+| `Pretext/PretextFolderAnimation.tsx` | `ManuscriptFolder.tsx` | [Manuscript folder](https://docs.dallaspeters.com/components/pretext-manuscript-folder) |
+
+## Made from the brand kit
+
+The other 81 files in the `Pretext` folder, such as `ButtonPrimary.tsx`, `BadgeAi.tsx` and `AlertInfo.tsx`, are made from the Pretex[t] brand kit. Each one says "Do not edit: change the kit and sync again." They are documented with the kit, on the [Pretex[t]](/components/pretext) page.

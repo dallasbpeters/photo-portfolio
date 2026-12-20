@@ -15,6 +15,10 @@ const box = (x: number, w: number, fill: string) =>
 
 const INK = "#020402";
 const MINT = "#00ab8c";
+/** Each keyframe's name and body; and a name's per-logo mark. */
+const KEYFRAMES = /@keyframes vsk\w*-[\w-]+ \{[^}]*/g;
+const MARKED = /vsk\w*-/;
+
 const logo = (letters = 7) =>
   `<svg viewBox="0 0 568 151">${[
     `<path d="M4,2h56v147h-56z" fill="${MINT}"/>`,
@@ -65,9 +69,10 @@ describe("buildReveal", () => {
     expect(svg).toContain('viewBox="0 0 568 151"');
     expect(svg).toContain(`stroke: ${INK}`);
     expect(svg).toContain(`fill: ${MINT}`);
-    // The caret starts left of the "v" and ends past the "a".
-    expect(svg).toContain('class="vsk-caret" x="20"');
-    expect(svg).toContain("translateX(168px)");
+    // The caret starts left of the "v" (12 units at a 115-tall skai, scaled
+    // to this one's 80) and ends past the "a".
+    expect(svg).toContain('-caret" x="23.7"');
+    expect(svg).toContain("translateX(163.1px)");
   });
 });
 
@@ -85,10 +90,11 @@ it("draws a white version for dark grounds, with the sky and clouds kept", () =>
   expect(kept).toContain(MINT.toLowerCase());
   expect(colors(white).size).toBe(kept.length + 1);
   expect(colors(white)).toContain("#ffffff");
-  expect(white).toContain('vsk-cloud"');
+  expect(white).toContain('-cloud"');
   expect(white.match(/<image/g)?.length).toBe(colored.match(/<image/g)?.length);
   // The motion is the same as the colored one's.
-  const keyframes = (svg: string) => svg.match(/@keyframes [\w-]+/g);
+  const keyframes = (svg: string) =>
+    svg.match(KEYFRAMES)?.map((k) => k.replace(MARKED, "vsk-"));
   expect(keyframes(white)).toEqual(keyframes(colored));
 });
 
@@ -96,7 +102,7 @@ describe("the clouds' size", () => {
   it("follows the logo's own skai, so a logo at any size gets the same clouds", () => {
     // Each cloud's width over the sprite's own 360.
     const scales = (svg: string) =>
-      [...svg.matchAll(/class="vsk-cloud"[^>]*width="([\d.]+)"/g)].map(
+      [...svg.matchAll(/class="vsk\w*-cloud"[^>]*width="([\d.]+)"/g)].map(
         (m) => Number(m[1]) / 360
       );
     // The test logo's skai is 80 tall: the clouds are 80/115 of their size,

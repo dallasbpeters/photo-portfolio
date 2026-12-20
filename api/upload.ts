@@ -2,21 +2,34 @@ import { type HandleUploadBody, handleUpload } from "@vercel/blob/client";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { CLIENT_UPLOAD_PREFIX } from "../config/clientPortal.js";
 import { FONT_UPLOAD_TYPES } from "../config/fontUpload.js";
-import { UPLOAD_TYPES } from "../config/uploads.js";
+import {
+  AUDIO_UPLOAD_TYPES,
+  SOUND_UPLOAD_PREFIX,
+  UPLOAD_TYPES,
+} from "../config/uploads.js";
 import { getSessionUser } from "./_lib/auth.js";
 import { handleCors } from "./_lib/cors.js";
 
 /**
  * Print jobs (a sheet too big to post, see printTransport.ts) are plain text;
  * brand fonts are font files and the stylesheet that declares them
- * (config/fontUpload.ts); everything else is a picture or a clip.
+ * (config/fontUpload.ts); kit sound tracks are audio (config/uploads.ts);
+ * film bundles are packed Remotion projects (config/kitFilms.ts); everything
+ * else is a picture or a clip.
  */
-const typesFor = (pathname: string): string[] => {
+export const typesFor = (pathname: string): string[] => {
   if (pathname.startsWith("print-jobs/")) {
     return ["text/plain"];
   }
   if (pathname.startsWith("brand-fonts/")) {
     return [...FONT_UPLOAD_TYPES];
+  }
+  if (pathname.startsWith(`${SOUND_UPLOAD_PREFIX}/`)) {
+    return [...AUDIO_UPLOAD_TYPES];
+  }
+  // A brand film's Remotion project, packed, for api/brand-kits/film-render.ts.
+  if (pathname.startsWith("film-bundles/")) {
+    return ["application/gzip", "application/x-gzip"];
   }
   return [...UPLOAD_TYPES];
 };

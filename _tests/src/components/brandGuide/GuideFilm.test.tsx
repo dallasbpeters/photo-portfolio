@@ -88,11 +88,23 @@ it("opens full screen with sound and closes back into the card", async () => {
   act(() => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   });
+  // The stage closes when its shrink finishes. A page in the background on a
+  // busy run can hold animation frames back, so play it to its end here.
+  act(() => {
+    for (const anim of stage?.getAnimations() ?? []) {
+      anim.finish();
+    }
+  });
   await vi.waitFor(() => expect(stage?.dataset.open).toBeUndefined(), {
     timeout: 2000,
   });
   expect(host.querySelector("video")?.muted).toBe(true);
-  expect(document.documentElement.style.overflow).toBe("");
+  // The page scroll comes back in an effect's cleanup, which can run a frame
+  // after the stage closes.
+  await vi.waitFor(
+    () => expect(document.documentElement.style.overflow).toBe(""),
+    { timeout: 2000 }
+  );
   unmount();
   vi.mocked(HTMLMediaElement.prototype.play).mockRestore();
 });

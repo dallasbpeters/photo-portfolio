@@ -4,8 +4,8 @@ import { toast } from "sonner";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useCollections } from "../../hooks/useCollections";
 import { useActiveBrand } from "../brand/ActiveBrand";
-import { useKitSvgs } from "../brand/kitSvgs";
 import { hideFromShelf, restoreShelf, useShelf } from "./imageShelf";
+import { useKitShelf } from "./kitShelf";
 
 /** Where the grid's pictures come from: the board, the brand's logos, or a collection's id. */
 const BOARD = "board";
@@ -39,7 +39,8 @@ const toLocal = async (url: string): Promise<string> => {
 
 /**
  * Where the pictures come from, each a button in plain sight: the board, the
- * brand's logos, and every collection by name, with how many it holds.
+ * brand kit (its images, library and logos), and every collection by name,
+ * with how many it holds.
  */
 function SourceSelect({
   collections,
@@ -100,25 +101,18 @@ export function ImagePick({
   onPick: (url: string, source?: string, inPlace?: boolean) => void;
 }) {
   const { hidden, urls: board } = useShelf();
-  const { collections } = useCollections();
-  const [from, setFrom] = useState(BOARD);
-  // The active brand kit's logos, each a choice: a dark and a light one, a
-  // mark and a wordmark.
-  const logos = useActiveBrand()?.kit?.resolvedDoc.logos ?? [];
-  // Its components too, drawn as SVG (kitSvgs.ts).
-  const kitSvgs = useKitSvgs();
+  // A client has no board and no collections here: only the brand's pictures.
+  const client = Boolean(useActiveBrand()?.client);
+  const { collections } = useCollections(!client);
+  const [from, setFrom] = useState(client ? LOGOS : BOARD);
+  const kit = useKitShelf(from === LOGOS);
   const { images: saved, isLoading: savedLoading } = useCollectionImages(
     from === BOARD || from === LOGOS ? null : from
   );
   const inCollection = from !== BOARD;
   let shelf = board;
   if (from === LOGOS) {
-    shelf = [
-      ...new Set([
-        ...logos.map((logo) => logo.url),
-        ...kitSvgs.map((k) => k.url),
-      ]),
-    ];
+    shelf = kit.urls;
   } else if (inCollection) {
     shelf = saved.map((item) => item.url);
   }
@@ -156,12 +150,14 @@ export function ImagePick({
   return (
     <div className="studio__field studio-pick">
       <span>{label}</span>
-      <SourceSelect
-        collections={collections}
-        from={from}
-        hasLogos={logos.length + kitSvgs.length > 0}
-        onChange={setFrom}
-      />
+      {client ? null : (
+        <SourceSelect
+          collections={collections}
+          from={from}
+          hasLogos={kit.has}
+          onChange={setFrom}
+        />
+      )}
       <div className="studio-pick__grid">
         <label className="studio-pick__upload" title="Upload a picture">
           {current && !chosen ? (
@@ -239,6 +235,25 @@ export function ImagePick({
             >
               <img alt="" height={48} loading="lazy" src={url} width={48} />
             </button>
+            {from === LOGOS && kit.removable(url) ? (
+              <button
+                aria-label="Remove this picture from the brand kit"
+                className="studio-pick__remove"
+                onClick={() =>
+                  void kit
+                    .remove(url)
+                    .catch((e: unknown) =>
+                      toast.error(
+                        e instanceof Error ? e.message : "Couldn't remove it"
+                      )
+                    )
+                }
+                title="Remove it from the brand kit"
+                type="button"
+              >
+                <X aria-hidden size={10} />
+              </button>
+            ) : null}
             {inCollection ? null : (
               <button
                 aria-label="Take this picture off the list"

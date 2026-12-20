@@ -1,8 +1,16 @@
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import Facebook01Icon from "@hugeicons-pro/core-stroke-standard/Facebook01Icon";
+import GoogleIcon from "@hugeicons-pro/core-stroke-standard/GoogleIcon";
+import InstagramIcon from "@hugeicons-pro/core-stroke-standard/InstagramIcon";
+import Linkedin01Icon from "@hugeicons-pro/core-stroke-standard/Linkedin01Icon";
+import NewTwitterIcon from "@hugeicons-pro/core-stroke-standard/NewTwitterIcon";
+import PinterestIcon from "@hugeicons-pro/core-stroke-standard/PinterestIcon";
+import TiktokIcon from "@hugeicons-pro/core-stroke-standard/TiktokIcon";
 import { Copy, Link2, Plus, RefreshCw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { networkOf, SOCIAL_NETWORKS } from "../../../config/socialPost";
+import { CONNECT_NETWORKS, networkOf } from "../../../config/socialPost";
 import { clientLink, kitSocialApi } from "../../services/socialPostService";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
@@ -15,6 +23,27 @@ import "./SocialPosting.css";
  * the client, who signs in to the network themselves), and a way to
  * disconnect. Each kit has accounts of its own.
  */
+
+/** Each network's own mark, so its button is known at a glance. */
+const NETWORK_ICONS: Record<string, IconSvgElement> = {
+  facebook: Facebook01Icon,
+  googlebusiness: GoogleIcon,
+  instagram: InstagramIcon,
+  linkedin: Linkedin01Icon,
+  pinterest: PinterestIcon,
+  tiktok: TiktokIcon,
+  twitter: NewTwitterIcon,
+};
+
+/** The network's mark; a plus for one that has none here. */
+function NetworkIcon({ network }: { network: string }) {
+  const icon = NETWORK_ICONS[network];
+  return icon ? (
+    <HugeiconsIcon aria-hidden icon={icon} size={16} />
+  ) : (
+    <Plus aria-hidden size={14} />
+  );
+}
 
 /** The kit's accounts and client link, shared by the page's rows. */
 export const useKitSocial = (kitId: string) =>
@@ -225,7 +254,7 @@ export function SocialAccounts({
       )}
       <div className="social-accounts__connect">
         <span className="social-accounts__label">Connect</span>
-        {SOCIAL_NETWORKS.map((n) => (
+        {CONNECT_NETWORKS.map((n) => (
           <Button
             disabled={busy !== null}
             key={n.id}
@@ -233,7 +262,7 @@ export function SocialAccounts({
             size="sm"
             variant="outline"
           >
-            <Plus aria-hidden size={14} />
+            <NetworkIcon network={n.id} />
             {busy === n.id ? "Opening…" : n.label}
           </Button>
         ))}

@@ -92,6 +92,9 @@ export const SLOT_JUSTIFIES = [
 ] as const;
 export type ConceptSlotJustify = (typeof SLOT_JUSTIFIES)[number];
 
+/** Where a section's slot sits among its words (ConceptSlot place). */
+export type SlotPlace = "before" | "heading";
+
 export interface ConceptSlot {
   /** Cross-axis alignment of the slot's elements. Default start. */
   align?: ConceptSlotAlign;
@@ -136,6 +139,12 @@ export interface ConceptSlot {
   paddingTop?: number;
   paddingX?: number;
   paddingY?: number;
+  /**
+   * A section's, chapter's or Stage card's slot: where it sits among the
+   * words. After them when unset; before them; or in place of the heading
+   * (a logo where the title was).
+   */
+  place?: SlotPlace;
   /** Grid and wrapping rows: the gap between rows, else `gap`. */
   rowGap?: number;
   /** Grid only: every row's height in px; 0 or unset fits the content. */
@@ -309,9 +318,7 @@ export const cleanSlot = (
     elements,
     ...(triggers.length ? { triggers } : {}),
     ...(slot.fill === true ? { fill: true } : {}),
-    ...(slot.leadPlace === "below" || slot.leadPlace === "above"
-      ? { leadPlace: slot.leadPlace }
-      : {}),
+    ...placesOf(slot),
     ...(slot.full === true ? { full: true } : {}),
     ...number("gap", slot.gap),
     ...(justify ? { justify } : {}),
@@ -325,6 +332,18 @@ export const cleanSlot = (
     ),
   };
 };
+
+/** Where a header's title and a section's slot sit, when set. */
+const placesOf = (
+  slot: Partial<ConceptSlot>
+): Pick<ConceptSlot, "leadPlace" | "place"> => ({
+  ...(slot.leadPlace === "below" || slot.leadPlace === "above"
+    ? { leadPlace: slot.leadPlace }
+    : {}),
+  ...(slot.place === "before" || slot.place === "heading"
+    ? { place: slot.place }
+    : {}),
+});
 
 /**
  * How deep groups go: a group in a panel's slot can hold a group, and so on

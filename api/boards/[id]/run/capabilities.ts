@@ -121,7 +121,7 @@ export type Produced =
  * board save wrote, and every pass is a billed generation. One on anything
  * unreadable, which is the behaviour that existed before loops did.
  */
-const loopsOf = (config: Record<string, unknown>): number => {
+export const loopsOf = (config: Record<string, unknown>): number => {
   const raw = Number(config.loops);
   if (!Number.isFinite(raw) || raw < 1) {
     return 1;

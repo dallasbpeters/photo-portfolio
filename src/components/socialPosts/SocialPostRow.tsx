@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Trash2 } from "lucide-react";
+import { Clapperboard, Download, ExternalLink, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -7,8 +7,11 @@ import {
   GUIDE_PLATFORMS,
   type GuidePlatform,
   type GuidePost,
+  isVideoPlatform,
   MAX_CAPTION,
+  postKey,
 } from "../../../config/guideSocialPosts.js";
+import type { KitSound } from "../../../config/kitSound.js";
 import { renderFrameAt } from "../../boards/io/frameRender";
 import { readPostBoard } from "../../services/socialPostService";
 import { useConfirm } from "../admin/ConfirmProvider";
@@ -25,8 +28,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { MissingFrame } from "./MissingFrame";
+import { PlannedDate } from "./PlannedDate";
 import { PostToAccount } from "./PostToAccount";
 import { frameWords, saveFrameWords } from "./socialPostEdits";
+import { usePostVideo } from "./usePostVideo";
+import { VideoFields } from "./VideoFields";
 
 /**
  * One post in the Social posts manager: its preview as the platform shows
@@ -58,6 +65,8 @@ export function SocialPostRow({
   onRemove,
   post,
   saveWords = (edits) => saveFrameWords(post.boardId, edits),
+  sounds = [],
+  taken = [],
 }: {
   kitId: string;
   /** Saves the post as changed (platform, caption). */
@@ -67,6 +76,10 @@ export function SocialPostRow({
   post: GuidePost;
   /** Saves new words onto the frame's layers. */
   saveWords?: (edits: ReadonlyMap<string, string>) => Promise<unknown>;
+  /** The kit's sound tracks, for a video post to pick from. */
+  sounds?: readonly KitSound[];
+  /** Frames other posts on this board and platform already show. */
+  taken?: readonly string[];
 }) {
   const { confirm } = useConfirm();
   // The same key as the preview, so the board loads once.
@@ -81,21 +94,26 @@ export function SocialPostRow({
 
   const [platform, setPlatform] = useState<GuidePlatform>(post.platform);
   const [caption, setCaption] = useState(post.caption ?? "");
+  const [sound, setSound] = useState(post.sound);
   const [edits, setEdits] = useState<Map<string, string>>(new Map());
   const [busy, setBusy] = useState(false);
   // A save elsewhere (the canvas, another tab) shows here when nothing is typed.
   useEffect(() => {
     setPlatform(post.platform);
     setCaption(post.caption ?? "");
-  }, [post.platform, post.caption]);
+    setSound(post.sound);
+  }, [post.platform, post.caption, post.sound]);
 
   const wordsChanged = [...edits].some(
     ([id, body]) => words.find((w) => w.id === id)?.body !== body
   );
-  const changed =
+  const isVideo = isVideoPlatform(platform);
+  const soundChanged = isVideo && sound !== post.sound;
+  const postChanged =
     platform !== post.platform ||
     caption.trim() !== (post.caption ?? "") ||
-    wordsChanged;
+    soundChanged;
+  const changed = postChanged || wordsChanged;
   const title = postTitle(GUIDE_PLATFORMS[post.platform], frame?.body);
 
   const save = async () => {
@@ -106,11 +124,13 @@ export function SocialPostRow({
         setEdits(new Map());
         await mutate();
       }
-      if (
-        platform !== post.platform ||
-        caption.trim() !== (post.caption ?? "")
-      ) {
-        await onChange({ ...post, caption: caption.trim(), platform });
+      if (postChanged) {
+        await onChange({
+          ...post,
+          caption: caption.trim(),
+          platform,
+          sound: isVideo ? sound : undefined,
+        });
       }
       toast.success("Saved: the guide and the board show it now");
     } catch (e) {
@@ -137,6 +157,21 @@ export function SocialPostRow({
     }
   };
 
+  const video = usePostVideo();
+  const downloadVideo = async () => {
+    if (!frame) {
+      return;
+    }
+    // The track as picked, saved or not yet.
+    const made = await video.make(frame, items, { ...post, sound });
+    if (made) {
+      const name = `${post.platform}-${frame.body ?? "post"}`
+        .replace(FILE_SAFE, "-")
+        .toLowerCase();
+      saveFile(made, `${name}.mp4`);
+    }
+  };
+
   const remove = async () => {
     const ok = await confirm({
       confirmLabel: "Remove",
@@ -151,7 +186,7 @@ export function SocialPostRow({
   };
 
   return (
-    <article className="social-row">
+    <article className="social-row" data-post-key={postKey(post)}>
       <div
         className="social-row__preview"
         style={{ width: postWidth(platform) }}
@@ -161,10 +196,17 @@ export function SocialPostRow({
       <div className="social-row__edit">
         <h2 className="social-row__title">{title}</h2>
         {board && !frame ? (
-          <p className="social-row__missing" role="status">
-            Its frame is no longer on the board. Remove it, or add the frame
-            again from the board.
-          </p>
+          <MissingFrame
+            boardId={post.boardId}
+            boardTitle={board.title}
+            canOpenBoard={Boolean(onRemove)}
+            items={items}
+            kitId={kitId}
+            lostFrameId={post.frameId}
+            onReconnect={(frameId) => onChange({ ...post, frameId })}
+            taken={taken}
+            wires={board.wires ?? []}
+          />
         ) : null}
         <div className="social-row__field">
           <span className="social-row__label">Platform</span>
@@ -185,6 +227,19 @@ export function SocialPostRow({
             </SelectContent>
           </Select>
         </div>
+        <PlannedDate onChange={onChange} post={post} />
+        {isVideo ? (
+          <VideoFields
+            items={items}
+            kitId={kitId}
+            onChange={onChange}
+            onSound={setSound}
+            owner={Boolean(onRemove)}
+            post={post}
+            sound={sound}
+            sounds={sounds}
+          />
+        ) : null}
         <label className="social-row__field">
           <span className="social-row__label">
             Caption
@@ -235,6 +290,19 @@ export function SocialPostRow({
           >
             <Download aria-hidden size={14} /> PNG
           </Button>
+          {isVideo ? (
+            <Button
+              disabled={!frame || busy || video.progress !== null}
+              onClick={() => void downloadVideo()}
+              size="sm"
+              variant="outline"
+            >
+              <Clapperboard aria-hidden size={14} />
+              {video.progress === null
+                ? "Video"
+                : `Making video ${video.progress}%`}
+            </Button>
+          ) : null}
           {onRemove ? (
             <>
               <Button

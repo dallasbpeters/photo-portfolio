@@ -1,5 +1,5 @@
 import { Check, MessageSquare, Upload } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ASSET_STATUS_LABELS } from "../../../config/assetLibrary";
 import {
@@ -17,7 +17,7 @@ import { portfolioService } from "../../services/portfolioService";
 import { optimizedImageSrc } from "../OptimizedImage";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
-import { AssetComments } from "./AssetComments";
+import { AssetComments, type CommentsApi } from "./AssetComments";
 import "./ClientPortal.css";
 
 /** What the client reads for each status: theirs to answer, or settled. */
@@ -180,12 +180,23 @@ function CollectionView({
 }
 
 /** One file, big, with its comments and the client's answer. */
-function AssetReview({
+export function AssetReview({
   asset,
+  canAnswer = true,
+  children,
+  commentsApi = portalCommentsApi,
   onChange,
+  words = STATUS_WORDS,
 }: {
   asset: PortalAsset;
+  /** Whether to ask for their answer: the admin looking at the page has none. */
+  canAnswer?: boolean;
+  /** Set under the file's name. */
+  children?: ReactNode;
+  commentsApi?: CommentsApi;
   onChange: (change: Partial<PortalAsset>) => void;
+  /** What each status is called. */
+  words?: Record<PortalAsset["status"], string>;
 }) {
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState("");
@@ -219,63 +230,66 @@ function AssetReview({
     <div className="client-portal__review">
       <DialogTitle>{asset.title || "Untitled"}</DialogTitle>
       <p className="client-portal__status" data-status={asset.status}>
-        {STATUS_WORDS[asset.status]}
+        {words[asset.status]}
       </p>
-      <div className="client-portal__answer">
-        {asking ? (
-          <>
-            <textarea
-              aria-label="What should change"
-              className="client-portal__field"
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="What should change?"
-              rows={3}
-              value={note}
-            />
+      {children}
+      {canAnswer ? (
+        <div className="client-portal__answer">
+          {asking ? (
+            <>
+              <textarea
+                aria-label="What should change"
+                className="client-portal__field"
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="What should change?"
+                rows={3}
+                value={note}
+              />
+              <div className="client-portal__actions">
+                <Button
+                  onClick={() => setAsking(false)}
+                  size="sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  disabled={busy || !note.trim()}
+                  onClick={() => void answer("changes")}
+                  size="sm"
+                  type="button"
+                >
+                  Send changes
+                </Button>
+              </div>
+            </>
+          ) : (
             <div className="client-portal__actions">
               <Button
-                onClick={() => setAsking(false)}
+                disabled={busy}
+                onClick={() => setAsking(true)}
                 size="sm"
                 type="button"
-                variant="ghost"
+                variant="outline"
               >
-                Cancel
+                Ask for changes
               </Button>
               <Button
-                disabled={busy || !note.trim()}
-                onClick={() => void answer("changes")}
+                disabled={busy || asset.status === "approved"}
+                onClick={() => void answer("approve")}
                 size="sm"
                 type="button"
               >
-                Send changes
+                <Check aria-hidden size={14} />
+                {asset.status === "approved" ? "Approved" : "Approve"}
               </Button>
             </div>
-          </>
-        ) : (
-          <div className="client-portal__actions">
-            <Button
-              disabled={busy}
-              onClick={() => setAsking(true)}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              Ask for changes
-            </Button>
-            <Button
-              disabled={busy || asset.status === "approved"}
-              onClick={() => void answer("approve")}
-              size="sm"
-              type="button"
-            >
-              <Check aria-hidden size={14} />
-              {asset.status === "approved" ? "Approved" : "Approve"}
-            </Button>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      ) : null}
       <AssetComments
-        api={portalCommentsApi}
+        api={commentsApi}
         asset={{
           alt: asset.title,
           height: asset.height,

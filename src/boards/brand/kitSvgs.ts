@@ -20,11 +20,12 @@ const SVG_URL = /\.svg(?:$|[?#])|^data:image\/svg\+xml/i;
 export const isSvgUrl = (url: string): boolean => SVG_URL.test(url);
 
 export const useKitSvgs = (): KitSvg[] => {
-  const kit = useActiveBrand()?.kit ?? null;
+  const brand = useActiveBrand();
+  const kit = brand?.kit ?? null;
   const logos = kit?.resolvedDoc.logos;
   // The same key the kit editor loads them under, so it is one request.
   const { data: components } = useSWR(
-    kit?.id ? (["kit-components", kit.id] as const) : null,
+    kit?.id && !brand?.client ? (["kit-components", kit.id] as const) : null,
     ([, id]) => componentsApi.list(id)
   );
   const [drawn, setDrawn] = useState<KitSvg[]>([]);

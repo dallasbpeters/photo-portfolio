@@ -116,8 +116,32 @@ it("picks an item's option from a menu", async () => {
   const select = page.getByRole("combobox", { name: "Pile" });
   await expect.element(select).toBeInTheDocument();
   await userEvent.selectOptions(select, "Know this exists");
-  await page.getByRole("button", { name: "Save item" }).click();
-  expect(savedItems.at(-1)?.values).toEqual({ pile: "Know this exists" });
+  // It saves by itself.
+  await expect
+    .poll(() => savedItems.at(-1)?.values)
+    .toEqual({ pile: "Know this exists" });
+});
+
+it("adds a new option from the item itself, to the field and the item", async () => {
+  await show();
+  await page.getByRole("button", { name: "Digit 5" }).click();
+  await userEvent.selectOptions(
+    page.getByRole("combobox", { name: "Pile" }),
+    "+ New option…"
+  );
+  const typed = page.getByRole("textbox", { name: "New Pile option" });
+  await userEvent.fill(typed, "Use in your content");
+  await userEvent.keyboard("{Enter}");
+  // The field gains it, for every item.
+  expect(savedCollections.at(-1)).toMatchObject({
+    fields: [
+      { options: ["Read deeply", "Know this exists", "Use in your content"] },
+    ],
+  });
+  // And this item picks it.
+  await expect
+    .poll(() => savedItems.at(-1)?.values)
+    .toEqual({ pile: "Use in your content" });
 });
 
 it("adds and renames a select's options in Settings, renaming it on items", async () => {
@@ -131,6 +155,20 @@ it("adds and renames a select's options in Settings, renaming it on items", asyn
   expect(savedCollections.at(-1)).toMatchObject({
     fields: [
       { options: ["Read deeply", "Know this exists", "Use in your content"] },
+    ],
+  });
+  // Several at once, split at their commas (this test's saves don't feed
+  // back, so the field still holds its first two).
+  await userEvent.fill(
+    page.getByRole("textbox", { name: "New Pile option" }),
+    "top, background"
+  );
+  await page.getByRole("button", { name: "Add option" }).click();
+  expect(savedCollections.at(-1)).toMatchObject({
+    fields: [
+      {
+        options: ["Read deeply", "Know this exists", "top", "background"],
+      },
     ],
   });
   const first = page.getByRole("textbox", { name: "Pile option 1" });

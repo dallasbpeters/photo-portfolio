@@ -1,9 +1,11 @@
+import { act } from "react";
 import "../../../../src/index.css";
 import { afterEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { createConcept } from "../../../../config/conceptDefaults.js";
 import { cleanPageSections } from "../../../../config/pageSections.js";
 import { defaultStory } from "../../../../config/pageStory.js";
+import { setBuilderMode } from "../../../../src/boards/pages/builderMode";
 import {
   cleanup,
   host,
@@ -11,10 +13,8 @@ import {
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 import { siteDocument } from "../../../../src/sites/siteDocument";
 
-const BUTTON_ROW = /button/i;
-const BUTTON_TEXT = /Book a call|button/i;
-
 afterEach(async () => {
+  setBuilderMode("design");
   await cleanup();
 });
 
@@ -88,10 +88,15 @@ it("offers the Studio for every Stage Menu card's background", async () => {
     version: 1,
     width: 900,
   });
+  // The card's picture settings are folded under its words: open them.
+  await page
+    .getByText("Picture and background", { exact: true })
+    .first()
+    .click();
   await expect
     .element(
       page
-        .getByRole("button", { name: "Make the card background in the Studio" })
+        .getByRole("button", { name: "Make a background in the Studio" })
         .first()
     )
     .toBeInTheDocument();
@@ -115,15 +120,43 @@ it("gives a button in a section's slot a Link field", async () => {
     version: 1,
     width: 900,
   });
-  const toggle = page.getByRole("button", { name: BUTTON_ROW }).filter({
-    hasText: BUTTON_TEXT,
-  });
-  if (!document.querySelector('[aria-label="Link"]')) {
-    await toggle.first().click();
+  // Words, links and what reads the CMS are Content mode's: the button
+  // clicked on the canvas shows its own.
+  await act(() => setBuilderMode("content"));
+  const button = document.querySelector<HTMLElement>('[data-element-id="b"]');
+  if (!button) {
+    throw new Error("The button is not drawn");
   }
+  const at = button.getBoundingClientRect();
+  await act(() => {
+    button.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        button: 0,
+        clientX: at.left + 4,
+        clientY: at.top + 4,
+      })
+    );
+  });
   await expect
-    .element(page.getByRole("textbox", { name: "Link" }).first())
-    .toBeInTheDocument();
+    .poll(() =>
+      document.querySelector('.page-builder__inspector [aria-label="Link"]')
+    )
+    .toBeTruthy();
+  // And nothing of its look: no fonts, no kit style to pick.
+  expect(
+    document.querySelector(
+      '.page-builder__inspector [aria-label="button style"]'
+    )
+  ).toBeNull();
+  // Design mode has the link and the words too: this button's are typed by
+  // hand, and only what the CMS fills is left to Content mode.
+  await act(() => setBuilderMode("design"));
+  await expect
+    .poll(() =>
+      document.querySelector('.page-builder__inspector [aria-label="Link"]')
+    )
+    .toBeTruthy();
 });
 
 it("draws each Story chapter at its own height and width", async () => {
@@ -153,6 +186,8 @@ it("draws each Story chapter at its own height and width", async () => {
 });
 
 it("lets a canvas component fill a slot set to fill, keeping its shape", async () => {
+  // Room for the canvas beside both panels (PANEL_LEAST).
+  await page.viewport(1440, 900);
   const artwork = {
     canvasComponent: {
       height: 50,
@@ -329,31 +364,30 @@ it("draws a Story's background picture and shader behind its particles", async (
 });
 
 it("offers one width, heading, body and color for all sections", async () => {
-  await mount({
-    boxes: {},
-    concept: { ...createConcept(), elements: [] },
-    height: 600,
-    kitId: null,
-    sections: cleanPageSections([
-      { anchor: "a", heading: "A", id: "a", placement: "section" },
-      { anchor: "b", heading: "B", id: "b", placement: "section" },
-    ]),
-    version: 1,
-    width: 900,
-  });
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: null,
+      sections: cleanPageSections([
+        { anchor: "a", heading: "A", id: "a", placement: "section" },
+        { anchor: "b", heading: "B", id: "b", placement: "section" },
+      ]),
+      version: 1,
+      width: 900,
+    },
+    { pick: false }
+  );
   await Promise.all(
-    [
-      "All sections",
-      "Heading font (all sections)",
-      "Body font (all sections)",
-    ].map((label) =>
+    ["All sections", "Heading font", "Body font"].map((label) =>
       expect
         .element(page.getByText(label, { exact: true }).first())
         .toBeInTheDocument()
     )
   );
   // The color well names itself in its own markup.
-  expect(document.body.innerHTML).toContain("Text color (all sections)");
+  expect(document.body.innerHTML).toContain("Text color, every section");
 });
 
 it("draws a chapter's eyebrow and link, as a section does", async () => {
@@ -407,6 +441,8 @@ it("draws a chapter's eyebrow and link, as a section does", async () => {
 });
 
 it("gives one chapter's eyebrow its own font, over the Story's", async () => {
+  // Room for the canvas beside both panels (PANEL_LEAST).
+  await page.viewport(1440, 900);
   const story = defaultStory("Hello");
   const [first, second] = story.chapters;
   await mount({

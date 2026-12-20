@@ -113,8 +113,8 @@ function Menu({
             <PencilLine aria-hidden size={14} />
             <span>
               {isVisitorText(text)
-                ? "Visitors can edit · turn off"
-                : "Let visitors edit these words"}
+                ? "Visitors and clients can edit · turn off"
+                : "Let visitors and clients edit these words"}
             </span>
           </button>
         ) : null}

@@ -1,4 +1,5 @@
 import { cleanPageCms, type PageCms } from "./cmsBinding.js";
+import { chapterCmsKey } from "./cmsSections.js";
 import {
   cleanComponentInfo,
   type PageComponentInfo,
@@ -142,8 +143,14 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
         everyElement(step.elements).map((e) => e.id)
       ),
       ...sectionElementIds(sections),
-      // A section itself can show an item (cmsSections.ts).
+      // A section itself can show an item (cmsSections.ts), and so can
+      // each of a Story's chapters.
       ...sections.map((section) => section.id),
+      ...sections.flatMap((section) =>
+        (section.story?.chapters ?? []).map((chapter) =>
+          chapterCmsKey(section.id, chapter.id)
+        )
+      ),
     ])
   );
   const component = cleanComponentInfo(raw.component);

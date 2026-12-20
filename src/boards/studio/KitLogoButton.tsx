@@ -6,6 +6,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { type LogoEntry, MAX_LOGOS } from "../../../config/brandKit.js";
+import { isReveal } from "../../../scripts/viaskai-logo/reveal.mjs";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { brandKitsApi } from "../../services/brandKitService";
 import { portfolioService } from "../../services/portfolioService";
@@ -145,7 +146,7 @@ export function KitLogoButton({
 /** The animated logo with clouds, whatever the Clouds switch says. */
 const cloudsSvg = (values: StudioValues, ctx: RenderContext) => {
   const svg = logoTypeTool.render({ ...values, clouds: true }, ctx);
-  return svg.includes("vsk-sky") ? svg : null;
+  return isReveal(svg) ? svg : null;
 };
 
 /**
@@ -161,15 +162,21 @@ export function LogoTypeSaves({
   ctx: RenderContext;
   values: StudioValues;
 }) {
+  // The kit is the studio's to change: a client downloads the logo.
+  const client = Boolean(useActiveBrand()?.client);
   // The cloud pictures load the first time clouds are drawn: asked for now,
   // so they are ready when the animated logo is saved.
   useEffect(() => {
     logoTypeTool.render({ ...values, clouds: true }, ctx);
   }, [values, ctx]);
+  if (client) {
+    return null;
+  }
   return (
     <>
       <KitLogoUpdate
         animatedSvg={() => cloudsSvg(values, ctx)}
+        clouds={values.clouds === true}
         stillSvg={(main) => logoTypeStill(values, ctx, main)}
       />
       <KitLogoButton name="Logo type" svg={() => logoTypeStill(values, ctx)} />

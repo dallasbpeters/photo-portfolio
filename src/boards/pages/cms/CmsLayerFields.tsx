@@ -1,11 +1,7 @@
 import { type ReactNode, useState } from "react";
 import type { CmsList } from "../../../../config/cmsBinding.js";
 import type { CmsCollection } from "../../../../config/cmsModel.js";
-import {
-  CMS_PROP_LABELS,
-  cmsPropsOf,
-  cmsPropTarget,
-} from "../../../../config/cmsProps.js";
+import { chapterCmsKey } from "../../../../config/cmsSections.js";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import { layerText } from "../../../../config/conceptKinds.js";
 import { everyElement } from "../../../../config/conceptSlots.js";
@@ -20,18 +16,16 @@ import { kindLabel } from "../../../components/admin/ConceptControls";
 import { PageNumber, PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";
-import { InsideFields, shortName, TabsFilterFields } from "./CmsInsideFields";
+import { shortName, TabsFilterFields } from "./CmsInsideFields";
+import { CmsPropSelects } from "./CmsPropSelects";
 import {
-  bindableFields,
   itemLinkOptions,
   linkFields,
   listAround,
   listOwnerAround,
-  propField,
   withLink,
   withList,
   withPageOf,
-  withProp,
 } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
 import { usePageLinkOptions } from "./SiteLinkSelect";
@@ -42,7 +36,14 @@ const NONE = "__none";
 
 /** A layer to wire to the CMS, wherever on the page it sits. */
 interface CmsSpot {
+  /** Writes the layer back: a setting set by hand in the CMS group. */
+  change?: (next: ReviewConceptElement) => void;
   element: ReviewConceptElement;
+  /**
+   * The section's own list (its slot connected to the CMS): set there, with
+   * Connect to CMS, so not set again here.
+   */
+  listSetAbove?: boolean;
   /** Puts it in a new collection list; null where that can't be done. */
   repeat: ((collectionId: string) => void) | null;
   /** The collection its section shows an item of, if any (cmsSections.ts). */
@@ -50,6 +51,17 @@ interface CmsSpot {
   /** The top layers around it, to find the collection list it sits in. */
   tops: readonly ReviewConceptElement[];
 }
+
+/** Only what a change made differ, to patch the layer with. */
+const changed = (
+  was: ReviewConceptElement,
+  next: ReviewConceptElement
+): Partial<ReviewConceptElement> =>
+  Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) => was[key as keyof ReviewConceptElement] !== value
+    )
+  );
 
 /** The selected canvas layer's place in the CMS (CmsFields). */
 export function CmsLayerFields({ editor }: { editor: Editor }) {
@@ -62,6 +74,7 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
     <CmsFields
       editor={editor}
       spot={{
+        change: (next) => editor.patchElement(changed(element, next)),
         element,
         repeat:
           isRoot && element.kind !== "group" ? editor.repeatSelected : null,
@@ -105,8 +118,16 @@ export function CmsSectionFields({
   const tops = sectionTops(sections);
   const isTop = tops.some((el) => el.id === elementId);
   const holder = sections.find((s) => findSectionElement([s], elementId));
+  // A component in a Story chapter reads the item its chapter shows; any
+  // other, its section's (config/cmsBinding.ts fills them the same way).
+  const chapter = holder?.story?.chapters.find((c) =>
+    everyElement(c.slot?.elements ?? []).some((el) => el.id === elementId)
+  );
+  const bound = editor.page.cms?.sections;
   const sectionSource = holder
-    ? editor.page.cms?.sections?.[holder.id]?.collectionId
+    ? ((chapter
+        ? bound?.[chapterCmsKey(holder.id, chapter.id)]?.collectionId
+        : undefined) ?? bound?.[holder.id]?.collectionId)
     : undefined;
   const repeat = (collectionId: string) => {
     const group = createConceptElement("group", editor.doc);
@@ -129,7 +150,16 @@ export function CmsSectionFields({
       editor={editor}
       lead={lead}
       spot={{
+        change: (next) =>
+          editor.write({
+            ...editor.resolved,
+            sections: patchSectionElement(sections, elementId, () => next),
+          }),
         element,
+        listSetAbove:
+          Boolean(editor.page.cms?.lists[elementId]) &&
+          holder?.slot?.elements.length === 1 &&
+          holder.slot.elements[0]?.id === elementId,
         repeat: isTop && element.kind !== "group" ? repeat : null,
         sectionSource,
         tops,
@@ -221,50 +251,50 @@ function CmsFields({
   // The group it repeats in: its list's settings show here too, so how many,
   // from which item and in what order are found from the card itself.
   const owner = listOwnerAround(spot.tops, element.id, own?.lists ?? {});
-  const around = inList?.collectionId ?? spot.sectionSource ?? own?.pageOf;
+  // A list reads its own collection, for everything inside it; a layer in
+  // a list, that list's; else its section's (or chapter's), else the page's.
+  const around =
+    list?.collectionId ??
+    inList?.collectionId ??
+    spot.sectionSource ??
+    own?.pageOf;
   const source = collections.find((c) => c.id === around);
   return (
     <PageSection open title="CMS">
       {lead}
       {owner && inList && owner !== element.id ? (
-        <>
-          <p className="page-builder__hint">
-            It repeats once per item in this list:
-          </p>
-          <CollectionList
-            collections={collections}
-            list={inList}
-            save={(next) => setCms(withList(own, owner, next))}
-            tabs={tabs}
-          />
-        </>
+        // The list's own settings are the list's, set on the list: here,
+        // only which it is (they showed twice, on the list and in it).
+        <p className="page-builder__hint">
+          Repeats once per item of{" "}
+          {collections.find((c) => c.id === inList.collectionId)?.name ??
+            "its collection"}
+          . How many, which and in what order are set on the list.
+        </p>
       ) : null}
-      {element.kind === "group" ? (
+      {element.kind === "group" && !spot.listSetAbove ? (
         <CollectionList
           collections={collections}
           list={list ?? null}
+          // The item around it: its list's, its section's or the page's.
+          outer={collections.find(
+            (c) =>
+              c.id ===
+              (inList?.collectionId ?? spot.sectionSource ?? own?.pageOf)
+          )}
           save={(next) => setCms(withList(own, element.id, next))}
           tabs={tabs}
         />
       ) : null}
       {source ? (
         <>
-          {cmsPropsOf(element.kind).map((prop) => (
-            <PageSelect
-              key={prop}
-              label={`${CMS_PROP_LABELS[prop]} from`}
-              onChange={(field) =>
-                setCms(
-                  withProp(own, element.id, prop, field === NONE ? null : field)
-                )
-              }
-              options={[
-                { label: "Designed", value: NONE },
-                ...bindableFields(source, cmsPropTarget(prop)),
-              ]}
-              value={propField(own, element.id, prop) ?? NONE}
-            />
-          ))}
+          <CmsPropSelects
+            element={element}
+            onElement={spot.change}
+            own={own}
+            setCms={setCms}
+            source={source}
+          />
           <PageSelect
             label="Links to"
             onChange={(field) =>
@@ -278,7 +308,6 @@ function CmsFields({
             ]}
             value={own?.links?.[element.id] ?? NONE}
           />
-          <InsideFields editor={editor} element={element} source={source} />
           {/* On a collection page, a component can still list items. */}
           {inList ? null : (
             <RepeatOrHint
@@ -340,11 +369,14 @@ function RepeatOrHint({
 function CollectionList({
   collections,
   list,
+  outer,
   save,
   tabs = [],
 }: {
   collections: readonly CmsCollection[];
   list: CmsList | null;
+  /** The collection of the item around the list, when there is one. */
+  outer?: CmsCollection;
   save: (list: CmsList | null) => void;
   /** The page's tabs components, to filter the list with. */
   tabs?: { label: string; value: string }[];
@@ -358,6 +390,13 @@ function CollectionList({
       .map((f) => ({ label: f.name, value: f.id })),
   ];
   const toggles = (collection?.fields ?? []).filter((f) => f.type === "toggle");
+  // The item around it naming items of this list's collection: a project's
+  // services, in a list of services inside a list of projects.
+  // Every field of the item around it that names other items: picking one
+  // lists the items it names, from the collection it points into.
+  const naming = (outer?.fields ?? []).filter(
+    (f) => f.type === "references" || f.type === "reference"
+  );
   return (
     <>
       <PageSelect
@@ -380,6 +419,36 @@ function CollectionList({
           <p className="page-builder__hint">
             This group's layers repeat once per published item.
           </p>
+          {naming.length || list.from ? (
+            <PageSelect
+              label="Show items"
+              onChange={(field) => {
+                const { from: _old, ...rest } = list;
+                const target = naming.find((f) => f.id === field)?.collectionId;
+                save(
+                  field === NONE
+                    ? rest
+                    : {
+                        ...rest,
+                        // The list shows the collection the field points into.
+                        ...(target ? { collectionId: target } : {}),
+                        from: field,
+                      }
+                );
+              }}
+              options={[
+                {
+                  label: `All of ${collection?.name ?? "the collection"}`,
+                  value: NONE,
+                },
+                ...naming.map((f) => ({
+                  label: `The ${outer?.name ?? "item"}'s ${f.name}`,
+                  value: f.id,
+                })),
+              ]}
+              value={list.from ?? NONE}
+            />
+          ) : null}
           <div className="page-builder__numbers">
             <PageNumber
               label="Show at most"

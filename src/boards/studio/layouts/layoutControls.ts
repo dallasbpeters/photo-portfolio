@@ -399,6 +399,12 @@ const sizeOf = (p: Picture): { h: number; w: number } =>
     ? { h: p.naturalHeight || p.height, w: p.naturalWidth || p.width }
     : { h: p.height, w: p.width };
 
+/** How many times wider than tall a picture is; 1 until it has a size. */
+export const imageRatio = (picture: Picture): number => {
+  const { h, w } = sizeOf(picture);
+  return w > 0 && h > 0 ? w / h : 1;
+};
+
 /**
  * The brand's logo in the corner the settings ask for, its longest side
  * at the size asked for. Nothing when it is switched off or not loaded yet.

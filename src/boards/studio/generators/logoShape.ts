@@ -30,8 +30,20 @@ const PLACES = [
 ];
 
 export const LOGO_SHAPE_PARAMS: StudioParam[] = [
-  { key: "shape", label: "Shape (from another tool)", type: "studio" },
-  { key: "shapeSvg", label: "Or an SVG (board, kit or file)", type: "svg" },
+  // Either one: picking one empties the other, or the SVG, drawn first,
+  // would hide a shape picked after it.
+  {
+    clears: ["shapeSvg"],
+    key: "shape",
+    label: "Shape (from another tool)",
+    type: "studio",
+  },
+  {
+    clears: ["shape"],
+    key: "shapeSvg",
+    label: "Or an SVG (board, kit or file)",
+    type: "svg",
+  },
   {
     default: "left",
     key: "shapePlace",

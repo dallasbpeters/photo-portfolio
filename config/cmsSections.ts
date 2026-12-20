@@ -1,4 +1,6 @@
 import type { CmsCollection, CmsItem, CmsValue } from "./cmsModel.js";
+import { linkTextKey } from "./cmsModel.js";
+import type { FramerValue } from "./framerComponent.js";
 import type { PageLink } from "./pageRoute.js";
 import type { PageContentSection } from "./pageSections.js";
 
@@ -111,6 +113,66 @@ export const sectionItem = (
 
 const HTTPS_URL = /^https:\/\//i;
 
+/**
+ * The Stage header draws its card from its own settings, not the section's
+ * words (stageHeader.ts): which setting each part fills.
+ */
+export const STAGE_CMS_PROPS: Partial<Record<SectionCmsPart, string>> = {
+  body: "sectionText",
+  heading: "sectionTitle",
+  image: "sectionImage",
+  link: "sectionCtaUrl",
+  linkLabel: "sectionCtaLabel",
+};
+
+/** Each part's name on a Stage header's card. */
+export const STAGE_CMS_LABELS: Partial<Record<SectionCmsPart, string>> = {
+  body: "Body",
+  heading: "Title",
+  image: "Card image",
+  link: "Button link",
+  linkLabel: "Button text",
+};
+
+/** Where the opening card's settings live in a Stage header's (stageControls.ts). */
+export const STAGE_FRONT_CARD = "frontCard";
+
+/** A Stage header's settings with its opening card's filled parts put in. */
+const filledStage = (
+  section: PageContentSection,
+  filled: PageContentSection,
+  fields: SectionCms["fields"]
+): PageContentSection["stage"] => {
+  const front = section.stage?.[STAGE_FRONT_CARD];
+  const stage: Record<string, FramerValue> =
+    front && typeof front === "object" && !Array.isArray(front)
+      ? { ...(front as Record<string, FramerValue>) }
+      : {};
+  for (const [part, prop] of Object.entries(STAGE_CMS_PROPS)) {
+    if (!(prop && fields[part as SectionCmsPart])) {
+      continue;
+    }
+    const value = {
+      body: filled.body,
+      heading: filled.heading,
+      image: filled.image?.url ?? "",
+      link: filled.href,
+      linkLabel: filled.linkLabel,
+    }[part];
+    // A connected text part is the item's, empty or not: an empty link text
+    // takes the designed button away. A picture or link only when there is one.
+    if (
+      value ||
+      part === "linkLabel" ||
+      part === "heading" ||
+      part === "body"
+    ) {
+      stage[prop] = value ?? "";
+    }
+  }
+  return { ...section.stage, [STAGE_FRONT_CARD]: stage };
+};
+
 /** The section with its parts filled from the item's fields. */
 export const fillSection = (
   section: PageContentSection,
@@ -137,6 +199,12 @@ export const fillSection = (
   }
   if (fields.linkLabel) {
     next.linkLabel = words(fields.linkLabel);
+  } else if (fields.link && fields.link !== "slug") {
+    // A link field's own words, when no other field gives the link text.
+    const own = words(linkTextKey(fields.link));
+    if (own) {
+      next.linkLabel = own;
+    }
   }
   const picture = fields.image ? value(fields.image) : null;
   if (typeof picture === "string" && HTTPS_URL.test(picture)) {
@@ -154,5 +222,56 @@ export const fillSection = (
   } else if (target?.kind === "page" && pageHref) {
     next.href = pageHref(target.slug);
   }
+  if (section.placement === "stage") {
+    next.stage = filledStage(section, next, fields);
+  }
   return item ? next : section;
+};
+
+/**
+ * A Story chapter's CMS connection is kept with the sections' (PageCms
+ * sections), under the section and chapter together: chapter ids repeat
+ * from one Story to another ("chapter-1").
+ */
+export const chapterCmsKey = (sectionId: string, chapterId: string): string =>
+  `${sectionId}/${chapterId}`;
+
+/** A chapter's words, picture-less, filled from its item as a section's are. */
+export const fillChapter = <
+  C extends {
+    body: string;
+    eyebrow?: string;
+    heading: string;
+    href?: string;
+    linkLabel?: string;
+  },
+>(
+  chapter: C,
+  section: PageContentSection,
+  binding: SectionCms,
+  item: CmsItem,
+  read: Parameters<typeof fillSection>[3]
+): C => {
+  const filled = fillSection(
+    {
+      ...section,
+      body: chapter.body,
+      eyebrow: chapter.eyebrow ?? "",
+      heading: chapter.heading,
+      href: chapter.href ?? "",
+      linkLabel: chapter.linkLabel ?? "",
+      placement: "section",
+    },
+    binding,
+    item,
+    read
+  );
+  return {
+    ...chapter,
+    body: filled.body,
+    eyebrow: filled.eyebrow,
+    heading: filled.heading,
+    href: filled.href,
+    linkLabel: filled.linkLabel,
+  };
 };

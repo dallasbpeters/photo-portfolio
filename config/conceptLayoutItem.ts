@@ -16,7 +16,13 @@ export interface ItemSize {
   value?: number;
 }
 
-export const ITEM_POSITIONS = ["relative", "absolute", "sticky"] as const;
+/** `fixed` holds its place on the screen as the page scrolls. */
+export const ITEM_POSITIONS = [
+  "relative",
+  "absolute",
+  "sticky",
+  "fixed",
+] as const;
 export type ItemPosition = (typeof ITEM_POSITIONS)[number];
 
 export const ITEM_LIMITS = [

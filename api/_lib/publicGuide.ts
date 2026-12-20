@@ -1,3 +1,4 @@
+import { markedLinesOf } from "../../config/brandMarks.js";
 import { kitForSlug } from "../../config/kitSlug.js";
 import { type BrandKitDto, loadKits } from "./brandKitStore.js";
 import { type CollectionItemRow, rowToItemDto } from "./collections.js";
@@ -9,8 +10,9 @@ import { readBoard } from "./socialClient.js";
  * public guide (doc.publicGuide, off by default).
  *
  * Only what the guide shows goes out. The kit's references (dated notes,
- * decisions and call notes) and its website scans stay admin-only, and so do
- * comments, which live in their own table and are never sent here. The
+ * decisions and call notes), its website scans and its licensed sound tracks
+ * stay admin-only, and so do comments, which live in their own table and are
+ * never sent here. The
  * parent's id is dropped too: a public reader has nothing to do with it.
  */
 
@@ -24,7 +26,36 @@ export const publicGuideKit = async (
   if (!kit?.doc.publicGuide) {
     return null;
   }
-  const shown = { ...kit.resolvedDoc, references: [], scans: [] };
+  // Licensed music is for the kit's clients, not the public: its files
+  // are paid for per brand.
+  const shown = { ...kit.resolvedDoc, references: [], scans: [], sounds: [] };
+  return {
+    ...kit,
+    doc: shown,
+    inherited: [],
+    parentId: null,
+    resolvedDoc: shown,
+  };
+};
+
+/**
+ * A kit as the clients it is shared with get it (clientBrands.ts): what the
+ * guide shows, with the licensed music, which is theirs. The references are
+ * the studio's own notes and stay here, but for the lines in them that fill
+ * the stationery ("EMAIL: hello@example.com").
+ */
+export const clientKitOf = (kit: BrandKitDto): BrandKitDto => {
+  const marks = kit.resolvedDoc.references
+    .map((reference) => markedLinesOf(reference.body))
+    .filter(Boolean)
+    .join("\n");
+  const shown = {
+    ...kit.resolvedDoc,
+    references: marks
+      ? [{ body: marks, date: "", id: "marks", source: "", title: "" }]
+      : [],
+    scans: [],
+  };
   return {
     ...kit,
     doc: shown,
@@ -67,9 +98,18 @@ export const publicGuideBoard = async (
   boardId: string
 ) => {
   const kit = await publicGuideKit(sql, param);
+  return kit ? await boardForKit(sql, kit, boardId) : null;
+};
+
+/** What a kit points to on one board, for a reader of its guide. */
+export const boardForKit = async (
+  sql: Sql,
+  kit: BrandKitDto,
+  boardId: string
+) => {
   // Every id the kit's own document names: its posts', slots' and pages'.
-  const named = kit ? JSON.stringify(kit.doc) : "";
-  if (!(kit && boardId && named.includes(`"${boardId}"`))) {
+  const named = JSON.stringify(kit.doc);
+  if (!(boardId && named.includes(`"${boardId}"`))) {
     return null;
   }
   const board = await readBoard(sql, boardId);

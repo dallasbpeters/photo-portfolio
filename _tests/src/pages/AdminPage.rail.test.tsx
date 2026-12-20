@@ -36,7 +36,9 @@ vi.mock("../../../src/hooks/useNewVersion", () => ({
   useNewVersion: () => undefined,
 }));
 vi.mock("../../../src/theme/SiteSettingsProvider", () => ({
-  useSiteSettings: () => ({ settings: { shortName: "Test" } }),
+  useSiteSettings: () => ({
+    settings: { shortName: "Test", theme: { background: "#000" } },
+  }),
 }));
 
 const { AdminPage } = await import("../../../src/pages/AdminPage");

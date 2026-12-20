@@ -271,6 +271,12 @@
   }
 }
 
+/* The admin looking at a brand as its clients see it (SharedPage.tsx). */
+.admin-page__preview {
+  width: 100%;
+  max-width: 72rem;
+}
+
 /* A member's home: the collections shared with them, then their boards. */
 .admin-page__member {
   display: grid;

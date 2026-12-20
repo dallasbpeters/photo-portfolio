@@ -1,7 +1,6 @@
 import useSWR from "swr";
+import { fetchGuidePart, guideReader } from "../services/guideReader";
 import { collectionsApi } from "../services/libraryService";
-import { apiBase } from "../services/portfolioService";
-import { publicGuideSlug } from "../services/socialPostService";
 import type { CollectionItem } from "../types";
 
 /**
@@ -15,15 +14,13 @@ export const useCollectionImages = (
   const { data, isLoading } = useSWR(
     collectionId ? ["collection", collectionId] : null,
     async () => {
-      // A reader of a public guide with no sign-in: the guide serves its own
-      // collection, as a collection is admin-only otherwise.
-      const slug = publicGuideSlug();
-      if (!slug) {
+      // A guide's reader gets the guide's own collection through the guide,
+      // as a collection is admin-only otherwise.
+      const reader = guideReader();
+      if (!reader) {
         return await collectionsApi.get(collectionId as string);
       }
-      const res = await fetch(
-        `${apiBase()}/api/brand-kits?guide=${encodeURIComponent(slug)}&collection=1`
-      );
+      const res = await fetchGuidePart(reader, "collection=1");
       return res.ok
         ? ((await res.json()) as { items: CollectionItem[] })
         : { items: [] };

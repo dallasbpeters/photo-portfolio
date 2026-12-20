@@ -1,5 +1,7 @@
 import { hex, rgb } from "../generators/recolor";
+import type { StudioValues } from "../types";
 import { circle, rect } from "./layoutKit";
+import { type NamedRoles, rolesOf } from "./layoutRoles";
 
 /**
  * Shapes drawn behind a layout, in its accent: one setting that turns the
@@ -18,6 +20,8 @@ export interface DecorBox {
   ground: string;
   H: number;
   ink: string;
+  /** The repeated marks' own color (dots, grid, stripes), over the tint. */
+  line?: string;
   m: number;
   /** The edge a side bar runs along. */
   side?: Side;
@@ -34,6 +38,23 @@ const tint = (a: string, b: string, t: number) => {
 };
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * Most marks a dot pattern draws: past it the dots are spaced out to fit,
+ * so a very fine grid on a large page stays a file that opens.
+ */
+const MOST_DOTS = 60_000;
+
+/** The tint each repeated pattern is drawn in when no color is picked. */
+export const patternTint = (
+  kind: unknown,
+  { accent, ground, ink }: { accent: string; ground: string; ink: string }
+): string => {
+  if (kind === "stripes") {
+    return tint(accent, ground, 0.5);
+  }
+  return tint(ink, ground, kind === "grid" ? 0.86 : 0.82);
+};
 
 type Corner = "bl" | "br" | "tl" | "tr";
 type Side = "bottom" | "left" | "right" | "top";
@@ -78,11 +99,14 @@ const DECOR: Record<string, (d: DecorBox) => string> = {
     return `<polygon points="${r1(at.x)},${r1(at.y + dy)} ${r1(at.x)},${r1(at.y)} ${r1(at.x + dx)},${r1(at.y)}" fill="${accent}"/>`;
   },
   dots: (d) => {
-    const { density = 1, ground, ink, u, weight = 1 } = d;
+    const { density = 1, u, weight = 1 } = d;
     const area = areaOf(d);
-    const step = (u * 4.4) / density;
+    const step = Math.max(
+      (u * 4.4) / density,
+      Math.sqrt((area.w * area.h) / MOST_DOTS)
+    );
     const out: string[] = [];
-    const color = tint(ink, ground, 0.82);
+    const color = d.line ?? patternTint("dots", d);
     for (let y = area.y + step / 2; y < area.y + area.h; y += step) {
       for (let x = area.x + step / 2; x < area.x + area.w; x += step) {
         out.push(`M${r1(x)} ${r1(y)}h0.01`);
@@ -93,10 +117,10 @@ const DECOR: Record<string, (d: DecorBox) => string> = {
   frame: ({ accent, H, m, u, W, weight = 1 }) =>
     `<rect x="${r1(m * 0.5)}" y="${r1(m * 0.5)}" width="${r1(W - m)}" height="${r1(H - m)}" fill="none" stroke="${accent}" stroke-width="${r1(u * 0.5 * weight)}"/>`,
   grid: (d) => {
-    const { density = 1, ground, ink, u, weight = 1 } = d;
+    const { density = 1, u, weight = 1 } = d;
     const area = areaOf(d);
     const step = Math.min(d.W, d.H) / (8 * density);
-    const color = tint(ink, ground, 0.86);
+    const color = d.line ?? patternTint("grid", d);
     const lines: string[] = [];
     for (let x = area.x + step; x < area.x + area.w; x += step) {
       lines.push(`M${r1(x)} ${r1(area.y)}V${r1(area.y + area.h)}`);
@@ -106,8 +130,9 @@ const DECOR: Record<string, (d: DecorBox) => string> = {
     }
     return `<path d="${lines.join("")}" stroke="${color}" stroke-width="${r1(Math.max(1, u * 0.15 * weight))}" fill="none"/>`;
   },
-  stripes: ({ accent, density = 1, ground, H, u, W, weight = 1 }) => {
-    const color = tint(accent, ground, 0.5);
+  stripes: (d) => {
+    const { density = 1, H, u, W, weight = 1 } = d;
+    const color = d.line ?? patternTint("stripes", d);
     const w = u * 1.6 * weight;
     const band = Math.min(W, H) * 0.3;
     const out: string[] = [];
@@ -163,6 +188,8 @@ const areaFrom = (v: Record<string, unknown>, W: number, H: number) => {
   return { h, w, x, y };
 };
 
+const HEX6 = /^#[\da-f]{6}$/i;
+
 /** Settings that repeat their marks, so a density means something. */
 const REPEATED = new Set(["dots", "grid", "stripes"]);
 
@@ -190,6 +217,10 @@ export const decorLayer = (
       ? (String(v.decorCorner) as Corner)
       : undefined,
     density: Math.max(0.1, num(v.decorDensity, 100) / 100),
+    line:
+      typeof v.decorLineColor === "string" && HEX6.test(v.decorLineColor)
+        ? v.decorLineColor
+        : undefined,
     side: SIDES.has(String(v.decorSide))
       ? (String(v.decorSide) as Side)
       : undefined,
@@ -305,11 +336,11 @@ export const DECOR_PARAMS = [
     "decorWeight",
     "Thickness (%)",
     10,
-    400,
+    2000,
     100,
     is("arc", "bar", "dots", "frame", "grid", "stripes")
   ),
-  slider("decorSize", "Size (%)", 10, 300, 100),
+  slider("decorSize", "Size (%)", 10, 600, 100),
   slider("decorX", "Move across (%)", -100, 100, 0),
   slider("decorY", "Move up and down (%)", -100, 100, 0),
   slider("decorRotate", "Rotate (°)", -180, 180, 0),
@@ -328,7 +359,23 @@ export const DECOR_PARAMS = [
     when: shown,
   },
   slider("decorOpacity", "Opacity (%)", 0, 100, 100),
-  slider("decorDensity", "Density (%)", 25, 300, 100, (v) =>
+  slider("decorDensity", "Density (%)", 10, 2000, 100, (v) =>
     REPEATED.has(String(v.decor))
   ),
+  {
+    auto: (v: StudioValues, palette: string[], brand?: NamedRoles | null) => {
+      const r = rolesOf(palette, v, brand);
+      return patternTint(v.decor, {
+        accent: r.decor ?? r.accent,
+        ground: r.ground,
+        ink: r.ink,
+      });
+    },
+    default: "",
+    key: "decorLineColor",
+    label: "Line and dot color",
+    section: "decor",
+    type: "color" as const,
+    when: (v: Record<string, unknown>) => REPEATED.has(String(v.decor)),
+  },
 ];

@@ -165,3 +165,62 @@ describe("Zernio answers", () => {
     ).toEqual({ error: "This link isn't available", status: 404 });
   });
 });
+
+describe("sending a video", () => {
+  const base = {
+    accountId: "acc",
+    boardId: "board-1",
+    caption: "Hi",
+    frameId: "frame-1",
+    imageUrl: "https://x.public.blob.vercel-storage.com/a.mp4",
+    scheduledFor: null,
+  };
+
+  it("sends a TikTok as a video with TikTok's settings", () => {
+    expect(
+      zernioPost({
+        ...base,
+        kind: "tiktok-post",
+        network: "tiktok",
+        tiktok: {
+          allowComment: true,
+          allowDuet: false,
+          allowStitch: false,
+          madeWithAi: true,
+          privacy: "PUBLIC_TO_EVERYONE",
+        },
+      })
+    ).toEqual({
+      content: "Hi",
+      mediaItems: [{ type: "video", url: base.imageUrl }],
+      platforms: [
+        {
+          accountId: "acc",
+          platform: "tiktok",
+          platformSpecificData: {
+            tiktokSettings: {
+              allow_comment: true,
+              allow_duet: false,
+              allow_stitch: false,
+              content_preview_confirmed: true,
+              express_consent_given: true,
+              privacy_level: "PUBLIC_TO_EVERYONE",
+              video_made_with_ai: true,
+            },
+          },
+        },
+      ],
+      publishNow: true,
+    });
+  });
+
+  it("sends a Story as a video with no caption", () => {
+    expect(
+      zernioPost({ ...base, kind: "instagram-story", network: "instagram" })
+    ).toMatchObject({
+      content: "",
+      mediaItems: [{ type: "video" }],
+      platforms: [{ platformSpecificData: { contentType: "story" } }],
+    });
+  });
+});

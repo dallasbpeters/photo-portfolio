@@ -1,0 +1,86 @@
+{
+  "title": "Results & Findings",
+  "subtitle": "Turn tables and figures into findings",
+  "end": "Next: Evidence Screening",
+  "endNote": "Search the literature",
+  "start": "/#/project/RF-0569/results",
+  "before": [
+    {
+      "named": "Dismiss"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "Each table and figure from your files is listed on the left.",
+      "do": [
+        {
+          "hover": {
+            "named": "Table 1"
+          },
+          "wait": 600
+        }
+      ],
+      "hold": 1800
+    },
+    {
+      "caption": "Choose a table to see its data.",
+      "do": [
+        {
+          "click": {
+            "named": "Table 4"
+          },
+          "wait": 1200
+        }
+      ],
+      "hold": 2200
+    },
+    {
+      "caption": "Generate a finding: a short statement of what the table shows.",
+      "do": [
+        {
+          "click": {
+            "named": "Generate Finding"
+          },
+          "wait": 1500
+        }
+      ],
+      "hold": 2600
+    },
+    {
+      "caption": "Check it against the table, then approve it.",
+      "do": [
+        {
+          "click": {
+            "named": "Approve"
+          },
+          "wait": 1300
+        }
+      ],
+      "hold": 2200
+    },
+    {
+      "caption": "Mark your strongest findings as Key.",
+      "do": [
+        {
+          "click": {
+            "named": "Key"
+          },
+          "wait": 1300
+        }
+      ],
+      "hold": 2400
+    },
+    {
+      "caption": "See every finding in one place.",
+      "do": [
+        {
+          "click": {
+            "named": "Findings (13)"
+          },
+          "wait": 1300
+        }
+      ],
+      "hold": 2600
+    }
+  ]
+}

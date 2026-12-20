@@ -47,6 +47,7 @@ import type {
 import { BoardEditorDialogs } from "./BoardEditorDialogs";
 import { BoardInsertPanel, type InsertTab } from "./BoardInsertPanel";
 import { FrameDeepLink, FramesPanel } from "./boardEditor/FramesPanel";
+import { choosePaletteAction } from "./boardEditor/palette";
 import { useKitNodes } from "./boardEditor/useKitNodes";
 import { CustomCursor } from "./CustomCursor";
 import "./BoardEditor.css";
@@ -221,6 +222,7 @@ function BoardEditorBody({
   });
 
   const {
+    addComponent,
     addElement,
     addExternal,
     addSvg,
@@ -238,6 +240,7 @@ function BoardEditorBody({
     change,
     dropPoint,
     items,
+    select: selection.select,
     setAutoEditId,
     setElementDraft,
     setIsPicking,
@@ -383,7 +386,6 @@ function BoardEditorBody({
               wires={wires}
             />
           </BoardImagesContext.Provider>
-
           <BoardToolPanel
             onAddFrame={addFrame}
             onAddNode={addNode}
@@ -395,6 +397,7 @@ function BoardEditorBody({
               setPickAt(at);
               setIsPicking((open) => Boolean(at) || !open);
             }}
+            pageDock={frameDesign.pageDock}
           />
           {/* Frame actions, and its link once published (nothing to open). */}
           <FrameOpenProvider
@@ -518,24 +521,15 @@ function BoardEditorBody({
               nodes={kitNodes}
               onChoose={(action) => {
                 setIsInserting(false);
-                if (action.kind === "recipe") {
-                  void placeRecipe(action.recipeId);
-                  return;
-                }
-                if (action.kind === "component") {
-                  void addKitNode(action.componentId);
-                } else if (action.kind === "writable") {
-                  addWritable(action.writable);
-                } else if (action.kind === "frame") {
-                  addFrame();
-                } else if (action.kind === "node") {
-                  addNode(action.nodeType);
-                } else if (action.kind === "shader") {
-                  addShader(action.name);
-                } else {
-                  // Images need a source chosen, so the palette hands over.
-                  setIsPicking(true);
-                }
+                choosePaletteAction(action, {
+                  addFrame,
+                  addKitNode,
+                  addNode,
+                  addShader,
+                  addWritable,
+                  openPicker: () => setIsPicking(true),
+                  placeRecipe,
+                });
               }}
               onDismiss={() => setIsInserting(false)}
               recipes={recipes}
@@ -547,10 +541,8 @@ function BoardEditorBody({
               <BoardInsertPanel
                 initialTab={pickAt}
                 key={pickAt}
-                onAddElement={(element) => {
-                  addElement(element);
-                  setIsPicking(false);
-                }}
+                onAddComponent={addComponent}
+                onAddElement={addElement}
                 onAddExternal={addExternal}
                 onAddFiles={(files) =>
                   void dropFiles(

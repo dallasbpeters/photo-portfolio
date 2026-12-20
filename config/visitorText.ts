@@ -51,3 +51,22 @@ export const withVisitorText = (
     ? { ...rest, visitorEdit: true, visitorLabel: visitorLabelOf(item) }
     : rest;
 };
+
+/**
+ * The layers with every text that has words opened to change. A slide deck
+ * is its client's to reword, as a social post is, so the studio opens
+ * nothing by hand; a layer already opened keeps the name it was given.
+ */
+export const withAllTextOpen = <
+  T extends { body?: string | null; config?: unknown; kind: string },
+>(
+  items: T[]
+): T[] =>
+  items.map((item) => {
+    const isWords =
+      (item.kind === "text" || item.kind === "note") &&
+      Boolean(item.body?.trim());
+    return isWords && !isVisitorText(item)
+      ? { ...item, config: withVisitorText(item, true) }
+      : item;
+  });

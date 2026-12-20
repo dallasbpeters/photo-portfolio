@@ -6,9 +6,15 @@ import {
   ITEM_LINK,
   type PageCms,
 } from "../../../../config/cmsBinding.js";
-import type {
-  CmsCollection,
-  CmsFieldType,
+import {
+  CARD_SETTING_FIELD_TYPES,
+  type CardSettingField,
+} from "../../../../config/cmsCardSettings.js";
+import {
+  type CmsCollection,
+  type CmsFieldType,
+  linkTextKey,
+  linkTitleKey,
 } from "../../../../config/cmsModel.js";
 import { type CmsProp, cmsPropTarget } from "../../../../config/cmsProps.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
@@ -172,6 +178,19 @@ const TEXT_TYPES: CmsFieldType[] = [
 /** The fields a layer can show, as choices for a select. */
 export const bindableFields = (
   collection: CmsCollection,
+  to: CmsBindTarget | "icon" | CardSettingField
+): { label: string; value: string }[] => {
+  if (to === "text" || to === "image") {
+    return bindableFieldsOf(collection, to);
+  }
+  const types = to === "icon" ? ["icon"] : (CARD_SETTING_FIELD_TYPES[to] ?? []);
+  return collection.fields
+    .filter((f) => types.includes(f.type))
+    .map((f) => ({ label: f.name, value: f.id }));
+};
+
+const bindableFieldsOf = (
+  collection: CmsCollection,
   to: CmsBindTarget
 ): { label: string; value: string }[] =>
   to === "text"
@@ -179,7 +198,16 @@ export const bindableFields = (
         { label: "Title", value: "title" },
         ...collection.fields
           .filter((f) => TEXT_TYPES.includes(f.type))
-          .map((f) => ({ label: f.name, value: f.id })),
+          .flatMap((f) =>
+            f.type === "link"
+              ? // A link's words and title, before its address.
+                [
+                  { label: `${f.name} · text`, value: linkTextKey(f.id) },
+                  { label: `${f.name} · title`, value: linkTitleKey(f.id) },
+                  { label: `${f.name} · address`, value: f.id },
+                ]
+              : [{ label: f.name, value: f.id }]
+          ),
       ]
     : collection.fields
         .filter((f) => f.type === "image")

@@ -14,7 +14,9 @@ const renderPagePdf = vi.fn<(input: unknown) => Promise<Buffer>>();
 const getBearerUser = vi.fn<() => { email: string; userId: string } | null>();
 let status = "published";
 let found = true;
+const resumeStatusOf = vi.fn<(slug: string) => Promise<string | null>>();
 
+vi.mock("../../../../api/_lib/resumes.js", () => ({ resumeStatusOf }));
 vi.mock("../../../../api/_lib/screenshot.js", () => ({ renderPagePdf }));
 vi.mock("../../../../api/_lib/auth.js", () => ({ getBearerUser }));
 vi.mock("../../../../api/_lib/site.js", () => ({
@@ -77,6 +79,8 @@ beforeEach(() => {
   renderPagePdf.mockResolvedValue(Buffer.from("%PDF-1.7 test"));
   getBearerUser.mockReset();
   getBearerUser.mockReturnValue(null);
+  resumeStatusOf.mockReset();
+  resumeStatusOf.mockResolvedValue("published");
   vi.stubEnv("VERCEL", "");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -100,6 +104,25 @@ describe("POST /api/proposals/:slug/pdf", () => {
       url: "https://dallaspeters.com/proposal/viaskai-pretext-launch",
       waitFor: ".proposal-page__sheet",
     });
+  });
+
+  it("prints a resume's page when the request is for a resume", async () => {
+    const body = { kind: "resume", origin: "https://dallaspeters.com" };
+    const reply = await call(body);
+    expect(reply.status).toBe(200);
+    expect(reply.headers["Content-Disposition"]).toContain(
+      'filename="resume-viaskai-pretext-launch.pdf"'
+    );
+    expect(renderPagePdf).toHaveBeenCalledWith({
+      localStorage: undefined,
+      url: "https://dallaspeters.com/resume/viaskai-pretext-launch",
+      waitFor: ".resume-page__sheet",
+    });
+
+    resumeStatusOf.mockResolvedValue("draft");
+    expect((await call(body)).status).toBe(404);
+    resumeStatusOf.mockResolvedValue(null);
+    expect((await call(body)).status).toBe(404);
   });
 
   it("refuses an origin that is not the site's", async () => {

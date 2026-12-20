@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "ignoreCommand": "bash scripts/vercel-ignore.sh",
   "installCommand": "pnpm config set //npm.hugeicons.com/:_authToken \"$HUGEICONS_TOKEN\" && pnpm install",
   "crons": [
     { "path": "/api/collections?cron=agents", "schedule": "0 13 * * *" }

@@ -3,6 +3,7 @@ import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
   DEFAULT_HERO_LAYOUT,
   DEFAULT_SECTION_LAYOUT,
+  MAX_SECTION_WIDTH,
   type SectionFill,
   type SectionImage,
   type SectionLayout,
@@ -11,7 +12,12 @@ import type { PageContentSection } from "../../../config/pageSections.js";
 import { ImagePickerDialog } from "../../components/admin/ImagePickerDialog";
 import { ColorWell } from "../ColorWell";
 import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
-import { PageNumber, PageSelect } from "./PageFields";
+import {
+  PageNumber,
+  PageOptionalNumber,
+  PageSegmented,
+  PageSelect,
+} from "./PageFields";
 import { SectionStudioField } from "./SectionStudioField";
 import "./PageSectionStyleFields.css";
 
@@ -266,6 +272,57 @@ function ShaderFields({
   );
 }
 
+const PX_PER_REM = 16;
+
+/** Content widths by name, in rem: a column of words to the page's width. */
+const WIDTHS = [
+  { label: "Narrow", rem: 40, title: "640px: a column of words" },
+  { label: "Medium", rem: 64, title: "1024px: words and pictures" },
+  { label: "Wide", rem: 80, title: "1280px: a wide grid" },
+  { label: "Full", rem: 0, title: "The page's whole width" },
+] as const;
+
+/**
+ * How wide the section's words and components run, before its padding: a
+ * named width at a press, or the number for any other.
+ */
+function ContentWidth({
+  onChange,
+  value,
+}: {
+  onChange: (rem: number) => void;
+  value: number;
+}) {
+  const named = WIDTHS.find((w) => w.rem === value);
+  return (
+    <div className="size-field">
+      <PageSegmented
+        label="Content width"
+        onChange={(choice) => {
+          const width = WIDTHS.find((w) => w.label === choice);
+          if (width) {
+            onChange(width.rem);
+          }
+        }}
+        options={WIDTHS.map((w) => ({
+          label: w.label,
+          title: w.title,
+          value: w.label,
+        }))}
+        // A width of its own presses none: the number says it.
+        value={named?.label ?? ""}
+      />
+      <PageNumber
+        label="Content width (px, 0: full)"
+        max={MAX_SECTION_WIDTH * PX_PER_REM}
+        min={0}
+        onChange={(px) => onChange(px / PX_PER_REM)}
+        value={Math.round(value * PX_PER_REM)}
+      />
+    </div>
+  );
+}
+
 function LayoutFields({
   layout,
   onChange,
@@ -277,8 +334,24 @@ function LayoutFields({
     onChange({ ...layout, ...patch });
   return (
     <>
+      <ContentWidth
+        onChange={(maxWidth) => set({ maxWidth })}
+        value={layout.maxWidth}
+      />
       <PageSelect
-        label="Text position"
+        label="Section position"
+        onChange={(position) =>
+          set({ position: position as SectionLayout["align"] })
+        }
+        options={options([
+          ["left", "Left"],
+          ["center", "Center"],
+          ["right", "Right"],
+        ])}
+        value={layout.position ?? "center"}
+      />
+      <PageSelect
+        label="Text align"
         onChange={(align) => set({ align: align as SectionLayout["align"] })}
         options={options([
           ["left", "Left"],
@@ -325,6 +398,20 @@ function LayoutFields({
         ])}
         value={layout.padding}
       />
+      <PageOptionalNumber
+        label="Side padding (px)"
+        max={600}
+        onChange={(paddingX) => set({ paddingX })}
+        placeholder="Auto"
+        value={layout.paddingX}
+      />
+      <PageOptionalNumber
+        label="Top and bottom padding (px)"
+        max={600}
+        onChange={(paddingY) => set({ paddingY })}
+        placeholder="Auto"
+        value={layout.paddingY}
+      />
       <PageNumber
         label="Least height (% of window)"
         max={100}
@@ -338,13 +425,6 @@ function LayoutFields({
         min={0}
         onChange={(height) => set({ height })}
         value={layout.height ?? 0}
-      />
-      <PageNumber
-        label="Text width (rem)"
-        max={120}
-        min={16}
-        onChange={(maxWidth) => set({ maxWidth })}
-        value={layout.maxWidth}
       />
     </>
   );

@@ -98,6 +98,10 @@ it("draws a dropdown menu with the project DropdownMenu, which opens on click", 
   );
   const trigger = host.querySelector('[data-slot="dropdown-menu-trigger"]');
   expect(trigger?.textContent).toContain("Actions");
+  // The trigger keeps its own class (the hover glow) and the element's look.
+  expect(trigger?.tagName).toBe("BUTTON");
+  expect(trigger?.classList.contains("concept-menu-trigger")).toBe(true);
+  expect((trigger as HTMLElement).style.display).toBe("inline-flex");
   await userEvent.click(trigger as HTMLElement);
   await vi.waitFor(() => {
     const items = [...document.querySelectorAll('[role="menuitem"]')].map(

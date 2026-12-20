@@ -1,4 +1,5 @@
 import type { GuidePage } from "../../../config/guidePages";
+import { paletteSwatches } from "../../boards/brand/ActiveBrand";
 import { compositionOnBoard } from "../../boards/studio/composition";
 import { brandCopyOf } from "../../boards/studio/layouts/brandCopy";
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
@@ -47,7 +48,8 @@ const defaultsOf = (tool: ImageTool): StudioValues =>
     tool.params.map((p) => [p.key, "default" in p ? p.default : null])
   );
 
-interface Job {
+/** One frame to make: a layout, at a size. */
+export interface Job {
   h: number;
   id: string;
   label: string;
@@ -83,18 +85,18 @@ const spot = (i: number, job: Job, printTop: number) => {
   return { x: n * (1050 + GAP), y: printTop };
 };
 
-export const makeGuidePages = async (
+/** Layouts as frames in the brand's look, every part a layer to edit. */
+export const framesFromLayouts = async (
   kit: BrandKit,
+  jobs: Job[],
+  placeFor: (i: number, job: Job) => { x: number; y: number },
   onProgress?: (done: number, total: number) => void
-): Promise<{ boardId: string; pages: GuidePage[] }> => {
+): Promise<{ frames: string[]; items: BoardItem[] }> => {
   const brand = brandCopyOf(kit);
   const theme = themeFor(kit);
   const palette = kit.resolvedDoc.palette
     .map((p) => p.value)
     .filter((v) => HEX6.test(v));
-  const jobs = jobsFor();
-  const rows = Math.ceil(GUIDE_LAYOUTS.length / COLUMNS);
-  const printTop = rows * (PAGE.h + GAP) + GAP;
   const items: BoardItem[] = [];
   const frames: string[] = [];
   for (const [i, job] of jobs.entries()) {
@@ -111,6 +113,7 @@ export const makeGuidePages = async (
     const made = await layoutFrame({
       ctx: { brand, height: job.h, image: null, palette, width: job.w },
       pictureUrl,
+      swatches: paletteSwatches(kit.resolvedDoc.palette, `${kit.id}-`) ?? [],
       title: `${kit.name} · ${job.label}`,
       tool: job.tool,
       upload,
@@ -126,11 +129,7 @@ export const makeGuidePages = async (
         values,
       },
     };
-    const placed = compositionOnBoard(
-      composition,
-      spot(i, job, printTop),
-      items
-    );
+    const placed = compositionOnBoard(composition, placeFor(i, job), items);
     const [frame] = placed;
     if (frame) {
       frames.push(frame.id);
@@ -138,6 +137,21 @@ export const makeGuidePages = async (
     items.push(...placed);
   }
   onProgress?.(jobs.length, jobs.length);
+  return { frames, items };
+};
+
+export const makeGuidePages = async (
+  kit: BrandKit,
+  onProgress?: (done: number, total: number) => void
+): Promise<{ boardId: string; pages: GuidePage[] }> => {
+  const rows = Math.ceil(GUIDE_LAYOUTS.length / COLUMNS);
+  const printTop = rows * (PAGE.h + GAP) + GAP;
+  const { frames, items } = await framesFromLayouts(
+    kit,
+    jobsFor(),
+    (i, job) => spot(i, job, printTop),
+    onProgress
+  );
   const board = await boardsApi.create(`${kit.name} — Brand guidelines`);
   await boardsApi.update(board.id, { items });
   const made = frames.map((frameId) => ({ boardId: board.id, frameId }));

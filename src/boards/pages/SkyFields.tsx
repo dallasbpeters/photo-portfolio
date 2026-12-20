@@ -11,7 +11,7 @@ import {
 } from "../../../config/pageSky.js";
 import { collectionsApi } from "../../services/libraryService";
 import { ColorWell } from "../ColorWell";
-import { PageNumber, PageSelect } from "./PageFields";
+import { PageField, PageNumber, PageSelect } from "./PageFields";
 
 /**
  * A Sky section's fields: the collection its clouds come from, how many,
@@ -80,28 +80,33 @@ export function SkyFields({
         ]}
         value={sky.switcher ? "yes" : "no"}
       />
-      {(
-        [
-          ["count", "Clouds"],
-          ["size", "Cloud size (%)"],
-          ["speed", "Drift forward (%)"],
-          ["parallax", "Fly in on scroll (%)"],
-        ] as const
-      ).map(([key, label]) => (
-        <PageNumber
-          key={key}
-          label={label}
-          max={SKY_RANGES[key].max}
-          min={SKY_RANGES[key].min}
-          onChange={(value) => set({ [key]: value })}
-          value={sky[key]}
-        />
-      ))}
+      {/* Two to a row, as X and Y are. */}
+      <div className="page-builder__numbers">
+        {(
+          [
+            ["count", "Clouds"],
+            ["size", "Cloud size (%)"],
+            ["speed", "Drift forward (%)"],
+            ["parallax", "Fly in on scroll (%)"],
+          ] as const
+        ).map(([key, label]) => (
+          <PageNumber
+            key={key}
+            label={label}
+            max={SKY_RANGES[key].max}
+            min={SKY_RANGES[key].min}
+            onChange={(value) => set({ [key]: value })}
+            value={sky[key]}
+          />
+        ))}
+      </div>
     </>
   );
 }
 
 const STOP_LABELS = ["Sky top", "Sky middle", "Sky bottom"];
+/** Each swatch's name under it, short: the row says whose colors they are. */
+const STOP_SHORT = ["Top", "Middle", "Bottom"];
 
 /**
  * The colors of the time of day picked: the sky's top, middle and bottom,
@@ -121,28 +126,39 @@ function SkyColors({
     set({ looks: { ...sky.looks, [sky.time]: { ...look, ...patch } } });
   return (
     <>
-      {STOP_LABELS.map((label, i) => (
-        <ColorWell
-          alpha={false}
-          key={label}
-          label={`${label} (${name})`}
-          noVars
-          onChange={(color) =>
-            color &&
-            setLook({
-              stops: look.stops.map((c, j) => (j === i ? color : c)),
-            })
-          }
-          value={look.stops[i] ?? "#000000"}
-        />
-      ))}
-      <ColorWell
-        allowNone
-        label={`Cloud tint (${name})`}
-        noVars
-        onChange={(tint) => setLook({ tint: tint ?? "" })}
-        value={look.tint}
-      />
+      {/* One row, each swatch named under it: the sky top to bottom, then
+          the clouds' tint. */}
+      <PageField label={`${name} colors`}>
+        <div className="sky-colors">
+          {STOP_LABELS.map((label, i) => (
+            <span className="sky-colors__stop" key={label}>
+              <ColorWell
+                alpha={false}
+                label={`${label} (${name})`}
+                noVars
+                onChange={(color) =>
+                  color &&
+                  setLook({
+                    stops: look.stops.map((c, j) => (j === i ? color : c)),
+                  })
+                }
+                value={look.stops[i] ?? "#000000"}
+              />
+              <small>{STOP_SHORT[i]}</small>
+            </span>
+          ))}
+          <span className="sky-colors__stop">
+            <ColorWell
+              allowNone
+              label={`Cloud tint (${name})`}
+              noVars
+              onChange={(tint) => setLook({ tint: tint ?? "" })}
+              value={look.tint}
+            />
+            <small>Clouds</small>
+          </span>
+        </div>
+      </PageField>
       {sky.looks[sky.time] ? (
         <button
           className="page-builder__button"
