@@ -1,0 +1,94 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, expect, it, vi } from "vitest";
+import { StationeryDrag } from "../../../../src/components/client/StationeryDrag";
+
+const roots: Root[] = [];
+
+afterEach(() => {
+  for (const root of roots.splice(0)) {
+    act(() => root.unmount());
+  }
+  document.body.replaceChildren();
+});
+
+// A 200×100 page with a name at the top left, a quarter across and down.
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100"><g data-block="Name"><rect x="10" y="10" width="50" height="25"/></g></svg>`;
+
+const draw = (onChange: (key: string, value: number) => void) => {
+  const sheet = document.createElement("div");
+  sheet.style.position = "relative";
+  sheet.style.width = "400px";
+  document.body.append(sheet);
+  const root = createRoot(sheet);
+  roots.push(root);
+  act(() =>
+    root.render(
+      <>
+        <img
+          alt=""
+          height={200}
+          src=""
+          style={{ display: "block" }}
+          width={400}
+        />
+        <StationeryDrag
+          onChange={onChange}
+          svg={SVG}
+          values={{ printNameX: 5 }}
+        />
+      </>
+    )
+  );
+  return sheet;
+};
+
+it("puts a box over each named part, sized to the picture", () => {
+  const sheet = draw(vi.fn());
+  const part = sheet.querySelector<HTMLButtonElement>(".stationery-drag__part");
+  expect(part).not.toBeNull();
+  const r = part?.getBoundingClientRect();
+  // Drawn at twice the page's size: 50×25 shows as 100×50.
+  expect(Math.round(r?.width ?? 0)).toBe(100);
+  expect(Math.round(r?.height ?? 0)).toBe(50);
+});
+
+it("moves a part by a percent of the page as it is dragged", () => {
+  const onChange = vi.fn();
+  const sheet = draw(onChange);
+  const part = sheet.querySelector<HTMLButtonElement>(".stationery-drag__part");
+  const at = { bubbles: true, pointerId: 1 };
+  act(() => {
+    part?.dispatchEvent(
+      new PointerEvent("pointerdown", { ...at, clientX: 50, clientY: 50 })
+    );
+    // 40px across a 400px picture is 10%; 20px down a 200px one is 10%.
+    part?.dispatchEvent(
+      new PointerEvent("pointermove", { ...at, clientX: 90, clientY: 70 })
+    );
+  });
+  expect(onChange).toHaveBeenCalledWith("printNameX", 15);
+  expect(onChange).toHaveBeenCalledWith("printNameY", 10);
+});
+
+it("moves a part with the arrow keys, and puts it back on a double-click", () => {
+  const onChange = vi.fn();
+  const sheet = draw(onChange);
+  const part = sheet.querySelector<HTMLButtonElement>(".stationery-drag__part");
+  act(() => {
+    part?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        key: "ArrowRight",
+        shiftKey: true,
+      })
+    );
+  });
+  expect(onChange).toHaveBeenCalledWith("printNameX", 10);
+  onChange.mockClear();
+  act(() => {
+    part?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  });
+  expect(onChange).toHaveBeenCalledWith("printNameX", 0);
+  expect(onChange).toHaveBeenCalledWith("printNameY", 0);
+});

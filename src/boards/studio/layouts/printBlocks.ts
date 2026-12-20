@@ -43,14 +43,18 @@ export const blockShift = (k: LayoutKit, block: PrintBlock) => ({
   y: (k.H * num(k.v, `print${block}Y`, 0)) / 100,
 });
 
-/** A part drawn where it was moved to. */
+/**
+ * A part drawn where it was moved to, in a group named for it, so the
+ * stationery editor can find it on the page and drag it (StationeryDrag.tsx).
+ */
 export const movedSvg = (
   k: LayoutKit,
   block: PrintBlock,
   draw: () => string
 ): string => {
   const { x, y } = blockShift(k, block);
-  return x || y ? shifted(x, y, draw) : draw();
+  const svg = x || y ? shifted(x, y, draw) : draw();
+  return svg ? `<g data-block="${block}">${svg}</g>` : svg;
 };
 
 /** Text drawn where it was moved to; its height stays what the layout used. */

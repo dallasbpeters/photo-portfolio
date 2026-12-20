@@ -19,6 +19,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { canvasLink, makeCanvasDesign } from "./makeCanvasDesign";
 import { StationeryDesign } from "./StationeryDesign";
+import { StationeryDrag } from "./StationeryDrag";
 import { StationeryFields } from "./StationeryFields";
 import {
   brandOf,
@@ -69,6 +70,19 @@ export function StationeryEditor({
   const values: SideValues = draft.sides[side] ?? {};
   const { image } = useBrandPicture(logoFor(kit, brand.copy, side, values));
   const label = KIND_LABELS[draft.kind];
+  const ctx = useMemo(
+    () => contextFor(side, brand, image),
+    [side, brand, image]
+  );
+  const drawnValues = useMemo(
+    () => drawValues(kit, side, values),
+    [kit, side, values]
+  );
+  // The same drawing as the preview, for the studio to drag its parts on.
+  const dragSvg = useMemo(
+    () => (designer ? brandLayoutsTool.render(drawnValues, ctx) : ""),
+    [designer, drawnValues, ctx]
+  );
 
   const change = (key: string, value: boolean | number | string) =>
     setDraft((was) => ({
@@ -217,11 +231,20 @@ export function StationeryEditor({
           ) : null}
           <div className="stationery__sheet" data-side={side}>
             <StudioPreview
-              ctx={contextFor(side, brand, image)}
+              ctx={ctx}
               tool={brandLayoutsTool}
-              values={drawValues(kit, side, values)}
+              values={drawnValues}
             />
+            {designer ? (
+              <StationeryDrag onChange={change} svg={dragSvg} values={values} />
+            ) : null}
           </div>
+          {designer ? (
+            <p className="stationery__hint">
+              Drag any part to move it. Arrow keys move the part you picked;
+              double-click puts it back.
+            </p>
+          ) : null}
           <div className="stationery__actions">
             <Button
               disabled={busy}

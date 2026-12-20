@@ -279,3 +279,54 @@
     margin-inline: auto;
   }
 }
+
+/* The studio drags a part of the page on its preview (StationeryDrag.tsx). */
+.stationery__sheet {
+  position: relative;
+}
+
+.stationery-drag {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stationery-drag__frame {
+  position: absolute;
+}
+
+/* The drawing measured for where each part is; never seen. */
+.stationery-drag__ghost {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.stationery-drag__part {
+  position: absolute;
+  padding: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+}
+
+.stationery-drag__part:hover {
+  outline-color: color-mix(in oklch, currentColor 55%, transparent);
+}
+
+.stationery-drag__part:focus-visible,
+.stationery-drag__part[data-held] {
+  cursor: grabbing;
+  outline: 2px solid var(--color-ring, currentColor);
+}
+
+.stationery__hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  opacity: 0.7;
+}
