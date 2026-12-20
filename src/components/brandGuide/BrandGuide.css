@@ -557,3 +557,20 @@
   line-height: 1.45;
   color: var(--guide-ink);
 }
+
+/* The brand's business cards from its deliverables (GuideCards.tsx). */
+.guide-cards {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+}
+
+.guide-cards__card {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+}
+
+.guide-cards__name {
+  font-size: var(--text-sm);
+  opacity: 0.7;
+}

@@ -51,6 +51,34 @@ export function DeckThumb({
   );
 }
 
+/** Every side of a canvas design (a card's front and back), small. */
+export function DeckSides({ deckId }: { deckId: string }) {
+  const { data } = useSWR(["client-deck", deckId], () =>
+    clientBrandsApi.deck(deckId)
+  );
+  const sides = useMemo(
+    () => deckSlides(data?.items ?? []).filter((s) => s.kind === "frame"),
+    [data]
+  );
+  return (
+    <>
+      {sides.map((side) =>
+        side.kind === "frame" ? (
+          <span
+            className="deck-fill__thumb"
+            key={side.frame.id}
+            style={{
+              aspectRatio: `${side.frame.width} / ${side.frame.height}`,
+            }}
+          >
+            <FrameSlide frame={side.frame} layers={side.layers} />
+          </span>
+        ) : null
+      )}
+    </>
+  );
+}
+
 /**
  * The brand's designs made on the canvas, of some kinds, and the copies
  * filled in from them. The studio (`designer`) opens a design in the canvas

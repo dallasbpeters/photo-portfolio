@@ -228,7 +228,25 @@ function Tiles({
 }
 
 function Thumb({ item, kit }: { item: Stationery; kit: BrandKit }) {
-  const side = STATIONERY_SIDES[item.kind][0] ?? "";
+  return (
+    <StationerySide
+      item={item}
+      kit={kit}
+      side={STATIONERY_SIDES[item.kind][0] ?? ""}
+    />
+  );
+}
+
+/** One side of a card or a letterhead, drawn in the brand. */
+export function StationerySide({
+  item,
+  kit,
+  side,
+}: {
+  item: Stationery;
+  kit: BrandKit;
+  side: string;
+}) {
   const brand = useMemo(() => brandOf(kit), [kit]);
   const values = item.sides[side] ?? {};
   const { image } = useBrandPicture(logoFor(kit, brand.copy, side, values));

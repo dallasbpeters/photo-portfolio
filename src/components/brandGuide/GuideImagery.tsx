@@ -3,6 +3,8 @@ import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { GUIDE_SLOTS } from "../../../config/guideSlots.js";
 import { LOOKS } from "../../editor/presets";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
+import type { BrandKit } from "../../services/brandKitService";
+import { GuideCardList, type GuideCards, hasGuideCards } from "./GuideCards";
 import { PaletteFiles } from "./GuideColor";
 import {
   GuideSlotView,
@@ -144,9 +146,22 @@ export function ImageryHub({ doc }: { doc: BrandKitDoc }) {
   );
 }
 
-/** Business cards and stationery, each placed from a frame on a board. */
-export function StationeryHub({ doc }: { doc: BrandKitDoc }) {
-  if (!sectionHasSlots(doc, "Stationery")) {
+/**
+ * Business cards and stationery. The cards are the ones in the brand's
+ * deliverables when it has any, else the front and back placed from a board.
+ */
+export function StationeryHub({
+  cards,
+  doc,
+  kit,
+}: {
+  /** The deliverables' cards, with the kit to draw them in. */
+  cards?: GuideCards;
+  doc: BrandKitDoc;
+  kit?: BrandKit;
+}) {
+  const realCards = Boolean(cards && kit && hasGuideCards(cards));
+  if (!(realCards || sectionHasSlots(doc, "Stationery"))) {
     return null;
   }
   return (
@@ -155,7 +170,12 @@ export function StationeryHub({ doc }: { doc: BrandKitDoc }) {
         intro="The brand on paper: the business card, front and back, the letterhead and the envelope."
         title="Stationery"
       />
-      {hasSlot(doc, "card-front", "card-back") ? (
+      {realCards && cards && kit ? (
+        <HubBlock label="Business cards" wide>
+          <GuideCardList cards={cards} kit={kit} />
+        </HubBlock>
+      ) : null}
+      {!realCards && hasSlot(doc, "card-front", "card-back") ? (
         <HubBlock label="Business card">
           <div className="hub-in-use__pair">
             <GuideSlotView doc={doc} ratio="7 / 4" slot="card-front" />

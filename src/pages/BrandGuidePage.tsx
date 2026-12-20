@@ -10,6 +10,10 @@ import {
   type GuideFor,
   GuideSocialSection,
 } from "../components/brandGuide/GuideAdmin";
+import {
+  hasGuideCards,
+  useGuideCards,
+} from "../components/brandGuide/GuideCards";
 import { ColorHub } from "../components/brandGuide/GuideColor";
 import { GuideCommentsProvider } from "../components/brandGuide/GuideComments";
 import {
@@ -170,6 +174,7 @@ export function BrandGuidePage() {
   const hasPages = useHasGuidelinePages(kit);
   // Posts whose frames are still on their board (GuideSocialPosts.tsx).
   const livePosts = useLiveSocialPosts(kit);
+  const cards = useGuideCards(kit, { authed, client });
   const { body, headline, mono } = brandFaces(doc);
 
   useEffect(() => {
@@ -262,7 +267,7 @@ export function BrandGuidePage() {
       inUse: sectionHasSlots(doc, "In use"),
       posts: authed || livePosts.length > 0,
       references: authed,
-      stationery: sectionHasSlots(doc, "Stationery"),
+      stationery: sectionHasSlots(doc, "Stationery") || hasGuideCards(cards),
       // A page in the Website slot, or the kit's own website, running.
       website:
         sectionHasSlots(doc, "Website") ||
@@ -351,7 +356,7 @@ export function BrandGuidePage() {
               <MotionSection motion={doc.motion} />
             </section>
           ) : null}
-          <StationeryHub doc={doc} />
+          <StationeryHub cards={cards} doc={doc} kit={kit} />
           <InUseHub doc={doc} />
           <GuideWebsite
             doc={doc}
