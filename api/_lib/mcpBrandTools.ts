@@ -489,7 +489,7 @@ const setBrandLogoRules: McpTool<Ctx> = {
       throw new ToolError("Give at least one { logo, rules } entry.");
     }
     const found = await findKit(sql, args.kit);
-    const logos = found.doc.logos ?? [];
+    const logos = found.doc.logos;
     if (logos.length === 0) {
       throw new ToolError(
         `${found.name} has no logos of its own${found.parentName ? `; they come from ${found.parentName}` : ""}.`
