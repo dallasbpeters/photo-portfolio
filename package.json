@@ -38,6 +38,7 @@
     "dev:vercel": "cross-env VITE_SITE=dallas-images node scripts/dev-stack.mjs --vercel",
     "docs:components": "node --env-file=.env.local scripts/docs-components.mjs",
     "docs:components:refresh": "gh workflow run docs-components.yml --ref main",
+    "docs:framer:refresh": "gh workflow run docs-framer.yml --ref main",
     "electron:build": "electron-builder --mac",
     "electron:dev": "electron .",
     "electron:local": "cross-env ELECTRON_ORIGIN=http://localhost:3006 electron .",

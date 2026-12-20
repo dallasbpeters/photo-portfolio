@@ -1,17 +1,17 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { desc, eq } from "drizzle-orm";
 import {
+  cleanResumeContent,
+  SAMPLE_RESUME_CONTENT,
+} from "../../config/resumeContent.js";
+import {
   cleanResumeDesign,
   cleanResumeSlug,
   isResumeStatus,
   MAX_RESUME_TITLE,
   type ResumeRecord,
   type ResumeSummary,
-} from "../../config/resume.js";
-import {
-  cleanResumeContent,
-  SAMPLE_RESUME_CONTENT,
-} from "../../config/resumeContent.js";
+} from "../../config/resumeRecord.js";
 import { templateDesign } from "../../config/resumeTemplates.js";
 import { resumes } from "../../db/resumesSchema.js";
 import type { getBearerUser } from "./auth.js";

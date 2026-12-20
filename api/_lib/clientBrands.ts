@@ -6,6 +6,7 @@ import {
   type ClientHome,
   cleanSides,
   deckKindOf,
+  familyOf,
   isStationeryKind,
   MAX_STATIONERY_NAME,
   type Stationery,
@@ -14,6 +15,7 @@ import {
   withContent,
 } from "../../config/clientBrand.js";
 import { withinFrame } from "../../config/graph.js";
+import { withAllTextOpen } from "../../config/visitorText.js";
 import {
   brandClientTools,
   brandDecks,
@@ -29,12 +31,18 @@ import { type CollectionItemRow, rowToItemDto } from "./collections.js";
 import type { getSql } from "./db.js";
 import { copiesOf, deleteCopy, saveCopy } from "./deckCopies.js";
 import { sanitizeText } from "./httpUrl.js";
+import {
+  addLogoComment,
+  listLogoSelection,
+  saveLogoFeedback,
+} from "./logoSelection.js";
 import { designMdOf } from "./mcpBrandTools.js";
 import { getDb, schema } from "./orm.js";
 import { parseJsonBody } from "./parseBody.js";
 import { boardForKit, clientKitOf } from "./publicGuide.js";
 import { readBoard } from "./socialClient.js";
 import { packsOfBoards } from "./socialPacks.js";
+import { profileFor, zernioKey } from "./socialPosts.js";
 
 /**
  * A brand shared with its clients: the client area's own side
@@ -47,6 +55,7 @@ import { packsOfBoards } from "./socialPacks.js";
  *   GET ?portal=home                      the brands, decks and recipes open to them
  *   GET ?portal=brand&kit=                the guide's kit
  *                &board= | &collection=1 | &design=1 | &files=1 | &stationery=1
+ *                &social=1   the key to its Social posts desk
  *                | &copies=1   the words clients put in its designs (deckCopies.ts)
  *   GET ?portal=deck&id=                  a deck's board, its slides only
  *   POST { action: "portal.stationerySave" | "portal.stationeryDelete" |
@@ -57,6 +66,7 @@ import { packsOfBoards } from "./socialPacks.js";
 type Sql = ReturnType<typeof getSql>;
 
 interface Session {
+  email: string;
   role: string;
   userId: string;
 }
@@ -70,6 +80,21 @@ const NOT_SHARED = refuse(403, "That brand isn't shared with you");
 
 const text = (value: unknown): string =>
   typeof value === "string" ? value : "";
+
+const logoAction = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const kitId = text(body.kitId);
+  if (!(await mayOpen(db, user, kitId))) {
+    return NOT_SHARED;
+  }
+  const act =
+    body.action === "portal.logoComment" ? addLogoComment : saveLogoFeedback;
+  return await act(sqlOf, kitId, user, body);
+};
 
 /** A share of the kit, or of the brand it is a sub-brand of. */
 const sharedWith = (userId: string) =>
@@ -114,7 +139,8 @@ const homeFor = async (
     name: brandKits.name,
     parentId: brandKits.parentId,
   };
-  // The admin looks at one brand, and sees its sub-brands as its clients do.
+  // The admin looks at one brand, and sees the brands around it (the brand
+  // it is part of, and that one's sub-brands) as that brand's clients do.
   const shown =
     user.role === "admin"
       ? db
@@ -124,11 +150,7 @@ const homeFor = async (
             tools: sql<unknown>`null`,
           })
           .from(brandKits)
-          .where(
-            UUID.test(kitId)
-              ? or(eq(brandKits.id, kitId), eq(brandKits.parentId, kitId))
-              : sql`false`
-          )
+          .where(UUID.test(kitId) ? undefined : sql`false`)
       : db
           .select({
             ...columns,
@@ -156,8 +178,9 @@ const homeFor = async (
     db.select().from(brandClientTools),
   ]);
   const listOf = new Map(lists.map((list) => [list.kitId, list.tools]));
+  const open = user.role === "admin" ? familyOf(kits, kitId) : kits;
   return {
-    brands: brandsInOrder(kits).map(({ memberOf: _, tools, ...kit }) => ({
+    brands: brandsInOrder(open).map(({ memberOf: _, tools, ...kit }) => ({
       ...kit,
       decks: decks
         .filter((deck) => deck.kitId === kit.id)
@@ -225,6 +248,24 @@ const imageryOf = async (sqlOf: Sql, collectionId: string | null) => {
   };
 };
 
+/**
+ * The key to the brand's Social posts desk (socialClient.ts), for someone
+ * the brand is shared with: the same one its private link carries, so the
+ * client area edits and posts exactly as that link does. Null when posting
+ * is not set up, and the section then only shows the posts.
+ */
+const socialTokenOf = async (db: Db, kitId: string): Promise<string | null> => {
+  if (!zernioKey()) {
+    return null;
+  }
+  try {
+    return (await profileFor(db, kitId))?.connectToken ?? null;
+  } catch (e) {
+    console.error("[client social link]", e);
+    return null;
+  }
+};
+
 const brandPart = async (
   sqlOf: Sql,
   db: Db,
@@ -241,11 +282,25 @@ const brandPart = async (
   if (query.copies === "1") {
     return { body: await copiesOf(db, kitId), status: 200 };
   }
+  if (query.social === "1") {
+    return { body: { token: await socialTokenOf(db, kitId) }, status: 200 };
+  }
   const found = await loadKit(sqlOf, kitId);
   if (!found) {
     return refuse(404, "That brand wasn't found");
   }
   const kit = clientKitOf(found);
+  if (query.logos === "1") {
+    return {
+      // The page a client sees: the admin's preview of it adds the totals.
+      body: await listLogoSelection(sqlOf, kitId, user.userId, {
+        includeInactive: false,
+        liveUrls: found.resolvedDoc.logos.map((logo) => logo.url),
+        totals: user.role === "admin",
+      }),
+      status: 200,
+    };
+  }
   if (query.files === "1") {
     const collectionId = kit.doc.libraryCollectionId;
     return { body: await filesOf(db, kitId, collectionId), status: 200 };
@@ -289,7 +344,12 @@ const deckBoard = async (
   if (!board) {
     return refuse(404, "That slide deck wasn't found");
   }
-  const items = board.items ?? [];
+  // Every word on a slide is the client's to change; a card or a
+  // letterhead keeps to the words the studio opened.
+  const items =
+    deck.kind === "slides"
+      ? withAllTextOpen(board.items ?? [])
+      : (board.items ?? []);
   const shown = new Set(
     items
       .filter((item) => item.kind === "frame")
@@ -468,6 +528,12 @@ const answerFor = async (
     }
   }
   const body = req.method === "POST" ? parseJsonBody(req.body) : {};
+  if (
+    body.action === "portal.logoFeedback" ||
+    body.action === "portal.logoComment"
+  ) {
+    return await logoAction(sqlOf, db, user, body);
+  }
   if (body.action === "portal.stationerySave") {
     return await saveStationery(db, user, body);
   }

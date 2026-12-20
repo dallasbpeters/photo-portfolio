@@ -4,6 +4,7 @@ import {
   brandLabel,
   brandsInOrder,
   cleanSides,
+  familyOf,
   MAX_SIDE_TEXT,
 } from "../../config/clientBrand";
 
@@ -83,5 +84,29 @@ describe("brandsInOrder", () => {
     expect(brandLabel(all[0], all)).toBe("Acme");
     // Its parent is not shared with them: its own name is enough.
     expect(brandLabel({ name: "Kids", parentId: "gone" }, all)).toBe("Kids");
+  });
+});
+
+describe("familyOf", () => {
+  const all = [
+    { id: "k1", name: "Acme", parentId: null },
+    { id: "k2", name: "Kids", parentId: "k1" },
+    { id: "k3", name: "Baby", parentId: "k1" },
+    { id: "k9", name: "Zed", parentId: null },
+  ];
+  const ids = (id: string) => familyOf(all, id).map((brand) => brand.id);
+
+  it("gives a brand its sub-brands", () => {
+    expect(ids("k1")).toEqual(["k1", "k2", "k3"]);
+    expect(ids("k9")).toEqual(["k9"]);
+  });
+
+  it("gives a sub-brand the same brands, so the menu keeps them all", () => {
+    expect(ids("k2")).toEqual(["k1", "k2", "k3"]);
+    expect(ids("k3")).toEqual(ids("k1"));
+  });
+
+  it("gives nothing for a brand that is not there", () => {
+    expect(ids("nope")).toEqual([]);
   });
 });

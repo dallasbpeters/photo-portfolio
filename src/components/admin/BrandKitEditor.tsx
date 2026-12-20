@@ -15,6 +15,7 @@ import { withLinkedPalette } from "../../../config/kitComponentLink.js";
 import { KitFolderButton } from "../../boards/brand/kitSync/KitFolderButton";
 import { useProofBoard } from "../../boards/brand/useProofBoard";
 import type { BrandKit } from "../../services/brandKitService";
+import { BrandLogoSelectionAdmin } from "../client/BrandLogoSelection";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { BrandKitCanvasComponents } from "./BrandKitCanvasComponents";
@@ -78,6 +79,7 @@ const SAVE_LABELS: Record<KitSaveState, string> = {
 /** The editor's blocks, for Collapse all. */
 const BLOCK_IDS = [
   "clients",
+  "logoSelection",
   "decks",
   "components",
   "nodeStyle",
@@ -296,6 +298,11 @@ export function KitEditor({
           </div>
         )}
         {block("clients", "Clients", <BrandKitClients kitId={kit.id} />)}
+        {block(
+          "logoSelection",
+          "Logo selection",
+          <BrandLogoSelectionAdmin kitId={kit.id} logos={effective.logos} />
+        )}
         {block("decks", "Slide decks", <BrandKitDecks kit={kit} />)}
         {block(
           "palette",

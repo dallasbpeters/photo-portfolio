@@ -162,6 +162,8 @@ function Button({
           variant,
         })
       )}
+      // Read by the client area, which sets its text buttons smaller.
+      data-size={size ?? "default"}
       data-slot="button"
       // Read by the public site's kit styles (src/theme/siteKit.css).
       data-variant={variant ?? "outline"}

@@ -430,11 +430,113 @@ const setBrandImagery: McpTool<Ctx> = {
   writes: true,
 };
 
+/**
+ * Which of a kit's own logos a rule is for: its index in get_brand_kit's
+ * list, or its label when only one logo has it (labels repeat in practice,
+ * as when a PNG and an SVG of one mark share a name).
+ */
+const logoIndex = (
+  logos: { label: string }[],
+  wanted: unknown
+): number | string => {
+  if (typeof wanted === "number") {
+    return Number.isInteger(wanted) && wanted >= 0 && wanted < logos.length
+      ? wanted
+      : `No logo at index ${wanted}; the kit has ${logos.length}.`;
+  }
+  const label = typeof wanted === "string" ? wanted.trim().toLowerCase() : "";
+  const hits = logos.flatMap((logo, i) =>
+    logo.label.trim().toLowerCase() === label ? [i] : []
+  );
+  if (hits.length === 1 && hits[0] !== undefined) {
+    return hits[0];
+  }
+  return hits.length > 1
+    ? `More than one logo is called "${String(wanted)}" (indexes ${hits.join(", ")}); give its index.`
+    : `No logo called "${String(wanted)}".`;
+};
+
+const setBrandLogoRules: McpTool<Ctx> = {
+  description:
+    "Set the usage rules on a brand kit's own logos, the text the guide shows under each logo: where that version goes and what not to do with it. Name each logo by its index in get_brand_kit's logos list (from 0) or by its label when the label is unique. Logos left out keep their rules; an empty string clears one. Each rule is cut at 300 characters. Saved as a new version of the kit.",
+  inputSchema: {
+    properties: {
+      kit: { description: "Brand kit name or id", type: "string" },
+      rules: {
+        description:
+          "One entry per logo: { logo: index or label, rules: the text }",
+        items: {
+          properties: {
+            logo: {
+              description: "Index in the logos list, or a unique label",
+              type: ["number", "string"],
+            },
+            rules: { type: "string" },
+          },
+          required: ["logo", "rules"],
+          type: "object",
+        },
+        type: "array",
+      },
+    },
+    required: ["kit", "rules"],
+    type: "object",
+  },
+  name: "set_brand_logo_rules",
+  run: async (args, { sql }) => {
+    const entries = Array.isArray(args.rules) ? args.rules : [];
+    if (entries.length === 0) {
+      throw new ToolError("Give at least one { logo, rules } entry.");
+    }
+    const found = await findKit(sql, args.kit);
+    const { logos } = found.doc;
+    if (logos.length === 0) {
+      throw new ToolError(
+        `${found.name} has no logos of its own${found.parentName ? `; they come from ${found.parentName}` : ""}.`
+      );
+    }
+    const next = logos.map((logo) => ({ ...logo }));
+    const problems: string[] = [];
+    for (const raw of entries) {
+      const entry = (raw ?? {}) as Record<string, unknown>;
+      const at = logoIndex(next, entry.logo);
+      if (typeof at === "string") {
+        problems.push(at);
+        continue;
+      }
+      const target = next[at];
+      if (target) {
+        target.rules = typeof entry.rules === "string" ? entry.rules : "";
+      }
+    }
+    if (problems.length > 0) {
+      throw new ToolError(`Nothing saved. ${problems.join(" ")}`);
+    }
+    // The kit's own sanitiser trims and caps each rule as a save would.
+    const { logos: clean } = sanitizeKitDoc({ ...found.doc, logos: next });
+    const version = await writeKitVersion(sql, found.id, {
+      ...found.doc,
+      logos: clean,
+    });
+    return {
+      kit: found.name,
+      logos: clean.map((logo, index) => ({
+        index,
+        label: logo.label,
+        rules: logo.rules.length,
+      })),
+      version: version?.version ?? null,
+    };
+  },
+  writes: true,
+};
+
 export const BRAND_TOOLS: McpTool<Ctx>[] = [
   getDesignMd,
   setBrandPalette,
   setBrandIcons,
   setBrandImagery,
+  setBrandLogoRules,
   setBrandScan,
   listBrandKits,
   getBrandKit,

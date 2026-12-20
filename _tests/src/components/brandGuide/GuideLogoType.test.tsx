@@ -53,6 +53,20 @@ it("shows a full logo no smaller than 96px when the kit sets no real width", asy
   expect(sizes(await render(kit(24, "Icon")))[0]).toBe("32px · smallest");
 });
 
+it("shows a logo's usage rules under it, and nothing when it has none", async () => {
+  const doc = kit(140);
+  const [logo] = doc.logos;
+  const withRules: BrandKitDoc = logo
+    ? { ...doc, logos: [{ ...logo, rules: "  Use on light grounds.  " }] }
+    : doc;
+  const host = await render(withRules);
+  expect(host.querySelector(".hub-logo__rules")?.textContent).toBe(
+    "Use on light grounds."
+  );
+  const bare = await render(kit(140));
+  expect(bare.querySelector(".hub-logo__rules")).toBeNull();
+});
+
 it("keeps a width the kit chose", async () => {
   expect(sizes(await render(kit(140)))[0]).toBe("140px · smallest");
 });

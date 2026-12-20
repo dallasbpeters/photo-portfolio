@@ -13,6 +13,7 @@ import { BrandBoard } from "./BrandBoard";
 import { BrandFiles } from "./BrandFiles";
 import { BrandSection } from "./BrandSection";
 import "./ClientArea.css";
+import { resolveLocation, type SectionId, sectionsOf } from "./clientSections";
 
 // Each brings the board's drawing code, which the other sections never need.
 const StationerySection = lazy(() =>
@@ -29,27 +30,28 @@ const SocialSection = lazy(() =>
 const MakePictures = lazy(() =>
   import("./MakePictures").then((m) => ({ default: m.MakePictures }))
 );
-
-type SectionId =
-  | "brand"
-  | "create"
-  | "files"
-  | "library"
-  | "slides"
-  | "social"
-  | "stationery";
+const BrandLogoSelection = lazy(() =>
+  import("./BrandLogoSelection").then((m) => ({
+    default: m.BrandLogoSelection,
+  }))
+);
 
 const LABELS: Record<SectionId, string> = {
-  brand: "Brand",
-  create: "Make pictures",
-  files: "Files",
+  create: "Create",
+  deliverables: "Deliverables",
   library: "Library",
-  slides: "Slides",
-  social: "Social",
-  stationery: "Cards and letterheads",
+  "logo-selection": "Logo selection",
+  overview: "Overview",
 };
 
-/** The sections with something in them. Files always shows: it says when empty. */
+const SHORTCUT_NOTES: Record<SectionId, string> = {
+  create: "Use assigned recipes and picture tools.",
+  deliverables: "Open social posts, slides, and stationery.",
+  library: "Browse your brand assets and shared files.",
+  "logo-selection": "Review logo options and share your preferences.",
+  overview: "",
+};
+
 const slidesOf = (brand: ClientHome["brands"][number]) =>
   brand.decks.filter((deck) => deck.kind === "slides");
 
@@ -57,33 +59,21 @@ const slidesOf = (brand: ClientHome["brands"][number]) =>
 const boardsOf = (brand: ClientHome["brands"][number]) =>
   new Set(brand.decks.flatMap((deck) => (deck.boardId ? [deck.boardId] : [])));
 
-const sectionsOf = (
-  home: ClientHome,
-  brand: ClientHome["brands"][number] | undefined,
-  /** The studio looking: it makes the first deck here. */
-  designer: boolean
-): SectionId[] => [
-  ...(brand ? (["brand", "library"] as const) : []),
-  "files",
-  ...(brand || home.recipes > 0 ? (["create"] as const) : []),
-  ...(brand ? (["stationery", "social"] as const) : []),
-  ...(brand && (designer || slidesOf(brand).length > 0)
-    ? (["slides"] as const)
-    : []),
-];
-
 /**
- * The client's own area (/shared): their brand, its approval board, its files, the pictures they
- * make, its cards and letterheads, and its slides. The section and the brand
- * are in the address, so a link to one can be kept.
+ * The client's own area (/shared): a workspace overview, a unified library,
+ * creation tools, and finished deliverables. The section and brand are in the
+ * address, so a link to one can be kept.
  *
  * `preview` is the admin looking at one brand as its clients see it: the
  * parts that belong to a client's own account are left out.
  */
 export function ClientArea({ preview = null }: { preview?: string | null }) {
   const [search, setSearch] = useSearchParams();
-  const { data: home, error } = useSWR(["client-home", preview], () =>
-    clientBrandsApi.home(preview)
+  // Kept while the admin moves to another brand, so the page stays drawn.
+  const { data: home, error } = useSWR(
+    ["client-home", preview],
+    () => clientBrandsApi.home(preview),
+    { keepPreviousData: true }
   );
   const asked = search.get("kit");
   const brand = home?.brands.find((one) => one.id === asked) ?? home?.brands[0];
@@ -96,42 +86,67 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
   }
   // The brand's part is down: what is shared in other ways still shows.
   const shown: ClientHome = home ?? { brands: [], recipes: 1 };
-  const sections = sectionsOf(shown, brand, preview !== null);
-  const section =
-    sections.find((id) => id === search.get("section")) ?? sections[0];
-  const go = (next: Record<string, string>) => {
+  const sections = sectionsOf(shown, brand);
+  const {
+    deliverable: requestedDeliverable,
+    libraryView,
+    section,
+  } = resolveLocation(search, sections);
+  const goSection = (next: SectionId) => {
     const params = new URLSearchParams(search);
-    for (const [key, value] of Object.entries(next)) {
-      params.set(key, value);
+    params.set("section", next);
+    if (next === "deliverables" && !params.has("deliverable")) {
+      params.set("deliverable", "social");
     }
+    if (next === "library" && !params.has("libraryView")) {
+      params.set("libraryView", "browse");
+    }
+    setSearch(params);
+  };
+  const chooseBrand = (id: string) => {
+    const params = new URLSearchParams(search);
+    params.set("kit", id);
+    params.set("section", "overview");
+    params.delete("deliverable");
+    params.delete("libraryView");
+    setSearch(params);
+  };
+  const chooseDeliverable = (id: string) => {
+    const params = new URLSearchParams(search);
+    params.set("section", "deliverables");
+    params.set("deliverable", id);
+    setSearch(params);
+  };
+  const chooseLibraryView = (id: string) => {
+    const params = new URLSearchParams(search);
+    params.set("section", "library");
+    params.set("libraryView", id);
     setSearch(params);
   };
 
   return (
     <div className="client-area">
       <nav aria-label="Your page" className="client-area__nav">
-        {sections.length > 1
-          ? sections.map((id) => (
-              <button
-                aria-current={id === section ? "page" : undefined}
-                className={
-                  id === section
-                    ? "admin-page__section admin-page__section--current"
-                    : "admin-page__section"
-                }
-                key={id}
-                onClick={() => go({ section: id })}
-                type="button"
-              >
-                {LABELS[id]}
-              </button>
-            ))
-          : null}
+        {sections.map((id) => (
+          <button
+            aria-current={id === section ? "page" : undefined}
+            className={
+              id === section
+                ? "admin-page__section admin-page__section--current"
+                : "admin-page__section"
+            }
+            key={id}
+            onClick={() => goSection(id)}
+            type="button"
+          >
+            {LABELS[id]}
+          </button>
+        ))}
         {shown.brands.length > 1 && brand ? (
           <div className="client-area__pick">
             <OptionSelect
               aria-label="Brand"
-              onValueChange={(id) => go({ kit: id })}
+              onValueChange={chooseBrand}
               options={shown.brands.map((one) => ({
                 label: brandLabel(one, shown.brands),
                 value: one.id,
@@ -140,13 +155,22 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
             />
           </div>
         ) : null}
+        {shown.brands.length === 1 && brand ? (
+          <span className="client-area__brand-name">{brand.name}</span>
+        ) : null}
       </nav>
       <Suspense fallback={<PageLoader label="Loading" />}>
         <SectionBody
           brand={brand}
+          deliverable={requestedDeliverable}
           kit={kit}
+          libraryView={libraryView}
+          onDeliverableChange={chooseDeliverable}
+          onLibraryViewChange={chooseLibraryView}
+          onSectionChange={goSection}
           own={preview === null}
           section={section}
+          sections={sections}
         />
       </Suspense>
     </div>
@@ -156,73 +180,278 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
 /** The section picked. One drawn from the brand kit waits for the kit. */
 function SectionBody({
   brand,
+  deliverable,
+  libraryView,
   kit,
   own,
   section,
+  sections,
+  onDeliverableChange,
+  onLibraryViewChange,
+  onSectionChange,
 }: {
   brand: ClientHome["brands"][number] | undefined;
   kit: BrandKit | undefined;
+  deliverable: string;
+  libraryView: string;
   /** The client's own account; not the admin looking at their page. */
   own: boolean;
-  section: SectionId | undefined;
+  section: SectionId;
+  sections: SectionId[];
+  onDeliverableChange: (id: string) => void;
+  onLibraryViewChange: (id: string) => void;
+  onSectionChange: (id: SectionId) => void;
 }) {
-  if (section === "files") {
-    return <FilesSection kitId={brand?.id} own={own} />;
-  }
   if (!brand) {
-    return section === "create" && own ? <ClientRecipes /> : null;
+    if (section === "create" && own) {
+      return <ClientRecipes />;
+    }
+    return section === "library" ? (
+      <FilesSection
+        libraryView={libraryView}
+        onLibraryViewChange={onLibraryViewChange}
+        own={own}
+      />
+    ) : (
+      <EmptyOverview />
+    );
   }
   if (section === "library") {
-    return <BrandBoard key={brand.id} kitId={brand.id} own={own} />;
-  }
-  if (section === "slides") {
     return (
-      <DecksSection
-        decks={slidesOf(brand)}
-        designer={!own}
-        key={brand.id}
-        kit={kit}
+      <FilesSection
         kitId={brand.id}
-        taken={boardsOf(brand)}
+        libraryView={libraryView}
+        onLibraryViewChange={onLibraryViewChange}
+        own={own}
       />
     );
   }
-  if (!kit) {
-    return <PageLoader label="Loading your brand" />;
-  }
-  if (section === "social") {
-    return <SocialSection key={kit.id} kit={kit} own={own} />;
+  if (section === "logo-selection") {
+    return <BrandLogoSelection key={brand.id} kitId={brand.id} own={own} />;
   }
   if (section === "create") {
     return (
-      <MakePictures key={kit.id} kit={kit} own={own} tools={brand.tools} />
+      <div className="admin-page__member">
+        <header className="client-area__head">
+          <div>
+            <h2 className="client-area__title">Create</h2>
+            <p className="client-portal__note">
+              Start with a recipe or make something with your picture tools.
+            </p>
+          </div>
+        </header>
+        {own ? <ClientRecipes /> : null}
+        {kit ? (
+          <MakePictures key={kit.id} kit={kit} tools={brand.tools} />
+        ) : (
+          <PageLoader label="Loading your brand" />
+        )}
+      </div>
     );
   }
-  return section === "stationery" ? (
-    <StationerySection
-      decks={brand.decks.filter((deck) => deck.kind !== "slides")}
-      designer={!own}
-      key={kit.id}
+  if (section === "deliverables") {
+    return (
+      <DeliverablesSection
+        brand={brand}
+        deliverable={deliverable}
+        kit={kit}
+        onChange={onDeliverableChange}
+        own={own}
+      />
+    );
+  }
+  return (
+    <OverviewSection
+      brand={brand}
       kit={kit}
+      onSectionChange={onSectionChange}
+      sections={sections}
     />
-  ) : (
-    <BrandSection kit={kit} />
   );
 }
 
-/** The brand's files, then the collections and boards shared with them. */
-function FilesSection({
-  kitId,
+function OverviewSection({
+  brand,
+  kit,
+  onSectionChange,
+  sections,
+}: {
+  brand: ClientHome["brands"][number];
+  kit: BrandKit | undefined;
+  onSectionChange: (id: SectionId) => void;
+  sections: SectionId[];
+}) {
+  return (
+    <div className="client-area__overview">
+      <section className="client-area__welcome">
+        <p className="client-area__eyebrow">Your workspace</p>
+        <h1 className="client-area__welcome-title">{brand.name}</h1>
+        <p className="client-area__welcome-note">
+          Find brand assets, make pictures, and get your finished designs.
+        </p>
+        <nav
+          aria-label="Workspace shortcuts"
+          className="client-area__shortcuts"
+        >
+          {sections
+            .filter((id) => id !== "overview")
+            .map((id) => (
+              <button
+                className="client-area__shortcut"
+                key={id}
+                onClick={() => onSectionChange(id)}
+                type="button"
+              >
+                <span className="client-area__shortcut-title">
+                  {LABELS[id]}
+                </span>
+                <span className="client-area__shortcut-note">
+                  {SHORTCUT_NOTES[id]}
+                </span>
+              </button>
+            ))}
+        </nav>
+      </section>
+      {kit ? (
+        <BrandSection kit={kit} />
+      ) : (
+        <PageLoader label="Loading your brand" />
+      )}
+    </div>
+  );
+}
+
+function EmptyOverview() {
+  return (
+    <section className="client-area__section">
+      <header className="client-area__head">
+        <div>
+          <p className="client-area__eyebrow">Your workspace</p>
+          <h1 className="client-area__welcome-title">Shared with you</h1>
+          <p className="client-portal__note">
+            Your shared files and collections are in the Library.
+          </p>
+        </div>
+      </header>
+    </section>
+  );
+}
+
+function DeliverablesSection({
+  brand,
+  deliverable,
+  kit,
+  onChange,
   own,
 }: {
-  kitId: string | undefined;
-  /** The client's own account, whose shares these are; not a preview. */
+  brand: ClientHome["brands"][number];
+  deliverable: string;
+  kit: BrandKit | undefined;
+  onChange: (id: string) => void;
+  own: boolean;
+}) {
+  const items = [
+    { id: "social", label: "Social" },
+    ...(!own || slidesOf(brand).length > 0
+      ? [{ id: "slides", label: "Slides" }]
+      : []),
+    { id: "stationery", label: "Cards and letterheads" },
+  ];
+  const selectedId = items.some((item) => item.id === deliverable)
+    ? deliverable
+    : "social";
+
+  return (
+    <div className="client-area__section">
+      <header className="client-area__head">
+        <div>
+          <h2 className="client-area__title">Deliverables</h2>
+          <p className="client-portal__note">
+            Finished designs, organized by the kind of work you need.
+          </p>
+        </div>
+      </header>
+      <nav aria-label="Deliverable type" className="client-area__subnav">
+        {items.map((item) => (
+          <button
+            aria-current={item.id === selectedId ? "page" : undefined}
+            className="client-area__subtab"
+            key={item.id}
+            onClick={() => onChange(item.id)}
+            type="button"
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+      {kit ? null : <PageLoader label="Loading your brand" />}
+      {kit && selectedId === "social" ? (
+        <SocialSection key={kit.id} kit={kit} own={own} />
+      ) : null}
+      {kit && selectedId === "slides" ? (
+        <DecksSection
+          decks={slidesOf(brand)}
+          designer={!own}
+          key={brand.id}
+          kit={kit}
+          kitId={brand.id}
+          taken={boardsOf(brand)}
+        />
+      ) : null}
+      {kit && selectedId === "stationery" ? (
+        <StationerySection
+          decks={brand.decks.filter((deck) => deck.kind !== "slides")}
+          designer={!own}
+          key={kit.id}
+          kit={kit}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** The client's unified library: browse or review brand files and shared work. */
+function FilesSection({
+  kitId,
+  libraryView,
+  onLibraryViewChange,
+  own,
+}: {
+  kitId?: string;
+  libraryView: string;
+  onLibraryViewChange: (id: string) => void;
   own: boolean;
 }) {
   const [shared, setShared] = useState(0);
   return (
     <div className="admin-page__member">
-      {kitId ? <BrandFiles key={kitId} kitId={kitId} /> : null}
+      {kitId ? (
+        <>
+          <nav aria-label="Library view" className="client-area__subnav">
+            <button
+              aria-current={libraryView === "review" ? undefined : "page"}
+              className="client-area__subtab"
+              onClick={() => onLibraryViewChange("browse")}
+              type="button"
+            >
+              Browse
+            </button>
+            <button
+              aria-current={libraryView === "review" ? "page" : undefined}
+              className="client-area__subtab"
+              onClick={() => onLibraryViewChange("review")}
+              type="button"
+            >
+              Review
+            </button>
+          </nav>
+          {libraryView === "review" ? (
+            <BrandBoard key={kitId} kitId={kitId} own={own} />
+          ) : (
+            <BrandFiles key={kitId} kitId={kitId} />
+          )}
+        </>
+      ) : null}
       {own ? <ClientPortal onCount={setShared} /> : null}
       {own ? (
         <MemberBoards quietWhenEmpty={shared > 0 || Boolean(kitId)} />

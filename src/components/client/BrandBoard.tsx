@@ -123,7 +123,7 @@ export function BrandBoard({
   return (
     <section className="client-area__section">
       <header className="client-area__head">
-        <h2 className="client-area__title">Library</h2>
+        <h2 className="client-area__title">Review</h2>
         <p className="client-portal__note">{note}</p>
       </header>
       {files.length > 0 ? (

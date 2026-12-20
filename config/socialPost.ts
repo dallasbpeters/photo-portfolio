@@ -180,6 +180,8 @@ export interface SocialPost {
   error: string | null;
   frameId: string | null;
   id: string;
+  /** The file that was sent; empty when it was set by hand. */
+  imageUrl: string;
   kind: string | null;
   network: string;
   postUrl: string | null;

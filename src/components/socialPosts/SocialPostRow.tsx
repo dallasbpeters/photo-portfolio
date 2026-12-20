@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { MissingFrame } from "./MissingFrame";
 import { PlannedDate } from "./PlannedDate";
 import { PostToAccount } from "./PostToAccount";
 import { frameWords, saveFrameWords } from "./socialPostEdits";
@@ -65,6 +66,7 @@ export function SocialPostRow({
   post,
   saveWords = (edits) => saveFrameWords(post.boardId, edits),
   sounds = [],
+  taken = [],
 }: {
   kitId: string;
   /** Saves the post as changed (platform, caption). */
@@ -76,6 +78,8 @@ export function SocialPostRow({
   saveWords?: (edits: ReadonlyMap<string, string>) => Promise<unknown>;
   /** The kit's sound tracks, for a video post to pick from. */
   sounds?: readonly KitSound[];
+  /** Frames other posts on this board and platform already show. */
+  taken?: readonly string[];
 }) {
   const { confirm } = useConfirm();
   // The same key as the preview, so the board loads once.
@@ -192,10 +196,17 @@ export function SocialPostRow({
       <div className="social-row__edit">
         <h2 className="social-row__title">{title}</h2>
         {board && !frame ? (
-          <p className="social-row__missing" role="status">
-            Its frame is no longer on the board. Remove it, or add the frame
-            again from the board.
-          </p>
+          <MissingFrame
+            boardId={post.boardId}
+            boardTitle={board.title}
+            canOpenBoard={Boolean(onRemove)}
+            items={items}
+            kitId={kitId}
+            lostFrameId={post.frameId}
+            onReconnect={(frameId) => onChange({ ...post, frameId })}
+            taken={taken}
+            wires={board.wires ?? []}
+          />
         ) : null}
         <div className="social-row__field">
           <span className="social-row__label">Platform</span>

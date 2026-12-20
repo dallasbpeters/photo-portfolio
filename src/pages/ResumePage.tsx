@@ -1,7 +1,7 @@
 import "./ResumePage.css";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import type { ResumeRecord } from "../../config/resume";
+import type { ResumeRecord } from "../../config/resumeRecord";
 import { PAGE_RULE, ruleCss } from "../../config/resumeTheme";
 import { ResumeFit } from "../components/resume/ResumeFit";
 import { ResumeView } from "../components/resume/ResumeView";

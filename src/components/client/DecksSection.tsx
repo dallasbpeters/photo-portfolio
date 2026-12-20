@@ -12,7 +12,7 @@ import {
   brandSharingApi,
   clientBrandsApi,
 } from "../../services/clientBrandsApi";
-import { Button, buttonVariants } from "../ui/button";
+import { Button } from "../ui/button";
 import { AddCanvasAsDeck, ImportDeckButton } from "./AddDeck";
 import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
@@ -25,8 +25,8 @@ const NONE: ReadonlySet<string> = new Set();
 const isHome = (key: unknown) => Array.isArray(key) && key[0] === "client-home";
 
 /**
- * The brand's slide decks: watch one, take it as PowerPoint or PDF, or fill
- * in a copy with your own words. The studio (`designer`) makes a deck here and
+ * The brand's slide decks: watch one, take it as PowerPoint or PDF, or
+ * change any of its words in a copy of your own. The studio (`designer`) makes a deck here and
  * designs it in the canvas editor, where each frame is a slide.
  */
 export function DecksSection({
@@ -174,37 +174,28 @@ function DeckView({
         </div>
         <div className="client-area__actions">
           {designer && deck.boardId ? (
-            <Link
-              className={buttonVariants({ size: "sm", variant: "ghost" })}
-              to={canvasLink(deck.boardId)}
+            <Button
+              nativeButton={false}
+              render={<Link to={canvasLink(deck.boardId)} />}
             >
               Design
-            </Link>
+            </Button>
           ) : null}
           {open > 0 ? (
-            <Button
-              disabled={!ready}
-              onClick={onFill}
-              size="sm"
-              type="button"
-              variant="ghost"
-            >
-              Fill in
+            <Button disabled={!ready} onClick={onFill} type="button">
+              Edit words
             </Button>
           ) : null}
           <Button
             disabled={!ready}
             onClick={() => void download(deck.name, "pdf", load)}
-            size="sm"
             type="button"
-            variant="ghost"
           >
             PDF
           </Button>
           <Button
             disabled={!ready}
             onClick={() => void download(deck.name, "pptx", load)}
-            size="sm"
             type="button"
           >
             PowerPoint
@@ -212,21 +203,12 @@ function DeckView({
           <Button
             disabled={!ready}
             onClick={() => setPlaying(true)}
-            size="sm"
             type="button"
-            variant="default"
           >
             Present
           </Button>
         </div>
       </header>
-      {designer && data && open === 0 ? (
-        <p className="client-portal__note">
-          No words here are open to clients yet. In the canvas editor,
-          right-click a text and pick "Let visitors and clients edit these
-          words".
-        </p>
-      ) : null}
       <ul className="client-portal__grid">
         {slides.map((slide) =>
           slide.kind === "frame" ? (

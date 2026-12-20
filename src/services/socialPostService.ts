@@ -205,6 +205,8 @@ export const clientSocialApi = {
     token: string,
     post: PostRef,
     next: Pick<GuidePost, "caption" | "platform"> & {
+      /** Another frame of the board, for a post whose own frame is gone. */
+      frameId?: string;
       plannedFor?: string | null;
       sound?: string | null;
     }

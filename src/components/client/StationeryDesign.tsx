@@ -125,17 +125,26 @@ function LogoPick({
   value: unknown;
 }) {
   const { logos } = kit.resolvedDoc;
+  const picked = typeof value === "string" ? value : "";
+  const stillInKit = logos.some((logo) => logo.url === picked);
   if (logos.length === 0) {
     return (
       <p className="stationery-design__note">
-        This brand kit has no logos. Add one in the brand kit to pick it here.
+        {picked
+          ? "This design keeps its saved logo, but the brand kit has no logos to choose from."
+          : "This brand kit has no logos. Add one in the brand kit to pick it here."}
       </p>
     );
   }
-  const picked = logos.some((logo) => logo.url === value) ? value : "";
   return (
     <fieldset className="stationery-design__logos">
       <legend className="stationery-form__legend">Logo</legend>
+      {picked && !stillInKit ? (
+        <p className="stationery-design__note" role="status">
+          This design keeps a saved logo that is no longer in the brand kit.
+          Pick a listed logo to replace it.
+        </p>
+      ) : null}
       <button
         aria-pressed={picked === ""}
         className="stationery-design__logo"
