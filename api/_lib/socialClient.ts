@@ -7,6 +7,7 @@ import {
   type GuidePost,
   MAX_CAPTION,
   postKey,
+  reconnectRefusal,
   withPost,
 } from "../../config/guideSocialPosts.js";
 import { clientSocialPath } from "../../config/kitSlug.js";
@@ -120,6 +121,29 @@ export const readBoard = async (sql: Sql, boardId: string) => {
   };
 };
 
+/**
+ * The frame a saved post shows: its own, or the one asked for when its own
+ * left the board (a reconnect), checked against the board as it is now.
+ */
+const framePick = async (
+  sql: Sql,
+  was: GuidePost,
+  asked: unknown,
+  posts: readonly GuidePost[]
+): Promise<{ frameId: string; refused: string | null }> => {
+  if (typeof asked !== "string" || asked === was.frameId) {
+    return { frameId: was.frameId, refused: null };
+  }
+  const frameIds = (await loadItems(sql, was.boardId))
+    .map((row) => rowToItemDto(row, {}))
+    .filter((i) => i.kind === "frame")
+    .map((i) => i.id);
+  return {
+    frameId: asked,
+    refused: reconnectRefusal(was, asked, frameIds, posts),
+  };
+};
+
 const savePost = async (sql: Sql, kitId: string, input: Json) => {
   const kit = await loadKit(sql, kitId);
   const was = kit ? ownPost(kit.doc.socialPosts, input.post) : null;
@@ -156,9 +180,15 @@ const savePost = async (sql: Sql, kitId: string, input: Json) => {
   } else if (next.plannedFor !== undefined) {
     plannedFor = cleanPlanned(next.plannedFor) ?? was.plannedFor;
   }
+  const frame = await framePick(sql, was, next.frameId, kit.doc.socialPosts);
+  if (frame.refused) {
+    return fail(400, frame.refused);
+  }
+  const { frameId } = frame;
   const socialPosts = withPost(kit.doc.socialPosts, was, {
     ...was,
     caption,
+    frameId,
     plannedFor,
     platform,
     sound,
