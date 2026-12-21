@@ -22,7 +22,7 @@ import {
 } from "./hooks/useBoardFontCatalog";
 import "./BoardFontPicker.css";
 
-const PAGE_SIZE = 40;
+const PAGE_SIZE = 80;
 const SOURCES = [
   "All",
   "Brand",
