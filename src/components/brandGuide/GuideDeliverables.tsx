@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import useSWR from "swr";
 import {
   byType,
@@ -19,7 +20,7 @@ import "./GuideDeliverables.css";
  * picture as it is on its board now. Left out while there are none.
  */
 
-interface Live extends KitDeliverable {
+export interface Live extends KitDeliverable {
   item: BoardItem;
   items: BoardItem[];
 }
@@ -75,7 +76,14 @@ function Deliverable({ one }: { one: Live }) {
 }
 
 /** The deliverables by type, each as it is on its board now. */
-export function DeliverableGroups({ live }: { live: Live[] }) {
+export function DeliverableGroups({
+  actions,
+  live,
+}: {
+  /** What sits under each one: the client area's downloads. */
+  actions?: (one: Live) => ReactNode;
+  live: Live[];
+}) {
   return (
     <>
       {byType(live).map(([type, group]) => (
@@ -85,6 +93,7 @@ export function DeliverableGroups({ live }: { live: Live[] }) {
             {(group as Live[]).map((one) => (
               <li key={deliverableKey(one)}>
                 <Deliverable one={one} />
+                {actions?.(one)}
               </li>
             ))}
           </ul>

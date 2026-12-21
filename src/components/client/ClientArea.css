@@ -363,3 +363,28 @@
     padding-inline: calc(var(--spacing) * 2.5);
   }
 }
+
+/* A deliverable's downloads, under it (DeliverableDownload.tsx). */
+.client-made__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  margin-block-start: calc(var(--spacing) * 2);
+}
+
+.client-made__file {
+  padding-inline: calc(var(--spacing) * 3);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 6px);
+}
+
+.client-made__file:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.client-made__files .client-area__file span {
+  width: auto;
+}

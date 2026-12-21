@@ -9,6 +9,7 @@ import type { BrandKit } from "../../services/brandKitService";
 import { fetchGuidePart } from "../../services/guideReader";
 import { boardsApi, readPageError } from "../../services/portfolioService";
 import { PageLoader } from "../ui/PageLoader";
+import { DeliverableDownload } from "./DeliverableDownload";
 
 /**
  * The flyers, posters and the rest the studio added to the brand kit from a
@@ -62,7 +63,10 @@ export function MadeSection({
   }
   return live.length > 0 ? (
     <div className="client-made">
-      <DeliverableGroups live={live} />
+      <DeliverableGroups
+        actions={(one) => <DeliverableDownload one={one} />}
+        live={live}
+      />
     </div>
   ) : (
     <PageLoader label="Loading the designs" />
