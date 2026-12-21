@@ -41,7 +41,28 @@ describe("tableData", () => {
     expect(made?.code).toContain(
       "const { tableStyles, tableCells } = tableParts();"
     );
-    expect(made?.controls).toHaveLength(2);
+    expect(made?.controls).toHaveLength(5);
+  });
+
+  it("takes its rows from a connected Collection List in CMS mode", () => {
+    const code = made?.code ?? "";
+    // The CMS return comes after the hooks, so they always run in the same order.
+    expect(code).toContain(
+      'const kit = React.useContext(KitOverride);\n  if (source === "CMS") {\n    return <TablePrimaryCms columns={columns.slice(0, 2)} widths={widths}>{cmsRows}</TablePrimaryCms>;'
+    );
+    expect(code).toContain("function TablePrimaryCms(");
+    // Rows inside the table leave its outside edges to it.
+    expect(code).toContain("inTable && IN_TABLE_EDGE");
+    const controls = (made?.controls ?? []).join("\n");
+    expect(controls).toContain(
+      'source: { type: ControlType.Enum, title: "Rows From"'
+    );
+    expect(controls).toContain(
+      'cmsRows: { type: ControlType.Array, title: "CMS Rows", control: { type: ControlType.ComponentInstance }'
+    );
+    expect(controls).toContain(
+      'rows: { type: ControlType.Array, title: "Rows", hidden: (props: any) => props.source === "CMS",'
+    );
   });
 
   it("exports a row a CMS Collection List can repeat", () => {

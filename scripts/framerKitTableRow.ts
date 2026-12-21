@@ -32,6 +32,13 @@ export interface RowInput {
   start: Record<string, string>;
 }
 
+/** The whole table's controls for its CMS mode: a Collection List of rows. */
+export const CMS_CONTROLS = [
+  `    source: { type: ControlType.Enum, title: "Rows From", options: ["Panel", "CMS"], optionTitles: ["Panel", "CMS"], defaultValue: "Panel", displaySegmentedControl: true, description: "Panel: the rows below. CMS: a Collection List of Table Row components, connected to CMS Rows." },`,
+  `    cmsRows: { type: ControlType.Array, title: "CMS Rows", control: { type: ControlType.ComponentInstance }, maxCount: 1, hidden: (props: any) => props.source !== "CMS", description: "Connect a Collection List whose item is a Table Row component." },`,
+  `    widths: { type: ControlType.String, title: "Widths", defaultValue: "", placeholder: "1 1 1 1", hidden: (props: any) => props.source !== "CMS", description: "Each column's share of the width, as numbers. The rows inside use these too." },`,
+];
+
 /** The row component's code, or "" when the table's root cannot be read. */
 export const tableRow = (input: RowInput): string => {
   const { code, count, fields, head, labels, last, name, start } = input;
@@ -53,14 +60,32 @@ const TABLE_ROW_EDGES: Record<string, any> = {
   "Last row": { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderTopWidth: 0, clipPath: "inset(0 -24px -24px -24px)" },
 };
 
+// Inside the table's CMS mode, rows draw no outside edges of their own: the table does.
+const IN_TABLE_EDGE = { border: "none", borderRadius: 0, boxShadow: "none", clipPath: "none" };
+const TableRowContext = React.createContext<{ widths: string } | null>(null);
+
+/** The table in CMS mode: its header, then the rows of a Collection List connected to it. */
+function ${name}Cms({ columns, widths, children }: { columns: string[]; widths: string; children?: React.ReactNode }) {
+  const kit = React.useContext(KitOverride);
+  return (
+    <div className=${JSON.stringify(rootClass)} style={sx(${rootStyle}, { display: "block", overflow: "hidden" }, kit.style)} {...kit.attrs}>
+      <TableRowContext.Provider value={{ widths }}>
+        <${name}Row part="Header" cells={columns} widths={widths} />
+        <div style={{ marginBottom: -1 }}>{React.Children.map(children, (child: any) => (React.isValidElement(child) ? React.cloneElement(child as any, { style: { ...(child as any).props.style, width: "100%" } }) : child))}</div>
+      </TableRowContext.Provider>
+    </div>
+  );
+}
+
 function ${name}Row({ part = "Row", cells, widths = "" }: { part?: string; cells: string[]; widths?: string }) {
   const { tableStyles, tableCells } = tableParts();
   const kit = React.useContext(KitOverride);
-  const shares = widths.split(/[\\s,]+/).map(Number).filter((share) => share > 0);
+  const inTable = React.useContext(TableRowContext);
+  const shares = (inTable ? inTable.widths : widths).split(/[\\s,]+/).map(Number).filter((share) => share > 0);
   const total = shares.length === ${count} ? shares.reduce((sum, share) => sum + share, 0) : 0;
   const from = part === "Last row" ? ${last} : 0;
   return (
-    <table className=${JSON.stringify(rootClass)} style={sx(${rootStyle}, { tableLayout: "fixed" }, TABLE_ROW_EDGES[part] ?? TABLE_ROW_EDGES.Row, kit.style)} {...kit.attrs}>
+    <table className=${JSON.stringify(rootClass)} style={sx(${rootStyle}, { tableLayout: "fixed" }, TABLE_ROW_EDGES[part] ?? TABLE_ROW_EDGES.Row, inTable && IN_TABLE_EDGE, kit.style)} {...kit.attrs}>
       <colgroup>{cells.map((_v, c) => <col key={c} style={{ width: total ? (shares[c] / total) * 100 + "%" : 100 / ${count} + "%" }} />)}</colgroup>
       {part === "Header" ? (
         <thead${head.row}><tr>{cells.map((label, c) => <th key={c} scope="col"${head.cell}>{label}</th>)}</tr></thead>

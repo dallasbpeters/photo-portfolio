@@ -8,7 +8,7 @@
  * writes the table again as one drawn from `columns` and `rows`, which start
  * at the kit's own sample.
  */
-import { tableRow } from "./framerKitTableRow.js";
+import { CMS_CONTROLS, tableRow } from "./framerKitTableRow.js";
 
 interface Cell {
   /** What is inside the td. */
@@ -36,6 +36,10 @@ const WORDS = />([^<>{}&]+)</g;
 const PLAIN = /^[^<>{}&]*$/;
 const CHIP = /<span className="[^"]*__chip"[^>]*>[^<>{}&]*<\/span>/g;
 const STACK_SMALL = /<small[^>]*>[^<>{}&]*<\/small>/;
+
+/** The table's return, just after its hooks: where CMS mode returns instead. */
+const CMS_RETURN =
+  /(const kit = React\.useContext\(KitOverride\);\n)(\s*)return \(\n(?=\s*<table\b)/;
 
 /** Where a part taken out of a cell goes back in. */
 const HOLE = "{@@HOLE@@}";
@@ -192,7 +196,7 @@ ${columns.map((column, c) => `    ${drawOf(kinds[c], column)},`).join("\n")}
     .replace(
       signature[0],
       () =>
-        `const TABLE_COLUMNS: string[] = ${JSON.stringify(labels)};\nconst TABLE_ROWS: Record<string, string>[] = ${JSON.stringify(start)};\n\n${parts}\nfunction ${name}({ className, columns = TABLE_COLUMNS, rows = TABLE_ROWS }: ${props} & { columns?: string[]; rows?: Record<string, string>[] }) {\n  const { tableStyles, tableCells } = tableParts();\n`
+        `const TABLE_COLUMNS: string[] = ${JSON.stringify(labels)};\nconst TABLE_ROWS: Record<string, string>[] = ${JSON.stringify(start)};\n\n${parts}\nfunction ${name}({ className, columns = TABLE_COLUMNS, rows = TABLE_ROWS, source = "Panel", cmsRows, widths = "" }: ${props} & { columns?: string[]; rows?: Record<string, string>[]; source?: string; cmsRows?: React.ReactNode; widths?: string }) {\n  const { tableStyles, tableCells } = tableParts();\n`
     );
   const rowCode = tableRow({
     code: out,
@@ -204,11 +208,21 @@ ${columns.map((column, c) => `    ${drawOf(kinds[c], column)},`).join("\n")}
     name,
     start: start[0] ?? {},
   });
+  // With a row to draw them, the table can take its rows from a Collection List.
+  const cms = rowCode !== "" && CMS_RETURN.test(out);
+  const drawnFrom = cms
+    ? out.replace(
+        CMS_RETURN,
+        (_all, kit: string, indent: string) =>
+          `${kit}${indent}if (source === "CMS") {\n${indent}  return <${name}Cms columns={columns.slice(0, ${count})} widths={widths}>{cmsRows}</${name}Cms>;\n${indent}}\n${indent}return (\n`
+      )
+    : out;
   return {
-    code: `${out}\n${rowCode}`,
+    code: `${drawnFrom}\n${rowCode}`,
     controls: [
+      ...(cms ? CMS_CONTROLS : []),
       `    columns: { type: ControlType.Array, title: "Columns", maxCount: ${count}, control: { type: ControlType.String }, defaultValue: ${JSON.stringify(labels)}, description: "The headings, left to right. Take one off the end and its column goes." },`,
-      `    rows: { type: ControlType.Array, title: "Rows", control: { type: ControlType.Object, controls: { ${fields.join(", ")} } }, defaultValue: ${JSON.stringify(start)}, description: "The rows, top to bottom. Each row has one box for each column." },`,
+      `    rows: { type: ControlType.Array, title: "Rows",${cms ? ' hidden: (props: any) => props.source === "CMS",' : ""} control: { type: ControlType.Object, controls: { ${fields.join(", ")} } }, defaultValue: ${JSON.stringify(start)}, description: "The rows, top to bottom. Each row has one box for each column." },`,
     ],
   };
 };
