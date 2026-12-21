@@ -143,6 +143,11 @@
   cursor: progress;
 }
 
+/* The tick after the linked choice in the link menu, pushed to the right. */
+.brand-checklist__linked {
+  margin-left: auto;
+}
+
 /* What the line answers to, under its label. */
 .brand-checklist__via {
   padding-left: calc(var(--spacing) * 5.5);

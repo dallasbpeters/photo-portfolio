@@ -128,7 +128,7 @@ function PartGroup({
         >
           {KIT_PARTS[part]}
           {current?.kind === "kit" && current.part === part ? (
-            <Check aria-label="Linked" className="ml-auto" size={12} />
+            <Check aria-label="Linked" className="brand-checklist__linked" size={12} />
           ) : null}
         </DropdownMenuItem>
       ))}
