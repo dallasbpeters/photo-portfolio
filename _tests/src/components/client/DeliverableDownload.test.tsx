@@ -38,13 +38,17 @@ it("downloads a frame as a PDF and a PNG", async () => {
     label: "Letterhead",
   });
   const [pdf, png] = host.querySelectorAll("button");
+  // Each file is made after a lazy import, which can take longer than a
+  // fixed pause in the browser runner; the buttons stay disabled until the
+  // first file is saved, so wait for it before pressing the second.
   await act(async () => {
     pdf?.click();
-    await new Promise((done) => setTimeout(done, 20));
+    await vi.waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
   });
+  await vi.waitFor(() => expect(png?.disabled).toBe(false));
   await act(async () => {
     png?.click();
-    await new Promise((done) => setTimeout(done, 20));
+    await vi.waitFor(() => expect(saved).toHaveBeenCalledTimes(2));
   });
   expect(saved.mock.calls.map((call) => call[1])).toEqual([
     "Letterhead.pdf",
