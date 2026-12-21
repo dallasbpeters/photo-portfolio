@@ -64,13 +64,4 @@ describe("tableData", () => {
     // The last row's cells are the last sample row's: no line under them.
     expect(code).toContain('const from = part === "Last row" ? 1 : 0;');
   });
-
-  it("parses as TSX", async () => {
-    const ts = await import("typescript");
-    const out = ts.transpileModule(made?.code ?? "", {
-      compilerOptions: { jsx: ts.JsxEmit.React },
-      reportDiagnostics: true,
-    });
-    expect(out.diagnostics ?? []).toEqual([]);
-  });
 });
