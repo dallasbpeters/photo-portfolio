@@ -132,9 +132,49 @@ export const newPage = ({ path: filePath, content, exports = [] }) => {
  * Works out what the sync writes. `codeFiles` are the project's files
  * (`{ path, content, exports }`), `manifest` is docs-framer.json, and `pages` maps a
  * page's slug to its text. Returns the pages to rewrite, the new pages, the
- * manifest with them added, and the documented files that are gone.
+ * manifest with them added, the documented files that moved, and the ones
+ * that are gone.
  */
-export const planSync = ({ codeFiles, manifest, pages }) => {
+/**
+ * A documented file that was moved into a folder in Framer keeps its page.
+ * When a documented path is gone and exactly one new, undocumented file has
+ * the same name (and no other gone path shares that name), the page follows
+ * the file to its new path instead of a second page being made for it.
+ * Returns the manifest with the new paths and the moves it made.
+ */
+export const followMoves = ({ codeFiles, manifest }) => {
+  const present = new Set(codeFiles.map((file) => file.path));
+  const documented = new Set(Object.values(manifest.pages).flat());
+  const gone = [...documented].filter((p) => !present.has(p));
+  const fresh = codeFiles
+    .map((file) => file.path)
+    .filter((p) => !documented.has(p));
+  const count = (list, name) => list.filter((p) => baseName(p) === name).length;
+  /** @type {Record<string, string>} */
+  const to = {};
+  for (const from of gone) {
+    const name = baseName(from);
+    const matches = fresh.filter((p) => baseName(p) === name);
+    if (matches.length === 1 && count(gone, name) === 1) {
+      to[from] = matches[0];
+    }
+  }
+  const moved = [];
+  const movedPages = {};
+  for (const [slug, paths] of Object.entries(manifest.pages)) {
+    movedPages[slug] = paths.map((p) => {
+      if (!to[p]) {
+        return p;
+      }
+      moved.push({ from: p, slug, to: to[p] });
+      return to[p];
+    });
+  }
+  return { manifest: { ...manifest, pages: movedPages }, moved };
+};
+
+export const planSync = ({ codeFiles, manifest: given, pages }) => {
+  const { manifest, moved } = followMoves({ codeFiles, manifest: given });
   const byPath = new Map(codeFiles.map((file) => [file.path, file]));
   const documented = new Set(Object.values(manifest.pages).flat());
   /** @type {Record<string, string>} */
@@ -188,6 +228,7 @@ export const planSync = ({ codeFiles, manifest, pages }) => {
     created,
     manifest: { ...manifest, pages: { ...manifest.pages, ...added } },
     missing,
+    moved,
     updated,
   };
 };
