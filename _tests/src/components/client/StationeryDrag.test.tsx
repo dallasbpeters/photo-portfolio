@@ -2,6 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { StationeryDrag } from "../../../../src/components/client/StationeryDrag";
+import { StationeryPartMenu } from "../../../../src/components/client/StationeryPartMenu";
 
 const roots: Root[] = [];
 
@@ -152,4 +153,45 @@ it("never drags on a right-click, and opens the part's menu", async () => {
   expect(document.querySelector(".test-menu")?.textContent).toBe(
     "menu for Name"
   );
+});
+
+// The real menu, as the studio has it: it once threw Base UI error 31 (a
+// group label with no group), and the whole page failed.
+it("opens the real part menu with its colors", async () => {
+  const onChange = vi.fn();
+  const sheet = draw(vi.fn(), {
+    menu: (which) => (
+      <StationeryPartMenu
+        onChange={onChange}
+        onReset={vi.fn()}
+        onShow={vi.fn()}
+        palette={["#112233", "#aabbcc"]}
+        part={which}
+        side="letterhead"
+        values={{}}
+      />
+    ),
+  });
+  const part = sheet.querySelector<HTMLButtonElement>(".stationery-drag__part");
+  await act(async () => {
+    part?.dispatchEvent(
+      new MouseEvent("contextmenu", {
+        bubbles: true,
+        button: 2,
+        cancelable: true,
+        clientX: 50,
+        clientY: 50,
+      })
+    );
+    await new Promise((done) => setTimeout(done, 50));
+  });
+  expect(document.querySelector(".stationery-menu__label")?.textContent).toBe(
+    "Name"
+  );
+  const swatch = document.querySelector<HTMLElement>('[aria-label="#112233"]');
+  await act(async () => {
+    swatch?.click();
+    await new Promise((done) => setTimeout(done, 20));
+  });
+  expect(onChange).toHaveBeenCalledWith("printNameColor", "#112233");
 });

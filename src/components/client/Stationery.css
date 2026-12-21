@@ -421,3 +421,8 @@
   color: var(--accent-foreground);
   background: var(--accent);
 }
+
+/* The menu's one group: laid out as the menu itself is. */
+.stationery-menu__part {
+  display: contents;
+}

@@ -28,7 +28,8 @@ export function StationeryPartMenu({
   const key = colorKeyOf(side, part);
   const current = key ? String(values[key] ?? "").toLowerCase() : "";
   return (
-    <>
+    <ContextMenu.Group className="stationery-menu__part">
+      {/* A label must sit in a group (Base UI error 31 without one). */}
       <ContextMenu.GroupLabel className="stationery-menu__label">
         {PART_LABELS[part] ?? part}
       </ContextMenu.GroupLabel>
@@ -77,6 +78,6 @@ export function StationeryPartMenu({
           Put it back
         </ContextMenu.Item>
       )}
-    </>
+    </ContextMenu.Group>
   );
 }
