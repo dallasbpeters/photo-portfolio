@@ -5,6 +5,7 @@ import {
   type KitPart,
 } from "./checklistSources.js";
 import { GUIDE_PLATFORMS, type GuidePlatform } from "./guideSocialPosts.js";
+import { deliverableFor, type KitDeliverable } from "./kitDeliverables.js";
 
 /**
  * A proposal's checklist: what was promised, line by line, and whether each
@@ -192,6 +193,8 @@ export interface ItemStatus {
 export interface ChecklistFacts {
   /** The frames on the board in view, to notice a linked frame removed. */
   board?: { id: string; itemIds: ReadonlySet<string> };
+  /** The deliverables added to the kit from boards (kitDeliverables.ts). */
+  deliverables?: readonly KitDeliverable[];
   /** The kit parts the brand has something in (kitPartsOf). */
   parts?: ReadonlySet<KitPart>;
 }
@@ -213,6 +216,14 @@ const answerFor = (
       answer: { guessed: false, kind: "kit", part: source.part },
       present: facts.parts?.has(source.part) ?? false,
     };
+  }
+  // A deliverable of the type the line names, added from a board.
+  const made =
+    source?.kind === "manual"
+      ? null
+      : deliverableFor(item.label, facts.deliverables);
+  if (made) {
+    return { answer: { kind: "frame", label: made.label }, present: true };
   }
   const guess = source?.kind === "manual" ? null : guessKitPart(item.label);
   if (guess && facts.parts) {

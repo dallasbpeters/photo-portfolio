@@ -9,6 +9,7 @@ import { AffinityIcon } from "./AffinityIcon";
 import { FrameBrandSlides } from "./brand/FrameBrandSlides";
 import { FrameGuidePage } from "./brand/FrameGuidePage";
 import { FrameGuideSlot } from "./brand/FrameGuideSlot";
+import { FrameKitDeliverable } from "./brand/FrameKitDeliverable";
 import { FrameLogoButton } from "./brand/FrameLogoButton";
 import { FrameSocialPosts } from "./brand/FrameSocialPosts";
 import { tintOf } from "./creative/imageAnchor";
@@ -462,6 +463,7 @@ export function BoardToolBar({
           <FrameBrandSlides item={item} />
           <FrameSocialPosts item={item} />
           <FrameGuideSlot item={item} />
+          <FrameKitDeliverable item={item} />
           {isRunning ? (
             <span className="board-toolbar__status">Working…</span>
           ) : (

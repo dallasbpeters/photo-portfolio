@@ -25,6 +25,10 @@ import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
 import { cleanGuidePages, type GuidePage } from "./guidePages.js";
 import { cleanGuideSlots, type GuideSlot } from "./guideSlots.js";
 import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
+import {
+  cleanKitDeliverables,
+  type KitDeliverable,
+} from "./kitDeliverables.js";
 import { cleanKitFilm, type KitFilm } from "./kitFilm.js";
 import { cleanKitIcons, type KitIconSet } from "./kitIcons.js";
 import { cleanKitMotion, type KitMotion } from "./kitMotion.js";
@@ -194,6 +198,12 @@ export interface BrandKitDoc {
   /** Another kit whose styles this one follows (kitComponentLink.ts). */
   componentsFrom: string | null;
   /**
+   * Deliverables made on boards, by type: a flyer cover, a poster
+   * (config/kitDeliverables.ts). Optional so documents written before it
+   * read as having none.
+   */
+  deliverables?: KitDeliverable[];
+  /**
    * The brand film, played in the guide's hero (config/kitFilm.ts), or none.
    * Optional so documents written before it read as having none.
    */
@@ -265,6 +275,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   canvasComponentOrder: [],
   componentStyles: [],
   componentsFrom: null,
+  deliverables: [],
   film: null,
   guidelinePages: [],
   guidelines: EMPTY_GUIDELINES,
@@ -387,6 +398,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
       typeof raw.componentsFrom === "string" && UUID.test(raw.componentsFrom)
         ? raw.componentsFrom.toLowerCase()
         : null,
+    deliverables: cleanKitDeliverables(raw.deliverables),
     film: cleanKitFilm(raw.film),
     guidelinePages: cleanGuidePages(raw.guidelinePages),
     guidelines: sanitizeGuidelines(raw.guidelines),
@@ -524,6 +536,7 @@ export const resolveKitDoc = (
       parent.componentStyles
     ),
     componentsFrom: child.componentsFrom ?? parent.componentsFrom,
+    deliverables: child.deliverables ?? [],
     film: child.film ?? parent.film ?? null,
     guidelinePages: child.guidelinePages,
     guidelines: hasGuidelines(child.guidelines)

@@ -215,6 +215,7 @@ function ChecklistBody({ board }: { board?: ChecklistBoard }) {
       board: board
         ? { id: board.id, itemIds: new Set(board.frames.map((f) => f.id)) }
         : undefined,
+      deliverables: kit.resolvedDoc.deliverables,
       parts,
     }
   );

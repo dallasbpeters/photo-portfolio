@@ -104,7 +104,7 @@ export function ProposalChecklist({
   const status = checklistStatus(
     items,
     (kit?.doc.socialPosts ?? []).map((post) => post.platform),
-    { parts }
+    { deliverables: kit?.resolvedDoc.deliverables, parts }
   );
 
   const write = (next: AlignedItem[]) =>
