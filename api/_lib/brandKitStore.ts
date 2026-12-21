@@ -1,11 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import type { BrandKitDoc } from "../../config/brandKit.js";
-import {
-  EMPTY_KIT,
-  inheritedParts,
-  resolveKitDoc,
-  sanitizeKitDoc,
-} from "../../config/brandKit.js";
+import { EMPTY_KIT, sanitizeKitDoc } from "../../config/brandKit.js";
+import { inheritedParts, resolveKitDoc } from "../../config/brandKitInherit.js";
 import {
   withLinkedComponents,
   withLinkedPalette,

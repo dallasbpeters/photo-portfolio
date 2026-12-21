@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_KIT,
-  inheritedParts,
-  MAX_PALETTE,
-  resolveKitDoc,
-  sanitizeKitDoc,
-} from "../../config/brandKit";
+import { EMPTY_KIT, MAX_PALETTE, sanitizeKitDoc } from "../../config/brandKit";
+import { inheritedParts, resolveKitDoc } from "../../config/brandKitInherit";
 import { paletteFromCss } from "../../config/paletteFromCss";
 
 const kit = (over: Partial<typeof EMPTY_KIT> = {}) => ({

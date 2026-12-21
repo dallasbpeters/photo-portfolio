@@ -3,13 +3,15 @@ import PaintBoardIcon from "@hugeicons-pro/core-stroke-standard/PaintBoardIcon";
 import { type ReactNode, useEffect, useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
-  inheritedParts,
   kitPromptText,
   MAX_KIT_NAME,
   MAX_VOICE,
-  resolveKitDoc,
   sanitizeKitDoc,
 } from "../../../config/brandKit.js";
+import {
+  inheritedParts,
+  resolveKitDoc,
+} from "../../../config/brandKitInherit.js";
 import { docsSlugOf } from "../../../config/docsSite.js";
 import { withLinkedPalette } from "../../../config/kitComponentLink.js";
 import { KitFolderButton } from "../../boards/brand/kitSync/KitFolderButton";

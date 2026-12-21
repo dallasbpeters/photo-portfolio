@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_KIT,
-  resolveKitDoc,
-  sanitizeKitDoc,
-} from "../../config/brandKit";
+import { EMPTY_KIT, sanitizeKitDoc } from "../../config/brandKit";
+import { resolveKitDoc } from "../../config/brandKitInherit";
 import {
   cleanKitMotion,
   MAX_MOTION,
