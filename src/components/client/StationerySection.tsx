@@ -18,6 +18,7 @@ import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
+import { MadeSection } from "./MadeSection";
 import {
   canvasLink,
   makeCanvasDesign,
@@ -240,6 +241,7 @@ export function StationerySection({
         kitId={kit.id}
         onOpen={setFilling}
       />
+      <MadeSection kit={kit} own={!designer} stationery />
     </section>
   );
 }
