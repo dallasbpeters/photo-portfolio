@@ -47,7 +47,8 @@ export const useLiveDeliverables = (
   return { error, has: loading ? list.length > 0 : live.length > 0, live };
 };
 
-function Deliverable({ one }: { one: Live }) {
+/** One deliverable, drawn live from its board, or its picture. */
+export function Deliverable({ one }: { one: Live }) {
   const { item } = one;
   if (item.kind === "frame") {
     return (

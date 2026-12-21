@@ -16,9 +16,9 @@ import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
-import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
+import { CanvasDesignTiles, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
-import { MadeSection } from "./MadeSection";
+import { MadeTiles } from "./MadeSection";
 import {
   canvasLink,
   makeCanvasDesign,
@@ -216,91 +216,85 @@ export function StationerySection({
             : "None yet. Make one: it starts with the brand's logo, colors and type."}
         </p>
       ) : null}
-      <Tiles
-        items={designs}
-        kit={kit}
-        note={
-          designer
-            ? "Clients start from these. They change the words, and nothing else."
-            : "Open one to fill in your own copy."
-        }
-        onOpen={(item) => setOpen(designer ? item : copyOf(item))}
-        onRemove={designer ? remove : undefined}
-        title="Designs"
-      />
-      <Tiles
-        items={filled}
-        kit={kit}
-        onOpen={setOpen}
-        onRemove={remove}
-        title={designer ? "Filled in by clients" : "Filled in"}
-      />
-      <CanvasDesigns
-        decks={decks}
-        designer={designer}
-        kitId={kit.id}
-        onOpen={setFilling}
-      />
-      <MadeSection kit={kit} own={!designer} stationery />
+      {designer ? (
+        <p className="client-portal__note">
+          Clients start from these designs. They change the words, and nothing
+          else.
+        </p>
+      ) : null}
+      <ul className="client-portal__grid">
+        <TileItems
+          items={designs}
+          kit={kit}
+          note={designer ? "Design" : undefined}
+          onOpen={(item) => setOpen(designer ? item : copyOf(item))}
+          onRemove={designer ? remove : undefined}
+        />
+        <CanvasDesignTiles
+          decks={decks}
+          designer={designer}
+          kitId={kit.id}
+          onOpen={setFilling}
+        />
+        <MadeTiles kit={kit} own={!designer} />
+        <TileItems
+          items={filled}
+          kit={kit}
+          note={designer ? "Filled in by a client" : "Filled in"}
+          onOpen={setOpen}
+          onRemove={remove}
+        />
+      </ul>
     </section>
   );
 }
 
-/** One group of cards and letterheads; nothing when it is empty. */
-function Tiles({
+/** Cards and letterheads as bare tiles, for the one grid. */
+function TileItems({
   items,
   kit,
   note,
   onOpen,
   onRemove,
-  title,
 }: {
   items: Stationery[];
   kit: BrandKit;
+  /** Said under each, after its kind. */
   note?: string;
   onOpen: (item: Stationery) => void;
   onRemove?: (item: Stationery) => Promise<void>;
-  title: string;
 }) {
-  if (items.length === 0) {
-    return null;
-  }
   return (
     <>
-      <div>
-        <h3 className="client-portal__name">{title}</h3>
-        {note ? <p className="client-portal__note">{note}</p> : null}
-      </div>
-      <ul className="client-portal__grid">
-        {items.map((item) => (
-          <li className="stationery-tile" key={item.id}>
-            <button
-              className="client-portal__tile"
-              onClick={() => onOpen(item)}
-              type="button"
-            >
-              <Thumb item={item} kit={kit} />
-              <span>{item.name}</span>
-            </button>
-            <div className="stationery-tile__foot">
-              <span className="client-portal__note">
-                {KIND_LABELS[item.kind]}
-              </span>
-              {onRemove ? (
-                <Button
-                  aria-label={`Delete ${item.name}`}
-                  onClick={() => void onRemove(item)}
-                  size="icon-sm"
-                  type="button"
-                  variant="ghost"
-                >
-                  <Trash2 size={14} />
-                </Button>
-              ) : null}
-            </div>
-          </li>
-        ))}
-      </ul>
+      {items.map((item) => (
+        <li className="stationery-tile" key={item.id}>
+          <button
+            className="client-portal__tile"
+            onClick={() => onOpen(item)}
+            type="button"
+          >
+            <Thumb item={item} kit={kit} />
+            <span>{item.name}</span>
+          </button>
+          <div className="stationery-tile__foot">
+            <span className="client-portal__note">
+              {KIND_LABELS[item.kind]}
+              {note ? ` · ${note}` : ""}
+            </span>
+            {onRemove ? (
+              <Button
+                aria-label={`Delete ${item.name}`}
+                onClick={() => void onRemove(item)}
+                size="icon-sm"
+                type="button"
+                variant="ghost"
+              >
+                <Trash2 size={14} />
+              </Button>
+            ) : null}
+          </div>
+        </li>
+      ))}
     </>
   );
 }

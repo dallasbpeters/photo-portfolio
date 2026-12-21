@@ -1,6 +1,10 @@
-import { isStationeryDeliverable } from "../../../config/kitDeliverables.js";
+import {
+  deliverableKey,
+  isStationeryDeliverable,
+} from "../../../config/kitDeliverables.js";
 import type { Board } from "../../types";
 import {
+  Deliverable,
   DeliverableGroups,
   useLiveDeliverables,
 } from "../brandGuide/GuideDeliverables";
@@ -70,5 +74,30 @@ export function MadeSection({
     </div>
   ) : (
     <PageLoader label="Loading the designs" />
+  );
+}
+
+/**
+ * The cards and letterheads added to the brand kit from a board, as bare
+ * tiles with their downloads, for the stationery grid.
+ */
+export function MadeTiles({ kit, own }: { kit: BrandKit; own: boolean }) {
+  const picked = madeOf(kit, true);
+  const { live } = useLiveDeliverables(
+    { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
+    own ? clientBoard(kit.id) : boardsApi.get
+  );
+  return (
+    <>
+      {live.map((one) => (
+        <li className="stationery-tile" key={deliverableKey(one)}>
+          <Deliverable one={one} />
+          <div className="stationery-tile__foot">
+            <span className="client-portal__note">{one.label}</span>
+          </div>
+          <DeliverableDownload one={one} />
+        </li>
+      ))}
+    </>
   );
 }

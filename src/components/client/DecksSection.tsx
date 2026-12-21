@@ -133,7 +133,7 @@ function CopiesOnly(props: Parameters<typeof CanvasDesigns>[0]) {
   const any = data?.some((copy) =>
     props.decks.some((deck) => deck.id === copy.deckId)
   );
-  return any ? <CanvasDesigns {...props} copiesOnly /> : null;
+  return any ? <CanvasDesigns {...props} /> : null;
 }
 
 function DeckView({
