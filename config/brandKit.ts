@@ -45,7 +45,7 @@ export const HEX = /^#[0-9a-f]{6}$/i;
 
 export const MAX_PALETTE = 24;
 export const MAX_TYPEFACES = 16;
-export const MAX_LOGOS = 24;
+export const MAX_LOGOS = 80;
 
 /** The same handful an element allows, and for the same reason. */
 export const MAX_ONBRAND = 24;
