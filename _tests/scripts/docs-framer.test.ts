@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  followMoves,
   isIgnored,
   newPage,
   pageFiles,
@@ -154,6 +155,54 @@ describe("planSync", () => {
     });
     expect(plan.missing).toEqual(["Slider.tsx"]);
     expect(plan.updated).toEqual({});
+  });
+
+  it("keeps a page on a file that moved into a folder, with no second page", () => {
+    const plan = planSync({
+      codeFiles: [
+        file("Pretext/Contrast.tsx", "a"),
+        file("Pretext/ColorContrast.tsx", "b"),
+        file("Sliders/Slider.tsx", "new"),
+      ],
+      manifest,
+      pages,
+    });
+    expect(plan.created).toEqual([]);
+    expect(plan.missing).toEqual([]);
+    expect(plan.moved).toEqual([
+      { from: "Slider.tsx", slug: "slider", to: "Sliders/Slider.tsx" },
+    ]);
+    expect(plan.manifest.pages.slider).toEqual(["Sliders/Slider.tsx"]);
+    expect(pageFiles(plan.updated.slider)).toEqual([
+      { name: "Slider.tsx", src: "new" },
+    ]);
+  });
+
+  it("makes a new page when a moved name could be more than one file", () => {
+    const plan = planSync({
+      codeFiles: [
+        file("Pretext/Contrast.tsx", "a"),
+        file("Pretext/ColorContrast.tsx", "b"),
+        file("Sliders/Slider.tsx", "one"),
+        file("Hero/Slider.tsx", "two"),
+      ],
+      manifest,
+      pages,
+    });
+    expect(plan.moved).toEqual([]);
+    expect(plan.missing).toEqual(["Slider.tsx"]);
+    expect(plan.created.map((c) => c.slug)).toEqual(["slider-2", "slider-3"]);
+  });
+});
+
+describe("followMoves", () => {
+  it("leaves a path that is still in the project", () => {
+    const result = followMoves({
+      codeFiles: [file("Slider.tsx", "x"), file("Sliders/Slider.tsx", "y")],
+      manifest,
+    });
+    expect(result.moved).toEqual([]);
+    expect(result.manifest.pages.slider).toEqual(["Slider.tsx"]);
   });
 });
 

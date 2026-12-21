@@ -8,7 +8,8 @@
  *
  * The words, pictures and links on a page are written by hand, and the sync
  * never touches them; it rewrites only the code in each page's widget. A
- * documented file that is gone from Framer is reported, and its page stays.
+ * documented file that is moved into a folder in Framer keeps its page; one
+ * that is gone from Framer is reported, and its page stays.
  *
  * Needs FRAMER_API_KEY, the project's Server API key (Site Settings >
  * General in Framer). The nightly workflow (.github/workflows/docs-framer.yml)
@@ -74,6 +75,10 @@ for (const [slug, page] of Object.entries(plan.updated)) {
   console.log(`Updated the code on framer/${slug}.`);
 }
 
+for (const { from, slug, to } of plan.moved) {
+  console.log(`framer/${slug} now follows ${from}, moved to ${to}.`);
+}
+
 if (plan.created.length > 0) {
   for (const { content, path: filePath, slug } of plan.created) {
     writeFileSync(path.join(DIR, `${slug}.mdx`), content);
@@ -92,6 +97,9 @@ if (plan.created.length > 0) {
     overviewFile,
     withOverviewRows(readFileSync(overviewFile, "utf8"), plan.created)
   );
+}
+
+if (plan.created.length > 0 || plan.moved.length > 0) {
   const pagesJson = Object.entries(plan.manifest.pages)
     .map(
       ([slug, paths]) => `    ${JSON.stringify(slug)}: ${JSON.stringify(paths)}`
@@ -112,6 +120,10 @@ for (const filePath of plan.missing) {
   );
 }
 
-if (Object.keys(plan.updated).length === 0 && plan.created.length === 0) {
+if (
+  Object.keys(plan.updated).length === 0 &&
+  plan.created.length === 0 &&
+  plan.moved.length === 0
+) {
   console.log("The Framer pages already match the project.");
 }
