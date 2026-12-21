@@ -38,6 +38,9 @@ it("downloads a frame as a PDF and a PNG", async () => {
     label: "Letterhead",
   });
   const [pdf, png] = host.querySelectorAll("button");
+  // Each file is made after a lazy import, which can take longer than a
+  // fixed pause in the browser runner; the buttons stay disabled until the
+  // first file is saved, so wait for it before pressing the second.
   await act(async () => {
     pdf?.click();
     await vi.waitFor(() => expect(saved).toHaveBeenCalledTimes(1));

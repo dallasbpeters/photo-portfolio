@@ -1,9 +1,9 @@
 import {
   type BrandKitDoc,
   kitPromptText,
-  resolveKitDoc,
   sanitizeKitDoc,
 } from "../../config/brandKit.js";
+import { resolveKitDoc } from "../../config/brandKitInherit.js";
 import {
   DEFAULT_LOGO_PLACEMENT,
   LOGO_PLACEMENTS,

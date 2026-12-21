@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_KIT,
-  resolveKitDoc,
-  sanitizeKitDoc,
-} from "../../config/brandKit.js";
+import { EMPTY_KIT, sanitizeKitDoc } from "../../config/brandKit.js";
+import { resolveKitDoc } from "../../config/brandKitInherit.js";
 import { createConceptElement } from "../../config/conceptDefaults.js";
 import {
   applyConceptStyle,

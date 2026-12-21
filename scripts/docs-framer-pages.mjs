@@ -241,7 +241,7 @@ export const withOverviewRows = (overview, created) => {
   const heading = "## Added by the nightly sync";
   const rows = created.map(
     (c) =>
-      `| [${titleFor(c.path)}](/framer/${c.slug}) | \`${c.path}\` | New in the Framer project; no write-up yet. |`
+      `| [${c.title ?? titleFor(c.path)}](/framer/${c.slug}) | \`${c.path}\` | New in the Framer project; no write-up yet. |`
   );
   if (overview.includes(heading)) {
     return `${overview.trimEnd()}\n${rows.join("\n")}\n`;
@@ -251,7 +251,7 @@ export const withOverviewRows = (overview, created) => {
     "",
     heading,
     "",
-    "These files showed up in the Framer project after the pages above were written. Each page has the code, ready to copy.",
+    "These files and canvas components showed up in the Framer project after the pages above were written. A code page has the code, ready to copy; a canvas page lists the variants and properties.",
     "",
     "| Component | File | What it does |",
     "| --- | --- | --- |",

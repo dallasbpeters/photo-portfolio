@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_KIT,
-  inheritedParts,
-  resolveKitDoc,
-  sanitizeKitDoc,
-} from "../../config/brandKit";
+import { EMPTY_KIT, sanitizeKitDoc } from "../../config/brandKit";
+import { inheritedParts, resolveKitDoc } from "../../config/brandKitInherit";
 import { cleanKitFilm } from "../../config/kitFilm";
 
 const FILM = "https://blob.example.com/boards/clips/brand-film.mp4";

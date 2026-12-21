@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  EMPTY_KIT,
-  resolveKitDoc,
-  sanitizeKitDoc,
-} from "../../config/brandKit.js";
+import { EMPTY_KIT, sanitizeKitDoc } from "../../config/brandKit.js";
+import { resolveKitDoc } from "../../config/brandKitInherit.js";
 
 describe("public guide switch", () => {
   it("is off unless set to true", () => {
