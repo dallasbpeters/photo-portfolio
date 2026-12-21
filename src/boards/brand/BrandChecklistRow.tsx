@@ -157,7 +157,7 @@ function LinkMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Link "${item.label}"`}
-        className="brand-checklist__link"
+        look="checklistLink"
         disabled={busy}
         title="Link this line to a deliverable, the brand kit, or a frame"
       >

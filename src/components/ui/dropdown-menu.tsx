@@ -17,6 +17,8 @@ function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
 const TRIGGER_LOOKS = {
   /** A word in a review concept that opens a menu (ConceptElements.css). */
   concept: "concept-menu-trigger",
+  /** The link button on a brand checklist line (BrandChecklist.css). */
+  checklistLink: "brand-checklist__link",
 } as const;
 
 function DropdownMenuTrigger({
