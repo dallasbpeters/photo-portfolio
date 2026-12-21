@@ -1,6 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
 import type { ClientDeck, DeckCopy } from "../../../config/clientBrand";
@@ -179,6 +179,12 @@ function Designs({
   designer: boolean;
   onOpen: (opened: Opened) => void;
 }) {
+  const navigate = useNavigate();
+  // The studio opens a design in the canvas editor; anyone else fills it in.
+  const open = (deck: ClientDeck) =>
+    designer && deck.boardId
+      ? navigate(canvasLink(deck.boardId))
+      : onOpen({ deck });
   return (
     <>
       <div>
@@ -194,7 +200,7 @@ function Designs({
           <li className="stationery-tile" key={deck.id}>
             <button
               className="client-portal__tile"
-              onClick={() => onOpen({ deck })}
+              onClick={() => open(deck)}
               type="button"
             >
               <DeckThumb deckId={deck.id} />

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { BoardItem } from "../../types";
 import { LayerBody } from "../creative/ArtboardLayers";
+import { innerSize, layerBoxCss } from "../creative/layerBox";
 import { opacityCss } from "../creative/layerOpacity";
 import { layerBoxStyle } from "../creative/layerShadow";
 import { rotateCss, rotationOf } from "../creative/rotate";
@@ -61,6 +62,7 @@ export function FrameSlide({
                 left: item.x - frame.x,
                 opacity: opacityCss(item),
                 ...layerBoxStyle(item),
+                ...layerBoxCss(item),
                 top: item.y - frame.y,
                 transform: rotateCss(rotationOf(item)),
                 width: item.width,
@@ -68,7 +70,7 @@ export function FrameSlide({
             >
               <LayerBody
                 editing={false}
-                item={item}
+                item={{ ...item, ...innerSize(item, item.width, item.height) }}
                 onDone={noop}
                 onTextChange={noop}
                 textRef={noop}

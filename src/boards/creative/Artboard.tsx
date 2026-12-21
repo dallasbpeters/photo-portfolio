@@ -9,6 +9,7 @@ import { sizedByHand } from "../stack/stackCommands";
 import { GroupOutline, LayerBody } from "./ArtboardLayers";
 import type { Box } from "./creativeModel";
 import { FrameGuides } from "./FrameGuides";
+import { innerSize, layerBoxCss } from "./layerBox";
 import { opacityCss } from "./layerOpacity";
 import { layerBoxStyle } from "./layerShadow";
 import { pickTarget, usePickLevel } from "./pickLevel";
@@ -449,6 +450,7 @@ export function Artboard({
                     left: box.x - frame.x,
                     opacity: opacityCss(item),
                     ...layerBoxStyle(item),
+                    ...layerBoxCss(item),
                     top: box.y - frame.y,
                     transform: rotateCss(angleOf(item)),
                     width: box.width,
@@ -456,7 +458,10 @@ export function Artboard({
                 >
                   <LayerBody
                     editing={editingId === item.id}
-                    item={{ ...shown, height: box.height, width: box.width }}
+                    item={{
+                      ...shown,
+                      ...innerSize(item, box.width, box.height),
+                    }}
                     onDone={() => onEditText(null)}
                     onFit={
                       isLive ? undefined : (patch) => onCommit(item.id, patch)

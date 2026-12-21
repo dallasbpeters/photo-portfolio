@@ -5,6 +5,7 @@ import type { BoardItem } from "../types";
 import { BoardToolBar } from "./BoardToolBar";
 import { openerOf } from "./components/BoardComponentMaker";
 import { useComponentVersion } from "./components/store";
+import { boardItemBoxCss } from "./creative/layerBox";
 import { opacityCss } from "./creative/layerOpacity";
 import { shadowStyle } from "./creative/layerShadow";
 import { useFitText } from "./creative/useFitText";
@@ -415,6 +416,8 @@ export function BoardItemView({
         opacity: opacityCss(item),
         // Its drop shadow, set from the Shadow panel (creative/layerShadow).
         ...shadowStyle(item),
+        // Its border and padding, from the frame editor (creative/layerBox).
+        ...boardItemBoxCss(item),
         // A filter layer lifted over its selected picture lets the picture's
         // handles and bar be used through it.
         pointerEvents: liftOver ? "none" : undefined,

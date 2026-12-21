@@ -13,6 +13,7 @@ import { PageLayersContext } from "../../components/review/pageLayers";
 import { CanvasTriggerContext } from "../../components/review/siteStates";
 import type { BoardItem } from "../../types";
 import { LayerBody } from "../creative/ArtboardLayers";
+import { innerSize, layerBoxCss } from "../creative/layerBox";
 import { opacityCss, opacityOf, withOpacity } from "../creative/layerOpacity";
 import { layerBoxStyle } from "../creative/layerShadow";
 import { rotateCss, rotationOf } from "../creative/rotate";
@@ -174,6 +175,7 @@ export function InstanceLayers({
               left: layer.x - item.x,
               opacity: opacityCss(layer),
               ...layerBoxStyle(layer),
+              ...layerBoxCss(layer),
               top: layer.y - item.y,
               transform: rotateCss(rotationOf(layer)),
               width: layer.width,
@@ -202,7 +204,7 @@ export function InstanceLayers({
               item={
                 wired && layer.kind === "drawing"
                   ? { ...layer, ...withOpacity(layer, 1) }
-                  : layer
+                  : { ...layer, ...innerSize(layer, layer.width, layer.height) }
               }
               onDone={noop}
               onTextChange={noop}

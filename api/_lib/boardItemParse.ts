@@ -5,6 +5,7 @@ import {
   MIN_FONT_SIZE,
   MIN_STORED_SIDE,
 } from "../../config/canvas.js";
+import { cleanItemBox } from "../../config/itemBox.js";
 import { cleanItemShadow } from "../../config/itemShadow.js";
 import { cleanBrowserConfig } from "../../config/nodes/browser.js";
 import { isNodeTypeId } from "../../config/nodeTypes.js";
@@ -272,7 +273,10 @@ export const parseIncomingItem = (raw: unknown): IncomingItem | null => {
   const shadow = cleanItemShadow(
     (o.config as { shadow?: unknown } | null)?.shadow
   );
-  const held = shadow ? { ...(framed ?? {}), shadow } : framed;
+  const shaded = shadow ? { ...(framed ?? {}), shadow } : framed;
+  // Its border and padding (config/itemBox.ts), also kept for every kind.
+  const box = cleanItemBox((o.config as { box?: unknown } | null)?.box);
+  const held = box ? { ...(shaded ?? {}), box } : shaded;
 
   const width = clamp(num(o.width, 320), MIN_STORED_SIDE, MAX_ITEM_SIDE);
   const height = clamp(num(o.height, 240), MIN_STORED_SIDE, MAX_ITEM_SIDE);

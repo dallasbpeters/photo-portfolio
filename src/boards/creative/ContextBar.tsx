@@ -61,6 +61,7 @@ import { Field, num } from "./barFields";
 import { isBrowserLayer } from "./browserWindow";
 import { type Box, layerKind, type Reorder } from "./creativeModel";
 import { ImageControls } from "./ImageControls";
+import { LayerBoxControls } from "./LayerBoxControls";
 import { opacityOf, withOpacity } from "./layerOpacity";
 import { OpacityField } from "./OpacityField";
 import { normalizeAngle, rotationOf } from "./rotate";
@@ -407,6 +408,9 @@ export function ContextBar({
           <ImageControls item={item} onPatch={onPatch} />
           <LayerFilterTool item={item} onPatch={onPatch} />
         </>
+      ) : null}
+      {kind && kind !== "shape" ? (
+        <LayerBoxControls item={item} onPatch={onPatch} />
       ) : null}
       <ShadowTool item={item} onPatch={onPatch} variant="layer" />
       {kind ? (

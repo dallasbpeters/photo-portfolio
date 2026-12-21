@@ -18,7 +18,11 @@ import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
-import { canvasLink, makePdfDesign } from "./makeCanvasDesign";
+import {
+  canvasLink,
+  makeCanvasDesign,
+  makePdfDesign,
+} from "./makeCanvasDesign";
 import { type Draft, StationeryEditor } from "./StationeryEditor";
 import {
   blankStationery,
@@ -61,6 +65,27 @@ export function StationerySection({
   const navigate = useNavigate();
   const picker = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
+
+  // The studio designs a new one on the canvas: every part a layer to move,
+  // size, border and pad. It starts from the brand's own layout.
+  const onCanvas = async (kind: (typeof STATIONERY_KINDS)[number]) => {
+    setReading(true);
+    const wait = toast.loading("Opening it on the canvas…");
+    try {
+      const { boardId, frameId } = await makeCanvasDesign(
+        kit,
+        blankStationery(kind)
+      );
+      toast.success("Opened on the canvas", { id: wait });
+      navigate(canvasLink(boardId, frameId));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not open it", {
+        id: wait,
+      });
+    } finally {
+      setReading(false);
+    }
+  };
 
   // A card or letterhead made elsewhere: each page a frame on the canvas.
   const fromPdf = async (file: File | undefined) => {
@@ -143,8 +168,11 @@ export function StationerySection({
         <div className="client-area__actions">
           {kinds.map((kind) => (
             <Button
+              disabled={reading}
               key={kind}
-              onClick={() => setOpen(blankStationery(kind))}
+              onClick={() =>
+                designer ? void onCanvas(kind) : setOpen(blankStationery(kind))
+              }
               type="button"
             >
               New {KIND_LABELS[kind].toLowerCase()}
