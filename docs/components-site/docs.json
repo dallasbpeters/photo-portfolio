@@ -90,7 +90,18 @@
           "framer/bio-card",
           "framer/card-looks",
           "framer/pricing-card",
-          "framer/wheel-slider"
+          "framer/wheel-slider",
+          "framer/evidence-scene",
+          "framer/stage-cards",
+          "framer/nav-scroll",
+          "framer/scroll-progress-bar",
+          "framer/theme-overrides",
+          "framer/banner",
+          "framer/belief-card",
+          "framer/cms-wheel-slider",
+          "framer/faq-section",
+          "framer/pretext-stages",
+          "framer/section-header"
         ]
       }
     ]

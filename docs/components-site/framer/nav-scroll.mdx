@@ -1,0 +1,66 @@
+---
+title: "Nav Scroll"
+description: "A code override in the viaskai Framer project."
+keywords: ["framer","nav","scroll"]
+---
+
+**File:** `NavScroll.tsx` · **Overrides:** `withMoveUpOnScroll`, `withBannerHeight`
+
+<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the code but no picture or write-up yet.</Note>
+
+## Code
+
+The whole file, `NavScroll.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name":"NavScroll.tsx","src":"import type { ComponentType, CSSProperties } from \"react\"\nimport { useEffect, useRef, useState } from \"react\"\n\n// How far the page scrolls before the nav moves up.\nconst SCROLL_PX = 24\nconst EASE = \"0.35s cubic-bezier(0.4, 0, 0.2, 1)\"\n\nfunction useScrolledPast(px: number) {\n    const [past, setPast] = useState(false)\n    useEffect(() => {\n        if (typeof window === \"undefined\") return\n        let frame = 0\n        const check = () => {\n            frame = 0\n            setPast(window.scrollY > px)\n        }\n        const onScroll = () => {\n            if (!frame) frame = requestAnimationFrame(check)\n        }\n        check()\n        window.addEventListener(\"scroll\", onScroll, { passive: true })\n        return () => {\n            window.removeEventListener(\"scroll\", onScroll)\n            if (frame) cancelAnimationFrame(frame)\n        }\n    }, [px])\n    return past\n}\n\n/**\n * Put this on the Banner inside the nav. It keeps the banner's height in\n * the --nav-banner-h CSS variable, so the nav knows how far to move.\n */\nexport function withBannerHeight(Component): ComponentType {\n    return (props) => {\n        const ref = useRef<HTMLDivElement>(null)\n        useEffect(() => {\n            const el = ref.current\n            if (!el || typeof ResizeObserver === \"undefined\") return\n            const root = document.documentElement\n            const set = () =>\n                root.style.setProperty(\"--nav-banner-h\", el.offsetHeight + \"px\")\n            set()\n            const watch = new ResizeObserver(set)\n            watch.observe(el)\n            return () => {\n                watch.disconnect()\n                root.style.removeProperty(\"--nav-banner-h\")\n            }\n        }, [])\n        return (\n            <div ref={ref} style={{ width: \"100%\" }}>\n                <Component {...props} />\n            </div>\n        )\n    }\n}\n\n/**\n * Put this on the CornerNav instance. Once the page scrolls, the whole nav\n * moves up by the banner's height, so the banner leaves the screen and the\n * navbar sits at the top. It comes back down at the top of the page.\n * It moves with margin, not transform, so the fixed scroll bar inside stays put.\n */\nexport function withMoveUpOnScroll(Component): ComponentType {\n    return (props: { style?: CSSProperties }) => {\n        const up = useScrolledPast(SCROLL_PX)\n        return (\n            <Component\n                {...props}\n                style={{\n                    ...props.style,\n                    marginTop: up ? \"calc(-1 * var(--nav-banner-h, 0px))\" : 0,\n                    transition: \"margin-top \" + EASE,\n                }}\n            />\n        )\n    }\n}\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};

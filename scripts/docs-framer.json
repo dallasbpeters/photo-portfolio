@@ -8,7 +8,7 @@
     "story-particles": ["Pretext/StoryParticles.tsx"],
     "story-chapter": ["Pretext/StoryChapter.tsx"],
     "sky": ["Pretext/Sky.tsx"],
-    "cloud-shader": ["CloudShader.tsx"],
+    "cloud-shader": ["Backgrounds_and_styles/CloudShader.tsx"],
     "plus-pattern": ["Backgrounds_and_styles/CrossBackground.tsx"],
     "typewriter-text": ["Typography/TypewriterText.tsx"],
     "inline-images": ["Pretext/InlineImages.tsx"],
@@ -22,7 +22,7 @@
     "pixel-icon": ["Icons/PixelIcon.tsx"],
     "theme-toggle-button": ["Buttons/ThemeToggleButton.tsx"],
     "animated-avatar": ["Icons/AnimatedAvatar.tsx"],
-    "custom-cursor": ["Circle_Cursor.tsx"],
+    "custom-cursor": ["Utility/Circle_Cursor.tsx"],
     "prompt-contact-form": ["Utility/PromptContactForm.tsx"],
     "contrast": ["Pretext/Contrast.tsx", "Pretext/ColorContrast.tsx"],
     "liquid-carousel": ["Hero_Sections/LiquidCarousel.tsx"],
@@ -32,9 +32,21 @@
     "bio-card": ["Cards/BioCard.tsx"],
     "card-looks": ["Cards/CardLooks.tsx"],
     "pricing-card": ["Cards/PricingCard.tsx"],
-    "wheel-slider": ["Sliders/WheelSlider.tsx"]
+    "wheel-slider": ["Layouts/WheelSlider.tsx"],
+    "evidence-scene": ["Layouts/EvidenceScene.tsx"],
+    "stage-cards": ["Layouts/StageCards.tsx"],
+    "nav-scroll": ["Overrides/NavScroll.tsx"],
+    "scroll-progress-bar": ["Utility/Scroll_progress_bar.tsx"],
+    "theme-overrides": ["Utility/ThemeOverrides.tsx"]
   },
-  "canvas": {},
+  "canvas": {
+    "banner": "iaH7mE7WZ",
+    "belief-card": "akoNLu6wK",
+    "cms-wheel-slider": "vpm5ieNd7",
+    "faq-section": "ujkvWqCOn",
+    "pretext-stages": "C9MXcfU43",
+    "section-header": "IcNzKwpgo"
+  },
   "canvasSkip": {
     "DJzNToz_s": "Footer",
     "BN8URiSXo": "Button",
