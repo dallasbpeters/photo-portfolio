@@ -86,6 +86,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
     label: "No dot on any i",
     type: "checkbox",
   },
+  { default: true, key: "brackets", label: "Brackets", type: "checkbox" },
   {
     default: "",
     key: "before",
@@ -182,7 +183,6 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
     type: "range",
   },
 
-  { default: true, key: "brackets", label: "Brackets", type: "checkbox" },
   {
     default: 9,
     key: "bracketWeight",
