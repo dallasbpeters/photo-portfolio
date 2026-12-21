@@ -1,3 +1,4 @@
+import { LOGO_COMMENT_SECTION } from "../../config/brandLogoSelection.js";
 import { MAX_COMMENT_BODY } from "../../config/comments.js";
 import type { getSql } from "./db.js";
 import { sendEmail } from "./email.js";
@@ -219,13 +220,16 @@ const reply = async (
   let emailed = false;
   if (parent.client_email) {
     const site = getSite();
-    const url = `https://${site.domain}/shared?kit=${encodeURIComponent(kitId)}&section=deliverables`;
+    const isLogoComment = parent.section === LOGO_COMMENT_SECTION;
+    const subject = isLogoComment ? "logo option" : "deliverable";
+    const section = isLogoComment ? "logo-selection" : "deliverables";
+    const url = `https://${site.domain}/shared?kit=${encodeURIComponent(kitId)}&section=${section}`;
     try {
       await sendEmail({
-        html: `<p>Your designer replied to a comment on a deliverable from ${escapeHtml(parent.kit_name)}.</p><blockquote>${escapeHtml(body)}</blockquote><p><a href="${url}">Open your shared brand</a></p>`,
+        html: `<p>Your designer replied to a comment on a ${subject} from ${escapeHtml(parent.kit_name)}.</p><blockquote>${escapeHtml(body)}</blockquote><p><a href="${url}">Open your shared brand</a></p>`,
         replyTo: site.defaultAdminEmail,
-        subject: `A reply on a deliverable from ${parent.kit_name}`,
-        text: `Your designer replied to a comment on a deliverable from ${parent.kit_name}.\n\n${body}\n\nOpen your shared brand: ${url}`,
+        subject: `A reply on a ${subject} from ${parent.kit_name}`,
+        text: `Your designer replied to a comment on a ${subject} from ${parent.kit_name}.\n\n${body}\n\nOpen your shared brand: ${url}`,
         to: parent.client_email,
       });
       emailed = true;
