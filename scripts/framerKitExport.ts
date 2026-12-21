@@ -203,6 +203,10 @@ const controlOf = (
   if (type.includes("=>")) {
     return `{ type: ControlType.EventHandler, ${about} }`;
   }
+  if (prop === "src" && type.startsWith("string")) {
+    // An image control, so a CMS image field can fill it; it gives the address.
+    return `{ type: ControlType.Image, title: ${title}, ${about} }`;
+  }
   if (NODE_TYPES.has(type)) {
     // Words typed in the panel; a layer cannot be passed where words go.
     return typeof fallback === "string" || fallback === undefined
@@ -214,7 +218,7 @@ const controlOf = (
     return `{ type: ControlType.Enum, title: ${title}, options: ${literal(options)}, optionTitles: ${literal(options.map(titleOf))}${start}, ${about} }`;
   }
   if (type === "string[]") {
-    return `{ type: ControlType.Array, title: ${title}, control: { type: ControlType.String, description: "One of them." }${
+    return `{ type: ControlType.Array, title: ${title}, control: { type: ControlType.String }${
       Array.isArray(fallback) ? start : ""
     }, ${about} }`;
   }
@@ -251,6 +255,34 @@ const DESCRIPTIONS: Record<string, string> = {
 function descriptionOf(prop: string): string {
   return DESCRIPTIONS[prop] ?? `Its ${titleOf(prop).toLowerCase()}.`;
 }
+
+/** The ending of a list prop's box of lines: `tabs` has `tabsLines`. */
+const LINES = "Lines";
+
+/** A list prop's box of lines: one item a line, for a CMS field to fill. */
+const linesControl = (prop: string): string =>
+  `{ type: ControlType.String, title: ${literal(`${titleOf(prop)} (Lines)`)}, defaultValue: "", displayTextArea: true, description: "One per line, for a CMS field. When it has words, they are used instead of the list." }`;
+
+/** The list props that have a control: each gets a box of lines beside it. */
+const listsOf = (tsx: string, controls: string[]): string[] =>
+  propsOf(tsx)
+    .filter(
+      ([prop, type]) =>
+        type === "string[]" &&
+        controls.some((line) => line.startsWith(`    ${prop}: `))
+    )
+    .map(([prop]) => prop);
+
+/** The wrapper's lines that put a filled box of lines in place of its list. */
+const listLines = (lists: string[]): string =>
+  lists.length
+    ? `    // A CMS field fills the box of lines; when it has words, they win.\n${lists
+        .map(
+          (prop) =>
+            `    if (typeof props.${prop}${LINES} === "string" && props.${prop}${LINES}.trim()) inner.${prop} = props.${prop}${LINES}.split("\\n").map((line: string) => line.trim()).filter(Boolean)`
+        )
+        .join("\n")}\n`
+    : "";
 
 /** The control that carries a component's words: `children` is Framer's. */
 const TEXT_PROP = "text";
@@ -333,6 +365,11 @@ const framerCode = (
       hasText ||= prop === "children";
     }
   }
+  // Each list's box of lines, a CMS field can fill.
+  const lists = listsOf(native, controls);
+  controls.push(
+    ...lists.map((prop) => `    ${prop}${LINES}: ${linesControl(prop)},`)
+  );
   const plain = inlined.tsx
     .replace(CSS_IMPORT, "")
     .replace(TYPE_REACT, "")
@@ -388,7 +425,7 @@ export default function ${source.name}Framer(props: any) {
     let as: any
     // Props the wrapper gives the component itself: an icon made here.
     const inner: any = {}
-${hasText ? `    // The words, from the Text control: Framer holds \`children\` for itself.\n    inner.children = props.${TEXT_PROP} === undefined ? undefined : props.${TEXT_PROP}\n` : ""}${drawn.length ? `    // Framer gives an empty control "", not nothing: the kit's own start\n    // would be gone, and an accordion would open onto nothing.\n${drawn.map((prop) => `    if (props.${prop} === "") inner.${prop} = undefined`).join("\n")}\n` : ""}${look.lines.map((line) => `    ${line}`).join("\n")}
+${hasText ? `    // The words, from the Text control: Framer holds \`children\` for itself.\n    inner.children = props.${TEXT_PROP} === undefined ? undefined : props.${TEXT_PROP}\n` : ""}${drawn.length ? `    // Framer gives an empty control "", not nothing: the kit's own start\n    // would be gone, and an accordion would open onto nothing.\n${drawn.map((prop) => `    if (props.${prop} === "") inner.${prop} = undefined`).join("\n")}\n` : ""}${listLines(lists)}${look.lines.map((line) => `    ${line}`).join("\n")}
     return (
         <KitOverride.Provider value={{ as, attrs, hover, style }}>
             {KIT_CSS.trim() ? <style>{KIT_CSS}</style> : null}
