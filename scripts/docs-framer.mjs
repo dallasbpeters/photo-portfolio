@@ -99,11 +99,12 @@ if (plan.created.length > 0) {
   );
 }
 
+/** `["a", "b"]` as the formatter writes it, with a space after each comma. */
+const quoted = (paths) => paths.map((p) => JSON.stringify(p)).join(", ");
+
 if (plan.created.length > 0 || plan.moved.length > 0) {
   const pagesJson = Object.entries(plan.manifest.pages)
-    .map(
-      ([slug, paths]) => `    ${JSON.stringify(slug)}: ${JSON.stringify(paths)}`
-    )
+    .map(([slug, paths]) => `    ${JSON.stringify(slug)}: [${quoted(paths)}]`)
     .join(",\n");
   const ignoreJson = plan.manifest.ignore
     .map((pattern) => `    ${JSON.stringify(pattern)}`)

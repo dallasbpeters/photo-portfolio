@@ -128,7 +128,11 @@ function PartGroup({
         >
           {KIT_PARTS[part]}
           {current?.kind === "kit" && current.part === part ? (
-            <Check aria-label="Linked" className="brand-checklist__linked" size={12} />
+            <Check
+              aria-label="Linked"
+              className="brand-checklist__linked"
+              size={12}
+            />
           ) : null}
         </DropdownMenuItem>
       ))}
@@ -157,8 +161,8 @@ function LinkMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Link "${item.label}"`}
-        look="checklistLink"
         disabled={busy}
+        look="checklistLink"
         title="Link this line to a deliverable, the brand kit, or a frame"
       >
         <Link2 aria-hidden size={12} />

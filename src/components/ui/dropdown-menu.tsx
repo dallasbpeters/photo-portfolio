@@ -15,10 +15,10 @@ function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
 
 /** Trigger looks drawn here rather than at each call site (@shadcn/lint no-restyle). */
 const TRIGGER_LOOKS = {
-  /** A word in a review concept that opens a menu (ConceptElements.css). */
-  concept: "concept-menu-trigger",
   /** The link button on a brand checklist line (BrandChecklist.css). */
   checklistLink: "brand-checklist__link",
+  /** A word in a review concept that opens a menu (ConceptElements.css). */
+  concept: "concept-menu-trigger",
 } as const;
 
 function DropdownMenuTrigger({

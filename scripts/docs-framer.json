@@ -24,7 +24,7 @@
     "animated-avatar": ["Icons/AnimatedAvatar.tsx"],
     "custom-cursor": ["Circle_Cursor.tsx"],
     "prompt-contact-form": ["Utility/PromptContactForm.tsx"],
-    "contrast": ["Pretext/Contrast.tsx","Pretext/ColorContrast.tsx"],
+    "contrast": ["Pretext/Contrast.tsx", "Pretext/ColorContrast.tsx"],
     "liquid-carousel": ["Hero_Sections/LiquidCarousel.tsx"],
     "prompt-composer": ["Utility/PromptComposer.tsx"],
     "flip-card": ["Cards/FlipCard.tsx"],
