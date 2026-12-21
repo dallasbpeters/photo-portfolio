@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
 import {
@@ -17,6 +18,7 @@ import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
+import { canvasLink, makePdfDesign } from "./makeCanvasDesign";
 import { type Draft, StationeryEditor } from "./StationeryEditor";
 import {
   blankStationery,
@@ -56,6 +58,29 @@ export function StationerySection({
   const [open, setOpen] = useState<Draft | null>(null);
   const [filling, setFilling] = useState<Opened | null>(null);
   const copies = useCopies(kit.id);
+  const navigate = useNavigate();
+  const picker = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
+
+  // A card or letterhead made elsewhere: each page a frame on the canvas.
+  const fromPdf = async (file: File | undefined) => {
+    if (!file) {
+      return;
+    }
+    setReading(true);
+    const wait = toast.loading("Reading the PDF…");
+    try {
+      const { boardId, frameId } = await makePdfDesign(kit, file);
+      toast.success("Opened on the canvas", { id: wait });
+      navigate(canvasLink(boardId, frameId));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not read that PDF", {
+        id: wait,
+      });
+    } finally {
+      setReading(false);
+    }
+  };
   const { data, error, mutate } = useSWR(["client-stationery", kit.id], () =>
     clientBrandsApi.stationery(kit.id)
   );
@@ -125,6 +150,29 @@ export function StationerySection({
               New {KIND_LABELS[kind].toLowerCase()}
             </Button>
           ))}
+          {designer ? (
+            <>
+              <Button
+                disabled={reading}
+                onClick={() => picker.current?.click()}
+                title="A card or letterhead made elsewhere: each page opens on the canvas, its words editable"
+                type="button"
+              >
+                Upload a PDF
+              </Button>
+              <input
+                accept="application/pdf,.pdf"
+                aria-label="PDF of a card or letterhead"
+                hidden
+                onChange={(e) => {
+                  void fromPdf(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+                ref={picker}
+                type="file"
+              />
+            </>
+          ) : null}
         </div>
       </header>
       {error ? (

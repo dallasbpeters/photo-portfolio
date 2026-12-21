@@ -15,6 +15,7 @@ import { brandSharingApi } from "../../services/clientBrandsApi";
 import { boardsApi, portfolioService } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { openToClients } from "./deckWords";
+import { kindOfPage, pageComposition, readPdf } from "./pdfDesign";
 import type { Draft } from "./StationeryEditor";
 import {
   brandOf,
@@ -33,6 +34,7 @@ import {
  */
 
 const GAP = 200;
+const PDF_EXT = /\.pdf$/i;
 
 /** What a client is asked for on each side, by the job of the line. */
 const SHARED = { contact: "Contact lines", handle: "Website" };
@@ -97,3 +99,53 @@ export const canvasLink = (boardId: string, frameId?: string | null): string =>
   `/admin/boards/${encodeURIComponent(boardId)}${
     frameId ? `?frame=${encodeURIComponent(frameId)}` : ""
   }`;
+
+/**
+ * A card or letterhead brought in as a PDF: a board with a frame for each
+ * page, its words text layers, and the rest SVG layers (pdfDesign.ts). Like
+ * a design moved to the canvas, its words are opened for clients.
+ */
+export const makePdfDesign = async (
+  kit: BrandKit,
+  file: File
+): Promise<{ boardId: string; frameId: string | null }> => {
+  const pages = await readPdf(await file.arrayBuffer());
+  const [front] = pages;
+  if (!front) {
+    throw new Error("That PDF has no pages.");
+  }
+  const kind = kindOfPage(front);
+  const sides = STATIONERY_SIDES[kind];
+  const name =
+    file.name.replace(PDF_EXT, "").trim() || `${kit.name} ${KIND_LABELS[kind]}`;
+  const items: BoardItem[] = [];
+  let x = 0;
+  let first: string | null = null;
+  for (const [i, page] of pages.entries()) {
+    const side = sides[i];
+    const label = side ? (SIDES[side]?.label ?? side) : `Page ${i + 1}`;
+    // biome-ignore lint/performance/noAwaitInLoops: a page at a time, each uploading its drawings
+    const made = await pageComposition({
+      page,
+      title: `${name} · ${label}`,
+      typefaces: kit.resolvedDoc.typefaces,
+      upload,
+    });
+    const placed = compositionOnBoard(
+      {
+        ...made,
+        items: openToClients(made.items, side ? LABELS[side] : undefined),
+      },
+      { x, y: 0 },
+      items
+    );
+    first ??= placed[0]?.id ?? null;
+    items.push(...placed);
+    x += made.width + GAP;
+  }
+  const board = await boardsApi.create(name);
+  await boardsApi.update(board.id, { items });
+  await brandSharingApi.addDeck(kit.id, board.id, name, kind);
+  rememberBrand(board.id, kit.id);
+  return { boardId: board.id, frameId: first };
+};

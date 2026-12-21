@@ -163,6 +163,11 @@ export default defineConfig(({ mode }) => {
        */
       devSourcemap: true,
     },
+    optimizeDeps: {
+      // The PDF reader finds its WebAssembly file beside its own script;
+      // pre-bundled, it would look in the wrong folder.
+      exclude: ["mupdf"],
+    },
     plugins: [
       react(),
       tailwindcss(),

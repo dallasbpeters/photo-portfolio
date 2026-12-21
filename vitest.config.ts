@@ -44,6 +44,8 @@ export default defineConfig({
    * any test does; it only stops the ground moving under them.
    */
   optimizeDeps: {
+    // The PDF reader finds its WebAssembly file beside its own script.
+    exclude: ["mupdf"],
     // Everything a test pulls in, named up front. A dependency Vite only
     // discovers mid-run makes it re-bundle and reload the browser, and the
     // tests loading at that moment fail with "Failed to fetch dynamically
