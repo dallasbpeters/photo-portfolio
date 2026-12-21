@@ -24,6 +24,7 @@ import {
 } from "../../db/clientBrandsSchema.js";
 import { recipeMembers } from "../../db/clientRecipesSchema.js";
 import { addMadePicture, filesOf, moveFiles } from "./brandBoard.js";
+import { kitCommentAction, listKitComments } from "./brandKitComments.js";
 import { loadKit } from "./brandKitStore.js";
 import type { Answer } from "./clientPortal.js";
 import { type Db, UUID } from "./clientRecipeStore.js";
@@ -524,6 +525,9 @@ const answerGet = async (
       return await brandPart(sqlOf, db, user, req.query);
     case "deck":
       return await deckBoard(sqlOf, db, user, text(req.query.id));
+    case "brand-comments": {
+      return await deliverableComments(sqlOf, db, user, text(req.query.kit));
+    }
     // The admin previewing a brand sees its clients' recipes; a client's
     // own list is the portal's (clientPortal.ts).
     case "recipes":
@@ -533,6 +537,54 @@ const answerGet = async (
     default:
       return null;
   }
+};
+
+const deliverableComments = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  kitId: string
+): Promise<Answer> => {
+  if (!(await mayOpen(db, user, kitId))) {
+    return NOT_SHARED;
+  }
+  return {
+    body: await listKitComments(
+      sqlOf,
+      kitId,
+      "deliverable",
+      [],
+      user.role === "admin" ? null : user.userId
+    ),
+    status: 200,
+  };
+};
+
+const addDeliverableComment = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const kitId = text(body.kitId);
+  if (!(await mayOpen(db, user, kitId))) {
+    return NOT_SHARED;
+  }
+  if (user.role === "admin") {
+    return refuse(403, "Only the client can start a deliverable comment");
+  }
+  return await kitCommentAction(
+    sqlOf,
+    kitId,
+    {
+      anchor: body.anchor,
+      body: body.body,
+      comment: "add",
+      section: "deliverable",
+    },
+    user.email,
+    user.userId
+  );
 };
 
 const answerFor = async (
@@ -550,6 +602,9 @@ const answerFor = async (
     body.action === "portal.logoComment"
   ) {
     return await logoAction(sqlOf, db, user, body);
+  }
+  if (body.action === "portal.brandComment") {
+    return await addDeliverableComment(sqlOf, db, user, body);
   }
   if (body.action === "portal.stationerySave") {
     return await saveStationery(db, user, body);

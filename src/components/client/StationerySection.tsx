@@ -18,6 +18,7 @@ import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { CanvasDesignTiles, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
+import { DeliverableComments } from "./DeliverableComments";
 import { MadeTiles } from "./MadeSection";
 import {
   canvasLink,
@@ -224,8 +225,10 @@ export function StationerySection({
       ) : null}
       <ul className="client-portal__grid">
         <TileItems
+          canReply={designer}
           items={designs}
           kit={kit}
+          kitId={kit.id}
           note={designer ? "Design" : undefined}
           onOpen={(item) => setOpen(designer ? item : copyOf(item))}
           onRemove={designer ? remove : undefined}
@@ -238,8 +241,10 @@ export function StationerySection({
         />
         <MadeTiles kit={kit} own={!designer} />
         <TileItems
+          canReply={designer}
           items={filled}
           kit={kit}
+          kitId={kit.id}
           note={designer ? "Filled in by a client" : "Filled in"}
           onOpen={setOpen}
           onRemove={remove}
@@ -252,12 +257,16 @@ export function StationerySection({
 /** Cards and letterheads as bare tiles, for the one grid. */
 function TileItems({
   items,
+  canReply,
+  kitId,
   kit,
   note,
   onOpen,
   onRemove,
 }: {
   items: Stationery[];
+  canReply: boolean;
+  kitId: string;
   kit: BrandKit;
   /** Said under each, after its kind. */
   note?: string;
@@ -293,6 +302,11 @@ function TileItems({
               </Button>
             ) : null}
           </div>
+          <DeliverableComments
+            anchor={`stationery:${item.id}`}
+            canReply={canReply}
+            kitId={kitId}
+          />
         </li>
       ))}
     </>

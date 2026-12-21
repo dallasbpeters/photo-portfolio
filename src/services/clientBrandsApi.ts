@@ -10,7 +10,7 @@ import type {
   Stationery,
 } from "../../config/clientBrand";
 import type { Board } from "../types";
-import type { BrandKit } from "./brandKitService";
+import type { BrandKit, BrandKitComment } from "./brandKitService";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 import type { ShareEmail } from "./sharingService";
 
@@ -44,6 +44,14 @@ const sharingPath = (kitId: string): string =>
 
 /** The client's side. */
 export const clientBrandsApi = {
+  /** Adds a new comment thread to one shared deliverable. */
+  commentOnDeliverable: (kitId: string, anchor: string, body: string) =>
+    call<{ id: string }>("collections", "Could not save your comment", {
+      action: "portal.brandComment",
+      anchor,
+      body,
+      kitId,
+    }),
   /** The words clients put in the brand's canvas designs. */
   copies: (kitId: string) =>
     call<DeckCopy[]>(brandPath(kitId, "&copies=1"), "Could not load them"),
@@ -64,6 +72,12 @@ export const clientBrandsApi = {
       id,
       kitId,
     }),
+  /** The client's comments and replies on one shared deliverable. */
+  deliverableComments: (kitId: string) =>
+    call<BrandKitComment[]>(
+      `collections?portal=brand-comments&kit=${encodeURIComponent(kitId)}`,
+      "Could not load the comments"
+    ),
   designMd: async (kitId: string): Promise<string> =>
     (
       await call<{ markdown: string }>(

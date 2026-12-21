@@ -26,6 +26,7 @@ import {
 import { ClientSocialDesk } from "../socialPosts/ClientSocialDesk";
 import { Button } from "../ui/button";
 import { PageLoader } from "../ui/PageLoader";
+import { DeliverableComments } from "./DeliverableComments";
 import { downloadHref } from "./downloadHref";
 import "../brandGuide/GuideSocialPosts.css";
 import "../socialPosts/SocialPosting.css";
@@ -220,6 +221,11 @@ export function SocialSection({
                 <span className="client-social__pack-facts">
                   {pack.count} sizes · {made(pack.createdAt)}
                 </span>
+                <DeliverableComments
+                  anchor={`pack:${pack.token}`}
+                  canReply={!own}
+                  kitId={kit.id}
+                />
                 <span className="client-area__actions">
                   <Link
                     className="client-social__link"
@@ -239,6 +245,23 @@ export function SocialSection({
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+      {posts.length > 0 ? (
+        <div className="client-area__block">
+          <h3 className="client-portal__name">Comments on posts</h3>
+          {posts.map((post) => (
+            <div key={postKey(post)}>
+              <p className="client-portal__note">
+                {post.platform} · {post.caption || "Untitled post"}
+              </p>
+              <DeliverableComments
+                anchor={`${post.boardId}:${post.frameId}`}
+                canReply={!own}
+                kitId={kit.id}
+              />
+            </div>
+          ))}
         </div>
       ) : null}
     </section>

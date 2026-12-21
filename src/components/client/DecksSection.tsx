@@ -16,6 +16,7 @@ import { Button } from "../ui/button";
 import { AddCanvasAsDeck, ImportDeckButton } from "./AddDeck";
 import { CanvasDesigns, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
+import { DeliverableComments } from "./DeliverableComments";
 import { openCount } from "./deckWords";
 import { canvasLink } from "./makeCanvasDesign";
 import { useDeckDownload } from "./useDeckDownload";
@@ -114,6 +115,7 @@ export function DecksSection({
           deck={deck}
           designer={designer}
           key={deck.id}
+          kitId={kitId}
           onFill={() => setFilling({ deck })}
         />
       ))}
@@ -139,10 +141,12 @@ function CopiesOnly(props: Parameters<typeof CanvasDesigns>[0]) {
 function DeckView({
   deck,
   designer,
+  kitId,
   onFill,
 }: {
   deck: ClientDeck;
   designer: boolean;
+  kitId: string;
   onFill: () => void;
 }) {
   const [playing, setPlaying] = useState(false);
@@ -220,6 +224,11 @@ function DeckView({
               }}
             >
               <FrameSlide frame={slide.frame} layers={slide.layers} />
+              <DeliverableComments
+                anchor={`${deck.boardId}:${slide.frame.id}`}
+                canReply={designer}
+                kitId={kitId}
+              />
             </li>
           ) : null
         )}

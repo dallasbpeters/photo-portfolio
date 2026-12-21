@@ -13,6 +13,7 @@ import type { BrandKit } from "../../services/brandKitService";
 import { fetchGuidePart } from "../../services/guideReader";
 import { boardsApi, readPageError } from "../../services/portfolioService";
 import { PageLoader } from "../ui/PageLoader";
+import { DeliverableComments } from "./DeliverableComments";
 import { DeliverableDownload } from "./DeliverableDownload";
 
 /**
@@ -68,7 +69,16 @@ export function MadeSection({
   return live.length > 0 ? (
     <div className="client-made">
       <DeliverableGroups
-        actions={(one) => <DeliverableDownload one={one} />}
+        actions={(one) => (
+          <>
+            <DeliverableDownload one={one} />
+            <DeliverableComments
+              anchor={deliverableKey(one)}
+              canReply={!own}
+              kitId={kit.id}
+            />
+          </>
+        )}
         live={live}
       />
     </div>
@@ -96,6 +106,11 @@ export function MadeTiles({ kit, own }: { kit: BrandKit; own: boolean }) {
             <span className="client-portal__note">{one.label}</span>
           </div>
           <DeliverableDownload one={one} />
+          <DeliverableComments
+            anchor={deliverableKey(one)}
+            canReply={!own}
+            kitId={kit.id}
+          />
         </li>
       ))}
     </>

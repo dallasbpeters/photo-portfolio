@@ -96,22 +96,24 @@ function CommentRow({
 }) {
   // A logo comment's anchor is an option's id, not a place in the guide.
   const isLogoComment = comment.section === LOGO_COMMENT_SECTION;
+  const isDeliverableComment = comment.section === "deliverable";
+  let href = `${adminGuidePath(comment.kitId)}#${comment.anchor}`;
+  let linkLabel = "Open the section in the guide";
+  if (isLogoComment) {
+    href = `/shared?kit=${encodeURIComponent(comment.kitId)}&section=logo-selection`;
+    linkLabel = "Open the logo selection";
+  } else if (isDeliverableComment) {
+    href = `/shared?kit=${encodeURIComponent(comment.kitId)}&section=deliverables`;
+    linkLabel = "Open the deliverables";
+  }
   return (
     <AdminListRow
       actions={
         <>
           <AdminRowAction
-            href={
-              isLogoComment
-                ? `/shared?kit=${encodeURIComponent(comment.kitId)}&section=logo-selection`
-                : `${adminGuidePath(comment.kitId)}#${comment.anchor}`
-            }
+            href={href}
             icon={LinkSquare02Icon}
-            label={
-              isLogoComment
-                ? "Open the logo selection"
-                : "Open the section in the guide"
-            }
+            label={linkLabel}
           />
           <AdminRowAction
             icon={comment.resolved ? UndoIcon : Tick02Icon}
@@ -184,8 +186,11 @@ export function CommentsPanel() {
 
   const act: Act = async (kitId, action) => {
     try {
-      await brandKitsApi.comment(kitId, action);
+      const result = await brandKitsApi.comment(kitId, action);
       await load();
+      if (action.comment === "reply" && result.emailed === false) {
+        toast.error("Reply saved, but the email could not be sent");
+      }
       return true;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't save that");
@@ -242,8 +247,8 @@ export function CommentsPanel() {
       title="Comments"
     >
       <AdminListNote>
-        Comments left on brand guide sections. Only people signed in to the
-        admin see them; the guide itself never shows them.
+        Client comments on brand guide sections and deliverables. Reply here;
+        replies are emailed to the client and shown beside the design.
       </AdminListNote>
       {open.length > 0 ? (
         rows(open)

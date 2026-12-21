@@ -37,9 +37,9 @@ export interface BrandKit {
   versionId: string | null;
 }
 
-/** A comment on one section of a kit's guide. See api/_lib/brandKitComments.ts. */
+/** A comment on a guide section or a shared deliverable. */
 export interface BrandKitComment {
-  /** The section's id on the guide page, to link back to it. */
+  /** A guide section id or the deliverable's stable key. */
   anchor: string;
   author: string;
   body: string;
@@ -47,10 +47,10 @@ export interface BrandKitComment {
   id: string;
   kitId: string;
   kitName: string;
-  /** The comment this answers; null for a comment left on the guide. */
+  /** The comment this answers; null for a top-level comment. */
   parentId: string | null;
   resolved: boolean;
-  /** The section's title, as the guide shows it. */
+  /** The guide section title, or "deliverable". */
   section: string;
 }
 
@@ -89,7 +89,10 @@ export const brandKitsApi = {
   },
   /** `parentId` makes it a sub-brand. One level only — see patch 032. */
   /** Adds, answers, resolves or deletes a comment on the kit's guide. */
-  comment: async (id: string, action: BrandKitCommentAction): Promise<void> => {
+  comment: async (
+    id: string,
+    action: BrandKitCommentAction
+  ): Promise<{ emailed?: boolean }> => {
     const res = await fetch(`${apiBase()}/api/brand-kits/${id}`, {
       body: JSON.stringify(action),
       headers: jsonHeaders(),
@@ -98,6 +101,7 @@ export const brandKitsApi = {
     if (!res.ok) {
       throw new Error(await readPageError(res, "Couldn't save the comment"));
     }
+    return (await res.json()) as { emailed?: boolean };
   },
 
   /** Every kit's guide comments and replies, oldest first. */

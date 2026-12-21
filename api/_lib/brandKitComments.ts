@@ -1,6 +1,8 @@
 import { MAX_COMMENT_BODY } from "../../config/comments.js";
 import type { getSql } from "./db.js";
+import { sendEmail } from "./email.js";
 import { notify } from "./notify.js";
+import { getSite } from "./site.js";
 import { toIso } from "./timestamps.js";
 
 /**
@@ -62,6 +64,19 @@ const toDto = (row: Row): BrandKitCommentDto => ({
 const text = (value: unknown, max: number): string =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
+const escapeHtml = (value: string): string =>
+  value.replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "'": "&#39;",
+        '"': "&quot;",
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+      })[char] ?? char
+  );
+
 /** "dallas.peters@x.com" → "Dallas Peters": a name to sign the comment with. */
 export const authorOf = (email: string): string =>
   (email.split("@")[0] ?? email)
@@ -105,7 +120,7 @@ export const listKitComments = async (
     LEFT JOIN brand_kit_comments asked ON asked.id = c.parent_id
     WHERE c.kit_id = ${kitId}::uuid
       AND c.section = ${section}
-      AND c.anchor = ANY(${anchors}::text[])
+      AND (${anchors.length === 0} OR c.anchor = ANY(${anchors}::text[]))
       AND (
         ${ownerId}::uuid IS NULL
         OR COALESCE(asked.user_id, c.user_id) = ${ownerId}::uuid
@@ -173,7 +188,24 @@ const reply = async (
   if (!body) {
     return { body: { error: "Write a reply first" }, status: 400 };
   }
-  const rows = (await sql`
+  const [parent] = (await sql`
+    SELECT c.id, c.anchor, c.section, k.name AS kit_name, u.email AS client_email
+    FROM brand_kit_comments c
+    JOIN brand_kits k ON k.id = c.kit_id
+    LEFT JOIN users u ON u.id = c.user_id
+    WHERE c.id = ${parentId} AND c.kit_id = ${kitId} AND c.parent_id IS NULL
+    LIMIT 1
+  `) as {
+    anchor: string;
+    client_email: string | null;
+    id: string;
+    kit_name: string;
+    section: string;
+  }[];
+  if (!parent) {
+    return { body: { error: "Comment not found" }, status: 404 };
+  }
+  const [made] = (await sql`
     INSERT INTO brand_kit_comments
       (kit_id, parent_id, section, anchor, author, body)
     SELECT kit_id, id, section, anchor, ${authorOf(email)}, ${body}
@@ -181,9 +213,27 @@ const reply = async (
     WHERE id = ${parentId} AND kit_id = ${kitId} AND parent_id IS NULL
     RETURNING id
   `) as { id: string }[];
-  return rows[0]
-    ? { body: { id: rows[0].id }, status: 201 }
-    : { body: { error: "Comment not found" }, status: 404 };
+  if (!made) {
+    return { body: { error: "Comment not found" }, status: 404 };
+  }
+  let emailed = false;
+  if (parent.client_email) {
+    const site = getSite();
+    const url = `https://${site.domain}/shared?kit=${encodeURIComponent(kitId)}&section=deliverables`;
+    try {
+      await sendEmail({
+        html: `<p>Your designer replied to a comment on a deliverable from ${escapeHtml(parent.kit_name)}.</p><blockquote>${escapeHtml(body)}</blockquote><p><a href="${url}">Open your shared brand</a></p>`,
+        replyTo: site.defaultAdminEmail,
+        subject: `A reply on a deliverable from ${parent.kit_name}`,
+        text: `Your designer replied to a comment on a deliverable from ${parent.kit_name}.\n\n${body}\n\nOpen your shared brand: ${url}`,
+        to: parent.client_email,
+      });
+      emailed = true;
+    } catch (error) {
+      console.error("Deliverable reply email failed", error);
+    }
+  }
+  return { body: { emailed, id: made.id }, status: 201 };
 };
 
 /**
