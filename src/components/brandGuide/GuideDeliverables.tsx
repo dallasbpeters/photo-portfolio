@@ -8,7 +8,7 @@ import { FrameSlide } from "../../boards/present/FrameSlide";
 import { imageOf } from "../../boards/tools/itemContext";
 import type { BrandKit } from "../../services/brandKitService";
 import { readPostBoard } from "../../services/socialPostService";
-import type { BoardItem } from "../../types";
+import type { Board, BoardItem } from "../../types";
 import { GuideSectionHead } from "./GuideShell";
 import { layersFor } from "./guidePages";
 import "./GuideDeliverables.css";
@@ -25,12 +25,16 @@ interface Live extends KitDeliverable {
 }
 
 /** The boards the deliverables are on, read once each, kept fresh. */
-export const useLiveDeliverables = (kit: BrandKit | null | undefined) => {
+export const useLiveDeliverables = (
+  kit: BrandKit | null | undefined,
+  /** How a board is read: the guide's way by default (readPostBoard). */
+  read: (boardId: string) => Promise<Board> = readPostBoard
+) => {
   const list = kit?.resolvedDoc.deliverables ?? [];
   const ids = [...new Set(list.map((d) => d.boardId))];
   const { data, error } = useSWR(
     ids.length ? ["guide-deliverables", ...ids] : null,
-    () => Promise.all(ids.map((id) => readPostBoard(id))),
+    () => Promise.all(ids.map((id) => read(id))),
     { refreshInterval: 10_000, revalidateOnFocus: true }
   );
   const live = list.flatMap((d): Live[] => {
@@ -70,18 +74,10 @@ function Deliverable({ one }: { one: Live }) {
   ) : null;
 }
 
-export function GuideDeliverables({ kit }: { kit: BrandKit }) {
-  const { error, has, live } = useLiveDeliverables(kit);
-  if (!has) {
-    return null;
-  }
+/** The deliverables by type, each as it is on its board now. */
+export function DeliverableGroups({ live }: { live: Live[] }) {
   return (
-    <section className="guide-sec" id="deliverables">
-      <GuideSectionHead
-        intro="What the brand looks like at work: each made on a board, and shown here as it is now."
-        title="Deliverables"
-      />
-      {error ? <p role="status">Couldn’t load their boards.</p> : null}
+    <>
       {byType(live).map(([type, group]) => (
         <div className="guide-deliverables__group" key={type}>
           <h3 className="guide-deliverables__type">{type}</h3>
@@ -94,6 +90,23 @@ export function GuideDeliverables({ kit }: { kit: BrandKit }) {
           </ul>
         </div>
       ))}
+    </>
+  );
+}
+
+export function GuideDeliverables({ kit }: { kit: BrandKit }) {
+  const { error, has, live } = useLiveDeliverables(kit);
+  if (!has) {
+    return null;
+  }
+  return (
+    <section className="guide-sec" id="deliverables">
+      <GuideSectionHead
+        intro="What the brand looks like at work: each made on a board, and shown here as it is now."
+        title="Deliverables"
+      />
+      {error ? <p role="status">Couldn’t load their boards.</p> : null}
+      <DeliverableGroups live={live} />
     </section>
   );
 }

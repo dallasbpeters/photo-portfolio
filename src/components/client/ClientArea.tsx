@@ -12,6 +12,7 @@ import { PageLoader } from "../ui/PageLoader";
 import { BrandBoard } from "./BrandBoard";
 import { BrandFiles } from "./BrandFiles";
 import { BrandSection } from "./BrandSection";
+import { hasMade, MadeSection } from "./MadeSection";
 import "./ClientArea.css";
 import { resolveLocation, type SectionId, sectionsOf } from "./clientSections";
 
@@ -361,6 +362,9 @@ function DeliverablesSection({
       ? [{ id: "slides", label: "Slides" }]
       : []),
     { id: "stationery", label: "Cards and letterheads" },
+    ...(hasMade(kit)
+      ? [{ id: "made", label: "Flyers, posters and more" }]
+      : []),
   ];
   const selectedId = items.some((item) => item.id === deliverable)
     ? deliverable
@@ -402,6 +406,9 @@ function DeliverablesSection({
           kitId={brand.id}
           taken={boardsOf(brand)}
         />
+      ) : null}
+      {kit && selectedId === "made" ? (
+        <MadeSection key={kit.id} kit={kit} own={own} />
       ) : null}
       {kit && selectedId === "stationery" ? (
         <StationerySection
