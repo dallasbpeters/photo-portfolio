@@ -1,3 +1,4 @@
+import { isStationeryDeliverable } from "../../../config/kitDeliverables.js";
 import type { Board } from "../../types";
 import {
   DeliverableGroups,
@@ -27,19 +28,37 @@ const clientBoard = (kitId: string) => async (boardId: string) => {
   return (await res.json()) as Board;
 };
 
-export const hasMade = (kit: BrandKit | undefined): boolean =>
-  (kit?.resolvedDoc.deliverables?.length ?? 0) > 0;
+/** Only the cards and letterheads, or only the rest. */
+const madeOf = (kit: BrandKit | undefined, stationery: boolean) =>
+  (kit?.resolvedDoc.deliverables ?? []).filter(
+    (d) => isStationeryDeliverable(d) === stationery
+  );
 
-export function MadeSection({ kit, own }: { kit: BrandKit; own: boolean }) {
+/** Whether the brand has flyers, posters or the like (not stationery). */
+export const hasMade = (kit: BrandKit | undefined): boolean =>
+  madeOf(kit, false).length > 0;
+
+export function MadeSection({
+  kit,
+  own,
+  stationery = false,
+}: {
+  kit: BrandKit;
+  own: boolean;
+  /** The cards and letterheads from the canvas, shown with the stationery. */
+  stationery?: boolean;
+}) {
+  const picked = madeOf(kit, stationery);
   const { error, has, live } = useLiveDeliverables(
-    kit,
+    { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
     own ? clientBoard(kit.id) : boardsApi.get
   );
   if (error) {
     return <p className="client-portal__note">These couldn't be loaded.</p>;
   }
   if (!has) {
-    return <p className="client-portal__note">None yet.</p>;
+    // In the stationery tab there is more to show; say nothing.
+    return stationery ? null : <p className="client-portal__note">None yet.</p>;
   }
   return live.length > 0 ? (
     <div className="client-made">
