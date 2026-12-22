@@ -26,7 +26,12 @@ export const startLiveSite = (path: string) => {
   const page = decodeURIComponent(match[2] ?? "");
   started = { key: keyOf(site, page), res: fetch(siteQuery(site, page)) };
   // Fetched now, run when needed.
-  import("./renderSitePage").catch(() => undefined);
+  // Start the optional renderer preload after main.tsx has finished evaluating.
+  // A dynamic import can throw synchronously if the test browser is tearing
+  // down its module runner; keep preloading from breaking the live page boot.
+  void Promise.resolve()
+    .then(() => import("./renderSitePage"))
+    .catch(() => undefined);
 };
 
 /** The page's data: the request started early when it is this page's. */

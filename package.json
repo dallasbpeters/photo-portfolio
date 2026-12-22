@@ -52,7 +52,7 @@
     "preview": "vite preview",
     "proposal:seed": "tsx scripts/seed-proposal.ts",
     "shots": "vitest run --config vitest.shader.config.ts",
-    "test": "vitest run",
+    "test": "node scripts/run-vitest.mjs",
     "test:watch": "vitest",
     "ultracite": "npx ultracite fix",
     "vercel:blob:create": "vercel blob create-store",
