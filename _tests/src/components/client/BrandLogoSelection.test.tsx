@@ -207,6 +207,9 @@ it("opens each logo full screen with its own comments and gallery navigation", a
       ?.getAttribute("data-slot")
   ).toBe("dialog-content");
   const sidebar = document.querySelector(".logo-review__sidebar");
+  expect(
+    Number.parseFloat(getComputedStyle(sidebar as Element).paddingInlineEnd)
+  ).toBeGreaterThanOrEqual(16);
   expect(sidebar?.getBoundingClientRect().right).toBeLessThanOrEqual(
     document.documentElement.clientWidth + 1
   );
