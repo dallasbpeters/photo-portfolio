@@ -8,6 +8,7 @@ import type {
   BrandLogoOption,
 } from "../../../config/brandLogoSelection";
 import { MAX_COMMENT_BODY } from "../../../config/comments.js";
+import { brandKitsApi } from "../../services/brandKitService";
 import {
   brandSharingApi,
   clientBrandsApi,
@@ -210,6 +211,26 @@ export function BrandLogoSelection({
     }
   };
 
+  const reply = async (id: string, body: string): Promise<boolean> => {
+    try {
+      const result = await brandKitsApi.comment(kitId, {
+        body,
+        comment: "reply",
+        id,
+      });
+      await mutate();
+      toast[result.emailed ? "success" : "error"](
+        result.emailed
+          ? "Reply sent and emailed to the client"
+          : "Reply saved, but the email could not be sent"
+      );
+      return true;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not reply");
+      return false;
+    }
+  };
+
   if (!(data || error)) {
     return <PageLoader label="Loading logo options" />;
   }
@@ -249,6 +270,7 @@ export function BrandLogoSelection({
               key={option.id}
               onComment={(body) => comment(option.id, body)}
               onFeedback={(next) => feedback(option, next)}
+              onReply={own ? undefined : reply}
               option={option}
               own={own}
             />
@@ -267,6 +289,7 @@ function LogoOptionCard({
   comments,
   onComment,
   onFeedback,
+  onReply,
   option,
   own,
 }: {
@@ -276,6 +299,7 @@ function LogoOptionCard({
     rating?: number | null;
     selected?: boolean;
   }) => Promise<void>;
+  onReply?: (id: string, body: string) => Promise<boolean>;
   option: BrandLogoOption;
   own: boolean;
 }) {
@@ -391,6 +415,13 @@ function LogoOptionCard({
               </time>
             </p>
             <p>{item.body}</p>
+            {!own && item.parentId === null && onReply ? (
+              <LogoReplyForm
+                commentId={item.id}
+                onReply={onReply}
+                optionName={name}
+              />
+            ) : null}
           </article>
         ))}
         {own ? (
@@ -420,5 +451,58 @@ function LogoOptionCard({
         ) : null}
       </div>
     </li>
+  );
+}
+
+function LogoReplyForm({
+  commentId,
+  onReply,
+  optionName,
+}: {
+  commentId: string;
+  onReply: (id: string, body: string) => Promise<boolean>;
+  optionName: string;
+}) {
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const fieldId = `logo-reply-${commentId}`;
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!draft.trim()) {
+      return;
+    }
+    setSaving(true);
+    const saved = await onReply(commentId, draft.trim());
+    if (saved) {
+      setDraft("");
+    }
+    setSaving(false);
+  };
+
+  return (
+    <form className="logo-selection__comment-form" onSubmit={submit}>
+      <label className="sr-only" htmlFor={fieldId}>
+        Reply to client comment on {optionName}
+      </label>
+      <textarea
+        id={fieldId}
+        maxLength={MAX_COMMENT_BODY}
+        onChange={(event) => setDraft(event.target.value)}
+        placeholder="Reply to the client…"
+        rows={2}
+        value={draft}
+      />
+      <div className="logo-selection__comment-send">
+        <Button
+          disabled={saving || !draft.trim()}
+          size="sm"
+          type="submit"
+          variant="outline"
+        >
+          {saving ? "Sending…" : "Reply and email"}
+        </Button>
+      </div>
+    </form>
   );
 }

@@ -15,6 +15,8 @@ import { isAdobeKitId, isFontFamilyName } from "../../config/fontRef.js";
  */
 
 const GOOGLE_METADATA = "https://fonts.google.com/metadata/fonts";
+const GOOGLE_TAGS =
+  "https://raw.githubusercontent.com/google/fonts/main/tags/all/families.csv";
 const FONTSHARE_CATALOG = "https://api.fontshare.com/v2/fonts";
 const FONTSHARE_PAGE_SIZE = 100;
 const FONTSHARE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
@@ -40,7 +42,60 @@ interface GoogleFamily {
   popularity?: number;
 }
 
-export const trimGoogleCatalog = (raw: unknown): CatalogFont[] => {
+const csvFields = (line: string): string[] => {
+  const fields: string[] = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index];
+    if (character === '"') {
+      if (quoted && line[index + 1] === '"') {
+        field += '"';
+        index += 1;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (character === "," && !quoted) {
+      fields.push(field);
+      field = "";
+    } else {
+      field += character;
+    }
+  }
+  fields.push(field);
+  return fields;
+};
+
+const googleTags = async (): Promise<Map<string, string[]>> => {
+  try {
+    const res = await fetch(GOOGLE_TAGS);
+    if (!res.ok) {
+      return new Map();
+    }
+    const tags = new Map<string, Set<string>>();
+    const text = await res.text();
+    for (const line of text.split("\n")) {
+      const [family, , path] = csvFields(line.trim());
+      const label = path?.split("/").at(-1)?.trim();
+      if (family === "Family" || !(family && label)) {
+        continue;
+      }
+      const familyTags = tags.get(family) ?? new Set<string>();
+      familyTags.add(label);
+      tags.set(family, familyTags);
+    }
+    return new Map(
+      [...tags].map(([family, familyTags]) => [family, [...familyTags]])
+    );
+  } catch {
+    return new Map();
+  }
+};
+
+export const trimGoogleCatalog = (
+  raw: unknown,
+  tagsByFamily: ReadonlyMap<string, string[]> = new Map()
+): CatalogFont[] => {
   const list = ((raw ?? {}) as { familyMetadataList?: GoogleFamily[] })
     .familyMetadataList;
   if (!Array.isArray(list)) {
@@ -58,6 +113,7 @@ export const trimGoogleCatalog = (raw: unknown): CatalogFont[] => {
         family: f.family,
         italic: cuts.some((cut) => cut.endsWith("i")),
         rank: typeof f.popularity === "number" ? f.popularity : 9999,
+        tags: tagsByFamily.get(f.family) ?? [],
         variable: (f.axes ?? []).some((axis) => axis.tag === "wght"),
         weights: weights.length > 0 ? weights : [400],
       };
@@ -69,13 +125,19 @@ export const googleCatalog = async (): Promise<CatalogFont[]> => {
   if (google && Date.now() - google.at < DAY_MS) {
     return google.fonts;
   }
-  const res = await fetch(GOOGLE_METADATA);
+  const [res, tagsByFamily] = await Promise.all([
+    fetch(GOOGLE_METADATA),
+    googleTags(),
+  ]);
   if (!res.ok) {
     throw new Error(`Google Fonts metadata ${res.status}`);
   }
   // The endpoint has, at times, prefixed its JSON with an XSSI guard.
   const text = (await res.text()).replace(XSSI_GUARD, "");
-  google = { at: Date.now(), fonts: trimGoogleCatalog(JSON.parse(text)) };
+  google = {
+    at: Date.now(),
+    fonts: trimGoogleCatalog(JSON.parse(text), tagsByFamily),
+  };
   return google.fonts;
 };
 

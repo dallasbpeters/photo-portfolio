@@ -9,6 +9,8 @@ import { brandKitsApi } from "../../services/brandKitService";
 import { useActiveBrand } from "../brand/ActiveBrand";
 
 export interface BoardFontOption {
+  /** Google's structural category and curated descriptive tags. */
+  category?: string;
   label: string;
   source:
     | "Board"
@@ -18,6 +20,7 @@ export interface BoardFontOption {
     | "Adobe Fonts"
     | "Google Fonts"
     | "Fontshare";
+  tags?: string[];
   /** A kit typeface's id: a pick ties the text to it (typefaceBinding.ts). */
   typefaceId?: string;
   value: string | null;
@@ -94,8 +97,10 @@ export const useBoardFontCatalog = (
         value: font.id,
       })),
       ...(google.data ?? []).map((font) => ({
+        category: font.category,
         label: font.family,
         source: "Google Fonts" as const,
+        tags: font.tags,
         value: `g:${font.family}`,
       })),
       ...(fontshare.data ?? []).map((font) => ({
