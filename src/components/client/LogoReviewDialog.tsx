@@ -4,6 +4,7 @@ import type {
   BrandLogoComment,
   BrandLogoOption,
 } from "../../../config/brandLogoSelection";
+import { logoGround } from "../../../config/brandLogoSelection";
 import { MAX_COMMENT_BODY } from "../../../config/comments.js";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
@@ -43,11 +44,12 @@ export function LogoReviewDialog({
   options: BrandLogoOption[];
   own: boolean;
 }) {
-  const [draft, setDraft] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const current = options.findIndex((item) => item.id === option.id);
   const name = option.label || "Logo option";
   const replies = comments.filter((item) => item.parentId !== null);
+  const draft = drafts[option.id] ?? "";
 
   const move = (step: number) => {
     const next = options[current + step];
@@ -64,7 +66,7 @@ export function LogoReviewDialog({
     }
     setSaving(true);
     if (await onComment(body)) {
-      setDraft("");
+      setDrafts((currentDrafts) => ({ ...currentDrafts, [option.id]: "" }));
     }
     setSaving(false);
   };
@@ -103,6 +105,7 @@ export function LogoReviewDialog({
                 <img
                   alt={name}
                   className="logo-review__image"
+                  data-ground={logoGround(name)}
                   height={720}
                   src={option.url}
                   width={1540}
@@ -123,6 +126,7 @@ export function LogoReviewDialog({
                     aria-current={item.id === option.id ? "true" : undefined}
                     aria-label={`Show ${item.label || "logo option"}`}
                     className="logo-review__thumbnail"
+                    data-ground={logoGround(item.label)}
                     key={item.id}
                     onClick={() => onSelectOption(item.id)}
                     type="button"
@@ -252,7 +256,12 @@ export function LogoReviewDialog({
                     <textarea
                       id={`logo-comment-${option.id}`}
                       maxLength={MAX_COMMENT_BODY}
-                      onChange={(event) => setDraft(event.target.value)}
+                      onChange={(event) =>
+                        setDrafts((currentDrafts) => ({
+                          ...currentDrafts,
+                          [option.id]: event.target.value,
+                        }))
+                      }
                       placeholder="What do you like, or want changed?"
                       rows={3}
                       value={draft}

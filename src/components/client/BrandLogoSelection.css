@@ -73,6 +73,18 @@
   border-radius: var(--radius-sm, 4px);
 }
 
+.logo-selection__figure img[data-ground="dark"],
+.logo-review__image[data-ground="dark"],
+.logo-review__thumbnail[data-ground="dark"] {
+  background: oklch(0.14 0.008 265deg);
+}
+
+.logo-selection__figure img[data-ground="light"],
+.logo-review__image[data-ground="light"],
+.logo-review__thumbnail[data-ground="light"] {
+  background: oklch(0.96 0.008 85deg);
+}
+
 .logo-selection__figure figcaption {
   /* Room for two lines, so a long name leaves the row of cards level. */
   min-height: 2lh;
@@ -218,7 +230,7 @@
 
 .logo-review {
   position: absolute;
-  inset: -2rem;
+  inset: -1.75rem;
   z-index: 1;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -253,8 +265,12 @@
 
 .logo-review__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(21rem, 23rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(23rem, 34vw));
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 
 .logo-review__main {
@@ -333,7 +349,9 @@
 .logo-review__sidebar {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
   min-width: 0;
+  max-width: 100%;
   min-height: 0;
   border-left: 1px solid var(--border);
 }
@@ -341,6 +359,7 @@
 .logo-review__controls {
   display: grid;
   gap: calc(var(--spacing) * 4);
+  min-width: 0;
   padding: calc(var(--spacing) * 6);
   border-bottom: 1px solid var(--border);
 }
@@ -355,8 +374,19 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: calc(var(--spacing) * 4);
+  min-width: 0;
   min-height: 0;
   padding: calc(var(--spacing) * 6);
+}
+
+.logo-review .logo-selection__totals div {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.logo-review .logo-selection__totals dd {
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 
 .logo-review__discussion .logo-selection__heading {
@@ -447,4 +477,10 @@
 
 .logo-selection-admin__comment p {
   margin: 0;
+}
+
+.logo-selection-admin__comment-form {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  justify-items: start;
 }

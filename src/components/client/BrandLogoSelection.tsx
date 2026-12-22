@@ -1,9 +1,13 @@
 import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import type { LogoEntry } from "../../../config/brandKit";
-import type { BrandLogoOption } from "../../../config/brandLogoSelection";
+import {
+  type BrandLogoOption,
+  logoGround,
+} from "../../../config/brandLogoSelection";
+import { MAX_COMMENT_BODY } from "../../../config/comments.js";
 import { brandKitsApi } from "../../services/brandKitService";
 import {
   brandSharingApi,
@@ -29,6 +33,8 @@ export function BrandLogoSelectionAdmin({
     brandSharingApi.logoOptions(kitId)
   );
   const [active, setActive] = useState<Set<string>>(new Set());
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [posting, setPosting] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -55,6 +61,38 @@ export function BrandLogoSelectionAdmin({
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const postComment = async (
+    event: FormEvent<HTMLFormElement>,
+    optionId: string
+  ) => {
+    event.preventDefault();
+    const body = (drafts[optionId] ?? "").trim();
+    if (!body) {
+      return;
+    }
+    setPosting(optionId);
+    try {
+      const result = await brandKitsApi.comment(kitId, {
+        anchor: optionId,
+        body,
+        comment: "add",
+        emailClients: true,
+        section: "Logo selection",
+      });
+      setDrafts((current) => ({ ...current, [optionId]: "" }));
+      await mutate();
+      toast[result.emailed === false ? "error" : "success"](
+        result.emailed === false
+          ? "Comment posted, but the client email could not be sent"
+          : "Comment posted and emailed to the client"
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not post comment");
+    } finally {
+      setPosting(null);
     }
   };
 
@@ -133,6 +171,42 @@ export function BrandLogoSelectionAdmin({
                     <p>{comment.body}</p>
                   </blockquote>
                 ))}
+                {option ? (
+                  <form
+                    className="logo-selection-admin__comment-form"
+                    onSubmit={(event) => void postComment(event, option.id)}
+                  >
+                    <label
+                      className="sr-only"
+                      htmlFor={`logo-admin-comment-${option.id}`}
+                    >
+                      Comment on {logo.label || "this logo"}
+                    </label>
+                    <textarea
+                      id={`logo-admin-comment-${option.id}`}
+                      maxLength={MAX_COMMENT_BODY}
+                      onChange={(event) =>
+                        setDrafts((current) => ({
+                          ...current,
+                          [option.id]: event.target.value,
+                        }))
+                      }
+                      placeholder="Start a conversation about this logo…"
+                      rows={2}
+                      value={drafts[option.id] ?? ""}
+                    />
+                    <Button
+                      disabled={
+                        posting === option.id || !drafts[option.id]?.trim()
+                      }
+                      size="sm"
+                      type="submit"
+                      variant="outline"
+                    >
+                      {posting === option.id ? "Posting…" : "Post comment"}
+                    </Button>
+                  </form>
+                ) : null}
               </li>
             );
           })}
@@ -269,7 +343,6 @@ export function BrandLogoSelection({
           comments={
             data?.comments.filter((item) => item.anchor === openOption.id) ?? []
           }
-          key={openOption.id}
           onClose={() => setOpenOptionId(null)}
           onComment={(body) => comment(openOption.id, body)}
           onFeedback={(next) => feedback(openOption, next)}
@@ -309,6 +382,7 @@ function LogoOptionCard({
         <figure className="logo-selection__figure">
           <img
             alt=""
+            data-ground={logoGround(name)}
             height={192}
             loading="lazy"
             src={option.url}

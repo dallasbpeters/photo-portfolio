@@ -55,7 +55,13 @@ export interface BrandKitComment {
 }
 
 export type BrandKitCommentAction =
-  | { anchor: string; body: string; comment: "add"; section: string }
+  | {
+      anchor: string;
+      body: string;
+      comment: "add";
+      emailClients?: boolean;
+      section: string;
+    }
   | { body: string; comment: "reply"; id: string }
   | { comment: "resolve"; id: string; resolved: boolean }
   | { comment: "delete"; id: string };

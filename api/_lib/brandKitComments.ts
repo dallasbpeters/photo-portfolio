@@ -170,6 +170,42 @@ const addComment = async (
     title: `New comment on ${kit[0].name} · ${section}`,
     url: "/admin/comments",
   });
+  if (input.emailClients === true && section === LOGO_COMMENT_SECTION) {
+    const clients = (await sql`
+      SELECT DISTINCT u.email
+      FROM brand_members m
+      JOIN users u ON u.id = m.user_id
+      WHERE m.kit_id = ${kitId} AND u.email IS NOT NULL
+    `) as { email: string }[];
+    const site = getSite();
+    const url = `https://${site.domain}/shared?kit=${encodeURIComponent(kitId)}&section=logo-selection`;
+    const title = "A comment on your logo option";
+    const intro = `${site.ownerName} left a comment on a logo option in ${kit[0].name}`;
+    const deliveries = await Promise.allSettled(
+      clients.map((client) =>
+        sendEmail({
+          html: emailFrame({
+            brand: emailBrand(site),
+            content: `<p ${P}>${escapeHtml(intro)}.</p><blockquote style="margin:0 0 20px;padding:14px 18px;background:${EMAIL_TINT};border-left:3px solid ${EMAIL_RULE};font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:${EMAIL_INK}">${escapeHtml(body).replace(/\n/g, "<br>")}</blockquote>${button(url, "Open your shared brand")}`,
+            kicker: "Logo feedback",
+            preheader: `${intro}.`,
+            title,
+          }),
+          replyTo: site.defaultAdminEmail,
+          subject: `${title} · ${kit[0].name}`,
+          text: `${intro}.\n\n${body}\n\nOpen your shared brand: ${url}`,
+          to: client.email,
+        })
+      )
+    );
+    const emailed =
+      deliveries.length > 0 &&
+      deliveries.every((delivery) => delivery.status === "fulfilled");
+    if (!emailed) {
+      console.error("Logo comment email failed");
+    }
+    return { body: { emailed, id: rows[0].id }, status: 201 };
+  }
   return { body: { id: rows[0].id }, status: 201 };
 };
 

@@ -12,6 +12,9 @@ import type { BrandLogoSelection as Selection } from "../../../../config/brandLo
  */
 
 const stored = vi.hoisted(() => ({ data: null as unknown }));
+const brandKitComment = vi.hoisted(() =>
+  vi.fn(() => Promise.resolve({ emailed: true }))
+);
 
 vi.mock("../../../../src/services/clientBrandsApi", () => ({
   brandSharingApi: {
@@ -23,6 +26,10 @@ vi.mock("../../../../src/services/clientBrandsApi", () => ({
     logoFeedback: vi.fn(() => Promise.resolve({ ok: true })),
     logoSelection: vi.fn(() => Promise.resolve(stored.data)),
   },
+}));
+
+vi.mock("../../../../src/services/brandKitService", () => ({
+  brandKitsApi: { comment: brandKitComment },
 }));
 
 const { BrandLogoSelection, BrandLogoSelectionAdmin } = await import(
@@ -167,11 +174,14 @@ it("opens each logo full screen with its own comments and gallery navigation", a
           section: "Logo selection",
         },
       ],
-      options: [option("a"), option("b")],
+      options: [
+        option("a", { label: "Logo on Dark" }),
+        option("b", { label: "Logo on Light" }),
+      ],
     },
     <BrandLogoSelection kitId="k1" own />
   );
-  await page.getByRole("button", { name: "Review Logo a" }).click();
+  await page.getByRole("button", { name: "Review Logo on Dark" }).click();
   await vi.waitFor(() =>
     expect(document.body.textContent).toContain("Could I see this in green?")
   );
@@ -179,16 +189,41 @@ it("opens each logo full screen with its own comments and gallery navigation", a
     document.querySelector(".logo-review__image")?.getAttribute("src")
   ).toBe("https://b/a.svg");
   expect(
+    document.querySelector(".logo-review__image")?.getAttribute("data-ground")
+  ).toBe("dark");
+  expect(
+    document
+      .querySelector(".logo-selection__figure img")
+      ?.getAttribute("data-ground")
+  ).toBe("dark");
+  expect(
+    document
+      .querySelector('[aria-label="Show Logo on Light"]')
+      ?.getAttribute("data-ground")
+  ).toBe("light");
+  expect(
     document
       .querySelector('[data-slot="dialog-content"]')
       ?.getAttribute("data-slot")
   ).toBe("dialog-content");
+  const sidebar = document.querySelector(".logo-review__sidebar");
+  expect(sidebar?.getBoundingClientRect().right).toBeLessThanOrEqual(
+    document.documentElement.clientWidth + 1
+  );
+  const reviewDialog = document.querySelector('[data-slot="dialog-content"]');
   await page.getByRole("button", { name: "Next logo" }).click();
   await vi.waitFor(() =>
     expect(
       document.querySelector(".logo-review__image")?.getAttribute("src")
     ).toBe("https://b/b.svg")
   );
+  expect(
+    document.querySelector(".logo-review__image")?.getAttribute("data-ground")
+  ).toBe("light");
+  expect(document.querySelector('[data-slot="dialog-content"]')).toBe(
+    reviewDialog
+  );
+  expect(document.body.textContent).toContain("No comments yet.");
   await page.getByRole("button", { name: "Close logo review" }).click();
   await vi.waitFor(() =>
     expect(document.querySelector(".logo-review")).toBeNull()
@@ -228,5 +263,29 @@ it("lets the studio pick which logos to offer", async () => {
   await page.getByRole("button", { name: "Save logo options" }).click();
   await vi.waitFor(() =>
     expect(brandSharingApi.saveLogoOptions).toHaveBeenCalledWith("k1", logos)
+  );
+});
+
+it("lets the studio start a comment thread on a logo", async () => {
+  draw(
+    { comments: [], options: [option("a")] },
+    <BrandLogoSelectionAdmin
+      kitId="k1"
+      logos={[{ label: "Logo a", url: "https://b/a.svg" }]}
+    />
+  );
+  const commentField = await page.getByRole("textbox", {
+    name: "Comment on Logo a",
+  });
+  await commentField.fill("Here is the first direction to review.");
+  await page.getByRole("button", { name: "Post comment" }).click();
+  await vi.waitFor(() =>
+    expect(brandKitComment).toHaveBeenCalledWith("k1", {
+      anchor: "a",
+      body: "Here is the first direction to review.",
+      comment: "add",
+      emailClients: true,
+      section: "Logo selection",
+    })
   );
 });
