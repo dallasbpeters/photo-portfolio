@@ -96,8 +96,16 @@ const choose = async (
   option: string,
   within: ReturnType<typeof page.getByRole> | typeof page = page
 ) => {
-  await within.getByRole("combobox", { exact: true, name: select }).click();
-  await page.getByRole("option", { exact: true, name: option }).click();
+  await act(async () => {
+    await within
+      .getByRole("combobox", { exact: true, name: select })
+      .click({ timeout: 5000 });
+  });
+  await act(async () => {
+    await page
+      .getByRole("option", { exact: true, name: option })
+      .click({ timeout: 5000 });
+  });
   await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
 };
 

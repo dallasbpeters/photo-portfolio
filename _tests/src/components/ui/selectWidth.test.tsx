@@ -34,14 +34,15 @@ it("grows its menu to fit the longest item, never cutting one off", async () => 
     expect(el).not.toBeNull();
     return el as HTMLElement;
   });
-  const popup = document.querySelector<HTMLElement>(
-    "[data-slot=select-content]"
-  );
-  expect(popup?.getBoundingClientRect().width).toBeGreaterThan(160);
+  const popup = await vi.waitFor(() => {
+    const current = document.querySelector<HTMLElement>(
+      "[data-slot=select-content]"
+    );
+    expect(current?.getBoundingClientRect().width).toBeGreaterThan(160);
+    return current as HTMLElement;
+  });
   expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth + 1);
-  expect((popup as HTMLElement).scrollWidth).toBeLessThanOrEqual(
-    (popup as HTMLElement).clientWidth + 1
-  );
+  expect(popup.scrollWidth).toBeLessThanOrEqual(popup.clientWidth + 1);
   act(() => root.unmount());
   host.remove();
 });

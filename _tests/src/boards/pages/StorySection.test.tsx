@@ -40,18 +40,21 @@ it("draws a Story's particles on the canvas, with fields for each chapter", asyn
   const canvas = section?.querySelector("canvas");
   // Particles are painted: some pixels of the field are not empty.
   await expect
-    .poll(() => {
-      const ctx = canvas?.getContext("2d");
-      if (!(canvas?.width && ctx)) {
-        return 0;
-      }
-      const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let lit = 0;
-      for (let i = 3; i < px.length; i += 4) {
-        lit += px[i] > 0 ? 1 : 0;
-      }
-      return lit;
-    })
+    .poll(
+      () => {
+        const ctx = canvas?.getContext("2d");
+        if (!(canvas?.width && ctx)) {
+          return 0;
+        }
+        const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let lit = 0;
+        for (let i = 3; i < px.length; i += 4) {
+          lit += px[i] > 0 ? 1 : 0;
+        }
+        return lit;
+      },
+      { interval: 100, timeout: 5000 }
+    )
     .toBeGreaterThan(100);
   await expect
     .element(page.getByText("Particle shape", { exact: true }).first())

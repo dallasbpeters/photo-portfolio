@@ -122,8 +122,9 @@ it("selects the same frame for three platforms and removes one placement", async
     ]);
     expect(host.querySelector(".social-mock")?.textContent).toContain("Studio");
     await pick("Remove X · Post");
+    await vi.waitFor(() => expect(kit.doc.socialPosts).toHaveLength(2));
     await vi.waitFor(() =>
-      expect(host.querySelectorAll("figure")).toHaveLength(2)
+      expect(host.querySelectorAll(".guide-social__post")).toHaveLength(2)
     );
   } finally {
     await act(() => root.unmount());

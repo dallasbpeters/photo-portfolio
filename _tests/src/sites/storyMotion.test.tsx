@@ -52,51 +52,64 @@ it("keeps a Story moving and lets the pointer push its particles away", async ()
   frame.style.cssText = "width:1280px;height:800px;border:0;display:block";
   frame.srcdoc = await storyPage();
   document.body.append(frame);
-  await wait(2500);
-  const doc = frame.contentDocument as Document;
-  const win = frame.contentWindow as Window;
-  const section = doc.querySelector(".site-story") as HTMLElement;
-  win.scrollTo(0, section.getBoundingClientRect().top + win.scrollY);
-  await wait(800);
-  const canvas = doc.querySelector(".site-story__canvas") as HTMLCanvasElement;
-  const before = painted(canvas);
-  await wait(1000);
-  const after = painted(canvas);
-  let moved = 0;
-  for (let i = 3; i < before.length; i += 4) {
-    moved += before[i] > 0 === after[i] > 0 ? 0 : 1;
-  }
-  // Many particles moved within a second, with no scroll.
-  expect(moved).toBeGreaterThan(1000);
-  // One pointer move every 40ms, in order: each waits for the one before.
-  await [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].reduce(
-    (previous, step) =>
-      previous.then(() => {
-        doc.dispatchEvent(
-          new PointerEvent("pointermove", {
-            clientX: 600 + step * 4,
-            clientY: 420,
-          })
-        );
-        return wait(40);
-      }),
-    Promise.resolve()
-  );
-  const scale = canvas.width / canvas.getBoundingClientRect().width;
-  /** Painted pixels in the 40px square under the pointer. */
-  const lit = () => {
-    const data = painted(canvas);
-    let count = 0;
-    for (let y = 400; y < 440; y += 1) {
-      for (let x = 630; x < 670; x += 1) {
-        const at =
-          (Math.round(y * scale) * canvas.width + Math.round(x * scale)) * 4;
-        count += data[at + 3] > 0 ? 1 : 0;
+  try {
+    await wait(2500);
+    const doc = frame.contentDocument as Document;
+    const win = frame.contentWindow as Window;
+    const section = doc.querySelector(".site-story") as HTMLElement;
+    win.scrollTo(0, section.getBoundingClientRect().top + win.scrollY);
+    await wait(800);
+    const canvas = doc.querySelector(
+      ".site-story__canvas"
+    ) as HTMLCanvasElement;
+    const before = painted(canvas);
+    // Under suite load, a rendered frame can take longer than a second to
+    // arrive. Keep checking the same pixels until motion is observable.
+    await expect
+      .poll(
+        () => {
+          const after = painted(canvas);
+          let moved = 0;
+          for (let i = 3; i < before.length; i += 4) {
+            moved += before[i] > 0 === after[i] > 0 ? 0 : 1;
+          }
+          return moved;
+        },
+        { interval: 100, timeout: 5000 }
+      )
+      .toBeGreaterThan(1000);
+    // One pointer move every 40ms, in order: each waits for the one before.
+    await [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].reduce(
+      (previous, step) =>
+        previous.then(() => {
+          doc.dispatchEvent(
+            new PointerEvent("pointermove", {
+              clientX: 600 + step * 4,
+              clientY: 420,
+            })
+          );
+          return wait(40);
+        }),
+      Promise.resolve()
+    );
+    const scale = canvas.width / canvas.getBoundingClientRect().width;
+    /** Painted pixels in the 40px square under the pointer. */
+    const lit = () => {
+      const data = painted(canvas);
+      let count = 0;
+      for (let y = 400; y < 440; y += 1) {
+        for (let x = 630; x < 670; x += 1) {
+          const at =
+            (Math.round(y * scale) * canvas.width + Math.round(x * scale)) * 4;
+          count += data[at + 3] > 0 ? 1 : 0;
+        }
       }
-    }
-    return count;
-  };
-  // Nothing is left under the pointer: it pushed them all aside. The pointer
-  // stays where it stopped, so on a slow run this only takes more frames.
-  await expect.poll(lit, { interval: 100, timeout: 3000 }).toBe(0);
+      return count;
+    };
+    // Nothing is left under the pointer: it pushed them all aside. The pointer
+    // stays where it stopped, so on a slow run this only takes more frames.
+    await expect.poll(lit, { interval: 100, timeout: 5000 }).toBe(0);
+  } finally {
+    frame.remove();
+  }
 });

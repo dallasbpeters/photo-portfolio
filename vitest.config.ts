@@ -148,6 +148,10 @@ export default defineConfig({
           // counts as off-brand — is exactly the kind that fails quietly and in the
           // direction nobody checks.
           exclude: ["**/node_modules/**", "**/*.node.test.ts"],
+          // Story and canvas tests render real, animated Chromium surfaces.
+          // Parallel files starve their animation frames and make pixel/layout
+          // assertions fail depending on which other pages happen to be open.
+          fileParallelism: false,
           // Every test lives in _tests/, mirroring the tree it tests.
           include: ["_tests/**/*.test.ts", "_tests/**/*.test.tsx"],
           name: "browser",
