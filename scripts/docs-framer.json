@@ -37,7 +37,10 @@
     "stage-cards": ["Layouts/StageCards.tsx"],
     "nav-scroll": ["Overrides/NavScroll.tsx"],
     "scroll-progress-bar": ["Utility/Scroll_progress_bar.tsx"],
-    "theme-overrides": ["Utility/ThemeOverrides.tsx"]
+    "theme-overrides": ["Utility/ThemeOverrides.tsx"],
+    "logo-switcher": ["Branding/LogoSwitcher.tsx"],
+    "logo-switcher-overrides": ["Branding/LogoSwitcherOverrides.tsx"],
+    "smarttoggle-switch": ["SmarttoggleSwitch.tsx"]
   },
   "canvas": {
     "banner": "iaH7mE7WZ",
@@ -45,7 +48,15 @@
     "cms-wheel-slider": "vpm5ieNd7",
     "faq-section": "ujkvWqCOn",
     "pretext-stages": "C9MXcfU43",
-    "section-header": "IcNzKwpgo"
+    "section-header": "IcNzKwpgo",
+    "compare-groups": "DTZOYJTU1",
+    "logo-switcher-2": "RrMglD_rE",
+    "pricing-table": "sRlkajtFA",
+    "pricing-table-2": "IWfKlNJGd",
+    "pricing-table-3": "ZbUkhfGcn",
+    "pricing-table-4": "dAG3t0vuY",
+    "toggle-button": "EKOe_NFQi",
+    "value": "L7j1YRb2N"
   },
   "canvasSkip": {
     "DJzNToz_s": "Footer",

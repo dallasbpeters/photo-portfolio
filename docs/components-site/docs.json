@@ -101,7 +101,18 @@
           "framer/cms-wheel-slider",
           "framer/faq-section",
           "framer/pretext-stages",
-          "framer/section-header"
+          "framer/section-header",
+          "framer/logo-switcher",
+          "framer/logo-switcher-overrides",
+          "framer/smarttoggle-switch",
+          "framer/compare-groups",
+          "framer/logo-switcher-2",
+          "framer/pricing-table",
+          "framer/pricing-table-2",
+          "framer/pricing-table-3",
+          "framer/pricing-table-4",
+          "framer/toggle-button",
+          "framer/value"
         ]
       }
     ]

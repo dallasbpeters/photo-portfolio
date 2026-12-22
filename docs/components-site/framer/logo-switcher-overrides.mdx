@@ -1,0 +1,66 @@
+---
+title: "Logo Switcher Overrides"
+description: "A code component in the viaskai Framer project."
+keywords: ["framer","logo","switcher","overrides"]
+---
+
+**File:** `LogoSwitcherOverrides.tsx`
+
+<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the code but no picture or write-up yet.</Note>
+
+## Code
+
+The whole file, `LogoSwitcherOverrides.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name":"LogoSwitcherOverrides.tsx","src":"import * as React from \"react\"\nimport type { ComponentType } from \"react\"\n\n/**\n * Logo Switcher overrides\n *\n * Put these on layers of your own to run the Logo Switcher\n * (LogoSwitcher.tsx) from anywhere on the page:\n *\n *   withNextLogo       a click shows the next logo\n *   withPreviousLogo   a click shows the previous logo\n *   withLogoName       on a text layer: shows the name of the logo on screen\n *\n * Every Logo Switcher on the page follows the buttons.\n */\n\n/** The event the Logo Switcher listens for. */\nconst STEP = \"logo-switcher-step\"\n/** The event the Logo Switcher sends after a switch. */\nconst STATE = \"logo-switcher-state\"\n\nconst step = (by: number): void => {\n    window.dispatchEvent(new CustomEvent(STEP, { detail: { step: by } }))\n}\n\ntype Props = Record<string, any>\n\nconst asButton = (Component: ComponentType<any>, by: number, label: string) =>\n    function LogoStepButton(props: Props) {\n        return (\n            <Component\n                {...props}\n                aria-label={props[\"aria-label\"] || label}\n                onKeyDown={(event: React.KeyboardEvent) => {\n                    props.onKeyDown?.(event)\n                    if (event.key === \"Enter\" || event.key === \" \") {\n                        event.preventDefault()\n                        step(by)\n                    }\n                }}\n                onTap={(...args: unknown[]) => {\n                    props.onTap?.(...args)\n                    step(by)\n                }}\n                role=\"button\"\n                style={{ ...props.style, cursor: \"pointer\" }}\n                tabIndex={0}\n            />\n        )\n    }\n\n/** A click shows the next logo. */\nexport function withNextLogo(Component: ComponentType<any>): ComponentType<any> {\n    return asButton(Component, 1, \"Show the next logo\")\n}\n\n/** A click shows the previous logo. */\nexport function withPreviousLogo(\n    Component: ComponentType<any>\n): ComponentType<any> {\n    return asButton(Component, -1, \"Show the previous logo\")\n}\n\n/** On a text layer: the name of the logo on screen. */\nexport function withLogoName(Component: ComponentType<any>): ComponentType<any> {\n    return function LogoName(props: Props) {\n        const [name, setName] = React.useState(\"\")\n        React.useEffect(() => {\n            const shown = (window as unknown as Record<string, any>)\n                .__logoSwitcherState\n            if (shown?.name) setName(shown.name)\n            const follow = (event: Event) =>\n                setName((event as CustomEvent).detail?.name || \"\")\n            window.addEventListener(STATE, follow)\n            return () => window.removeEventListener(STATE, follow)\n        }, [])\n        return <Component {...props} text={name || props.text} />\n    }\n}\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};
