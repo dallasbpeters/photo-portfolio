@@ -181,24 +181,28 @@ const homeFor = async (
   const listOf = new Map(lists.map((list) => [list.kitId, list.tools]));
   const open = user.role === "admin" ? familyOf(kits, kitId) : kits;
   return {
-    brands: brandsInOrder(open).map(({ memberOf: _, tools, ...kit }) => ({
-      ...kit,
-      decks: decks
-        .filter((deck) => deck.kitId === kit.id)
-        .map(({ boardId, id, kind, name }) => ({
-          // The board is the studio's to open; a client has no use for it.
-          ...(user.role === "admin" ? { boardId } : {}),
-          id,
-          kind: deckKindOf(kind),
-          name,
-        })),
-      // Their own list, else the brand's, else the list of the brand it is a
-      // sub-brand of. The admin sees what a client without a list sees.
-      tools: toolsFor(
-        tools,
-        listOf.get(kit.id) ?? listOf.get(kit.parentId ?? "")
-      ),
-    })),
+    brands: brandsInOrder(open).map(({ memberOf, tools, ...kit }) => {
+      // Use this for ordering only; never expose membership details to clients.
+      void memberOf;
+      return {
+        ...kit,
+        decks: decks
+          .filter((deck) => deck.kitId === kit.id)
+          .map(({ boardId, id, kind, name }) => ({
+            // The board is the studio's to open; a client has no use for it.
+            ...(user.role === "admin" ? { boardId } : {}),
+            id,
+            kind: deckKindOf(kind),
+            name,
+          })),
+        // Their own list, else the brand's, else the list of the brand it is a
+        // sub-brand of. The admin sees what a client without a list sees.
+        tools: toolsFor(
+          tools,
+          listOf.get(kit.id) ?? listOf.get(kit.parentId ?? "")
+        ),
+      };
+    }),
     recipes: recipes.length,
   };
 };
