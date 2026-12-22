@@ -39,7 +39,7 @@
 
 .client-portal__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
   gap: calc(var(--spacing) * 4);
   padding: 0;
   margin: 0;
