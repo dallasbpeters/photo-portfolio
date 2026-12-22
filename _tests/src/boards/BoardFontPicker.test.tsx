@@ -202,13 +202,14 @@ describe("board font catalogs", () => {
     await open();
     button("Google Fonts").click();
     await flush();
-    expect(document.querySelectorAll("[data-font-option]")).toHaveLength(40);
-    button("Show more fonts (51)").click();
-    await flush();
     expect(document.querySelectorAll("[data-font-option]")).toHaveLength(80);
     button("Show more fonts (11)").click();
     await flush();
-    expect(button("Zilla SlabGoogle Fonts")).toBeTruthy();
+    expect(document.querySelectorAll("[data-font-option]")).toHaveLength(91);
+    const zillaSlab = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-font-option]")
+    ).find((option) => option.textContent?.trim().startsWith("Zilla Slab"));
+    expect(zillaSlab).toBeTruthy();
   });
 
   it("shows a saved remote selection before opening or loading the catalog", async () => {

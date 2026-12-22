@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import {
   type KeyboardEvent,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -22,7 +23,14 @@ import {
 } from "./hooks/useBoardFontCatalog";
 import "./BoardFontPicker.css";
 
-const PAGE_SIZE = 40;
+const PAGE_SIZE = 80;
+const CATEGORY_LABELS: Record<string, string> = {
+  display: "Display",
+  handwriting: "Handwriting",
+  mono: "Monospace",
+  sans: "Sans serif",
+  serif: "Serif",
+};
 const SOURCES = [
   "All",
   "Brand",
@@ -126,6 +134,7 @@ export function BoardFontPicker({
   const popup = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const scrollPosition = useRef(0);
   const { adobe, fontshare, google, options } = useBoardFontCatalog(
     open,
     kit,
@@ -144,10 +153,25 @@ export function BoardFontPicker({
   const currentLabel = options.find(isCurrent)?.label ?? boardFontLabel(value);
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    const searchTerms =
+      needle === "fun"
+        ? [needle, "playful", "cute", "happy", "wacky", "childlike"]
+        : [needle];
     return options.filter(
       (option) =>
         (source === "All" || source === option.source) &&
-        option.label.toLowerCase().includes(needle)
+        [
+          option.label,
+          option.category,
+          option.category ? CATEGORY_LABELS[option.category] : undefined,
+          ...(option.tags ?? []),
+        ]
+          .filter(Boolean)
+          .some((term) =>
+            searchTerms.some((searchTerm) =>
+              term?.toLowerCase().includes(searchTerm)
+            )
+          )
     );
   }, [options, query, source]);
   const shown = useMemo(() => matches.slice(0, limit), [limit, matches]);
@@ -160,14 +184,20 @@ export function BoardFontPicker({
     }
   }, [open, shown]);
 
+  useLayoutEffect(() => {
+    if (open && list.current) {
+      list.current.scrollTop = scrollPosition.current;
+    }
+  }, [open]);
+
   const resetList = () => {
     setLimit(PAGE_SIZE);
+    scrollPosition.current = 0;
     list.current?.scrollTo({ top: 0 });
   };
   const choose = (option: BoardFontOption) => {
     onChange?.(option.value);
     onPick?.(option);
-    setOpen(false);
   };
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     event.stopPropagation();
@@ -198,10 +228,6 @@ export function BoardFontPicker({
     <Popover.Root
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) {
-          setQuery("");
-          resetList();
-        }
       }}
       open={open}
     >
@@ -236,7 +262,7 @@ export function BoardFontPicker({
                 setQuery(event.target.value);
                 resetList();
               }}
-              placeholder="Search Adobe, Google Fonts and Fontshare…"
+              placeholder="Search fonts, styles like Fun or Modern, or Serif…"
               ref={search}
               type="search"
               value={query}
@@ -268,6 +294,9 @@ export function BoardFontPicker({
             <ul
               aria-label="Fonts"
               className="board-font-picker__list"
+              onScroll={(event) => {
+                scrollPosition.current = event.currentTarget.scrollTop;
+              }}
               ref={list}
             >
               {shown.map((option) => (
@@ -287,7 +316,14 @@ export function BoardFontPicker({
                     >
                       {option.label}
                     </span>
-                    <small>{option.source}</small>
+                    <small>
+                      {option.source === "Google Fonts" && option.category
+                        ? (CATEGORY_LABELS[option.category] ?? option.category)
+                        : option.source}
+                      {option.tags?.length
+                        ? ` · ${option.tags.slice(0, 2).join(" · ")}`
+                        : null}
+                    </small>
                   </button>
                 </li>
               ))}
