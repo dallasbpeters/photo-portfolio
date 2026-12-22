@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { MAX_LOGOS } from "../../../../../config/brandKit.js";
 import {
+  logoTypeName,
   logoTypeStill,
   logoTypeTool,
   withoutDot,
@@ -25,6 +26,31 @@ const VIEWBOX_WIDTH = /viewBox="[^ ]+ [^ ]+ ([^ ]+)/;
 /** How far the first word starts pushed toward the second. */
 const SLIDE_FROM =
   /vsk\w*-via-out \{ from \{ transform: translateX\(([\d.]+)px\)/;
+
+it("names logo type saves for their typefaces and colors", () => {
+  const values = {
+    ...defaultsOf(logoTypeTool.params),
+    bracketColor: "#1a2b3c",
+    leadFont: "DM Serif Display",
+    restFont: "Manrope",
+    restInk: "#f0e1d2",
+  };
+  expect(
+    logoTypeName(values, {
+      palette: ["#00ab8c", "#020402"],
+    })
+  ).toBe("DM Serif Display + Manrope · #1A2B3C + #00AB8C + #F0E1D2");
+});
+
+it("uses the brand typeface and palette when picks are automatic", () => {
+  const values = defaultsOf(logoTypeTool.params);
+  expect(
+    logoTypeName(values, {
+      brand: { headFont: "Public Sans" },
+      palette: ["#345678", "#112233"],
+    })
+  ).toBe("Public Sans · #345678");
+});
 
 it("draws the bracketed word, its brackets and the rest as outlines", async () => {
   await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);

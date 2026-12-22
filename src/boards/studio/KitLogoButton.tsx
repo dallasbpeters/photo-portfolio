@@ -12,7 +12,11 @@ import { brandKitsApi } from "../../services/brandKitService";
 import { portfolioService } from "../../services/portfolioService";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ActionButton } from "./ActionButton";
-import { logoTypeStill, logoTypeTool } from "./generators/logoType";
+import {
+  logoTypeName,
+  logoTypeStill,
+  logoTypeTool,
+} from "./generators/logoType";
 import { KitLogoUpdate } from "./KitLogoUpdate";
 import type { RenderContext, StudioValues } from "./types";
 
@@ -172,6 +176,7 @@ export function LogoTypeSaves({
   if (client) {
     return null;
   }
+  const name = logoTypeName(values, ctx);
   return (
     <>
       <KitLogoUpdate
@@ -179,15 +184,15 @@ export function LogoTypeSaves({
         clouds={values.clouds === true}
         stillSvg={(main) => logoTypeStill(values, ctx, main)}
       />
-      <KitLogoButton name="Logo type" svg={() => logoTypeStill(values, ctx)} />
+      <KitLogoButton name={name} svg={() => logoTypeStill(values, ctx)} />
       <KitLogoButton
         animated
-        name="Logo type, clouds"
+        name={`${name}, clouds`}
         svg={() => cloudsSvg(values, ctx)}
       />
       <KitLogoButton
         main
-        name="Logo type"
+        name={name}
         svg={() => logoTypeStill(values, ctx, true)}
       />
     </>

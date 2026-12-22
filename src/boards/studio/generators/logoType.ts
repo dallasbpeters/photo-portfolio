@@ -22,6 +22,64 @@ const num = (value: unknown, or: number) =>
 const color = (value: unknown, or: string) =>
   typeof value === "string" && value ? value : or;
 
+const hasText = (values: StudioValues, key: string) =>
+  String(values[key] ?? "").trim() !== "";
+
+const fontOf = (values: StudioValues, key: string, fallback: string) =>
+  String(values[key] || fallback).trim();
+
+const fontsOf = (values: StudioValues, headFont: string) => {
+  const fonts = [
+    ...(hasText(values, "before")
+      ? [fontOf(values, "beforeFont", headFont)]
+      : []),
+    ...(hasText(values, "before2")
+      ? [fontOf(values, "before2Font", headFont)]
+      : []),
+    fontOf(values, "leadFont", headFont),
+    fontOf(values, "restFont", headFont),
+  ];
+  return [...new Set(fonts.filter(Boolean))];
+};
+
+const colorsOf = (values: StudioValues, palette: string[]) => {
+  const ink = color(values.ink, palette.at(-2) ?? "#020402");
+  const bracket = color(values.bracketColor, palette[0] ?? "#00ab8c");
+  const rest = values.clouds === true ? ink : color(values.restInk, ink);
+  const colors: string[] = [];
+  if (values.brackets !== false) {
+    colors.push(bracket);
+  }
+  colors.push(ink);
+  if (values.clouds !== true) {
+    colors.push(rest);
+  }
+  if (hasText(values, "before")) {
+    colors.push(color(values.beforeInk, rest));
+  }
+  if (hasText(values, "before2")) {
+    colors.push(color(values.before2Ink, bracket));
+  }
+  if (values.ground === true && values.clouds !== true) {
+    colors.push(color(values.groundColor, "#ffffff"));
+  }
+  return [...new Set(colors.map((paint) => paint.toUpperCase()))];
+};
+
+/** A useful kit label for the typefaces and inks this wordmark actually uses. */
+export const logoTypeName = (
+  values: StudioValues,
+  ctx: {
+    brand?: { headFont?: string | null } | null;
+    palette: string[];
+  }
+): string => {
+  const headFont = ctx.brand?.headFont || DEFAULT_FACE;
+  const fonts = fontsOf(values, headFont);
+  const colors = colorsOf(values, ctx.palette);
+  return `${fonts.join(" + ")} · ${colors.join(" + ")}`;
+};
+
 /** A face for a part: its own pick, else the brand's headline face. */
 const faceOf = (
   pick: unknown,
