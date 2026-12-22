@@ -298,6 +298,7 @@ describe("the options as they are listed", () => {
     expect(db.sent(COMMENT_LIST)[0].values).toEqual([
       KIT,
       "Logo selection",
+      false,
       [OPTION],
       "u1",
       "u1",
@@ -313,6 +314,7 @@ describe("the options as they are listed", () => {
     expect(db.sent(COMMENT_LIST)[0].values).toEqual([
       KIT,
       "Logo selection",
+      false,
       [OPTION],
       null,
       null,
