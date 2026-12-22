@@ -5,9 +5,7 @@ const loadKits = vi.fn();
 vi.mock("../../../api/_lib/brandKitStore.js", () => ({ loadKits }));
 
 const { publicGuideKit } = await import("../../../api/_lib/publicGuide");
-const { publicGuideLogos } = await import(
-  "../../../api/_lib/publicGuideLogos"
-);
+const { publicGuideLogos } = await import("../../../api/_lib/publicGuideLogos");
 
 /** A public guide sends only what the guide shows. */
 
