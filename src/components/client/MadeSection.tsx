@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { useSWRConfig } from "swr";
 import {
   deliverableKey,
   isStationeryDeliverable,
@@ -10,8 +13,10 @@ import {
 } from "../brandGuide/GuideDeliverables";
 import "../brandGuide/GuideDeliverables.css";
 import type { BrandKit } from "../../services/brandKitService";
+import { brandKitsApi } from "../../services/brandKitService";
 import { fetchGuidePart } from "../../services/guideReader";
 import { boardsApi, readPageError } from "../../services/portfolioService";
+import { Button } from "../ui/button";
 import { PageLoader } from "../ui/PageLoader";
 import { DeliverableComments } from "./DeliverableComments";
 import { DeliverableDownload } from "./DeliverableDownload";
@@ -92,11 +97,35 @@ export function MadeSection({
  * tiles with their downloads, for the stationery grid.
  */
 export function MadeTiles({ kit, own }: { kit: BrandKit; own: boolean }) {
+  const { mutate } = useSWRConfig();
+  const [removing, setRemoving] = useState<string | null>(null);
   const picked = madeOf(kit, true);
   const { live } = useLiveDeliverables(
     { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
     own ? clientBoard(kit.id) : boardsApi.get
   );
+  const remove = async (boardId: string, itemId: string, label: string) => {
+    const key = deliverableKey({ boardId, itemId });
+    setRemoving(key);
+    try {
+      const fresh = await brandKitsApi.get(kit.id);
+      const deliverables = (fresh.doc.deliverables ?? []).filter(
+        (one) => deliverableKey(one) !== key
+      );
+      const saved = await brandKitsApi.save(kit.id, {
+        ...fresh.doc,
+        deliverables,
+      });
+      await mutate(["client-kit", kit.id], saved, { revalidate: false });
+      toast.success(`${label} removed from the client area`);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not remove it"
+      );
+    } finally {
+      setRemoving(null);
+    }
+  };
   return (
     <>
       {live.map((one) => (
@@ -106,6 +135,20 @@ export function MadeTiles({ kit, own }: { kit: BrandKit; own: boolean }) {
             <span className="client-portal__note">{one.label}</span>
           </div>
           <DeliverableDownload one={one} />
+          {own ? null : (
+            <Button
+              aria-label={`Remove ${one.label} from client area`}
+              disabled={removing === deliverableKey(one)}
+              onClick={() => void remove(one.boardId, one.itemId, one.label)}
+              size="xs"
+              type="button"
+              variant="ghost"
+            >
+              {removing === deliverableKey(one)
+                ? "Removing…"
+                : "Remove from client area"}
+            </Button>
+          )}
           <DeliverableComments
             anchor={deliverableKey(one)}
             canReply={!own}

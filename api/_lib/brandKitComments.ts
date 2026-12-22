@@ -2,8 +2,17 @@ import { LOGO_COMMENT_SECTION } from "../../config/brandLogoSelection.js";
 import { MAX_COMMENT_BODY } from "../../config/comments.js";
 import type { getSql } from "./db.js";
 import { sendEmail } from "./email.js";
+import {
+  button,
+  EMAIL_INK,
+  EMAIL_RULE,
+  EMAIL_TINT,
+  emailFrame,
+  escapeHtml,
+  P,
+} from "./emailLayout.js";
 import { notify } from "./notify.js";
-import { getSite } from "./site.js";
+import { emailBrand, getSite } from "./site.js";
 import { toIso } from "./timestamps.js";
 
 /**
@@ -64,19 +73,6 @@ const toDto = (row: Row): BrandKitCommentDto => ({
 
 const text = (value: unknown, max: number): string =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
-
-const escapeHtml = (value: string): string =>
-  value.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        "'": "&#39;",
-        '"': "&quot;",
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-      })[char] ?? char
-  );
 
 /** "dallas.peters@x.com" → "Dallas Peters": a name to sign the comment with. */
 export const authorOf = (email: string): string =>
@@ -224,11 +220,18 @@ const reply = async (
     const subject = isLogoComment ? "logo option" : "deliverable";
     const section = isLogoComment ? "logo-selection" : "deliverables";
     const url = `https://${site.domain}/shared?kit=${encodeURIComponent(kitId)}&section=${section}`;
+    const title = `A reply on your ${subject}`;
     try {
       await sendEmail({
-        html: `<p>Your designer replied to a comment on a ${subject} from ${escapeHtml(parent.kit_name)}.</p><blockquote>${escapeHtml(body)}</blockquote><p><a href="${url}">Open your shared brand</a></p>`,
+        html: emailFrame({
+          brand: emailBrand(site),
+          content: `<p ${P}>Your designer replied to a comment on a ${subject} from <strong>${escapeHtml(parent.kit_name)}</strong>.</p><blockquote style="margin:0 0 20px;padding:14px 18px;background:${EMAIL_TINT};border-left:3px solid ${EMAIL_RULE};font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:${EMAIL_INK}">${escapeHtml(body).replace(/\n/g, "<br>")}</blockquote>${button(url, "Open your shared brand")}`,
+          kicker: "Comment reply",
+          preheader: `Your designer replied to a comment on a ${subject}.`,
+          title,
+        }),
         replyTo: site.defaultAdminEmail,
-        subject: `A reply on a ${subject} from ${parent.kit_name}`,
+        subject: `${title} · ${parent.kit_name}`,
         text: `Your designer replied to a comment on a ${subject} from ${parent.kit_name}.\n\n${body}\n\nOpen your shared brand: ${url}`,
         to: parent.client_email,
       });
