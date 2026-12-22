@@ -172,6 +172,8 @@ export interface CatalogFont {
   italic: boolean;
   /** Popularity rank, lower is more popular. */
   rank: number;
+  /** Google Fonts' curated style tags, such as Playful or Modern. */
+  tags?: string[];
   /** True when the family has a variable weight axis. */
   variable: boolean;
   weights: number[];
