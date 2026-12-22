@@ -39,7 +39,7 @@ import {
   publicGuideCollection,
   publicGuideKit,
 } from "../_lib/publicGuide.js";
-import { handlePublicGuideLogos } from "../_lib/publicGuideLogos.js";
+import { sendGuideLogos } from "../_lib/publicGuideLogos.js";
 import { replaceLogoUrl } from "../_lib/replaceLogoUrl.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
 import { deleteLook, listLooks, saveLook } from "../_lib/savedLooks.js";
@@ -144,9 +144,8 @@ const publicPicture = (sql: Sql, req: VercelRequest, res: VercelResponse) => {
     return handlePublicGuideBoard(sql, req.query.guide, req.query.board, res);
   }
   if (typeof req.query.guide === "string") {
-    return req.query.logos === "1"
-      ? handlePublicGuideLogos(sql, req.query.guide, res)
-      : handlePublicGuide(sql, req.query.guide, res);
+    const send = req.query.logos === "1" ? sendGuideLogos : handlePublicGuide;
+    return send(sql, req.query.guide, res);
   }
   if (typeof req.query.publicDesign === "string") {
     return handlePublicDesignMd(sql, req.query.publicDesign, res);

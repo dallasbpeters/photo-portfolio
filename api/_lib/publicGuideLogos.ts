@@ -36,7 +36,7 @@ export const publicGuideLogos = async (
  * show them (a client's Framer site) aren't on the CORS list. No cookies or
  * sign-in go with it.
  */
-export async function handlePublicGuideLogos(
+export async function sendGuideLogos(
   sql: Sql,
   param: string,
   res: VercelResponse
