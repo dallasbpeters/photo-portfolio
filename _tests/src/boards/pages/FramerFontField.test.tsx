@@ -81,9 +81,6 @@ it("picks a section font's family in the one font picker, kit fonts first", asyn
   );
   expect(value.fontSize).toBe("3rem");
   // A System face is a plain CSS family, with nothing to load.
-  await userEvent.click(
-    document.querySelector('[aria-label="Font family"]') as HTMLElement
-  );
   await userEvent.click(await option("Serif"));
   expect(value.fontFamily).toBe("serif");
   expect(value.fontStylesheet).toBeUndefined();
