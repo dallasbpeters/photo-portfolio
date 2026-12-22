@@ -488,6 +488,22 @@ const iconsSection = (doc: BrandKitDoc): string[] => {
   ];
 };
 
+const drawingsSection = (doc: BrandKitDoc): string[] => {
+  const drawings = doc.drawings ?? [];
+  if (drawings.length === 0) {
+    return [];
+  }
+  return [
+    "## Drawings",
+    "",
+    "Saved from the Studio's Brand Drawings tool. The guide shows each one with its SVG.",
+    "",
+    ...drawings.map(
+      (d) => `- **${d.name}**: ${d.drawing}, ${d.size.w}×${d.size.h}`
+    ),
+  ];
+};
+
 /** The kit as DESIGN.md text. */
 export const designMd = (kit: DesignMdKit): string => {
   const { colorNames, lines } = frontMatter(kit);
@@ -502,6 +518,7 @@ export const designMd = (kit: DesignMdKit): string => {
     components(kit.doc),
     logos(kit.doc),
     iconsSection(kit.doc),
+    drawingsSection(kit.doc),
     imagery(kit.doc),
     dosAndDonts(kit.doc),
     references(kit.doc),

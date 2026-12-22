@@ -20,6 +20,7 @@ import {
   GuideDeliverables,
   useLiveDeliverables,
 } from "../components/brandGuide/GuideDeliverables";
+import { DrawingsSection } from "../components/brandGuide/GuideDrawings";
 import {
   StorySection,
   ValuesSection,
@@ -74,6 +75,7 @@ const LIGHT_LOGO = /light/i;
 /** The page in three parts, each listing its sections in reading order. */
 const guideParts = (
   hasIcons: boolean,
+  hasDrawings: boolean,
   hasShaders: boolean,
   hasPages: boolean,
   hasMotion: boolean,
@@ -104,6 +106,7 @@ const guideParts = (
       { id: "type", label: "Typography" },
       { id: "color", label: "Color" },
       ...(hasIcons ? [{ id: "icons", label: "Icons" }] : []),
+      ...(hasDrawings ? [{ id: "drawings", label: "Drawings" }] : []),
       { id: "imagery", label: "Imagery" },
       ...(hasShaders ? [{ id: "shaders", label: "Shaders" }] : []),
       ...(hasMotion ? [{ id: "motion", label: "Motion" }] : []),
@@ -270,6 +273,7 @@ export function BrandGuidePage() {
 
   const parts = guideParts(
     Boolean(doc.icons),
+    (doc.drawings ?? []).length > 0,
     doc.shaders.length > 0,
     hasPages,
     doc.motion.length > 0,
@@ -351,6 +355,12 @@ export function BrandGuidePage() {
           <TypeHub doc={doc} />
           <ColorHub brand={kit.name} doc={doc} />
           <IconsSection set={doc.icons} />
+          <DrawingsSection
+            doc={doc}
+            kitId={kit.id}
+            onSaved={mutate}
+            owner={authed}
+          />
           <ImageryHub doc={doc} />
           {doc.shaders.length > 0 ? (
             <section className="guide-sec" id="shaders">

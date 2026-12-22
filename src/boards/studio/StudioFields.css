@@ -39,6 +39,12 @@
   justify-content: start;
 }
 
+/* A typed picture size: its width and height side by side. */
+.studio__field.studio__field--size {
+  grid-template-columns: 8.5rem 4.25rem 4.25rem;
+  justify-content: start;
+}
+
 .studio__field.studio__field--switch {
   grid-template-columns: minmax(0, 1fr) auto;
 }

@@ -1,5 +1,6 @@
 import { backdropTool } from "./generators/backdrop";
 import { blobsTool } from "./generators/blobs";
+import { brandDrawingsTool } from "./generators/brandDrawings";
 import { contoursTool } from "./generators/contours";
 import { ditherTool } from "./generators/dither";
 import { flowTool } from "./generators/flow";
@@ -42,6 +43,7 @@ export const IMAGE_TOOLS: ImageTool[] = [
   gridBoxesTool,
   pixelFieldTool,
   pixelCloudTool,
+  brandDrawingsTool,
   halftoneTool,
   typeEchoTool,
   radialTool,
