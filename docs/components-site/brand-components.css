@@ -5673,7 +5673,7 @@
 }
 .bk-viaskai {
 .button-primary {
-  --button-primary-background: var(--kit-primary, #0d23bd);
+  --button-primary-background: var(--kit-primary, #0c24b4);
   --button-primary-color: var(--kit-field, #ffffff);
   --button-primary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --button-primary-font-size: 14px;
@@ -5681,17 +5681,17 @@
   --button-primary-line-height: 1;
   --button-primary-padding: 8px 12px;
   --button-primary-radius: 6px;
-  --button-primary-border: 1px solid var(--kit-primary, #0d23bd);
+  --button-primary-border: 1px solid var(--kit-primary, #0c24b4);
   --button-primary-border-top-width: 1px;
   --button-primary-border-left-width: 1px;
   --button-primary-border-right-width: 1px;
   --button-primary-border-bottom-width: 1px;
-  --button-primary-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0d23bd) 18%, transparent);
+  --button-primary-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0c24b4) 18%, transparent);
   --button-primary-icon-color: var(--kit-field, #ffffff);
   --button-primary-icon-size: 17px;
   --button-primary-hover-background: #2b59e8;
   --button-primary-hover-border-color: #004992;
-  --button-primary-focus-ring-color: var(--kit-primary, #0d23bd);
+  --button-primary-focus-ring-color: var(--kit-primary, #0c24b4);
   --button-primary-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5733,17 +5733,17 @@
   --button-primary-diasabled-line-height: 1;
   --button-primary-diasabled-padding: 6px 16px;
   --button-primary-diasabled-radius: 8px;
-  --button-primary-diasabled-border: 1px solid var(--kit-primary, #0d23bd);
+  --button-primary-diasabled-border: 1px solid var(--kit-primary, #0c24b4);
   --button-primary-diasabled-border-top-width: 1px;
   --button-primary-diasabled-border-left-width: 1px;
   --button-primary-diasabled-border-right-width: 1px;
   --button-primary-diasabled-border-bottom-width: 1px;
-  --button-primary-diasabled-shadow: 0px 0px 0px 4px color-mix(in srgb, var(--kit-primary, #0d23bd) 19%, transparent);
+  --button-primary-diasabled-shadow: 0px 0px 0px 4px color-mix(in srgb, var(--kit-primary, #0c24b4) 19%, transparent);
   --button-primary-diasabled-icon-color: var(--kit-muted-ink-2, #636861);
   --button-primary-diasabled-icon-size: 17px;
-  --button-primary-diasabled-hover-background: var(--kit-primary, #0d23bd);
+  --button-primary-diasabled-hover-background: var(--kit-primary, #0c24b4);
   --button-primary-diasabled-hover-color: var(--kit-background, #faf8f1);
-  --button-primary-diasabled-focus-ring-color: var(--kit-primary, #0d23bd);
+  --button-primary-diasabled-focus-ring-color: var(--kit-primary, #0c24b4);
   --button-primary-diasabled-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5935,7 +5935,7 @@
 .bk-viaskai {
 .button-no-border {
   --button-no-border-background: transparent;
-  --button-no-border-color: var(--kit-primary, #0d23bd);
+  --button-no-border-color: var(--kit-primary, #0c24b4);
   --button-no-border-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
@@ -5948,10 +5948,10 @@
   --button-no-border-border-right-width: 1px;
   --button-no-border-border-bottom-width: 1px;
   --button-no-border-shadow: none;
-  --button-no-border-icon-color: var(--kit-primary, #0d23bd);
+  --button-no-border-icon-color: var(--kit-primary, #0c24b4);
   --button-no-border-icon-size: 17px;
   --button-no-border-hover-color: #1738bd;
-  --button-no-border-focus-ring-color: var(--kit-primary, #0d23bd);
+  --button-no-border-focus-ring-color: var(--kit-primary, #0c24b4);
   --button-no-border-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -6103,8 +6103,8 @@
   --button-no-border-text-shadow: none;
   --button-no-border-text-icon-color: var(--kit-ink, #020402);
   --button-no-border-text-icon-size: 17px;
-  --button-no-border-text-hover-color: var(--kit-primary, #0d23bd);
-  --button-no-border-text-focus-ring-color: var(--kit-primary, #0d23bd);
+  --button-no-border-text-hover-color: var(--kit-primary, #0c24b4);
+  --button-no-border-text-focus-ring-color: var(--kit-primary, #0c24b4);
   --button-no-border-text-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -6386,7 +6386,7 @@
 }
 .bk-viaskai {
 .badge-active {
-  --badge-active-background: var(--kit-primary, #0d23bd);
+  --badge-active-background: var(--kit-primary, #0c24b4);
   --badge-active-color: var(--kit-field, #ffffff);
   --badge-active-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --badge-active-font-size: 11px;
@@ -6933,7 +6933,7 @@
   --tag-needs-full-text-border-right-width: 1px;
   --tag-needs-full-text-border-bottom-width: 1px;
   --tag-needs-full-text-shadow: none;
-  --tag-needs-full-text-icon-color: var(--kit-primary, #0d23bd);
+  --tag-needs-full-text-icon-color: var(--kit-primary, #0c24b4);
   --tag-needs-full-text-icon-size: 12px;
   --tag-needs-full-text-focus-ring-color: currentColor;
   --tag-needs-full-text-focus-ring-width: 2px;
@@ -7097,7 +7097,7 @@
   --tag-shortlisted-border-right-width: 1px;
   --tag-shortlisted-border-bottom-width: 1px;
   --tag-shortlisted-shadow: none;
-  --tag-shortlisted-icon-color: var(--kit-primary, #0d23bd);
+  --tag-shortlisted-icon-color: var(--kit-primary, #0c24b4);
   --tag-shortlisted-icon-size: 13px;
   --tag-shortlisted-focus-ring-color: currentColor;
   --tag-shortlisted-focus-ring-width: 2px;
@@ -7692,10 +7692,10 @@
   --card-sign-in-to-pretext__body-2-icon-color: var(--kit-ink, #020402);
   --card-sign-in-to-pretext__body-2-icon-size: 16px;
   --card-sign-in-to-pretext__body-2-hover-background: var(--kit-surface, #f1eee7);
-  --card-sign-in-to-pretext__body-2-hover-border-color: var(--kit-primary, #0d23bd);
+  --card-sign-in-to-pretext__body-2-hover-border-color: var(--kit-primary, #0c24b4);
   --card-sign-in-to-pretext__body-2-focus-color: var(--kit-ink, #020402);
-  --card-sign-in-to-pretext__body-2-focus-border-color: var(--kit-primary, #0d23bd);
-  --card-sign-in-to-pretext__body-2-focus-ring-color: var(--kit-primary, #0d23bd);
+  --card-sign-in-to-pretext__body-2-focus-border-color: var(--kit-primary, #0c24b4);
+  --card-sign-in-to-pretext__body-2-focus-ring-color: var(--kit-primary, #0c24b4);
   --card-sign-in-to-pretext__body-2-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -7721,7 +7721,7 @@
 .card-sign-in-to-pretext__body-2__field::placeholder { color: inherit; opacity: 0.6; }
 .card-sign-in-to-pretext__body-2:focus-within {
   color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0d23bd) !important;
+  border-color: var(--kit-primary, #0c24b4) !important;
   outline: var(--card-sign-in-to-pretext__body-2-focus-ring-width, 2px) solid var(--card-sign-in-to-pretext__body-2-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -7779,10 +7779,10 @@
   --card-sign-in-to-pretext__body-4-icon-color: var(--kit-ink, #020402);
   --card-sign-in-to-pretext__body-4-icon-size: 16px;
   --card-sign-in-to-pretext__body-4-hover-background: var(--kit-surface, #f1eee7);
-  --card-sign-in-to-pretext__body-4-hover-border-color: var(--kit-primary, #0d23bd);
+  --card-sign-in-to-pretext__body-4-hover-border-color: var(--kit-primary, #0c24b4);
   --card-sign-in-to-pretext__body-4-focus-color: var(--kit-ink, #020402);
-  --card-sign-in-to-pretext__body-4-focus-border-color: var(--kit-primary, #0d23bd);
-  --card-sign-in-to-pretext__body-4-focus-ring-color: var(--kit-primary, #0d23bd);
+  --card-sign-in-to-pretext__body-4-focus-border-color: var(--kit-primary, #0c24b4);
+  --card-sign-in-to-pretext__body-4-focus-ring-color: var(--kit-primary, #0c24b4);
   --card-sign-in-to-pretext__body-4-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -7808,14 +7808,14 @@
 .card-sign-in-to-pretext__body-4__field::placeholder { color: inherit; opacity: 0.6; }
 .card-sign-in-to-pretext__body-4:focus-within {
   color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0d23bd) !important;
+  border-color: var(--kit-primary, #0c24b4) !important;
   outline: var(--card-sign-in-to-pretext__body-4-focus-ring-width, 2px) solid var(--card-sign-in-to-pretext__body-4-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
 
 .card-sign-in-to-pretext__body-4 { flex: 1 1 auto; min-width: 0; }
 .card-sign-in-to-pretext__footer-1 {
-  --card-sign-in-to-pretext__footer-1-background: var(--kit-primary, #0d23bd);
+  --card-sign-in-to-pretext__footer-1-background: var(--kit-primary, #0c24b4);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-field, #ffffff);
   --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__footer-1-font-size: 14px;
@@ -7823,17 +7823,17 @@
   --card-sign-in-to-pretext__footer-1-line-height: 1;
   --card-sign-in-to-pretext__footer-1-padding: 8px 12px;
   --card-sign-in-to-pretext__footer-1-radius: 6px;
-  --card-sign-in-to-pretext__footer-1-border: 1px solid var(--kit-primary, #0d23bd);
+  --card-sign-in-to-pretext__footer-1-border: 1px solid var(--kit-primary, #0c24b4);
   --card-sign-in-to-pretext__footer-1-border-top-width: 1px;
   --card-sign-in-to-pretext__footer-1-border-left-width: 1px;
   --card-sign-in-to-pretext__footer-1-border-right-width: 1px;
   --card-sign-in-to-pretext__footer-1-border-bottom-width: 1px;
-  --card-sign-in-to-pretext__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0d23bd) 18%, transparent);
+  --card-sign-in-to-pretext__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0c24b4) 18%, transparent);
   --card-sign-in-to-pretext__footer-1-icon-color: var(--kit-field, #ffffff);
   --card-sign-in-to-pretext__footer-1-icon-size: 17px;
   --card-sign-in-to-pretext__footer-1-hover-background: #2b59e8;
   --card-sign-in-to-pretext__footer-1-hover-border-color: #004992;
-  --card-sign-in-to-pretext__footer-1-focus-ring-color: var(--kit-primary, #0d23bd);
+  --card-sign-in-to-pretext__footer-1-focus-ring-color: var(--kit-primary, #0c24b4);
   --card-sign-in-to-pretext__footer-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -7866,7 +7866,7 @@
 }
 .card-sign-in-to-pretext__footer-2 {
   --card-sign-in-to-pretext__footer-2-background: transparent;
-  --card-sign-in-to-pretext__footer-2-color: var(--kit-primary, #0d23bd);
+  --card-sign-in-to-pretext__footer-2-color: var(--kit-primary, #0c24b4);
   --card-sign-in-to-pretext__footer-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__footer-2-font-size: 14px;
   --card-sign-in-to-pretext__footer-2-font-weight: 600;
@@ -7924,7 +7924,7 @@
   --card-border-left-primary-line-height: 1.25;
   --card-border-left-primary-padding: 3px 10px;
   --card-border-left-primary-radius: 0px;
-  --card-border-left-primary-border: 1px solid var(--kit-primary, #0d23bd);
+  --card-border-left-primary-border: 1px solid var(--kit-primary, #0c24b4);
   --card-border-left-primary-border-top-width: 0px;
   --card-border-left-primary-border-left-width: 4px;
   --card-border-left-primary-border-right-width: 0px;
@@ -8233,8 +8233,8 @@
   --input-search-hover-background: var(--kit-surface, #f1eee7);
   --input-search-hover-border-color: #00000045;
   --input-search-focus-color: var(--kit-ink, #020402);
-  --input-search-focus-border-color: var(--kit-primary, #0d23bd);
-  --input-search-focus-ring-color: var(--kit-primary, #0d23bd);
+  --input-search-focus-border-color: var(--kit-primary, #0c24b4);
+  --input-search-focus-ring-color: var(--kit-primary, #0c24b4);
   --input-search-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8260,7 +8260,7 @@
 .input-search__field::placeholder { color: inherit; opacity: 0.6; }
 .input-search:focus-within {
   color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0d23bd) !important;
+  border-color: var(--kit-primary, #0c24b4) !important;
   outline: var(--input-search-focus-ring-width, 2px) solid var(--input-search-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8286,10 +8286,10 @@
   --input-enter-you-email-address-icon-color: var(--kit-ink, #020402);
   --input-enter-you-email-address-icon-size: 16px;
   --input-enter-you-email-address-hover-background: var(--kit-surface, #f1eee7);
-  --input-enter-you-email-address-hover-border-color: var(--kit-primary, #0d23bd);
+  --input-enter-you-email-address-hover-border-color: var(--kit-primary, #0c24b4);
   --input-enter-you-email-address-focus-color: var(--kit-ink, #020402);
-  --input-enter-you-email-address-focus-border-color: var(--kit-primary, #0d23bd);
-  --input-enter-you-email-address-focus-ring-color: var(--kit-primary, #0d23bd);
+  --input-enter-you-email-address-focus-border-color: var(--kit-primary, #0c24b4);
+  --input-enter-you-email-address-focus-ring-color: var(--kit-primary, #0c24b4);
   --input-enter-you-email-address-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8315,7 +8315,7 @@
 .input-enter-you-email-address__field::placeholder { color: inherit; opacity: 0.6; }
 .input-enter-you-email-address:focus-within {
   color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0d23bd) !important;
+  border-color: var(--kit-primary, #0c24b4) !important;
   outline: var(--input-enter-you-email-address-focus-ring-width, 2px) solid var(--input-enter-you-email-address-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8341,10 +8341,10 @@
   --input-enter-your-password-icon-color: var(--kit-ink, #020402);
   --input-enter-your-password-icon-size: 16px;
   --input-enter-your-password-hover-background: var(--kit-surface, #f1eee7);
-  --input-enter-your-password-hover-border-color: var(--kit-primary, #0d23bd);
+  --input-enter-your-password-hover-border-color: var(--kit-primary, #0c24b4);
   --input-enter-your-password-focus-color: var(--kit-ink, #020402);
-  --input-enter-your-password-focus-border-color: var(--kit-primary, #0d23bd);
-  --input-enter-your-password-focus-ring-color: var(--kit-primary, #0d23bd);
+  --input-enter-your-password-focus-border-color: var(--kit-primary, #0c24b4);
+  --input-enter-your-password-focus-ring-color: var(--kit-primary, #0c24b4);
   --input-enter-your-password-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8370,7 +8370,7 @@
 .input-enter-your-password__field::placeholder { color: inherit; opacity: 0.6; }
 .input-enter-your-password:focus-within {
   color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0d23bd) !important;
+  border-color: var(--kit-primary, #0c24b4) !important;
   outline: var(--input-enter-your-password-focus-ring-width, 2px) solid var(--input-enter-your-password-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8396,9 +8396,9 @@
   --input-text-field-icon-color: #5b5952;
   --input-text-field-icon-size: 19px;
   --input-text-field-hover-background: var(--kit-surface, #f1eee7);
-  --input-text-field-hover-border-color: var(--kit-primary, #0d23bd);
-  --input-text-field-focus-border-color: var(--kit-primary, #0d23bd);
-  --input-text-field-focus-ring-color: var(--kit-primary, #0d23bd);
+  --input-text-field-hover-border-color: var(--kit-primary, #0c24b4);
+  --input-text-field-focus-border-color: var(--kit-primary, #0c24b4);
+  --input-text-field-focus-ring-color: var(--kit-primary, #0c24b4);
   --input-text-field-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8419,7 +8419,7 @@
 }
 
 .input-text-field:focus-visible {
-  border-color: var(--kit-primary, #0d23bd) !important;
+  border-color: var(--kit-primary, #0c24b4) !important;
   outline: var(--input-text-field-focus-ring-width, 2px) solid var(--input-text-field-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8485,10 +8485,10 @@
   --checkbox-primary-border-right-width: 1px;
   --checkbox-primary-border-bottom-width: 1px;
   --checkbox-primary-shadow: none;
-  --checkbox-primary-accent: var(--kit-primary, #0d23bd);
+  --checkbox-primary-accent: var(--kit-primary, #0c24b4);
   --checkbox-primary-check-size: 17px;
-  --checkbox-primary-focus-color: var(--kit-primary, #0d23bd);
-  --checkbox-primary-focus-ring-color: var(--kit-primary, #0d23bd);
+  --checkbox-primary-focus-color: var(--kit-primary, #0c24b4);
+  --checkbox-primary-focus-ring-color: var(--kit-primary, #0c24b4);
   --checkbox-primary-focus-ring-width: 0px;
 
   box-sizing: border-box;
@@ -8512,7 +8512,7 @@
 .checkbox-primary > input { accent-color: var(--checkbox-primary-accent); inline-size: var(--checkbox-primary-check-size, 1em); block-size: var(--checkbox-primary-check-size, 1em); margin: 0; transition: box-shadow 120ms ease-out; }
 .checkbox-primary:hover > input:not(:disabled) { border-radius: 3px; box-shadow: var(--checkbox-primary-hover-shadow, 0 0 0 4px color-mix(in srgb, currentColor 8%, transparent)); }
 .checkbox-primary:focus-within {
-  color: var(--kit-primary, #0d23bd) !important;
+  color: var(--kit-primary, #0c24b4) !important;
   outline: var(--checkbox-primary-focus-ring-width, 2px) solid var(--checkbox-primary-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8534,9 +8534,9 @@
   --select-primary-border-bottom-width: 1px;
   --select-primary-shadow: 0px 0px 0px 0px color-mix(in srgb, #000000 10%, transparent);
   --select-primary-hover-background: var(--kit-surface, #f1eee7);
-  --select-primary-hover-border-color: var(--kit-primary, #0d23bd);
-  --select-primary-focus-border-color: var(--kit-primary, #0d23bd);
-  --select-primary-focus-ring-color: var(--kit-primary, #0d23bd);
+  --select-primary-hover-border-color: var(--kit-primary, #0c24b4);
+  --select-primary-focus-border-color: var(--kit-primary, #0c24b4);
+  --select-primary-focus-ring-color: var(--kit-primary, #0c24b4);
   --select-primary-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8561,7 +8561,7 @@
 .select-primary__trigger { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: space-between; gap: 1em; width: 100%; padding: var(--select-primary-padding); cursor: pointer; list-style: none; }
 .select-primary__trigger::-webkit-details-marker { display: none; }
 .select-primary__trigger:focus-visible {
-  border-color: var(--kit-primary, #0d23bd) !important;
+  border-color: var(--kit-primary, #0c24b4) !important;
   outline: var(--select-primary-focus-ring-width, 2px) solid var(--select-primary-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8593,9 +8593,9 @@
   --tabs-primary-padding-y: 0px;
   --tabs-primary-tab-padding-x: 16px;
   --tabs-primary-tab-height: 50px;
-  --tabs-primary-tab-active: var(--kit-primary, #0d23bd);
+  --tabs-primary-tab-active: var(--kit-primary, #0c24b4);
   --tabs-primary-tab-inactive: var(--kit-13autsx, #2c312b);
-  --tabs-primary-tab-indicator: var(--kit-primary, #0d23bd);
+  --tabs-primary-tab-indicator: var(--kit-primary, #0c24b4);
   --tabs-primary-tab-indicator-size: 4px;
   --tabs-primary-tab-hover: var(--kit-info, #2b90d8);
 
@@ -8694,11 +8694,11 @@
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 12px; height: 12px; color: var(--kit-green, #006733); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-ink, #020402); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) { --table-primary-tint: #1130bc; }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-primary, #0d23bd); }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-primary, #0c24b4); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #03006414; border: 1px solid transparent; border-radius: 4px; color: #1130bc; font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
-.table-primary td:nth-child(4) { --table-primary-tint: var(--kit-primary, #0d23bd); }
-.table-primary td:nth-child(4) .table-primary__item-label svg { width: 17px; height: 17px; color: var(--kit-primary, #0d23bd); }
-.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-primary, #0d23bd); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 8px; padding-inline: 12px; }
+.table-primary td:nth-child(4) { --table-primary-tint: var(--kit-primary, #0c24b4); }
+.table-primary td:nth-child(4) .table-primary__item-label svg { width: 17px; height: 17px; color: var(--kit-primary, #0c24b4); }
+.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-primary, #0c24b4); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 8px; padding-inline: 12px; }
 .table-primary > tbody > tr:last-child > td { border-block-end: 0 !important; }
 }
 .bk-viaskai {
@@ -8868,9 +8868,9 @@
   --panel-primary__body-1-border-right-width: 1px;
   --panel-primary__body-1-border-bottom-width: 1px;
   --panel-primary__body-1-shadow: none;
-  --panel-primary__body-1-accent: var(--kit-primary, #0d23bd);
+  --panel-primary__body-1-accent: var(--kit-primary, #0c24b4);
   --panel-primary__body-1-bar-height: 4px;
-  --panel-primary__body-1-focus-ring-color: var(--kit-primary, #0d23bd);
+  --panel-primary__body-1-focus-ring-color: var(--kit-primary, #0c24b4);
   --panel-primary__body-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8896,7 +8896,7 @@
 .panel-primary__body-1__track { display: block; inline-size: 100%; min-inline-size: 3rem; block-size: var(--panel-primary__body-1-bar-height, 6px); overflow: hidden; background: var(--panel-primary__body-1-background); border-radius: var(--panel-primary__body-1-radius); }
 .panel-primary__body-1__fill { display: block; block-size: 100%; background: var(--panel-primary__body-1-accent, currentColor); border-radius: inherit; }
 .panel-primary__footer-1 {
-  --panel-primary__footer-1-background: var(--kit-primary, #0d23bd);
+  --panel-primary__footer-1-background: var(--kit-primary, #0c24b4);
   --panel-primary__footer-1-color: var(--kit-field, #ffffff);
   --panel-primary__footer-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-primary__footer-1-font-size: 14px;
@@ -8904,17 +8904,17 @@
   --panel-primary__footer-1-line-height: 1;
   --panel-primary__footer-1-padding: 8px 12px;
   --panel-primary__footer-1-radius: 6px;
-  --panel-primary__footer-1-border: 1px solid var(--kit-primary, #0d23bd);
+  --panel-primary__footer-1-border: 1px solid var(--kit-primary, #0c24b4);
   --panel-primary__footer-1-border-top-width: 1px;
   --panel-primary__footer-1-border-left-width: 1px;
   --panel-primary__footer-1-border-right-width: 1px;
   --panel-primary__footer-1-border-bottom-width: 1px;
-  --panel-primary__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0d23bd) 18%, transparent);
+  --panel-primary__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0c24b4) 18%, transparent);
   --panel-primary__footer-1-icon-color: var(--kit-field, #ffffff);
   --panel-primary__footer-1-icon-size: 17px;
   --panel-primary__footer-1-hover-background: #2b59e8;
   --panel-primary__footer-1-hover-border-color: #004992;
-  --panel-primary__footer-1-focus-ring-color: var(--kit-primary, #0d23bd);
+  --panel-primary__footer-1-focus-ring-color: var(--kit-primary, #0c24b4);
   --panel-primary__footer-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -9156,9 +9156,9 @@
   --panel-workspace-panel__body-2-border-right-width: 1px;
   --panel-workspace-panel__body-2-border-bottom-width: 1px;
   --panel-workspace-panel__body-2-shadow: none;
-  --panel-workspace-panel__body-2-accent: var(--kit-primary, #0d23bd);
+  --panel-workspace-panel__body-2-accent: var(--kit-primary, #0c24b4);
   --panel-workspace-panel__body-2-bar-height: 4px;
-  --panel-workspace-panel__body-2-focus-ring-color: var(--kit-primary, #0d23bd);
+  --panel-workspace-panel__body-2-focus-ring-color: var(--kit-primary, #0c24b4);
   --panel-workspace-panel__body-2-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -9883,7 +9883,7 @@
 .panel-workspace-panel__footer-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .panel-workspace-panel__footer-1__icon { flex: none; color: var(--panel-workspace-panel__footer-1-icon-color, currentColor); }
 .panel-workspace-panel__footer-2 {
-  --panel-workspace-panel__footer-2-background: var(--kit-primary, #0d23bd);
+  --panel-workspace-panel__footer-2-background: var(--kit-primary, #0c24b4);
   --panel-workspace-panel__footer-2-color: var(--kit-field, #ffffff);
   --panel-workspace-panel__footer-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__footer-2-font-size: 14px;
@@ -9891,17 +9891,17 @@
   --panel-workspace-panel__footer-2-line-height: 1;
   --panel-workspace-panel__footer-2-padding: 8px 12px;
   --panel-workspace-panel__footer-2-radius: 6px;
-  --panel-workspace-panel__footer-2-border: 1px solid var(--kit-primary, #0d23bd);
+  --panel-workspace-panel__footer-2-border: 1px solid var(--kit-primary, #0c24b4);
   --panel-workspace-panel__footer-2-border-top-width: 1px;
   --panel-workspace-panel__footer-2-border-left-width: 1px;
   --panel-workspace-panel__footer-2-border-right-width: 1px;
   --panel-workspace-panel__footer-2-border-bottom-width: 1px;
-  --panel-workspace-panel__footer-2-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0d23bd) 18%, transparent);
+  --panel-workspace-panel__footer-2-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0c24b4) 18%, transparent);
   --panel-workspace-panel__footer-2-icon-color: var(--kit-field, #ffffff);
   --panel-workspace-panel__footer-2-icon-size: 17px;
   --panel-workspace-panel__footer-2-hover-background: #2b59e8;
   --panel-workspace-panel__footer-2-hover-border-color: #004992;
-  --panel-workspace-panel__footer-2-focus-ring-color: var(--kit-primary, #0d23bd);
+  --panel-workspace-panel__footer-2-focus-ring-color: var(--kit-primary, #0c24b4);
   --panel-workspace-panel__footer-2-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -10036,7 +10036,7 @@
 .bk-viaskai {
 .link {
   --link-background: transparent;
-  --link-color: var(--kit-primary, #0d23bd);
+  --link-color: var(--kit-primary, #0c24b4);
   --link-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --link-font-size: 14px;
   --link-font-weight: 600;
@@ -10175,7 +10175,7 @@
 }
 .bk-viaskai {
 .navbar-primary {
-  --navbar-primary-background: var(--kit-primary, #0d23bd);
+  --navbar-primary-background: var(--kit-primary, #0c24b4);
   --navbar-primary-color: var(--kit-background, #faf8f1);
   --navbar-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary-font-size: 12px;
@@ -10860,7 +10860,7 @@
 
 .group-list-item__item-1 {
   --group-list-item__item-1-background: transparent;
-  --group-list-item__item-1-color: var(--kit-primary, #0d23bd);
+  --group-list-item__item-1-color: var(--kit-primary, #0c24b4);
   --group-list-item__item-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-1-font-size: 13px;
   --group-list-item__item-1-font-weight: 500;
@@ -10873,10 +10873,10 @@
   --group-list-item__item-1-border-right-width: 1px;
   --group-list-item__item-1-border-bottom-width: 1px;
   --group-list-item__item-1-shadow: none;
-  --group-list-item__item-1-icon-color: var(--kit-primary, #0d23bd);
+  --group-list-item__item-1-icon-color: var(--kit-primary, #0c24b4);
   --group-list-item__item-1-icon-size: 17px;
   --group-list-item__item-1-hover-color: #1738bd;
-  --group-list-item__item-1-focus-ring-color: var(--kit-primary, #0d23bd);
+  --group-list-item__item-1-focus-ring-color: var(--kit-primary, #0c24b4);
   --group-list-item__item-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
