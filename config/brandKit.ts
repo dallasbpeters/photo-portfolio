@@ -28,6 +28,7 @@ import {
   cleanKitDeliverables,
   type KitDeliverable,
 } from "./kitDeliverables.js";
+import { cleanKitDrawings, type KitDrawing } from "./kitDrawings.js";
 import { cleanKitFilm, type KitFilm } from "./kitFilm.js";
 import { cleanKitIcons, type KitIconSet } from "./kitIcons.js";
 import { cleanKitMotion, type KitMotion } from "./kitMotion.js";
@@ -203,6 +204,12 @@ export interface BrandKitDoc {
    */
   deliverables?: KitDeliverable[];
   /**
+   * The brand's drawings, saved from the Studio's Brand Drawings tool as
+   * their recipes (config/kitDrawings.ts). Optional so documents written
+   * before it read as having none.
+   */
+  drawings?: KitDrawing[];
+  /**
    * The brand film, played in the guide's hero (config/kitFilm.ts), or none.
    * Optional so documents written before it read as having none.
    */
@@ -275,6 +282,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   componentStyles: [],
   componentsFrom: null,
   deliverables: [],
+  drawings: [],
   film: null,
   guidelinePages: [],
   guidelines: EMPTY_GUIDELINES,
@@ -398,6 +406,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
         ? raw.componentsFrom.toLowerCase()
         : null,
     deliverables: cleanKitDeliverables(raw.deliverables),
+    drawings: cleanKitDrawings(raw.drawings),
     film: cleanKitFilm(raw.film),
     guidelinePages: cleanGuidePages(raw.guidelinePages),
     guidelines: sanitizeGuidelines(raw.guidelines),

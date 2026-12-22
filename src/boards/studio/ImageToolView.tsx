@@ -14,18 +14,10 @@ import {
 } from "@hugeicons-pro/core-stroke-sharp";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useAddGuidePage } from "../brand/FrameGuidePage";
 import { ActionButton } from "./ActionButton";
 import { paletteFor } from "./chosenColors";
 import type { StudioComposition } from "./composition";
-import { LogoTypeSaves } from "./KitLogoButton";
 import { LookTiles } from "./LookTiles";
 import { useBrandCopy } from "./layouts/brandCopy";
 import { photoUrlsOf } from "./layouts/layoutFrame";
@@ -37,6 +29,8 @@ import { newSeed } from "./rng";
 import { StudioControls } from "./StudioControls";
 import type { StudioFrame } from "./StudioPanel";
 import { StudioPreview } from "./StudioPreview";
+import { StudioSizeField } from "./StudioSizeField";
+import { StudioToolSaves } from "./StudioToolSaves";
 import { setValue } from "./setValue";
 import { recipeFor, sizeIndexFor, sizesWith } from "./studioRecipe";
 import { usePaintTiles } from "./TilePaint";
@@ -311,7 +305,9 @@ export function ImageToolView({
   const [sizeIndex, setSizeIndex] = useState(() =>
     sizeIndexFor(sizes, recipeNow)
   );
-  const size = sizes[sizeIndex] ?? SIZES[0];
+  // A typed size (Custom) wins over the one picked from the list.
+  const [custom, setCustom] = useState<{ h: number; w: number } | null>(null);
+  const size = custom ?? sizes[sizeIndex] ?? SIZES[0];
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   // Where the picture came from, so the placed layer can be edited later.
   const [source, setSource] = useState<string | null>(
@@ -478,29 +474,13 @@ export function ImageToolView({
       </div>
       {paint.bar}
       <p className="studio__blurb">{tool.blurb}</p>
-      <div className="studio__field studio__field--select">
-        <span>Size</span>
-        <Select
-          items={sizes.map((s, i) => ({ label: s.label, value: String(i) }))}
-          onValueChange={(next) => {
-            if (next !== null) {
-              setSizeIndex(Number(next));
-            }
-          }}
-          value={String(sizeIndex)}
-        >
-          <SelectTrigger aria-label="Size" size="sm" tone="board">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {sizes.map((s, i) => (
-              <SelectItem key={s.label} value={String(i)}>
-                {s.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <StudioSizeField
+        custom={custom}
+        index={sizeIndex}
+        onCustom={setCustom}
+        onIndex={setSizeIndex}
+        sizes={sizes}
+      />
       <PresetBar
         defaults={defaultsOf(tool.params)}
         looks={tool.looks?.filter((l) => !l.group)}
@@ -535,6 +515,7 @@ export function ImageToolView({
             const at = sizes.findIndex(
               (o) => o.w === frame.size?.w && o.h === frame.size?.h
             );
+            setCustom(null);
             setSizeIndex(Math.max(0, at));
           }
         }}
@@ -588,9 +569,7 @@ export function ImageToolView({
             )
           }
         />
-        {tool.id === "logo-type" ? (
-          <LogoTypeSaves ctx={ctx} values={values} />
-        ) : null}
+        <StudioToolSaves ctx={ctx} toolId={tool.id} values={values} />
         {css ? <CssButton css={css} /> : null}
       </div>
     </>

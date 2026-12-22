@@ -1,0 +1,53 @@
+/* The kit's saved drawings on the guide: each one drawn, named, with what it
+   stands for and its SVG to copy or download. */
+.guide-drawings__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: calc(var(--spacing) * 4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.guide-drawings__card {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  align-content: start;
+  padding: calc(var(--spacing) * 3);
+  background: var(--guide-surface);
+  border: 1px solid var(--guide-rule);
+  border-radius: calc(var(--spacing) * 2);
+}
+
+.guide-drawings__picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--guide-bg, transparent);
+  border-radius: calc(var(--spacing) * 1);
+}
+
+.guide-drawings__name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.guide-drawings__meta {
+  margin: 0;
+  font-family: var(--guide-mono-font, ui-monospace, monospace);
+  font-size: 0.75rem;
+  color: var(--guide-muted);
+}
+
+.guide-drawings__meaning {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.guide-drawings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}

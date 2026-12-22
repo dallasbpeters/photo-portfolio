@@ -35,6 +35,7 @@ export const resolveKitDoc = (
     ),
     componentsFrom: child.componentsFrom ?? parent.componentsFrom,
     deliverables: child.deliverables ?? [],
+    drawings: ownOrInherited(child.drawings ?? [], parent.drawings ?? []),
     film: child.film ?? parent.film ?? null,
     guidelinePages: child.guidelinePages,
     guidelines: hasGuidelines(child.guidelines)
@@ -97,6 +98,7 @@ export const inheritedParts = (
     ["film", !child.film && Boolean(parent.film)],
     ["icons", !child.icons && Boolean(parent.icons)],
     ["sounds", !child.sounds?.length && Boolean(parent.sounds?.length)],
+    ["drawings", !child.drawings?.length && Boolean(parent.drawings?.length)],
     ["voice", !child.voice.trim() && Boolean(parent.voice.trim())],
     [
       "library",
