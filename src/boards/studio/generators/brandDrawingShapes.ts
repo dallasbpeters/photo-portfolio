@@ -13,7 +13,13 @@ import type { StudioValues } from "../types";
  */
 
 export type DrawingKind =
-  "bubbles" | "dots" | "flow" | "layers" | "network" | "steps" | "target";
+  | "bubbles"
+  | "dots"
+  | "flow"
+  | "layers"
+  | "network"
+  | "steps"
+  | "target";
 
 /** The drawings, in the order the brand guide tells their story. */
 export const DRAWINGS: {

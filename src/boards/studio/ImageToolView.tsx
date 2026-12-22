@@ -16,10 +16,8 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAddGuidePage } from "../brand/FrameGuidePage";
 import { ActionButton } from "./ActionButton";
-import { BrandDrawingSaves } from "./BrandDrawingSaves";
 import { paletteFor } from "./chosenColors";
 import type { StudioComposition } from "./composition";
-import { LogoTypeSaves } from "./KitLogoButton";
 import { LookTiles } from "./LookTiles";
 import { useBrandCopy } from "./layouts/brandCopy";
 import { photoUrlsOf } from "./layouts/layoutFrame";
@@ -32,6 +30,7 @@ import { StudioControls } from "./StudioControls";
 import type { StudioFrame } from "./StudioPanel";
 import { StudioPreview } from "./StudioPreview";
 import { StudioSizeField } from "./StudioSizeField";
+import { StudioToolSaves } from "./StudioToolSaves";
 import { setValue } from "./setValue";
 import { recipeFor, sizeIndexFor, sizesWith } from "./studioRecipe";
 import { usePaintTiles } from "./TilePaint";
@@ -570,12 +569,7 @@ export function ImageToolView({
             )
           }
         />
-        {tool.id === "brand-drawings" ? (
-          <BrandDrawingSaves ctx={ctx} values={values} />
-        ) : null}
-        {tool.id === "logo-type" ? (
-          <LogoTypeSaves ctx={ctx} values={values} />
-        ) : null}
+        <StudioToolSaves ctx={ctx} toolId={tool.id} values={values} />
         {css ? <CssButton css={css} /> : null}
       </div>
     </>

@@ -10,7 +10,7 @@ import { DRAWINGS, type DrawingKind } from "./brandDrawingShapes";
 const is =
   (...kinds: DrawingKind[]) =>
   (v: StudioValues) =>
-    kinds.includes((v.drawing as DrawingKind) ?? "flow");
+    kinds.includes((v.drawing ?? "flow") as DrawingKind);
 
 const range = (
   key: string,
@@ -178,14 +178,16 @@ export const BRAND_DRAWING_PARAMS: StudioParam[] = [
     })),
     type: "select",
   },
-  ...PATTERN.map((p): StudioParam => ({
-    ...p,
-    section: "pattern",
-    when:
-      p.key === "netLeadSize"
-        ? (v) => is("network")(v) && v.netLead !== false
-        : is(ownerOf(p.key)),
-  })),
+  ...PATTERN.map(
+    (p): StudioParam => ({
+      ...p,
+      section: "pattern",
+      when:
+        p.key === "netLeadSize"
+          ? (v) => is("network")(v) && v.netLead !== false
+          : is(ownerOf(p.key)),
+    })
+  ),
   {
     auto: (_v, palette, brand) => brand?.ink ?? palette.at(-2) ?? "#121210",
     default: "",
