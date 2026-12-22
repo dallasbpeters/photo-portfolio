@@ -221,18 +221,19 @@ const reply = async (
     const section = isLogoComment ? "logo-selection" : "deliverables";
     const url = `https://${site.domain}/shared?kit=${encodeURIComponent(kitId)}&section=${section}`;
     const title = `A reply on your ${subject}`;
+    const replyIntro = `${site.ownerName} replied to a comment on a ${subject}`;
     try {
       await sendEmail({
         html: emailFrame({
           brand: emailBrand(site),
-          content: `<p ${P}>Your designer replied to a comment on a ${subject} from <strong>${escapeHtml(parent.kit_name)}</strong>.</p><blockquote style="margin:0 0 20px;padding:14px 18px;background:${EMAIL_TINT};border-left:3px solid ${EMAIL_RULE};font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:${EMAIL_INK}">${escapeHtml(body).replace(/\n/g, "<br>")}</blockquote>${button(url, "Open your shared brand")}`,
+          content: `<p ${P}>${escapeHtml(replyIntro)} from <strong>${escapeHtml(parent.kit_name)}</strong>.</p><blockquote style="margin:0 0 20px;padding:14px 18px;background:${EMAIL_TINT};border-left:3px solid ${EMAIL_RULE};font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:${EMAIL_INK}">${escapeHtml(body).replace(/\n/g, "<br>")}</blockquote>${button(url, "Open your shared brand")}`,
           kicker: "Comment reply",
-          preheader: `Your designer replied to a comment on a ${subject}.`,
+          preheader: `${replyIntro}.`,
           title,
         }),
         replyTo: site.defaultAdminEmail,
         subject: `${title} · ${parent.kit_name}`,
-        text: `Your designer replied to a comment on a ${subject} from ${parent.kit_name}.\n\n${body}\n\nOpen your shared brand: ${url}`,
+        text: `${replyIntro} from ${parent.kit_name}.\n\n${body}\n\nOpen your shared brand: ${url}`,
         to: parent.client_email,
       });
       emailed = true;
