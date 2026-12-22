@@ -1,3 +1,4 @@
+import "../../../../src/index.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SWRConfig } from "swr";
@@ -30,6 +31,10 @@ const { BrandLogoSelection, BrandLogoSelectionAdmin } = await import(
 const { brandSharingApi, clientBrandsApi } = await import(
   "../../../../src/services/clientBrandsApi"
 );
+
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 
 const option = (id: string, more: object = {}) => ({
   active: true,
@@ -72,10 +77,11 @@ const draw = (data: Selection, node: React.ReactNode) => {
 };
 
 it("saves a selection, a rating and a comment, each on its own", async () => {
-  const host = draw(
+  draw(
     { comments: [], options: [option("a")] },
     <BrandLogoSelection kitId="k1" own />
   );
+  await page.getByRole("button", { name: "Review Logo a" }).click();
   await page.getByRole("button", { name: "Select this logo" }).click();
   await vi.waitFor(() =>
     expect(clientBrandsApi.logoFeedback).toHaveBeenCalledWith("k1", "a", {
@@ -99,26 +105,29 @@ it("saves a selection, a rating and a comment, each on its own", async () => {
     )
   );
   await vi.waitFor(() =>
-    expect(host.querySelector("textarea")?.value).toBe("")
+    expect(document.querySelector("textarea")?.value).toBe("")
   );
-  expect(host.querySelector("textarea")?.maxLength).toBe(1000);
+  expect(document.querySelector("textarea")?.maxLength).toBe(1000);
 });
 
 it("shows the studio the clients' rating and sends nothing", async () => {
-  const host = draw(
+  draw(
     {
       comments: [],
       options: [option("a", { ratingAverage: 3.5, ratingCount: 2 })],
     },
     <BrandLogoSelection kitId="k1" own={false} />
   );
+  await page.getByRole("button", { name: "Review Logo a" }).click();
   await vi.waitFor(() =>
-    expect(host.textContent).toContain("3.5 of 5 · 2 ratings")
+    expect(document.body.textContent).toContain("3.5 of 5 · 2 ratings")
   );
-  expect(host.textContent).toContain("Selected by0 clients");
+  expect(document.body.textContent).toContain("Selected by0 clients");
   // Nothing to press: the studio reads the answers and gives none.
-  expect(host.querySelector("textarea")).toBeNull();
-  expect(host.querySelector("li button")).toBeNull();
+  expect(document.querySelector("textarea")).toBeNull();
+  expect(
+    document.querySelector('button[aria-label="Select this logo"]')
+  ).toBeNull();
   expect(clientBrandsApi.logoFeedback).not.toHaveBeenCalled();
 });
 
@@ -131,12 +140,58 @@ it("takes a rating away when it is pressed again, and counts the chosen", async 
     <BrandLogoSelection kitId="k1" own />
   );
   await vi.waitFor(() => expect(host.textContent).toContain("1 of 2 selected"));
-  expect(host.textContent).toContain("4 of 5");
+  await page.getByRole("button", { name: "Review Logo a" }).click();
+  expect(document.body.textContent).toContain("4 of 5");
   await page.getByRole("button", { name: "Rate Logo a 4 out of 5" }).click();
   await vi.waitFor(() =>
     expect(clientBrandsApi.logoFeedback).toHaveBeenCalledWith("k1", "a", {
       rating: null,
     })
+  );
+});
+
+it("opens each logo full screen with its own comments and gallery navigation", async () => {
+  draw(
+    {
+      comments: [
+        {
+          anchor: "a",
+          author: "Client",
+          body: "Could I see this in green?",
+          createdAt: "2026-12-21T00:00:00.000Z",
+          id: "c1",
+          kitId: "k1",
+          kitName: "Studio",
+          parentId: null,
+          resolved: false,
+          section: "Logo selection",
+        },
+      ],
+      options: [option("a"), option("b")],
+    },
+    <BrandLogoSelection kitId="k1" own />
+  );
+  await page.getByRole("button", { name: "Review Logo a" }).click();
+  await vi.waitFor(() =>
+    expect(document.body.textContent).toContain("Could I see this in green?")
+  );
+  expect(
+    document.querySelector(".logo-review__image")?.getAttribute("src")
+  ).toBe("https://b/a.svg");
+  expect(
+    document
+      .querySelector('[data-slot="dialog-content"]')
+      ?.getAttribute("data-slot")
+  ).toBe("dialog-content");
+  await page.getByRole("button", { name: "Next logo" }).click();
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector(".logo-review__image")?.getAttribute("src")
+    ).toBe("https://b/b.svg")
+  );
+  await page.getByRole("button", { name: "Close logo review" }).click();
+  await vi.waitFor(() =>
+    expect(document.querySelector(".logo-review")).toBeNull()
   );
 });
 
