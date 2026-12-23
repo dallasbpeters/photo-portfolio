@@ -105,7 +105,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 100,
     key: "leadSize",
-    label: "Bracketed word size (%)",
+    label: "Bracketed word size",
     max: 160,
     min: 25,
     type: "range",
@@ -113,7 +113,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 100,
     key: "restSize",
-    label: "Second word size (%)",
+    label: "Second size",
     max: 200,
     min: 25,
     type: "range",
@@ -121,7 +121,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 100,
     key: "beforeSize",
-    label: "Size before the brackets (%)",
+    label: "Size before",
     max: 200,
     min: 25,
     type: "range",
@@ -130,7 +130,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 100,
     key: "before2Size",
-    label: "Size of the joined part (%)",
+    label: "Size of joined",
     max: 200,
     min: 25,
     type: "range",
@@ -139,7 +139,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 0,
     key: "leadTracking",
-    label: "Bracketed word letter spacing",
+    label: "Bracketed spacing",
     max: 600,
     min: -300,
     step: 5,
@@ -148,7 +148,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 0,
     key: "restTracking",
-    label: "Second word letter spacing",
+    label: "Second spacing",
     max: 600,
     min: -300,
     step: 5,
@@ -157,7 +157,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 0,
     key: "beforeTracking",
-    label: "Letter spacing before the brackets",
+    label: "Spacing before",
     max: 600,
     min: -300,
     step: 5,
@@ -167,7 +167,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 0,
     key: "before2Tracking",
-    label: "Letter spacing of the joined part",
+    label: "Spacing joined",
     max: 600,
     min: -300,
     step: 5,
@@ -177,7 +177,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 0,
     key: "leadRaise",
-    label: "Bracketed word up / down",
+    label: "Bracketed up / down",
     max: 80,
     min: -80,
     type: "range",
@@ -186,7 +186,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 9,
     key: "bracketWeight",
-    label: "Bracket thickness",
+    label: "Thickness",
     max: 20,
     min: 2,
     type: "range",
@@ -195,7 +195,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 20,
     key: "bracketReach",
-    label: "Bracket height (past the letters)",
+    label: "Height",
     max: 60,
     min: 0,
     type: "range",
@@ -204,7 +204,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 0,
     key: "bracketShift",
-    label: "Bracket up / down",
+    label: "up / down",
     max: 30,
     min: -30,
     type: "range",
@@ -213,7 +213,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 6,
     key: "bracketSpace",
-    label: "Space inside the brackets",
+    label: "Space inside",
     max: 40,
     min: -10,
     type: "range",
@@ -222,7 +222,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 6,
     key: "gap",
-    label: "Space before the second word",
+    label: "Space before 2",
     max: 60,
     min: -10,
     type: "range",
@@ -230,7 +230,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 0,
     key: "restSlant",
-    label: "Slant of the second word (°)",
+    label: "Slant of 2 (°)",
     max: 15,
     min: -15,
     step: 0.5,
@@ -239,7 +239,7 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
   {
     default: 2,
     key: "space",
-    label: "Space around the logo",
+    label: "Space",
     max: 40,
     min: 0,
     type: "range",
@@ -279,14 +279,14 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
     auto: (_v, palette, brand) => brand?.accent ?? palette[0] ?? "#00ab8c",
     default: "",
     key: "before2Ink",
-    label: "Color of the joined part",
+    label: "Color of the joined",
     type: "color",
     when: (v) => String(v.before2 ?? "").trim() !== "",
   },
   {
     default: false,
     key: "clouds",
-    label: "Clouds (the animated logo)",
+    label: "Clouds",
     type: "checkbox",
   },
   {
