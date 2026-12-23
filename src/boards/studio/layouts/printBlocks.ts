@@ -19,6 +19,9 @@ export type PrintBlock =
   | "Letter"
   | "Logo"
   | "Name"
+  | "Picture1"
+  | "Picture2"
+  | "Picture3"
   | "Tagline"
   | "Title";
 

@@ -24,6 +24,11 @@ import {
   LETTER_PERSON_SECTIONS,
 } from "./printLetterPerson";
 import { PRINT_PARAMS, PRINT_SECTIONS } from "./printParams";
+import {
+  PRINT_PICTURE_PARAMS,
+  PRINT_PICTURE_SECTIONS,
+  placedPictures,
+} from "./printPictures";
 
 /**
  * Brand Layouts: the sheets a brand is handed over on (a brand board, a
@@ -240,7 +245,7 @@ export const BRAND_LAYOUTS: Layout[] = [
       headline: b.contact?.name ?? "",
       kicker: b.contact?.title ?? "",
     }),
-    draw: (k) => cardFront(k),
+    draw: (k) => cardFront(k) + placedPictures(k),
     id: CARD_FRONT,
     label: "Business card, front",
     picture: "logo",
@@ -256,7 +261,7 @@ export const BRAND_LAYOUTS: Layout[] = [
       handle: b.site,
       headline: b.contact?.company ?? b.name,
     }),
-    draw: (k) => cardBack(k),
+    draw: (k) => cardBack(k) + placedPictures(k),
     id: CARD_BACK,
     label: "Business card, back",
     picture: "logo",
@@ -271,7 +276,7 @@ export const BRAND_LAYOUTS: Layout[] = [
       headline: b.contact?.company ?? b.name,
       kicker: null,
     }),
-    draw: (k) => letterhead(k),
+    draw: (k) => letterhead(k) + placedPictures(k),
     id: LETTERHEAD,
     label: "Letterhead",
     picture: "logo",
@@ -311,6 +316,7 @@ export const brandLayoutsTool = layoutsTool({
     ...colorParams((v) => !v.layout || v.layout === "brand-board", "rows"),
     ...PRINT_PARAMS,
     ...PRINT_BLOCK_PARAMS,
+    ...PRINT_PICTURE_PARAMS,
     ...LETTER_PART_PARAMS,
     ...LETTER_PERSON_PARAMS,
   ],
@@ -322,6 +328,7 @@ export const brandLayoutsTool = layoutsTool({
     COLORS_SECTION,
     ...PRINT_SECTIONS,
     ...PRINT_BLOCK_SECTIONS,
+    ...PRINT_PICTURE_SECTIONS,
     ...LETTER_PART_SECTIONS,
     ...LETTER_PERSON_SECTIONS,
   ],

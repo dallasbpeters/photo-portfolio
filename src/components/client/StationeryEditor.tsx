@@ -34,6 +34,7 @@ import {
   sidesPdf,
 } from "./stationeryModel";
 import { sectionOfPart } from "./stationeryParts";
+import { useSidePictures } from "./useSidePictures";
 import "./Stationery.css";
 
 const NOT_FILE = /[^\w.-]+/g;
@@ -74,10 +75,11 @@ export function StationeryEditor({
   const brand = useMemo(() => brandOf(kit), [kit]);
   const values: SideValues = draft.sides[side] ?? {};
   const { image } = useBrandPicture(logoFor(kit, brand.copy, side, values));
+  const placed = useSidePictures(values);
   const label = KIND_LABELS[draft.kind];
   const ctx = useMemo(
-    () => contextFor(side, brand, image),
-    [side, brand, image]
+    () => contextFor(side, brand, image, placed),
+    [side, brand, image, placed]
   );
   const drawnValues = useMemo(
     () => drawValues(kit, side, values),

@@ -24,6 +24,7 @@ import {
 } from "../../boards/studio/layouts/printLetterPerson";
 import { richFacesReady } from "../../boards/studio/layouts/printLetterRich";
 import { PRINT_PARAMS } from "../../boards/studio/layouts/printParams";
+import { pictureUrlsOf } from "../../boards/studio/layouts/printPictures";
 import { renderPicked } from "../../boards/studio/layouts/renderPicked";
 import { svgToPngBlob } from "../../boards/studio/render";
 import type {
@@ -148,6 +149,9 @@ const SECTION_ORDER = [
   "colors",
   "letter-head",
   "print-logo",
+  "print-picture1",
+  "print-picture2",
+  "print-picture3",
   "print-name",
   "print-title",
   "print-tagline",
@@ -225,13 +229,16 @@ export const logoFor = (
 export const contextFor = (
   side: string,
   kitBrand: ReturnType<typeof brandOf>,
-  image: HTMLImageElement | null
+  image: HTMLImageElement | null,
+  /** The pictures placed on the side (printPictures.ts), in order. */
+  images: (HTMLImageElement | null)[] = []
 ): RenderContext => {
   const { h, w } = SIDES[side] ?? { h: 600, w: 1050 };
   return {
     brand: kitBrand.copy,
     height: h,
     image,
+    images,
     palette: kitBrand.palette,
     renderTool: (id, picked, at) =>
       renderPicked(id, picked, at, {
@@ -260,6 +267,25 @@ export const blankStationery = (
 export const maxLengthOf = (long?: boolean): number =>
   long ? MAX_SIDE_TEXT : 80;
 
+/** The pictures placed on a side, decoded; null where one is missing. */
+export const loadSidePictures = async (
+  values: SideValues
+): Promise<(HTMLImageElement | null)[]> =>
+  await Promise.all(
+    pictureUrlsOf(values).map((url) =>
+      url ? loadPicture(url).catch(() => null) : Promise.resolve(null)
+    )
+  );
+
+/** Lets go of pictures decoded for one drawing. */
+export const releasePictures = (images: (HTMLImageElement | null)[]) => {
+  for (const image of images) {
+    if (image) {
+      URL.revokeObjectURL(image.src);
+    }
+  }
+};
+
 /** A side as SVG, its faces waited for: until one loads its words are missing. */
 export const sideSvg = async (
   kit: BrandKit,
@@ -274,10 +300,12 @@ export const sideSvg = async (
   await layoutFontsReady(drawn, kitBrand.copy);
   await richFacesReady(drawn, kitBrand.copy.bodyFont ?? undefined);
   await personFacesReady(drawn, kitBrand.copy);
-  const svg = brandLayoutsTool.render(drawn, contextFor(side, kitBrand, image));
-  if (image) {
-    URL.revokeObjectURL(image.src);
-  }
+  const placed = await loadSidePictures(values);
+  const svg = brandLayoutsTool.render(
+    drawn,
+    contextFor(side, kitBrand, image, placed)
+  );
+  releasePictures([image, ...placed]);
   return svg;
 };
 

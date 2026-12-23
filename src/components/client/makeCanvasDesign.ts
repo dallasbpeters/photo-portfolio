@@ -22,7 +22,9 @@ import {
   contextFor,
   drawValues,
   KIND_LABELS,
+  loadSidePictures,
   logoFor,
+  releasePictures,
   SIDES,
 } from "./stationeryModel";
 
@@ -65,7 +67,8 @@ export const makeCanvasDesign = async (
     // biome-ignore lint/performance/noAwaitInLoops: a side at a time: each waits on its faces and uploads its drawn parts
     const image = logo ? await loadPicture(logo).catch(() => null) : null;
     await layoutFontsReady(drawn, brand.copy);
-    const ctx = contextFor(side, brand, image);
+    const placed = await loadSidePictures(values);
+    const ctx = contextFor(side, brand, image, placed);
     const made = await layoutFrame({
       ctx,
       pictureUrl: logo,
@@ -75,16 +78,14 @@ export const makeCanvasDesign = async (
       upload,
       values: drawn,
     });
-    if (image) {
-      URL.revokeObjectURL(image.src);
-    }
-    const placed = compositionOnBoard(
+    releasePictures([image, ...placed]);
+    const onBoard = compositionOnBoard(
       { ...made, items: openToClients(made.items, LABELS[side]) },
       { x, y: 0 },
       items
     );
-    first ??= placed[0]?.id ?? null;
-    items.push(...placed);
+    first ??= onBoard[0]?.id ?? null;
+    items.push(...onBoard);
     x += ctx.width + GAP;
   }
   const board = await boardsApi.create(name);

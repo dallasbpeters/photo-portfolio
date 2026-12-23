@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SideValues } from "../../../config/clientBrand";
 import { parseFontRef } from "../../../config/fontRef";
+import { BrandImagePick } from "../../boards/creative/components/BrandImagePick";
 import { outlineFontFailed } from "../../boards/studio/generators/vectorType";
 import type { BrandCopy } from "../../boards/studio/layouts/brandCopy";
+import {
+  PICTURE_BLOCKS,
+  pictureKey,
+} from "../../boards/studio/layouts/printPictures";
 import { studioPickOf } from "../../boards/studio/layouts/studioBackground";
 import { StudioControls } from "../../boards/studio/StudioControls";
 import { SectionFold } from "../../boards/studio/StudioFields";
@@ -10,6 +15,7 @@ import { StudioPictureField } from "../../boards/studio/StudioPictureField";
 import { setValue } from "../../boards/studio/setValue";
 import { defaultsOf, IMAGE_TOOLS } from "../../boards/studio/tools";
 import type { BrandKit } from "../../services/brandKitService";
+import { Button } from "../ui/button";
 import {
   BACKGROUND_KEY,
   type brandOf,
@@ -50,6 +56,7 @@ export function StationeryDesign({
     <div className="board-fixed client-tools stationery-design">
       <FontNote brand={brand.copy} values={values} />
       <LogoPick kit={kit} onChange={onChange} value={values[LOGO_KEY]} />
+      <PicturePicks kit={kit} onChange={onChange} values={values} />
       <Background
         onChange={onChange}
         palette={brand.palette}
@@ -173,6 +180,59 @@ function LogoPick({
           </span>
         </button>
       ))}
+    </fieldset>
+  );
+}
+
+/**
+ * Pictures placed on the side: any of the brand kit's, its library's or
+ * another collection's (BrandImagePick's More pictures). One more slot opens
+ * as each is filled; each is then sized and moved in its own section, or
+ * dragged on the preview.
+ */
+function PicturePicks({
+  kit,
+  onChange,
+  values,
+}: {
+  kit: BrandKit;
+  onChange: Change;
+  values: SideValues;
+}) {
+  const urls = PICTURE_BLOCKS.map((block) => {
+    const url = values[pictureKey(block)];
+    return typeof url === "string" ? url : "";
+  });
+  const shown = Math.min(
+    PICTURE_BLOCKS.length,
+    urls.filter(Boolean).length + 1
+  );
+  return (
+    <fieldset className="stationery-design__pictures">
+      <legend className="stationery-form__legend">Pictures</legend>
+      {PICTURE_BLOCKS.slice(0, shown).map((block, i) => {
+        const url = urls[i] ?? "";
+        return (
+          <div className="stationery-design__picture" key={block}>
+            <BrandImagePick
+              doc={kit.resolvedDoc}
+              label={url ? `Picture ${i + 1}` : "Place a picture"}
+              onChange={(next) => onChange(pictureKey(block), next)}
+              value={url}
+            />
+            {url ? (
+              <Button
+                onClick={() => onChange(pictureKey(block), "")}
+                size="xs"
+                type="button"
+                variant="ghost"
+              >
+                Remove
+              </Button>
+            ) : null}
+          </div>
+        );
+      })}
     </fieldset>
   );
 }

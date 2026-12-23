@@ -34,6 +34,7 @@ import {
   KIND_LABELS,
   logoFor,
 } from "./stationeryModel";
+import { useSidePictures } from "./useSidePictures";
 import "./Stationery.css";
 
 /** A client's own copy of a design: its look, for their words. */
@@ -336,10 +337,11 @@ export function StationerySide({
   const brand = useMemo(() => brandOf(kit), [kit]);
   const values = item.sides[side] ?? {};
   const { image } = useBrandPicture(logoFor(kit, brand.copy, side, values));
+  const placed = useSidePictures(values);
   return (
     <span className="stationery-tile__sheet">
       <StudioPreview
-        ctx={contextFor(side, brand, image)}
+        ctx={contextFor(side, brand, image, placed)}
         tool={brandLayoutsTool}
         values={drawValues(kit, side, values)}
       />
