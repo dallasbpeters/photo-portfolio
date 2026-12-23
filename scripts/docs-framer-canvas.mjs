@@ -7,8 +7,8 @@
  * Like the code pages, the words, pictures and links on a page are written by
  * hand and the sync never touches them; it rewrites only the part between the
  * `canvas-sync` markers. A page follows its component by the component's id,
- * so renaming the component in Framer keeps its page. Components that were in
- * the project before the docs covered the canvas are listed in
+ * so renaming the component in Framer keeps its page. Leftover template
+ * components that nothing in the project uses are listed in
  * docs-framer.json's `canvasSkip` (id → name) and get no page.
  */
 
