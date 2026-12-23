@@ -8,6 +8,7 @@
  * writes the table again as one drawn from `columns` and `rows`, which start
  * at the kit's own sample.
  */
+import { CMS_CONTROLS, tableRow } from "./framerKitTableRow.js";
 
 interface Cell {
   /** What is inside the td. */
@@ -35,6 +36,10 @@ const WORDS = />([^<>{}&]+)</g;
 const PLAIN = /^[^<>{}&]*$/;
 const CHIP = /<span className="[^"]*__chip"[^>]*>[^<>{}&]*<\/span>/g;
 const STACK_SMALL = /<small[^>]*>[^<>{}&]*<\/small>/;
+
+/** The table's return, just after its hooks: where CMS mode returns instead. */
+const CMS_RETURN =
+  /(const kit = React\.useContext\(KitOverride\);\n)(\s*)return \(\n(?=\s*<table\b)/;
 
 /** Where a part taken out of a cell goes back in. */
 const HOLE = "{@@HOLE@@}";
@@ -173,30 +178,51 @@ export const tableData = (code: string): TableData | null => {
           );
         })}
       </tbody>`;
-  const setup = `  // Each sample row's cell styles, and each column's cell: the kit's own markup, with the panel's words.
+  const parts = `// Each sample row's cell styles, and each column's cell: the kit's own markup, with the panel's words.
+function tableParts() {
   const tableStyles: any[][] = [${rows.map((row) => `[${row.map((cell) => cell.style).join(", ")}]`).join(", ")}];
   const tableCells: ((v: string, from: number) => any)[] = [
 ${columns.map((column, c) => `    ${drawOf(kinds[c], column)},`).join("\n")}
   ];
+  return { tableStyles, tableCells };
+}
 `;
+  const fields = labels.map(
+    (label, c) =>
+      `c${c + 1}: { type: ControlType.String, title: ${JSON.stringify(label || `Column ${c + 1}`)}${kinds[c] === "stack" ? ", displayTextArea: true" : ""}, description: ${JSON.stringify(ABOUT[kinds[c]])} }`
+  );
   const out = code
     .replace(TABLE, () => drawn)
     .replace(
       signature[0],
       () =>
-        `const TABLE_COLUMNS: string[] = ${JSON.stringify(labels)};\nconst TABLE_ROWS: Record<string, string>[] = ${JSON.stringify(start)};\n\nfunction ${name}({ className, columns = TABLE_COLUMNS, rows = TABLE_ROWS }: ${props} & { columns?: string[]; rows?: Record<string, string>[] }) {\n${setup}`
+        `const TABLE_COLUMNS: string[] = ${JSON.stringify(labels)};\nconst TABLE_ROWS: Record<string, string>[] = ${JSON.stringify(start)};\n\n${parts}\nfunction ${name}({ className, columns = TABLE_COLUMNS, rows = TABLE_ROWS, source = "Panel", cmsRows, widths = "" }: ${props} & { columns?: string[]; rows?: Record<string, string>[]; source?: string; cmsRows?: React.ReactNode; widths?: string }) {\n  const { tableStyles, tableCells } = tableParts();\n`
     );
-  const fields = labels
-    .map(
-      (label, c) =>
-        `c${c + 1}: { type: ControlType.String, title: ${JSON.stringify(label || `Column ${c + 1}`)}${kinds[c] === "stack" ? ", displayTextArea: true" : ""}, description: ${JSON.stringify(ABOUT[kinds[c]])} }`
-    )
-    .join(", ");
-  return {
+  const rowCode = tableRow({
     code: out,
+    count,
+    fields,
+    head: { cell: heads[0][1], row: head[1] },
+    labels,
+    last,
+    name,
+    start: start[0] ?? {},
+  });
+  // With a row to draw them, the table can take its rows from a Collection List.
+  const cms = rowCode !== "" && CMS_RETURN.test(out);
+  const drawnFrom = cms
+    ? out.replace(
+        CMS_RETURN,
+        (_all, kit: string, indent: string) =>
+          `${kit}${indent}if (source === "CMS") {\n${indent}  return <${name}Cms columns={columns.slice(0, ${count})} widths={widths}>{cmsRows}</${name}Cms>;\n${indent}}\n${indent}return (\n`
+      )
+    : out;
+  return {
+    code: `${drawnFrom}\n${rowCode}`,
     controls: [
+      ...(cms ? CMS_CONTROLS : []),
       `    columns: { type: ControlType.Array, title: "Columns", maxCount: ${count}, control: { type: ControlType.String }, defaultValue: ${JSON.stringify(labels)}, description: "The headings, left to right. Take one off the end and its column goes." },`,
-      `    rows: { type: ControlType.Array, title: "Rows", control: { type: ControlType.Object, controls: { ${fields} } }, defaultValue: ${JSON.stringify(start)}, description: "The rows, top to bottom. Each row has one box for each column." },`,
+      `    rows: { type: ControlType.Array, title: "Rows",${cms ? ' hidden: (props: any) => props.source === "CMS",' : ""} control: { type: ControlType.Object, controls: { ${fields.join(", ")} } }, defaultValue: ${JSON.stringify(start)}, description: "The rows, top to bottom. Each row has one box for each column." },`,
     ],
   };
 };
