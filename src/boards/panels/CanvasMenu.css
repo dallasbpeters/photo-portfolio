@@ -7,7 +7,7 @@
  * openings.
  */
 .canvas-menu {
-  width: calc(var(--spacing) * 60);
+  width: auto;
   /* A right click must not select the menu's words. */
   user-select: none;
 
