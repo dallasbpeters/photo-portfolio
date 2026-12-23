@@ -23,6 +23,7 @@ import { useBrandCopy } from "./layouts/brandCopy";
 import { photoUrlsOf } from "./layouts/layoutFrame";
 import { renderPicked } from "./layouts/renderPicked";
 import { MeshHandles } from "./MeshPoints";
+import { fileForMade } from "./madeFile";
 import { PresetBar } from "./PresetBar";
 import { saveBlob, svgToPngBlob } from "./render";
 import { newSeed } from "./rng";
@@ -110,19 +111,6 @@ const offeredSizes = (
 /** Whether the picture is in use (Systems Flow can work from text). */
 const usesImage = (tool: ImageTool, values: StudioValues) =>
   tool.params.some((p) => p.type === "image" && (!p.when || p.when(values)));
-
-/** The made picture as a file: SVG for a vector tool, PNG otherwise. */
-const fileFor = async (
-  tool: ImageTool,
-  svg: string,
-  size: { h: number; w: number },
-  fileName: string
-): Promise<File> =>
-  tool.vector
-    ? new File([svg], `${fileName}.svg`, { type: "image/svg+xml" })
-    : new File([await svgToPngBlob(svg, size.w, size.h)], `${fileName}.png`, {
-        type: "image/png",
-      });
 
 /** Taking the picture from the frame, when the frame can give one. */
 const fromFrameOf = (frame: StudioFrame | undefined) => {
@@ -430,7 +418,7 @@ export function ImageToolView({
 
   const add = async (asBackground = false) => {
     try {
-      const file = await fileFor(tool, svgNow(), size, fileName);
+      const file = await fileForMade(tool, svgNow(), size, fileName);
       const recipe = await recipeFor(tool.id, values, size, {
         local: usesImage(tool, values) ? imageUrl : null,
         source: imageUrl ? source : (fromBrand.source ?? source),

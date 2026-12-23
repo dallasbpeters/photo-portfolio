@@ -1,8 +1,12 @@
-/** An SVG document drawn to a PNG at its own size. */
+/**
+ * An SVG document drawn to a PNG at its own size, or to another type the
+ * browser writes (`encode`): one it can't write comes back as a PNG.
+ */
 export const svgToPngBlob = (
   svg: string,
   width: number,
-  height: number
+  height: number,
+  encode: { quality?: number; type: string } = { type: "image/png" }
 ): Promise<Blob> =>
   new Promise((resolve, reject) => {
     const img = new Image();
@@ -22,7 +26,8 @@ export const svgToPngBlob = (
       canvas.toBlob(
         (blob) =>
           blob ? resolve(blob) : reject(new Error("The image came out empty")),
-        "image/png"
+        encode.type,
+        encode.quality
       );
     };
     img.onerror = () => {

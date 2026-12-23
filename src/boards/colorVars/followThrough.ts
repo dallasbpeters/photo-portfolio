@@ -3,7 +3,7 @@ import { componentById, rememberComponents } from "../components/store";
 import { componentsApi } from "../creative/components/componentsApi";
 import { replaceStudioLayer } from "../creative/studioLayer";
 import { paletteFor } from "../studio/chosenColors";
-import { svgToPngBlob } from "../studio/render";
+import { fileForMade } from "../studio/madeFile";
 import { IMAGE_TOOLS } from "../studio/tools";
 import { type ImageTool, recipeOf, type StudioRecipe } from "../studio/types";
 import { recolored } from "./colorVars";
@@ -97,10 +97,6 @@ const redraw = async (
     palette: paletteFor(tool.params, recipe.values, brandPalette),
     width: w,
   });
-  const file = tool.vector
-    ? new File([svg], `${tool.id}-${w}x${h}.svg`, { type: "image/svg+xml" })
-    : new File([await svgToPngBlob(svg, w, h)], `${tool.id}-${w}x${h}.png`, {
-        type: "image/png",
-      });
+  const file = await fileForMade(tool, svg, { h, w }, `${tool.id}-${w}x${h}`);
   await replaceStudioLayer(file, recipe, layer, swap);
 };
