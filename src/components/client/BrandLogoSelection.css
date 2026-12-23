@@ -469,7 +469,7 @@
   cursor: pointer;
 }
 
-.logo-selection-admin__choice input[type="checkbox"] {
+.logo-selection-admin__choice span:has(input[type="checkbox"]) {
   position: absolute;
   top: 12px;
   left: 12px;
