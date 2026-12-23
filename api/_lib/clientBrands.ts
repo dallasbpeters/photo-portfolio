@@ -349,12 +349,10 @@ const deckBoard = async (
   if (!board) {
     return refuse(404, "That slide deck wasn't found");
   }
-  // Every word on a slide is the client's to change; a card or a
-  // letterhead keeps to the words the studio opened.
-  const items =
-    deck.kind === "slides"
-      ? withAllTextOpen(board.items ?? [])
-      : (board.items ?? []);
+  // Every word in a canvas design is the client's to fill in: a slide, a
+  // card, a letterhead or any other frame. Only the words; the design stays
+  // the studio's.
+  const items = withAllTextOpen(board.items ?? []);
   const shown = new Set(
     items
       .filter((item) => item.kind === "frame")

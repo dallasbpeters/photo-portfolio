@@ -57,7 +57,7 @@ const openLayers = async (
 ): Promise<Set<string> | null> => {
   const [deck] = UUID.test(deckId)
     ? await db
-        .select({ boardId: brandDecks.boardId, kind: brandDecks.kind })
+        .select({ boardId: brandDecks.boardId })
         .from(brandDecks)
         .where(and(eq(brandDecks.id, deckId), eq(brandDecks.kitId, kitId)))
         .limit(1)
@@ -66,9 +66,9 @@ const openLayers = async (
     return null;
   }
   const loaded = await loadItems(sqlOf, deck.boardId);
-  // As the deck is served (clientBrands.ts deckBoard): all of a slide
-  // deck's words are open.
-  const items = deck.kind === "slides" ? withAllTextOpen(loaded) : loaded;
+  // As the design is served (clientBrands.ts deckBoard): all its words
+  // are open, whatever kind of design it is.
+  const items = withAllTextOpen(loaded);
   return new Set(items.filter(isVisitorText).map((item) => item.id));
 };
 
