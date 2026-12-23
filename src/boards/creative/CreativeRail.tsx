@@ -1,5 +1,5 @@
 import { ImageIcon, Palette, Sparkles, Type } from "lucide-react";
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { BoardItem } from "../../types";
 import { ColorWell } from "../ColorWell";
 import { ComponentsSection } from "./components/ComponentsSection";
@@ -12,12 +12,13 @@ import type { useLayerSelection } from "./selection";
 import type { useEditorCommands } from "./useEditorCommands";
 
 /**
- * The frame editor's left panel: what to add, the background, components and
- * the layers. Each part folds to its title (FoldSection), so on a laptop the
+ * The frame editor's one panel: what to add, the brand (layout, brand
+ * check, copy, language), the background, components and the layers. Each part folds to its title (FoldSection), so on a laptop the
  * layers list can have the height the rest was taking.
  */
 export function CreativeRail({
   background,
+  brandPanel,
   backgroundFill,
   chosen,
   cmd,
@@ -38,6 +39,8 @@ export function CreativeRail({
   studio,
 }: {
   background: BoardItem | null;
+  /** The brand's sections (BrandPanel), folded in under Add. */
+  brandPanel: ReactNode;
   backgroundFill: string;
   chosen: BoardItem[];
   cmd: ReturnType<typeof useEditorCommands>;
@@ -117,6 +120,7 @@ export function CreativeRail({
           />
         ) : null}
       </FoldSection>
+      {brandPanel}
       <FoldSection id="rail-background" title="Background">
         <div className="creative__background">
           <ColorWell

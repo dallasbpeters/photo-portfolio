@@ -136,7 +136,14 @@ export function CreativeEditor({
 }: CreativeEditorProps) {
   const selection = useLayerSelection();
   // Each side at most a quarter of the window, so a laptop keeps the artboard.
-  const panelWidths = usePanelWidths(undefined, 0.25);
+  const widths = usePanelWidths(undefined, 0.25);
+  // One panel, on the left: the brand's sections fold into it.
+  const panelWidths = {
+    ...widths,
+    style: {
+      gridTemplateColumns: `${widths.panels.leftOpen ? `${widths.panels.left}px` : "0"} minmax(0, 1fr) 0`,
+    },
+  };
   const selectedId = selection.primary;
   const setSelectedId = (id: string | null) => selection.select(id);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -300,7 +307,6 @@ export function CreativeEditor({
         onChange={onChange}
       />
       <PanelEdge panels={panelWidths} side="left" />
-      <PanelEdge panels={panelWidths} side="right" />
       <header className="creative__header">
         <div className="creative__title">
           <strong>{name}</strong>
@@ -377,6 +383,15 @@ export function CreativeEditor({
       <CreativeRail
         background={background}
         backgroundFill={backgroundFillOf(background)}
+        brandPanel={
+          <BrandPanel
+            frame={frame}
+            items={items}
+            layers={layers}
+            onChange={onChange}
+            onSelect={setSelectedId}
+          />
+        }
         chosen={chosen}
         cmd={cmd}
         comps={comps}
@@ -458,14 +473,6 @@ export function CreativeEditor({
           }}
         />
       </main>
-
-      <BrandPanel
-        frame={frame}
-        items={items}
-        layers={layers}
-        onChange={onChange}
-        onSelect={setSelectedId}
-      />
 
       <EditorOverlays
         commands={cmd.commands}

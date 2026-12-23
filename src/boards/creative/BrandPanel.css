@@ -206,3 +206,11 @@
     opacity: 0.5;
   }
 }
+
+/* In the editor's one panel: its sections sit among the rail's. */
+.creative__rail .brand-panel {
+  gap: calc(var(--spacing) * 2);
+  padding: 0;
+  overflow: visible;
+  border-left: 0;
+}

@@ -170,30 +170,32 @@ export function BrandPanel({
   }
 
   return (
-    <aside className="brand-panel">
-      <div className="brand-panel__row">
-        <span className="brand-panel__label">Brand</span>
-        <Select
-          items={[
-            { label: "Choose a brand…", value: null },
-            ...brand.kits.map((k) => ({ label: k.name, value: k.id })),
-          ]}
-          onValueChange={(value) => brand.setKitId(value || null)}
-          value={kit?.id ?? null}
-        >
-          <SelectTrigger aria-label="Brand" size="sm" tone="board">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={null}>Choose a brand…</SelectItem>
-            {brand.kits.map((k) => (
-              <SelectItem key={k.id} value={k.id}>
-                {k.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <div className="brand-panel">
+      <FoldSection id="brand-kit" title="Brand">
+        <div className="brand-panel__row">
+          <span className="brand-panel__label">Brand</span>
+          <Select
+            items={[
+              { label: "Choose a brand…", value: null },
+              ...brand.kits.map((k) => ({ label: k.name, value: k.id })),
+            ]}
+            onValueChange={(value) => brand.setKitId(value || null)}
+            value={kit?.id ?? null}
+          >
+            <SelectTrigger aria-label="Brand" size="sm" tone="board">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={null}>Choose a brand…</SelectItem>
+              {brand.kits.map((k) => (
+                <SelectItem key={k.id} value={k.id}>
+                  {k.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </FoldSection>
 
       <FoldSection
         icon={<LayoutTemplate size={13} />}
@@ -377,9 +379,13 @@ export function BrandPanel({
             )}
           </button>
         ))}
-        <h3 className="brand-panel__label">
-          <Languages size={13} /> Language
-        </h3>
+      </FoldSection>
+
+      <FoldSection
+        icon={<Languages size={13} />}
+        id="brand-language"
+        title="Language"
+      >
         <div className="brand-panel__chips">
           {LANGUAGES.map((lang) => (
             <button
@@ -394,6 +400,6 @@ export function BrandPanel({
           ))}
         </div>
       </FoldSection>
-    </aside>
+    </div>
   );
 }

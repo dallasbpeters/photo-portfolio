@@ -34,6 +34,7 @@ import {
   targetsOf,
 } from "../../components/model";
 import { layerLabel } from "../../components/startingProps";
+import { FoldSection } from "../FoldSection";
 import { BrandImagePick } from "./BrandImagePick";
 import { editLinkOf, type useComponents } from "./useComponents";
 import "./Components.css";
@@ -75,146 +76,148 @@ export function ComponentsSection({
   const component = same && first ? comps.lookup(first.component) : null;
   const instance = only && component ? first : null;
   return (
-    <section className="components">
-      <p className="creative__label">
-        Components{comps.kitName ? ` · ${comps.kitName}` : ""}
-      </p>
-      {component ? (
-        <details className="components__panel" open>
-          <summary className="components__title">
-            <ComponentIcon size={13} /> {component.name}
-            {chosen.length > 1 ? ` · ${chosen.length} copies` : ""}
-            <ChevronDown className="components__fold" size={13} />
-          </summary>
-          {component.props
-            .filter((prop) => prop.overridable !== false)
-            .map((prop) => {
-              const values = instances.map((i) =>
-                propValue(component, prop, i?.props ?? {})
-              );
-              const mixed = new Set(values).size > 1;
-              const value = mixed ? "" : (values[0] ?? "");
-              if (prop.type === "image") {
-                return (
-                  <div className="components__prop" key={prop.id}>
-                    <BrandImagePick
-                      doc={kitDoc}
+    <FoldSection
+      id="rail-components"
+      title={`Components${comps.kitName ? ` · ${comps.kitName}` : ""}`}
+    >
+      <div className="components">
+        {component ? (
+          <details className="components__panel" open>
+            <summary className="components__title">
+              <ComponentIcon size={13} /> {component.name}
+              {chosen.length > 1 ? ` · ${chosen.length} copies` : ""}
+              <ChevronDown className="components__fold" size={13} />
+            </summary>
+            {component.props
+              .filter((prop) => prop.overridable !== false)
+              .map((prop) => {
+                const values = instances.map((i) =>
+                  propValue(component, prop, i?.props ?? {})
+                );
+                const mixed = new Set(values).size > 1;
+                const value = mixed ? "" : (values[0] ?? "");
+                if (prop.type === "image") {
+                  return (
+                    <div className="components__prop" key={prop.id}>
+                      <BrandImagePick
+                        doc={kitDoc}
+                        label={prop.name}
+                        mixed={mixed}
+                        onChange={(url) => comps.setProp(chosen, prop.id, url)}
+                        value={value || values[0] || ""}
+                      />
+                    </div>
+                  );
+                }
+                return prop.type === "text" ? (
+                  <label className="components__prop" key={prop.id}>
+                    <span>{prop.name}</span>
+                    <textarea
+                      className="creative__input components__text"
+                      onChange={(e) =>
+                        comps.setProp(chosen, prop.id, e.target.value)
+                      }
+                      placeholder={mixed ? "Mixed" : undefined}
+                      rows={Math.min(4, Math.max(1, value.split("\n").length))}
+                      value={value}
+                    />
+                  </label>
+                ) : (
+                  <div
+                    className="components__prop components__prop--color"
+                    key={prop.id}
+                  >
+                    <span>{prop.name}</span>
+                    <ColorWell
+                      bindPalette
                       label={prop.name}
-                      mixed={mixed}
-                      onChange={(url) => comps.setProp(chosen, prop.id, url)}
-                      value={value || values[0] || ""}
+                      onChange={(c) => comps.setProp(chosen, prop.id, c)}
+                      value={value || values[0] || "#000000"}
                     />
                   </div>
                 );
-              }
-              return prop.type === "text" ? (
-                <label className="components__prop" key={prop.id}>
-                  <span>{prop.name}</span>
-                  <textarea
-                    className="creative__input components__text"
-                    onChange={(e) =>
-                      comps.setProp(chosen, prop.id, e.target.value)
-                    }
-                    placeholder={mixed ? "Mixed" : undefined}
-                    rows={Math.min(4, Math.max(1, value.split("\n").length))}
-                    value={value}
-                  />
-                </label>
-              ) : (
-                <div
-                  className="components__prop components__prop--color"
-                  key={prop.id}
+              })}
+            <AddProperty component={component} comps={comps} />
+            <div className="components__actions">
+              {only ? (
+                <button
+                  className="creative__add"
+                  onClick={() => onEdit(only)}
+                  title="Open the component to change it; every copy follows"
+                  type="button"
                 >
-                  <span>{prop.name}</span>
-                  <ColorWell
-                    bindPalette
-                    label={prop.name}
-                    onChange={(c) => comps.setProp(chosen, prop.id, c)}
-                    value={value || values[0] || "#000000"}
-                  />
-                </div>
-              );
-            })}
-          <AddProperty component={component} comps={comps} />
-          <div className="components__actions">
-            {only ? (
+                  <PencilRuler size={14} /> Edit component
+                </button>
+              ) : null}
               <button
                 className="creative__add"
-                onClick={() => onEdit(only)}
-                title="Open the component to change it; every copy follows"
+                disabled={instances.every(
+                  (i) => Object.keys(i?.props ?? {}).length === 0
+                )}
+                onClick={() => comps.resetProps(chosen)}
+                title="Put these copies' properties back to the component's"
                 type="button"
               >
-                <PencilRuler size={14} /> Edit component
+                <RotateCcw size={14} /> Reset
               </button>
+              {only ? (
+                <button
+                  className="creative__add"
+                  onClick={() => comps.detach(only)}
+                  title="Make this copy ordinary layers, no longer linked"
+                  type="button"
+                >
+                  <Unlink size={14} /> Detach
+                </button>
+              ) : null}
+            </div>
+          </details>
+        ) : null}
+        {comps.kitName ? (
+          <>
+            {comps.components.length > 0 ? (
+              <ul className="components__list">
+                {comps.components.map((c) => (
+                  <li className="components__row" key={c.id}>
+                    <button
+                      className="components__insert"
+                      onClick={() => comps.insert(c)}
+                      title={`Add ${c.name} to this frame`}
+                      type="button"
+                    >
+                      <ComponentIcon size={13} />
+                      <span>{c.name}</span>
+                    </button>
+                    <button
+                      aria-label={`Delete ${c.name}`}
+                      className="components__icon"
+                      onClick={() => void comps.remove(c)}
+                      title="Delete the component"
+                      type="button"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             ) : null}
             <button
-              className="creative__add"
-              disabled={instances.every(
-                (i) => Object.keys(i?.props ?? {}).length === 0
-              )}
-              onClick={() => comps.resetProps(chosen)}
-              title="Put these copies' properties back to the component's"
+              className="creative__add components__make"
+              disabled={chosen.length === 0 || Boolean(instance)}
+              onClick={() => void comps.make(chosen)}
+              title="Save the selected layers as a component of this brand"
               type="button"
             >
-              <RotateCcw size={14} /> Reset
+              <Boxes size={15} /> Make component
             </button>
-            {only ? (
-              <button
-                className="creative__add"
-                onClick={() => comps.detach(only)}
-                title="Make this copy ordinary layers, no longer linked"
-                type="button"
-              >
-                <Unlink size={14} /> Detach
-              </button>
-            ) : null}
-          </div>
-        </details>
-      ) : null}
-      {comps.kitName ? (
-        <>
-          {comps.components.length > 0 ? (
-            <ul className="components__list">
-              {comps.components.map((c) => (
-                <li className="components__row" key={c.id}>
-                  <button
-                    className="components__insert"
-                    onClick={() => comps.insert(c)}
-                    title={`Add ${c.name} to this frame`}
-                    type="button"
-                  >
-                    <ComponentIcon size={13} />
-                    <span>{c.name}</span>
-                  </button>
-                  <button
-                    aria-label={`Delete ${c.name}`}
-                    className="components__icon"
-                    onClick={() => void comps.remove(c)}
-                    title="Delete the component"
-                    type="button"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <button
-            className="creative__add components__make"
-            disabled={chosen.length === 0 || Boolean(instance)}
-            onClick={() => void comps.make(chosen)}
-            title="Save the selected layers as a component of this brand"
-            type="button"
-          >
-            <Boxes size={15} /> Make component
-          </button>
-        </>
-      ) : (
-        <p className="creative__hint">
-          Choose a brand in the Brand panel to make and use components.
-        </p>
-      )}
-    </section>
+          </>
+        ) : (
+          <p className="creative__hint">
+            Choose a brand in the Brand panel to make and use components.
+          </p>
+        )}
+      </div>
+    </FoldSection>
   );
 }
 

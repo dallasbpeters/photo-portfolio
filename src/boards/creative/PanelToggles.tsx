@@ -1,13 +1,8 @@
-import {
-  PanelLeftClose,
-  PanelLeftOpen,
-  PanelRightClose,
-  PanelRightOpen,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { usePanelWidths } from "./usePanelWidths";
 
 /**
- * Hide or show each side panel, in the header where they can be found. The
+ * Hide or show the panel, in the header where they can be found. The
  * keys (⌘\ and ⇧⌘\) did this already, but only for someone who knew them.
  */
 export function PanelToggles({
@@ -15,9 +10,8 @@ export function PanelToggles({
 }: {
   panels: ReturnType<typeof usePanelWidths>;
 }) {
-  const { leftOpen, rightOpen } = panels.panels;
+  const { leftOpen } = panels.panels;
   const LeftIcon = leftOpen ? PanelLeftClose : PanelLeftOpen;
-  const RightIcon = rightOpen ? PanelRightClose : PanelRightOpen;
   return (
     <div className="creative__history">
       <button
@@ -31,16 +25,6 @@ export function PanelToggles({
         type="button"
       >
         <LeftIcon size={15} />
-      </button>
-      <button
-        aria-label={rightOpen ? "Hide the brand panel" : "Show the brand panel"}
-        aria-pressed={rightOpen}
-        className="creative__button creative__button--icon"
-        onClick={() => panels.toggle("right")}
-        title={`${rightOpen ? "Hide" : "Show"} the brand panel (⇧⌘\\)`}
-        type="button"
-      >
-        <RightIcon size={15} />
       </button>
     </div>
   );

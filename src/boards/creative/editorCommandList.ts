@@ -360,15 +360,8 @@ export const editorCommandList = (ops: EditorOps): Command[] => {
       group: "View",
       id: "toggle-rail",
       keys: ["mod+\\"],
-      label: "Show or hide the layers panel",
+      label: "Show or hide the panel",
       run: () => ui.togglePanel("left"),
-    },
-    {
-      group: "View",
-      id: "toggle-side",
-      keys: ["shift+mod+\\"],
-      label: "Show or hide the brand panel",
-      run: () => ui.togglePanel("right"),
     },
     {
       group: "View",
