@@ -451,13 +451,14 @@
 .logo-selection-admin__item {
   display: grid;
   gap: calc(var(--spacing) * 2);
-  place-content: start;
+  place-content: start stretch;
   padding: calc(var(--spacing) * 3);
   background-color: var(--board-panel);
   border-radius: var(--radius-sm);
 }
 
 .logo-selection-admin__choice {
+  position: relative;
   display: grid;
   grid-template-areas: "image image image" "text text text";
   grid-template-columns: 1fr;
@@ -466,6 +467,13 @@
   min-height: calc(var(--spacing) * 12);
   font-size: var(--text-sm);
   cursor: pointer;
+}
+
+.logo-selection-admin__choice input[type="checkbox"] {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
 }
 
 .logo-selection-admin__choice span {
