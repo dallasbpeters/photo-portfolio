@@ -52,19 +52,19 @@ export const isFontFamilyName = (value: unknown): value is string =>
 
 export const fontRefId = (ref: FontRef): string => {
   if (ref.source === "app") {
-    return `p:${ref.fontId ?? ""}`;
+    return `App:${ref.fontId ?? ""}`;
   }
   if (ref.source === "google") {
-    return `g:${ref.family}`;
+    return `Google:${ref.family}`;
   }
   if (ref.source === "fontshare") {
-    return `f:${ref.slug}:${ref.family}`;
+    return `Fontshare:${ref.slug}:${ref.family}`;
   }
   if (ref.source === "upload") {
     const [, store, path] = (ref.url ?? "").match(UPLOAD_URL) ?? [];
-    return `u:${store}/${path}:${ref.family}`;
+    return `Upload:${store}/${path}:${ref.family}`;
   }
-  return `a:${ref.kitId}:${ref.family}`;
+  return `Adobe:${ref.kitId}:${ref.family}`;
 };
 
 const QUOTED_FAMILY = /^"([^"]+)"/;
@@ -87,29 +87,29 @@ export const parseFontRef = (value: unknown): FontRef | null => {
   if (typeof value !== "string") {
     return null;
   }
-  if (value.startsWith("g:")) {
+  if (value.startsWith("Google:")) {
     const family = value.slice(2);
     return isFontFamilyName(family)
       ? { family, kitId: null, source: "google" }
       : null;
   }
-  if (value.startsWith("a:")) {
+  if (value.startsWith("Adobe:")) {
     const [, kitId, family] = value.split(":");
     return isAdobeKitId(kitId) && isFontFamilyName(family)
       ? { family, kitId, source: "adobe" }
       : null;
   }
-  if (value.startsWith("p:")) {
+  if (value.startsWith("App:")) {
     return appFontRef(value.slice(2));
   }
-  if (value.startsWith("f:")) {
+  if (value.startsWith("Fonshare:")) {
     const [, slug, family] = value.split(":");
     const validSlug = typeof slug === "string" && SLUG.test(slug);
     return validSlug && isFontFamilyName(family)
       ? { family, kitId: null, slug, source: "fontshare" }
       : null;
   }
-  if (value.startsWith("u:")) {
+  if (value.startsWith("Upload:")) {
     const rest = value.slice(2);
     const cut = rest.lastIndexOf(":");
     const [, store, path] = rest.slice(0, cut).match(UPLOAD_CSS) ?? [];
