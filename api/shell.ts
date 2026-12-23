@@ -14,6 +14,7 @@ const PHOTO_PATH = /^\/photo\/([0-9a-fA-F-]{36})$/;
 /** A published board, or one of its frames, or its presentation. */
 const BOARD_PATH = /^\/board\/([^/]+)(?:\/([^/]+))?$/;
 const TITLE_TAG = /<title>[^<]*<\/title>/;
+const EMPTY_ROOT = /<div id="root"><\/div>/;
 
 /**
  * Serves index.html with share-card metadata injected, for crawlers only.
@@ -97,6 +98,13 @@ const buildTags = (meta: Meta): string => {
   }
   return tags.join("\n    ");
 };
+
+/**
+ * A heading and one line of text for a crawler that does not run JavaScript.
+ * The app mounts with createRoot, so it replaces this on load.
+ */
+const buildRootContent = (meta: Meta): string =>
+  `<div id="root"><h1>${escapeHtml(meta.title)}</h1><p>${escapeHtml(meta.description)}</p></div>`;
 
 const photoMeta = (
   row: PhotoRow,
@@ -272,15 +280,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // Canonical is opt-in per site so the other two sites' output is unchanged.
-  if (site.key === "dallas-images") {
+  const isDallasImages = site.key === "dallas-images";
+  if (isDallasImages) {
     meta.canonical = meta.url;
   }
 
   try {
     const shell = await loadShell(origin);
-    const html = shell
+    const withMeta = shell
       .replace(TITLE_TAG, `<title>${escapeHtml(meta.title)}</title>`)
       .replace("</head>", `    ${buildTags(meta)}\n  </head>`);
+    // Same opt-in: the h1 and intro line are only added for dallas-images.
+    const html = isDallasImages
+      ? withMeta.replace(EMPTY_ROOT, () => buildRootContent(meta))
+      : withMeta;
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader(
