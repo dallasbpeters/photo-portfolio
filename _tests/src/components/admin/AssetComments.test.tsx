@@ -1,8 +1,10 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import type { AssetComment } from "../../../../config/assetComment";
 import type { LibraryAsset } from "../../../../config/assetLibrary";
+import { commentBodyText } from "../../../../config/richComment";
 
 const store = vi.hoisted(() => ({ list: [] as AssetComment[], n: 0 }));
 
@@ -75,23 +77,19 @@ it("pins a comment to a spot, threads a reply, and resolves it", async () => {
       })
     );
   });
-  const field = host.querySelector<HTMLTextAreaElement>(
-    '[aria-label="New comment"]'
-  );
-  act(() => {
-    const set = Object.getOwnPropertyDescriptor(
-      HTMLTextAreaElement.prototype,
-      "value"
-    )?.set;
-    set?.call(field, "Crop tighter here");
-    field?.dispatchEvent(new Event("input", { bubbles: true }));
-  });
+  // The field is the rich comment editor: typed into, as a person would.
+  await page
+    .getByRole("textbox", { name: "New comment" })
+    .fill("Crop tighter here");
   const post = [...host.querySelectorAll("button")].find(
     (b) => b.textContent === "Pin comment"
   );
   act(() => post?.click());
   await settle();
-  expect(store.list[0]).toMatchObject({ body: "Crop tighter here", x: 0.5 });
+  expect(commentBodyText(store.list[0]?.body ?? "").trim()).toBe(
+    "Crop tighter here"
+  );
+  expect(store.list[0]).toMatchObject({ x: 0.5 });
   expect(store.list[0]?.y).toBeCloseTo(0.25, 1);
   expect(host.querySelectorAll(".asset-comments__pin")).toHaveLength(1);
   expect(counts.at(-1)).toBe(1);

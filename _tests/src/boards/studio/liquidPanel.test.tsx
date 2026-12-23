@@ -37,7 +37,7 @@ describe("Liquid Gradients in the Studio panel", () => {
     host?.remove();
   });
 
-  it("previews live, follows its controls, and adds a PNG that can be reopened", async () => {
+  it("previews live, follows its controls, and adds a WebP that can be reopened", async () => {
     await page.viewport(1200, 900);
     const onAdd = vi.fn();
     host = document.createElement("div");
@@ -86,8 +86,9 @@ describe("Liquid Gradients in the Studio panel", () => {
       await vi.waitFor(() => expect(onAdd).toHaveBeenCalled());
     });
     const [file, recipe] = onAdd.mock.calls[0] as [File, unknown];
-    expect(file.type).toBe("image/png");
-    expect(file.name).toBe("liquid-1080x1080.png");
+    // A shader's pixels are a picture: saved as WebP, not an SVG or a PNG.
+    expect(file.type).toBe("image/webp");
+    expect(file.name).toBe("liquid-1080x1080.webp");
     const picture = await createImageBitmap(file);
     expect([picture.width, picture.height]).toEqual([1080, 1080]);
     // What it was made with rides along, so the layer opens in the Studio again.

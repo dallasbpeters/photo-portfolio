@@ -37,6 +37,7 @@ vi.mock("../../../../src/services/brandKitService", () => ({
   },
 }));
 
+import { commentBodyText } from "../../../../config/richComment";
 import { CommentsPanel } from "../../../../src/components/admin/CommentsPanel";
 import { ConfirmProvider } from "../../../../src/components/admin/ConfirmProvider";
 import { brandKitsApi } from "../../../../src/services/brandKitService";
@@ -76,7 +77,10 @@ it("lists guide comments by kit and section, and answers one", async () => {
 
   await vi.waitFor(() =>
     expect(brandKitsApi.comment).toHaveBeenCalledWith("kit-1", {
-      body: "On it",
+      body: expect.toSatisfy(
+        (body: unknown) =>
+          typeof body === "string" && commentBodyText(body).trim() === "On it"
+      ),
       comment: "reply",
       id: "c1",
     })

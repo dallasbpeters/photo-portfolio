@@ -2,6 +2,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
+/** A saved logo is named by its font and colors. */
+const CLOUDS_LABEL = /^DM Sans · #00AB8C\b.*, clouds$/;
+
 const uploaded: string[] = [];
 const saved: { label: string; url: string }[][] = [];
 
@@ -72,7 +75,8 @@ it("saves the animated logo, clouds and all, from its own button", async () => {
   expect(uploaded[0]).toContain("data-viaskai-reveal");
   expect(uploaded[0]).toContain("<style");
   expect(saved[0]?.[0]).toMatchObject({
-    label: "Logo type, clouds",
+    // Named by its font and colors (see "Name saved logo type by font and color").
+    label: expect.stringMatching(CLOUDS_LABEL),
     url: "https://x.test/clouds.svg",
   });
   act(() => root.unmount());

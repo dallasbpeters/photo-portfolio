@@ -279,9 +279,9 @@ describe("StudioPanel", () => {
     host?.remove();
   });
 
-  it("adds a tool that only rasterises well as a PNG at the size picked", async () => {
+  it("adds a tool that only rasterises well as a WebP at the size picked", async () => {
     const file = await addFrom("gradient");
-    expect(file.type).toBe("image/png");
+    expect(file.type).toBe("image/webp");
     const bitmap = await createImageBitmap(file);
     expect([bitmap.width, bitmap.height]).toEqual([1080, 1080]);
   });

@@ -5,6 +5,14 @@ import { SWRConfig } from "swr";
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { BrandLogoSelection as Selection } from "../../../../config/brandLogoSelection";
+import { commentBodyText } from "../../../../config/richComment";
+
+/** A rich comment whose words are `text`. */
+const richBody = (text: string) =>
+  expect.toSatisfy(
+    (body: unknown) =>
+      typeof body === "string" && commentBodyText(body).trim() === text
+  );
 
 /**
  * The client's logo selection: select, rate and comment, each saved on its
@@ -104,17 +112,22 @@ it("saves a selection, a rating and a comment, each on its own", async () => {
   const box = page.getByRole("textbox", { name: "Comment on Logo a" });
   await box.fill("  Warmer red?  ");
   await page.getByRole("button", { name: "Add comment" }).click();
+  // The comment is the rich editor's document; its words are what was typed.
   await vi.waitFor(() =>
     expect(clientBrandsApi.logoComment).toHaveBeenCalledWith(
       "k1",
       "a",
-      "Warmer red?"
+      expect.any(String)
     )
   );
-  await vi.waitFor(() =>
-    expect(document.querySelector("textarea")?.value).toBe("")
-  );
-  expect(document.querySelector("textarea")?.maxLength).toBe(1000);
+  const [, , body] = vi.mocked(clientBrandsApi.logoComment).mock.calls[0] as [
+    string,
+    string,
+    string,
+  ];
+  expect(commentBodyText(body).trim()).toBe("Warmer red?");
+  // Cleared once posted.
+  await vi.waitFor(() => expect(box.element().textContent).toBe(""));
 });
 
 it("shows the studio the clients' rating and sends nothing", async () => {
@@ -285,7 +298,7 @@ it("lets the studio start a comment thread on a logo", async () => {
   await vi.waitFor(() =>
     expect(brandKitComment).toHaveBeenCalledWith("k1", {
       anchor: "a",
-      body: "Here is the first direction to review.",
+      body: richBody("Here is the first direction to review."),
       comment: "add",
       emailClients: true,
       section: "Logo selection",
