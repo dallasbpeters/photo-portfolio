@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import type { AssetComment } from "../../../config/assetComment";
 import type { LibraryAsset } from "../../../config/assetLibrary";
 import { assetLibraryApi } from "../../services/assetLibraryApi";
+import { CommentBody } from "../client/CommentBody";
+import { CommentEditor } from "../client/CommentEditor";
 import { optimizedImageSrc } from "../OptimizedImage";
 import { Button } from "../ui/button";
 import "./AssetComments.css";
@@ -144,6 +146,13 @@ export function AssetComments({
     }
   };
 
+  const reply = async (comment: AssetComment) => {
+    const body = replies[comment.id] ?? "";
+    if (body.trim() && (await add(body, { parentId: comment.id }))) {
+      setReplies((current) => ({ ...current, [comment.id]: "" }));
+    }
+  };
+
   const shown = threads.filter((t) => showResolved || !t.top.resolved);
   const numbered = threads.filter((t) => t.top.x !== null);
   return (
@@ -230,12 +239,10 @@ export function AssetComments({
             {clock(pin?.at ?? video.current?.currentTime ?? 0)}
           </Button>
         ) : null}
-        <textarea
-          aria-label="New comment"
-          className="asset-comments__field"
-          onChange={(e) => setDraft(e.target.value)}
+        <CommentEditor
+          label="New comment"
+          onChange={setDraft}
           placeholder={pin ? "Comment on this spot…" : "Write a comment…"}
-          rows={3}
           value={draft}
         />
         <div className="asset-comments__row">
@@ -312,32 +319,30 @@ export function AssetComments({
                 ) : null}
               </span>
             </div>
-            <p className="asset-comments__body">{top.body}</p>
-            {answers.map((reply) => (
-              <div className="asset-comments__reply" key={reply.id}>
-                <strong>{reply.author}</strong> {reply.body}
+            <CommentBody body={top.body} className="asset-comments__body" />
+            {answers.map((answer) => (
+              <div className="asset-comments__reply" key={answer.id}>
+                <strong>{answer.author}</strong>
+                <CommentBody body={answer.body} />
               </div>
             ))}
-            <div className="asset-comments__row">
-              <input
-                aria-label={`Reply to ${top.author}`}
-                className="asset-comments__field"
-                onChange={(e) =>
-                  setReplies((r) => ({ ...r, [top.id]: e.target.value }))
+            <div className="asset-comments__reply-compose">
+              <CommentEditor
+                label={`Reply to ${top.author}`}
+                onChange={(body) =>
+                  setReplies((current) => ({ ...current, [top.id]: body }))
                 }
-                onKeyDown={async (e) => {
-                  const text = replies[top.id] ?? "";
-                  if (
-                    e.key === "Enter" &&
-                    text.trim() &&
-                    (await add(text, { parentId: top.id }))
-                  ) {
-                    setReplies((r) => ({ ...r, [top.id]: "" }));
-                  }
-                }}
-                placeholder="Reply, then press Enter"
+                placeholder="Reply…"
                 value={replies[top.id] ?? ""}
               />
+              <Button
+                disabled={!replies[top.id]?.trim()}
+                onClick={() => void reply(top)}
+                size="sm"
+                type="button"
+              >
+                Reply
+              </Button>
             </div>
           </li>
         ))}

@@ -41,6 +41,7 @@ const googleFonts = Array.from({ length: 90 }, (_, index) =>
   catalogFont(`Google Sample ${index}`)
 );
 googleFonts.push(catalogFont("Zilla Slab"));
+googleFonts.push({ ...catalogFont("AR One Sans"), tags: ["Loud"] });
 const fontshareFonts: FontshareFont[] = Array.from(
   { length: 50 },
   (_, index) => ({
@@ -185,6 +186,21 @@ describe("board font catalogs", () => {
     );
   });
 
+  it("filters Fun to Google Fonts with expressive style tags", async () => {
+    await mount(<BoardFontPicker onChange={() => undefined} value={null} />);
+    await open();
+    button("Google Fonts").click();
+    await flush();
+    await search("fun");
+
+    const results = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-font-option]")
+    );
+    expect(results).toHaveLength(1);
+    expect(results[0]?.textContent).toContain("AR One Sans");
+    expect(results[0]?.textContent).toContain("Loud");
+  });
+
   it("uses the same full Fontshare catalog for frame text", async () => {
     await mount(<TextHarness frame />);
     await open();
@@ -203,9 +219,9 @@ describe("board font catalogs", () => {
     button("Google Fonts").click();
     await flush();
     expect(document.querySelectorAll("[data-font-option]")).toHaveLength(80);
-    button("Show more fonts (11)").click();
+    button("Show more fonts (12)").click();
     await flush();
-    expect(document.querySelectorAll("[data-font-option]")).toHaveLength(91);
+    expect(document.querySelectorAll("[data-font-option]")).toHaveLength(92);
     const zillaSlab = Array.from(
       document.querySelectorAll<HTMLButtonElement>("[data-font-option]")
     ).find((option) => option.textContent?.trim().startsWith("Zilla Slab"));

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { MAX_COMMENT_BODY } from "../../../config/comments.js";
 import { brandKitsApi } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
+import { CommentBody } from "./CommentBody";
+import { CommentEditor } from "./CommentEditor";
 import "./DeliverableComments.css";
 
 export function DeliverableComments({
@@ -87,7 +88,10 @@ export function DeliverableComments({
                 {comment.author} ·{" "}
                 {new Date(comment.createdAt).toLocaleDateString()}
               </p>
-              <p className="deliverable-comments__text">{comment.body}</p>
+              <CommentBody
+                body={comment.body}
+                className="deliverable-comments__text"
+              />
               {data
                 .filter((item) => item.parentId === comment.id)
                 .map((item) => (
@@ -96,25 +100,28 @@ export function DeliverableComments({
                       {item.author} ·{" "}
                       {new Date(item.createdAt).toLocaleDateString()}
                     </p>
-                    <p className="deliverable-comments__text">{item.body}</p>
+                    <CommentBody
+                      body={item.body}
+                      className="deliverable-comments__text"
+                    />
                   </div>
                 ))}
               {canReply ? (
                 <>
-                  <label className="deliverable-comments__label">
+                  <div className="deliverable-comments__label">
                     Reply to the client
-                    <textarea
-                      maxLength={MAX_COMMENT_BODY}
-                      onChange={(event) =>
+                    <CommentEditor
+                      label={`Reply to ${comment.author}`}
+                      onChange={(body) =>
                         setReplies((current) => ({
                           ...current,
-                          [comment.id]: event.target.value,
+                          [comment.id]: body,
                         }))
                       }
-                      rows={2}
+                      placeholder="Reply to the client…"
                       value={replies[comment.id] ?? ""}
                     />
-                  </label>
+                  </div>
                   <button
                     className="deliverable-comments__send"
                     disabled={!replies[comment.id]?.trim()}
@@ -129,15 +136,15 @@ export function DeliverableComments({
           ))}
           {canReply ? null : (
             <>
-              <label className="deliverable-comments__label">
+              <div className="deliverable-comments__label">
                 Add a comment
-                <textarea
-                  maxLength={MAX_COMMENT_BODY}
-                  onChange={(event) => setDraft(event.target.value)}
-                  rows={3}
+                <CommentEditor
+                  label="Add a comment"
+                  onChange={setDraft}
+                  placeholder="Write a comment…"
                   value={draft}
                 />
-              </label>
+              </div>
               <button
                 className="deliverable-comments__send"
                 disabled={!draft.trim()}

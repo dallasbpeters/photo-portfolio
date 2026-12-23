@@ -31,6 +31,22 @@ const CATEGORY_LABELS: Record<string, string> = {
   sans: "Sans serif",
   serif: "Serif",
 };
+const STYLE_SEARCH_TERMS: Record<string, readonly string[]> = {
+  fun: [
+    "active",
+    "artistic",
+    "awkward",
+    "childlike",
+    "cute",
+    "excited",
+    "happy",
+    "innovative",
+    "loud",
+    "playful",
+    "wacky",
+  ],
+  modern: ["futuristic", "geometric", "neo grotesque", "techno"],
+};
 const SOURCES = [
   "All",
   "Brand",
@@ -153,10 +169,7 @@ export function BoardFontPicker({
   const currentLabel = options.find(isCurrent)?.label ?? boardFontLabel(value);
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const searchTerms =
-      needle === "fun"
-        ? [needle, "playful", "cute", "happy", "wacky", "childlike"]
-        : [needle];
+    const searchTerms = [needle, ...(STYLE_SEARCH_TERMS[needle] ?? [])];
     return options.filter(
       (option) =>
         (source === "All" || source === option.source) &&

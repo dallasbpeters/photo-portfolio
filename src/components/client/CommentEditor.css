@@ -1,0 +1,78 @@
+.comment-editor {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  padding: calc(var(--spacing) * 2);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.comment-editor__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+  padding-block-end: calc(var(--spacing) * 1);
+  border-block-end: 1px solid var(--border);
+}
+
+.comment-editor__content {
+  min-height: calc(var(--spacing) * 20);
+  padding: calc(var(--spacing) * 2);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.comment-editor__address {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+}
+
+.comment-editor__address-row {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+}
+
+.comment-editor__address-row input {
+  flex: 1;
+  min-width: 0;
+  padding: calc(var(--spacing) * 2);
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.comment-editor__content:empty::before {
+  color: var(--muted-foreground);
+  pointer-events: none;
+  content: attr(data-placeholder);
+}
+
+.comment-editor__content p {
+  margin: 0 0 calc(var(--spacing) * 2);
+}
+
+.comment-editor__content p:last-child {
+  margin-block-end: 0;
+}
+
+.comment-editor__content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: calc(var(--spacing) * 2);
+}
+
+.comment-body__image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: calc(var(--spacing) * 2);
+}
+
+.comment-body__plain {
+  white-space: pre-wrap;
+}

@@ -6,13 +6,14 @@ import UndoIcon from "@hugeicons-pro/core-stroke-standard/UndoIcon";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LOGO_COMMENT_SECTION } from "../../../config/brandLogoSelection";
-import { MAX_COMMENT_BODY } from "../../../config/comments.js";
 import { adminGuidePath } from "../../../config/kitSlug";
 import {
   type BrandKitComment,
   type BrandKitCommentAction,
   brandKitsApi,
 } from "../../services/brandKitService";
+import { CommentBody } from "../client/CommentBody";
+import { CommentEditor } from "../client/CommentEditor";
 import { Button } from "../ui/button";
 import {
   AdminEmpty,
@@ -61,13 +62,10 @@ function ReplyForm({ act, comment }: { act: Act; comment: BrandKitComment }) {
   };
   return (
     <div className="flex items-start gap-2">
-      <textarea
-        aria-label={`Reply to ${comment.author}`}
-        className="min-h-9 flex-1 rounded-md border border-white/10 bg-transparent px-3 py-2 text-sm"
-        maxLength={MAX_COMMENT_BODY}
-        onChange={(e) => setDraft(e.target.value)}
+      <CommentEditor
+        label={`Reply to ${comment.author}`}
+        onChange={setDraft}
         placeholder="Reply…"
-        rows={1}
         value={draft}
       />
       <Button
@@ -136,13 +134,13 @@ function CommentRow({
       }
       below={
         <div className="space-y-3">
-          <p className="whitespace-pre-wrap text-sm">{comment.body}</p>
+          <CommentBody body={comment.body} className="text-sm" />
           {replies.map((r) => (
             <div className="border-white/10 border-l-2 pl-3" key={r.id}>
               <p className="text-white/60 text-xs">
                 {r.author} · {when(r.createdAt)}
               </p>
-              <p className="whitespace-pre-wrap text-sm">{r.body}</p>
+              <CommentBody body={r.body} className="text-sm" />
             </div>
           ))}
           {comment.resolved ? null : <ReplyForm act={act} comment={comment} />}

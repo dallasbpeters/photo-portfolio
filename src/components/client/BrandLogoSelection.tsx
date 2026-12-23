@@ -7,7 +7,6 @@ import {
   type BrandLogoOption,
   logoGround,
 } from "../../../config/brandLogoSelection";
-import { MAX_COMMENT_BODY } from "../../../config/comments.js";
 import { brandKitsApi } from "../../services/brandKitService";
 import {
   brandSharingApi,
@@ -16,6 +15,8 @@ import {
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { PageLoader } from "../ui/PageLoader";
+import { CommentBody } from "./CommentBody";
+import { CommentEditor } from "./CommentEditor";
 import { LogoReviewDialog } from "./LogoReviewDialog";
 import "./BrandLogoSelection.css";
 
@@ -168,7 +169,7 @@ export function BrandLogoSelectionAdmin({
                     key={comment.id}
                   >
                     <strong>{comment.author}</strong>
-                    <p>{comment.body}</p>
+                    <CommentBody body={comment.body} />
                   </blockquote>
                 ))}
                 {option ? (
@@ -176,23 +177,15 @@ export function BrandLogoSelectionAdmin({
                     className="logo-selection-admin__comment-form"
                     onSubmit={(event) => void postComment(event, option.id)}
                   >
-                    <label
-                      className="sr-only"
-                      htmlFor={`logo-admin-comment-${option.id}`}
-                    >
-                      Comment on {logo.label || "this logo"}
-                    </label>
-                    <textarea
-                      id={`logo-admin-comment-${option.id}`}
-                      maxLength={MAX_COMMENT_BODY}
-                      onChange={(event) =>
+                    <CommentEditor
+                      label={`Comment on ${logo.label || "this logo"}`}
+                      onChange={(body) =>
                         setDrafts((current) => ({
                           ...current,
-                          [option.id]: event.target.value,
+                          [option.id]: body,
                         }))
                       }
                       placeholder="Start a conversation about this logo…"
-                      rows={2}
                       value={drafts[option.id] ?? ""}
                     />
                     <Button

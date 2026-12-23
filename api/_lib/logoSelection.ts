@@ -4,6 +4,7 @@ import {
   type BrandLogoSelection,
   LOGO_COMMENT_SECTION,
 } from "../../config/brandLogoSelection.js";
+import { normalizeCommentBody } from "../../config/richComment.js";
 import {
   kitCommentAction,
   listKitComments,
@@ -239,8 +240,8 @@ export async function addLogoComment(
   if (refused) {
     return refused;
   }
-  const text = typeof body.body === "string" ? body.body.trim() : "";
-  if (!text) {
+  const commentBody = normalizeCommentBody(body.body);
+  if (!commentBody) {
     return { body: { error: "Write a comment first" }, status: 400 };
   }
   return await kitCommentAction(
@@ -248,7 +249,7 @@ export async function addLogoComment(
     kitId,
     {
       anchor: optionId,
-      body: text,
+      body: commentBody,
       comment: "add",
       section: LOGO_COMMENT_SECTION,
     },

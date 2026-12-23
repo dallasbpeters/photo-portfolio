@@ -5,9 +5,10 @@ import type {
   BrandLogoOption,
 } from "../../../config/brandLogoSelection";
 import { logoGround } from "../../../config/brandLogoSelection";
-import { MAX_COMMENT_BODY } from "../../../config/comments.js";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
+import { CommentBody } from "./CommentBody";
+import { CommentEditor } from "./CommentEditor";
 
 const RATINGS = [1, 2, 3, 4, 5] as const;
 
@@ -231,7 +232,7 @@ export function LogoReviewDialog({
                           {DAY.format(new Date(item.createdAt))}
                         </time>
                       </p>
-                      <p>{item.body}</p>
+                      <CommentBody body={item.body} />
                       {!own && item.parentId === null && onReply ? (
                         <LogoReplyForm
                           commentId={item.id}
@@ -253,17 +254,15 @@ export function LogoReviewDialog({
                     >
                       Comment on {name}
                     </label>
-                    <textarea
-                      id={`logo-comment-${option.id}`}
-                      maxLength={MAX_COMMENT_BODY}
-                      onChange={(event) =>
+                    <CommentEditor
+                      label={`Comment on ${name}`}
+                      onChange={(body) =>
                         setDrafts((currentDrafts) => ({
                           ...currentDrafts,
-                          [option.id]: event.target.value,
+                          [option.id]: body,
                         }))
                       }
                       placeholder="What do you like, or want changed?"
-                      rows={3}
                       value={draft}
                     />
                     <div className="logo-selection__comment-send">
@@ -298,8 +297,6 @@ function LogoReplyForm({
 }) {
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
-  const fieldId = `logo-reply-${commentId}`;
-
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!draft.trim()) {
@@ -315,15 +312,10 @@ function LogoReplyForm({
 
   return (
     <form className="logo-selection__comment-form" onSubmit={submit}>
-      <label className="sr-only" htmlFor={fieldId}>
-        Reply to client comment on {optionName}
-      </label>
-      <textarea
-        id={fieldId}
-        maxLength={MAX_COMMENT_BODY}
-        onChange={(event) => setDraft(event.target.value)}
+      <CommentEditor
+        label={`Reply to client comment on ${optionName}`}
+        onChange={setDraft}
         placeholder="Reply to the client…"
-        rows={2}
         value={draft}
       />
       <div className="logo-selection__comment-send">

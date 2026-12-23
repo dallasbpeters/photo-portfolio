@@ -1,5 +1,9 @@
 import { LOGO_COMMENT_SECTION } from "../../config/brandLogoSelection.js";
-import { MAX_COMMENT_BODY } from "../../config/comments.js";
+import {
+  commentBodyHtml,
+  commentBodyText,
+  normalizeCommentBody,
+} from "../../config/richComment.js";
 import type { getSql } from "./db.js";
 import { sendEmail } from "./email.js";
 import {
@@ -142,7 +146,7 @@ const addComment = async (
   userId: string | null
 ): Promise<Out> => {
   const section = text(input.section, MAX_SECTION);
-  const body = text(input.body, MAX_COMMENT_BODY);
+  const body = normalizeCommentBody(input.body);
   if (!(section && body)) {
     return { body: { error: "Write a comment first" }, status: 400 };
   }
@@ -162,7 +166,7 @@ const addComment = async (
     RETURNING id
   `) as { id: string }[];
   await notify(sql, {
-    body: `${author}: ${body}`,
+    body: `${author}: ${commentBodyText(body)}`,
     dedupeKey: `brand-comment-${rows[0].id}`,
     kind: "brand.comment",
     subjectId: kitId,
@@ -186,14 +190,14 @@ const addComment = async (
         sendEmail({
           html: emailFrame({
             brand: emailBrand(site),
-            content: `<p ${P}>${escapeHtml(intro)}.</p><blockquote style="margin:0 0 20px;padding:14px 18px;background:${EMAIL_TINT};border-left:3px solid ${EMAIL_RULE};font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:${EMAIL_INK}">${escapeHtml(body).replace(/\n/g, "<br>")}</blockquote>${button(url, "Open your shared brand")}`,
+            content: `<p ${P}>${escapeHtml(intro)}.</p><blockquote style="margin:0 0 20px;padding:14px 18px;background:${EMAIL_TINT};border-left:3px solid ${EMAIL_RULE};font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:${EMAIL_INK}">${commentBodyHtml(body)}</blockquote>${button(url, "Open your shared brand")}`,
             kicker: "Logo feedback",
             preheader: `${intro}.`,
             title,
           }),
           replyTo: site.defaultAdminEmail,
           subject: `${title} · ${kit[0].name}`,
-          text: `${intro}.\n\n${body}\n\nOpen your shared brand: ${url}`,
+          text: `${intro}.\n\n${commentBodyText(body)}\n\nOpen your shared brand: ${url}`,
           to: client.email,
         })
       )
@@ -217,7 +221,7 @@ const reply = async (
   input: Record<string, unknown>,
   email: string
 ): Promise<Out> => {
-  const body = text(input.body, MAX_COMMENT_BODY);
+  const body = normalizeCommentBody(input.body);
   if (!body) {
     return { body: { error: "Write a reply first" }, status: 400 };
   }
@@ -262,14 +266,14 @@ const reply = async (
       await sendEmail({
         html: emailFrame({
           brand: emailBrand(site),
-          content: `<p ${P}>${escapeHtml(replyIntro)} from <strong>${escapeHtml(parent.kit_name)}</strong>.</p><blockquote style="margin:0 0 20px;padding:14px 18px;background:${EMAIL_TINT};border-left:3px solid ${EMAIL_RULE};font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:${EMAIL_INK}">${escapeHtml(body).replace(/\n/g, "<br>")}</blockquote>${button(url, "Open your shared brand")}`,
+          content: `<p ${P}>${escapeHtml(replyIntro)} from <strong>${escapeHtml(parent.kit_name)}</strong>.</p><blockquote style="margin:0 0 20px;padding:14px 18px;background:${EMAIL_TINT};border-left:3px solid ${EMAIL_RULE};font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:${EMAIL_INK}">${commentBodyHtml(body)}</blockquote>${button(url, "Open your shared brand")}`,
           kicker: "Comment reply",
           preheader: `${replyIntro}.`,
           title,
         }),
         replyTo: site.defaultAdminEmail,
         subject: `${title} · ${parent.kit_name}`,
-        text: `${replyIntro} from ${parent.kit_name}.\n\n${body}\n\nOpen your shared brand: ${url}`,
+        text: `${replyIntro} from ${parent.kit_name}.\n\n${commentBodyText(body)}\n\nOpen your shared brand: ${url}`,
         to: parent.client_email,
       });
       emailed = true;

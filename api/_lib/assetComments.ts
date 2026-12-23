@@ -1,4 +1,5 @@
 import type { AssetComment } from "../../config/assetComment.js";
+import { normalizeCommentBody } from "../../config/richComment.js";
 import { AssetError, type Sql } from "./assetLibrary.js";
 
 /**
@@ -21,7 +22,6 @@ interface Row {
   y: number | null;
 }
 
-const MAX_BODY = 4000;
 const UUID = /^[0-9a-f-]{36}$/i;
 
 const toComment = (row: Row): AssetComment => ({
@@ -80,7 +80,7 @@ export async function addComment(
   user: { email: string; userId: string },
   raw: Record<string, unknown>
 ): Promise<AssetComment> {
-  const body = typeof raw.body === "string" ? raw.body.trim() : "";
+  const body = normalizeCommentBody(raw.body);
   if (!body) {
     throw new AssetError(400, "Write a comment first");
   }
@@ -103,7 +103,7 @@ export async function addComment(
            ${pinned ? share(raw.x) : null}::real,
            ${pinned ? share(raw.y) : null}::real,
            ${pinned ? seconds(raw.at) : null}::real,
-           ${body.slice(0, MAX_BODY)},
+           ${body},
            ${user.email.split("@")[0] || "Someone"},
            ${user.userId}::uuid
     RETURNING id, url, parent_id, x, y, at, body, author, resolved, created_at
