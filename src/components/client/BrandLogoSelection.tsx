@@ -144,15 +144,14 @@ export function BrandLogoSelectionAdmin({
                         return next;
                       });
                     }}
-                  >
-                    <img
-                      alt=""
-                      height={120}
-                      loading="lazy"
-                      src={logo.url}
-                      width={128}
-                    />
-                  </Checkbox>
+                  />
+                  <img
+                    alt=""
+                    height={120}
+                    loading="lazy"
+                    src={logo.url}
+                    width={128}
+                  />
                   <span>{logo.label || "Untitled logo"}</span>
                 </label>
                 {option ? (
