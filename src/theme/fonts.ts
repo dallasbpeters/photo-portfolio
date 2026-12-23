@@ -155,3 +155,47 @@ export const loadFont = (id: FontId): Promise<void> => {
   loaded.set(id, loading);
   return loading;
 };
+
+const faces = new Map<string, Promise<void>>();
+
+/** The cut nearest `weight` among a static family's weights. */
+const nearestCut = (cuts: readonly number[], weight: number): number =>
+  cuts.reduce(
+    (best, cut) =>
+      Math.abs(cut - weight) < Math.abs(best - weight) ? cut : best,
+    cuts[0] ?? weight
+  );
+
+const loadOneCut = async (id: FontId, cut: number): Promise<void> => {
+  try {
+    const { STATIC_STYLESHEETS } = await import("./staticFontSheets");
+    await STATIC_STYLESHEETS[`/node_modules/@fontsource/${id}/${cut}.css`]?.();
+  } catch {
+    faces.delete(`${id}:${cut}`);
+  }
+};
+
+/**
+ * One weight of a family, enough to draw its name in a list. A static
+ * family is a stylesheet per weight (and per italic): loading the whole of
+ * it for every name in a picker was hundreds of requests. A variable
+ * family is one file for every weight, so it loads as loadFont does.
+ */
+export const loadFontFace = (id: FontId, weight = 400): Promise<void> => {
+  const font = findFont(id);
+  if (!(font && isStaticFont(font))) {
+    return loadFont(id);
+  }
+  if (loaded.has(id)) {
+    return loaded.get(id) as Promise<void>;
+  }
+  const cut = nearestCut(font.cuts ?? [], weight);
+  const key = `${id}:${cut}`;
+  const previous = faces.get(key);
+  if (previous) {
+    return previous;
+  }
+  const loading = loadOneCut(id, cut);
+  faces.set(key, loading);
+  return loading;
+};

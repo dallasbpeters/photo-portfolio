@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { fontRefId } from "../../../config/fontRef.js";
 import { FONT_CHOICES, type FontChoice } from "../../../config/theme.js";
-import { loadFont } from "../../theme/fonts";
+import { loadFontFace } from "../../theme/fonts";
 
 /** The weights an app font has, in hundreds, for the kit to record. */
 const weightsOf = (font: FontChoice): number[] => {
@@ -11,6 +11,12 @@ const weightsOf = (font: FontChoice): number[] => {
   }
   return weights;
 };
+
+const REGULAR = 400;
+
+/** The weight a name is drawn in: regular, or the nearest the family has. */
+const defaultWeightOf = (font: FontChoice): number =>
+  Math.min(Math.max(REGULAR, font.weight.min), font.weight.max);
 
 /**
  * The app's own typefaces (Exposure and the rest, self-hosted), to add to a
@@ -24,13 +30,34 @@ export function AppFontList({
   onAdd: (font: FontChoice, weights: number[]) => void;
   taken: Set<string>;
 }) {
+  const list = useRef<HTMLUListElement>(null);
+  // Each name is drawn in its own face, one weight of it, once it is in view:
+  // loading every weight of every family up front was hundreds of requests.
   useEffect(() => {
-    for (const font of FONT_CHOICES) {
-      void loadFont(font.id);
+    const rows = list.current?.querySelectorAll<HTMLElement>("[data-font-id]");
+    if (!rows) {
+      return;
     }
+    const seen = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          continue;
+        }
+        const target = entry.target as HTMLElement;
+        seen.unobserve(target);
+        const font = FONT_CHOICES.find((f) => f.id === target.dataset.fontId);
+        if (font) {
+          void loadFontFace(font.id, defaultWeightOf(font));
+        }
+      }
+    });
+    for (const row of rows) {
+      seen.observe(row);
+    }
+    return () => seen.disconnect();
   }, []);
   return (
-    <ul className="brand-fonts__results">
+    <ul className="brand-fonts__results" ref={list}>
       {FONT_CHOICES.map((font) => {
         const added = taken.has(
           fontRefId({
@@ -42,7 +69,7 @@ export function AppFontList({
         );
         const weights = weightsOf(font);
         return (
-          <li key={font.id}>
+          <li data-font-id={font.id} key={font.id}>
             <button
               className="brand-fonts__result"
               disabled={added}
@@ -51,7 +78,10 @@ export function AppFontList({
             >
               <span
                 className="brand-fonts__name"
-                style={{ fontFamily: font.stack }}
+                style={{
+                  fontFamily: font.stack,
+                  fontWeight: defaultWeightOf(font),
+                }}
               >
                 {font.label}
               </span>

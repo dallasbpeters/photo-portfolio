@@ -19,6 +19,7 @@ import type { BoardItem } from "../../../src/types";
 
 vi.mock("../../../src/theme/fonts", () => ({
   loadFont: vi.fn(() => Promise.resolve()),
+  loadFontFace: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("../../../src/theme/remoteFonts", () => ({
   loadFontPreview: vi.fn(),

@@ -10,7 +10,8 @@ import {
 } from "react";
 import type { BrandKitDoc } from "../../config/brandKit";
 import { fontRefStack, parseFontRef } from "../../config/fontRef";
-import { findFont } from "../../config/theme";
+import { type FontId, findFont } from "../../config/theme";
+import { loadFontFace } from "../theme/fonts";
 import {
   loadFontPreview,
   loadFontRef,
@@ -77,6 +78,9 @@ const preview = (option: BoardFontOption) => {
     loadFontPreview(ref.family);
   } else if (ref?.source === "fontshare" && ref.slug) {
     loadFontsharePreview(ref.slug, option.weight);
+  } else if (ref?.source === "app") {
+    // One weight to draw the name: not every weight of the family.
+    void loadFontFace(ref.fontId as FontId, option.weight);
   } else if (ref) {
     loadFontRef(option.value);
   }
