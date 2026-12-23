@@ -451,8 +451,10 @@
 .logo-selection-admin__item {
   display: grid;
   gap: calc(var(--spacing) * 2);
-  padding-block-end: calc(var(--spacing) * 3);
-  border-block-end: 1px solid var(--border);
+  place-content: start;
+  padding: calc(var(--spacing) * 3);
+  background-color: var(--board-panel);
+  border-radius: var(--radius-sm);
 }
 
 .logo-selection-admin__choice {
@@ -462,6 +464,7 @@
   gap: calc(var(--spacing) * 3);
   align-items: center;
   min-height: calc(var(--spacing) * 12);
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
