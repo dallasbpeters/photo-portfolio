@@ -114,6 +114,11 @@
     color-mix(in oklch, var(--color-board-ink) 12%, transparent);
 }
 
+/* Every section keeps its height; the rail scrolls instead. */
+.creative__rail > * {
+  flex: none;
+}
+
 .creative__label {
   margin-top: calc(var(--spacing) * 2);
   font-size: 0.6875rem;

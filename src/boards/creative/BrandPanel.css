@@ -207,9 +207,13 @@
   }
 }
 
-/* In the editor's one panel: its sections sit among the rail's. */
+/* In the editor's one panel: its sections sit among the rail's, at their
+   own height. The rail is a scrolling flex column, where a child with no
+   minimum shrinks to nothing and its sections spill over the next ones. */
 .creative__rail .brand-panel {
+  flex: none;
   gap: calc(var(--spacing) * 2);
+  min-height: auto;
   padding: 0;
   overflow: visible;
   border-left: 0;
