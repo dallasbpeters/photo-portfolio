@@ -457,12 +457,16 @@
 
 .logo-selection-admin__choice {
   display: grid;
-  grid-template-areas: "check image image" "text text text";
+  grid-template-areas: "image image image" "text text text";
   grid-template-columns: 1fr;
   gap: calc(var(--spacing) * 3);
   align-items: center;
   min-height: calc(var(--spacing) * 12);
   cursor: pointer;
+}
+
+.logo-selection-admin__choice span {
+  grid-area: "text";
 }
 
 .logo-selection-admin__choice img {

@@ -1,6 +1,7 @@
 .comment-editor {
   display: grid;
   gap: calc(var(--spacing) * 2);
+  width: 100%;
   min-width: 0;
   padding: calc(var(--spacing) * 2);
   background: var(--background);
