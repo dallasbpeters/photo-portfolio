@@ -1,0 +1,66 @@
+---
+title: "Tab"
+description: "A code component in the viaskai Framer project."
+keywords: ["framer","tab"]
+---
+
+**File:** `Tab.tsx`
+
+<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the code but no picture or write-up yet.</Note>
+
+## Code
+
+The whole file, `Tab.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name":"Tab.tsx","src":"import { useId, useState } from \"react\"\nimport type { CSSProperties } from \"react\"\nimport { motion, LayoutGroup } from \"framer-motion\"\nimport { addPropertyControls, ControlType } from \"framer\"\n\ntype Tab = {\n    title?: string\n    color?: string\n}\n\n/**\n * How many tabs get their own Tap. Framer can't put an event inside the Tabs\n * list, so each tab gets a numbered one: Tap 1 for the first tab, and so on.\n */\nconst TAPS = 10\n\ntype Props = {\n    tabs?: Tab[]\n    startWith?: number\n    activeColor?: string\n    inactiveColor?: string\n    indicatorColor?: string\n    border?: CSSProperties\n    boxShadow?: string\n    backgroundColor?: string\n    indicatorHeight?: number\n    gap?: number\n    style?: CSSProperties\n    [tap: `onTap${number}`]: (() => void) | undefined\n}\n\n/**\n * A row of tabs with an indicator that slides to the one you tap. Add a tab\n * for each item in Tabs. Tap 1 runs when the first tab is tapped, Tap 2 the\n * second, and so on: use them for Set Variable to filter a Collection List.\n *\n * @framerSupportedLayoutWidth any\n * @framerSupportedLayoutHeight auto\n */\nexport function AnimatedTabs(props: Props) {\n    const {\n        tabs = [\n            { title: \"Overview\" },\n            { title: \"Integrations\" },\n            { title: \"Settings\" },\n        ],\n        startWith = 1,\n        activeColor = \"#111111\",\n        inactiveColor = \"#6B7280\",\n        boxShadow = \"\",\n        border = {\n            borderWidth: 1,\n            borderStyle: \"solid\",\n            borderColor: \"#E5E7EB\",\n        },\n        indicatorColor = \"red\",\n        indicatorHeight = 6,\n        backgroundColor = \"\",\n        gap = 0,\n        style,\n    } = props\n    const [active, setActive] = useState(Math.max(0, startWith - 1))\n    const group = useId()\n\n    return (\n        <LayoutGroup id={group}>\n            <div\n                role=\"tablist\"\n                style={{\n                    display: \"flex\",\n                    flexWrap: \"wrap\",\n                    gap,\n                    ...border,\n                    ...style,\n                }}\n            >\n                {tabs.map((tab, index) => {\n                    const isActive = active === index\n                    return (\n                        <motion.button\n                            key={index}\n                            type=\"button\"\n                            role=\"tab\"\n                            aria-selected={isActive}\n                            onClick={() => {\n                                setActive(index)\n                                props[`onTap${index + 1}`]?.()\n                            }}\n                            style={{\n                                position: \"relative\",\n                                padding: \"8px 16px 12px 16px\",\n                                border: \"none\",\n                                background: \"transparent\",\n                                cursor: \"pointer\",\n                                fontFamily: '\"Space Mono\", monospace',\n                                fontSize: \"0.9rem\",\n                                fontWeight: 500,\n                                whiteSpace: \"nowrap\",\n                                color: isActive ? activeColor : inactiveColor,\n                                zIndex: 1,\n                                boxShadow: boxShadow,\n                                backgroundColor: backgroundColor,\n                            }}\n                        >\n                            {isActive && (\n                                <motion.div\n                                    layoutId=\"indicator\"\n                                    transition={{\n                                        type: \"spring\",\n                                        stiffness: 500,\n                                        damping: 35,\n                                    }}\n                                    style={{\n                                        position: \"absolute\",\n                                        left: 0,\n                                        right: 0,\n                                        bottom: 0,\n                                        height: indicatorHeight,\n                                        backgroundColor:\n                                            tab.color || indicatorColor,\n                                        zIndex: -1,\n                                    }}\n                                />\n                            )}\n                            <span style={{ position: \"relative\" }}>\n                                {tab.title}\n                            </span>\n                        </motion.button>\n                    )\n                })}\n            </div>\n        </LayoutGroup>\n    )\n}\n\naddPropertyControls(AnimatedTabs, {\n    tabs: {\n        type: ControlType.Array,\n        title: \"Tabs\",\n        control: {\n            type: ControlType.Object,\n            controls: {\n                title: {\n                    type: ControlType.String,\n                    title: \"Title\",\n                    defaultValue: \"Tab\",\n                },\n                color: {\n                    type: ControlType.Color,\n                    title: \"Indicator\",\n                    optional: true,\n                },\n            },\n        },\n        defaultValue: [\n            { title: \"Overview\" },\n            { title: \"Integrations\" },\n            { title: \"Settings\" },\n        ],\n    },\n    startWith: {\n        type: ControlType.Number,\n        title: \"Start With\",\n        defaultValue: 1,\n        min: 1,\n        step: 1,\n        displayStepper: true,\n    },\n    border: {\n        type: ControlType.Border,\n        defaultValue: {\n            borderTopWidth: 1,\n            borderRightWidth: 1,\n            borderBottomWidth: 1,\n            borderLeftWidth: 1,\n            borderStyle: \"solid\", // solid, dashed, dotted or double\n            borderColor: \"rgba(0, 0, 0, 0.5)\",\n        },\n    },\n    boxShadow: {\n        type: ControlType.BoxShadow,\n        title: \"Box Shadow\",\n        defaultValue: \"1px 1px 0 0 rgba(255,255,255, 0.5) \",\n    },\n    activeColor: {\n        type: ControlType.Color,\n        title: \"Active Text\",\n        defaultValue: \"#111111\",\n    },\n    inactiveColor: {\n        type: ControlType.Color,\n        title: \"Text\",\n        defaultValue: \"#6B7280\",\n    },\n    indicatorColor: {\n        type: ControlType.Color,\n        title: \"Indicator\",\n        defaultValue: \"red\",\n    },\n    backgroundColor: {\n        type: ControlType.Color,\n        title: \"Background Color\",\n        defaultValue: \"\",\n    },\n    indicatorHeight: {\n        type: ControlType.Number,\n        title: \"Indicator Height\",\n        defaultValue: 6,\n        min: 1,\n        max: 40,\n        unit: \"px\",\n    },\n    gap: {\n        type: ControlType.Number,\n        title: \"Gap\",\n        defaultValue: 0,\n        min: 0,\n        unit: \"px\",\n    },\n    ...Object.fromEntries(\n        Array.from({ length: TAPS }, (_, i) => [\n            `onTap${i + 1}`,\n            {\n                type: ControlType.EventHandler,\n                title: `Tap ${i + 1}`,\n                hidden: (p: Props) => (p.tabs?.length ?? 0) <= i,\n            },\n        ])\n    ),\n})\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};

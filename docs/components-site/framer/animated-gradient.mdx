@@ -1,0 +1,66 @@
+---
+title: "Animated Gradient"
+description: "A code component in the viaskai Framer project."
+keywords: ["framer","animated","gradient"]
+---
+
+**File:** `AnimatedGradient.tsx`
+
+<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the code but no picture or write-up yet.</Note>
+
+## Code
+
+The whole file, `AnimatedGradient.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+
+To use it in another Framer project, add a new code file there with the same name and paste the code in.
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name":"AnimatedGradient.tsx","src":"import { useId } from \"react\"\nimport { motion } from \"framer-motion\"\nimport { addPropertyControls, ControlType, useIsStaticRenderer } from \"framer\"\n\nexport default function AnimatedGradientRect(props) {\n    const {\n        color1,\n        color2,\n        color3,\n        angle,\n        duration,\n        borderRadius,\n        isStroke,\n        strokeWidth,\n    } = props\n\n    const gradientId = useId()\n    const isStaticRenderer = useIsStaticRenderer()\n\n    return (\n        <svg\n            width=\"100%\"\n            height=\"100%\"\n            fill=\"none\"\n            xmlns=\"http://w3.org\"\n            style={{ overflow: \"visible\" }}\n        >\n            <defs>\n                <linearGradient\n                    id={gradientId}\n                    x1=\"0%\"\n                    y1=\"0%\"\n                    x2=\"100%\"\n                    y2=\"0%\"\n                    gradientTransform={`rotate(${angle}, 0.5, 0.5)`}\n                >\n                    {isStaticRenderer ? (\n                        <>\n                            <stop offset=\"0%\" stopColor={color1} />\n                            <stop offset=\"50%\" stopColor={color2} />\n                            <stop offset=\"100%\" stopColor={color3} />\n                        </>\n                    ) : (\n                        <>\n                            <motion.stop\n                                animate={{\n                                    offset: [\"0%\", \"20%\", \"10%\", \"0%\"],\n                                    stopColor: [color1, color2, color3, color1],\n                                }}\n                                transition={{\n                                    duration,\n                                    repeat: Infinity,\n                                    ease: \"linear\",\n                                }}\n                            />\n                            <motion.stop\n                                animate={{\n                                    offset: [\"35%\", \"65%\", \"50%\", \"35%\"],\n                                    stopColor: [color3, color1, color2, color3],\n                                }}\n                                transition={{\n                                    duration,\n                                    repeat: Infinity,\n                                    ease: \"linear\",\n                                }}\n                            />\n                            <motion.stop\n                                animate={{\n                                    offset: [\"100%\", \"80%\", \"90%\", \"100%\"],\n                                    stopColor: [color2, color3, color1, color2],\n                                }}\n                                transition={{\n                                    duration,\n                                    repeat: Infinity,\n                                    ease: \"linear\",\n                                }}\n                            />\n                        </>\n                    )}\n                </linearGradient>\n            </defs>\n\n            <rect\n                x={isStroke ? strokeWidth / 2 : 0}\n                y={isStroke ? strokeWidth / 2 : 0}\n                width={isStroke ? `calc(100% - ${strokeWidth}px)` : \"100%\"}\n                height={isStroke ? `calc(100% - ${strokeWidth}px)` : \"100%\"}\n                rx={borderRadius}\n                ry={borderRadius}\n                fill={isStroke ? \"none\" : `url(#${gradientId})`}\n                stroke={isStroke ? `url(#${gradientId})` : \"none\"}\n                strokeWidth={isStroke ? strokeWidth : 0}\n            />\n        </svg>\n    )\n}\n\naddPropertyControls(AnimatedGradientRect, {\n    color1: {\n        type: ControlType.Color,\n        title: \"Color 1\",\n        defaultValue: \"#FF0080\",\n    },\n    color2: {\n        type: ControlType.Color,\n        title: \"Color 2\",\n        defaultValue: \"#7928CA\",\n    },\n    color3: {\n        type: ControlType.Color,\n        title: \"Color 3\",\n        defaultValue: \"#00DFD8\",\n    },\n    angle: {\n        type: ControlType.Number,\n        title: \"Angle\",\n        defaultValue: 0,\n        min: 0,\n        max: 360,\n        unit: \"°\",\n    },\n    duration: {\n        type: ControlType.Number,\n        title: \"Duration\",\n        defaultValue: 8,\n        min: 0.5,\n        max: 20,\n        step: 0.5,\n        unit: \"s\",\n    },\n    borderRadius: {\n        type: ControlType.Number,\n        title: \"Radius\",\n        defaultValue: 0,\n        min: 0,\n        max: 200,\n    },\n    isStroke: {\n        type: ControlType.Boolean,\n        title: \"Mode\",\n        enabledTitle: \"Border\",\n        disabledTitle: \"Fill\",\n        defaultValue: false,\n    },\n    strokeWidth: {\n        type: ControlType.Number,\n        title: \"Border Width\",\n        defaultValue: 2,\n        min: 1,\n        max: 40,\n        hidden: (props) => !props.isStroke,\n    },\n})\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const download = () => {
+    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 1 ? (
+          <div className="flex gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};
