@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import {
   type BrandDeliverables,
   type ChecklistSource,
+  isDeliverablePart,
   type KitPart,
   kitPartsOf,
 } from "../../../config/checklistSources.js";
@@ -20,6 +21,7 @@ import {
   type ProposalSummary,
   proposalsApi,
 } from "../../services/proposalService";
+import { FoldSection } from "../creative/FoldSection";
 import { useActiveBrand } from "./ActiveBrand";
 import { type ChecklistBoard, ChecklistRow } from "./BrandChecklistRow";
 import "./BrandChecklist.css";
@@ -219,6 +221,39 @@ function ChecklistBody({ board }: { board?: ChecklistBoard }) {
       parts,
     }
   );
+  const groups = [
+    {
+      id: "brand-checklist-kit",
+      items: status.items.filter(
+        (line) =>
+          line.answer.kind === "kit" && !isDeliverablePart(line.answer.part)
+      ),
+      label: "Brand kit",
+    },
+    {
+      id: "brand-checklist-deliverables",
+      items: status.items.filter(
+        (line) =>
+          line.answer.kind === "kit" && isDeliverablePart(line.answer.part)
+      ),
+      label: "Deliverables",
+    },
+    {
+      id: "brand-checklist-posts",
+      items: status.items.filter((line) => line.answer.kind === "posts"),
+      label: "Social posts",
+    },
+    {
+      id: "brand-checklist-canvas",
+      items: status.items.filter((line) => line.answer.kind === "frame"),
+      label: "Canvas frames",
+    },
+    {
+      id: "brand-checklist-other",
+      items: status.items.filter((line) => line.answer.kind === "hand"),
+      label: "Other items",
+    },
+  ].filter((group) => group.items.length > 0);
   if (status.items.length === 0) {
     return (
       <ChecklistNote>
@@ -265,21 +300,29 @@ function ChecklistBody({ board }: { board?: ChecklistBoard }) {
         </span>
       </div>
       <p className="brand-checklist__source">{proposal.title}</p>
-      <ul className="brand-checklist__list">
-        {status.items.map((line) => (
-          <ChecklistRow
-            board={board}
-            busy={busy}
-            canTick={tickable(line, parts)}
-            key={line.item.id}
-            onLink={(source: ChecklistSource | undefined) =>
-              void save(line.item, { source })
-            }
-            onTick={() => void save(line.item, { done: !line.present })}
-            status={line}
-          />
-        ))}
-      </ul>
+      {groups.map((group) => (
+        <FoldSection
+          id={group.id}
+          key={group.id}
+          title={`${group.label} · ${group.items.length}`}
+        >
+          <ul className="brand-checklist__list">
+            {group.items.map((line) => (
+              <ChecklistRow
+                board={board}
+                busy={busy}
+                canTick={tickable(line, parts)}
+                key={line.item.id}
+                onLink={(source: ChecklistSource | undefined) =>
+                  void save(line.item, { source })
+                }
+                onTick={() => void save(line.item, { done: !line.present })}
+                status={line}
+              />
+            ))}
+          </ul>
+        </FoldSection>
+      ))}
       {status.missingPostTypes.length > 0 ? (
         <p className="brand-checklist__hint">
           To make a post type: select a frame, then choose it under Social post.
