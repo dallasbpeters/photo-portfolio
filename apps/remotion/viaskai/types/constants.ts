@@ -1,0 +1,27 @@
+import { z } from "zod";
+import { DEFAULT_STUDIO_TEXT, StudioTextSchema } from "./copy";
+export const COMPOSITION_IDS = [
+  "Film16x9",
+  "Film9x16",
+  "Landing16x9",
+  "Landing9x16",
+  "Approach16x9",
+  "Approach9x16",
+  "Reel16x9",
+  "Reel9x16",
+] as const;
+
+export type CompositionId = (typeof COMPOSITION_IDS)[number];
+
+export const COMP_NAME: CompositionId = "Film16x9";
+
+export const CompositionProps = z.object({ text: StudioTextSchema });
+
+export const defaultMyCompProps: z.infer<typeof CompositionProps> = {
+  text: DEFAULT_STUDIO_TEXT,
+};
+
+export const DURATION_IN_FRAMES = 1840;
+export const VIDEO_WIDTH = 1280;
+export const VIDEO_HEIGHT = 720;
+export const VIDEO_FPS = 30;

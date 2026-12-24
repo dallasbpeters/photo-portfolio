@@ -1,0 +1,47 @@
+import type React from "react";
+import { useMemo } from "react";
+import {
+  AbsoluteFill,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+
+export const TextFade: React.FC<{
+  children: React.ReactNode;
+}> = ({ children }) => {
+  const { fps } = useVideoConfig();
+  const frame = useCurrentFrame();
+
+  const progress = spring({
+    config: {
+      damping: 200,
+    },
+    durationInFrames: 80,
+    fps,
+    frame,
+  });
+
+  const rightStop = interpolate(progress, [0, 1], [200, 0]);
+
+  const leftStop = Math.max(0, rightStop - 60);
+
+  const maskImage = `linear-gradient(-45deg, transparent ${leftStop}%, black ${rightStop}%)`;
+
+  const content: React.CSSProperties = useMemo(
+    () => ({
+      maskImage,
+      WebkitMaskImage: maskImage,
+    }),
+    [maskImage]
+  );
+
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill className="items-center justify-center">
+        <div style={content}>{children}</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};

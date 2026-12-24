@@ -1,0 +1,16 @@
+{
+  "tasks": {
+    "bundle": {
+      "outputs": [".remotion/**"]
+    },
+    "build": {
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "create-snapshot": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "env": ["BLOB_READ_WRITE_TOKEN", "VERCEL_DEPLOYMENT_ID"]
+    }
+  },
+  "dangerouslyDisablePackageManagerCheck": true
+}

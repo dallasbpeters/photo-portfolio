@@ -1,0 +1,7 @@
+.vercel
+.env*
+!viaskai/.env.example
+
+# Rendered cuts and Remotion bundles are local deliverables, not source inputs.
+viaskai/src/remotion/MyComp/film/*.mp4
+viaskai/src/remotion/MyComp/film/*.tgz

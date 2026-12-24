@@ -1,0 +1,129 @@
+{
+  "voice": {
+    "id": "FpctH3pqgHOSrmaRotxS",
+    "name": "Dallas Salesman"
+  },
+  "lines": {
+    "open": {
+      "key": "adddb2a87ad0940a",
+      "file": "approach/voice/open.mp3",
+      "seconds": 3.065,
+      "ready": "approach/voice/open.level.mp3"
+    },
+    "pile": {
+      "key": "5d8e801324bbe473",
+      "file": "approach/voice/pile.mp3",
+      "seconds": 4.365,
+      "ready": "approach/voice/pile.level.mp3"
+    },
+    "slip": {
+      "key": "68232e3c39d772ac",
+      "file": "approach/voice/slip.mp3",
+      "seconds": 1.625,
+      "ready": "approach/voice/slip.level.mp3"
+    },
+    "claim": {
+      "key": "838739675059202b",
+      "file": "approach/voice/claim.mp3",
+      "seconds": 3.344,
+      "ready": "approach/voice/claim.level.mp3"
+    },
+    "expert": {
+      "key": "359a8012423f9e73",
+      "file": "approach/voice/expert.mp3",
+      "seconds": 3.855,
+      "ready": "approach/voice/expert.level.mp3"
+    },
+    "show": {
+      "key": "a8da768467ba6679",
+      "file": "approach/voice/show.mp3",
+      "seconds": 3.204,
+      "ready": "approach/voice/show.level.mp3"
+    },
+    "fit": {
+      "key": "19077a49a8bcbdba",
+      "file": "approach/voice/fit.mp3",
+      "seconds": 4.087,
+      "ready": "approach/voice/fit.level.mp3"
+    },
+    "pretext": {
+      "key": "f117cd8dcaf4e924",
+      "file": "approach/voice/pretext.mp3",
+      "seconds": 4.598,
+      "ready": "approach/voice/pretext.level.mp3"
+    },
+    "source": {
+      "key": "d4fdd4d706a2120e",
+      "file": "approach/voice/source.mp3",
+      "seconds": 3.855,
+      "ready": "approach/voice/source.level.mp3"
+    },
+    "approve": {
+      "key": "956977fc76b1836d",
+      "file": "approach/voice/approve.mp3",
+      "seconds": 2.136,
+      "ready": "approach/voice/approve.level.mp3"
+    },
+    "who": {
+      "key": "c2c80fad65815dd2",
+      "file": "approach/voice/who.mp3",
+      "seconds": 2.647,
+      "ready": "approach/voice/who.level.mp3"
+    },
+    "roles": {
+      "key": "56969e655a7d9a94",
+      "file": "approach/voice/roles.mp3",
+      "seconds": 3.808,
+      "ready": "approach/voice/roles.level.mp3"
+    },
+    "decide": {
+      "key": "2222bc3bc39d94ea",
+      "file": "approach/voice/decide.mp3",
+      "seconds": 2.972,
+      "ready": "approach/voice/decide.level.mp3"
+    },
+    "logo": {
+      "key": "c1825cfb88549972",
+      "file": "approach/voice/logo.mp3",
+      "seconds": 0.929,
+      "ready": "approach/voice/logo.level.mp3"
+    }
+  },
+  "music": {
+    "kind": "clip",
+    "key": "71facdd90cdb1099",
+    "file": "approach/music.level.wav",
+    "ready": "approach/music.level.wav"
+  },
+  "quiet": false,
+  "sounds": {
+    "paper": {
+      "key": "5d419c70afcf8bbc",
+      "raw": "approach/sounds/paper.mp3",
+      "how": "64752e7e0dac0ea2",
+      "file": "approach/sounds/paper.level.wav",
+      "lead": 0.52
+    },
+    "air": {
+      "key": "f45ad6d3f2c07c77",
+      "raw": "approach/sounds/air.mp3",
+      "how": "7227cd1243849647",
+      "file": "approach/sounds/air.level.wav",
+      "lead": 0.35
+    },
+    "tick": {
+      "key": "5b63fddccd15ab40",
+      "raw": "approach/sounds/tick.mp3",
+      "how": "54d8ac6352eda323",
+      "file": "approach/sounds/tick.level.wav",
+      "lead": 0
+    },
+    "lock": {
+      "key": "bc2179d3ce3ca76a",
+      "raw": "approach/sounds/lock.mp3",
+      "how": "6b9496d883582b02",
+      "file": "approach/sounds/lock.level.wav",
+      "lead": 0.01
+    }
+  }
+}
