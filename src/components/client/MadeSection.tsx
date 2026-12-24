@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
+import type { ClientDeck } from "../../../config/clientBrand.js";
 import {
   deliverableKey,
   isStationeryDeliverable,
@@ -96,13 +97,29 @@ export function MadeSection({
  * The cards and letterheads added to the brand kit from a board, as bare
  * tiles with their downloads, for the stationery grid.
  */
-export function MadeTiles({ kit, own }: { kit: BrandKit; own: boolean }) {
+export function MadeTiles({
+  decks,
+  kit,
+  own,
+}: {
+  decks: ClientDeck[];
+  kit: BrandKit;
+  own: boolean;
+}) {
   const { mutate } = useSWRConfig();
   const [removing, setRemoving] = useState<string | null>(null);
   const picked = madeOf(kit, true);
   const { live } = useLiveDeliverables(
     { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
     own ? clientBoard(kit.id) : boardsApi.get
+  );
+  const fillableBoards = new Set(
+    decks
+      .filter((deck) => deck.kind === "card" || deck.kind === "letterhead")
+      .flatMap((deck) => (deck.boardId ? [deck.boardId] : []))
+  );
+  const visible = live.filter(
+    (one) => !(isStationeryDeliverable(one) && fillableBoards.has(one.boardId))
   );
   const remove = async (boardId: string, itemId: string, label: string) => {
     const key = deliverableKey({ boardId, itemId });
@@ -128,13 +145,15 @@ export function MadeTiles({ kit, own }: { kit: BrandKit; own: boolean }) {
   };
   return (
     <>
-      {live.map((one) => (
+      {visible.map((one) => (
         <li className="stationery-tile" key={deliverableKey(one)}>
           <Deliverable one={one} />
           <div className="stationery-tile__foot">
             <span className="client-portal__note">{one.label}</span>
           </div>
-          <DeliverableDownload one={one} />
+          {isStationeryDeliverable(one) ? null : (
+            <DeliverableDownload one={one} />
+          )}
           {own ? null : (
             <Button
               aria-label={`Remove ${one.label} from client area`}

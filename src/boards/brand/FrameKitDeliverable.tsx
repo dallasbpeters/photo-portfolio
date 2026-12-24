@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
+import type { DeckKind } from "../../../config/clientBrand.js";
 import {
   DELIVERABLE_TYPES,
   deliverableKey,
+  isStationeryDeliverable,
 } from "../../../config/kitDeliverables.js";
 import { useConfirm } from "../../components/admin/ConfirmProvider";
 import {
@@ -18,12 +20,38 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { brandKitsApi } from "../../services/brandKitService";
+import { brandSharingApi } from "../../services/clientBrandsApi";
 import type { BoardItem } from "../../types";
 import { imageOf } from "../tools/itemContext";
 import { useActiveBrand } from "./ActiveBrand";
 
 const OTHER = "__other";
 const REMOVE = "__remove";
+const LETTERHEAD = /letter\s*head/i;
+
+const stationeryKind = (label: string | null): DeckKind | null => {
+  if (!(label && isStationeryDeliverable({ label }))) {
+    return null;
+  }
+  return LETTERHEAD.test(label) ? "letterhead" : "card";
+};
+
+const syncCanvasDeck = async (
+  kitId: string,
+  boardId: string,
+  label: string | null
+): Promise<void> => {
+  const current = await brandSharingApi.load(kitId);
+  const existing = current.decks.find((deck) => deck.boardId === boardId);
+  const kind = stationeryKind(label);
+  if (kind && label) {
+    await brandSharingApi.addDeck(kitId, boardId, label, kind);
+    return;
+  }
+  if (existing?.kind === "card" || existing?.kind === "letterhead") {
+    await brandSharingApi.removeDeck(kitId, existing.id);
+  }
+};
 
 /**
  * On the toolbar of a frame or a picture: adds it to the brand kit as a
@@ -62,6 +90,17 @@ export function FrameKitDeliverable({ item }: { item: BoardItem }) {
       });
       await mutate(["kit", kit.id], saved, { revalidate: false });
       await mutate((k) => Array.isArray(k) && k[0] === "brand-kits");
+      try {
+        await syncCanvasDeck(kit.id, boardId, label);
+        await mutate(["client-home", kit.id]);
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? `Saved, but client fill-in couldn't be updated: ${error.message}`
+            : "Saved, but client fill-in couldn't be updated"
+        );
+        return;
+      }
       toast.success(
         label
           ? `Added to ${kit.name}’s brand kit as ${label}`

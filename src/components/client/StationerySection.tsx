@@ -12,7 +12,7 @@ import {
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
 import { StudioPreview } from "../../boards/studio/StudioPreview";
 import { useBrandPicture } from "../../boards/studio/useBrandPicture";
-import type { BrandKit } from "../../services/brandKitService";
+import { type BrandKit, brandKitsApi } from "../../services/brandKitService";
 import {
   brandSharingApi,
   clientBrandsApi,
@@ -171,6 +171,21 @@ export function StationerySection({
     }
     try {
       await brandSharingApi.removeDeck(kit.id, deck.id);
+      if (deck.boardId) {
+        const fresh = await brandKitsApi.get(kit.id);
+        const deliverables = (fresh.doc.deliverables ?? []).filter(
+          (one) => one.boardId !== deck.boardId
+        );
+        if (deliverables.length !== (fresh.doc.deliverables ?? []).length) {
+          const saved = await brandKitsApi.save(kit.id, {
+            ...fresh.doc,
+            deliverables,
+          });
+          await mutateCache(["client-kit", kit.id], saved, {
+            revalidate: false,
+          });
+        }
+      }
       await mutateCache(["client-home", kit.id]);
       toast.success("Removed from the client page");
     } catch (e) {
@@ -303,7 +318,7 @@ export function StationerySection({
           onPairCard={designer ? pairCard : undefined}
           onRemoveDeck={designer ? removeDeck : undefined}
         />
-        <MadeTiles kit={kit} own={!designer} />
+        <MadeTiles decks={decks} kit={kit} own={!designer} />
         <TileItems
           canReply={designer}
           items={filled}

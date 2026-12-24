@@ -190,8 +190,9 @@ const homeFor = async (
         decks: decks
           .filter((deck) => deck.kitId === kit.id)
           .map(({ boardId, id, kind, name, pairedDeckId }) => ({
-            // The board is the studio's to open; a client has no use for it.
-            ...(user.role === "admin" ? { boardId } : {}),
+            // The client uses this only to hide the static kit deliverable
+            // when the same board is shared as an editable canvas design.
+            boardId,
             id,
             kind: deckKindOf(kind),
             name,
