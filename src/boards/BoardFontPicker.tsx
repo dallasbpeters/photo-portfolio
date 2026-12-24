@@ -52,6 +52,7 @@ const SOURCES = [
   "All",
   "Brand",
   "Adobe Fonts",
+  "Installed",
   "Google Fonts",
   "Fontshare",
 ] as const;

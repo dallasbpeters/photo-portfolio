@@ -458,26 +458,35 @@
 }
 
 .logo-selection-admin__choice {
-  position: relative;
   display: grid;
-  grid-template-areas: "image image image" "text text text";
+  grid-template-areas: "image" "text";
   grid-template-columns: 1fr;
   gap: calc(var(--spacing) * 3);
   align-items: center;
   min-height: calc(var(--spacing) * 12);
-  font-size: var(--text-sm);
+  padding: calc(var(--spacing) * 2);
+  font: inherit;
+  color: inherit;
+  text-align: start;
   cursor: pointer;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
 }
 
-.logo-selection-admin__choice span:has(input[type="checkbox"]) {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 100;
+.logo-selection-admin__choice[aria-pressed="true"] {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.logo-selection-admin__choice:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .logo-selection-admin__choice span {
   grid-area: text;
+  font-size: var(--text-sm);
 }
 
 .logo-selection-admin__choice img {

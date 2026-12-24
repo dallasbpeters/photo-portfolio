@@ -13,7 +13,6 @@ import {
   clientBrandsApi,
 } from "../../services/clientBrandsApi";
 import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
 import { PageLoader } from "../ui/PageLoader";
 import { CommentBody } from "./CommentBody";
 import { CommentEditor } from "./CommentEditor";
@@ -116,35 +115,30 @@ export function BrandLogoSelectionAdmin({
       ) : null}
       {logos.length > 0 ? (
         <ul className="logo-selection-admin__list">
-          {logos.map((logo, index) => {
+          {logos.map((logo) => {
             const option = data?.options.find((item) => item.url === logo.url);
             const comments = data?.comments.filter(
               (comment) => comment.anchor === option?.id
             );
+            const selected = active.has(logo.url);
             return (
               <li className="logo-selection-admin__item" key={logo.url}>
-                <label
+                <button
+                  aria-pressed={selected}
                   className="logo-selection-admin__choice"
-                  htmlFor={`logo-option-${kitId}-${index}`}
+                  onClick={() => {
+                    setActive((current) => {
+                      const next = new Set(current);
+                      if (current.has(logo.url)) {
+                        next.delete(logo.url);
+                      } else {
+                        next.add(logo.url);
+                      }
+                      return next;
+                    });
+                  }}
+                  type="button"
                 >
-                  <Checkbox
-                    aria-label={`Include ${logo.label || "this logo"} in client selection`}
-                    checked={active.has(logo.url)}
-                    id={`logo-option-${kitId}-${index}`}
-                    onChange={(event) => {
-                      // Read now: the event is gone by the time React updates.
-                      const { checked } = event.currentTarget;
-                      setActive((current) => {
-                        const next = new Set(current);
-                        if (checked) {
-                          next.add(logo.url);
-                        } else {
-                          next.delete(logo.url);
-                        }
-                        return next;
-                      });
-                    }}
-                  />
                   <img
                     alt=""
                     height={120}
@@ -153,7 +147,7 @@ export function BrandLogoSelectionAdmin({
                     width={128}
                   />
                   <span>{logo.label || "Untitled logo"}</span>
-                </label>
+                </button>
                 {option ? (
                   <p className="client-portal__note">
                     {option.selectionCount} selected · {option.ratingCount}{" "}
