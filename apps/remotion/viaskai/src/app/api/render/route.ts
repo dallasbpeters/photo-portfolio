@@ -52,6 +52,7 @@ export async function POST(req: Request) {
     try {
       if (!process.env.VERCEL) {
         bundleRemotionProject(".remotion");
+        await sandbox.mkDir("remotion-bundle");
         await addBundleToSandbox({ bundleDir: ".remotion", sandbox });
       }
 

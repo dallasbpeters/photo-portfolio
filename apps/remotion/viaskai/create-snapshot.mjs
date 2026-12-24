@@ -24,6 +24,9 @@ try {
 }
 
 console.log("[create-snapshot] Adding Remotion bundle to sandbox...");
+// addBundleToSandbox creates nested directories one at a time. The Vercel
+// sandbox API does not create missing parents, so establish its bundle root.
+await sandbox.mkDir("remotion-bundle");
 await addBundleToSandbox({ bundleDir: ".remotion", sandbox });
 
 console.log("[create-snapshot] Taking snapshot...");
