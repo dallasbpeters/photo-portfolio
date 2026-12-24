@@ -116,7 +116,12 @@ export const byType = (
 
 const STATIONERY =
   /\bbusiness ?cards?\b|\bletter ?heads?\b|\bstationery\b|^cards?(?:\b|[ :/(-])/i;
+const SLIDE = /\b(?:presentation|slides?)\b/i;
 
 /** A business card or letterhead: the client area shows it with the rest of the stationery, not with the flyers. */
 export const isStationeryDeliverable = (d: Pick<KitDeliverable, "label">) =>
   STATIONERY.test(d.label);
+
+/** A presentation slide belongs with decks, not the general deliverables. */
+export const isSlideDeliverable = (d: Pick<KitDeliverable, "label">) =>
+  SLIDE.test(d.label);

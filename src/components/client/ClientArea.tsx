@@ -412,7 +412,9 @@ function DeliverablesSection({
       ) : null}
       {kit && selectedId === "stationery" ? (
         <StationerySection
-          decks={brand.decks.filter((deck) => deck.kind !== "slides")}
+          decks={brand.decks.filter(
+            (deck) => deck.kind === "card" || deck.kind === "letterhead"
+          )}
           designer={!own}
           key={kit.id}
           kit={kit}

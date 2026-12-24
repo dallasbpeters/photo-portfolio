@@ -18,6 +18,7 @@ import { recipeMembers } from "../../db/clientRecipesSchema.js";
 import { addMadePicture, filesOf, moveFiles } from "./brandBoard.js";
 import { kitCommentAction, listKitComments } from "./brandKitComments.js";
 import { loadKit } from "./brandKitStore.js";
+import { ensureDeliverableDeck } from "./clientDeliverableDeck.js";
 import type { Answer } from "./clientPortal.js";
 import { type Db, UUID } from "./clientRecipeStore.js";
 import { listBrandRecipes } from "./clientRecipes.js";
@@ -107,6 +108,17 @@ const stationeryAction = async (
     body.action === "portal.stationerySave" ? saveStationery : deleteStationery;
   return await act(db, user, body);
 };
+
+/** The deck behind a saved deliverable, for someone the kit is shared with. */
+const deliverableDeckAction = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>
+): Promise<Answer> =>
+  (await mayOpen(db, user, text(body.kitId)))
+    ? await ensureDeliverableDeck(sqlOf, db, body)
+    : NOT_SHARED;
 
 /** A share of the kit, or of the brand it is a sub-brand of. */
 const sharedWith = (userId: string) =>
@@ -511,6 +523,9 @@ const answerFor = async (
     return body.action === "portal.copySave"
       ? await saveCopy(sqlOf, db, user.userId, kitId, body)
       : await deleteCopy(db, kitId, body);
+  }
+  if (body.action === "portal.deliverableDeck") {
+    return await deliverableDeckAction(sqlOf, db, user, body);
   }
   if (body.action === "portal.move" || body.action === "portal.made") {
     const kitId = text(body.kitId);

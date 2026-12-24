@@ -78,6 +78,17 @@ export const clientBrandsApi = {
       `collections?portal=brand-comments&kit=${encodeURIComponent(kitId)}`,
       "Could not load the comments"
     ),
+  deliverableDeck: (kitId: string, boardId: string, itemId: string) =>
+    call<{ frameId: string; id: string }>(
+      "collections",
+      "Could not open that deliverable",
+      {
+        action: "portal.deliverableDeck",
+        boardId,
+        itemId,
+        kitId,
+      }
+    ),
   designMd: async (kitId: string): Promise<string> =>
     (
       await call<{ markdown: string }>(

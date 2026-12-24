@@ -1,24 +1,29 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
-import type { ClientDeck } from "../../../config/clientBrand.js";
+import type { ClientDeck, DeckCopy } from "../../../config/clientBrand.js";
 import {
   deliverableKey,
+  isSlideDeliverable,
   isStationeryDeliverable,
 } from "../../../config/kitDeliverables.js";
 import type { Board } from "../../types";
 import {
   Deliverable,
   DeliverableGroups,
+  type Live,
   useLiveDeliverables,
 } from "../brandGuide/GuideDeliverables";
 import "../brandGuide/GuideDeliverables.css";
 import type { BrandKit } from "../../services/brandKitService";
 import { brandKitsApi } from "../../services/brandKitService";
+import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { fetchGuidePart } from "../../services/guideReader";
 import { boardsApi, readPageError } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import { PageLoader } from "../ui/PageLoader";
+import { useCopies } from "./CanvasDesigns";
+import { DeckFill } from "./DeckFill";
 import { DeliverableComments } from "./DeliverableComments";
 import { DeliverableDownload } from "./DeliverableDownload";
 
@@ -43,7 +48,7 @@ const clientBoard = (kitId: string) => async (boardId: string) => {
 /** Only the cards and letterheads, or only the rest. */
 const madeOf = (kit: BrandKit | undefined, stationery: boolean) =>
   (kit?.resolvedDoc.deliverables ?? []).filter(
-    (d) => isStationeryDeliverable(d) === stationery
+    (d) => !isSlideDeliverable(d) && isStationeryDeliverable(d) === stationery
   );
 
 /** Whether the brand has flyers, posters or the like (not stationery). */
@@ -61,7 +66,13 @@ export function MadeSection({
   stationery?: boolean;
 }) {
   const { mutate } = useSWRConfig();
+  const copies = useCopies(kit.id);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [filling, setFilling] = useState<{
+    copy?: DeckCopy;
+    deck: ClientDeck;
+  } | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
   const picked = madeOf(kit, stationery);
   const { error, has, live } = useLiveDeliverables(
     { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
@@ -73,6 +84,17 @@ export function MadeSection({
   if (!has) {
     // In the stationery tab there is more to show; say nothing.
     return stationery ? null : <p className="client-portal__note">None yet.</p>;
+  }
+  if (filling) {
+    return (
+      <DeckFill
+        copy={filling.copy}
+        deck={filling.deck}
+        kitId={kit.id}
+        onClose={() => setFilling(null)}
+        onSaved={() => copies.mutate()}
+      />
+    );
   }
   const remove = async (boardId: string, itemId: string, label: string) => {
     const key = deliverableKey({ boardId, itemId });
@@ -96,11 +118,53 @@ export function MadeSection({
       setRemoving(null);
     }
   };
+  const fill = async (one: Live) => {
+    const key = deliverableKey(one);
+    setOpening(key);
+    try {
+      const saved = await clientBrandsApi.deliverableDeck(
+        kit.id,
+        one.boardId,
+        one.itemId
+      );
+      const availableCopies = copies.data ?? (await copies.mutate()) ?? [];
+      setFilling({
+        copy: availableCopies.find(
+          (candidate) => candidate.deckId === saved.id
+        ),
+        deck: {
+          boardId: one.boardId,
+          frameId: saved.frameId,
+          id: saved.id,
+          kind: "deliverable",
+          name: one.label,
+        },
+      });
+    } catch (cause) {
+      toast.error(
+        cause instanceof Error
+          ? cause.message
+          : "Could not open that deliverable"
+      );
+    } finally {
+      setOpening(null);
+    }
+  };
   return live.length > 0 ? (
     <div className="client-made">
       <DeliverableGroups
         actions={(one) => (
           <>
+            {own ? (
+              <Button
+                disabled={opening === deliverableKey(one)}
+                onClick={() => void fill(one)}
+                size="xs"
+                type="button"
+              >
+                {opening === deliverableKey(one) ? "Opening…" : "Fill in"}
+              </Button>
+            ) : null}
             <DeliverableDownload one={one} />
             {own ? null : (
               <Button

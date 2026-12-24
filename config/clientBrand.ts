@@ -33,7 +33,12 @@ export const toolsFor = (own: unknown, brand: unknown): string[] | null =>
   cleanTools(own) ?? cleanTools(brand);
 
 /** What a board designs for a brand: its frames are the slides or the sides. */
-export const DECK_KINDS = ["slides", "card", "letterhead"] as const;
+export const DECK_KINDS = [
+  "slides",
+  "card",
+  "letterhead",
+  "deliverable",
+] as const;
 export type DeckKind = (typeof DECK_KINDS)[number];
 
 export const deckKindOf = (value: unknown): DeckKind =>
