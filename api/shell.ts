@@ -64,14 +64,17 @@ interface Meta {
   image?: string;
   /** JSON-LD, already stringified. */
   jsonLd?: string;
+  /** Overrides the default og:type (article with an image, else website). */
+  ogType?: "article" | "website";
   title: string;
   url: string;
 }
 
 const buildTags = (meta: Meta): string => {
+  const ogType = meta.ogType ?? (meta.image ? "article" : "website");
   const tags = [
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
-    `<meta property="og:type" content="${meta.image ? "article" : "website"}" />`,
+    `<meta property="og:type" content="${ogType}" />`,
     `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(meta.url)}" />`,
@@ -283,6 +286,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const isDallasImages = site.key === "dallas-images";
   if (isDallasImages) {
     meta.canonical = meta.url;
+    // The home card has an image, which would make it "article". A portfolio
+    // home is a website. Same opt-in: the other two sites keep their output.
+    if (path === "/" || path === "") {
+      meta.ogType = "website";
+    }
   }
 
   try {
