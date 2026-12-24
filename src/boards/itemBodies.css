@@ -39,6 +39,7 @@
   display: flex;
   gap: var(--spacing);
   align-items: center;
+  width: 100%;
   padding-bottom: calc(var(--spacing) * 1);
   pointer-events: auto;
   /* Counter-scaled from the bottom left, so the row is one size at every
