@@ -1,4 +1,3 @@
-import { createContext, useContext } from "react";
 import { z } from "zod";
 
 const strings = (values: string[]) => z.array(z.string()).default(values);
@@ -383,7 +382,3 @@ export const DEFAULT_STUDIO_TEXT: StudioText = {
     viewSources: "View sources",
   },
 };
-
-export const StudioTextContext = createContext<StudioText>(DEFAULT_STUDIO_TEXT);
-
-export const useStudioText = () => useContext(StudioTextContext);

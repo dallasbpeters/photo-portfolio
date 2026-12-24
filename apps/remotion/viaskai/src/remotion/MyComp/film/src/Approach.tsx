@@ -12,11 +12,11 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
+import type { StudioText } from "../../../../../types/copy";
 import {
-  type StudioText,
   StudioTextContext,
   useStudioText,
-} from "../../../../../types/copy";
+} from "../../../../../types/copy-context";
 import { AUDIO } from "./approachAudio";
 import { type LogoShape, readLogo, sizedSvg } from "./approachLogo";
 import { createMarks } from "./approachMarks";
@@ -320,7 +320,10 @@ const ApproachContent: React.FC = () => {
       }),
     };
   }, [logo, width, height, vertical]);
-  const now = PARTS.find((p) => f < fr(T.parts[p.id].z)) ?? PARTS.at(-1);
+  const currentGround =
+    PARTS.find((p) => f < fr(T.parts[p.id].z))?.ground ??
+    PARTS.at(-1)?.ground ??
+    "cream";
   const fadeIn = 1 - io(f, 0, 20);
   const fadeOut = io(f, APPROACH_TOTAL - 30, APPROACH_TOTAL);
   const span = (id: string) => ({
@@ -346,7 +349,7 @@ const ApproachContent: React.FC = () => {
       {logo && drawn ? (
         <>
           <Marks
-            color={onCream(now.ground) ? C.ink : CREAM}
+            color={onCream(currentGround) ? C.ink : CREAM}
             marks={drawn.marks}
           />
           <Img
@@ -407,7 +410,7 @@ const ApproachContent: React.FC = () => {
       {/* lighter on the cream, where the full vignette reads as dirt */}
       <AbsoluteFill
         style={{
-          opacity: onCream(now.ground) ? 0.35 : 1,
+          opacity: onCream(currentGround) ? 0.35 : 1,
           pointerEvents: "none",
         }}
       >

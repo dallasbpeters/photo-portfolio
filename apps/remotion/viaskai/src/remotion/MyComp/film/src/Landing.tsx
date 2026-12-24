@@ -32,17 +32,19 @@ const givenPretext =
         try {
           return (getInputProps() as { pretextLogoSvg?: string })
             .pretextLogoSvg;
-        } catch {}
+        } catch {
+          // Use the baked-in logo when Remotion input props are unavailable.
+        }
       })();
 const PRETEXT_LOGO = givenPretext
   ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(givenPretext)}`
   : staticFile("pretext/logo-on-light.svg");
 
+import type { StudioText } from "../../../../../types/copy";
 import {
-  type StudioText,
   StudioTextContext,
   useStudioText,
-} from "../../../../../types/copy";
+} from "../../../../../types/copy-context";
 import { PretextScreens } from "./PretextScreens";
 import { C, F } from "./theme";
 

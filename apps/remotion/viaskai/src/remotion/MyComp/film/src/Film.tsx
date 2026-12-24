@@ -10,11 +10,11 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import type { StudioText } from "../../../../../types/copy";
 import {
-  type StudioText,
   StudioTextContext,
   useStudioText,
-} from "../../../../../types/copy";
+} from "../../../../../types/copy-context";
 import { segments } from "./anchors";
 import { Logo } from "./Logo";
 import {

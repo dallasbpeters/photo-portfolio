@@ -907,7 +907,8 @@ export const PretextBuild: React.FC = () => {
   );
   const drawEnd = start(ORDER.length - 1) + DUR;
   let tip: [number, number] = [0, 0];
-  const cur = ORDER.find((i) => prog[i] > 0 && prog[i] < 1) ?? ORDER.at(-1);
+  const cur =
+    ORDER.find((i) => prog[i] > 0 && prog[i] < 1) ?? ORDER.at(-1) ?? 0;
   const L = lens[cur];
   if (L) {
     const pt = L.e.getPointAtLength(L.L * prog[cur]);
