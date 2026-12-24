@@ -52,9 +52,20 @@
 }
 
 .deck-fill__tile-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: calc(var(--spacing) * 2);
-  align-items: center;
-  justify-content: flex-end;
+  place-content: start stretch;
+}
+
+.deck-fill__tile-actions .button-group {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-content: start stretch;
+  width: 100%;
+  border: solid 1px var(--border-hairline);
+}
+
+.deck-fill__tile-actions .client-portal__note button {
+  width: 100%;
 }

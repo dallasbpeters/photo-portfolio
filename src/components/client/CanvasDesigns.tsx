@@ -296,25 +296,24 @@ function DesignTile({
       </button>
       <div className="deck-fill__tile-actions">
         {designer && onDesign ? (
-          <>
-            <label
-              className="client-portal__note"
-              htmlFor={`canvas-${deck.id}`}
-            >
-              Canvas
-              <OptionSelect
-                aria-label={`Canvas for ${deck.name}`}
-                id={`canvas-${deck.id}`}
-                onValueChange={setCanvasId}
-                options={boards.map((board) => ({
-                  label: board.title,
-                  value: board.id,
-                }))}
-                size="sm"
-                value={canvasId}
-                width="fit"
-              />
-            </label>
+          <label className="client-portal__note" htmlFor={`canvas-${deck.id}`}>
+            Canvas
+            <OptionSelect
+              aria-label={`Canvas for ${deck.name}`}
+              id={`canvas-${deck.id}`}
+              onValueChange={setCanvasId}
+              options={boards.map((board) => ({
+                label: board.title,
+                value: board.id,
+              }))}
+              size="sm"
+              value={canvasId}
+              width="fit"
+            />
+          </label>
+        ) : null}
+        <div className="button-group">
+          {designer && onDesign ? (
             <Button
               disabled={!canvasId}
               onClick={() => void onDesign(canvasId)}
@@ -324,12 +323,28 @@ function DesignTile({
             >
               Design
             </Button>
-          </>
-        ) : null}
-        <PrintDeckButton deck={deck} />
-        <Button onClick={() => onOpen({ deck })} size="sm" type="button">
-          Fill in
-        </Button>
+          ) : null}
+          <PrintDeckButton deck={deck} />
+          <Button
+            onClick={() => onOpen({ deck })}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            Fill in
+          </Button>
+          {onRemove ? (
+            <Button
+              aria-label={`Remove ${deck.name} from the client page`}
+              onClick={() => void onRemove(deck)}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <Trash2 size={14} />
+            </Button>
+          ) : null}
+        </div>
         {designer &&
         deck.kind === "card" &&
         onPairCard &&
@@ -366,17 +381,6 @@ function DesignTile({
               width="fit"
             />
           </label>
-        ) : null}
-        {onRemove ? (
-          <Button
-            aria-label={`Remove ${deck.name} from the client page`}
-            onClick={() => void onRemove(deck)}
-            size="icon-sm"
-            type="button"
-            variant="ghost"
-          >
-            <Trash2 size={14} />
-          </Button>
         ) : null}
       </div>
     </li>

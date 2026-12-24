@@ -40,6 +40,7 @@
   gap: var(--spacing);
   align-items: center;
   width: 100%;
+  max-width: 500px;
   padding-bottom: calc(var(--spacing) * 1);
   pointer-events: auto;
   /* Counter-scaled from the bottom left, so the row is one size at every
@@ -63,6 +64,7 @@
   pointer-events: auto;
   outline: none;
   background: transparent;
+  background-color: var(--color-board-panel);
 }
 
 /* The placeholder is full-strength ink on purpose: an unnamed frame should read
