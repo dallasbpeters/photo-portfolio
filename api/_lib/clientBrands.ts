@@ -1,15 +1,10 @@
 import type { VercelRequest } from "@vercel/node";
-import { and, asc, desc, eq, or, sql } from "drizzle-orm";
+import { and, asc, eq, or, sql } from "drizzle-orm";
 import {
   brandsInOrder,
   type ClientHome,
-  cleanSides,
   deckKindOf,
   familyOf,
-  isStationeryKind,
-  MAX_STATIONERY_NAME,
-  type Stationery,
-  type StationeryKind,
   toolsFor,
 } from "../../config/clientBrand.js";
 import { containedBy, withinFrame } from "../../config/graph.js";
@@ -18,7 +13,6 @@ import {
   brandClientTools,
   brandDecks,
   brandMembers,
-  brandStationery,
 } from "../../db/clientBrandsSchema.js";
 import { recipeMembers } from "../../db/clientRecipesSchema.js";
 import { addMadePicture, filesOf, moveFiles } from "./brandBoard.js";
@@ -27,11 +21,14 @@ import { loadKit } from "./brandKitStore.js";
 import type { Answer } from "./clientPortal.js";
 import { type Db, UUID } from "./clientRecipeStore.js";
 import { listBrandRecipes } from "./clientRecipes.js";
-import { sidesToSave } from "./clientStationery.js";
+import {
+  deleteStationery,
+  saveStationery,
+  stationeryOf,
+} from "./clientStationery.js";
 import { type CollectionItemRow, rowToItemDto } from "./collections.js";
 import type { getSql } from "./db.js";
 import { copiesOf, deleteCopy, saveCopy } from "./deckCopies.js";
-import { sanitizeText } from "./httpUrl.js";
 import {
   addLogoComment,
   listLogoSelection,
@@ -221,26 +218,6 @@ const packsOf = async (sqlOf: Sql, db: Db, kitId: string, posts: string[]) => {
   return await packsOfBoards(sqlOf, [...boards]);
 };
 
-const stationeryOf = async (db: Db, kitId: string): Promise<Stationery[]> => {
-  const rows = await db
-    .select({ maker: schema.users.role, row: brandStationery })
-    .from(brandStationery)
-    .leftJoin(schema.users, eq(schema.users.id, brandStationery.createdBy))
-    .where(eq(brandStationery.kitId, kitId))
-    .orderBy(desc(brandStationery.updatedAt));
-  return rows.map(({ maker, row }) => {
-    const kind = row.kind as StationeryKind;
-    return {
-      design: maker === "admin",
-      id: row.id,
-      kind,
-      name: row.name,
-      sides: cleanSides(kind, row.sides),
-      updatedAt: row.updatedAt.toISOString(),
-    };
-  });
-};
-
 /** The kit's linked collection, for the guide's Imagery. */
 const imageryOf = async (sqlOf: Sql, collectionId: string | null) => {
   if (!collectionId) {
@@ -396,78 +373,6 @@ const deckBoard = async (
   };
 };
 
-const saveStationery = async (
-  db: Db,
-  user: Session,
-  body: Record<string, unknown>
-): Promise<Answer> => {
-  const kitId = text(body.kitId);
-  if (!(await mayOpen(db, user, kitId))) {
-    return NOT_SHARED;
-  }
-  const { kind } = body;
-  const name = sanitizeText(text(body.name)).slice(0, MAX_STATIONERY_NAME);
-  if (!isStationeryKind(kind)) {
-    return refuse(400, "Is it a business card or a letterhead?");
-  }
-  if (!name) {
-    return refuse(400, "Give it a name first");
-  }
-  const kept = await sidesToSave(db, user, body, { kind, kitId });
-  if (!("sides" in kept)) {
-    return kept;
-  }
-  const { sides } = kept;
-  const id = text(body.id);
-  if (!id) {
-    const [made] = await db
-      .insert(brandStationery)
-      .values({ createdBy: user.userId, kind, kitId, name, sides })
-      .returning({ id: brandStationery.id });
-    return { body: { id: made?.id }, status: 201 };
-  }
-  const saved = UUID.test(id)
-    ? await db
-        .update(brandStationery)
-        .set({ name, sides, updatedAt: sql`now()` })
-        .where(
-          and(
-            eq(brandStationery.id, id),
-            eq(brandStationery.kitId, kitId),
-            eq(brandStationery.kind, kind)
-          )
-        )
-        .returning({ id: brandStationery.id })
-    : [];
-  return saved.length > 0
-    ? { body: { id }, status: 200 }
-    : refuse(404, "That one was deleted. Save it as a new one.");
-};
-
-const deleteStationery = async (
-  db: Db,
-  user: Session,
-  body: Record<string, unknown>
-): Promise<Answer> => {
-  const [kitId, id] = [text(body.kitId), text(body.id)];
-  if (!(await mayOpen(db, user, kitId))) {
-    return NOT_SHARED;
-  }
-  if (!UUID.test(id)) {
-    return refuse(400, "Which one?");
-  }
-  if (user.role !== "admin") {
-    const all = await stationeryOf(db, kitId);
-    if (all.some((one) => one.id === id && one.design)) {
-      return refuse(403, "That is the design itself. It stays.");
-    }
-  }
-  await db
-    .delete(brandStationery)
-    .where(and(eq(brandStationery.id, id), eq(brandStationery.kitId, kitId)));
-  return { body: null, status: 204 };
-};
-
 /** Drizzle wraps the driver's error, so the code is one level down. */
 export const isMissingTable = (err: unknown): boolean => {
   const { cause, code } = (err ?? {}) as {
@@ -575,11 +480,18 @@ const answerFor = async (
   if (body.action === "portal.brandComment") {
     return await addDeliverableComment(sqlOf, db, user, body);
   }
-  if (body.action === "portal.stationerySave") {
-    return await saveStationery(db, user, body);
-  }
-  if (body.action === "portal.stationeryDelete") {
-    return await deleteStationery(db, user, body);
+  if (
+    body.action === "portal.stationerySave" ||
+    body.action === "portal.stationeryDelete"
+  ) {
+    if (!(await mayOpen(db, user, text(body.kitId)))) {
+      return NOT_SHARED;
+    }
+    const act =
+      body.action === "portal.stationerySave"
+        ? saveStationery
+        : deleteStationery;
+    return await act(db, user, body);
   }
   if (
     body.action === "portal.copySave" ||
