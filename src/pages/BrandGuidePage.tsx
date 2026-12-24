@@ -16,10 +16,6 @@ import {
 } from "../components/brandGuide/GuideCards";
 import { ColorHub } from "../components/brandGuide/GuideColor";
 import { GuideCommentsProvider } from "../components/brandGuide/GuideComments";
-import {
-  GuideDeliverables,
-  useLiveDeliverables,
-} from "../components/brandGuide/GuideDeliverables";
 import { DrawingsSection } from "../components/brandGuide/GuideDrawings";
 import {
   StorySection,
@@ -81,7 +77,6 @@ const guideParts = (
   hasMotion: boolean,
   /** Sections made only of slots, listed once one of them is filled. */
   filled: {
-    deliverables: boolean;
     inUse: boolean;
     posts: boolean;
     references: boolean;
@@ -112,9 +107,6 @@ const guideParts = (
       ...(hasMotion ? [{ id: "motion", label: "Motion" }] : []),
       ...(filled.stationery ? [{ id: "stationery", label: "Stationery" }] : []),
       ...(filled.inUse ? [{ id: "in-use", label: "In use" }] : []),
-      ...(filled.deliverables
-        ? [{ id: "deliverables", label: "Deliverables" }]
-        : []),
       ...(filled.website ? [{ id: "website", label: "Website" }] : []),
     ],
   },
@@ -183,8 +175,6 @@ export function BrandGuidePage() {
   const doc = kit?.resolvedDoc;
   // Pages whose frames are still on their board (GuideGuidelines.tsx).
   const hasPages = useHasGuidelinePages(kit);
-  // Deliverables whose items are still on their board (GuideDeliverables.tsx).
-  const deliverables = useLiveDeliverables(kit);
   // Posts whose frames are still on their board (GuideSocialPosts.tsx).
   const livePosts = useLiveSocialPosts(kit);
   const cards = useGuideCards(kit, { authed, client });
@@ -278,7 +268,6 @@ export function BrandGuidePage() {
     hasPages,
     doc.motion.length > 0,
     {
-      deliverables: deliverables.has,
       inUse: sectionHasSlots(doc, "In use"),
       posts: authed || livePosts.length > 0,
       references: authed,
@@ -379,7 +368,6 @@ export function BrandGuidePage() {
           ) : null}
           <StationeryHub cards={cards} doc={doc} kit={kit} />
           <InUseHub doc={doc} />
-          <GuideDeliverables kit={kit} />
           <GuideWebsite
             doc={doc}
             kitId={kit.id}
