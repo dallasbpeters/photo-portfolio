@@ -42,6 +42,8 @@ export const deckKindOf = (value: unknown): DeckKind =>
 /** A design on the canvas: a board whose frames are the slides or the sides. */
 export interface BrandDeck {
   boardId: string;
+  /** The one canvas frame this design belongs to, when it is not a whole deck. */
+  frameId?: string | null;
   id: string;
   kind: DeckKind;
   name: string;
@@ -51,6 +53,7 @@ export interface BrandDeck {
 /** A design as the client area lists it. Only the studio is told its board. */
 export interface ClientDeck {
   boardId?: string;
+  frameId?: string | null;
   id: string;
   kind: DeckKind;
   name: string;

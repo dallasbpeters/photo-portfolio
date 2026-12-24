@@ -12,7 +12,7 @@ import {
   type StationeryKind,
   toolsFor,
 } from "../../config/clientBrand.js";
-import { withinFrame } from "../../config/graph.js";
+import { containedBy, withinFrame } from "../../config/graph.js";
 import { withAllTextOpen } from "../../config/visitorText.js";
 import {
   brandClientTools,
@@ -165,6 +165,7 @@ const homeFor = async (
     db
       .select({
         boardId: brandDecks.boardId,
+        frameId: brandDecks.frameId,
         id: brandDecks.id,
         kind: brandDecks.kind,
         kitId: brandDecks.kitId,
@@ -189,10 +190,10 @@ const homeFor = async (
         ...kit,
         decks: decks
           .filter((deck) => deck.kitId === kit.id)
-          .map(({ boardId, id, kind, name, pairedDeckId }) => ({
-            // The client uses this only to hide the static kit deliverable
-            // when the same board is shared as an editable canvas design.
+          .map(({ boardId, frameId, id, kind, name, pairedDeckId }) => ({
+            // Match this editable canvas frame to its static kit deliverable.
             boardId,
+            frameId,
             id,
             kind: deckKindOf(kind),
             name,
@@ -356,13 +357,18 @@ const deckBoard = async (
   // card, a letterhead or any other frame. Only the words; the design stays
   // the studio's.
   const items = withAllTextOpen(board.items ?? []);
+  const frames = items.filter(
+    (item) =>
+      item.kind === "frame" && (!deck.frameId || item.id === deck.frameId)
+  );
   const shown = new Set(
-    items
-      .filter((item) => item.kind === "frame")
-      .flatMap((frame) => [
-        frame.id,
-        ...withinFrame(frame, items).map((item) => item.id),
-      ])
+    frames.flatMap((frame) => [
+      frame.id,
+      ...(deck.frameId
+        ? containedBy(frame, items)
+        : withinFrame(frame, items)
+      ).map((item) => item.id),
+    ])
   );
   const visibleItems = items.filter((item) => shown.has(item.id));
   const componentIds = new Set(

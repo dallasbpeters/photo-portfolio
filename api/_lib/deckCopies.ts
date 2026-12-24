@@ -4,7 +4,7 @@ import {
   type DeckCopy,
   MAX_STATIONERY_NAME,
 } from "../../config/clientBrand.js";
-import { withinFrame } from "../../config/graph.js";
+import { containedBy, withinFrame } from "../../config/graph.js";
 import { isVisitorText, withAllTextOpen } from "../../config/visitorText.js";
 import { brandDeckCopies, brandDecks } from "../../db/clientBrandsSchema.js";
 import { loadItems } from "./boardItemsStore.js";
@@ -61,6 +61,7 @@ const openLayers = async (
     ? await db
         .select({
           boardId: brandDecks.boardId,
+          frameId: brandDecks.frameId,
           pairedDeckId: brandDecks.pairedDeckId,
         })
         .from(brandDecks)
@@ -74,7 +75,10 @@ const openLayers = async (
     loadItems(sqlOf, deck.boardId),
     deck.pairedDeckId
       ? db
-          .select({ boardId: brandDecks.boardId })
+          .select({
+            boardId: brandDecks.boardId,
+            frameId: brandDecks.frameId,
+          })
           .from(brandDecks)
           .where(
             and(
@@ -84,12 +88,20 @@ const openLayers = async (
             )
           )
           .limit(1)
-          .then(([back]) => (back ? loadItems(sqlOf, back.boardId) : []))
-      : Promise.resolve([]),
+          .then(async ([back]) =>
+            back
+              ? {
+                  frameId: back.frameId,
+                  items: await loadItems(sqlOf, back.boardId),
+                }
+              : null
+          )
+      : Promise.resolve(null),
   ]);
   // As the design is served (clientBrands.ts deckBoard): all its words
   // are open, whatever kind of design it is.
-  const opened = withAllTextOpen([...loaded, ...paired]);
+  const pairedItems = paired?.items ?? [];
+  const opened = withAllTextOpen([...loaded, ...pairedItems]);
   const graphItems = opened.map((item) => ({
     ...item,
     height: Number(item.height),
@@ -97,12 +109,22 @@ const openLayers = async (
     x: Number(item.x),
     y: Number(item.y),
   }));
+  const frameIds = [deck.frameId, paired?.frameId].filter(
+    (frameId): frameId is string => Boolean(frameId)
+  );
   const shown = new Set(
     graphItems
-      .filter((item) => item.kind === "frame")
+      .filter(
+        (item) =>
+          item.kind === "frame" &&
+          (frameIds.length === 0 || frameIds.includes(item.id))
+      )
       .flatMap((frame) => [
         frame.id,
-        ...withinFrame(frame, graphItems).map((item) => item.id),
+        ...(frameIds.length > 0
+          ? containedBy(frame, graphItems)
+          : withinFrame(frame, graphItems)
+        ).map((item) => item.id),
       ])
   );
   const items = opened.filter((item) => shown.has(item.id));

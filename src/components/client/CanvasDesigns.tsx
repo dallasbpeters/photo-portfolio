@@ -277,7 +277,7 @@ function DesignTile({
   decks: ClientDeck[];
   boards: { id: string; title: string }[];
   designer: boolean;
-  onDesign?: (deckId: string, boardId: string) => Promise<void>;
+  onDesign?: (boardId: string) => void | Promise<void>;
   onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
   onRemove?: (deck: ClientDeck) => Promise<void>;
   onOpen: (opened: Opened) => void;
@@ -317,7 +317,7 @@ function DesignTile({
             </label>
             <Button
               disabled={!canvasId}
-              onClick={() => void onDesign(deck.id, canvasId)}
+              onClick={() => void onDesign(canvasId)}
               size="sm"
               type="button"
               variant="ghost"
@@ -405,7 +405,7 @@ export function CanvasDesignTiles({
 }: CanvasProps & {
   onRemoveDeck?: (deck: ClientDeck) => Promise<void>;
   onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
-  onDesign?: (deckId: string, boardId: string) => Promise<void>;
+  onDesign?: (boardId: string) => void | Promise<void>;
 }) {
   const { data: boards = [] } = useSWR(
     designer ? ["boards-for-canvas-design"] : null,
@@ -421,13 +421,7 @@ export function CanvasDesignTiles({
     <>
       {primaryDecks.map((deck) => (
         <DesignTile
-          boards={boards.filter(
-            (board) =>
-              board.id === deck.boardId ||
-              !decks.some(
-                (other) => other.id !== deck.id && other.boardId === board.id
-              )
-          )}
+          boards={boards}
           deck={deck}
           decks={primaryDecks}
           designer={designer}

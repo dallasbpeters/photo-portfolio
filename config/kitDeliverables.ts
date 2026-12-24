@@ -114,7 +114,8 @@ export const byType = (
   return [...groups.entries()];
 };
 
-const STATIONERY = /\b(business ?cards?|cards?|letter ?heads?|stationery)\b/i;
+const STATIONERY =
+  /\bbusiness ?cards?\b|\bletter ?heads?\b|\bstationery\b|^cards?(?:\b|[ :/(-])/i;
 
 /** A business card or letterhead: the client area shows it with the rest of the stationery, not with the flyers. */
 export const isStationeryDeliverable = (d: Pick<KitDeliverable, "label">) =>

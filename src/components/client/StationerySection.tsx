@@ -83,16 +83,8 @@ export function StationerySection({
     }
   };
 
-  const designOnCanvas = async (deckId: string, boardId: string) => {
-    try {
-      await brandSharingApi.setDeckBoard(kit.id, deckId, boardId);
-      await mutateCache(["client-home", kit.id]);
-      navigate(canvasLink(boardId));
-    } catch (e) {
-      toast.error(
-        e instanceof Error ? e.message : "Could not open that canvas"
-      );
-    }
+  const designOnCanvas = (boardId: string): void => {
+    navigate(canvasLink(boardId));
   };
 
   // The studio designs a new one on the canvas: every part a layer to move,
@@ -174,7 +166,7 @@ export function StationerySection({
       if (deck.boardId) {
         const fresh = await brandKitsApi.get(kit.id);
         const deliverables = (fresh.doc.deliverables ?? []).filter(
-          (one) => one.boardId !== deck.boardId
+          (one) => one.itemId !== deck.frameId || one.boardId !== deck.boardId
         );
         if (deliverables.length !== (fresh.doc.deliverables ?? []).length) {
           const saved = await brandKitsApi.save(kit.id, {

@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import {
   type BrandSharing,
   cleanTools,
@@ -54,6 +54,7 @@ const sharingOf = async (db: Db, kitId: string): Promise<BrandSharing> => {
     db
       .select({
         boardId: brandDecks.boardId,
+        frameId: brandDecks.frameId,
         id: brandDecks.id,
         kind: brandDecks.kind,
         name: brandDecks.name,
@@ -131,17 +132,56 @@ const addDeck = async (
   if (!board) {
     return refuse(404, "Pick a board first");
   }
+  const askedFrameId = typeof body.frameId === "string" ? body.frameId : "";
+  if (askedFrameId && !UUID.test(askedFrameId)) {
+    return refuse(400, "Choose a frame on that canvas");
+  }
+  const frameId = askedFrameId || null;
+  if (frameId) {
+    const [frame] = await db
+      .select({ id: schema.boardItems.id })
+      .from(schema.boardItems)
+      .where(
+        and(
+          eq(schema.boardItems.id, frameId),
+          eq(schema.boardItems.boardId, board.id),
+          eq(schema.boardItems.kind, "frame")
+        )
+      )
+      .limit(1);
+    if (!frame) {
+      return refuse(404, "Choose a frame on that canvas");
+    }
+  }
   const asked = typeof body.name === "string" ? sanitizeText(body.name) : "";
   const name = (asked || board.title).slice(0, MAX_DECK_NAME);
   // Slides, unless it is the design of a card or a letterhead.
   const kind = deckKindOf(body.kind);
-  await db
-    .insert(brandDecks)
-    .values({ boardId: board.id, kind, kitId, name })
-    .onConflictDoUpdate({
-      set: { kind, name },
-      target: [brandDecks.kitId, brandDecks.boardId],
+  const [existing] = await db
+    .select({ id: brandDecks.id })
+    .from(brandDecks)
+    .where(
+      and(
+        eq(brandDecks.kitId, kitId),
+        eq(brandDecks.boardId, board.id),
+        frameId ? eq(brandDecks.frameId, frameId) : isNull(brandDecks.frameId)
+      )
+    )
+    .limit(1);
+  if (existing) {
+    await db
+      .update(brandDecks)
+      .set({ kind, name })
+      .where(eq(brandDecks.id, existing.id));
+  } else {
+    await db.insert(brandDecks).values({
+      boardId: board.id,
+      frameId,
+      kind,
+      kitId,
+      name,
     });
+  }
   return { body: await sharingOf(db, kitId), status: 200 };
 };
 
@@ -159,7 +199,7 @@ const pairCard = async (
     return refuse(400, "A card cannot be its own back");
   }
   const fronts = await db
-    .select({ id: brandDecks.id })
+    .select({ frameId: brandDecks.frameId, id: brandDecks.id })
     .from(brandDecks)
     .where(
       and(
@@ -213,7 +253,7 @@ const setDeckBoard = async (
     return refuse(400, "Choose a canvas for this design");
   }
   const [deck] = await db
-    .select({ id: brandDecks.id })
+    .select({ frameId: brandDecks.frameId, id: brandDecks.id })
     .from(brandDecks)
     .where(and(eq(brandDecks.id, deckId), eq(brandDecks.kitId, kitId)))
     .limit(1);
@@ -224,6 +264,9 @@ const setDeckBoard = async (
     .limit(1);
   if (!(deck && board)) {
     return refuse(404, "That design or canvas no longer exists");
+  }
+  if (deck.frameId) {
+    return refuse(409, "Choose a frame for this design from the canvas");
   }
   const [taken] = await db
     .select({ id: brandDecks.id })

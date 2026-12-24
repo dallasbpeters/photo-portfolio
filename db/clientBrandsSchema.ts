@@ -4,7 +4,6 @@ import {
   primaryKey,
   text,
   timestamp,
-  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -35,20 +34,17 @@ export const brandClientTools = pgTable("brand_client_tools", {
   tools: jsonb("tools"),
 });
 
-export const brandDecks = pgTable(
-  "brand_decks",
-  {
-    boardId: uuid("board_id").notNull(),
-    createdAt: stamp("created_at").defaultNow().notNull(),
-    id: uuid("id").defaultRandom().primaryKey(),
-    /** What the board designs: slides, a card or a letterhead (patch 073). */
-    kind: text("kind").default("slides").notNull(),
-    kitId: uuid("kit_id").notNull(),
-    name: text("name").notNull(),
-    pairedDeckId: uuid("paired_deck_id"),
-  },
-  (table) => [unique().on(table.kitId, table.boardId)]
-);
+export const brandDecks = pgTable("brand_decks", {
+  boardId: uuid("board_id").notNull(),
+  createdAt: stamp("created_at").defaultNow().notNull(),
+  frameId: uuid("frame_id"),
+  id: uuid("id").defaultRandom().primaryKey(),
+  /** What the board designs: slides, a card or a letterhead (patch 073). */
+  kind: text("kind").default("slides").notNull(),
+  kitId: uuid("kit_id").notNull(),
+  name: text("name").notNull(),
+  pairedDeckId: uuid("paired_deck_id"),
+});
 
 /** One client's words for a design, by text layer (patch 073). */
 export const brandDeckCopies = pgTable("brand_deck_copies", {

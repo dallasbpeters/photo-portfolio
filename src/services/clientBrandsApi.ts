@@ -180,11 +180,13 @@ export const brandSharingApi = {
     kitId: string,
     boardId: string,
     name?: string,
-    kind: DeckKind = "slides"
+    kind: DeckKind = "slides",
+    frameId?: string
   ) =>
     call<BrandSharing>(sharingPath(kitId), "Could not add the slide deck", {
       action: "addDeck",
       boardId,
+      frameId,
       kind,
       name,
     }),

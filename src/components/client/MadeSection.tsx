@@ -113,13 +113,22 @@ export function MadeTiles({
     { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
     own ? clientBoard(kit.id) : boardsApi.get
   );
-  const fillableBoards = new Set(
+  const fillableFrames = new Set(
     decks
-      .filter((deck) => deck.kind === "card" || deck.kind === "letterhead")
-      .flatMap((deck) => (deck.boardId ? [deck.boardId] : []))
+      .filter(
+        (deck) =>
+          (deck.kind === "card" || deck.kind === "letterhead") &&
+          deck.boardId &&
+          deck.frameId
+      )
+      .map((deck) => `${deck.boardId}:${deck.frameId}`)
   );
   const visible = live.filter(
-    (one) => !(isStationeryDeliverable(one) && fillableBoards.has(one.boardId))
+    (one) =>
+      !(
+        isStationeryDeliverable(one) &&
+        fillableFrames.has(`${one.boardId}:${one.itemId}`)
+      )
   );
   const remove = async (boardId: string, itemId: string, label: string) => {
     const key = deliverableKey({ boardId, itemId });
