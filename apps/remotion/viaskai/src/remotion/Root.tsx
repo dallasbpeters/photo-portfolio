@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import {
   COMP_NAME,
+  CompositionProps,
   defaultMyCompProps,
   DURATION_IN_FRAMES,
   VIDEO_FPS,
@@ -16,6 +17,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id={COMP_NAME}
         component={Main}
+        schema={CompositionProps}
         durationInFrames={DURATION_IN_FRAMES}
         fps={VIDEO_FPS}
         width={VIDEO_WIDTH}

@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "pnpm sync-logo && next build",
+    "build": "pnpm sync-logo && pnpm bundle:studio && node scripts/copy-studio-bundle.mjs && next build",
+    "bundle:studio": "remotion bundle src/remotion/index.ts --out-dir build/studio --public-path /studio/",
     "create-snapshot": "node create-snapshot.mjs",
     "dev": "next dev",
     "lint": "eslint .",
