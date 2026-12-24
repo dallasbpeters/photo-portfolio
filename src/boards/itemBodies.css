@@ -58,7 +58,6 @@
   font-weight: 300;
   color: var(--color-board-ink);
   text-align: start;
-  text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
   white-space: nowrap;
   pointer-events: auto;
