@@ -13,6 +13,7 @@ import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
+import { OptionSelect } from "../ui/option-select";
 import { withWords } from "./deckWords";
 import { canvasLink } from "./makeCanvasDesign";
 import "./Stationery.css";
@@ -296,19 +297,23 @@ function DesignTile({
       <div className="deck-fill__tile-actions">
         {designer && onDesign ? (
           <>
-            <label className="client-portal__note">
+            <label
+              className="client-portal__note"
+              htmlFor={`canvas-${deck.id}`}
+            >
               Canvas
-              <select
+              <OptionSelect
                 aria-label={`Canvas for ${deck.name}`}
-                onChange={(event) => setCanvasId(event.target.value)}
+                id={`canvas-${deck.id}`}
+                onValueChange={setCanvasId}
+                options={boards.map((board) => ({
+                  label: board.title,
+                  value: board.id,
+                }))}
+                size="sm"
                 value={canvasId}
-              >
-                {boards.map((board) => (
-                  <option key={board.id} value={board.id}>
-                    {board.title}
-                  </option>
-                ))}
-              </select>
+                width="fit"
+              />
             </label>
             <Button
               disabled={!canvasId}
@@ -329,29 +334,37 @@ function DesignTile({
         deck.kind === "card" &&
         onPairCard &&
         !decks.some((candidate) => candidate.pairedDeckId === deck.id) ? (
-          <label className="client-portal__note">
+          <label
+            className="client-portal__note"
+            htmlFor={`card-back-${deck.id}`}
+          >
             Card back
-            <select
+            <OptionSelect
               aria-label={`Card back for ${deck.name}`}
-              onChange={(event) =>
-                void onPairCard(deck.id, event.target.value || null)
-              }
+              id={`card-back-${deck.id}`}
+              onValueChange={(value) => void onPairCard(deck.id, value || null)}
+              options={[
+                { label: "No back paired", value: "" },
+                ...decks
+                  .filter(
+                    (candidate) =>
+                      candidate.kind === "card" &&
+                      candidate.id !== deck.id &&
+                      !decks.some(
+                        (front) =>
+                          front.id !== deck.id &&
+                          front.pairedDeckId === candidate.id
+                      )
+                  )
+                  .map((candidate) => ({
+                    label: candidate.name,
+                    value: candidate.id,
+                  })),
+              ]}
+              size="sm"
               value={deck.pairedDeckId ?? ""}
-            >
-              <option value="">No back paired</option>
-              {decks
-                .filter(
-                  (candidate) =>
-                    candidate.kind === "card" &&
-                    candidate.id !== deck.id &&
-                    !decks.some((front) => front.pairedDeckId === candidate.id)
-                )
-                .map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>
-                    {candidate.name}
-                  </option>
-                ))}
-            </select>
+              width="fit"
+            />
           </label>
         ) : null}
         {onRemove ? (
