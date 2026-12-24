@@ -6,6 +6,7 @@ import type { DeckKind } from "../../../config/clientBrand.js";
 import {
   DELIVERABLE_TYPES,
   deliverableKey,
+  isSlideDeliverable,
   isStationeryDeliverable,
 } from "../../../config/kitDeliverables.js";
 import { useConfirm } from "../../components/admin/ConfirmProvider";
@@ -46,12 +47,16 @@ const syncCanvasDeck = async (
   const existing = current.decks.find(
     (deck) => deck.boardId === boardId && deck.frameId === frameId
   );
+  if (label && isSlideDeliverable({ label })) {
+    await brandSharingApi.addDeck(kitId, boardId, label, "slides", frameId);
+    return;
+  }
   const kind = stationeryKind(label);
   if (kind && label) {
     await brandSharingApi.addDeck(kitId, boardId, label, kind, frameId);
     return;
   }
-  if (existing?.kind === "card" || existing?.kind === "letterhead") {
+  if (existing) {
     await brandSharingApi.removeDeck(kitId, existing.id);
   }
 };

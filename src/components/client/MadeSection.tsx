@@ -4,6 +4,7 @@ import { useSWRConfig } from "swr";
 import type { ClientDeck } from "../../../config/clientBrand.js";
 import {
   deliverableKey,
+  isSlideDeliverable,
   isStationeryDeliverable,
 } from "../../../config/kitDeliverables.js";
 import type { Board } from "../../types";
@@ -43,7 +44,7 @@ const clientBoard = (kitId: string) => async (boardId: string) => {
 /** Only the cards and letterheads, or only the rest. */
 const madeOf = (kit: BrandKit | undefined, stationery: boolean) =>
   (kit?.resolvedDoc.deliverables ?? []).filter(
-    (d) => isStationeryDeliverable(d) === stationery
+    (d) => !isSlideDeliverable(d) && isStationeryDeliverable(d) === stationery
   );
 
 /** Whether the brand has flyers, posters or the like (not stationery). */
