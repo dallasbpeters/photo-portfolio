@@ -33,7 +33,7 @@ npm run dev
 Open the Remotion Studio:
 
 ```
-npx remotion studio
+pnpm remotion
 ```
 
 Render a video locally:

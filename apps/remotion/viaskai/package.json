@@ -7,7 +7,7 @@
     "create-snapshot": "node create-snapshot.mjs",
     "dev": "next dev",
     "lint": "eslint .",
-    "remotion": "pnpm sync-logo && remotion studio",
+    "remotion": "pnpm sync-logo && remotion studio src/remotion/index.ts",
     "render": "pnpm sync-logo && remotion render",
     "start": "next start",
     "sync-logo": "node src/remotion/MyComp/film/scripts/sync-logo.mjs"
