@@ -1,0 +1,45 @@
+---
+title: 'Viaskai Remotion'
+sidebarTitle: 'Remotion'
+description: 'Preview and render the Viaskai films and reels with Remotion.'
+keywords: ['Viaskai', 'Remotion', 'video', 'film', 'reel', 'render']
+---
+
+The Viaskai Remotion app previews and renders the brand films. Choose a composition and aspect ratio, preview it in the player, then render a video for download.
+
+## Compositions
+
+The app offers four compositions in landscape and portrait formats:
+
+| Composition | What it contains |
+| --- | --- |
+| **Film** | The main Viaskai brand film. |
+| **Approach** | The Viaskai approach sequence. |
+| **Landing** | The landing-page film. |
+| **Reel** | The complete reel. |
+
+Choose a composition from the **Composition** menu. The player loops the preview; use its controls to pause or scrub. The composition's text, images and timing come from its Remotion props and source files.
+
+## Render a video
+
+Choose the composition and click **Render video**. The app renders on Vercel and shows progress while it works. When the render finishes, use **Download** to save the result.
+
+## Run the app locally
+
+From the repository root:
+
+```bash
+cd apps/remotion/viaskai
+pnpm install
+pnpm dev
+```
+
+Open the local address printed by Next.js. This runs the preview and render interface.
+
+To work in Remotion Studio, run:
+
+```bash
+pnpm remotion
+```
+
+The Studio command syncs the latest Viaskai logo before opening the composition editor. The `Film16x9` composition exposes its schema-backed props in Studio.
