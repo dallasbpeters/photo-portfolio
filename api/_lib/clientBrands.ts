@@ -169,6 +169,7 @@ const homeFor = async (
         kind: brandDecks.kind,
         kitId: brandDecks.kitId,
         name: brandDecks.name,
+        pairedDeckId: brandDecks.pairedDeckId,
       })
       .from(brandDecks)
       .orderBy(asc(brandDecks.createdAt)),
@@ -188,12 +189,13 @@ const homeFor = async (
         ...kit,
         decks: decks
           .filter((deck) => deck.kitId === kit.id)
-          .map(({ boardId, id, kind, name }) => ({
+          .map(({ boardId, id, kind, name, pairedDeckId }) => ({
             // The board is the studio's to open; a client has no use for it.
             ...(user.role === "admin" ? { boardId } : {}),
             id,
             kind: deckKindOf(kind),
             name,
+            ...(pairedDeckId ? { pairedDeckId } : {}),
           })),
         // Their own list, else the brand's, else the list of the brand it is a
         // sub-brand of. The admin sees what a client without a list sees.
@@ -361,10 +363,26 @@ const deckBoard = async (
         ...withinFrame(frame, items).map((item) => item.id),
       ])
   );
+  const visibleItems = items.filter((item) => shown.has(item.id));
+  const componentIds = new Set(
+    visibleItems
+      .filter((item) => item.kind === "component")
+      .map((item) =>
+        item.config && typeof item.config === "object"
+          ? (item.config as Record<string, unknown>).component
+          : null
+      )
+      .filter(
+        (componentId): componentId is string => typeof componentId === "string"
+      )
+  );
   return {
     body: {
       ...board,
-      items: items.filter((item) => shown.has(item.id)),
+      components: board.components.filter((component) =>
+        componentIds.has(component.id)
+      ),
+      items: visibleItems,
       title: deck.name,
     },
     status: 200,

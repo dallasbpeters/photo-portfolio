@@ -4,9 +4,11 @@ import {
   type DeckCopy,
   MAX_STATIONERY_NAME,
 } from "../../config/clientBrand.js";
+import { withinFrame } from "../../config/graph.js";
 import { isVisitorText, withAllTextOpen } from "../../config/visitorText.js";
 import { brandDeckCopies, brandDecks } from "../../db/clientBrandsSchema.js";
 import { loadItems } from "./boardItemsStore.js";
+import { componentsUsedBy } from "./brandComponents.js";
 import type { Answer } from "./clientPortal.js";
 import { type Db, UUID } from "./clientRecipeStore.js";
 import type { getSql } from "./db.js";
@@ -57,7 +59,10 @@ const openLayers = async (
 ): Promise<Set<string> | null> => {
   const [deck] = UUID.test(deckId)
     ? await db
-        .select({ boardId: brandDecks.boardId })
+        .select({
+          boardId: brandDecks.boardId,
+          pairedDeckId: brandDecks.pairedDeckId,
+        })
         .from(brandDecks)
         .where(and(eq(brandDecks.id, deckId), eq(brandDecks.kitId, kitId)))
         .limit(1)
@@ -65,11 +70,65 @@ const openLayers = async (
   if (!deck) {
     return null;
   }
-  const loaded = await loadItems(sqlOf, deck.boardId);
+  const [loaded, paired] = await Promise.all([
+    loadItems(sqlOf, deck.boardId),
+    deck.pairedDeckId
+      ? db
+          .select({ boardId: brandDecks.boardId })
+          .from(brandDecks)
+          .where(
+            and(
+              eq(brandDecks.id, deck.pairedDeckId),
+              eq(brandDecks.kitId, kitId),
+              eq(brandDecks.kind, "card")
+            )
+          )
+          .limit(1)
+          .then(([back]) => (back ? loadItems(sqlOf, back.boardId) : []))
+      : Promise.resolve([]),
+  ]);
   // As the design is served (clientBrands.ts deckBoard): all its words
   // are open, whatever kind of design it is.
-  const items = withAllTextOpen(loaded);
-  return new Set(items.filter(isVisitorText).map((item) => item.id));
+  const opened = withAllTextOpen([...loaded, ...paired]);
+  const graphItems = opened.map((item) => ({
+    ...item,
+    height: Number(item.height),
+    width: Number(item.width),
+    x: Number(item.x),
+    y: Number(item.y),
+  }));
+  const shown = new Set(
+    graphItems
+      .filter((item) => item.kind === "frame")
+      .flatMap((frame) => [
+        frame.id,
+        ...withinFrame(frame, graphItems).map((item) => item.id),
+      ])
+  );
+  const items = opened.filter((item) => shown.has(item.id));
+  const open = new Set(items.filter(isVisitorText).map((item) => item.id));
+  const components = await componentsUsedBy(sqlOf, items);
+  const byId = new Map(
+    components.map((component) => [component.id, component])
+  );
+  for (const item of items) {
+    if (
+      item.kind !== "component" ||
+      !item.config ||
+      typeof item.config !== "object"
+    ) {
+      continue;
+    }
+    const componentId = (item.config as Record<string, unknown>).component;
+    const component =
+      typeof componentId === "string" ? byId.get(componentId) : undefined;
+    for (const prop of component?.props ?? []) {
+      if (prop.type === "text" && prop.overridable !== false) {
+        open.add(`${item.id}:${prop.id}`);
+      }
+    }
+  }
+  return open;
 };
 
 export const saveCopy = async (

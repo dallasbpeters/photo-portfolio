@@ -45,6 +45,7 @@ export const brandDecks = pgTable(
     kind: text("kind").default("slides").notNull(),
     kitId: uuid("kit_id").notNull(),
     name: text("name").notNull(),
+    pairedDeckId: uuid("paired_deck_id"),
   },
   (table) => [unique().on(table.kitId, table.boardId)]
 );

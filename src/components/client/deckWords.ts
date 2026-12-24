@@ -1,4 +1,5 @@
 import { isVisitorText, withVisitorText } from "../../../config/visitorText";
+import { type BrandComponent, instanceOf } from "../../boards/components/model";
 import type { BoardItem } from "../../types";
 
 /**
@@ -10,12 +11,34 @@ import type { BoardItem } from "../../types";
 /** The design's layers, the open ones saying what this copy says. */
 export const withWords = (
   items: BoardItem[],
-  words: Record<string, string>
+  words: Record<string, string>,
+  components: BrandComponent[] = []
 ): BoardItem[] =>
   items.map((item) => {
     const own = words[item.id];
-    return own !== undefined && isVisitorText(item)
-      ? { ...item, body: own }
+    if (own !== undefined && isVisitorText(item)) {
+      return { ...item, body: own };
+    }
+    const instance = instanceOf(item);
+    const component = components.find((one) => one.id === instance?.component);
+    if (!(instance && component)) {
+      return item;
+    }
+    const props = { ...instance.props };
+    let changed = false;
+    for (const prop of component.props) {
+      const value = words[`${item.id}:${prop.id}`];
+      if (
+        prop.type === "text" &&
+        prop.overridable !== false &&
+        value !== undefined
+      ) {
+        props[prop.id] = value;
+        changed = true;
+      }
+    }
+    return changed
+      ? { ...item, config: { ...(item.config ?? {}), props } }
       : item;
   });
 

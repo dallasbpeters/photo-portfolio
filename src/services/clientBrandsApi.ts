@@ -195,6 +195,12 @@ export const brandSharingApi = {
       `brand-kits/${encodeURIComponent(kitId)}?part=logo-options`,
       "Could not load logo options"
     ),
+  pairCard: (kitId: string, frontId: string, backId: string | null) =>
+    call<BrandSharing>(sharingPath(kitId), "Could not pair the cards", {
+      action: "pairCard",
+      backId: backId ?? "",
+      frontId,
+    }),
   removeDeck: (kitId: string, deckId: string) =>
     call<BrandSharing>(sharingPath(kitId), "Could not take it off", {
       action: "removeDeck",
@@ -211,6 +217,12 @@ export const brandSharingApi = {
     call<BrandSharing>(sharingPath(kitId), "Could not save the tools", {
       action: "setBrandTools",
       tools,
+    }),
+  setDeckBoard: (kitId: string, deckId: string, boardId: string) =>
+    call<BrandSharing>(sharingPath(kitId), "Could not change the canvas", {
+      action: "setDeckBoard",
+      boardId,
+      deckId,
     }),
   /** One client's own picture tools; null to follow the brand's list. */
   setTools: (kitId: string, userId: string, tools: string[] | null) =>

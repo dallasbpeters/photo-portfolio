@@ -73,6 +73,28 @@ export function StationerySection({
   const picker = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
 
+  const pairCard = async (frontId: string, backId: string | null) => {
+    try {
+      await brandSharingApi.pairCard(kit.id, frontId, backId);
+      await mutateCache(["client-home", kit.id]);
+      toast.success(backId ? "Card back paired" : "Card back removed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not pair the cards");
+    }
+  };
+
+  const designOnCanvas = async (deckId: string, boardId: string) => {
+    try {
+      await brandSharingApi.setDeckBoard(kit.id, deckId, boardId);
+      await mutateCache(["client-home", kit.id]);
+      navigate(canvasLink(boardId));
+    } catch (e) {
+      toast.error(
+        e instanceof Error ? e.message : "Could not open that canvas"
+      );
+    }
+  };
+
   // The studio designs a new one on the canvas: every part a layer to move,
   // size, border and pad. It starts from the brand's own layout.
   const onCanvas = async (kind: (typeof STATIONERY_KINDS)[number]) => {
@@ -195,18 +217,30 @@ export function StationerySection({
       <header className="client-area__head">
         <h2 className="client-area__title">Cards and letterheads</h2>
         <div className="client-area__actions">
-          {kinds.map((kind) => (
-            <Button
-              disabled={reading}
-              key={kind}
-              onClick={() =>
-                designer ? void onCanvas(kind) : setOpen(blankStationery(kind))
-              }
-              type="button"
-            >
-              New {KIND_LABELS[kind].toLowerCase()}
-            </Button>
-          ))}
+          {kinds.map((kind) => {
+            if (designer) {
+              return (
+                <Button
+                  disabled={reading}
+                  key={kind}
+                  onClick={() => void onCanvas(kind)}
+                  type="button"
+                >
+                  New {KIND_LABELS[kind].toLowerCase()}
+                </Button>
+              );
+            }
+            return (
+              <Button
+                disabled={reading}
+                key={kind}
+                onClick={() => setOpen(blankStationery(kind))}
+                type="button"
+              >
+                New {KIND_LABELS[kind].toLowerCase()}
+              </Button>
+            );
+          })}
           {designer ? (
             <>
               <Button
@@ -264,7 +298,9 @@ export function StationerySection({
           decks={decks}
           designer={designer}
           kitId={kit.id}
+          onDesign={designer ? designOnCanvas : undefined}
           onOpen={setFilling}
+          onPairCard={designer ? pairCard : undefined}
           onRemoveDeck={designer ? removeDeck : undefined}
         />
         <MadeTiles kit={kit} own={!designer} />

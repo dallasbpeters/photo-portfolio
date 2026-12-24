@@ -57,6 +57,7 @@ const sharingOf = async (db: Db, kitId: string): Promise<BrandSharing> => {
         id: brandDecks.id,
         kind: brandDecks.kind,
         name: brandDecks.name,
+        pairedDeckId: brandDecks.pairedDeckId,
       })
       .from(brandDecks)
       .where(eq(brandDecks.kitId, kitId))
@@ -144,6 +145,101 @@ const addDeck = async (
   return { body: await sharingOf(db, kitId), status: 200 };
 };
 
+const pairCard = async (
+  db: Db,
+  kitId: string,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const frontId = typeof body.frontId === "string" ? body.frontId : "";
+  const backId = typeof body.backId === "string" ? body.backId : "";
+  if (!UUID.test(frontId) || (backId && !UUID.test(backId))) {
+    return refuse(400, "Pick a card front and back");
+  }
+  if (frontId === backId) {
+    return refuse(400, "A card cannot be its own back");
+  }
+  const fronts = await db
+    .select({ id: brandDecks.id })
+    .from(brandDecks)
+    .where(
+      and(
+        eq(brandDecks.id, frontId),
+        eq(brandDecks.kitId, kitId),
+        eq(brandDecks.kind, "card")
+      )
+    )
+    .limit(1);
+  const backs = backId
+    ? await db
+        .select({ id: brandDecks.id })
+        .from(brandDecks)
+        .where(
+          and(
+            eq(brandDecks.id, backId),
+            eq(brandDecks.kitId, kitId),
+            eq(brandDecks.kind, "card")
+          )
+        )
+        .limit(1)
+    : [];
+  if (!fronts.length || (backId && !backs.length)) {
+    return refuse(404, "Choose cards from this brand");
+  }
+  if (backId) {
+    await db
+      .update(brandDecks)
+      .set({ pairedDeckId: null })
+      .where(
+        and(eq(brandDecks.kitId, kitId), eq(brandDecks.pairedDeckId, backId))
+      );
+  }
+  await db
+    .update(brandDecks)
+    .set({ pairedDeckId: backId || null })
+    .where(and(eq(brandDecks.id, frontId), eq(brandDecks.kitId, kitId)));
+  return { body: await sharingOf(db, kitId), status: 200 };
+};
+
+const setDeckBoard = async (
+  db: Db,
+  kitId: string,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const [deckId, boardId] = [
+    typeof body.deckId === "string" ? body.deckId : "",
+    typeof body.boardId === "string" ? body.boardId : "",
+  ];
+  if (!(UUID.test(deckId) && UUID.test(boardId))) {
+    return refuse(400, "Choose a canvas for this design");
+  }
+  const [deck] = await db
+    .select({ id: brandDecks.id })
+    .from(brandDecks)
+    .where(and(eq(brandDecks.id, deckId), eq(brandDecks.kitId, kitId)))
+    .limit(1);
+  const [board] = await db
+    .select({ id: schema.boards.id })
+    .from(schema.boards)
+    .where(eq(schema.boards.id, boardId))
+    .limit(1);
+  if (!(deck && board)) {
+    return refuse(404, "That design or canvas no longer exists");
+  }
+  const [taken] = await db
+    .select({ id: brandDecks.id })
+    .from(brandDecks)
+    .where(and(eq(brandDecks.kitId, kitId), eq(brandDecks.boardId, boardId)))
+    .limit(1);
+  if (taken && taken.id !== deckId) {
+    return refuse(409, "That canvas already has a client design");
+  }
+  await db
+    .update(brandDecks)
+    .set({ boardId })
+    .where(and(eq(brandDecks.id, deckId), eq(brandDecks.kitId, kitId)));
+  return { body: await sharingOf(db, kitId), status: 200 };
+};
+
 const change = async (
   db: Db,
   kitId: string,
@@ -155,6 +251,12 @@ const change = async (
   }
   if (body.action === "addDeck") {
     return await addDeck(db, kitId, body);
+  }
+  if (body.action === "pairCard") {
+    return await pairCard(db, kitId, body);
+  }
+  if (body.action === "setDeckBoard") {
+    return await setDeckBoard(db, kitId, body);
   }
   const { deckId, userId } = body;
   if (

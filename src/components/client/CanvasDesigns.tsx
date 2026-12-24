@@ -1,12 +1,13 @@
 import { Trash2 } from "lucide-react";
-import { useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
 import type { ClientDeck, DeckCopy } from "../../../config/clientBrand";
 import { deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
+import { boardsApi } from "../../services/portfolioService";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { withWords } from "./deckWords";
@@ -151,16 +152,25 @@ function CopyTile({
 /** A design itself, as a tile: the studio opens it on the canvas, anyone fills it in. */
 function DesignTile({
   deck,
+  decks,
+  boards,
   designer,
+  onDesign,
+  onPairCard,
   onRemove,
   onOpen,
 }: {
   deck: ClientDeck;
+  decks: ClientDeck[];
+  boards: { id: string; title: string }[];
   designer: boolean;
+  onDesign?: (deckId: string, boardId: string) => Promise<void>;
+  onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
   onRemove?: (deck: ClientDeck) => Promise<void>;
   onOpen: (opened: Opened) => void;
 }) {
   const navigate = useNavigate();
+  const [canvasId, setCanvasId] = useState(deck.boardId ?? boards[0]?.id ?? "");
   const open = () =>
     designer && deck.boardId
       ? navigate(canvasLink(deck.boardId))
@@ -172,19 +182,65 @@ function DesignTile({
         <span>{deck.name}</span>
       </button>
       <div className="deck-fill__tile-actions">
-        {designer && deck.boardId ? (
-          <Button
-            nativeButton={false}
-            render={<Link to={canvasLink(deck.boardId)} />}
-            size="sm"
-            variant="ghost"
-          >
-            Design
-          </Button>
+        {designer && onDesign ? (
+          <>
+            <label className="client-portal__note">
+              Canvas
+              <select
+                aria-label={`Canvas for ${deck.name}`}
+                onChange={(event) => setCanvasId(event.target.value)}
+                value={canvasId}
+              >
+                {boards.map((board) => (
+                  <option key={board.id} value={board.id}>
+                    {board.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button
+              disabled={!canvasId}
+              onClick={() => void onDesign(deck.id, canvasId)}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              Design
+            </Button>
+          </>
         ) : null}
         <Button onClick={() => onOpen({ deck })} size="sm" type="button">
           Fill in
         </Button>
+        {designer &&
+        deck.kind === "card" &&
+        onPairCard &&
+        !decks.some((candidate) => candidate.pairedDeckId === deck.id) ? (
+          <label className="client-portal__note">
+            Card back
+            <select
+              aria-label={`Card back for ${deck.name}`}
+              onChange={(event) =>
+                void onPairCard(deck.id, event.target.value || null)
+              }
+              value={deck.pairedDeckId ?? ""}
+            >
+              <option value="">No back paired</option>
+              {decks
+                .filter(
+                  (candidate) =>
+                    candidate.kind === "card" &&
+                    candidate.id !== deck.id &&
+                    !decks.some((front) => front.pairedDeckId === candidate.id)
+                )
+                .map((candidate) => (
+                  <option key={candidate.id} value={candidate.id}>
+                    {candidate.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+        ) : null}
         {onRemove ? (
           <Button
             aria-label={`Remove ${deck.name} from the client page`}
@@ -217,19 +273,42 @@ export function CanvasDesignTiles({
   designer,
   kitId,
   onRemoveDeck,
+  onPairCard,
+  onDesign,
   onOpen,
 }: CanvasProps & {
   onRemoveDeck?: (deck: ClientDeck) => Promise<void>;
+  onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
+  onDesign?: (deckId: string, boardId: string) => Promise<void>;
 }) {
-  const { mine, remove } = useFilledCopies(kitId, decks);
+  const { data: boards = [] } = useSWR(
+    designer ? ["boards-for-canvas-design"] : null,
+    () => boardsApi.list()
+  );
+  const primaryDecks = designer
+    ? decks
+    : decks.filter(
+        (deck) => !decks.some((front) => front.pairedDeckId === deck.id)
+      );
+  const { mine, remove } = useFilledCopies(kitId, primaryDecks);
   return (
     <>
-      {decks.map((deck) => (
+      {primaryDecks.map((deck) => (
         <DesignTile
+          boards={boards.filter(
+            (board) =>
+              board.id === deck.boardId ||
+              !decks.some(
+                (other) => other.id !== deck.id && other.boardId === board.id
+              )
+          )}
           deck={deck}
+          decks={primaryDecks}
           designer={designer}
           key={deck.id}
+          onDesign={onDesign}
           onOpen={onOpen}
+          onPairCard={onPairCard}
           onRemove={onRemoveDeck}
         />
       ))}

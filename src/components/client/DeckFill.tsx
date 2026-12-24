@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import {
@@ -7,10 +7,11 @@ import {
   MAX_STATIONERY_NAME,
 } from "../../../config/clientBrand";
 import { withAllTextOpen } from "../../../config/visitorText";
+import { rememberComponents } from "../../boards/components/store";
 import { deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import { RichTextField } from "../../boards/richText/RichTextField";
-import { visitorFields } from "../../pages/boardEdit/visitorFields";
+import { fieldKey, visitorFields } from "../../pages/boardEdit/visitorFields";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
@@ -51,6 +52,10 @@ export function DeckFill({
   const { data, error } = useSWR(["client-deck", deck.id], () =>
     clientBrandsApi.deck(deck.id)
   );
+  const { data: pairedData, error: pairedError } = useSWR(
+    deck.pairedDeckId ? ["client-deck", deck.pairedDeckId] : null,
+    () => clientBrandsApi.deck(deck.pairedDeckId ?? "")
+  );
   const [id, setId] = useState(copy?.id);
   const [name, setName] = useState(copy?.name ?? "");
   const [words, setWords] = useState<Record<string, string>>(copy?.words ?? {});
@@ -58,15 +63,42 @@ export function DeckFill({
   const [busy, setBusy] = useState(false);
   const [at, setAt] = useState(0);
 
-  const design = useMemo(() => withAllTextOpen(data?.items ?? []), [data]);
-  const items = useMemo(() => withWords(design, words), [design, words]);
+  useEffect(() => {
+    rememberComponents(data?.components);
+    rememberComponents(pairedData?.components);
+  }, [data?.components, pairedData?.components]);
+
+  const design = useMemo(
+    () =>
+      withAllTextOpen([...(data?.items ?? []), ...(pairedData?.items ?? [])]),
+    [data, pairedData]
+  );
+  const components = useMemo(
+    () => [...(data?.components ?? []), ...(pairedData?.components ?? [])],
+    [data?.components, pairedData?.components]
+  );
+  const items = useMemo(
+    () => withWords(design, words, components),
+    [components, design, words]
+  );
   const slides = useMemo(() => deckSlides(items), [items]);
-  const groups = useMemo(() => visitorFields(design, []), [design]);
+  const groups = useMemo(
+    () => visitorFields(design, components),
+    [components, design]
+  );
   const slide = slides[Math.min(at, slides.length - 1)];
   const label = KIND_NAMES[deck.kind];
 
   if (error) {
     return <p className="client-portal__note">It couldn't be loaded.</p>;
+  }
+  if (deck.pairedDeckId && !pairedData && !pairedError) {
+    return <PageLoader label="Opening the card back" />;
+  }
+  if (pairedError) {
+    return (
+      <p className="client-portal__note">The card back couldn't be loaded.</p>
+    );
   }
   if (!(data && slide?.kind === "frame")) {
     return data ? (
@@ -121,6 +153,7 @@ export function DeckFill({
   const file = (kind: "pdf" | "pptx") =>
     void download(name.trim() || deck.name, kind, async () => ({
       ...data,
+      components,
       items,
     }));
 
@@ -214,20 +247,31 @@ export function DeckFill({
                 : "Nothing to fill in on this one."}
             </p>
           ) : null}
-          {fields.map((field) => (
-            <div className="deck-fill__field" key={field.itemId}>
-              <span className="deck-fill__label">{field.label}</span>
-              <RichTextField
-                className="deck-fill__text"
-                label={field.label}
-                onChange={(next) => {
-                  setWords((was) => ({ ...was, [field.itemId]: next }));
-                  setDirty(true);
-                }}
-                value={words[field.itemId] ?? field.value}
-              />
-            </div>
-          ))}
+          {fields
+            .filter((field) => field.type === "text")
+            .map((field) => {
+              const key =
+                field.component === "Text" && field.propId === "body"
+                  ? field.itemId
+                  : fieldKey(field);
+              return (
+                <div
+                  className="deck-fill__field"
+                  key={`${field.itemId}:${field.propId}`}
+                >
+                  <span className="deck-fill__label">{field.label}</span>
+                  <RichTextField
+                    className="deck-fill__text"
+                    label={field.label}
+                    onChange={(next) => {
+                      setWords((was) => ({ ...was, [key]: next }));
+                      setDirty(true);
+                    }}
+                    value={words[key] ?? field.value}
+                  />
+                </div>
+              );
+            })}
         </div>
       </div>
     </div>

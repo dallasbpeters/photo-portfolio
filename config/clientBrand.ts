@@ -45,6 +45,7 @@ export interface BrandDeck {
   id: string;
   kind: DeckKind;
   name: string;
+  pairedDeckId?: string | null;
 }
 
 /** A design as the client area lists it. Only the studio is told its board. */
@@ -53,6 +54,7 @@ export interface ClientDeck {
   id: string;
   kind: DeckKind;
   name: string;
+  pairedDeckId?: string | null;
 }
 
 /** One client's words in a design: all of theirs that is kept. */
