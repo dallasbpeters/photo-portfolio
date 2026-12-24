@@ -34,7 +34,7 @@ const snapshot = await sandbox.snapshot({ expiration: 0 });
 const { snapshotId } = snapshot;
 
 await put(getSnapshotBlobKey(), JSON.stringify({ snapshotId }), {
-  access: "public",
+  access: "private",
   addRandomSuffix: false,
   contentType: "application/json",
 });
