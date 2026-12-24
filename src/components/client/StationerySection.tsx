@@ -165,10 +165,12 @@ export function StationerySection({
       await brandSharingApi.removeDeck(kit.id, deck.id);
       if (deck.boardId) {
         const fresh = await brandKitsApi.get(kit.id);
-        const deliverables = (fresh.doc.deliverables ?? []).filter(
+        const deliverables = (fresh.resolvedDoc.deliverables ?? []).filter(
           (one) => one.itemId !== deck.frameId || one.boardId !== deck.boardId
         );
-        if (deliverables.length !== (fresh.doc.deliverables ?? []).length) {
+        if (
+          deliverables.length !== (fresh.resolvedDoc.deliverables ?? []).length
+        ) {
           const saved = await brandKitsApi.save(kit.id, {
             ...fresh.doc,
             deliverables,

@@ -60,6 +60,8 @@ export function MadeSection({
   /** The cards and letterheads from the canvas, shown with the stationery. */
   stationery?: boolean;
 }) {
+  const { mutate } = useSWRConfig();
+  const [removing, setRemoving] = useState<string | null>(null);
   const picked = madeOf(kit, stationery);
   const { error, has, live } = useLiveDeliverables(
     { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
@@ -72,12 +74,48 @@ export function MadeSection({
     // In the stationery tab there is more to show; say nothing.
     return stationery ? null : <p className="client-portal__note">None yet.</p>;
   }
+  const remove = async (boardId: string, itemId: string, label: string) => {
+    const key = deliverableKey({ boardId, itemId });
+    setRemoving(key);
+    try {
+      const fresh = await brandKitsApi.get(kit.id);
+      const deliverables = (fresh.resolvedDoc.deliverables ?? []).filter(
+        (one) => deliverableKey(one) !== key
+      );
+      const saved = await brandKitsApi.save(kit.id, {
+        ...fresh.doc,
+        deliverables,
+      });
+      await mutate(["client-kit", kit.id], saved, { revalidate: false });
+      toast.success(`${label} removed from the client area`);
+    } catch (cause) {
+      toast.error(
+        cause instanceof Error ? cause.message : "Could not remove it"
+      );
+    } finally {
+      setRemoving(null);
+    }
+  };
   return live.length > 0 ? (
     <div className="client-made">
       <DeliverableGroups
         actions={(one) => (
           <>
             <DeliverableDownload one={one} />
+            {own ? null : (
+              <Button
+                aria-label={`Remove ${one.label} from client area`}
+                disabled={removing === deliverableKey(one)}
+                onClick={() => void remove(one.boardId, one.itemId, one.label)}
+                size="xs"
+                type="button"
+                variant="ghost"
+              >
+                {removing === deliverableKey(one)
+                  ? "Removing…"
+                  : "Remove from client area"}
+              </Button>
+            )}
             <DeliverableComments
               anchor={deliverableKey(one)}
               canReply={!own}
@@ -135,7 +173,7 @@ export function MadeTiles({
     setRemoving(key);
     try {
       const fresh = await brandKitsApi.get(kit.id);
-      const deliverables = (fresh.doc.deliverables ?? []).filter(
+      const deliverables = (fresh.resolvedDoc.deliverables ?? []).filter(
         (one) => deliverableKey(one) !== key
       );
       const saved = await brandKitsApi.save(kit.id, {
