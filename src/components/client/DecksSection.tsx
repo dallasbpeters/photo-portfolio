@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 import type { ClientDeck } from "../../../config/clientBrand";
+import { isSlideDeliverable } from "../../../config/kitDeliverables.js";
 import { deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import { PresentDeck } from "../../boards/present/PresentDeck";
@@ -49,6 +50,35 @@ export function DecksSection({
   const copies = useCopies(kitId);
   const [filling, setFilling] = useState<Opened | null>(null);
   const [making, setMaking] = useState<string | null>(null);
+  const checkedDeliverables = useRef(new Set<string>());
+
+  useEffect(() => {
+    const missing = (kit?.resolvedDoc.deliverables ?? []).filter(
+      (one) =>
+        isSlideDeliverable(one) &&
+        !decks.some(
+          (deck) => deck.boardId === one.boardId && deck.frameId === one.itemId
+        ) &&
+        !checkedDeliverables.current.has(`${one.boardId}:${one.itemId}`)
+    );
+    if (missing.length === 0) {
+      return;
+    }
+    for (const one of missing) {
+      checkedDeliverables.current.add(`${one.boardId}:${one.itemId}`);
+    }
+    void Promise.all(
+      missing.map((one) =>
+        clientBrandsApi.deliverableDeck(kitId, one.boardId, one.itemId)
+      )
+    )
+      .then(() => mutate(isHome))
+      .catch((cause: unknown) => {
+        toast.error(
+          cause instanceof Error ? cause.message : "Could not open those slides"
+        );
+      });
+  }, [decks, kit, kitId, mutate]);
 
   const make = async () => {
     if (!kit) {

@@ -4,6 +4,7 @@ import {
   brandsInOrder,
   type ClientHome,
   cleanSides,
+  type DeckKind,
   deckKindOf,
   familyOf,
   isStationeryKind,
@@ -13,6 +14,10 @@ import {
   toolsFor,
 } from "../../config/clientBrand.js";
 import { containedBy, withinFrame } from "../../config/graph.js";
+import {
+  isSlideDeliverable,
+  isStationeryDeliverable,
+} from "../../config/kitDeliverables.js";
 import { withAllTextOpen } from "../../config/visitorText.js";
 import {
   brandClientTools,
@@ -78,6 +83,7 @@ const refuse = (status: number, error: string): Answer => ({
 });
 
 const NOT_SHARED = refuse(403, "That brand isn't shared with you");
+const LETTERHEAD = /letter\s*head/i;
 
 const text = (value: unknown): string =>
   typeof value === "string" ? value : "";
@@ -396,6 +402,79 @@ const deckBoard = async (
   };
 };
 
+/** A client can fill any saved canvas frame deliverable, including older ones. */
+const ensureDeliverableDeck = async (
+  sqlOf: Sql,
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const kitId = text(body.kitId);
+  const boardId = text(body.boardId);
+  const itemId = text(body.itemId);
+  if (!(await mayOpen(db, user, kitId))) {
+    return NOT_SHARED;
+  }
+  if (!(UUID.test(boardId) && UUID.test(itemId))) {
+    return refuse(400, "That deliverable couldn't be opened");
+  }
+  const kit = await loadKit(sqlOf, kitId);
+  const deliverable = (kit?.resolvedDoc.deliverables ?? []).find(
+    (one) => one.boardId === boardId && one.itemId === itemId
+  );
+  if (!deliverable) {
+    return refuse(404, "That deliverable isn't shared with you");
+  }
+  const board = await readBoard(sqlOf, boardId);
+  const items = board?.items ?? [];
+  const frame = items.find(
+    (item) =>
+      item.kind === "frame" &&
+      (item.id === itemId ||
+        withinFrame(item, items).some((one) => one.id === itemId))
+  );
+  if (!frame) {
+    return refuse(400, "Put this deliverable inside a canvas frame to edit it");
+  }
+  let kind: DeckKind = "deliverable";
+  if (isSlideDeliverable(deliverable)) {
+    kind = "slides";
+  } else if (isStationeryDeliverable(deliverable)) {
+    kind = LETTERHEAD.test(deliverable.label) ? "letterhead" : "card";
+  }
+  const [existing] = await db
+    .select({ id: brandDecks.id })
+    .from(brandDecks)
+    .where(
+      and(
+        eq(brandDecks.kitId, kitId),
+        eq(brandDecks.boardId, boardId),
+        eq(brandDecks.frameId, frame.id)
+      )
+    )
+    .limit(1);
+  if (existing) {
+    await db
+      .update(brandDecks)
+      .set({ kind, name: deliverable.label })
+      .where(eq(brandDecks.id, existing.id));
+    return { body: { frameId: frame.id, id: existing.id }, status: 200 };
+  }
+  const [created] = await db
+    .insert(brandDecks)
+    .values({
+      boardId,
+      frameId: frame.id,
+      kind,
+      kitId,
+      name: deliverable.label,
+    })
+    .returning({ id: brandDecks.id });
+  return created
+    ? { body: { frameId: frame.id, id: created.id }, status: 201 }
+    : refuse(500, "That deliverable couldn't be opened");
+};
+
 const saveStationery = async (
   db: Db,
   user: Session,
@@ -592,6 +671,9 @@ const answerFor = async (
     return body.action === "portal.copySave"
       ? await saveCopy(sqlOf, db, user.userId, kitId, body)
       : await deleteCopy(db, kitId, body);
+  }
+  if (body.action === "portal.deliverableDeck") {
+    return await ensureDeliverableDeck(sqlOf, db, user, body);
   }
   if (body.action === "portal.move" || body.action === "portal.made") {
     const kitId = text(body.kitId);

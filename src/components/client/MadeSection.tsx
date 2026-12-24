@@ -11,11 +11,13 @@ import type { Board } from "../../types";
 import {
   Deliverable,
   DeliverableGroups,
+  type Live,
   useLiveDeliverables,
 } from "../brandGuide/GuideDeliverables";
 import "../brandGuide/GuideDeliverables.css";
 import type { BrandKit } from "../../services/brandKitService";
 import { brandKitsApi } from "../../services/brandKitService";
+import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { fetchGuidePart } from "../../services/guideReader";
 import { boardsApi, readPageError } from "../../services/portfolioService";
 import { Button } from "../ui/button";
@@ -54,12 +56,10 @@ export const hasMade = (kit: BrandKit | undefined): boolean =>
   madeOf(kit, false).length > 0;
 
 export function MadeSection({
-  decks = [],
   kit,
   own,
   stationery = false,
 }: {
-  decks?: ClientDeck[];
   kit: BrandKit;
   own: boolean;
   /** The cards and letterheads from the canvas, shown with the stationery. */
@@ -72,6 +72,7 @@ export function MadeSection({
     copy?: DeckCopy;
     deck: ClientDeck;
   } | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
   const picked = madeOf(kit, stationery);
   const { error, has, live } = useLiveDeliverables(
     { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
@@ -117,35 +118,53 @@ export function MadeSection({
       setRemoving(null);
     }
   };
+  const fill = async (one: Live) => {
+    const key = deliverableKey(one);
+    setOpening(key);
+    try {
+      const saved = await clientBrandsApi.deliverableDeck(
+        kit.id,
+        one.boardId,
+        one.itemId
+      );
+      const availableCopies = copies.data ?? (await copies.mutate()) ?? [];
+      setFilling({
+        copy: availableCopies.find(
+          (candidate) => candidate.deckId === saved.id
+        ),
+        deck: {
+          boardId: one.boardId,
+          frameId: saved.frameId,
+          id: saved.id,
+          kind: "deliverable",
+          name: one.label,
+        },
+      });
+    } catch (cause) {
+      toast.error(
+        cause instanceof Error
+          ? cause.message
+          : "Could not open that deliverable"
+      );
+    } finally {
+      setOpening(null);
+    }
+  };
   return live.length > 0 ? (
     <div className="client-made">
       <DeliverableGroups
         actions={(one) => (
           <>
-            {own
-              ? (() => {
-                  const deck = decks.find(
-                    (candidate) =>
-                      candidate.kind === "deliverable" &&
-                      candidate.frameId === one.itemId
-                  );
-                  if (!deck) {
-                    return null;
-                  }
-                  const copy = copies.data?.find(
-                    (candidate) => candidate.deckId === deck.id
-                  );
-                  return (
-                    <Button
-                      onClick={() => setFilling({ copy, deck })}
-                      size="xs"
-                      type="button"
-                    >
-                      Fill in
-                    </Button>
-                  );
-                })()
-              : null}
+            {own ? (
+              <Button
+                disabled={opening === deliverableKey(one)}
+                onClick={() => void fill(one)}
+                size="xs"
+                type="button"
+              >
+                {opening === deliverableKey(one) ? "Opening…" : "Fill in"}
+              </Button>
+            ) : null}
             <DeliverableDownload one={one} />
             {own ? null : (
               <Button

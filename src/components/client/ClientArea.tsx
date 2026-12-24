@@ -408,7 +408,7 @@ function DeliverablesSection({
         />
       ) : null}
       {kit && selectedId === "made" ? (
-        <MadeSection decks={brand.decks} key={kit.id} kit={kit} own={own} />
+        <MadeSection key={kit.id} kit={kit} own={own} />
       ) : null}
       {kit && selectedId === "stationery" ? (
         <StationerySection
