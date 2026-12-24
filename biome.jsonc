@@ -40,7 +40,10 @@
       "!agents",
       // The Sanity Studio: its own package, install and lint (eslint and
       // prettier from its template).
-      "!studio"
+      "!studio",
+      // Remotion studio: a standalone Next/Remotion app with its own ESLint
+      // setup and dependency tree; it is not part of the root Biome project.
+      "!apps/remotion"
     ]
   },
   "linter": {
