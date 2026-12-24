@@ -25,21 +25,6 @@ export function OpacityField({
         type="range"
         value={percent === "" ? 100 : percent}
       />
-      <input
-        aria-label="Opacity percent"
-        className="creative__input creative__input--num"
-        max={100}
-        min={0}
-        onChange={(e) => {
-          const n = Number(e.target.value);
-          if (e.target.value !== "" && Number.isFinite(n)) {
-            onChange(n / 100);
-          }
-        }}
-        placeholder="Mixed"
-        type="number"
-        value={percent}
-      />
     </label>
   );
 }

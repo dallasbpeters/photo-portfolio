@@ -413,12 +413,7 @@ export function ContextBar({
         <LayerBoxControls item={item} onPatch={onPatch} />
       ) : null}
       <ShadowTool item={item} onPatch={onPatch} variant="layer" />
-      {kind ? (
-        <OpacityField
-          onChange={(v) => onPatch(withOpacity(item, v))}
-          value={opacityOf(item)}
-        />
-      ) : null}
+
       <span className="creative__divider" />
       <div className="creative__group">
         <IconButton
@@ -485,19 +480,13 @@ export function ContextBar({
           type="range"
           value={rotationOf(item)}
         />
-        <input
-          aria-label="Rotate degrees"
-          className="creative__input creative__input--num"
-          max={180}
-          min={-180}
-          onChange={(e) =>
-            onPatch({ rotation: normalizeAngle(num(e.target.value, 0)) })
-          }
-          step={1}
-          type="number"
-          value={rotationOf(item)}
-        />
       </Field>
+      {kind ? (
+        <OpacityField
+          onChange={(v) => onPatch(withOpacity(item, v))}
+          value={opacityOf(item)}
+        />
+      ) : null}
       <span className="creative__divider" />
       <div className="creative__group">
         <IconButton

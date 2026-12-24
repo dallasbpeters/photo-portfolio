@@ -5,22 +5,10 @@ import { getInputProps } from "remotion";
 import { pretextFromSvg } from "../../../scripts/pretextLogo.mjs";
 import * as baked from "./pretextBaked";
 
-const given =
-  typeof window === "undefined"
-    ? undefined
-    : (() => {
-        try {
-          return (getInputProps() as { pretextLogoSvg?: string })
-            .pretextLogoSvg;
-        } catch {
-          // Next's preview has no Remotion props; Studio and renders do.
-        }
-      })();
+const given = (getInputProps() as { pretextLogoSvg?: string }).pretextLogoSvg;
 
 const fitted = (() => {
-  if (!given) {
-    return null;
-  }
+  if (!given) return null;
   try {
     return pretextFromSvg(given) as unknown as typeof baked;
   } catch {
