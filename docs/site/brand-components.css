@@ -1,8 +1,5 @@
 @import url("https://api.fontshare.com/v2/css?f[]=beVietnam-pro%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=archivo%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
-@import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
-@import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
-@import url("https://fonts.googleapis.com/css?family=Literata:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Public+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://use.typekit.net/snj7bfs.css");
 
@@ -245,7 +242,7 @@
 .button-primary {
   --button-primary-background: var(--kit-primary, #0d23bd);
   --button-primary-color: var(--kit-background, #faf8f1);
-  --button-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-primary-font-size: 14px;
   --button-primary-font-weight: 600;
   --button-primary-line-height: 1;
@@ -297,7 +294,7 @@
 .button-primary-diasabled {
   --button-primary-diasabled-background: #2a50c00f;
   --button-primary-diasabled-color: var(--kit-ink, #020402);
-  --button-primary-diasabled-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-diasabled-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-primary-diasabled-font-size: 14px;
   --button-primary-diasabled-font-weight: 600;
   --button-primary-diasabled-line-height: 1;
@@ -349,7 +346,7 @@
 .button-ghost {
   --button-ghost-background: #f4f3ed6b;
   --button-ghost-color: var(--kit-ink, #020402);
-  --button-ghost-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-ghost-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 600;
   --button-ghost-line-height: 1.25;
@@ -403,7 +400,7 @@
 .button-ghost-dark {
   --button-ghost-dark-background: #ffffff00;
   --button-ghost-dark-color: #ffffff;
-  --button-ghost-dark-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-ghost-dark-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-ghost-dark-font-size: 14px;
   --button-ghost-dark-font-weight: 600;
   --button-ghost-dark-line-height: 1.25;
@@ -454,7 +451,7 @@
 .button-secondary {
   --button-secondary-background: var(--kit-mint, #00ab8c);
   --button-secondary-color: var(--kit-ink, #020402);
-  --button-secondary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-secondary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 600;
   --button-secondary-line-height: 1.25;
@@ -507,7 +504,7 @@
 .button-no-border {
   --button-no-border-background: transparent;
   --button-no-border-color: var(--kit-primary, #0d23bd);
-  --button-no-border-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
   --button-no-border-line-height: 1;
@@ -558,7 +555,7 @@
 .button-no-border-danger {
   --button-no-border-danger-background: transparent;
   --button-no-border-danger-color: var(--kit-error, #a7002a);
-  --button-no-border-danger-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-danger-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-no-border-danger-font-size: 14px;
   --button-no-border-danger-font-weight: 600;
   --button-no-border-danger-line-height: 1.25;
@@ -609,7 +606,7 @@
 .button-danger {
   --button-danger-background: var(--kit-error, #a7002a);
   --button-danger-color: var(--kit-background, #faf8f1);
-  --button-danger-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-danger-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
@@ -660,7 +657,7 @@
 .button-no-border-text {
   --button-no-border-text-background: transparent;
   --button-no-border-text-color: var(--kit-muted-ink-2, #636861);
-  --button-no-border-text-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-text-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-no-border-text-font-size: 14px;
   --button-no-border-text-font-weight: 600;
   --button-no-border-text-line-height: 1.25;
@@ -711,7 +708,7 @@
 .button-positive {
   --button-positive-background: var(--kit-success, #006733);
   --button-positive-color: var(--kit-background, #faf8f1);
-  --button-positive-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-positive-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-positive-font-size: 14px;
   --button-positive-font-weight: 600;
   --button-positive-line-height: 1;
@@ -764,7 +761,7 @@
 .buttonGroup-article-actions {
   --buttonGroup-article-actions-background: #ffffff00;
   --buttonGroup-article-actions-color: var(--kit-muted-ink-2, #636861);
-  --buttonGroup-article-actions-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions-font-size: 13px;
   --buttonGroup-article-actions-font-weight: 500;
   --buttonGroup-article-actions-line-height: 1.25;
@@ -810,7 +807,7 @@
 .buttonGroup-article-actions__body-1 {
   --buttonGroup-article-actions__body-1-background: #ffffff00;
   --buttonGroup-article-actions__body-1-color: var(--kit-ink, #020402);
-  --buttonGroup-article-actions__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-1-font-size: 13px;
   --buttonGroup-article-actions__body-1-font-weight: 600;
   --buttonGroup-article-actions__body-1-line-height: 1.25;
@@ -861,7 +858,7 @@
 .buttonGroup-article-actions__body-2 {
   --buttonGroup-article-actions__body-2-background: #ffffff00;
   --buttonGroup-article-actions__body-2-color: var(--kit-ink, #020402);
-  --buttonGroup-article-actions__body-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-2-font-size: 13px;
   --buttonGroup-article-actions__body-2-font-weight: 600;
   --buttonGroup-article-actions__body-2-line-height: 1.25;
@@ -912,7 +909,7 @@
 .buttonGroup-article-actions__body-3 {
   --buttonGroup-article-actions__body-3-background: #ffffff00;
   --buttonGroup-article-actions__body-3-color: var(--kit-ink, #020402);
-  --buttonGroup-article-actions__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-3-font-size: 13px;
   --buttonGroup-article-actions__body-3-font-weight: 600;
   --buttonGroup-article-actions__body-3-line-height: 1.25;
@@ -965,7 +962,7 @@
 .badge-active {
   --badge-active-background: var(--kit-primary, #0d23bd);
   --badge-active-color: var(--kit-background, #faf8f1);
-  --badge-active-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-active-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-active-font-size: 10px;
   --badge-active-font-weight: 600;
   --badge-active-line-height: 1;
@@ -1006,7 +1003,7 @@
 .badge-count {
   --badge-count-background: var(--kit-border, #d7d4cd);
   --badge-count-color: #575c55;
-  --badge-count-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-count-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-count-font-size: 11px;
   --badge-count-font-weight: 600;
   --badge-count-line-height: 1;
@@ -1047,7 +1044,7 @@
 .badge-paused {
   --badge-paused-background: var(--kit-13autsx, #636861);
   --badge-paused-color: var(--kit-background, #faf8f1);
-  --badge-paused-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-paused-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-paused-font-size: 10px;
   --badge-paused-font-weight: 600;
   --badge-paused-line-height: 1;
@@ -1088,7 +1085,7 @@
 .badge-ai {
   --badge-ai-background: var(--kit-mint, #00ab8c);
   --badge-ai-color: var(--kit-ink, #020402);
-  --badge-ai-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-ai-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-ai-font-size: 10px;
   --badge-ai-font-weight: 600;
   --badge-ai-line-height: 1;
@@ -1129,7 +1126,7 @@
 .badge-warning {
   --badge-warning-background: #b94d10;
   --badge-warning-color: var(--kit-background, #faf8f1);
-  --badge-warning-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-warning-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-warning-font-size: 10px;
   --badge-warning-font-weight: 600;
   --badge-warning-line-height: 1;
@@ -1170,7 +1167,7 @@
 .badge-success {
   --badge-success-background: var(--kit-success, #006733);
   --badge-success-color: var(--kit-background, #faf8f1);
-  --badge-success-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-success-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-success-font-size: 10px;
   --badge-success-font-weight: 600;
   --badge-success-line-height: 1;
@@ -1211,7 +1208,7 @@
 .badge-error {
   --badge-error-background: var(--kit-error, #a7002a);
   --badge-error-color: var(--kit-background, #faf8f1);
-  --badge-error-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-error-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-error-font-size: 10px;
   --badge-error-font-weight: 600;
   --badge-error-line-height: 1;
@@ -1252,7 +1249,7 @@
 .badge-info {
   --badge-info-background: #3cabfc;
   --badge-info-color: var(--kit-ink, #020402);
-  --badge-info-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-info-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-info-font-size: 10px;
   --badge-info-font-weight: 600;
   --badge-info-line-height: 1;
@@ -1293,7 +1290,7 @@
 .badge-provided {
   --badge-provided-background: var(--kit-success, #006733);
   --badge-provided-color: var(--kit-background, #faf8f1);
-  --badge-provided-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-provided-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-provided-font-size: 10px;
   --badge-provided-font-weight: 600;
   --badge-provided-line-height: 1;
@@ -1334,7 +1331,7 @@
 .badge-optional {
   --badge-optional-background: var(--kit-muted-ink-2, #636861);
   --badge-optional-color: var(--kit-background, #faf8f1);
-  --badge-optional-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-optional-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-optional-font-size: 10px;
   --badge-optional-font-weight: 600;
   --badge-optional-line-height: 1;
@@ -1375,7 +1372,7 @@
 .badge-ready-to-open {
   --badge-ready-to-open-background: var(--kit-success, #006733);
   --badge-ready-to-open-color: var(--kit-background, #faf8f1);
-  --badge-ready-to-open-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-ready-to-open-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-ready-to-open-font-size: 10px;
   --badge-ready-to-open-font-weight: 600;
   --badge-ready-to-open-line-height: 1;
@@ -1416,7 +1413,7 @@
 .badge-not-yet-available {
   --badge-not-yet-available-background: var(--kit-border, #d7d4cd);
   --badge-not-yet-available-color: var(--kit-ink, #020402);
-  --badge-not-yet-available-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-not-yet-available-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-not-yet-available-font-size: 10px;
   --badge-not-yet-available-font-weight: 600;
   --badge-not-yet-available-line-height: 1;
@@ -1457,7 +1454,7 @@
 .badge-current-stage-complete {
   --badge-current-stage-complete-background: var(--kit-success, #006733);
   --badge-current-stage-complete-color: var(--kit-background, #faf8f1);
-  --badge-current-stage-complete-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-current-stage-complete-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-current-stage-complete-font-size: 10px;
   --badge-current-stage-complete-font-weight: 600;
   --badge-current-stage-complete-line-height: 1;
@@ -1498,7 +1495,7 @@
 .tag-needs-full-text {
   --tag-needs-full-text-background: #0300641f;
   --tag-needs-full-text-color: #1232c3;
-  --tag-needs-full-text-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-needs-full-text-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-needs-full-text-font-size: 10px;
   --tag-needs-full-text-font-weight: 600;
   --tag-needs-full-text-line-height: 1.25;
@@ -1539,7 +1536,7 @@
 .tag-ready-to-review {
   --tag-ready-to-review-background: #3fa73254;
   --tag-ready-to-review-color: var(--kit-success, #006733);
-  --tag-ready-to-review-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-ready-to-review-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-ready-to-review-font-size: 10px;
   --tag-ready-to-review-font-weight: 600;
   --tag-ready-to-review-line-height: 1.25;
@@ -1580,7 +1577,7 @@
 .tag-not-reviewed {
   --tag-not-reviewed-background: #6368612e;
   --tag-not-reviewed-color: var(--kit-13autsx, #2c312b);
-  --tag-not-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-not-reviewed-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-not-reviewed-font-size: 10px;
   --tag-not-reviewed-font-weight: 600;
   --tag-not-reviewed-line-height: 1.25;
@@ -1621,7 +1618,7 @@
 .tag-reviewed {
   --tag-reviewed-background: #3fa73254;
   --tag-reviewed-color: var(--kit-success, #006733);
-  --tag-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-reviewed-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-reviewed-font-size: 10px;
   --tag-reviewed-font-weight: 600;
   --tag-reviewed-line-height: 1.25;
@@ -1662,7 +1659,7 @@
 .tag-shortlisted {
   --tag-shortlisted-background: #03006414;
   --tag-shortlisted-color: #1130bc;
-  --tag-shortlisted-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-shortlisted-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-shortlisted-font-size: 10px;
   --tag-shortlisted-font-weight: 600;
   --tag-shortlisted-line-height: 1.25;
@@ -1703,7 +1700,7 @@
 .tag-approved {
   --tag-approved-background: #03006414;
   --tag-approved-color: var(--kit-primary, #0d23bd);
-  --tag-approved-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-approved-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-approved-font-size: 10px;
   --tag-approved-font-weight: 600;
   --tag-approved-line-height: 1.25;
@@ -1744,7 +1741,7 @@
 .tag-excluded {
   --tag-excluded-background: #f25c3c30;
   --tag-excluded-color: var(--kit-error, #a7002a);
-  --tag-excluded-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-excluded-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-excluded-font-size: 10px;
   --tag-excluded-font-weight: 600;
   --tag-excluded-line-height: 1.25;
@@ -1785,7 +1782,7 @@
 .tag-rejected {
   --tag-rejected-background: #f25c3c30;
   --tag-rejected-color: var(--kit-muted-ink-2, #636861);
-  --tag-rejected-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-rejected-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-rejected-font-size: 10px;
   --tag-rejected-font-weight: 600;
   --tag-rejected-line-height: 1.25;
@@ -1826,7 +1823,7 @@
 .tag-needs-attention {
   --tag-needs-attention-background: #f56d2738;
   --tag-needs-attention-color: var(--kit-error, #a7002a);
-  --tag-needs-attention-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-needs-attention-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-needs-attention-font-size: 10px;
   --tag-needs-attention-font-weight: 600;
   --tag-needs-attention-line-height: 1.25;
@@ -1867,7 +1864,7 @@
 .tag-pending-review {
   --tag-pending-review-background: #f56d2738;
   --tag-pending-review-color: var(--kit-muted-ink-2, #636861);
-  --tag-pending-review-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-pending-review-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-pending-review-font-size: 10px;
   --tag-pending-review-font-weight: 600;
   --tag-pending-review-line-height: 1.25;
@@ -1910,7 +1907,7 @@
 .tag-mark-reviewed {
   --tag-mark-reviewed-background: #3b8d3e4d;
   --tag-mark-reviewed-color: var(--kit-success, #006733);
-  --tag-mark-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-mark-reviewed-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-mark-reviewed-font-size: 10px;
   --tag-mark-reviewed-font-weight: 600;
   --tag-mark-reviewed-line-height: 1.25;
@@ -1951,7 +1948,7 @@
 .card {
   --card-background: var(--kit-surface, #f1eee7);
   --card-color: var(--kit-ink, #020402);
-  --card-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-font-size: 12px;
   --card-font-weight: 500;
   --card-line-height: 1.3;
@@ -2019,7 +2016,7 @@
 .card-disabled {
   --card-disabled-background: #ffffff00;
   --card-disabled-color: var(--kit-ink, #020402);
-  --card-disabled-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-disabled-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-disabled-font-size: 14px;
   --card-disabled-font-weight: 500;
   --card-disabled-line-height: 1.3;
@@ -2087,7 +2084,7 @@
 .card-no-border {
   --card-no-border-background: transparent;
   --card-no-border-color: var(--kit-muted-ink-2, #636861);
-  --card-no-border-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-no-border-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-no-border-font-size: 14px;
   --card-no-border-font-weight: 500;
   --card-no-border-line-height: 1.25;
@@ -2153,7 +2150,7 @@
 .card-sign-in-to-pretext {
   --card-sign-in-to-pretext-background: var(--kit-surface, #f1eee7);
   --card-sign-in-to-pretext-color: var(--kit-ink, #020402);
-  --card-sign-in-to-pretext-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext-font-size: 26px;
   --card-sign-in-to-pretext-font-weight: 500;
   --card-sign-in-to-pretext-line-height: 1.3;
@@ -2220,7 +2217,7 @@
 .card-sign-in-to-pretext__body-1 {
   --card-sign-in-to-pretext__body-1-background: transparent;
   --card-sign-in-to-pretext__body-1-color: var(--kit-ink, #020402);
-  --card-sign-in-to-pretext__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-1-font-size: 12px;
   --card-sign-in-to-pretext__body-1-font-weight: 600;
   --card-sign-in-to-pretext__body-1-line-height: 1;
@@ -2254,7 +2251,7 @@
 .card-sign-in-to-pretext__body-2 {
   --card-sign-in-to-pretext__body-2-background: #ffffff;
   --card-sign-in-to-pretext__body-2-color: var(--kit-13autsx, #141312);
-  --card-sign-in-to-pretext__body-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-2-font-size: 13px;
   --card-sign-in-to-pretext__body-2-font-weight: 600;
   --card-sign-in-to-pretext__body-2-line-height: 1;
@@ -2307,7 +2304,7 @@
 .card-sign-in-to-pretext__body-3 {
   --card-sign-in-to-pretext__body-3-background: transparent;
   --card-sign-in-to-pretext__body-3-color: var(--kit-ink, #020402);
-  --card-sign-in-to-pretext__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-3-font-size: 12px;
   --card-sign-in-to-pretext__body-3-font-weight: 600;
   --card-sign-in-to-pretext__body-3-line-height: 1;
@@ -2341,7 +2338,7 @@
 .card-sign-in-to-pretext__body-4 {
   --card-sign-in-to-pretext__body-4-background: #ffffff;
   --card-sign-in-to-pretext__body-4-color: var(--kit-muted-ink-2, #636861);
-  --card-sign-in-to-pretext__body-4-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-4-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-4-font-size: 13px;
   --card-sign-in-to-pretext__body-4-font-weight: 600;
   --card-sign-in-to-pretext__body-4-line-height: 1;
@@ -2394,7 +2391,7 @@
 .card-sign-in-to-pretext__footer-1 {
   --card-sign-in-to-pretext__footer-1-background: var(--kit-primary, #0d23bd);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-background, #faf8f1);
-  --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__footer-1-font-size: 14px;
   --card-sign-in-to-pretext__footer-1-font-weight: 600;
   --card-sign-in-to-pretext__footer-1-line-height: 1;
@@ -2444,7 +2441,7 @@
 .card-sign-in-to-pretext__footer-2 {
   --card-sign-in-to-pretext__footer-2-background: transparent;
   --card-sign-in-to-pretext__footer-2-color: var(--kit-primary, #0d23bd);
-  --card-sign-in-to-pretext__footer-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__footer-2-font-size: 14px;
   --card-sign-in-to-pretext__footer-2-font-weight: 600;
   --card-sign-in-to-pretext__footer-2-line-height: 1.25;
@@ -2495,7 +2492,7 @@
 .card-border-left-primary {
   --card-border-left-primary-background: #ffffff00;
   --card-border-left-primary-color: var(--kit-muted-ink-2, #636861);
-  --card-border-left-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-border-left-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-border-left-primary-font-size: 14px;
   --card-border-left-primary-font-weight: 400;
   --card-border-left-primary-line-height: 1.25;
@@ -2562,7 +2559,7 @@
 .card-border-left-warning {
   --card-border-left-warning-background: #ffffff00;
   --card-border-left-warning-color: var(--kit-muted-ink-2, #636861);
-  --card-border-left-warning-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-border-left-warning-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-border-left-warning-font-size: 14px;
   --card-border-left-warning-font-weight: 400;
   --card-border-left-warning-line-height: 1.25;
@@ -2629,7 +2626,7 @@
 .dialog {
   --dialog-background: var(--kit-surface, #f1eee7);
   --dialog-color: var(--kit-ink, #020402);
-  --dialog-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --dialog-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --dialog-font-size: 14px;
   --dialog-font-weight: 500;
   --dialog-line-height: 1.25;
@@ -2671,7 +2668,7 @@
 .menu-dropdown-menu {
   --menu-dropdown-menu-background: var(--kit-surface, #f1eee7);
   --menu-dropdown-menu-color: var(--kit-muted-ink-2, #636861);
-  --menu-dropdown-menu-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --menu-dropdown-menu-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --menu-dropdown-menu-font-size: 13px;
   --menu-dropdown-menu-font-weight: 500;
   --menu-dropdown-menu-line-height: 1.25;
@@ -2717,7 +2714,7 @@
 .input-search {
   --input-search-background: #ffffff;
   --input-search-color: var(--kit-13autsx, #141312);
-  --input-search-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --input-search-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-search-font-size: 13px;
   --input-search-font-weight: 600;
   --input-search-line-height: 1.25;
@@ -2772,7 +2769,7 @@
 .input-enter-you-email-address {
   --input-enter-you-email-address-background: #ffffff;
   --input-enter-you-email-address-color: var(--kit-13autsx, #141312);
-  --input-enter-you-email-address-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --input-enter-you-email-address-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-enter-you-email-address-font-size: 13px;
   --input-enter-you-email-address-font-weight: 600;
   --input-enter-you-email-address-line-height: 1;
@@ -2827,7 +2824,7 @@
 .input-enter-your-password {
   --input-enter-your-password-background: #ffffff;
   --input-enter-your-password-color: var(--kit-muted-ink-2, #636861);
-  --input-enter-your-password-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --input-enter-your-password-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-enter-your-password-font-size: 13px;
   --input-enter-your-password-font-weight: 600;
   --input-enter-your-password-line-height: 1;
@@ -2882,7 +2879,7 @@
 .input-text-field {
   --input-text-field-background: #ffffff;
   --input-text-field-color: var(--kit-13autsx, #141312);
-  --input-text-field-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --input-text-field-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-text-field-font-size: 13px;
   --input-text-field-font-weight: 600;
   --input-text-field-line-height: 1.25;
@@ -2931,7 +2928,7 @@
 .textarea-enter-your-message {
   --textarea-enter-your-message-background: #ffffff;
   --textarea-enter-your-message-color: var(--kit-13autsx, #141312);
-  --textarea-enter-your-message-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --textarea-enter-your-message-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --textarea-enter-your-message-font-size: 13px;
   --textarea-enter-your-message-font-weight: 600;
   --textarea-enter-your-message-line-height: 1.25;
@@ -2974,7 +2971,7 @@
 .checkbox-primary {
   --checkbox-primary-background: transparent;
   --checkbox-primary-color: var(--kit-muted-ink-2, #636861);
-  --checkbox-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --checkbox-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --checkbox-primary-font-size: 13px;
   --checkbox-primary-font-weight: 500;
   --checkbox-primary-line-height: 1.25;
@@ -3022,7 +3019,7 @@
 .select-primary {
   --select-primary-background: #ffffff;
   --select-primary-color: var(--kit-muted-ink-2, #636861);
-  --select-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --select-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --select-primary-font-size: 13px;
   --select-primary-font-weight: 500;
   --select-primary-line-height: 1.25;
@@ -3067,7 +3064,7 @@
   outline-offset: 2px;
 }
 .select-primary__positioner { z-index: 100; }
-.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-surface, #f1eee7); color: var(--kit-muted-ink-2, #636861); border: 1px solid var(--kit-border, #d7d4cd); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif); font-size: 13px; font-weight: 500; }
+.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-surface, #f1eee7); color: var(--kit-muted-ink-2, #636861); border: 1px solid var(--kit-border, #d7d4cd); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 500; }
 .select-primary > .select-primary__list { position: absolute; top: calc(100% + 4px); left: 0; }
 .select-primary__item { box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .select-primary__item:hover, .select-primary__item:focus, .select-primary__item[data-highlighted] { background: color-mix(in srgb, var(--kit-muted-ink-2, #636861) 10%, transparent); color: var(--kit-muted-ink-2, #636861); }
@@ -3076,7 +3073,7 @@
 .tabs-primary {
   --tabs-primary-background: #ffffff00;
   --tabs-primary-color: var(--kit-muted-ink-2, #636861);
-  --tabs-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tabs-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tabs-primary-font-size: 13px;
   --tabs-primary-font-weight: 500;
   --tabs-primary-line-height: 2.4;
@@ -3128,7 +3125,7 @@
 .table-primary {
   --table-primary-background: var(--kit-field, #ffffff);
   --table-primary-color: var(--kit-muted-ink-2, #636861);
-  --table-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --table-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --table-primary-font-size: 14px;
   --table-primary-font-weight: 500;
   --table-primary-line-height: 1.25;
@@ -3206,7 +3203,7 @@
 .toast-primary {
   --toast-primary-background: var(--kit-ink, #020402);
   --toast-primary-color: var(--kit-background, #faf8f1);
-  --toast-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --toast-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --toast-primary-font-size: 14px;
   --toast-primary-font-weight: 500;
   --toast-primary-line-height: 1.1;
@@ -3250,7 +3247,7 @@
 .panel-workspace-panel {
   --panel-workspace-panel-background: var(--kit-background, #faf8f1);
   --panel-workspace-panel-color: #5e635c;
-  --panel-workspace-panel-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel-font-size: 21px;
   --panel-workspace-panel-font-weight: 400;
   --panel-workspace-panel-line-height: 1.25;
@@ -3318,7 +3315,7 @@
 .panel-workspace-panel__header-1 {
   --panel-workspace-panel__header-1-background: var(--kit-border, #d7d4cd);
   --panel-workspace-panel__header-1-color: #575c55;
-  --panel-workspace-panel__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__header-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__header-1-font-size: 11px;
   --panel-workspace-panel__header-1-font-weight: 600;
   --panel-workspace-panel__header-1-line-height: 1;
@@ -3357,7 +3354,7 @@
 .panel-workspace-panel__body-1 {
   --panel-workspace-panel__body-1-background: transparent;
   --panel-workspace-panel__body-1-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-1-font-size: 15px;
   --panel-workspace-panel__body-1-font-weight: 500;
   --panel-workspace-panel__body-1-line-height: 1.25;
@@ -3391,7 +3388,7 @@
 .panel-workspace-panel__body-2 {
   --panel-workspace-panel__body-2-background: #acb3ad;
   --panel-workspace-panel__body-2-color: #373b3a;
-  --panel-workspace-panel__body-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-2-font-size: 13px;
   --panel-workspace-panel__body-2-font-weight: 600;
   --panel-workspace-panel__body-2-line-height: 1;
@@ -3433,7 +3430,7 @@
 .panel-workspace-panel__body-3 {
   --panel-workspace-panel__body-3-background: transparent;
   --panel-workspace-panel__body-3-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-3-font-size: 18px;
   --panel-workspace-panel__body-3-font-weight: 700;
   --panel-workspace-panel__body-3-line-height: 1.25;
@@ -3467,7 +3464,7 @@
 .panel-workspace-panel__body-4 {
   --panel-workspace-panel__body-4-background: #929291;
   --panel-workspace-panel__body-4-color: #989898;
-  --panel-workspace-panel__body-4-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-4-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-4-font-size: 12px;
   --panel-workspace-panel__body-4-font-weight: 400;
   --panel-workspace-panel__body-4-line-height: 1.25;
@@ -3503,7 +3500,7 @@
 .panel-workspace-panel__body-5 {
   --panel-workspace-panel__body-5-background: transparent;
   --panel-workspace-panel__body-5-color: #5e635c;
-  --panel-workspace-panel__body-5-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-5-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5-font-size: 14px;
   --panel-workspace-panel__body-5-font-weight: 400;
   --panel-workspace-panel__body-5-line-height: 1.25;
@@ -3555,7 +3552,7 @@
 .panel-workspace-panel__body-5__item-1 {
   --panel-workspace-panel__body-5__item-1-background: #3fa73254;
   --panel-workspace-panel__body-5__item-1-color: var(--kit-success, #006733);
-  --panel-workspace-panel__body-5__item-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-5__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-1-font-size: 10px;
   --panel-workspace-panel__body-5__item-1-font-weight: 600;
   --panel-workspace-panel__body-5__item-1-line-height: 1.25;
@@ -3594,7 +3591,7 @@
 .panel-workspace-panel__body-5__item-2 {
   --panel-workspace-panel__body-5__item-2-background: #f25c3c30;
   --panel-workspace-panel__body-5__item-2-color: var(--kit-error, #a7002a);
-  --panel-workspace-panel__body-5__item-2-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-5__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-2-font-size: 10px;
   --panel-workspace-panel__body-5__item-2-font-weight: 600;
   --panel-workspace-panel__body-5__item-2-line-height: 1.25;
@@ -3633,7 +3630,7 @@
 .panel-workspace-panel__body-5__item-3 {
   --panel-workspace-panel__body-5__item-3-background: #6368612e;
   --panel-workspace-panel__body-5__item-3-color: var(--kit-13autsx, #2c312b);
-  --panel-workspace-panel__body-5__item-3-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-5__item-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-3-font-size: 10px;
   --panel-workspace-panel__body-5__item-3-font-weight: 600;
   --panel-workspace-panel__body-5__item-3-line-height: 1.25;
@@ -3672,7 +3669,7 @@
 .panel-workspace-panel__body-6 {
   --panel-workspace-panel__body-6-background: transparent;
   --panel-workspace-panel__body-6-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-6-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-6-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-6-font-size: 18px;
   --panel-workspace-panel__body-6-font-weight: 700;
   --panel-workspace-panel__body-6-line-height: 1.25;
@@ -3706,7 +3703,7 @@
 .panel-workspace-panel__body-7 {
   --panel-workspace-panel__body-7-background: transparent;
   --panel-workspace-panel__body-7-color: #5e635c;
-  --panel-workspace-panel__body-7-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-7-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-7-font-size: 14px;
   --panel-workspace-panel__body-7-font-weight: 400;
   --panel-workspace-panel__body-7-line-height: 1.25;
@@ -3758,7 +3755,7 @@
 .panel-workspace-panel__body-7__item-1 {
   --panel-workspace-panel__body-7__item-1-background: #03006414;
   --panel-workspace-panel__body-7__item-1-color: var(--kit-primary, #0d23bd);
-  --panel-workspace-panel__body-7__item-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-7__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-7__item-1-font-size: 10px;
   --panel-workspace-panel__body-7__item-1-font-weight: 600;
   --panel-workspace-panel__body-7__item-1-line-height: 1.25;
@@ -3797,7 +3794,7 @@
 .panel-workspace-panel__body-7__item-2 {
   --panel-workspace-panel__body-7__item-2-background: #f25c3c30;
   --panel-workspace-panel__body-7__item-2-color: var(--kit-13autsx, #141312);
-  --panel-workspace-panel__body-7__item-2-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-7__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-7__item-2-font-size: 10px;
   --panel-workspace-panel__body-7__item-2-font-weight: 600;
   --panel-workspace-panel__body-7__item-2-line-height: 1.25;
@@ -3836,7 +3833,7 @@
 .panel-workspace-panel__body-7__item-3 {
   --panel-workspace-panel__body-7__item-3-background: #f56d2738;
   --panel-workspace-panel__body-7__item-3-color: var(--kit-13autsx, #141312);
-  --panel-workspace-panel__body-7__item-3-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-7__item-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-7__item-3-font-size: 10px;
   --panel-workspace-panel__body-7__item-3-font-weight: 600;
   --panel-workspace-panel__body-7__item-3-line-height: 1.25;
@@ -3877,7 +3874,7 @@
 .panel-workspace-panel__body-8 {
   --panel-workspace-panel__body-8-background: #929291;
   --panel-workspace-panel__body-8-color: #989898;
-  --panel-workspace-panel__body-8-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-8-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-8-font-size: 12px;
   --panel-workspace-panel__body-8-font-weight: 400;
   --panel-workspace-panel__body-8-line-height: 1.25;
@@ -3913,7 +3910,7 @@
 .panel-workspace-panel__body-9 {
   --panel-workspace-panel__body-9-background: transparent;
   --panel-workspace-panel__body-9-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-9-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-9-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-9-font-size: 18px;
   --panel-workspace-panel__body-9-font-weight: 700;
   --panel-workspace-panel__body-9-line-height: 1.25;
@@ -3947,7 +3944,7 @@
 .panel-workspace-panel__body-10 {
   --panel-workspace-panel__body-10-background: var(--kit-surface, #f1eee7);
   --panel-workspace-panel__body-10-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-10-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-10-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-10-font-size: 12px;
   --panel-workspace-panel__body-10-font-weight: 500;
   --panel-workspace-panel__body-10-line-height: 1.3;
@@ -4013,7 +4010,7 @@
 .panel-workspace-panel__body-11 {
   --panel-workspace-panel__body-11-background: var(--kit-surface, #f1eee7);
   --panel-workspace-panel__body-11-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-11-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-11-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-11-font-size: 12px;
   --panel-workspace-panel__body-11-font-weight: 500;
   --panel-workspace-panel__body-11-line-height: 1.3;
@@ -4079,7 +4076,7 @@
 .panel-workspace-panel__footer-1 {
   --panel-workspace-panel__footer-1-background: #f4f3ed6b;
   --panel-workspace-panel__footer-1-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 600;
   --panel-workspace-panel__footer-1-line-height: 1.25;
@@ -4133,7 +4130,7 @@
 .panel-workspace-panel__footer-2 {
   --panel-workspace-panel__footer-2-background: var(--kit-primary, #0d23bd);
   --panel-workspace-panel__footer-2-color: var(--kit-background, #faf8f1);
-  --panel-workspace-panel__footer-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__footer-2-font-size: 14px;
   --panel-workspace-panel__footer-2-font-weight: 600;
   --panel-workspace-panel__footer-2-line-height: 1;
@@ -4185,7 +4182,7 @@
 .panel-workspace-panel__hide-1 {
   --panel-workspace-panel__hide-1-background: #f4f3ed6b;
   --panel-workspace-panel__hide-1-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__hide-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__hide-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 600;
   --panel-workspace-panel__hide-1-line-height: 1.25;
@@ -4242,7 +4239,7 @@
 .progress-primary {
   --progress-primary-background: #acb3ad;
   --progress-primary-color: #373b3a;
-  --progress-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --progress-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --progress-primary-font-size: 13px;
   --progress-primary-font-weight: 600;
   --progress-primary-line-height: 1;
@@ -4286,7 +4283,7 @@
 .link {
   --link-background: transparent;
   --link-color: var(--kit-primary, #0d23bd);
-  --link-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --link-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --link-font-size: 14px;
   --link-font-weight: 600;
   --link-line-height: 1.25;
@@ -4337,7 +4334,7 @@
 .link-on-dark {
   --link-on-dark-background: transparent;
   --link-on-dark-color: var(--kit-background, #faf8f1);
-  --link-on-dark-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --link-on-dark-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --link-on-dark-font-size: 14px;
   --link-on-dark-font-weight: 600;
   --link-on-dark-line-height: 1.25;
@@ -4388,7 +4385,7 @@
 .skeleton-primary {
   --skeleton-primary-background: var(--kit-border, #d7d4cd);
   --skeleton-primary-color: var(--kit-border, #d7d4cd);
-  --skeleton-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --skeleton-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --skeleton-primary-font-size: 12px;
   --skeleton-primary-font-weight: 400;
   --skeleton-primary-line-height: 1.15;
@@ -4426,7 +4423,7 @@
 .navbar-primary {
   --navbar-primary-background: var(--kit-primary, #0d23bd);
   --navbar-primary-color: #172033;
-  --navbar-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary-font-size: 12px;
   --navbar-primary-font-weight: 400;
   --navbar-primary-line-height: 1.25;
@@ -4480,7 +4477,7 @@
 .navbar-primary__header-1 {
   --navbar-primary__header-1-background: transparent;
   --navbar-primary__header-1-color: #172033;
-  --navbar-primary__header-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__header-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__header-1-font-size: 12px;
   --navbar-primary__header-1-font-weight: 400;
   --navbar-primary__header-1-line-height: 1.25;
@@ -4516,7 +4513,7 @@
 .navbar-primary__body-1 {
   --navbar-primary__body-1-background: transparent;
   --navbar-primary__body-1-color: var(--kit-background, #faf8f1);
-  --navbar-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-1-font-size: 14px;
   --navbar-primary__body-1-font-weight: 600;
   --navbar-primary__body-1-line-height: 1.25;
@@ -4565,7 +4562,7 @@
 .navbar-primary__body-2 {
   --navbar-primary__body-2-background: transparent;
   --navbar-primary__body-2-color: var(--kit-background, #faf8f1);
-  --navbar-primary__body-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-2-font-size: 14px;
   --navbar-primary__body-2-font-weight: 600;
   --navbar-primary__body-2-line-height: 1.25;
@@ -4614,7 +4611,7 @@
 .navbar-primary__body-3 {
   --navbar-primary__body-3-background: transparent;
   --navbar-primary__body-3-color: var(--kit-background, #faf8f1);
-  --navbar-primary__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-3-font-size: 14px;
   --navbar-primary__body-3-font-weight: 600;
   --navbar-primary__body-3-line-height: 1.25;
@@ -4663,7 +4660,7 @@
 .navbar-primary__footer-1 {
   --navbar-primary__footer-1-background: #ffffff00;
   --navbar-primary__footer-1-color: #ffffff;
-  --navbar-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-1-font-size: 14px;
   --navbar-primary__footer-1-font-weight: 600;
   --navbar-primary__footer-1-line-height: 1.25;
@@ -4714,7 +4711,7 @@
 .navbar-primary__footer-2 {
   --navbar-primary__footer-2-background: transparent;
   --navbar-primary__footer-2-color: var(--kit-background, #faf8f1);
-  --navbar-primary__footer-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-2-font-size: 14px;
   --navbar-primary__footer-2-font-weight: 600;
   --navbar-primary__footer-2-line-height: 1.25;
@@ -4763,7 +4760,7 @@
 .navbar-primary__footer-3 {
   --navbar-primary__footer-3-background: #486dca;
   --navbar-primary__footer-3-color: var(--kit-background, #faf8f1);
-  --navbar-primary__footer-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-3-font-size: 15px;
   --navbar-primary__footer-3-font-weight: 600;
   --navbar-primary__footer-3-line-height: 1.25;
@@ -4802,7 +4799,7 @@
 .tooltip-primary {
   --tooltip-primary-background: #000001;
   --tooltip-primary-color: var(--kit-background, #faf8f1);
-  --tooltip-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tooltip-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tooltip-primary-font-size: 12px;
   --tooltip-primary-font-weight: 500;
   --tooltip-primary-line-height: 1;
@@ -4840,7 +4837,7 @@
 .divider {
   --divider-background: #929291;
   --divider-color: #989898;
-  --divider-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --divider-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --divider-font-size: 12px;
   --divider-font-weight: 400;
   --divider-line-height: 1.25;
@@ -4878,7 +4875,7 @@
 .avatar-primary {
   --avatar-primary-background: #486dca;
   --avatar-primary-color: var(--kit-background, #faf8f1);
-  --avatar-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --avatar-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --avatar-primary-font-size: 15px;
   --avatar-primary-font-weight: 600;
   --avatar-primary-line-height: 1.25;
@@ -4917,7 +4914,7 @@
 .accordion-primary {
   --accordion-primary-background: var(--kit-background, #faf8f1);
   --accordion-primary-color: var(--kit-muted-ink-2, #636861);
-  --accordion-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --accordion-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --accordion-primary-font-size: 13px;
   --accordion-primary-font-weight: 500;
   --accordion-primary-line-height: 1.35;
@@ -4980,7 +4977,7 @@
 .accordion-primary__body-1 {
   --accordion-primary__body-1-background: transparent;
   --accordion-primary__body-1-color: var(--kit-ink, #020402);
-  --accordion-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --accordion-primary__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --accordion-primary__body-1-font-size: 13px;
   --accordion-primary__body-1-font-weight: 500;
   --accordion-primary__body-1-line-height: 1.25;
@@ -5016,7 +5013,7 @@
 .upload-files {
   --upload-files-background: #ffffff;
   --upload-files-color: var(--kit-ink, #020402);
-  --upload-files-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --upload-files-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --upload-files-font-size: 13px;
   --upload-files-font-weight: 500;
   --upload-files-line-height: 1.25;
@@ -5058,7 +5055,7 @@
 .group-list-item {
   --group-list-item-background: transparent;
   --group-list-item-color: var(--kit-muted-ink-2, #636861);
-  --group-list-item-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item-font-size: 13px;
   --group-list-item-font-weight: 500;
   --group-list-item-line-height: 1.25;
@@ -5110,7 +5107,7 @@
 .group-list-item__item-1 {
   --group-list-item__item-1-background: transparent;
   --group-list-item__item-1-color: var(--kit-primary, #0d23bd);
-  --group-list-item__item-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item__item-1-font-size: 13px;
   --group-list-item__item-1-font-weight: 500;
   --group-list-item__item-1-line-height: 1;
@@ -5161,7 +5158,7 @@
 .group-list-item__item-2 {
   --group-list-item__item-2-background: transparent;
   --group-list-item__item-2-color: var(--kit-ink, #020402);
-  --group-list-item__item-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item__item-2-font-size: 13px;
   --group-list-item__item-2-font-weight: 600;
   --group-list-item__item-2-line-height: 1.25;
@@ -5195,7 +5192,7 @@
 .group-list-item__item-3 {
   --group-list-item__item-3-background: var(--kit-13autsx, #636861);
   --group-list-item__item-3-color: #d1d1d1;
-  --group-list-item__item-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item__item-3-font-size: 12px;
   --group-list-item__item-3-font-weight: 400;
   --group-list-item__item-3-line-height: 1.25;
@@ -5233,7 +5230,7 @@
 .text-h1 {
   --text-h1-background: transparent;
   --text-h1-color: var(--kit-ink, #020402);
-  --text-h1-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-h1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h1-font-size: 32px;
   --text-h1-font-weight: 700;
   --text-h1-line-height: 1.25;
@@ -5269,7 +5266,7 @@
 .text-h2 {
   --text-h2-background: transparent;
   --text-h2-color: var(--kit-ink, #020402);
-  --text-h2-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-h2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h2-font-size: 27px;
   --text-h2-font-weight: 700;
   --text-h2-line-height: 1.25;
@@ -5305,7 +5302,7 @@
 .text-h3 {
   --text-h3-background: transparent;
   --text-h3-color: var(--kit-ink, #020402);
-  --text-h3-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-h3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h3-font-size: 24px;
   --text-h3-font-weight: 700;
   --text-h3-line-height: 1.25;
@@ -5341,7 +5338,7 @@
 .text-h4 {
   --text-h4-background: transparent;
   --text-h4-color: var(--kit-ink, #020402);
-  --text-h4-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-h4-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h4-font-size: 22px;
   --text-h4-font-weight: 700;
   --text-h4-line-height: 1.25;
@@ -5377,7 +5374,7 @@
 .text-lead {
   --text-lead-background: transparent;
   --text-lead-color: var(--kit-muted-ink-2, #636861);
-  --text-lead-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-lead-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-lead-font-size: 16px;
   --text-lead-font-weight: 500;
   --text-lead-line-height: 1.25;
@@ -5413,7 +5410,7 @@
 .text-section-heading {
   --text-section-heading-background: transparent;
   --text-section-heading-color: var(--kit-ink, #020402);
-  --text-section-heading-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-section-heading-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-section-heading-font-size: 18px;
   --text-section-heading-font-weight: 700;
   --text-section-heading-line-height: 1.25;
@@ -5449,7 +5446,7 @@
 .text-body {
   --text-body-background: transparent;
   --text-body-color: var(--kit-ink, #020402);
-  --text-body-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-body-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body-font-size: 15px;
   --text-body-font-weight: 500;
   --text-body-line-height: 1.25;
@@ -5485,7 +5482,7 @@
 .text-body-serif {
   --text-body-serif-background: transparent;
   --text-body-serif-color: var(--kit-ink, #020402);
-  --text-body-serif-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-body-serif-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body-serif-font-size: 15px;
   --text-body-serif-font-weight: 400;
   --text-body-serif-line-height: 1.25;
@@ -5521,7 +5518,7 @@
 .text-small {
   --text-small-background: transparent;
   --text-small-color: var(--kit-ink, #020402);
-  --text-small-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-small-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-small-font-size: 13px;
   --text-small-font-weight: 600;
   --text-small-line-height: 1.25;
@@ -5557,7 +5554,7 @@
 .text-label {
   --text-label-background: transparent;
   --text-label-color: var(--kit-ink, #020402);
-  --text-label-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-label-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-label-font-size: 12px;
   --text-label-font-weight: 600;
   --text-label-line-height: 1;
@@ -5593,7 +5590,7 @@
 .icon-brand-icon {
   --icon-brand-icon-background: transparent;
   --icon-brand-icon-color: var(--kit-muted-ink-2, #636861);
-  --icon-brand-icon-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --icon-brand-icon-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --icon-brand-icon-font-size: 12px;
   --icon-brand-icon-font-weight: 400;
   --icon-brand-icon-line-height: 1.25;
@@ -5629,7 +5626,7 @@
 .label {
   --label-background: transparent;
   --label-color: var(--kit-ink, #020402);
-  --label-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --label-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --label-font-size: 12px;
   --label-font-weight: 500;
   --label-line-height: 1.25;
@@ -5667,7 +5664,7 @@
 .alert-info {
   --alert-info-background: #f2f9fd;
   --alert-info-color: #003b61;
-  --alert-info-font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --alert-info-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --alert-info-font-size: 14px;
   --alert-info-font-weight: 500;
   --alert-info-line-height: 1.25;
@@ -5719,7 +5716,7 @@
 .alert-danger {
   --alert-danger-background: #fef5f8;
   --alert-danger-color: #6b0419;
-  --alert-danger-font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --alert-danger-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --alert-danger-font-size: 14px;
   --alert-danger-font-weight: 500;
   --alert-danger-line-height: 1.25;
@@ -5770,7 +5767,7 @@
 .alert-warning {
   --alert-warning-background: #fcf7f1;
   --alert-warning-color: var(--kit-ink, #020402);
-  --alert-warning-font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --alert-warning-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --alert-warning-font-size: 14px;
   --alert-warning-font-weight: 500;
   --alert-warning-line-height: 1.25;
@@ -5821,7 +5818,7 @@
 .alert-success {
   --alert-success-background: #f5faf3;
   --alert-success-color: var(--kit-success, #006733);
-  --alert-success-font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --alert-success-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --alert-success-font-size: 14px;
   --alert-success-font-weight: 500;
   --alert-success-line-height: 1.25;
@@ -12099,7 +12096,7 @@
 .button-primary {
   --button-primary-background: var(--kit-primary, #0c42de);
   --button-primary-color: var(--kit-field, #ffffff);
-  --button-primary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-primary-font-size: 14px;
   --button-primary-font-weight: 600;
   --button-primary-line-height: 1;
@@ -12151,7 +12148,7 @@
 .button-primary-diasabled {
   --button-primary-diasabled-background: #2a50c00f;
   --button-primary-diasabled-color: var(--kit-ink, #020402);
-  --button-primary-diasabled-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-diasabled-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-primary-diasabled-font-size: 14px;
   --button-primary-diasabled-font-weight: 600;
   --button-primary-diasabled-line-height: 1;
@@ -12203,7 +12200,7 @@
 .button-ghost {
   --button-ghost-background: var(--kit-field, #ffffff);
   --button-ghost-color: var(--kit-ink, #020402);
-  --button-ghost-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-ghost-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 600;
   --button-ghost-line-height: 1.25;
@@ -12256,7 +12253,7 @@
 .button-ghost-dark {
   --button-ghost-dark-background: #ffffff00;
   --button-ghost-dark-color: #ffffff;
-  --button-ghost-dark-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-ghost-dark-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-ghost-dark-font-size: 14px;
   --button-ghost-dark-font-weight: 600;
   --button-ghost-dark-line-height: 1.25;
@@ -12307,7 +12304,7 @@
 .button-secondary {
   --button-secondary-background: var(--kit-mint, #00ab8c);
   --button-secondary-color: var(--kit-ink, #020402);
-  --button-secondary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-secondary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 600;
   --button-secondary-line-height: 1.25;
@@ -12360,7 +12357,7 @@
 .button-no-border {
   --button-no-border-background: transparent;
   --button-no-border-color: var(--kit-primary, #0c42de);
-  --button-no-border-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
   --button-no-border-line-height: 1;
@@ -12411,7 +12408,7 @@
 .button-no-border-danger {
   --button-no-border-danger-background: transparent;
   --button-no-border-danger-color: var(--kit-error, #a7002a);
-  --button-no-border-danger-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-danger-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-no-border-danger-font-size: 14px;
   --button-no-border-danger-font-weight: 600;
   --button-no-border-danger-line-height: 1.25;
@@ -12462,7 +12459,7 @@
 .button-danger {
   --button-danger-background: var(--kit-error, #a7002a);
   --button-danger-color: var(--kit-background, #faf8f1);
-  --button-danger-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-danger-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
@@ -12513,7 +12510,7 @@
 .button-no-border-text {
   --button-no-border-text-background: transparent;
   --button-no-border-text-color: var(--kit-muted-ink-2, #636861);
-  --button-no-border-text-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-text-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-no-border-text-font-size: 14px;
   --button-no-border-text-font-weight: 600;
   --button-no-border-text-line-height: 1.25;
@@ -12564,7 +12561,7 @@
 .button-positive {
   --button-positive-background: var(--kit-green, #006733);
   --button-positive-color: var(--kit-background, #faf8f1);
-  --button-positive-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-positive-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-positive-font-size: 14px;
   --button-positive-font-weight: 600;
   --button-positive-line-height: 1;
@@ -12617,7 +12614,7 @@
 .buttonGroup-article-actions {
   --buttonGroup-article-actions-background: #ffffff00;
   --buttonGroup-article-actions-color: var(--kit-muted-ink-2, #636861);
-  --buttonGroup-article-actions-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions-font-size: 13px;
   --buttonGroup-article-actions-font-weight: 500;
   --buttonGroup-article-actions-line-height: 1.25;
@@ -12663,7 +12660,7 @@
 .buttonGroup-article-actions__body-1 {
   --buttonGroup-article-actions__body-1-background: var(--kit-field, #ffffff);
   --buttonGroup-article-actions__body-1-color: var(--kit-muted-ink-2, #636861);
-  --buttonGroup-article-actions__body-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-1-font-size: 13px;
   --buttonGroup-article-actions__body-1-font-weight: 600;
   --buttonGroup-article-actions__body-1-line-height: 1.25;
@@ -12712,7 +12709,7 @@
 .buttonGroup-article-actions__body-2 {
   --buttonGroup-article-actions__body-2-background: var(--kit-field, #ffffff);
   --buttonGroup-article-actions__body-2-color: var(--kit-muted-ink-2, #636861);
-  --buttonGroup-article-actions__body-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-2-font-size: 13px;
   --buttonGroup-article-actions__body-2-font-weight: 600;
   --buttonGroup-article-actions__body-2-line-height: 1.25;
@@ -12761,7 +12758,7 @@
 .buttonGroup-article-actions__body-3 {
   --buttonGroup-article-actions__body-3-background: var(--kit-field, #ffffff);
   --buttonGroup-article-actions__body-3-color: var(--kit-muted-ink-2, #636861);
-  --buttonGroup-article-actions__body-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-3-font-size: 13px;
   --buttonGroup-article-actions__body-3-font-weight: 600;
   --buttonGroup-article-actions__body-3-line-height: 1.25;
@@ -12812,7 +12809,7 @@
 .badge-active {
   --badge-active-background: var(--kit-primary, #0c42de);
   --badge-active-color: var(--kit-field, #ffffff);
-  --badge-active-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-active-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-active-font-size: 11px;
   --badge-active-font-weight: 600;
   --badge-active-line-height: 1;
@@ -12853,7 +12850,7 @@
 .badge-count {
   --badge-count-background: var(--kit-border, #d7d4cd);
   --badge-count-color: #5f645d;
-  --badge-count-font-family: "Literata", ui-sans-serif, system-ui, sans-serif;
+  --badge-count-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-count-font-size: 11px;
   --badge-count-font-weight: 600;
   --badge-count-line-height: 1;
@@ -12894,7 +12891,7 @@
 .badge-paused {
   --badge-paused-background: var(--kit-muted-ink-2, #636861);
   --badge-paused-color: var(--kit-background, #faf8f1);
-  --badge-paused-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-paused-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-paused-font-size: 11px;
   --badge-paused-font-weight: 600;
   --badge-paused-line-height: 1;
@@ -12935,7 +12932,7 @@
 .badge-ai {
   --badge-ai-background: var(--kit-mint, #00ab8c);
   --badge-ai-color: var(--kit-ink, #020402);
-  --badge-ai-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-ai-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-ai-font-size: 11px;
   --badge-ai-font-weight: 600;
   --badge-ai-line-height: 1;
@@ -12976,7 +12973,7 @@
 .badge-warning {
   --badge-warning-background: #b94d10;
   --badge-warning-color: var(--kit-background, #faf8f1);
-  --badge-warning-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-warning-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-warning-font-size: 11px;
   --badge-warning-font-weight: 600;
   --badge-warning-line-height: 1;
@@ -13017,7 +13014,7 @@
 .badge-success {
   --badge-success-background: var(--kit-green, #006733);
   --badge-success-color: var(--kit-background, #faf8f1);
-  --badge-success-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-success-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-success-font-size: 11px;
   --badge-success-font-weight: 600;
   --badge-success-line-height: 1;
@@ -13058,7 +13055,7 @@
 .badge-error {
   --badge-error-background: var(--kit-error, #a7002a);
   --badge-error-color: var(--kit-background, #faf8f1);
-  --badge-error-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-error-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-error-font-size: 11px;
   --badge-error-font-weight: 600;
   --badge-error-line-height: 1;
@@ -13099,7 +13096,7 @@
 .badge-info {
   --badge-info-background: #3cabfc;
   --badge-info-color: var(--kit-ink, #020402);
-  --badge-info-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-info-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-info-font-size: 11px;
   --badge-info-font-weight: 600;
   --badge-info-line-height: 1;
@@ -13140,7 +13137,7 @@
 .badge-provided {
   --badge-provided-background: var(--kit-green, #006733);
   --badge-provided-color: var(--kit-background, #faf8f1);
-  --badge-provided-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-provided-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-provided-font-size: 11px;
   --badge-provided-font-weight: 600;
   --badge-provided-line-height: 1;
@@ -13181,7 +13178,7 @@
 .badge-optional {
   --badge-optional-background: var(--kit-13autsx, #2c312b);
   --badge-optional-color: var(--kit-background, #faf8f1);
-  --badge-optional-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-optional-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-optional-font-size: 11px;
   --badge-optional-font-weight: 600;
   --badge-optional-line-height: 1;
@@ -13222,7 +13219,7 @@
 .badge-ready-to-open {
   --badge-ready-to-open-background: var(--kit-green, #006733);
   --badge-ready-to-open-color: var(--kit-background, #faf8f1);
-  --badge-ready-to-open-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-ready-to-open-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-ready-to-open-font-size: 11px;
   --badge-ready-to-open-font-weight: 600;
   --badge-ready-to-open-line-height: 1;
@@ -13263,7 +13260,7 @@
 .badge-not-yet-available {
   --badge-not-yet-available-background: var(--kit-border, #d7d4cd);
   --badge-not-yet-available-color: var(--kit-ink, #020402);
-  --badge-not-yet-available-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-not-yet-available-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-not-yet-available-font-size: 11px;
   --badge-not-yet-available-font-weight: 600;
   --badge-not-yet-available-line-height: 1;
@@ -13304,7 +13301,7 @@
 .badge-current-stage-complete {
   --badge-current-stage-complete-background: var(--kit-green, #006733);
   --badge-current-stage-complete-color: var(--kit-background, #faf8f1);
-  --badge-current-stage-complete-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --badge-current-stage-complete-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-current-stage-complete-font-size: 11px;
   --badge-current-stage-complete-font-weight: 600;
   --badge-current-stage-complete-line-height: 1;
@@ -13345,7 +13342,7 @@
 .tag-needs-full-text {
   --tag-needs-full-text-background: #0300641f;
   --tag-needs-full-text-color: #1232c3;
-  --tag-needs-full-text-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tag-needs-full-text-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-needs-full-text-font-size: 11px;
   --tag-needs-full-text-font-weight: 600;
   --tag-needs-full-text-line-height: 1.25;
@@ -13386,7 +13383,7 @@
 .tag-ready-to-review {
   --tag-ready-to-review-background: #3fa73254;
   --tag-ready-to-review-color: var(--kit-ink, #020402);
-  --tag-ready-to-review-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tag-ready-to-review-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-ready-to-review-font-size: 11px;
   --tag-ready-to-review-font-weight: 600;
   --tag-ready-to-review-line-height: 1.25;
@@ -13427,7 +13424,7 @@
 .tag-not-reviewed {
   --tag-not-reviewed-background: #2c312b2e;
   --tag-not-reviewed-color: var(--kit-ink, #020402);
-  --tag-not-reviewed-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tag-not-reviewed-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-not-reviewed-font-size: 11px;
   --tag-not-reviewed-font-weight: 600;
   --tag-not-reviewed-line-height: 1.25;
@@ -13468,7 +13465,7 @@
 .tag-reviewed {
   --tag-reviewed-background: #3fa73254;
   --tag-reviewed-color: var(--kit-ink, #020402);
-  --tag-reviewed-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tag-reviewed-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-reviewed-font-size: 11px;
   --tag-reviewed-font-weight: 600;
   --tag-reviewed-line-height: 1.25;
@@ -13509,7 +13506,7 @@
 .tag-shortlisted {
   --tag-shortlisted-background: #03006414;
   --tag-shortlisted-color: #1130bc;
-  --tag-shortlisted-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tag-shortlisted-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-shortlisted-font-size: 11px;
   --tag-shortlisted-font-weight: 600;
   --tag-shortlisted-line-height: 1.25;
@@ -13550,7 +13547,7 @@
 .tag-approved {
   --tag-approved-background: #03006414;
   --tag-approved-color: #2f5ce7;
-  --tag-approved-font-family: "Literata", ui-sans-serif, system-ui, sans-serif;
+  --tag-approved-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-approved-font-size: 11px;
   --tag-approved-font-weight: 600;
   --tag-approved-line-height: 1.25;
@@ -13591,7 +13588,7 @@
 .tag-excluded {
   --tag-excluded-background: #f25c3c30;
   --tag-excluded-color: var(--kit-ink, #020402);
-  --tag-excluded-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tag-excluded-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-excluded-font-size: 11px;
   --tag-excluded-font-weight: 600;
   --tag-excluded-line-height: 1.25;
@@ -13632,7 +13629,7 @@
 .tag-rejected {
   --tag-rejected-background: #f25c3c30;
   --tag-rejected-color: var(--kit-muted-ink-2, #636861);
-  --tag-rejected-font-family: "Literata", ui-sans-serif, system-ui, sans-serif;
+  --tag-rejected-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-rejected-font-size: 11px;
   --tag-rejected-font-weight: 600;
   --tag-rejected-line-height: 1.25;
@@ -13673,7 +13670,7 @@
 .tag-needs-attention {
   --tag-needs-attention-background: #f56d2738;
   --tag-needs-attention-color: var(--kit-error, #a7002a);
-  --tag-needs-attention-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tag-needs-attention-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-needs-attention-font-size: 11px;
   --tag-needs-attention-font-weight: 600;
   --tag-needs-attention-line-height: 1.25;
@@ -13714,7 +13711,7 @@
 .tag-pending-review {
   --tag-pending-review-background: #f56d2738;
   --tag-pending-review-color: var(--kit-muted-ink-2, #636861);
-  --tag-pending-review-font-family: "Literata", ui-sans-serif, system-ui, sans-serif;
+  --tag-pending-review-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-pending-review-font-size: 11px;
   --tag-pending-review-font-weight: 600;
   --tag-pending-review-line-height: 1.25;
@@ -13757,7 +13754,7 @@
 .tag-mark-reviewed {
   --tag-mark-reviewed-background: #3b8d3e4d;
   --tag-mark-reviewed-color: #015127;
-  --tag-mark-reviewed-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tag-mark-reviewed-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-mark-reviewed-font-size: 11px;
   --tag-mark-reviewed-font-weight: 600;
   --tag-mark-reviewed-line-height: 1.25;
@@ -13798,7 +13795,7 @@
 .card {
   --card-background: var(--kit-surface, #f1eee7);
   --card-color: #000000;
-  --card-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-font-size: 14px;
   --card-font-weight: 500;
   --card-line-height: 1.3;
@@ -13866,7 +13863,7 @@
 .card-disabled {
   --card-disabled-background: #ffffff00;
   --card-disabled-color: var(--kit-ink, #020402);
-  --card-disabled-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --card-disabled-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-disabled-font-size: 14px;
   --card-disabled-font-weight: 500;
   --card-disabled-line-height: 1.3;
@@ -13934,7 +13931,7 @@
 .card-no-border {
   --card-no-border-background: transparent;
   --card-no-border-color: var(--kit-muted-ink-2, #636861);
-  --card-no-border-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-no-border-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-no-border-font-size: 14px;
   --card-no-border-font-weight: 500;
   --card-no-border-line-height: 1.25;
@@ -14000,7 +13997,7 @@
 .card-sign-in-to-pretext {
   --card-sign-in-to-pretext-background: var(--kit-field, #ffffff);
   --card-sign-in-to-pretext-color: var(--kit-ink, #020402);
-  --card-sign-in-to-pretext-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext-font-size: 26px;
   --card-sign-in-to-pretext-font-weight: 500;
   --card-sign-in-to-pretext-line-height: 1.3;
@@ -14067,7 +14064,7 @@
 .card-sign-in-to-pretext__body-1 {
   --card-sign-in-to-pretext__body-1-background: transparent;
   --card-sign-in-to-pretext__body-1-color: var(--kit-13autsx, #2c312b);
-  --card-sign-in-to-pretext__body-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-1-font-size: 12px;
   --card-sign-in-to-pretext__body-1-font-weight: 600;
   --card-sign-in-to-pretext__body-1-line-height: 1;
@@ -14101,7 +14098,7 @@
 .card-sign-in-to-pretext__body-2 {
   --card-sign-in-to-pretext__body-2-background: #ffffff;
   --card-sign-in-to-pretext__body-2-color: var(--kit-muted-ink-2, #636861);
-  --card-sign-in-to-pretext__body-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-2-font-size: 13px;
   --card-sign-in-to-pretext__body-2-font-weight: 600;
   --card-sign-in-to-pretext__body-2-line-height: 1;
@@ -14154,7 +14151,7 @@
 .card-sign-in-to-pretext__body-3 {
   --card-sign-in-to-pretext__body-3-background: transparent;
   --card-sign-in-to-pretext__body-3-color: var(--kit-13autsx, #2c312b);
-  --card-sign-in-to-pretext__body-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-3-font-size: 12px;
   --card-sign-in-to-pretext__body-3-font-weight: 600;
   --card-sign-in-to-pretext__body-3-line-height: 1;
@@ -14188,7 +14185,7 @@
 .card-sign-in-to-pretext__body-4 {
   --card-sign-in-to-pretext__body-4-background: #ffffff;
   --card-sign-in-to-pretext__body-4-color: var(--kit-muted-ink-2, #636861);
-  --card-sign-in-to-pretext__body-4-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-4-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-4-font-size: 13px;
   --card-sign-in-to-pretext__body-4-font-weight: 600;
   --card-sign-in-to-pretext__body-4-line-height: 1;
@@ -14241,7 +14238,7 @@
 .card-sign-in-to-pretext__footer-1 {
   --card-sign-in-to-pretext__footer-1-background: var(--kit-primary, #0c42de);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-field, #ffffff);
-  --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__footer-1-font-size: 14px;
   --card-sign-in-to-pretext__footer-1-font-weight: 600;
   --card-sign-in-to-pretext__footer-1-line-height: 1;
@@ -14291,7 +14288,7 @@
 .card-sign-in-to-pretext__footer-2 {
   --card-sign-in-to-pretext__footer-2-background: transparent;
   --card-sign-in-to-pretext__footer-2-color: var(--kit-primary, #0c42de);
-  --card-sign-in-to-pretext__footer-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__footer-2-font-size: 14px;
   --card-sign-in-to-pretext__footer-2-font-weight: 600;
   --card-sign-in-to-pretext__footer-2-line-height: 1.25;
@@ -14342,7 +14339,7 @@
 .card-border-left-primary {
   --card-border-left-primary-background: #ffffff00;
   --card-border-left-primary-color: var(--kit-muted-ink-2, #636861);
-  --card-border-left-primary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-border-left-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-border-left-primary-font-size: 14px;
   --card-border-left-primary-font-weight: 400;
   --card-border-left-primary-line-height: 1.25;
@@ -14409,7 +14406,7 @@
 .card-border-left-warning {
   --card-border-left-warning-background: #ffffff00;
   --card-border-left-warning-color: var(--kit-muted-ink-2, #636861);
-  --card-border-left-warning-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-border-left-warning-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-border-left-warning-font-size: 14px;
   --card-border-left-warning-font-weight: 400;
   --card-border-left-warning-line-height: 1.25;
@@ -14476,7 +14473,7 @@
 .card-landing-page {
   --card-landing-page-background: var(--kit-a1781737-283f-4995-ae01-540c596bade2, #00343e);
   --card-landing-page-color: var(--kit-background, #faf8f1);
-  --card-landing-page-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-landing-page-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-landing-page-font-size: 25px;
   --card-landing-page-font-weight: 400;
   --card-landing-page-line-height: 1.3;
@@ -14552,7 +14549,7 @@
 .dialog {
   --dialog-background: var(--kit-surface, #f1eee7);
   --dialog-color: var(--kit-ink, #020402);
-  --dialog-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --dialog-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --dialog-font-size: 14px;
   --dialog-font-weight: 500;
   --dialog-line-height: 1.25;
@@ -14594,7 +14591,7 @@
 .menu-dropdown-menu {
   --menu-dropdown-menu-background: var(--kit-surface, #f1eee7);
   --menu-dropdown-menu-color: var(--kit-muted-ink-2, #636861);
-  --menu-dropdown-menu-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --menu-dropdown-menu-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --menu-dropdown-menu-font-size: 13px;
   --menu-dropdown-menu-font-weight: 500;
   --menu-dropdown-menu-line-height: 1.25;
@@ -14640,7 +14637,7 @@
 .input-search {
   --input-search-background: #ffffff;
   --input-search-color: var(--kit-muted-ink-2, #636861);
-  --input-search-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --input-search-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-search-font-size: 13px;
   --input-search-font-weight: 600;
   --input-search-line-height: 1.25;
@@ -14695,7 +14692,7 @@
 .input-enter-you-email-address {
   --input-enter-you-email-address-background: #ffffff;
   --input-enter-you-email-address-color: var(--kit-muted-ink-2, #636861);
-  --input-enter-you-email-address-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --input-enter-you-email-address-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-enter-you-email-address-font-size: 13px;
   --input-enter-you-email-address-font-weight: 600;
   --input-enter-you-email-address-line-height: 1;
@@ -14750,7 +14747,7 @@
 .input-enter-your-password {
   --input-enter-your-password-background: #ffffff;
   --input-enter-your-password-color: var(--kit-muted-ink-2, #636861);
-  --input-enter-your-password-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --input-enter-your-password-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-enter-your-password-font-size: 13px;
   --input-enter-your-password-font-weight: 600;
   --input-enter-your-password-line-height: 1;
@@ -14805,7 +14802,7 @@
 .input-text-field {
   --input-text-field-background: #ffffff;
   --input-text-field-color: var(--kit-ink, #020402);
-  --input-text-field-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --input-text-field-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-text-field-font-size: 13px;
   --input-text-field-font-weight: 600;
   --input-text-field-line-height: 1.25;
@@ -14854,7 +14851,7 @@
 .textarea-enter-your-message {
   --textarea-enter-your-message-background: #ffffff;
   --textarea-enter-your-message-color: var(--kit-muted-ink-2, #636861);
-  --textarea-enter-your-message-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --textarea-enter-your-message-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --textarea-enter-your-message-font-size: 13px;
   --textarea-enter-your-message-font-weight: 600;
   --textarea-enter-your-message-line-height: 1.25;
@@ -14897,7 +14894,7 @@
 .checkbox-primary {
   --checkbox-primary-background: transparent;
   --checkbox-primary-color: var(--kit-muted-ink-2, #636861);
-  --checkbox-primary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --checkbox-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --checkbox-primary-font-size: 13px;
   --checkbox-primary-font-weight: 500;
   --checkbox-primary-line-height: 1.25;
@@ -14945,7 +14942,7 @@
 .select-primary {
   --select-primary-background: #ffffff;
   --select-primary-color: var(--kit-muted-ink-2, #636861);
-  --select-primary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --select-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --select-primary-font-size: 13px;
   --select-primary-font-weight: 500;
   --select-primary-line-height: 1.25;
@@ -14990,7 +14987,7 @@
   outline-offset: 2px;
 }
 .select-primary__positioner { z-index: 100; }
-.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-surface, #f1eee7); color: var(--kit-muted-ink-2, #636861); border: 1px solid var(--kit-border, #d7d4cd); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif); font-size: 13px; font-weight: 500; }
+.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-surface, #f1eee7); color: var(--kit-muted-ink-2, #636861); border: 1px solid var(--kit-border, #d7d4cd); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 500; }
 .select-primary > .select-primary__list { position: absolute; top: calc(100% + 4px); left: 0; }
 .select-primary__item { box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .select-primary__item:hover, .select-primary__item:focus, .select-primary__item[data-highlighted] { background: color-mix(in srgb, var(--kit-muted-ink-2, #636861) 10%, transparent); color: var(--kit-muted-ink-2, #636861); }
@@ -14999,7 +14996,7 @@
 .tabs-primary {
   --tabs-primary-background: #ffffff00;
   --tabs-primary-color: var(--kit-muted-ink-2, #636861);
-  --tabs-primary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --tabs-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tabs-primary-font-size: 13px;
   --tabs-primary-font-weight: 500;
   --tabs-primary-line-height: 2.4;
@@ -15051,7 +15048,7 @@
 .table-primary {
   --table-primary-background: var(--kit-field, #ffffff);
   --table-primary-color: var(--kit-muted-ink-2, #636861);
-  --table-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --table-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --table-primary-font-size: 14px;
   --table-primary-font-weight: 500;
   --table-primary-line-height: 1.25;
@@ -15129,7 +15126,7 @@
 .toast-primary {
   --toast-primary-background: var(--kit-ink, #020402);
   --toast-primary-color: var(--kit-background, #faf8f1);
-  --toast-primary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --toast-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --toast-primary-font-size: 14px;
   --toast-primary-font-weight: 500;
   --toast-primary-line-height: 1.1;
@@ -15173,7 +15170,7 @@
 .panel-primary {
   --panel-primary-background: var(--kit-surface, #f1eee7);
   --panel-primary-color: var(--kit-ink, #020402);
-  --panel-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary-font-size: 21px;
   --panel-primary-font-weight: 400;
   --panel-primary-line-height: 1.25;
@@ -15185,7 +15182,7 @@
   --panel-primary-border-right-width: 1px;
   --panel-primary-border-bottom-width: 1px;
   --panel-primary-shadow: none;
-  --panel-primary-header-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary-header-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary-header-font-weight: 600;
   --panel-primary-header-color: var(--kit-ink, #020402);
   --panel-primary-focus-ring-color: currentColor;
@@ -15241,7 +15238,7 @@
 .panel-primary__header-1 {
   --panel-primary__header-1-background: var(--kit-border, #d7d4cd);
   --panel-primary__header-1-color: #5f645d;
-  --panel-primary__header-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__header-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary__header-1-font-size: 11px;
   --panel-primary__header-1-font-weight: 600;
   --panel-primary__header-1-line-height: 1;
@@ -15280,7 +15277,7 @@
 .panel-primary__body-1 {
   --panel-primary__body-1-background: #acb3ad;
   --panel-primary__body-1-color: #373b3a;
-  --panel-primary__body-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary__body-1-font-size: 13px;
   --panel-primary__body-1-font-weight: 600;
   --panel-primary__body-1-line-height: 1;
@@ -15322,7 +15319,7 @@
 .panel-primary__footer-1 {
   --panel-primary__footer-1-background: var(--kit-primary, #0c42de);
   --panel-primary__footer-1-color: var(--kit-field, #ffffff);
-  --panel-primary__footer-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary__footer-1-font-size: 14px;
   --panel-primary__footer-1-font-weight: 600;
   --panel-primary__footer-1-line-height: 1;
@@ -15372,7 +15369,7 @@
 .panel-primary__hide-1 {
   --panel-primary__hide-1-background: var(--kit-field, #ffffff);
   --panel-primary__hide-1-color: var(--kit-ink, #020402);
-  --panel-primary__hide-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__hide-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary__hide-1-font-size: 14px;
   --panel-primary__hide-1-font-weight: 600;
   --panel-primary__hide-1-line-height: 1.25;
@@ -15428,7 +15425,7 @@
 .panel-workspace-panel {
   --panel-workspace-panel-background: var(--kit-background, #faf8f1);
   --panel-workspace-panel-color: #5e635c;
-  --panel-workspace-panel-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel-font-size: 21px;
   --panel-workspace-panel-font-weight: 400;
   --panel-workspace-panel-line-height: 1.25;
@@ -15495,7 +15492,7 @@
 .panel-workspace-panel__header-1 {
   --panel-workspace-panel__header-1-background: var(--kit-border, #d7d4cd);
   --panel-workspace-panel__header-1-color: #5f645d;
-  --panel-workspace-panel__header-1-font-family: "Literata", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__header-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__header-1-font-size: 11px;
   --panel-workspace-panel__header-1-font-weight: 600;
   --panel-workspace-panel__header-1-line-height: 1;
@@ -15534,7 +15531,7 @@
 .panel-workspace-panel__body-1 {
   --panel-workspace-panel__body-1-background: transparent;
   --panel-workspace-panel__body-1-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-1-font-size: 15px;
   --panel-workspace-panel__body-1-font-weight: 500;
   --panel-workspace-panel__body-1-line-height: 1.25;
@@ -15568,7 +15565,7 @@
 .panel-workspace-panel__body-2 {
   --panel-workspace-panel__body-2-background: #acb3ad;
   --panel-workspace-panel__body-2-color: #373b3a;
-  --panel-workspace-panel__body-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-2-font-size: 13px;
   --panel-workspace-panel__body-2-font-weight: 600;
   --panel-workspace-panel__body-2-line-height: 1;
@@ -15610,7 +15607,7 @@
 .panel-workspace-panel__body-3 {
   --panel-workspace-panel__body-3-background: transparent;
   --panel-workspace-panel__body-3-color: var(--kit-13autsx, #2c312b);
-  --panel-workspace-panel__body-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-3-font-size: 18px;
   --panel-workspace-panel__body-3-font-weight: 700;
   --panel-workspace-panel__body-3-line-height: 1.25;
@@ -15644,7 +15641,7 @@
 .panel-workspace-panel__body-4 {
   --panel-workspace-panel__body-4-background: #929291;
   --panel-workspace-panel__body-4-color: #d4d4d4;
-  --panel-workspace-panel__body-4-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-4-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-4-font-size: 12px;
   --panel-workspace-panel__body-4-font-weight: 400;
   --panel-workspace-panel__body-4-line-height: 1.25;
@@ -15680,7 +15677,7 @@
 .panel-workspace-panel__body-5 {
   --panel-workspace-panel__body-5-background: transparent;
   --panel-workspace-panel__body-5-color: #5e635c;
-  --panel-workspace-panel__body-5-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-5-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5-font-size: 14px;
   --panel-workspace-panel__body-5-font-weight: 400;
   --panel-workspace-panel__body-5-line-height: 1.25;
@@ -15732,7 +15729,7 @@
 .panel-workspace-panel__body-5__item-1 {
   --panel-workspace-panel__body-5__item-1-background: #3fa73254;
   --panel-workspace-panel__body-5__item-1-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-5__item-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-5__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-1-font-size: 11px;
   --panel-workspace-panel__body-5__item-1-font-weight: 600;
   --panel-workspace-panel__body-5__item-1-line-height: 1.25;
@@ -15771,7 +15768,7 @@
 .panel-workspace-panel__body-5__item-2 {
   --panel-workspace-panel__body-5__item-2-background: #f25c3c30;
   --panel-workspace-panel__body-5__item-2-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-5__item-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-5__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-2-font-size: 11px;
   --panel-workspace-panel__body-5__item-2-font-weight: 600;
   --panel-workspace-panel__body-5__item-2-line-height: 1.25;
@@ -15810,7 +15807,7 @@
 .panel-workspace-panel__body-5__item-3 {
   --panel-workspace-panel__body-5__item-3-background: #2c312b2e;
   --panel-workspace-panel__body-5__item-3-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__body-5__item-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-5__item-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-3-font-size: 11px;
   --panel-workspace-panel__body-5__item-3-font-weight: 600;
   --panel-workspace-panel__body-5__item-3-line-height: 1.25;
@@ -15849,7 +15846,7 @@
 .panel-workspace-panel__body-6 {
   --panel-workspace-panel__body-6-background: transparent;
   --panel-workspace-panel__body-6-color: var(--kit-13autsx, #2c312b);
-  --panel-workspace-panel__body-6-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-6-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-6-font-size: 18px;
   --panel-workspace-panel__body-6-font-weight: 700;
   --panel-workspace-panel__body-6-line-height: 1.25;
@@ -15883,7 +15880,7 @@
 .panel-workspace-panel__body-7 {
   --panel-workspace-panel__body-7-background: transparent;
   --panel-workspace-panel__body-7-color: #5e635c;
-  --panel-workspace-panel__body-7-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-7-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-7-font-size: 14px;
   --panel-workspace-panel__body-7-font-weight: 400;
   --panel-workspace-panel__body-7-line-height: 1.25;
@@ -15935,7 +15932,7 @@
 .panel-workspace-panel__body-7__item-1 {
   --panel-workspace-panel__body-7__item-1-background: #03006414;
   --panel-workspace-panel__body-7__item-1-color: #2f5ce7;
-  --panel-workspace-panel__body-7__item-1-font-family: "Literata", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-7__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-7__item-1-font-size: 11px;
   --panel-workspace-panel__body-7__item-1-font-weight: 600;
   --panel-workspace-panel__body-7__item-1-line-height: 1.25;
@@ -15974,7 +15971,7 @@
 .panel-workspace-panel__body-7__item-2 {
   --panel-workspace-panel__body-7__item-2-background: #f25c3c30;
   --panel-workspace-panel__body-7__item-2-color: var(--kit-muted-ink-2, #636861);
-  --panel-workspace-panel__body-7__item-2-font-family: "Literata", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-7__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-7__item-2-font-size: 11px;
   --panel-workspace-panel__body-7__item-2-font-weight: 600;
   --panel-workspace-panel__body-7__item-2-line-height: 1.25;
@@ -16013,7 +16010,7 @@
 .panel-workspace-panel__body-7__item-3 {
   --panel-workspace-panel__body-7__item-3-background: #f56d2738;
   --panel-workspace-panel__body-7__item-3-color: var(--kit-muted-ink-2, #636861);
-  --panel-workspace-panel__body-7__item-3-font-family: "Literata", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-7__item-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-7__item-3-font-size: 11px;
   --panel-workspace-panel__body-7__item-3-font-weight: 600;
   --panel-workspace-panel__body-7__item-3-line-height: 1.25;
@@ -16054,7 +16051,7 @@
 .panel-workspace-panel__body-8 {
   --panel-workspace-panel__body-8-background: #929291;
   --panel-workspace-panel__body-8-color: #d4d4d4;
-  --panel-workspace-panel__body-8-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-8-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-8-font-size: 12px;
   --panel-workspace-panel__body-8-font-weight: 400;
   --panel-workspace-panel__body-8-line-height: 1.25;
@@ -16090,7 +16087,7 @@
 .panel-workspace-panel__body-9 {
   --panel-workspace-panel__body-9-background: transparent;
   --panel-workspace-panel__body-9-color: var(--kit-13autsx, #2c312b);
-  --panel-workspace-panel__body-9-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-9-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-9-font-size: 18px;
   --panel-workspace-panel__body-9-font-weight: 700;
   --panel-workspace-panel__body-9-line-height: 1.25;
@@ -16124,7 +16121,7 @@
 .panel-workspace-panel__body-10 {
   --panel-workspace-panel__body-10-background: var(--kit-surface, #f1eee7);
   --panel-workspace-panel__body-10-color: #000000;
-  --panel-workspace-panel__body-10-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-10-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-10-font-size: 14px;
   --panel-workspace-panel__body-10-font-weight: 500;
   --panel-workspace-panel__body-10-line-height: 1.3;
@@ -16190,7 +16187,7 @@
 .panel-workspace-panel__body-11 {
   --panel-workspace-panel__body-11-background: var(--kit-surface, #f1eee7);
   --panel-workspace-panel__body-11-color: #000000;
-  --panel-workspace-panel__body-11-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-11-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-11-font-size: 14px;
   --panel-workspace-panel__body-11-font-weight: 500;
   --panel-workspace-panel__body-11-line-height: 1.3;
@@ -16256,7 +16253,7 @@
 .panel-workspace-panel__footer-1 {
   --panel-workspace-panel__footer-1-background: var(--kit-field, #ffffff);
   --panel-workspace-panel__footer-1-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__footer-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 600;
   --panel-workspace-panel__footer-1-line-height: 1.25;
@@ -16309,7 +16306,7 @@
 .panel-workspace-panel__footer-2 {
   --panel-workspace-panel__footer-2-background: var(--kit-primary, #0c42de);
   --panel-workspace-panel__footer-2-color: var(--kit-field, #ffffff);
-  --panel-workspace-panel__footer-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__footer-2-font-size: 14px;
   --panel-workspace-panel__footer-2-font-weight: 600;
   --panel-workspace-panel__footer-2-line-height: 1;
@@ -16361,7 +16358,7 @@
 .panel-workspace-panel__hide-1 {
   --panel-workspace-panel__hide-1-background: var(--kit-field, #ffffff);
   --panel-workspace-panel__hide-1-color: var(--kit-ink, #020402);
-  --panel-workspace-panel__hide-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__hide-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 600;
   --panel-workspace-panel__hide-1-line-height: 1.25;
@@ -16417,7 +16414,7 @@
 .progress-primary {
   --progress-primary-background: #acb3ad;
   --progress-primary-color: #373b3a;
-  --progress-primary-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --progress-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --progress-primary-font-size: 13px;
   --progress-primary-font-weight: 600;
   --progress-primary-line-height: 1;
@@ -16461,7 +16458,7 @@
 .link {
   --link-background: transparent;
   --link-color: var(--kit-primary, #0c42de);
-  --link-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --link-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --link-font-size: 14px;
   --link-font-weight: 600;
   --link-line-height: 1.25;
@@ -16512,7 +16509,7 @@
 .link-on-dark {
   --link-on-dark-background: transparent;
   --link-on-dark-color: var(--kit-field, #ffffff);
-  --link-on-dark-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --link-on-dark-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --link-on-dark-font-size: 14px;
   --link-on-dark-font-weight: 600;
   --link-on-dark-line-height: 1.25;
@@ -16563,7 +16560,7 @@
 .skeleton-primary {
   --skeleton-primary-background: var(--kit-border, #d7d4cd);
   --skeleton-primary-color: var(--kit-border, #d7d4cd);
-  --skeleton-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --skeleton-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --skeleton-primary-font-size: 12px;
   --skeleton-primary-font-weight: 400;
   --skeleton-primary-line-height: 1.15;
@@ -16601,7 +16598,7 @@
 .navbar-primary {
   --navbar-primary-background: var(--kit-primary, #0c42de);
   --navbar-primary-color: var(--kit-background, #faf8f1);
-  --navbar-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary-font-size: 12px;
   --navbar-primary-font-weight: 400;
   --navbar-primary-line-height: 1.25;
@@ -16655,7 +16652,7 @@
 .navbar-primary__header-1 {
   --navbar-primary__header-1-background: transparent;
   --navbar-primary__header-1-color: #172033;
-  --navbar-primary__header-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__header-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__header-1-font-size: 12px;
   --navbar-primary__header-1-font-weight: 400;
   --navbar-primary__header-1-line-height: 1.25;
@@ -16691,7 +16688,7 @@
 .navbar-primary__body-1 {
   --navbar-primary__body-1-background: transparent;
   --navbar-primary__body-1-color: var(--kit-field, #ffffff);
-  --navbar-primary__body-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-1-font-size: 14px;
   --navbar-primary__body-1-font-weight: 600;
   --navbar-primary__body-1-line-height: 1.25;
@@ -16740,7 +16737,7 @@
 .navbar-primary__body-2 {
   --navbar-primary__body-2-background: transparent;
   --navbar-primary__body-2-color: var(--kit-field, #ffffff);
-  --navbar-primary__body-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-2-font-size: 14px;
   --navbar-primary__body-2-font-weight: 600;
   --navbar-primary__body-2-line-height: 1.25;
@@ -16789,7 +16786,7 @@
 .navbar-primary__body-3 {
   --navbar-primary__body-3-background: transparent;
   --navbar-primary__body-3-color: var(--kit-field, #ffffff);
-  --navbar-primary__body-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-3-font-size: 14px;
   --navbar-primary__body-3-font-weight: 600;
   --navbar-primary__body-3-line-height: 1.25;
@@ -16838,7 +16835,7 @@
 .navbar-primary__footer-1 {
   --navbar-primary__footer-1-background: #ffffff00;
   --navbar-primary__footer-1-color: #ffffff;
-  --navbar-primary__footer-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-1-font-size: 14px;
   --navbar-primary__footer-1-font-weight: 600;
   --navbar-primary__footer-1-line-height: 1.25;
@@ -16889,7 +16886,7 @@
 .navbar-primary__footer-2 {
   --navbar-primary__footer-2-background: transparent;
   --navbar-primary__footer-2-color: var(--kit-field, #ffffff);
-  --navbar-primary__footer-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-2-font-size: 14px;
   --navbar-primary__footer-2-font-weight: 600;
   --navbar-primary__footer-2-line-height: 1.25;
@@ -16938,7 +16935,7 @@
 .navbar-primary__footer-3 {
   --navbar-primary__footer-3-background: #486dca;
   --navbar-primary__footer-3-color: var(--kit-background, #faf8f1);
-  --navbar-primary__footer-3-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-3-font-size: 15px;
   --navbar-primary__footer-3-font-weight: 600;
   --navbar-primary__footer-3-line-height: 1.25;
@@ -16977,7 +16974,7 @@
 .tooltip-primary {
   --tooltip-primary-background: #000001;
   --tooltip-primary-color: var(--kit-background, #faf8f1);
-  --tooltip-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --tooltip-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tooltip-primary-font-size: 12px;
   --tooltip-primary-font-weight: 500;
   --tooltip-primary-line-height: 1;
@@ -17015,7 +17012,7 @@
 .divider {
   --divider-background: #929291;
   --divider-color: #d4d4d4;
-  --divider-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --divider-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --divider-font-size: 12px;
   --divider-font-weight: 400;
   --divider-line-height: 1.25;
@@ -17053,7 +17050,7 @@
 .avatar-primary {
   --avatar-primary-background: #486dca;
   --avatar-primary-color: var(--kit-background, #faf8f1);
-  --avatar-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --avatar-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --avatar-primary-font-size: 15px;
   --avatar-primary-font-weight: 600;
   --avatar-primary-line-height: 1.25;
@@ -17092,7 +17089,7 @@
 .accordion-primary {
   --accordion-primary-background: var(--kit-background, #faf8f1);
   --accordion-primary-color: var(--kit-muted-ink-2, #636861);
-  --accordion-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --accordion-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --accordion-primary-font-size: 13px;
   --accordion-primary-font-weight: 500;
   --accordion-primary-line-height: 1.35;
@@ -17155,7 +17152,7 @@
 .accordion-primary__body-1 {
   --accordion-primary__body-1-background: transparent;
   --accordion-primary__body-1-color: var(--kit-ink, #020402);
-  --accordion-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --accordion-primary__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --accordion-primary__body-1-font-size: 13px;
   --accordion-primary__body-1-font-weight: 500;
   --accordion-primary__body-1-line-height: 1.25;
@@ -17191,7 +17188,7 @@
 .upload-files {
   --upload-files-background: #ffffff;
   --upload-files-color: var(--kit-ink, #020402);
-  --upload-files-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --upload-files-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --upload-files-font-size: 13px;
   --upload-files-font-weight: 500;
   --upload-files-line-height: 1.25;
@@ -17233,7 +17230,7 @@
 .group-list-item {
   --group-list-item-background: transparent;
   --group-list-item-color: var(--kit-muted-ink-2, #636861);
-  --group-list-item-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item-font-size: 13px;
   --group-list-item-font-weight: 500;
   --group-list-item-line-height: 1.25;
@@ -17285,7 +17282,7 @@
 .group-list-item__item-1 {
   --group-list-item__item-1-background: transparent;
   --group-list-item__item-1-color: var(--kit-primary, #0c42de);
-  --group-list-item__item-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item__item-1-font-size: 13px;
   --group-list-item__item-1-font-weight: 500;
   --group-list-item__item-1-line-height: 1;
@@ -17336,7 +17333,7 @@
 .group-list-item__item-2 {
   --group-list-item__item-2-background: transparent;
   --group-list-item__item-2-color: var(--kit-13autsx, #2c312b);
-  --group-list-item__item-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item__item-2-font-size: 13px;
   --group-list-item__item-2-font-weight: 600;
   --group-list-item__item-2-line-height: 1.25;
@@ -17370,7 +17367,7 @@
 .group-list-item__item-3 {
   --group-list-item__item-3-background: var(--kit-13autsx, #2c312b);
   --group-list-item__item-3-color: #c0bebd;
-  --group-list-item__item-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item__item-3-font-size: 12px;
   --group-list-item__item-3-font-weight: 400;
   --group-list-item__item-3-line-height: 1.25;
@@ -17408,7 +17405,7 @@
 .group-footer {
   --group-footer-background: var(--kit-ink, #020402);
   --group-footer-color: var(--kit-ink, #020402);
-  --group-footer-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-footer-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-footer-font-size: 14px;
   --group-footer-font-weight: 400;
   --group-footer-line-height: 1.25;
@@ -17462,7 +17459,7 @@
 .group-footer__item-1 {
   --group-footer__item-1-background: transparent;
   --group-footer__item-1-color: var(--kit-background, #faf8f1);
-  --group-footer__item-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-footer__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-footer__item-1-font-size: 15px;
   --group-footer__item-1-font-weight: 500;
   --group-footer__item-1-line-height: 1.25;
@@ -17498,7 +17495,7 @@
 .group-footer__item-2 {
   --group-footer__item-2-background: transparent;
   --group-footer__item-2-color: var(--kit-background, #faf8f1);
-  --group-footer__item-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-footer__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-footer__item-2-font-size: 15px;
   --group-footer__item-2-font-weight: 600;
   --group-footer__item-2-line-height: 1.25;
@@ -17536,7 +17533,7 @@
 .text-h1 {
   --text-h1-background: transparent;
   --text-h1-color: var(--kit-13autsx, #2c312b);
-  --text-h1-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-h1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h1-font-size: 32px;
   --text-h1-font-weight: 700;
   --text-h1-line-height: 1.25;
@@ -17572,7 +17569,7 @@
 .text-h2 {
   --text-h2-background: transparent;
   --text-h2-color: var(--kit-13autsx, #2c312b);
-  --text-h2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --text-h2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h2-font-size: 27px;
   --text-h2-font-weight: 700;
   --text-h2-line-height: 1.25;
@@ -17608,7 +17605,7 @@
 .text-h3 {
   --text-h3-background: transparent;
   --text-h3-color: var(--kit-13autsx, #2c312b);
-  --text-h3-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-h3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h3-font-size: 24px;
   --text-h3-font-weight: 700;
   --text-h3-line-height: 1.25;
@@ -17644,7 +17641,7 @@
 .text-h4 {
   --text-h4-background: transparent;
   --text-h4-color: var(--kit-13autsx, #2c312b);
-  --text-h4-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-h4-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h4-font-size: 22px;
   --text-h4-font-weight: 700;
   --text-h4-line-height: 1.25;
@@ -17680,7 +17677,7 @@
 .text-lead {
   --text-lead-background: transparent;
   --text-lead-color: var(--kit-muted-ink, #2c312b);
-  --text-lead-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-lead-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-lead-font-size: 16px;
   --text-lead-font-weight: 500;
   --text-lead-line-height: 1.25;
@@ -17716,7 +17713,7 @@
 .text-section-heading {
   --text-section-heading-background: transparent;
   --text-section-heading-color: var(--kit-13autsx, #2c312b);
-  --text-section-heading-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-section-heading-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-section-heading-font-size: 18px;
   --text-section-heading-font-weight: 700;
   --text-section-heading-line-height: 1.25;
@@ -17752,7 +17749,7 @@
 .text-body {
   --text-body-background: transparent;
   --text-body-color: var(--kit-ink, #020402);
-  --text-body-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-body-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body-font-size: 15px;
   --text-body-font-weight: 500;
   --text-body-line-height: 1.25;
@@ -17788,7 +17785,7 @@
 .text-footer-text {
   --text-footer-text-background: transparent;
   --text-footer-text-color: var(--kit-background, #faf8f1);
-  --text-footer-text-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-footer-text-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-footer-text-font-size: 15px;
   --text-footer-text-font-weight: 500;
   --text-footer-text-line-height: 1.25;
@@ -17824,7 +17821,7 @@
 .text-body-serif {
   --text-body-serif-background: transparent;
   --text-body-serif-color: var(--kit-ink, #020402);
-  --text-body-serif-font-family: var(--kit-font-f1384uro, "Literata", ui-sans-serif, system-ui, sans-serif);
+  --text-body-serif-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body-serif-font-size: 15px;
   --text-body-serif-font-weight: 400;
   --text-body-serif-line-height: 1.25;
@@ -17860,7 +17857,7 @@
 .text-small {
   --text-small-background: transparent;
   --text-small-color: var(--kit-13autsx, #2c312b);
-  --text-small-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-small-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-small-font-size: 13px;
   --text-small-font-weight: 600;
   --text-small-line-height: 1.25;
@@ -17896,7 +17893,7 @@
 .text-label {
   --text-label-background: transparent;
   --text-label-color: var(--kit-13autsx, #2c312b);
-  --text-label-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-label-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-label-font-size: 12px;
   --text-label-font-weight: 600;
   --text-label-line-height: 1;
@@ -17932,7 +17929,7 @@
 .text-anitold {
   --text-anitold-background: transparent;
   --text-anitold-color: var(--kit-ink, #020402);
-  --text-anitold-font-family: var(--kit-font-f6qba4g, "Anitold", ui-sans-serif, system-ui, sans-serif);
+  --text-anitold-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-anitold-font-size: 62px;
   --text-anitold-font-weight: 500;
   --text-anitold-line-height: 1.25;
@@ -17968,7 +17965,7 @@
 .icon-brand-icon {
   --icon-brand-icon-background: transparent;
   --icon-brand-icon-color: var(--kit-muted-ink-2, #636861);
-  --icon-brand-icon-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
+  --icon-brand-icon-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --icon-brand-icon-font-size: 12px;
   --icon-brand-icon-font-weight: 400;
   --icon-brand-icon-line-height: 1.25;
@@ -18004,7 +18001,7 @@
 .icon-large {
   --icon-large-background: transparent;
   --icon-large-color: var(--kit-ink, #020402);
-  --icon-large-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --icon-large-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --icon-large-font-size: 41px;
   --icon-large-font-weight: 400;
   --icon-large-line-height: 1.25;
@@ -18042,7 +18039,7 @@
 .label {
   --label-background: transparent;
   --label-color: var(--kit-ink, #020402);
-  --label-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --label-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --label-font-size: 12px;
   --label-font-weight: 500;
   --label-line-height: 1.25;
