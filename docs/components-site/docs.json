@@ -153,7 +153,14 @@
           "framer/text-link-+-icon",
           "framer/value-features-4",
           "framer/value-features-5---split-feature-with-accordion",
-          "framer/value-features-9"
+          "framer/value-features-9",
+          "framer/simple-video",
+          "framer/simple-video-overrides",
+          "framer/audience-list-(cms)",
+          "framer/audience-grid",
+          "framer/hbo-max-video-player",
+          "framer/video-player",
+          "framer/video-section"
         ]
       }
     ]

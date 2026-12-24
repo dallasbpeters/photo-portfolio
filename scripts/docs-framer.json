@@ -42,7 +42,9 @@
     "logo-switcher-overrides": ["Branding/LogoSwitcherOverrides.tsx"],
     "smarttoggle-switch": ["SmarttoggleSwitch.tsx"],
     "animated-gradient": ["AnimatedGradient.tsx"],
-    "tab": ["Pretext/Tab.tsx"]
+    "tab": ["Pretext/Tab.tsx"],
+    "simple-video": ["Video_Content/SimpleVideo.tsx"],
+    "simple-video-overrides": ["Video_Content/SimpleVideoOverrides.tsx"]
   },
   "canvas": {
     "banner": "iaH7mE7WZ",
@@ -97,7 +99,12 @@
     "text-link-+-icon": "ehVPuG9vA",
     "value-features-4": "ilToYPZ5j",
     "value-features-5---split-feature-with-accordion": "OPyEAQLcC",
-    "value-features-9": "AK8v3cb1H"
+    "value-features-9": "AK8v3cb1H",
+    "audience-list-(cms)": "VjOKhhr6b",
+    "audience-grid": "ZlVT9PopG",
+    "hbo-max-video-player": "zzCDvmp5V",
+    "video-player": "uiuOkgKiz",
+    "video-section": "t1XMI8dQT"
   },
   "canvasSkip": {
     "WTZsjXgkP": "Features",
