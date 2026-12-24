@@ -2,7 +2,7 @@ import { Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import {
   type ClientDeck,
   STATIONERY_KINDS,
@@ -13,7 +13,10 @@ import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
 import { StudioPreview } from "../../boards/studio/StudioPreview";
 import { useBrandPicture } from "../../boards/studio/useBrandPicture";
 import type { BrandKit } from "../../services/brandKitService";
-import { clientBrandsApi } from "../../services/clientBrandsApi";
+import {
+  brandSharingApi,
+  clientBrandsApi,
+} from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { CanvasDesignTiles, type Opened, useCopies } from "./CanvasDesigns";
@@ -62,6 +65,7 @@ export function StationerySection({
   kit: BrandKit;
 }) {
   const { confirm } = useConfirm();
+  const { mutate: mutateCache } = useSWRConfig();
   const [open, setOpen] = useState<Draft | null>(null);
   const [filling, setFilling] = useState<Opened | null>(null);
   const copies = useCopies(kit.id);
@@ -129,6 +133,28 @@ export function StationerySection({
       await mutate();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not delete it");
+    }
+  };
+
+  const removeDeck = async (deck: ClientDeck) => {
+    const ok = await confirm({
+      confirmLabel: "Remove",
+      description:
+        "Clients can no longer start copies from this design. Existing client copies are hidden while it is removed. The canvas board stays in your workspace.",
+      destructive: true,
+      title: `Remove "${deck.name}" from the client page?`,
+    });
+    if (!ok) {
+      return;
+    }
+    try {
+      await brandSharingApi.removeDeck(kit.id, deck.id);
+      await mutateCache(["client-home", kit.id]);
+      toast.success("Removed from the client page");
+    } catch (e) {
+      toast.error(
+        e instanceof Error ? e.message : "Could not remove the design"
+      );
     }
   };
 
@@ -239,6 +265,7 @@ export function StationerySection({
           designer={designer}
           kitId={kit.id}
           onOpen={setFilling}
+          onRemoveDeck={designer ? removeDeck : undefined}
         />
         <MadeTiles kit={kit} own={!designer} />
         <TileItems

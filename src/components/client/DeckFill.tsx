@@ -6,6 +6,7 @@ import {
   type DeckCopy,
   MAX_STATIONERY_NAME,
 } from "../../../config/clientBrand";
+import { withAllTextOpen } from "../../../config/visitorText";
 import { deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import { RichTextField } from "../../boards/richText/RichTextField";
@@ -57,7 +58,7 @@ export function DeckFill({
   const [busy, setBusy] = useState(false);
   const [at, setAt] = useState(0);
 
-  const design = useMemo(() => data?.items ?? [], [data]);
+  const design = useMemo(() => withAllTextOpen(data?.items ?? []), [data]);
   const items = useMemo(() => withWords(design, words), [design, words]);
   const slides = useMemo(() => deckSlides(items), [items]);
   const groups = useMemo(() => visitorFields(design, []), [design]);

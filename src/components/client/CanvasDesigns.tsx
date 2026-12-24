@@ -152,10 +152,12 @@ function CopyTile({
 function DesignTile({
   deck,
   designer,
+  onRemove,
   onOpen,
 }: {
   deck: ClientDeck;
   designer: boolean;
+  onRemove?: (deck: ClientDeck) => Promise<void>;
   onOpen: (opened: Opened) => void;
 }) {
   const navigate = useNavigate();
@@ -183,6 +185,17 @@ function DesignTile({
         <Button onClick={() => onOpen({ deck })} size="sm" type="button">
           Fill in
         </Button>
+        {onRemove ? (
+          <Button
+            aria-label={`Remove ${deck.name} from the client page`}
+            onClick={() => void onRemove(deck)}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <Trash2 size={14} />
+          </Button>
+        ) : null}
       </div>
     </li>
   );
@@ -203,8 +216,11 @@ export function CanvasDesignTiles({
   decks,
   designer,
   kitId,
+  onRemoveDeck,
   onOpen,
-}: CanvasProps) {
+}: CanvasProps & {
+  onRemoveDeck?: (deck: ClientDeck) => Promise<void>;
+}) {
   const { mine, remove } = useFilledCopies(kitId, decks);
   return (
     <>
@@ -214,6 +230,7 @@ export function CanvasDesignTiles({
           designer={designer}
           key={deck.id}
           onOpen={onOpen}
+          onRemove={onRemoveDeck}
         />
       ))}
       {mine.map(({ copy, deck }) => (

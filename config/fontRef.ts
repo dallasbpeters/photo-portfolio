@@ -52,19 +52,19 @@ export const isFontFamilyName = (value: unknown): value is string =>
 
 export const fontRefId = (ref: FontRef): string => {
   if (ref.source === "app") {
-    return `App:${ref.fontId ?? ""}`;
+    return `p:${ref.fontId ?? ""}`;
   }
   if (ref.source === "google") {
-    return `Google:${ref.family}`;
+    return `g:${ref.family}`;
   }
   if (ref.source === "fontshare") {
-    return `Fontshare:${ref.slug}:${ref.family}`;
+    return `f:${ref.slug}:${ref.family}`;
   }
   if (ref.source === "upload") {
     const [, store, path] = (ref.url ?? "").match(UPLOAD_URL) ?? [];
-    return `Upload:${store}/${path}:${ref.family}`;
+    return `u:${store}/${path}:${ref.family}`;
   }
-  return `Adobe:${ref.kitId}:${ref.family}`;
+  return `a:${ref.kitId}:${ref.family}`;
 };
 
 const QUOTED_FAMILY = /^"([^"]+)"/;
@@ -87,30 +87,39 @@ export const parseFontRef = (value: unknown): FontRef | null => {
   if (typeof value !== "string") {
     return null;
   }
-  if (value.startsWith("Google:")) {
-    const family = value.slice(2);
+  const after = (...prefixes: string[]): string | null => {
+    const prefix = prefixes.find((one) => value.startsWith(one));
+    return prefix ? value.slice(prefix.length) : null;
+  };
+  const google = after("g:", "Google:");
+  if (google !== null) {
+    const family = google;
     return isFontFamilyName(family)
       ? { family, kitId: null, source: "google" }
       : null;
   }
-  if (value.startsWith("Adobe:")) {
-    const [, kitId, family] = value.split(":");
+  const adobe = after("a:", "Adobe:");
+  if (adobe !== null) {
+    const [kitId, family] = adobe.split(":");
     return isAdobeKitId(kitId) && isFontFamilyName(family)
       ? { family, kitId, source: "adobe" }
       : null;
   }
-  if (value.startsWith("App:")) {
-    return appFontRef(value.slice(2));
+  const app = after("p:", "App:");
+  if (app !== null) {
+    return appFontRef(app);
   }
-  if (value.startsWith("Fonshare:")) {
-    const [, slug, family] = value.split(":");
+  const fontshare = after("f:", "Fontshare:", "Fonshare:");
+  if (fontshare !== null) {
+    const [slug, family] = fontshare.split(":");
     const validSlug = typeof slug === "string" && SLUG.test(slug);
     return validSlug && isFontFamilyName(family)
       ? { family, kitId: null, slug, source: "fontshare" }
       : null;
   }
-  if (value.startsWith("Upload:")) {
-    const rest = value.slice(2);
+  const upload = after("u:", "Upload:");
+  if (upload !== null) {
+    const rest = upload;
     const cut = rest.lastIndexOf(":");
     const [, store, path] = rest.slice(0, cut).match(UPLOAD_CSS) ?? [];
     const family = rest.slice(cut + 1);
