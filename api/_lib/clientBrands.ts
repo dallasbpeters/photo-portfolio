@@ -94,6 +94,20 @@ const logoAction = async (
   return await act(sqlOf, kitId, user, body);
 };
 
+/** Saves or deletes a card or letterhead, once the kit is theirs to open. */
+const stationeryAction = async (
+  db: Db,
+  user: Session,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  if (!(await mayOpen(db, user, text(body.kitId)))) {
+    return NOT_SHARED;
+  }
+  const act =
+    body.action === "portal.stationerySave" ? saveStationery : deleteStationery;
+  return await act(db, user, body);
+};
+
 /** A share of the kit, or of the brand it is a sub-brand of. */
 const sharedWith = (userId: string) =>
   and(
@@ -484,14 +498,7 @@ const answerFor = async (
     body.action === "portal.stationerySave" ||
     body.action === "portal.stationeryDelete"
   ) {
-    if (!(await mayOpen(db, user, text(body.kitId)))) {
-      return NOT_SHARED;
-    }
-    const act =
-      body.action === "portal.stationerySave"
-        ? saveStationery
-        : deleteStationery;
-    return await act(db, user, body);
+    return await stationeryAction(db, user, body);
   }
   if (
     body.action === "portal.copySave" ||
