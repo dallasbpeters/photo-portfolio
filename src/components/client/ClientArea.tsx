@@ -408,11 +408,13 @@ function DeliverablesSection({
         />
       ) : null}
       {kit && selectedId === "made" ? (
-        <MadeSection key={kit.id} kit={kit} own={own} />
+        <MadeSection decks={brand.decks} key={kit.id} kit={kit} own={own} />
       ) : null}
       {kit && selectedId === "stationery" ? (
         <StationerySection
-          decks={brand.decks.filter((deck) => deck.kind !== "slides")}
+          decks={brand.decks.filter(
+            (deck) => deck.kind === "card" || deck.kind === "letterhead"
+          )}
           designer={!own}
           key={kit.id}
           kit={kit}

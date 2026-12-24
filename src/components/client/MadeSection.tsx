@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
-import type { ClientDeck } from "../../../config/clientBrand.js";
+import type { ClientDeck, DeckCopy } from "../../../config/clientBrand.js";
 import {
   deliverableKey,
   isSlideDeliverable,
@@ -20,6 +20,8 @@ import { fetchGuidePart } from "../../services/guideReader";
 import { boardsApi, readPageError } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import { PageLoader } from "../ui/PageLoader";
+import { useCopies } from "./CanvasDesigns";
+import { DeckFill } from "./DeckFill";
 import { DeliverableComments } from "./DeliverableComments";
 import { DeliverableDownload } from "./DeliverableDownload";
 
@@ -52,17 +54,24 @@ export const hasMade = (kit: BrandKit | undefined): boolean =>
   madeOf(kit, false).length > 0;
 
 export function MadeSection({
+  decks = [],
   kit,
   own,
   stationery = false,
 }: {
+  decks?: ClientDeck[];
   kit: BrandKit;
   own: boolean;
   /** The cards and letterheads from the canvas, shown with the stationery. */
   stationery?: boolean;
 }) {
   const { mutate } = useSWRConfig();
+  const copies = useCopies(kit.id);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [filling, setFilling] = useState<{
+    copy?: DeckCopy;
+    deck: ClientDeck;
+  } | null>(null);
   const picked = madeOf(kit, stationery);
   const { error, has, live } = useLiveDeliverables(
     { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
@@ -74,6 +83,17 @@ export function MadeSection({
   if (!has) {
     // In the stationery tab there is more to show; say nothing.
     return stationery ? null : <p className="client-portal__note">None yet.</p>;
+  }
+  if (filling) {
+    return (
+      <DeckFill
+        copy={filling.copy}
+        deck={filling.deck}
+        kitId={kit.id}
+        onClose={() => setFilling(null)}
+        onSaved={() => copies.mutate()}
+      />
+    );
   }
   const remove = async (boardId: string, itemId: string, label: string) => {
     const key = deliverableKey({ boardId, itemId });
@@ -102,6 +122,30 @@ export function MadeSection({
       <DeliverableGroups
         actions={(one) => (
           <>
+            {own
+              ? (() => {
+                  const deck = decks.find(
+                    (candidate) =>
+                      candidate.kind === "deliverable" &&
+                      candidate.frameId === one.itemId
+                  );
+                  if (!deck) {
+                    return null;
+                  }
+                  const copy = copies.data?.find(
+                    (candidate) => candidate.deckId === deck.id
+                  );
+                  return (
+                    <Button
+                      onClick={() => setFilling({ copy, deck })}
+                      size="xs"
+                      type="button"
+                    >
+                      Fill in
+                    </Button>
+                  );
+                })()
+              : null}
             <DeliverableDownload one={one} />
             {own ? null : (
               <Button

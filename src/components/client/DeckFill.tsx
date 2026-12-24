@@ -24,9 +24,13 @@ import "./DeckFill.css";
 
 const KIND_NAMES: Record<ClientDeck["kind"], string> = {
   card: "Business card",
+  deliverable: "Deliverable",
   letterhead: "Letterhead",
   slides: "Slides",
 };
+
+const deckLabelOf = (deck: ClientDeck): string =>
+  deck.kind === "deliverable" ? deck.name : KIND_NAMES[deck.kind];
 
 /**
  * A design made on the canvas, with someone's own words in it: each slide or
@@ -87,7 +91,7 @@ export function DeckFill({
     [components, design]
   );
   const slide = slides[Math.min(at, slides.length - 1)];
-  const label = KIND_NAMES[deck.kind];
+  const label = deckLabelOf(deck);
 
   if (error) {
     return <p className="client-portal__note">It couldn't be loaded.</p>;

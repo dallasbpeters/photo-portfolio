@@ -41,19 +41,30 @@ const syncCanvasDeck = async (
   kitId: string,
   boardId: string,
   frameId: string,
-  label: string | null
+  label: string | null,
+  isFrame: boolean
 ): Promise<void> => {
   const current = await brandSharingApi.load(kitId);
   const existing = current.decks.find(
     (deck) => deck.boardId === boardId && deck.frameId === frameId
   );
-  if (label && isSlideDeliverable({ label })) {
+  if (label && isFrame && isSlideDeliverable({ label })) {
     await brandSharingApi.addDeck(kitId, boardId, label, "slides", frameId);
     return;
   }
   const kind = stationeryKind(label);
-  if (kind && label) {
+  if (kind && label && isFrame) {
     await brandSharingApi.addDeck(kitId, boardId, label, kind, frameId);
+    return;
+  }
+  if (label && isFrame) {
+    await brandSharingApi.addDeck(
+      kitId,
+      boardId,
+      label,
+      "deliverable",
+      frameId
+    );
     return;
   }
   if (existing) {
@@ -99,7 +110,13 @@ export function FrameKitDeliverable({ item }: { item: BoardItem }) {
       await mutate(["kit", kit.id], saved, { revalidate: false });
       await mutate((k) => Array.isArray(k) && k[0] === "brand-kits");
       try {
-        await syncCanvasDeck(kit.id, boardId, item.id, label);
+        await syncCanvasDeck(
+          kit.id,
+          boardId,
+          item.id,
+          label,
+          item.kind === "frame"
+        );
         await mutate(["client-home", kit.id]);
       } catch (error) {
         toast.error(
