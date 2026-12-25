@@ -284,6 +284,9 @@ function DesignTile({
 }) {
   const navigate = useNavigate();
   const [canvasId, setCanvasId] = useState(deck.boardId ?? boards[0]?.id ?? "");
+  const pairedBack = deck.pairedDeckId
+    ? decks.find((candidate) => candidate.id === deck.pairedDeckId)
+    : undefined;
   const open = () =>
     designer && deck.boardId
       ? navigate(canvasLink(deck.boardId))
@@ -291,7 +294,20 @@ function DesignTile({
   return (
     <li className="stationery-tile">
       <button className="client-portal__tile" onClick={open} type="button">
-        <DeckThumb deckId={deck.id} />
+        {pairedBack ? (
+          <span className="deck-fill__paired-thumbs">
+            <span className="deck-fill__paired-side">
+              <DeckThumb deckId={deck.id} />
+              <span>Front</span>
+            </span>
+            <span className="deck-fill__paired-side">
+              <DeckThumb deckId={pairedBack.id} />
+              <span>Back</span>
+            </span>
+          </span>
+        ) : (
+          <DeckThumb deckId={deck.id} />
+        )}
         <span>{deck.name}</span>
       </button>
       <div className="deck-fill__tile-actions">
@@ -415,11 +431,9 @@ export function CanvasDesignTiles({
     designer ? ["boards-for-canvas-design"] : null,
     () => boardsApi.list()
   );
-  const primaryDecks = designer
-    ? decks
-    : decks.filter(
-        (deck) => !decks.some((front) => front.pairedDeckId === deck.id)
-      );
+  const primaryDecks = decks.filter(
+    (deck) => !decks.some((front) => front.pairedDeckId === deck.id)
+  );
   const { mine, remove } = useFilledCopies(kitId, primaryDecks);
   return (
     <>
@@ -427,7 +441,7 @@ export function CanvasDesignTiles({
         <DesignTile
           boards={boards}
           deck={deck}
-          decks={primaryDecks}
+          decks={decks}
           designer={designer}
           key={deck.id}
           onDesign={onDesign}
