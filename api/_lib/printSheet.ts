@@ -87,7 +87,25 @@ export const setPrintBoxes = async (
  * services that only serve a site's own pages, Adobe Fonts among them,
  * serve this one too.
  */
-export const renderSheetPdf = async (
+export const renderSheetPdf = (
+  html: string,
+  origin: string,
+  spec: SheetSpec
+): Promise<Uint8Array> => oneAtATime(() => printSheet(html, origin, spec));
+
+/**
+ * One instance answers several requests at once, and each Chromium needs
+ * most of its memory: two at a time ran it out, and both crashed. Prints
+ * wait their turn instead.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+export const oneAtATime = <T>(job: () => Promise<T>): Promise<T> => {
+  const run = queue.then(job, job);
+  queue = run.catch(() => undefined);
+  return run;
+};
+
+const printSheet = async (
   html: string,
   origin: string,
   spec: SheetSpec

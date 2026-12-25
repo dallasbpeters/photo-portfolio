@@ -10,9 +10,9 @@ import "./KitSyncSettings.css";
 
 /**
  * "Sync to this Mac": each person's own choice, in the desktop app only.
- * Off until turned on; then the folder (picked in Finder) and the kits
- * (all of them, or the ones ticked). Kept on this Mac, not on the site, so
- * everyone using the app sets their own.
+ * Off until turned on; then the kits (all of them, or the ones ticked) and
+ * the folder, opened or changed in Finder. Its path is not shown. Kept on
+ * this Mac, not on the site, so everyone using the app sets their own.
  */
 export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
   const settings = useKitSyncSettings();
@@ -38,52 +38,26 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
     });
   };
 
+  const reveal = (...path: string[]) => {
+    sync.reveal(...path).catch(() => undefined);
+  };
+
   return (
-    <Accordion aria-labelledby="kit-sync-title" title="Sync Brand Kits">
+    <Accordion aria-labelledby="kit-sync-title" title="Sync brand kits">
       <label className="kit-sync__switch" htmlFor={`${uid}-on`}>
         <Checkbox
           checked={settings.enabled}
           id={`${uid}-on`}
           onChange={(e) => set({ enabled: e.target.checked })}
         />
-        <span>
-          <strong className="kit-sync__title" id="kit-sync-title">
-            Sync brand kits
-          </strong>
-        </span>
+        <strong className="kit-sync__title" id="kit-sync-title">
+          Sync to this Mac
+        </strong>
       </label>
       {settings.enabled ? (
         <>
-          <div className="kit-sync__row">
-            <Button
-              onClick={() => {
-                chooseFolder().catch((e: unknown) => {
-                  toast.error(
-                    e instanceof Error
-                      ? `Couldn't open the folder picker: ${e.message}`
-                      : "Couldn't open the folder picker."
-                  );
-                });
-              }}
-              size="xs"
-              type="button"
-              variant="outline"
-            >
-              Change folder…
-            </Button>
-            <Button
-              onClick={() => {
-                sync.reveal().catch(() => undefined);
-              }}
-              size="xs"
-              type="button"
-              variant="outline"
-            >
-              Show in Finder
-            </Button>
-          </div>
           <fieldset className="kit-sync__kits">
-            <legend className="kit-sync__legend">Kits to sync</legend>
+            <legend className="kit-sync__legend">Kits</legend>
             <label className="kit-sync__kit" htmlFor={`${uid}-all`}>
               <Checkbox
                 checked={settings.kits === "all"}
@@ -113,25 +87,47 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
                   </label>
                 ))}
           </fieldset>
-          {sync.parts ? (
-            <p className="kit-sync__shared">
-              Sounds in {settings.folder}/ {SHARED_FOLDER}/Sounds t.{" "}
+          {sync.parts ? null : (
+            <p className="kit-sync__note">
+              Update the desktop app to sync canvas deliverables.
+            </p>
+          )}
+          <div className="kit-sync__row">
+            <Button
+              onClick={() => {
+                chooseFolder().catch((e: unknown) => {
+                  toast.error(
+                    e instanceof Error
+                      ? `Couldn't open the folder picker: ${e.message}`
+                      : "Couldn't open the folder picker."
+                  );
+                });
+              }}
+              size="xs"
+              type="button"
+              variant="ghost"
+            >
+              Change folder…
+            </Button>
+            {sync.parts ? (
               <Button
-                onClick={() => {
-                  sync.reveal(SHARED_FOLDER, "Sounds").catch(() => undefined);
-                }}
+                onClick={() => reveal(SHARED_FOLDER, "Sounds")}
                 size="xs"
                 type="button"
                 variant="outline"
               >
-                Show
+                Shared sounds
               </Button>
-            </p>
-          ) : (
-            <p className="kit-sync__shared">
-              Update the desktop app to sync canvas deliverables.
-            </p>
-          )}
+            ) : null}
+            <Button
+              onClick={() => reveal()}
+              size="xs"
+              type="button"
+              variant="outline"
+            >
+              Show in Finder
+            </Button>
+          </div>
         </>
       ) : null}
     </Accordion>

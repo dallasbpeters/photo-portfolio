@@ -28,7 +28,11 @@ const PRINTABLE = /business\s*card|letterhead|stationery/i;
 
 interface DeliverableRecord {
   canvasBoardId?: string;
-  exports: Record<string, { sha: string; source: string }>;
+  /**
+   * `design` fingerprints what the file was made from, so an unchanged
+   * frame is not printed again on every pass.
+   */
+  exports: Record<string, { design?: string; sha: string; source: string }>;
   imports: Record<string, { boardId: string; sha: string }>;
 }
 
@@ -87,6 +91,20 @@ const shaOf = async (blob: Blob): Promise<string> => {
 };
 
 const sourceKey = (boardId: string, itemId: string) => `${boardId}:${itemId}`;
+
+/** What an item's file is made from: the item, and a frame's layers. */
+const designOf = (item: BoardItem, board: Board): Promise<string> =>
+  shaOf(
+    new Blob([
+      JSON.stringify({
+        item,
+        layers:
+          item.kind === "frame"
+            ? layersFor({ frame: item, items: board.items ?? [] })
+            : null,
+      }),
+    ])
+  );
 
 const allSources = (
   deliverables: readonly KitDeliverable[],
@@ -275,10 +293,19 @@ const exportOne = async (
     return {};
   }
   try {
+    const exportSource = sourceKey(source.boardId, item.id);
+    const design = await designOf(item, board);
+    // Unchanged since its file was written, and the file is untouched: the
+    // print server is not asked to print it again.
+    const same = Object.entries(record.exports).find(
+      ([, entry]) => entry.source === exportSource && entry.design === design
+    );
+    if (same && localByName.get(same[0])?.sha === same[1].sha) {
+      return {};
+    }
     const { blob, extension } = await exportItem(item, board, source.label);
     const name = `${safeName(source.label)}-${safeName(item.body || item.id).slice(0, 48)}.${extension}`;
     const nextSha = await shaOf(blob);
-    const exportSource = sourceKey(source.boardId, item.id);
     const previous =
       record.exports[name] ??
       Object.values(record.exports).find(
@@ -289,11 +316,15 @@ const exportOne = async (
       return {};
     }
     if (previous?.sha === nextSha) {
+      if (record.exports[name] === previous) {
+        record.exports[name] = { ...previous, design };
+      }
       return {};
     }
     const base64 = await base64Of(blob);
     const writtenSha = await parts.write(folder, PART, name, base64);
     record.exports[name] = {
+      design,
       sha: writtenSha,
       source: exportSource,
     };

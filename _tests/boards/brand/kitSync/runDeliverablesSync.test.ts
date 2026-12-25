@@ -8,7 +8,10 @@ import type { BrandKit } from "../../../../services/brandKitService";
 
 const state = vi.hoisted(() => ({
   boards: [] as { id: string }[],
+  deliverables: [] as { boardId: string; itemId: string; label: string }[],
+  frameBody: "Front",
   imported: [] as (string | undefined)[],
+  printed: 0,
 }));
 
 vi.mock("../../../../components/client/makeCanvasDesign", () => ({
@@ -36,7 +39,21 @@ vi.mock("../../../../services/portfolioService", async (real) => {
 });
 vi.mock("../../../../services/brandKitService", () => ({
   brandKitsApi: {
-    get: () => Promise.resolve({ resolvedDoc: { deliverables: [] } }),
+    get: () =>
+      Promise.resolve({ resolvedDoc: { deliverables: state.deliverables } }),
+  },
+}));
+vi.mock("../../../../services/socialPostService", () => ({
+  readPostBoard: () =>
+    Promise.resolve({
+      id: "cards",
+      items: [{ body: state.frameBody, id: "f1", kind: "frame" }],
+    }),
+}));
+vi.mock("../../../../boards/creative/exportPrint", () => ({
+  exportPrintPdf: () => {
+    state.printed += 1;
+    return Promise.resolve({ blob: new Blob([`pdf ${state.printed}`]) });
   },
 }));
 vi.mock("../../../../services/clientBrandsApi", () => ({
@@ -72,6 +89,9 @@ const folderWith = (manifest: unknown) => {
 
 beforeEach(() => {
   state.boards = [];
+  state.deliverables = [];
+  state.frameBody = "Front";
+  state.printed = 0;
   state.imported = [];
 });
 
@@ -101,4 +121,42 @@ it("keeps adding to the folder's canvas while it is there", async () => {
   });
   await runDeliverablesSync(sync, kit);
   expect(state.imported).toEqual(["canvas"]);
+});
+
+/** A Deliverables folder that keeps what the sync writes, across passes. */
+const livingFolder = () => {
+  const files = new Map<string, string>();
+  let manifest: unknown = null;
+  return {
+    parts: {
+      list: () =>
+        Promise.resolve({
+          files: [...files].map(([name, sha]) => ({ name, sha })),
+          manifest,
+        }),
+      read: () => Promise.resolve(""),
+      saveManifest: (_folder: string, _part: string, record: unknown) => {
+        manifest = structuredClone(record);
+        return Promise.resolve();
+      },
+      write: (_folder: string, _part: string, name: string) => {
+        const sha = `sha-${files.size}-${name}`;
+        files.set(name, sha);
+        return Promise.resolve(sha);
+      },
+    },
+  } as unknown as KitSyncBridge;
+};
+
+it("prints a card once, and again only after it changes", async () => {
+  state.deliverables = [
+    { boardId: "cards", itemId: "f1", label: "Business card" },
+  ];
+  const sync = livingFolder();
+  await runDeliverablesSync(sync, kit);
+  await runDeliverablesSync(sync, kit);
+  expect(state.printed).toBe(1);
+  state.frameBody = "Front, new phone number";
+  await runDeliverablesSync(sync, kit);
+  expect(state.printed).toBe(2);
 });

@@ -11,13 +11,8 @@
 .kit-sync__switch {
   display: flex;
   gap: var(--space-3, 0.5rem);
-  align-items: flex-start;
+  align-items: center;
   cursor: pointer;
-}
-
-.kit-sync__switch > span:last-child {
-  display: grid;
-  gap: var(--space-1, 0.125rem);
 }
 
 .kit-sync__title {
@@ -26,24 +21,18 @@
 
 .kit-sync__note,
 .kit-sync__legend {
+  margin: 0;
   font-size: 0.8125rem;
   color: var(--muted-foreground);
 }
 
+/* Actions at the right edge. */
 .kit-sync__row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3, 0.5rem);
   align-items: center;
-}
-
-.kit-sync__folder {
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.8125rem;
-  white-space: nowrap;
+  justify-content: flex-end;
 }
 
 .kit-sync__kits {
@@ -67,11 +56,4 @@
   align-items: center;
   font-size: 0.875rem;
   cursor: pointer;
-}
-
-/* The All Kits Sounds folder: tracks for every kit. */
-.kit-sync__shared {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
 }

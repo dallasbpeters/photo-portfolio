@@ -8,7 +8,7 @@ import type { BrandKit } from "../../../../services/brandKitService";
 
 /**
  * Kit sync is each person's choice: off until they turn it on, then their
- * folder and their kits. The desktop app is a fake that keeps the settings.
+ * kits and their folder. The folder's path is never shown. The desktop app is a fake that keeps the settings.
  */
 
 const KITS = [
@@ -24,8 +24,10 @@ const fakeApp = () => {
   };
   const listeners = new Set<(s: KitSyncSettings) => void>();
   const changes: unknown[] = [];
+  const picked: string[] = [];
   const sync = {
     chooseFolder: () => {
+      picked.push("folder");
       settings = { ...settings, folder: "/Users/me/Dropbox/Kits" };
       for (const l of listeners) {
         l(settings);
@@ -48,13 +50,23 @@ const fakeApp = () => {
     settings: () => Promise.resolve(settings),
   };
   window.photosDesktop = { kitSync: sync } as unknown as PhotosDesktop;
-  return { changes };
+  return { changes, picked };
 };
 
 afterEach(() => {
   window.photosDesktop = undefined;
   document.body.replaceChildren();
 });
+
+/** Opens the panel's accordion, closed by default. */
+const open = async (host: HTMLElement) => {
+  await vi.waitFor(() => expect(host.textContent).toContain("Sync brand kits"));
+  const header = [...host.querySelectorAll("button")].find((b) =>
+    b.textContent?.includes("Sync brand kits")
+  ) as Element;
+  await userEvent.click(header);
+  await vi.waitFor(() => expect(host.querySelector("input")).not.toBeNull());
+};
 
 const mount = () => {
   const host = document.createElement("div");
@@ -68,33 +80,30 @@ it("shows nothing outside the desktop app", () => {
   expect(host.textContent).toBe("");
 });
 
-it("is off until turned on, then shows the folder and the kits", async () => {
+it("is off until turned on, then shows the kits but not the path", async () => {
   fakeApp();
   const host = mount();
-  await vi.waitFor(() =>
-    expect(host.textContent).toContain("Sync brand kits to this Mac")
-  );
-  expect(host.textContent).not.toContain("/Users/me/Brand Kits");
+  await open(host);
+  expect(host.textContent).toContain("Sync to this Mac");
+  expect(host.textContent).not.toContain("All kits");
   await userEvent.click(host.querySelector("input[type=checkbox]") as Element);
-  await vi.waitFor(() =>
-    expect(host.textContent).toContain("/Users/me/Brand Kits")
-  );
-  expect(host.textContent).toContain("All kits");
+  await vi.waitFor(() => expect(host.textContent).toContain("All kits"));
+  expect(host.textContent).toContain("Show in Finder");
+  expect(host.textContent).not.toContain("/Users/me");
 });
 
 it("changes the folder through Finder, and picks kits one by one", async () => {
-  const { changes } = fakeApp();
+  const { changes, picked } = fakeApp();
   const host = mount();
-  await vi.waitFor(() => expect(host.querySelector("input")).not.toBeNull());
+  await open(host);
   await userEvent.click(host.querySelector("input[type=checkbox]") as Element);
   await vi.waitFor(() => expect(host.textContent).toContain("Change folder"));
   const button = [...host.querySelectorAll("button")].find((b) =>
     b.textContent?.includes("Change folder")
   ) as Element;
   await userEvent.click(button);
-  await vi.waitFor(() =>
-    expect(host.textContent).toContain("/Users/me/Dropbox/Kits")
-  );
+  await vi.waitFor(() => expect(picked).toEqual(["folder"]));
+  expect(host.textContent).not.toContain("/Users/me");
   // Untick "All kits": every kit listed, each ticked; untick Beta.
   const boxes = () => [...host.querySelectorAll("input[type=checkbox]")];
   await userEvent.click(boxes()[1] as Element);

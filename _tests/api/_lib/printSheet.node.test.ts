@@ -1,6 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import {
+  oneAtATime,
   setPrintBoxes,
   sheetSize,
   sheetSpecFrom,
@@ -43,5 +44,33 @@ describe("print sheet", () => {
       x: 18,
       y: 18,
     });
+  });
+});
+
+describe("oneAtATime", () => {
+  it("runs one print at a time, and a failed one does not stop the next", async () => {
+    let running = 0;
+    let most = 0;
+    const job = (fail: boolean) => async () => {
+      running += 1;
+      most = Math.max(most, running);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      running -= 1;
+      if (fail) {
+        throw new Error("crashed");
+      }
+      return "pdf";
+    };
+    const results = await Promise.allSettled([
+      oneAtATime(job(false)),
+      oneAtATime(job(true)),
+      oneAtATime(job(false)),
+    ]);
+    expect(most).toBe(1);
+    expect(results.map((r) => r.status)).toEqual([
+      "fulfilled",
+      "rejected",
+      "fulfilled",
+    ]);
   });
 });
