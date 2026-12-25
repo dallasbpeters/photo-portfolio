@@ -13,6 +13,7 @@ import {
   brandSharingApi,
   clientBrandsApi,
 } from "../../../services/clientBrandsApi";
+import { boardsApi } from "../../../services/portfolioService";
 import { readPostBoard } from "../../../services/socialPostService";
 import type { Board, BoardItem } from "../../../types";
 import { exportPrintPdf } from "../../creative/exportPrint";
@@ -209,7 +210,8 @@ const importLocalPdfs = async (
       continue;
     }
     try {
-      // biome-ignore lint/performance/noAwaitInLoops: keep one PDF at a time while its pages upload
+      // biome-ignore lint/performance/noAwaitInLoops: one PDF at a time; the canvas check runs once per pass
+      await forgetDeletedCanvas(record);
       const content = await parts.read(folder, PART, file.name);
       const bytes = Uint8Array.from(atob(content), (character) =>
         character.charCodeAt(0)
@@ -230,6 +232,24 @@ const importLocalPdfs = async (
     }
   }
   return { failed, lines };
+};
+
+/**
+ * The folder's canvas may have been deleted on the web. Imports into it
+ * would then fail on every pass, so it is forgotten and the next import
+ * starts a new canvas. Checked once per pass; a failed list keeps it.
+ */
+const checkedCanvas = new WeakSet<DeliverableRecord>();
+const forgetDeletedCanvas = async (record: DeliverableRecord) => {
+  const id = record.canvasBoardId;
+  if (!id || checkedCanvas.has(record)) {
+    return;
+  }
+  checkedCanvas.add(record);
+  const boards = await boardsApi.list().catch(() => null);
+  if (boards && !boards.some((board) => board.id === id)) {
+    record.canvasBoardId = undefined;
+  }
 };
 
 const itemsFor = (source: LocalDeliverable, board: Board): BoardItem[] => {
