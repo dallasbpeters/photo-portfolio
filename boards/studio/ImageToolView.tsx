@@ -1,17 +1,15 @@
 import type { IconSvgElement } from "@hugeicons/react";
-import {
-  Add01Icon,
-  BookOpen01Icon,
-  CssFile01Icon,
-  Image01Icon,
-  LayoutTemplateIcon,
-  PaintBucketIcon,
-  Png01Icon,
-  RefreshIcon,
-  ShuffleIcon,
-  Svg01Icon,
-  Tick02Icon,
-} from "@hugeicons-pro/core-stroke-sharp";
+import Add01Icon from "@hugeicons-pro/core-stroke-sharp/Add01Icon";
+import BookOpen01Icon from "@hugeicons-pro/core-stroke-sharp/BookOpen01Icon";
+import CssFile01Icon from "@hugeicons-pro/core-stroke-sharp/CssFile01Icon";
+import Image01Icon from "@hugeicons-pro/core-stroke-sharp/Image01Icon";
+import LayoutTemplateIcon from "@hugeicons-pro/core-stroke-sharp/LayoutTemplateIcon";
+import PaintBucketIcon from "@hugeicons-pro/core-stroke-sharp/PaintBucketIcon";
+import Png01Icon from "@hugeicons-pro/core-stroke-sharp/Png01Icon";
+import RefreshIcon from "@hugeicons-pro/core-stroke-sharp/RefreshIcon";
+import ShuffleIcon from "@hugeicons-pro/core-stroke-sharp/ShuffleIcon";
+import Svg01Icon from "@hugeicons-pro/core-stroke-sharp/Svg01Icon";
+import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAddGuidePage } from "../brand/FrameGuidePage";

@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Link02Icon } from "@hugeicons-pro/core-solid-standard";
+import Link02Icon from "@hugeicons-pro/core-solid-standard/Link02Icon";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { BoardItem } from "../types";

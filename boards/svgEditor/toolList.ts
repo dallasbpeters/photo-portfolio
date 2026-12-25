@@ -1,17 +1,15 @@
 import type { IconSvgElement } from "@hugeicons/react";
-import {
-  AlignSelectionIcon,
-  EaseCurveControlPointsIcon,
-  OvalIcon,
-  PenTool01Icon,
-  SquareIcon,
-  TextFontIcon,
-} from "@hugeicons-pro/core-stroke-sharp";
+import AlignSelectionIcon from "@hugeicons-pro/core-stroke-sharp/AlignSelectionIcon";
 import ColorPickerIcon from "@hugeicons-pro/core-stroke-sharp/ColorPickerIcon";
+import EaseCurveControlPointsIcon from "@hugeicons-pro/core-stroke-sharp/EaseCurveControlPointsIcon";
 import HexagonIcon from "@hugeicons-pro/core-stroke-sharp/HexagonIcon";
 import LinerIcon from "@hugeicons-pro/core-stroke-sharp/LinerIcon";
+import OvalIcon from "@hugeicons-pro/core-stroke-sharp/OvalIcon";
 import PenLineIcon from "@hugeicons-pro/core-stroke-sharp/PenLineIcon";
+import PenTool01Icon from "@hugeicons-pro/core-stroke-sharp/PenTool01Icon";
+import SquareIcon from "@hugeicons-pro/core-stroke-sharp/SquareIcon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
+import TextFontIcon from "@hugeicons-pro/core-stroke-sharp/TextFontIcon";
 import TriangleIcon from "@hugeicons-pro/core-stroke-sharp/TriangleIcon";
 import type { ToolName } from "./tools";
 

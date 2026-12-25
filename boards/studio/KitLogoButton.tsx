@@ -1,8 +1,6 @@
-import {
-  BookmarkAdd01Icon,
-  CloudIcon,
-  StarIcon,
-} from "@hugeicons-pro/core-stroke-sharp";
+import BookmarkAdd01Icon from "@hugeicons-pro/core-stroke-sharp/BookmarkAdd01Icon";
+import CloudIcon from "@hugeicons-pro/core-stroke-sharp/CloudIcon";
+import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { type LogoEntry, MAX_LOGOS } from "../../config/brandKit";

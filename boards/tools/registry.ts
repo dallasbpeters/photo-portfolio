@@ -12,20 +12,18 @@
  * a search returns two things.
  */
 
-import {
-  AiImageEditIcon,
-  AiImageIcon,
-  AiScanTextIcon,
-  BackgroundIcon,
-  CropIcon,
-  FlipHorizontalIcon,
-  ImageUpscaleIcon,
-  PaintBoardIcon,
-  PaintBrush01Icon,
-  PenTool01Icon,
-  RotateLeft01Icon,
-  RotateRight01Icon,
-} from "@hugeicons-pro/core-stroke-sharp";
+import AiImageEditIcon from "@hugeicons-pro/core-stroke-sharp/AiImageEditIcon";
+import AiImageIcon from "@hugeicons-pro/core-stroke-sharp/AiImageIcon";
+import AiScanTextIcon from "@hugeicons-pro/core-stroke-sharp/AiScanTextIcon";
+import BackgroundIcon from "@hugeicons-pro/core-stroke-sharp/BackgroundIcon";
+import CropIcon from "@hugeicons-pro/core-stroke-sharp/CropIcon";
+import FlipHorizontalIcon from "@hugeicons-pro/core-stroke-sharp/FlipHorizontalIcon";
+import ImageUpscaleIcon from "@hugeicons-pro/core-stroke-sharp/ImageUpscaleIcon";
+import PaintBoardIcon from "@hugeicons-pro/core-stroke-sharp/PaintBoardIcon";
+import PaintBrush01Icon from "@hugeicons-pro/core-stroke-sharp/PaintBrush01Icon";
+import PenTool01Icon from "@hugeicons-pro/core-stroke-sharp/PenTool01Icon";
+import RotateLeft01Icon from "@hugeicons-pro/core-stroke-sharp/RotateLeft01Icon";
+import RotateRight01Icon from "@hugeicons-pro/core-stroke-sharp/RotateRight01Icon";
 import type { BoardItemKind } from "../../types";
 import type { SettingDef, Tool, ToolGroup, ToolIcon } from "./types";
 

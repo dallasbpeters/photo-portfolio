@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { TradeMarkIcon } from "@hugeicons-pro/core-solid-standard";
+import TradeMarkIcon from "@hugeicons-pro/core-solid-standard/TradeMarkIcon";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";

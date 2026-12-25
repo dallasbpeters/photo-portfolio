@@ -1,4 +1,4 @@
-import { BookmarkAdd01Icon } from "@hugeicons-pro/core-stroke-sharp";
+import BookmarkAdd01Icon from "@hugeicons-pro/core-stroke-sharp/BookmarkAdd01Icon";
 import Copy01Icon from "@hugeicons-pro/core-stroke-standard/Copy01Icon";
 import { useState } from "react";
 import { toast } from "sonner";

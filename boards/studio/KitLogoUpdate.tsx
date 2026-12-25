@@ -1,4 +1,4 @@
-import { Refresh01Icon } from "@hugeicons-pro/core-stroke-sharp";
+import Refresh01Icon from "@hugeicons-pro/core-stroke-sharp/Refresh01Icon";
 import { useState } from "react";
 import { toast } from "sonner";
 import { OptionSelect } from "../../components/ui/option-select";

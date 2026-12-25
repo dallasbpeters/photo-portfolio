@@ -37,12 +37,11 @@ import { asksForWords, blockedReason, toolsForKind } from "./tools/registry";
 import type { Tool } from "./tools/types";
 import "./BoardToolBar.css";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Link04Icon, ToolsIcon } from "@hugeicons-pro/core-stroke-sharp";
-import {
-  BrowserIcon,
-  FourFinger03Icon,
-  PaintBoardIcon,
-} from "@hugeicons-pro/core-stroke-standard";
+import Link04Icon from "@hugeicons-pro/core-stroke-sharp/Link04Icon";
+import ToolsIcon from "@hugeicons-pro/core-stroke-sharp/ToolsIcon";
+import BrowserIcon from "@hugeicons-pro/core-stroke-standard/BrowserIcon";
+import FourFinger03Icon from "@hugeicons-pro/core-stroke-standard/FourFinger03Icon";
+import PaintBoardIcon from "@hugeicons-pro/core-stroke-standard/PaintBoardIcon";
 import { uprightChrome } from "./geometry/uprightChrome";
 import { ImageLinkButton } from "./ImageLinkButton";
 
