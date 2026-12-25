@@ -54,19 +54,11 @@ export default function RootLayout({
       lang="en"
     >
       <body>
-        <Script id="theme-before-paint" strategy="beforeInteractive">
-          {`"use strict";
-(() => {
-  try {
-    const saved = localStorage.getItem("theme");
-    const choice = saved === "dark" || saved === "light" ? saved : "system";
-    const dark = choice === "dark" || (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.classList.toggle("dark", dark);
-  } catch {
-    // Storage access is optional; CSS keeps the page usable without it.
-  }
-})();`}
-        </Script>
+        <Script
+          id="theme-before-paint"
+          src="/theme-before-paint.js"
+          strategy="beforeInteractive"
+        />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>
