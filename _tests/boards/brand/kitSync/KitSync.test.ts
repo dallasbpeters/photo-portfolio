@@ -23,6 +23,10 @@ vi.mock("../../../../boards/brand/kitSync/runKitSync", () => ({
 vi.mock("../../../../boards/brand/kitSync/runSoundSync", () => ({
   runSoundSync: calls.sounds,
 }));
+// Deliverables sync on their own too; nothing to copy in these cases.
+vi.mock("../../../../boards/brand/kitSync/runDeliverablesSync", () => ({
+  runDeliverablesSync: () => Promise.resolve([]),
+}));
 
 const { syncKit } = await import("../../../../boards/brand/kitSync/KitSync");
 const { PartSyncError } = await import(

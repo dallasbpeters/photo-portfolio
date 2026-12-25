@@ -8,7 +8,8 @@
   "components/admin/DailyChallengePanel.tsx": 731,
   "components/admin/ReviewConceptElementFields.tsx": 721,
   "config/conceptStyle.ts": 902,
-  "config/reviewConcept.ts": 708,
+  "config/conceptTable.ts": 604,
+  "config/reviewConcept.ts": 718,
   "editor/presets.ts": 1316,
   "services/portfolioService.ts": 1623
 }
