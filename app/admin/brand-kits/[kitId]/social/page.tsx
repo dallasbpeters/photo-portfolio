@@ -1,15 +1,22 @@
-"use client";
+import type { Metadata } from "next";
+import { SocialPosts } from "../../../../_routes/clientPages";
+import { ShareCardBody, shareMetadata } from "../../../../_routes/shareCard";
 
-import dynamic from "next/dynamic";
+interface Props {
+  params: Promise<{ kitId: string }>;
+}
 
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/SocialPostsPage").then(
-      (module) => module.SocialPostsPage
-    ),
-  { ssr: false }
-);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { kitId } = await params;
+  return shareMetadata(`/admin/brand-kits/${kitId}/social`);
+}
 
-export default function Page() {
-  return <RoutePage />;
+export default async function Page({ params }: Props) {
+  const { kitId } = await params;
+  return (
+    <>
+      <ShareCardBody path={`/admin/brand-kits/${kitId}/social`} />
+      <SocialPosts />
+    </>
+  );
 }

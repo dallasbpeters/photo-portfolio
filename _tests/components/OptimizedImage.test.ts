@@ -1,24 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { OPTIMIZER_HOSTS } from "../../components/OptimizedImage";
-import vercelConfig from "../../vercel.json?raw";
+import { OPTIMIZER_REMOTE_HOSTS } from "../../config/imageOptimizer";
 
 /**
- * The client's list of optimizable hosts and vercel.json's must match exactly.
+ * The client's list of optimizable hosts and the optimizer's must match exactly.
  *
- * A host missing from vercel.json is rewritten to /_vercel/image and refused
+ * A host missing from the optimizer's list is rewritten to /_vercel/image and refused
  * with a 400 — a broken picture on the live site only. A host missing from the
  * client list is merely served unoptimized. Either drift is a bug, and only one
  * of them is visible in development.
  */
 describe("OPTIMIZER_HOSTS", () => {
-  it("matches images.remotePatterns in vercel.json", () => {
-    const config = JSON.parse(vercelConfig) as {
-      images: { remotePatterns: { hostname: string }[] };
-    };
-    const configured = config.images.remotePatterns
-      .map((p) => p.hostname)
-      .sort();
-    expect([...OPTIMIZER_HOSTS].sort()).toEqual(configured);
+  it("matches the optimizer's remote hosts", () => {
+    expect([...OPTIMIZER_HOSTS].sort()).toEqual(
+      [...OPTIMIZER_REMOTE_HOSTS].sort()
+    );
   });
 
   it("includes Pinterest's image host", () => {

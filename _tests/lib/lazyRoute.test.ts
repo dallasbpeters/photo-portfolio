@@ -83,3 +83,20 @@ describe("loadChunk", () => {
     );
   });
 });
+
+describe("isStaleChunkError", () => {
+  it("knows the errors Next and Turbopack throw for a chunk from an older build", async () => {
+    const { isStaleChunkError } = await import("../../lib/lazyRoute");
+    const named = new Error("Loading chunk 812 failed.");
+    named.name = "ChunkLoadError";
+    expect(isStaleChunkError(named)).toBe(true);
+    expect(
+      isStaleChunkError(
+        new Error("Failed to load chunk /_next/static/chunks/0a1b.js")
+      )
+    ).toBe(true);
+    expect(isStaleChunkError(new Error("Cannot read properties of null"))).toBe(
+      false
+    );
+  });
+});

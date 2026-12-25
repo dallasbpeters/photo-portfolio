@@ -8,29 +8,22 @@ import { saveBeforeSiteReload } from "./beforeSiteReload";
  * otherwise keeps showing the old app, and new features look missing.
  *
  * Checked when the tab comes back into focus and every few minutes, by asking
- * for the page's HTML and comparing its main script with the one loaded here.
+ * for the home page's HTML and comparing the build id app/layout.tsx stamps
+ * into it with the one this tab was built with.
  */
 
 const EVERY_MS = 5 * 60 * 1000;
-const MAIN_SCRIPT = /\/assets\/index-[\w-]+\.js/;
+const BUILD_META =
+  /<meta\b(?=[^>]*\bname="build-id")[^>]*\bcontent="([^"]+)"[^>]*>/;
 
-export const builtScript = (html: string): string | null =>
-  MAIN_SCRIPT.exec(html)?.[0] ?? null;
-
-const loadedScript = (): string | null => {
-  for (const script of document.scripts) {
-    const found = builtScript(script.src);
-    if (found) {
-      return found;
-    }
-  }
-  return null;
-};
+/** The build a page's HTML was made by, or null when it carries none. */
+export const builtVersion = (html: string): string | null =>
+  BUILD_META.exec(html)?.[1] ?? null;
 
 export const useNewVersion = () => {
   useEffect(() => {
-    const running = loadedScript();
-    // The dev server has no built script to compare.
+    const running = process.env.NEXT_PUBLIC_BUILD_ID;
+    // Development has no build to compare.
     if (!running) {
       return;
     }
@@ -41,7 +34,7 @@ export const useNewVersion = () => {
       }
       try {
         const res = await fetch("/", { cache: "no-store" });
-        const live = builtScript(await res.text());
+        const live = builtVersion(await res.text());
         if (live && live !== running) {
           told = true;
           toast("A new version of the site is out", {

@@ -1,15 +1,22 @@
-"use client";
+import type { Metadata } from "next";
+import { BrandGuide } from "../../_routes/clientPages";
+import { ShareCardBody, shareMetadata } from "../../_routes/shareCard";
 
-import dynamic from "next/dynamic";
+interface Props {
+  params: Promise<{ kitId: string }>;
+}
 
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/BrandGuidePage").then(
-      (module) => module.BrandGuidePage
-    ),
-  { ssr: false }
-);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { kitId } = await params;
+  return shareMetadata(`/brand/${kitId}`);
+}
 
-export default function Page() {
-  return <RoutePage />;
+export default async function Page({ params }: Props) {
+  const { kitId } = await params;
+  return (
+    <>
+      <ShareCardBody path={`/brand/${kitId}`} />
+      <BrandGuide />
+    </>
+  );
 }

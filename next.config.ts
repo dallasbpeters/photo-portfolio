@@ -1,5 +1,11 @@
 import { createRequire } from "node:module";
 import type { NextConfig } from "next";
+import {
+  OPTIMIZER_DEVICE_SIZES,
+  OPTIMIZER_IMAGE_SIZES,
+  OPTIMIZER_QUALITIES,
+  OPTIMIZER_REMOTE_HOSTS,
+} from "./config/imageOptimizer";
 
 const require = createRequire(import.meta.url);
 
@@ -16,6 +22,12 @@ const config: NextConfig = {
     NEXT_PUBLIC_API_BASE_URL:
       process.env.NEXT_PUBLIC_API_BASE_URL ??
       process.env.VITE_API_BASE_URL ??
+      "",
+    // Which deploy this is, for the "new version is out" notice
+    // (hooks/useNewVersion.ts). Empty in development.
+    NEXT_PUBLIC_BUILD_ID:
+      process.env.VERCEL_DEPLOYMENT_ID ??
+      process.env.VERCEL_GIT_COMMIT_SHA ??
       "",
     NEXT_PUBLIC_GOOGLE_CLIENT_ID:
       process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ??
@@ -41,15 +53,21 @@ const config: NextConfig = {
       process.env.VITE_SITE ??
       "",
   },
+  // The optimizer behind /_vercel/image (components/OptimizedImage.tsx and
+  // api/_lib/shareCard.ts build those URLs) reads these under the Next preset; they
+  // were in vercel.json while the site was a Vite build.
   images: {
-    remotePatterns: [
-      { hostname: "*.public.blob.vercel-storage.com", protocol: "https" },
-      { hostname: "images.unsplash.com", protocol: "https" },
-      { hostname: "picsum.photos", protocol: "https" },
-      { hostname: "fastly.picsum.photos", protocol: "https" },
-      { hostname: "i.pinimg.com", protocol: "https" },
-    ],
+    deviceSizes: OPTIMIZER_DEVICE_SIZES,
+    formats: ["image/avif", "image/webp"],
+    imageSizes: OPTIMIZER_IMAGE_SIZES,
+    minimumCacheTTL: 2_678_400,
+    qualities: OPTIMIZER_QUALITIES,
+    remotePatterns: OPTIMIZER_REMOTE_HOSTS.map((hostname) => ({
+      hostname,
+      protocol: "https" as const,
+    })),
   },
+  poweredByHeader: false,
   rewrites: async () =>
     process.env.NODE_ENV === "development"
       ? [

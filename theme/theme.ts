@@ -33,6 +33,13 @@ export const isDarkTheme = (choice: ThemeChoice): boolean =>
   choice === "dark" ||
   (choice === "system" && window.matchMedia(SYSTEM_QUERY).matches);
 
+/**
+ * The same choice, as a script for the page head: it runs before the first
+ * paint, where React cannot, so a saved dark theme does not flash light.
+ * Built from the constants above so the two cannot drift apart.
+ */
+export const THEME_BEFORE_PAINT = `try{var s=localStorage.getItem(${JSON.stringify(THEME_KEY)});var c=s==="dark"||s==="light"?s:"system";document.documentElement.classList.toggle("dark",c==="dark"||(c==="system"&&matchMedia(${JSON.stringify(SYSTEM_QUERY)}).matches))}catch(e){}`;
+
 export const applyTheme = (choice: ThemeChoice): void => {
   document.documentElement.classList.toggle("dark", isDarkTheme(choice));
 };

@@ -1,13 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { Resume } from "../../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/ResumePage").then((module) => module.ResumePage),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Resume" };
 
 export default function Page() {
-  return <RoutePage />;
+  return <Resume />;
 }

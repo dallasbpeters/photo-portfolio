@@ -1,13 +1,13 @@
 import "../../../index.css";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
 import { EMPTY_KIT } from "../../../config/brandKit.js";
 import type { GuidePost } from "../../../config/guideSocialPosts.js";
 import type { BoardItem } from "../../../types";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 /**
  * The Social posts manager, with the kit and the board stood in: nothing

@@ -1,15 +1,5 @@
-"use client";
-
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/LiveSitePage").then(
-      (module) => module.LiveSitePage
-    ),
-  { ssr: false }
-);
+import { LiveSite } from "../../_routes/clientPages";
 
 export default function Page() {
-  return <RoutePage />;
+  return <LiveSite />;
 }

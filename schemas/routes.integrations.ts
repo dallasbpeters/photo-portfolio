@@ -125,10 +125,21 @@ export const INTEGRATION_OPERATIONS: Record<string, Operation> = {
     summary: "Models a Generate node may ask for.",
   },
   "GET /api/robots": { summary: "robots.txt for this site (text/plain)." },
-  "GET /api/shell": {
+  "GET /api/share-card": {
     description:
-      "Server-rendered <head> and a photograph list, so a crawler and a share card see real content rather than an empty root div.",
-    summary: "Pre-rendered HTML shell (text/html).",
+      "What a page says about itself to a link preview or a search engine. Each page's generateMetadata reads it, so the card is in every page's HTML. A failed lookup answers with the site's own card.",
+    response: z.object({
+      card: z.object({
+        canonical: z.string().optional(),
+        description: z.string(),
+        image: z.string().optional(),
+        jsonLd: z.string().optional(),
+        title: z.string(),
+        url: z.string(),
+      }),
+      siteKey: z.string(),
+    }),
+    summary: "A page's title, description and share card.",
   },
   "GET /api/sitemap": {
     summary: "sitemap.xml for this site (application/xml).",

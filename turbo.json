@@ -85,7 +85,6 @@
         "tailwind.config.*",
         "components.json",
         "next.config.ts",
-        "proxy.ts",
         "scripts/build-studio-runtime.mjs",
         "tsconfig.next.json"
       ],
@@ -177,7 +176,6 @@
         "tailwind.config.*",
         "components.json",
         "next.config.ts",
-        "proxy.ts",
         "scripts/build-studio-runtime.mjs",
         "tsconfig.next.json"
       ],
@@ -269,7 +267,6 @@
         "tailwind.config.*",
         "components.json",
         "next.config.ts",
-        "proxy.ts",
         "scripts/build-studio-runtime.mjs",
         "tsconfig.next.json"
       ],
@@ -361,7 +358,6 @@
         "tailwind.config.*",
         "components.json",
         "next.config.ts",
-        "proxy.ts",
         "scripts/build-studio-runtime.mjs",
         "tsconfig.next.json"
       ],
@@ -399,7 +395,6 @@
         ".oxlintrc.json",
         "file-size-baseline.json",
         "next.config.ts",
-        "proxy.ts",
         "tsconfig.next.json"
       ]
     },
@@ -426,7 +421,6 @@
         "types.ts",
         ".oxlintrc.json",
         "next.config.ts",
-        "proxy.ts",
         "tsconfig.next.json"
       ]
     },
@@ -455,7 +449,6 @@
         "api/**",
         "vitest.config.ts",
         "next.config.ts",
-        "proxy.ts",
         "tsconfig.next.json"
       ]
     }

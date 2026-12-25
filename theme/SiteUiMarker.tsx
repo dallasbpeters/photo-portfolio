@@ -1,5 +1,5 @@
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { useLocation } from "@/lib/nextRouterCompat";
 import "./siteKit.css";
 
 /**
@@ -18,7 +18,9 @@ export const isSitePath = (pathname: string): boolean =>
  * in their own look.
  */
 export function SiteUiMarker() {
-  const { pathname } = useLocation();
+  // Only the path: reading the query too would stop every page from being
+  // prerendered, as it sits above them all.
+  const pathname = usePathname();
   const isSite = isSitePath(pathname);
   useEffect(() => {
     document.documentElement.toggleAttribute("data-site-ui", isSite);

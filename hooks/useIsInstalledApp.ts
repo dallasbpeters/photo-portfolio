@@ -37,7 +37,9 @@ const detect = (): boolean => {
  * link would be visible to every visitor for no reason.
  */
 export const useIsInstalledApp = (): boolean => {
-  const [isInstalled, setIsInstalled] = useState(detect);
+  // False until mounted: the server cannot know, and the first render in the
+  // browser has to match what it sent.
+  const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
     // A desktop PWA can move between windowed and tabbed modes while running,
@@ -46,6 +48,7 @@ export const useIsInstalledApp = (): boolean => {
       window.matchMedia(`(display-mode: ${mode})`)
     );
     const update = () => setIsInstalled(detect());
+    update();
 
     for (const query of queries) {
       query.addEventListener("change", update);

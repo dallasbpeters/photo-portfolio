@@ -1,11 +1,11 @@
 import "../../../index.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { SocialPack } from "../../../config/socialPack";
 import { SOCIAL_SIZES } from "../../../config/socialSizes";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 /**
  * A social pack from the client's side: every size grouped by platform, each

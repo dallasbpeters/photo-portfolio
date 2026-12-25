@@ -1,12 +1,12 @@
 import "../../../index.css";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { ActiveBrandProvider } from "../../../boards/brand/ActiveBrand";
 import { FrameGuideSlot } from "../../../boards/brand/FrameGuideSlot";
 import { EMPTY_KIT } from "../../../config/brandKit";
 import type { BoardItem } from "../../../types";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 const BOARD_URL = /\/api\/boards\/(\w+)$/;
 

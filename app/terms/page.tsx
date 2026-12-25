@@ -1,12 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { Legal } from "../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () => import("@/app/spa-pages/LegalPage").then((module) => module.LegalPage),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Terms" };
 
 export default function Page() {
-  return <RoutePage kind="terms" />;
+  return <Legal kind="terms" />;
 }

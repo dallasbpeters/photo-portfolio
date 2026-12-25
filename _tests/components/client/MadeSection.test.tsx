@@ -5,6 +5,7 @@ import { expect, it, vi } from "vitest";
 import { hasMade, MadeSection } from "../../../components/client/MadeSection";
 import { EMPTY_KIT } from "../../../config/brandKit";
 import { boardsApi } from "../../../services/portfolioService";
+import { MemoryRouter } from "../../support/nextRouter";
 
 it("shows the flyers and posters added to the kit, by type", async () => {
   const doc = {
@@ -29,12 +30,14 @@ it("shows the flyers and posters added to the kit, by type", async () => {
   document.body.append(host);
   await act(async () => {
     createRoot(host).render(
-      <SWRConfig value={{ provider: () => new Map() }}>
-        <MadeSection
-          kit={{ doc, id: "k", resolvedDoc: doc } as never}
-          own={false}
-        />
-      </SWRConfig>
+      <MemoryRouter>
+        <SWRConfig value={{ provider: () => new Map() }}>
+          <MadeSection
+            kit={{ doc, id: "k", resolvedDoc: doc } as never}
+            own={false}
+          />
+        </SWRConfig>
+      </MemoryRouter>
     );
     await new Promise((done) => setTimeout(done, 50));
   });
@@ -71,9 +74,11 @@ it("keeps letterheads and cards out of the flyers tab, and shows them with the s
     document.body.append(host);
     await act(async () => {
       createRoot(host).render(
-        <SWRConfig value={{ provider: () => new Map() }}>
-          <MadeSection kit={kit} own={false} stationery={stationery} />
-        </SWRConfig>
+        <MemoryRouter>
+          <SWRConfig value={{ provider: () => new Map() }}>
+            <MadeSection kit={kit} own={false} stationery={stationery} />
+          </SWRConfig>
+        </MemoryRouter>
       );
       await new Promise((done) => setTimeout(done, 50));
     });

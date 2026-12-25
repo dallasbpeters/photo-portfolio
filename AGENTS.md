@@ -37,7 +37,7 @@ same database" — two URLs reporting the same identifier are one instance.
 
 **Migrate every database before deploying code that reads a new column.**
 Deploying first takes the un-migrated sites down: `PHOTO_COLUMNS` is consumed by
-both `api/photos/index.ts` and `api/shell.ts`, so one added column 503s every
+both `api/photos/index.ts` and `api/_lib/shareCard.ts`, so one added column 503s every
 photo endpoint on any database that lacks it. Ask CodeGraph for the blast radius
 of a shared constant before touching it.
 

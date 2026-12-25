@@ -1,12 +1,12 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { SWRConfig } from "swr";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PICTURE_TOOLS } from "../../../boards/studio/StudioImagePick";
 import { BrandKitClients } from "../../../components/admin/BrandKitClients";
 import type { BrandSharing } from "../../../config/clientBrand";
 import { toolsFor } from "../../../config/clientBrand";
+import { MemoryRouter } from "../../support/nextRouter";
 
 const state = vi.hoisted(() => ({
   sharing: { clients: [], decks: [], tools: null } as unknown,

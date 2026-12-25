@@ -1,11 +1,11 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it } from "vitest";
 import { ReviewHero } from "../../../app/spa-pages/ReviewHero";
 import { DEFAULT_REVIEW_DOC } from "../../../config/review.js";
 import { authStorage } from "../../../services/portfolioService";
 import type { ReviewRecord } from "../../../services/reviewService";
+import { MemoryRouter } from "../../support/nextRouter";
 
 /** The brand guide is an admin page, so only an admin is linked to it. */
 

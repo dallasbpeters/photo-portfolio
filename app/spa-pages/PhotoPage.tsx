@@ -22,7 +22,7 @@ import type { Photo } from "../../types";
  *
  * Exists so one image can be linked, shared and indexed on its own — the unit
  * that actually travels for a photographer. Share cards and structured data for
- * this route are injected server-side for crawlers; see api/shell.ts.
+ * this route are in the page's server metadata; see api/_lib/shareCard.ts.
  */
 export function PhotoPage() {
   const { id = "" } = useParams();

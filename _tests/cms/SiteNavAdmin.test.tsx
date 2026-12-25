@@ -1,9 +1,9 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { SiteNav } from "../../cms/SiteNav";
 import { authStorage } from "../../services/portfolioService";
+import { MemoryRouter } from "../support/nextRouter";
 
 /** The public nav offers the admin to a signed-in owner, never to a visitor. */
 

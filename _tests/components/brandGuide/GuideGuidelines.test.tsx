@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
+import { MemoryRouter } from "../../support/nextRouter";
 import "../../../index.css";
 import "../../../components/brandGuide/BrandGuide.css";
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";

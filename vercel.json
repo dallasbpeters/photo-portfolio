@@ -1,18 +1,27 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
+  "framework": "nextjs",
   "ignoreCommand": "bash scripts/vercel-ignore.sh",
   "installCommand": "pnpm config set //npm.hugeicons.com/:_authToken \"$HUGEICONS_TOKEN\" && pnpm install",
   "crons": [
-    { "path": "/api/collections?cron=agents", "schedule": "0 13 * * *" }
+    {
+      "path": "/api/collections?cron=agents",
+      "schedule": "0 13 * * *"
+    }
   ],
   "buildCommand": "{ [ \"$VERCEL_ENV\" != production ] || pnpm db:migrate; } && pnpm exec turbo run build",
   "headers": [
     {
       "source": "/modules/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=300" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
       ]
     },
     {
@@ -141,138 +150,6 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/"
-    },
-    {
-      "source": "/photo/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/photo/:id"
-    },
-    {
-      "source": "/board/:slug",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/board/:slug"
-    },
-    {
-      "source": "/board/:slug/:rest",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/board/:slug/:rest"
-    },
-    {
-      "source": "/brand/:slug",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/brand/:slug"
-    },
-    {
-      "source": "/brand/:slug/social",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/brand/:slug/social"
-    },
-    {
-      "source": "/connect/:token",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/connect/:token"
-    },
-    {
-      "source": "/admin/brand-kits/:id/:page",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/admin/brand-kits/:id/:page"
-    },
-    {
-      "source": "/:slug",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
-        }
-      ],
-      "destination": "/api/shell?path=/:slug"
-    },
-    {
-      "source": "/((?!api|@|src\\/)(?!.*\\.).*)",
-      "destination": "/index.html"
     }
-  ],
-  "images": {
-    "sizes": [256, 384, 640, 750, 828, 1080, 1200, 1920, 2048],
-    "qualities": [50, 75, 80, 85, 90],
-    "formats": ["image/avif", "image/webp"],
-    "minimumCacheTTL": 2678400,
-    "remotePatterns": [
-      {
-        "protocol": "https",
-        "hostname": "*.public.blob.vercel-storage.com"
-      },
-      {
-        "protocol": "https",
-        "hostname": "images.unsplash.com"
-      },
-      {
-        "protocol": "https",
-        "hostname": "picsum.photos"
-      },
-      {
-        "protocol": "https",
-        "hostname": "fastly.picsum.photos"
-      },
-      {
-        "protocol": "https",
-        "hostname": "i.pinimg.com"
-      }
-    ],
-    "dangerouslyAllowSVG": false
-  }
+  ]
 }

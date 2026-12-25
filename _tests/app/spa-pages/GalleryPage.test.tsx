@@ -1,10 +1,10 @@
 import "../../../index.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Gallery, GalleryLocked } from "../../../config/gallery";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 /**
  * A client gallery from the client's side: the password first when there is

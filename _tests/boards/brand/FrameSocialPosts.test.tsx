@@ -1,7 +1,6 @@
 import "../../../index.css";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { SWRConfig } from "swr";
 import { expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -16,6 +15,7 @@ import { EMPTY_KIT, sanitizeKitDoc } from "../../../config/brandKit";
 import { type BrandKit, brandKitsApi } from "../../../services/brandKitService";
 import { boardsApi } from "../../../services/portfolioService";
 import type { Board, BoardItem } from "../../../types";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 function Guide() {
   const kit = useActiveBrand()?.kit;

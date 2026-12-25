@@ -1,10 +1,10 @@
 import { act, Profiler } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { createConcept } from "../../../config/conceptDefaults.js";
 import { DEFAULT_REVIEW_DOC } from "../../../config/review.js";
 import type { ReviewRecord } from "../../../services/reviewService";
+import { MemoryRouter } from "../../support/nextRouter";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }

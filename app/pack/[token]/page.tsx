@@ -1,13 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { SocialPack } from "../../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/SocialPackPage").then((module) => module.default),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Social pack" };
 
 export default function Page() {
-  return <RoutePage />;
+  return <SocialPack />;
 }

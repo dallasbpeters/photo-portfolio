@@ -1,15 +1,22 @@
-"use client";
+import type { Metadata } from "next";
+import { ConnectAccounts } from "../../_routes/clientPages";
+import { ShareCardBody, shareMetadata } from "../../_routes/shareCard";
 
-import dynamic from "next/dynamic";
+interface Props {
+  params: Promise<{ token: string }>;
+}
 
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/ConnectAccountsPage").then(
-      (module) => module.default
-    ),
-  { ssr: false }
-);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { token } = await params;
+  return shareMetadata(`/connect/${token}`);
+}
 
-export default function Page() {
-  return <RoutePage />;
+export default async function Page({ params }: Props) {
+  const { token } = await params;
+  return (
+    <>
+      <ShareCardBody path={`/connect/${token}`} />
+      <ConnectAccounts />
+    </>
+  );
 }

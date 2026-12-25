@@ -1,11 +1,15 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { SWRConfig } from "swr";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BrandKitFiles } from "../../../components/admin/BrandKitFiles";
 import { brandTag } from "../../../config/brandTags";
-import vercel from "../../../vercel.json";
+import {
+  OPTIMIZER_DEVICE_SIZES,
+  OPTIMIZER_IMAGE_SIZES,
+  OPTIMIZER_QUALITIES,
+} from "../../../config/imageOptimizer";
+import { MemoryRouter } from "../../support/nextRouter";
 
 const PHOTO = "https://abc.public.blob.vercel-storage.com/photo.jpg";
 const FILM = "https://abc.public.blob.vercel-storage.com/film.mp4";
@@ -58,8 +62,10 @@ it("asks for a small picture at a width the site's image service gives", async (
   const asked = new URL(src, "https://site.example").searchParams;
   // Only when the picture goes through the service; on localhost it does not.
   if (src.startsWith("/_vercel/image")) {
-    expect(vercel.images.sizes).toContain(Number(asked.get("w")));
-    expect(vercel.images.qualities).toContain(Number(asked.get("q")));
+    expect([...OPTIMIZER_IMAGE_SIZES, ...OPTIMIZER_DEVICE_SIZES]).toContain(
+      Number(asked.get("w"))
+    );
+    expect(OPTIMIZER_QUALITIES).toContain(Number(asked.get("q")));
   }
   // A film is a film: as a picture it shows as broken.
   expect(host.querySelector("video")?.getAttribute("src")).toBe(FILM);

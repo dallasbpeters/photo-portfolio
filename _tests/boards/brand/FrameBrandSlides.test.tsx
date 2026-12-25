@@ -1,10 +1,10 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { SWRConfig } from "swr";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FrameBrandSlides } from "../../../boards/brand/FrameBrandSlides";
 import type { BoardItem } from "../../../types";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 const sharing = vi.hoisted(() => ({
   decks: [] as { boardId: string; id: string; kind: string; name: string }[],

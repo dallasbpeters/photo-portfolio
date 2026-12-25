@@ -1,6 +1,5 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { expect, it } from "vitest";
 import { ColorHub } from "../../../components/brandGuide/GuideColor";
 import {
@@ -9,6 +8,7 @@ import {
   StationeryHub,
 } from "../../../components/brandGuide/GuideImagery";
 import { EMPTY_KIT } from "../../../config/brandKit.js";
+import { MemoryRouter } from "../../support/nextRouter";
 
 /** A brand not yet worked on: no slot is filled, so no box is drawn. */
 

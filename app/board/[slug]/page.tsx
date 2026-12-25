@@ -1,15 +1,22 @@
-"use client";
+import type { Metadata } from "next";
+import { BoardView } from "../../_routes/clientPages";
+import { ShareCardBody, shareMetadata } from "../../_routes/shareCard";
 
-import dynamic from "next/dynamic";
+interface Props {
+  params: Promise<{ slug: string }>;
+}
 
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/BoardViewPage").then(
-      (module) => module.BoardViewPage
-    ),
-  { ssr: false }
-);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  return shareMetadata(`/board/${slug}`);
+}
 
-export default function Page() {
-  return <RoutePage />;
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  return (
+    <>
+      <ShareCardBody path={`/board/${slug}`} />
+      <BoardView />
+    </>
+  );
 }

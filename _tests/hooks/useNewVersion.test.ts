@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { builtScript } from "../../hooks/useNewVersion";
+import { builtVersion } from "../../hooks/useNewVersion";
 
-describe("builtScript", () => {
-  it("finds the main script in the page or a script URL", () => {
+describe("builtVersion", () => {
+  it("reads the build the page was made by", () => {
     expect(
-      builtScript('<script type="module" src="/assets/index-BlVV4aB3.js">')
-    ).toBe("/assets/index-BlVV4aB3.js");
-    expect(
-      builtScript("https://www.dallaspeters.com/assets/index-C9u_Lx-4y.js")
-    ).toBe("/assets/index-C9u_Lx-4y.js");
-    expect(builtScript('<script src="/main.tsx">')).toBeNull();
+      builtVersion('<head><meta name="build-id" content="dpl_8kQ2x"/></head>')
+    ).toBe("dpl_8kQ2x");
+    expect(builtVersion('<meta content="a1b2c3" name="build-id">')).toBe(
+      "a1b2c3"
+    );
+  });
+
+  it("finds nothing in a page without one, as in development", () => {
+    expect(builtVersion('<meta name="build-id" content=""/>')).toBeNull();
+    expect(builtVersion("<head><title>Photos</title></head>")).toBeNull();
   });
 });

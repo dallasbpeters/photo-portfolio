@@ -2,38 +2,12 @@ import "./AdminPage.css";
 import { LogOut } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Toaster, toast } from "sonner";
-import { Link, Navigate, NavLink, useLocation } from "@/lib/nextRouterCompat";
-import { Admin, AdminGate } from "../../components/Admin";
+import { Link, Navigate, NavLink } from "@/lib/nextRouterCompat";
+import { AdminGate } from "../../components/Admin";
 import { AdminThemeToggle } from "../../components/admin/AdminThemeToggle";
-import { AgentsPanel } from "../../components/admin/AgentsPanel";
-import { AssetLibrary } from "../../components/admin/AssetLibrary";
-import { BoardsPanel } from "../../components/admin/BoardsPanel";
-import { BrandKitsPanel } from "../../components/admin/BrandKitsPanel";
-import { ChangePasswordForm } from "../../components/admin/ChangePasswordForm";
-import { CollectionsPanel } from "../../components/admin/CollectionsPanel";
-import { CommentsPanel } from "../../components/admin/CommentsPanel";
 import { ConfirmProvider } from "../../components/admin/ConfirmProvider";
-import { FramesInventory } from "../../components/admin/FramesInventory";
-import { InvoicesPanel } from "../../components/admin/InvoicesPanel";
-import { LightroomPanel } from "../../components/admin/LightroomPanel";
-import { ModelsPanel } from "../../components/admin/ModelsPanel";
 import { NotificationBell } from "../../components/admin/NotificationBell";
-import { PagesPanel } from "../../components/admin/PagesPanel";
-import { PeoplePanel } from "../../components/admin/PeoplePanel";
-import { ProposalsPanel } from "../../components/admin/ProposalsPanel";
-import { RecipesPanel } from "../../components/admin/RecipesPanel";
-import { ResumesPanel } from "../../components/admin/ResumesPanel";
-import { ReviewsPanel } from "../../components/admin/ReviewsPanel";
-import { ScriptKey } from "../../components/admin/ScriptKey";
-import { SiteSettingsPanel } from "../../components/admin/SiteSettingsPanel";
-import { SitesPanel } from "../../components/admin/SitesPanel";
 import { Button } from "../../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card";
 import { useNewVersion } from "../../hooks/useNewVersion";
 import posthog from "../../lib/posthog";
 import { clientAuthApi } from "../../services/clientAuthService";
@@ -98,80 +72,15 @@ const sectionClass = ({ isActive }: { isActive: boolean }) =>
     ? "admin-page__section admin-page__section--current"
     : "admin-page__section";
 
-const ADMIN_PATH_PREFIX = /^\/admin\/?/;
-
-const settingsContent = () => (
-  <div className="admin-page__settings">
-    <div className="admin-page__settings-grid">
-      <SiteSettingsPanel />
-      <div className="stack stack--loose">
-        <Card>
-          <CardHeader>
-            <CardTitle>Password</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ChangePasswordForm />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Key for scripts</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ScriptKey />
-          </CardContent>
-        </Card>
-        <SitesPanel />
-      </div>
-    </div>
-  </div>
-);
-
-const adminContentFor = (path: string): ReactNode => {
-  switch (path) {
-    case "agents":
-      return <AgentsPanel />;
-    case "boards":
-      return <BoardsPanel />;
-    case "brand-kits":
-      return <BrandKitsPanel />;
-    case "collections":
-      return <CollectionsPanel />;
-    case "comments":
-      return <CommentsPanel />;
-    case "frames":
-      return <FramesInventory />;
-    case "invoices":
-      return <InvoicesPanel />;
-    case "library":
-      return <AssetLibrary />;
-    case "lightroom":
-      return <LightroomPanel />;
-    case "models":
-      return <ModelsPanel />;
-    case "pages":
-      return <PagesPanel />;
-    case "people":
-      return <PeoplePanel />;
-    case "proposals":
-      return <ProposalsPanel />;
-    case "recipes":
-      return <RecipesPanel />;
-    case "resumes":
-      return <ResumesPanel />;
-    case "reviews":
-      return <ReviewsPanel />;
-    case "settings":
-      return settingsContent();
-    default:
-      return <Admin />;
-  }
-};
-
-export function AdminPage() {
+/**
+ * The admin's frame: the bar, the rail, and the sign-in check, around
+ * whichever section is open. It is app/admin/(shell)/layout.tsx's, so it
+ * stays put while the sections change under it: the check runs once, not on
+ * every click in the rail.
+ */
+export function AdminShell({ children }: { children: ReactNode }) {
   useNewVersion();
   const { settings } = useSiteSettings();
-  const { pathname } = useLocation();
   // A token in storage is only a guess until the server confirms it. Until that
   // check lands, an unchecked token means "checking" rather than "signed in" —
   // otherwise a stale or forged value skips the login screen and leaves a page
@@ -233,7 +142,6 @@ export function AdminPage() {
   };
 
   const showRail = isAuthenticated && !isMember;
-  const [first = ""] = pathname.replace(ADMIN_PATH_PREFIX, "").split("/");
   // Marked on the root: editors that open full screen, outside this page's
   // own markup, sit beside the rail rather than over it (AdminPage.css).
   useEffect(() => {
@@ -300,11 +208,8 @@ export function AdminPage() {
         <ConfirmProvider>
           <AdminGate isAuthenticated={isAuthenticated} onLogin={handleLogin}>
             {/* A client's place is their own page, never the admin. */}
-            {isMember ? (
-              <Navigate replace to="/shared" />
-            ) : (
-              adminContentFor(first)
-            )}
+            {/* biome-ignore lint/suspicious/noLeakedRender: children is the section's markup from the layout, never a bare number or string. */}
+            {isMember ? <Navigate replace to="/shared" /> : children}
           </AdminGate>
         </ConfirmProvider>
       </main>

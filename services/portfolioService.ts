@@ -57,13 +57,14 @@ export interface RunNodeFailure extends Error {
 }
 
 const TRAILING_SLASH = /\/$/;
+const IS_DEV = process.env.NODE_ENV === "development";
 const DOCTYPE_TAG = /<!DOCTYPE/i;
 const HTML_TAG = /<html[\s>]/i;
 const EMAIL_LOCAL_SEPARATORS = /[._-]+/;
 
 export const apiBase = (): string => {
   // Development uses Next's same-origin rewrite to the local API server.
-  if (process.env.NODE_ENV === "development") {
+  if (IS_DEV) {
     return "";
   }
   // Unset variables arrive as `undefined`, not `null`, and an unset one is the
@@ -250,9 +251,7 @@ export const portfolioService = {
     if (!res.ok) {
       const base = data.error || "Could not add photo";
       const hint =
-        process.env.NODE_ENV === "development" &&
-        typeof data.debug === "string" &&
-        data.debug.trim()
+        IS_DEV && typeof data.debug === "string" && data.debug.trim()
           ? ` (${data.debug})`
           : "";
       throw new Error(base + hint);
@@ -361,8 +360,7 @@ export const portfolioService = {
   getCategories: async (): Promise<Category[]> => {
     const res = await fetch(readUrl(categoriesPath()));
     if (!res.ok) {
-      const detail =
-        process.env.NODE_ENV === "development" ? ` (${res.status})` : "";
+      const detail = IS_DEV ? ` (${res.status})` : "";
       throw new Error(`Failed to load categories${detail}`);
     }
     return res.json() as Promise<Category[]>;
@@ -401,7 +399,7 @@ export const portfolioService = {
       // disappeared from the library too, and could never be shown again.
       res = await fetch(readUrl(photosPath()), { headers: jsonHeaders() });
     } catch (cause) {
-      if (process.env.NODE_ENV === "development") {
+      if (IS_DEV) {
         const url = photosPath();
         const hint = url.startsWith("http")
           ? devApiHintRemote
@@ -411,10 +409,7 @@ export const portfolioService = {
       throw new Error("Failed to load portfolio", { cause });
     }
     if (!res.ok) {
-      const detail =
-        process.env.NODE_ENV === "development"
-          ? ` (${res.status} ${res.statusText})`
-          : "";
+      const detail = IS_DEV ? ` (${res.status} ${res.statusText})` : "";
       throw new Error(`Failed to load portfolio${detail}`);
     }
     return res.json() as Promise<Photo[]>;

@@ -8,7 +8,8 @@ import {
   useRouter,
 } from "next/navigation";
 import type { ComponentProps, ReactNode } from "react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { transitionTypesFor } from "./pageTransition";
 
 type Params = Record<string, string | string[] | undefined>;
 type LinkProps = Omit<ComponentProps<typeof NextLink>, "className" | "href"> & {
@@ -28,7 +29,14 @@ export function Link({
   viewTransition: _transition,
   ...props
 }: LinkProps) {
-  return <NextLink href={to} {...props} />;
+  const pathname = usePathname();
+  return (
+    <NextLink
+      href={to}
+      transitionTypes={transitionTypesFor(pathname, to)}
+      {...props}
+    />
+  );
 }
 
 export function NavLink({
@@ -49,6 +57,7 @@ export function NavLink({
       aria-current={isActive ? "page" : undefined}
       className={resolvedClassName}
       href={to}
+      transitionTypes={transitionTypesFor(pathname, to)}
       {...props}
     />
   );
@@ -57,15 +66,30 @@ export function NavLink({
 export function useParams<
   T extends Params = Record<string, string | undefined>,
 >(): Readonly<T> {
-  return useNextParams() as Readonly<T>;
+  // Next gives null outside the app router (an offscreen root, a test);
+  // react-router gave an empty object, and callers destructure it.
+  return ((useNextParams() as Params | null) ?? {}) as Readonly<T>;
+}
+
+/** Next does not re-render on a hash-only change, so this listens for it. */
+function useHash(): string {
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const read = () => setHash(window.location.hash);
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  return hash;
 }
 
 export function useLocation() {
   const pathname = usePathname();
   const searchParams = useNextSearchParams();
   const search = searchParams.toString();
+  const hash = useHash();
   return {
-    hash: typeof window === "undefined" ? "" : window.location.hash,
+    hash,
     pathname,
     search: search ? `?${search}` : "",
   };
@@ -73,6 +97,10 @@ export function useLocation() {
 
 export function useNavigate() {
   const router = useRouter();
+  // Through a ref, so the function keeps one identity across navigations:
+  // callers list it in effect dependencies, as they could react-router's.
+  const pathname = useRef(usePathname());
+  pathname.current = usePathname();
   return useCallback(
     (
       to: string | number,
@@ -86,11 +114,12 @@ export function useNavigate() {
         }
         return;
       }
+      const transitionTypes = transitionTypesFor(pathname.current, to);
       if (options?.replace) {
-        router.replace(to, { scroll: options.scroll });
+        router.replace(to, { scroll: options.scroll, transitionTypes });
         return;
       }
-      router.push(to, { scroll: options?.scroll });
+      router.push(to, { scroll: options?.scroll, transitionTypes });
     },
     [router]
   );
@@ -129,7 +158,11 @@ export function useSearchParams(): [URLSearchParams, SetURLSearchParams] {
     },
     [params, pathname, router]
   );
-  return [new URLSearchParams(params.toString()), setParams];
+  // One object per address, as react-router gave: callers key memos and
+  // effects on it, and a fresh one each render re-ran them every render.
+  const query = params.toString();
+  const current = useMemo(() => new URLSearchParams(query), [query]);
+  return [current, setParams];
 }
 
 export function Navigate({

@@ -116,7 +116,10 @@ const whenIdle = (run: () => void): void => {
 // The ingestion host falls back to the site's proxy and the app host to
 // PostHog's US app; only the key can be missing (in development).
 const configured = Boolean(posthogKey);
-if (posthogKey) {
+// The server renders this module too (prerendering "/"), where there is no
+// window to wait on and nothing to send.
+const inBrowser = typeof window !== "undefined";
+if (posthogKey && inBrowser) {
   whenIdle(() => {
     load(posthogKey).catch(() => {
       // Analytics failing to load (a blocker, offline) must not surface as an
@@ -124,7 +127,7 @@ if (posthogKey) {
       queue.length = 0;
     });
   });
-} else {
+} else if (!posthogKey) {
   reportMissingConfiguration("NEXT_PUBLIC_POSTHOG_KEY");
 }
 

@@ -1,13 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { Shared } from "../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/SharedPage").then((module) => module.SharedPage),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Your work" };
 
 export default function Page() {
-  return <RoutePage />;
+  return <Shared />;
 }

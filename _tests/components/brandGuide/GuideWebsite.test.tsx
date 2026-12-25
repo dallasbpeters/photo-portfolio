@@ -1,6 +1,5 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { SWRConfig } from "swr";
 import { afterEach, expect, it, vi } from "vitest";
 import { GuideWebsite } from "../../../components/brandGuide/GuideWebsite";
@@ -9,6 +8,7 @@ import { createConcept } from "../../../config/conceptDefaults.js";
 import { cleanGuideSlots } from "../../../config/guideSlots.js";
 import { brandKitsApi } from "../../../services/brandKitService";
 import { boardsApi } from "../../../services/portfolioService";
+import { MemoryRouter } from "../../support/nextRouter";
 
 afterEach(() => {
   vi.restoreAllMocks();

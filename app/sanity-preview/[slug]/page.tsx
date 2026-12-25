@@ -1,15 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { SanityPreview } from "../../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/SanityPreviewPage").then(
-      (module) => module.SanityPreviewPage
-    ),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Preview" };
 
 export default function Page() {
-  return <RoutePage />;
+  return <SanityPreview />;
 }

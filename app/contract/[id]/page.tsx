@@ -1,15 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { Contract } from "../../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/ContractPage").then(
-      (module) => module.ContractPage
-    ),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Agreement" };
 
 export default function Page() {
-  return <RoutePage />;
+  return <Contract />;
 }

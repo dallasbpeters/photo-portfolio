@@ -31,6 +31,17 @@ process.env.NODE_ENV = "test";
 
 export default defineConfig({
   /*
+   * Next's client modules (next/link, next/navigation) read build-time
+   * settings off process.env, which next build inlines and a browser test
+   * has no such object for: every page test failed on import with "process
+   * is not defined". These are the values a plain next build gives them.
+   */
+  define: {
+    "process.env.__NEXT_I18N_SUPPORT": JSON.stringify(false),
+    "process.env.__NEXT_ROUTER_BASEPATH": JSON.stringify(""),
+    "process.env.__NEXT_TRAILING_SLASH": JSON.stringify(false),
+  },
+  /*
    * Pre-bundle the dependencies Vite would otherwise discover mid-run.
    *
    * In browser mode a dependency Vite first meets while tests are already
@@ -86,7 +97,13 @@ export default defineConfig({
       "jsonwebtoken",
       "pdf-lib",
       "posthog-js",
-      "@/lib/nextRouterCompat",
+      "next/dynamic",
+      "next/link",
+      "next/navigation",
+      // The contexts the test router fills (_tests/support/nextRouter.tsx):
+      // bundled with next/navigation, so both read the same objects.
+      "next/dist/shared/lib/app-router-context.shared-runtime",
+      "next/dist/shared/lib/hooks-client-context.shared-runtime",
       "sharp",
       "@hugeicons/react",
       // The full library the concept icon picker searches.

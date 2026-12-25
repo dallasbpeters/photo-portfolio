@@ -1,8 +1,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReviewRecord } from "../../../services/reviewService";
+import { MemoryRouter } from "../../support/nextRouter";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }

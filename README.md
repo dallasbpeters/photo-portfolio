@@ -115,7 +115,6 @@ components/          admin/, review/, brandGuide/, ui/ (shadcn)
 editor/              WebGL photo darkroom
 hooks/ lib/ services/ theme/
 app/spa-pages/      Shared page components used by App Router page files
-middleware.ts        Sends crawlers to /api/shell for share cards
 vercel.json          Build, headers, rewrites, image hosts
 ```
 
@@ -149,8 +148,9 @@ and the font stacks onto `:root`. An admin edits them in **Settings**: name,
 tagline, colors, fonts, the shader background, and the color of each kind
 of review note.
 
-The site is a PWA (service worker, manifest from `/api/manifest`). Crawlers
-get server-rendered share cards from `/api/shell` (see `middleware.ts`).
+The site is a PWA (service worker, manifest from `/api/manifest`). Every page's
+share card is in its server-rendered `<head>` (`app/_routes/shareCard.tsx`,
+which reads `/api/share-card`).
 
 ### Admin
 
@@ -424,7 +424,7 @@ key is stored. `ANTHROPIC_API_KEY` is only a fallback.
   DATABASE_URL='<that site’s production string>' pnpm db:migrate
   ```
 - **Migrate every database before deploying code that reads a new column.**
-  `PHOTO_COLUMNS` feeds both `api/photos/index.ts` and `api/shell.ts`, so one
+  `PHOTO_COLUMNS` feeds both `api/photos/index.ts` and `api/_lib/shareCard.ts`, so one
   missing column takes every photo endpoint down on that site.
 - `vercel env pull` defaults to the Development environment. Pass
   `--environment=production` when you need the production string.
@@ -611,9 +611,8 @@ Also:
 - **Install:** `pnpm install` with the Hugeicons token from
   `HUGEICONS_TOKEN`.
 - **Audit agent:** see [above](#the-audit-agent-agentsaudit).
-- **Headers and routing:** `vercel.json` sets security headers, rewrites
-  `/robots.txt` and `/sitemap.xml`, sends crawlers to `/api/shell`, and serves
-  `index.html` for everything else.
+- **Headers and routing:** `vercel.json` sets security headers, and rewrites
+  `/robots.txt` and `/sitemap.xml` to their functions.
 
 ---
 

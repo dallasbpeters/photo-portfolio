@@ -1,15 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { BrandGuide } from "../../../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/BrandGuidePage").then(
-      (module) => module.BrandGuidePage
-    ),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Brand guide" };
 
 export default function Page() {
-  return <RoutePage />;
+  return <BrandGuide />;
 }

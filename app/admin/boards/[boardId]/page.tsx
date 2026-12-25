@@ -1,12 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { Board } from "../../../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () => import("@/app/spa-pages/BoardPage").then((module) => module.BoardPage),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Canvas" };
 
 export default function Page() {
-  return <RoutePage />;
+  return <Board />;
 }

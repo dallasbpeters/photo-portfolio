@@ -1,11 +1,11 @@
 import "../../../index.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import type { BrandMerge } from "../../../config/brandMerge.js";
 import { DEFAULT_REVIEW_DOC } from "../../../config/review.js";
 import type { ReviewRecord } from "../../../services/reviewService";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 /**
  * A brand merge writeup from the client's side: behind the review's own

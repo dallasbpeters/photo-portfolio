@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { isStaleChunkError, reloadOnce } from "../lib/lazyRoute";
 import posthog from "../lib/posthog";
-import { Button } from "./ui/button";
+import { RouteErrorScreen } from "./route/RouteError";
 
 /**
  * The app's last guard: anything that throws while drawing lands here,
@@ -39,20 +39,6 @@ export class AppErrorBoundary extends Component<
       return this.props.children;
     }
     const reload = this.props.reload ?? (() => window.location.reload());
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-6">
-        <div className="grid max-w-md gap-3 text-foreground" role="alert">
-          <h1 className="font-medium text-lg">This page didn't load</h1>
-          <p className="text-muted-foreground text-sm">
-            {isStaleChunkError(error)
-              ? "The site was updated while it was open. Reload to get the new version."
-              : error.message}
-          </p>
-          <div>
-            <Button onClick={reload}>Reload</Button>
-          </div>
-        </div>
-      </div>
-    );
+    return <RouteErrorScreen error={error} onRetry={reload} />;
   }
 }

@@ -62,10 +62,11 @@ const pending = new Promise<never>(() => undefined);
  * Firefox, Safari, and Vite's CSS preload, in that order.
  */
 const STALE_CHUNK =
-  /dynamically imported module|Importing a module script failed|Unable to preload CSS|Failed to load module script/i;
+  /dynamically imported module|Importing a module script failed|Unable to preload CSS|Failed to load module script|Loading chunk .* failed|Failed to load chunk/i;
 
 export const isStaleChunkError = (error: unknown): boolean =>
-  error instanceof Error && STALE_CHUNK.test(error.message);
+  error instanceof Error &&
+  (error.name === "ChunkLoadError" || STALE_CHUNK.test(error.message));
 
 /**
  * Reloads for the current build, unless it did so moments ago (reloading

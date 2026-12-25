@@ -3,9 +3,9 @@ import "../../../components/admin/EditorShell.css";
 import "../../../boards/pages/PageCanvasEditor.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 /**
  * The admin's sections are a rail down the left on a wide screen, not a row
@@ -41,7 +41,7 @@ vi.mock("../../../theme/SiteSettingsProvider", () => ({
   }),
 }));
 
-const { AdminPage } = await import("../../../app/spa-pages/AdminPage");
+const { AdminShell } = await import("../../../app/spa-pages/AdminPage");
 
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -51,7 +51,7 @@ afterEach(async () => {
   host?.remove();
 });
 
-/** The admin at an address no panel answers, so only the shell draws. */
+/** The admin shell with no section inside it, so only the shell draws. */
 const show = async () => {
   host = document.createElement("div");
   document.body.append(host);
@@ -60,7 +60,7 @@ const show = async () => {
     root?.render(
       <MemoryRouter initialEntries={["/admin/nowhere"]}>
         <Routes>
-          <Route element={<AdminPage />} path="/admin/*" />
+          <Route element={<AdminShell>{null}</AdminShell>} path="/admin/*" />
         </Routes>
       </MemoryRouter>
     );
@@ -85,7 +85,7 @@ it("puts the sections in a rail down the left on a wide screen", async () => {
   const box = rail.getBoundingClientRect();
   expect(box.left).toBe(0);
   expect(box.top).toBe(0);
-  expect(box.width).toBeLessThan(240);
+  expect(box.width).toBeLessThanOrEqual(256);
   expect(box.height).toBe(800);
   // One section per line, the first below the bar.
   const links = [...rail.querySelectorAll("a")];

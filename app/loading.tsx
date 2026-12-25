@@ -1,6 +1,15 @@
-import { Skeleton } from "../components/ui/skeleton";
+import { PageLoader } from "../components/ui/PageLoader";
+import "./loading.css";
 
+/**
+ * While a route loads: the site's own background, and a ring only if the
+ * wait is long enough to notice. A spinner that flashes for 80ms reads worse
+ * than nothing.
+ */
 export default function Loading() {
-  // Or a custom loading skeleton component
-  return <Skeleton className="h-10 w-100" />;
+  return (
+    <div className="route-loading__screen">
+      <PageLoader delay={300} />
+    </div>
+  );
 }

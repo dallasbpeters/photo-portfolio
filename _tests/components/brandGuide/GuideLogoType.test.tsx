@@ -1,10 +1,10 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { expect, it } from "vitest";
 import { LogoHub, TypeHub } from "../../../components/brandGuide/GuideLogoType";
 import { sanitizeGuidelines } from "../../../config/brandGuidelines.js";
 import { type BrandKitDoc, EMPTY_KIT } from "../../../config/brandKit.js";
+import { MemoryRouter } from "../../support/nextRouter";
 
 const LOGO =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='80'/>";

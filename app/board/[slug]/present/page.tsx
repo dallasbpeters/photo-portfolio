@@ -1,15 +1,22 @@
-"use client";
+import type { Metadata } from "next";
+import { BoardPresent } from "../../../_routes/clientPages";
+import { ShareCardBody, shareMetadata } from "../../../_routes/shareCard";
 
-import dynamic from "next/dynamic";
+interface Props {
+  params: Promise<{ slug: string }>;
+}
 
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/BoardPresentPage").then(
-      (module) => module.BoardPresentPage
-    ),
-  { ssr: false }
-);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  return shareMetadata(`/board/${slug}/present`);
+}
 
-export default function Page() {
-  return <RoutePage />;
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  return (
+    <>
+      <ShareCardBody path={`/board/${slug}/present`} />
+      <BoardPresent />
+    </>
+  );
 }

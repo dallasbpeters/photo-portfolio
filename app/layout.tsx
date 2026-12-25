@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { resolveSite } from "../config/sites";
+import { applySiteOverrides, resolveSite } from "../config/sites";
+import { THEME_BEFORE_PAINT } from "../theme/theme";
 import { AppProviders } from "./providers";
 import "../index.css";
 
@@ -20,7 +21,9 @@ const cormorant = localFont({
   weight: "300 700",
 });
 
-const site = resolveSite(process.env.SITE);
+// The SITE_* overrides too: without them a site configured by its
+// environment introduced itself as the fallback site.
+const site = applySiteOverrides(resolveSite(process.env.SITE), process.env);
 
 export const metadata: Metadata = {
   appleWebApp: {
@@ -34,7 +37,9 @@ export const metadata: Metadata = {
     icon: `/sites/${site.key}/favicon.svg`,
   },
   manifest: "/api/manifest",
-  title: site.name,
+  // Read by hooks/useNewVersion.ts to tell an open tab a newer deploy is out.
+  other: { "build-id": process.env.NEXT_PUBLIC_BUILD_ID ?? "" },
+  title: { default: site.name, template: `%s · ${site.shortName}` },
 };
 
 export const viewport = {
@@ -51,7 +56,16 @@ export default function RootLayout({
       className={`${inter.variable} ${cormorant.variable}`}
       data-next-fonts="true"
       lang="en"
+      // The head script below sets the "dark" class before React arrives;
+      // that one difference from the server's markup is expected.
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string built from theme/theme.ts constants, no user input.
+          dangerouslySetInnerHTML={{ __html: THEME_BEFORE_PAINT }}
+        />
+      </head>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>

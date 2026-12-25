@@ -1,0 +1,6 @@
+.not-found__home {
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

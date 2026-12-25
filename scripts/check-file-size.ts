@@ -36,7 +36,10 @@ const SCANNED = [
   "scripts",
   "services",
   "sites",
-  "app/spa-pages",
+  "app",
+  "shaders",
+  "styles",
+  "templates",
   "theme",
   "types",
 ];

@@ -1,10 +1,10 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
 import { SWRConfig } from "swr";
 import { beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { BoardItem } from "../../../types";
+import { MemoryRouter } from "../../support/nextRouter";
 
 vi.mock("../../../boards/io/frameRender", () => ({
   renderFrameAt: vi.fn(() =>

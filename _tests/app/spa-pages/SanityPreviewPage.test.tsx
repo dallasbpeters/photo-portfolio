@@ -1,7 +1,6 @@
 import "../../../index.css";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { SanityPreviewPage } from "../../../app/spa-pages/SanityPreviewPage";
 import {
@@ -9,6 +8,7 @@ import {
   createConceptElement,
 } from "../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }

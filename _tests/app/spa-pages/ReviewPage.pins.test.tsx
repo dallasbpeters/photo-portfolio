@@ -1,10 +1,10 @@
 import "../../../app/spa-pages/ReviewPage.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { DEFAULT_REVIEW_DOC, type ReviewPin } from "../../../config/review.js";
 import type { ReviewRecord } from "../../../services/reviewService";
+import { MemoryRouter, Route, Routes } from "../../support/nextRouter";
 
 /**
  * A pin on the screenshot brings its note to the top of the window, and a

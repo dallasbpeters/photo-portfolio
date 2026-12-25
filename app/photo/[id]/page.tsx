@@ -1,12 +1,22 @@
-"use client";
+import type { Metadata } from "next";
+import { Photo } from "../../_routes/clientPages";
+import { ShareCardBody, shareMetadata } from "../../_routes/shareCard";
 
-import dynamic from "next/dynamic";
+interface Props {
+  params: Promise<{ id: string }>;
+}
 
-const RoutePage = dynamic(
-  () => import("@/app/spa-pages/PhotoPage").then((module) => module.PhotoPage),
-  { ssr: false }
-);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  return shareMetadata(`/photo/${id}`);
+}
 
-export default function Page() {
-  return <RoutePage />;
+export default async function Page({ params }: Props) {
+  const { id } = await params;
+  return (
+    <>
+      <ShareCardBody path={`/photo/${id}`} />
+      <Photo />
+    </>
+  );
 }

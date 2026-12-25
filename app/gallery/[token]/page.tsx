@@ -1,13 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { Gallery } from "../../_routes/clientPages";
 
-import dynamic from "next/dynamic";
-
-const RoutePage = dynamic(
-  () =>
-    import("@/app/spa-pages/GalleryPage").then((module) => module.GalleryPage),
-  { ssr: false }
-);
+export const metadata: Metadata = { title: "Gallery" };
 
 export default function Page() {
-  return <RoutePage />;
+  return <Gallery />;
 }

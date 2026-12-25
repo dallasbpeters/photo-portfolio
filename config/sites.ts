@@ -6,7 +6,7 @@
  * of them. Adding a site means adding one entry below — not forking the repo.
  *
  * Selecting a site:
- *   - browser  → `VITE_SITE` (baked in at build time by Vite)
+ *   - browser  → `NEXT_PUBLIC_SITE` (set from `SITE` by next.config.ts at build)
  *   - server   → `SITE` (read at runtime by the Vercel functions)
  *   - scripts  → `SITE`
  *
@@ -38,7 +38,7 @@ export interface SiteConfig {
   instagramHandle: string;
   instagramUrl: string;
   /**
-   * Stable identifier — matches the VITE_SITE / SITE env value.
+   * Stable identifier — matches the SITE / NEXT_PUBLIC_SITE env value.
    *
    * Typed as a plain string rather than SiteKey because a site created from the
    * admin is not in this file: its key is whatever the deployment was given.
@@ -101,7 +101,7 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     tagline: "Visual Storyteller & Photographer",
     themeColor: "#000000",
   },
-  // Key must match the VITE_SITE / SITE value this site is deployed with —
+  // Key must match the SITE / NEXT_PUBLIC_SITE value this site is deployed with —
   // `resolveSite` matches on it exactly, and a near-miss silently serves this
   // deployment as a copy of the default site.
   "dallas-images": {

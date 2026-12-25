@@ -15,7 +15,7 @@ const SVG_PATH = /\.svg(\?|$)/i;
  * vercel.json, or the endpoint refuses the request.
  */
 
-/** Kept in step with `images.sizes` in vercel.json. */
+/** Kept in step with the optimizer's sizes in config/imageOptimizer.ts. */
 const WIDTHS = [256, 384, 640, 750, 828, 1080, 1200, 1920, 2048];
 
 /** localhost, loopback, private LAN ranges, and mDNS names. */
