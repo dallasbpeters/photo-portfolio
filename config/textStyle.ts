@@ -90,7 +90,7 @@ export interface TextStyle {
   transform: TextTransform | null;
   /**
    * Where the words sit in the layer's box, top to bottom. Absent is the top,
-   * as text always sat; set by measuring (src/boards/hooks/useVerticalAlign).
+   * as text always sat; set by measuring (boards/hooks/useVerticalAlign).
    */
   verticalAlign?: TextVerticalAlign | null;
   weight: number | null;

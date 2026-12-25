@@ -1,11 +1,11 @@
 ---
 title: "Local development setup for the photo sites"
 sidebarTitle: "Local setup"
-description: "Install dependencies, pull env from Vercel, check which database you are on with pnpm db:info, and run one site locally with pnpm dev and the dev stack script."
-keywords: ["local development", "pnpm dev", "db:info", "vercel env pull", "VITE_SITE", "dev-stack", "Neon branch"]
+description: "Install dependencies, pull env from Vercel, check which database you are on with pnpm db:info, and run one site locally with pnpm dev."
+keywords: ["local development", "pnpm dev", "db:info", "vercel env pull", "SITE", "Next.js", "Neon branch"]
 ---
 
-This page covers running the codebase on your own machine: what you need installed, how to pull environment variables from Vercel, how to confirm which database you are connected to, how to start one of the three sites with `pnpm dev`, and what the dev stack script does behind that command.
+This page covers running the codebase on your own machine: what you need installed, how to pull environment variables from Vercel, how to confirm which database you are connected to, and how to start one of the three sites with `pnpm dev`.
 
 <Warning>
 **Local development uses the live database.** Within each Vercel project, the Development and Production `DATABASE_URL` values point at the same Neon instance. The two connection strings differ only by password, so they look like two databases, but they are one. `pnpm dev` reads and writes real site data, and a destructive statement aimed at "the dev database" runs against the live site. Run `pnpm db:info` before anything destructive, and set up a Neon dev branch (below) to separate them.
@@ -30,7 +30,7 @@ This page covers running the codebase on your own machine: what you need install
     ```bash
     pnpm vercel:env:pull
     ```
-    This runs `vercel env pull .env.development.local`, which pulls the **Development** environment. The local scripts (`pnpm db:info`, the API dev server, migrations) read `.env`, `.env.local` and `.env.development.local` in that order, later files overriding earlier ones, then `.env.<site>.local` when `SITE` or `VITE_SITE` is set on the command line. A variable already set in your shell beats every file. `.env.example` documents the variables and where each one is set.
+    This runs `vercel env pull .env.development.local`, which pulls the **Development** environment. The local scripts (`pnpm db:info`, the API dev server, migrations) read `.env`, `.env.local` and `.env.development.local` in that order, later files overriding earlier ones, then `.env.<site>.local` when `SITE` is set on the command line. A variable already set in your shell beats every file. `.env.example` documents the variables and where each one is set.
   </Step>
   <Step title="Check which database you are on">
     ```bash
@@ -42,7 +42,7 @@ This page covers running the codebase on your own machine: what you need install
     ```bash
     pnpm dev
     ```
-    This starts `dallas-images` on `http://localhost:3006`.
+    This starts `dallas-images` on `http://localhost:3000`.
   </Step>
 </Steps>
 
@@ -64,45 +64,27 @@ Missing tables are reported rather than treated as errors, so the command also w
 
 ## Choosing a site key
 
-Each command sets `VITE_SITE` to one site key:
+Each command sets `SITE` to one site key:
 
 | Command | Site key |
 | --- | --- |
 | `pnpm dev` or `pnpm dev:dallas-images` | `dallas-images` |
 | `pnpm dev:addison` | `addison` |
 | `pnpm dev:cyan` | `cyan` |
-| `pnpm dev:vercel` | `dallas-images`, on `vercel dev` |
 | `pnpm dev:api` | `dallas-images`, API server only |
 
 `resolveSite()` matches the key exactly, after trimming whitespace. An unmatched key does not error: it falls back to the default site, `addison`, and serves that site's branding. A typo in the key looks like a styling bug, so check it first when a local site shows the wrong theme. Each site also has its own database, so pull env from the matching Vercel project.
 
-## What the dev stack script does
+## What starts locally
 
-`pnpm dev` runs `scripts/dev-stack.mjs`, which:
-
-1. Frees the ports the stack owns: `PORT` (default 3006), the vector bridge port (default 4123), and 5173 to 5175. It also frees `API_PORT` (default 3007) in the default mode.
-2. Prints the database host it is about to use, or a hint to run `pnpm db:info` when the URL comes from env files.
-3. Copies `VITE_SITE` into `SITE` if `SITE` is not set. The browser bundle reads `VITE_SITE`; the serverless functions read `SITE`. Without this, `/api` would resolve to the default site.
-4. Starts Vite on `PORT` and `scripts/api-dev.ts` on `API_PORT` under `tsx watch`. `api-dev.ts` imitates Vercel's file routing and loads each handler once, so an `/api` call skips the per-request bundling `vercel dev` does. Vite proxies `/api` to it through `VITE_API_PROXY_TARGET`. Editing a file under `api/` restarts the API process.
-5. Starts the vector-editor bridge (`scripts/affinity-bridge.mjs`), which the canvas uses to open SVGs in a desktop editor. A bridge crash does not stop the app.
-
-<Tabs>
-  <Tab title="Default stack">
-    ```bash
-    pnpm dev
-    ```
-    Vite plus `api-dev.ts`, as described above.
-  </Tab>
-  <Tab title="vercel dev">
-    ```bash
-    pnpm dev:vercel
-    ```
-    Runs real `vercel dev` on `PORT` for both the front end and `/api`. Setting `DEV_STACK=vercel` does the same. Use this when you need Vercel's own runtime behaviour.
-  </Tab>
-</Tabs>
+`pnpm dev` runs Next.js on port 3000 and `scripts/api-dev.ts` on port 3007.
+Next rewrites `/api/*` to the local API server, which loads each Vercel handler
+once per process. `pnpm electron:local` starts that same Next app and API server
+inside Electron. The vector-editor bridge is available separately with
+`pnpm bridge`.
 
 <Tip>
-To run alongside other local apps, override the port: `PORT=3005 pnpm dev`. The bridge reads `VECTOR_APP` and `VECTOR_PORT` from the shell or from `.env.local`.
+The bridge reads `VECTOR_APP` and `VECTOR_PORT` from the shell or from `.env.local`.
 </Tip>
 
 ## Giving local development its own database

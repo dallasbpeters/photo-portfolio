@@ -2,7 +2,7 @@
 """
 Bakes a Photoshop mockup PSD into three pictures the browser can use.
 
-    python3 scripts/bake-mockup.py src/templates/9180-1-book-cover-mockup.psd \
+    python3 scripts/bake-mockup.py templates/9180-1-book-cover-mockup.psd \
         --id book-front --label "Paperback, front" --scale 0.5 \
         --out public/mockups
 
@@ -26,7 +26,7 @@ cover lands there. It carries the Smart Object's transform *and* its warp mesh,
 so a curled page or a bowed spine is reproduced rather than approximated with
 a flat quad. Encoded as 12 bits per axis across a PNG's color channels.
 
-The renderer (src/boards/canvas/mockupTemplate.ts) then does one texture
+The renderer (boards/canvas/mockupTemplate.ts) then does one texture
 lookup and one multiply-add per pixel, which is nothing.
 
 Requires psd-tools, numpy and Pillow:  pip install psd-tools numpy pillow
@@ -66,7 +66,7 @@ BLENDS = {
 
 
 def over(dst, src, mode, opacity):
-    """Composite straight-alpha `src` (h,w,4 floats) onto `dst` with a blend mode."""
+    """Composite straight-alpha `root app folders` (h,w,4 floats) onto `dst` with a blend mode."""
     fn = BLENDS.get(mode)
     if fn is None:
         print(f"  ! blend {mode} not implemented, using normal", file=sys.stderr)

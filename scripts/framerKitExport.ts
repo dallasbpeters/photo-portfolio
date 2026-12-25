@@ -444,7 +444,7 @@ ${[...controls, ...look.controls].join("\n")}
 /** Hugeicons by name, when the set can be read here; else icons by name stay out. */
 const iconLookup = async () => {
   try {
-    const { ICON_COMPONENTS } = await import("../src/cms/iconMap.js");
+    const { ICON_COMPONENTS } = await import("../cms/iconMap.js");
     return (name: string) =>
       (ICON_COMPONENTS as Record<string, unknown>)[name] as
         | ConceptIconSvg

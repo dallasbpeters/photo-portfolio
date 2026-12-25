@@ -67,7 +67,7 @@ app.setName(APP_NAME);
 app.commandLine.appendSwitch("force-gpu-mem-available-mb", "4096");
 app.commandLine.appendSwitch("force-gpu-mem-discardable-limit-mb", "2048");
 
-/** Where each site lives. Keys match VITE_SITE / SITE. */
+/** Where each site lives. Keys match SITE / NEXT_PUBLIC_SITE. */
 const SITE_URLS = {
   addison: "https://addisonsphotos.com",
   cyan: "https://cyansphotos.com",

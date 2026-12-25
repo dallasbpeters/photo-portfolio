@@ -9,7 +9,7 @@ import { resolvePublicUrl } from "../_lib/publicHost.js";
 import { seal, unseal } from "../_lib/sealed.js";
 
 /**
- * The board's browser node (src/boards/nodes/BrowserNode.tsx).
+ * The board's browser node (boards/nodes/BrowserNode.tsx).
  *
  *   seal     a login, typed once, sealed so the board can keep it without
  *            being able to read it (_lib/sealed.ts). Only the username comes
@@ -18,7 +18,7 @@ import { seal, unseal } from "../_lib/sealed.js";
  *            preview to click on next, with the session to carry on with.
  *   capture  the same, ending in a full-page screenshot stored as an image.
  *            With `for: "review"` it is a review screen's "Capture signed
- *            in" (src/components/admin/SignedInCaptureButton.tsx).
+ *            in" (components/admin/SignedInCaptureButton.tsx).
  *
  * Admin only: it drives a real browser with saved credentials.
  */

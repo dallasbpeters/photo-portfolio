@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
+import type { BrandComponent } from "../../boards/components/model";
 import { canvasFields, withCanvasValue } from "../../config/canvasFields.js";
 import type { TextStyle } from "../../config/textStyle.js";
-import type { BrandComponent } from "../../src/boards/components/model";
 
 const layer = (lid: string, body: string) => ({
   body,

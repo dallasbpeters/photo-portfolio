@@ -12,7 +12,7 @@ import {
  * around it, and screenshot the page you end up on. The screenshot is the
  * node's picture from then on, wired out like any image, marked up in place,
  * with numbered notes beside it; publishing a review gathers every one
- * (src/boards/review/publishReview.ts).
+ * (boards/review/publishReview.ts).
  *
  * Everything lives in the node's config:
  *

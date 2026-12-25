@@ -282,7 +282,7 @@ const document = {
   openapi: "3.1.0",
   paths,
   servers: [
-    { description: "Local", url: "http://localhost:3006" },
+    { description: "Local", url: "http://localhost:3000" },
     { description: "Production", url: "https://app.dallaspeters.com" },
   ],
 };

@@ -5,7 +5,7 @@
  *
  * A rule names its source and target by root layer id, as page links do.
  * The same runtime plays them in the builder's Preview and on the published
- * site (src/components/review/pageInteractions.ts).
+ * site (components/review/pageInteractions.ts).
  */
 
 export const INTERACTION_TRIGGERS = [

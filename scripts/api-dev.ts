@@ -17,12 +17,12 @@
  *   - req.body parsed from JSON (or the raw string when it is not JSON);
  *   - res.status().json() / .send() / .redirect(), on top of Node's response.
  *
- * Handlers are imported once per process. scripts/dev-stack.mjs runs this
+ * Handlers are imported once per process. The Next development scripts run this
  * under `tsx watch`, which restarts the process when an imported file
  * changes, so an edit under api/ is live on the next request.
  *
  * Deploys still run on Vercel; nothing here ships. If a handler needs
- * something this shim lacks, `pnpm dev:vercel` is the old path.
+ * something this shim lacks, use `vercel dev` directly.
  */
 
 import { readdirSync, statSync } from "node:fs";

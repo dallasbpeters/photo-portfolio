@@ -2,7 +2,7 @@
  * The canvas agent's tools, as Claude sees them, and its limits.
  *
  * Shared by the endpoint (api/boards/agent.ts), which sends these to Claude,
- * and the board (src/boards/agent), which runs each call. The server picks
+ * and the board (boards/agent), which runs each call. The server picks
  * the set from who is asking, never from what the page says it may use: a
  * visitor's page cannot ask for the owner's tools.
  *

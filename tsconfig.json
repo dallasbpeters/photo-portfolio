@@ -7,18 +7,43 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "strict": true,
     "skipLibCheck": true,
-    "esModuleInterop": true,
     "moduleResolution": "bundler",
     "isolatedModules": true,
     "moduleDetection": "force",
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./*"]
     },
     "allowImportingTsExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    "plugins": [{ "name": "next" }]
   },
-  "include": ["src", "api", "scripts", "_tests", "vite.config.ts"],
-  "exclude": ["_tests/config"]
+  "include": [
+    "app",
+    "api",
+    "scripts",
+    "_tests",
+    "boards",
+    "cms",
+    "components",
+    "data",
+    "editor",
+    "hooks",
+    "lib",
+    "services",
+    "shaders",
+    "sites",
+    "spa-pages",
+    "styles",
+    "templates",
+    "theme",
+    "types",
+    "App.tsx",
+    "site.ts",
+    "types.ts"
+  ],
+  "exclude": ["_tests/config", "./node_modules"]
 }

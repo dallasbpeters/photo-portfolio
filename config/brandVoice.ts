@@ -4,7 +4,7 @@ import type { BrandKitDoc } from "./brandKit.js";
  * How a brand speaks, as one block of text for whatever writes in its name:
  * the social layouts' "Write for …" (api/_lib/creativeCopy.ts), a page
  * section's words (api/_lib/sectionWriter.ts) and the canvas agent
- * (src/boards/agent). From the kit's guidelines (positioning, audience,
+ * (boards/agent). From the kit's guidelines (positioning, audience,
  * voice principles with a line that follows each and one that breaks it,
  * sample headlines) and its voice notes and decisions. One description, so
  * every writer hears the same brand.

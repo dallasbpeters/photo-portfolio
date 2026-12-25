@@ -53,7 +53,7 @@ export interface FontChoice {
  * text, and an admin cannot land on a family that fails to load.
  *
  * Adding a font means adding the package, an entry here, and a line in
- * FONT_LOADERS (src/theme/fonts.ts). That deploy is the deliberate cost of
+ * FONT_LOADERS (theme/fonts.ts). That deploy is the deliberate cost of
  * never shipping a broken font.
  */
 export const FONT_CHOICES: FontChoice[] = [

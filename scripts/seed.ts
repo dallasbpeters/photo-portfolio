@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import pg from "pg";
 import { resolveSite } from "../config/sites";
-import { INITIAL_PHOTOS_SEED } from "../src/data/initialPhotos";
+import { INITIAL_PHOTOS_SEED } from "../data/initialPhotos";
 import { loadEnv } from "./loadEnv";
 
 loadEnv();

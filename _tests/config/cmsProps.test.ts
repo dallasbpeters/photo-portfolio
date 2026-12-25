@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { propField, withProp } from "../../boards/pages/cms/cmsEdit";
 import { bindPage, cleanPageCms } from "../../config/cmsBinding.js";
 import type { CmsCollection, CmsItem } from "../../config/cmsModel.js";
 import { cmsPropsOf } from "../../config/cmsProps.js";
@@ -8,7 +9,6 @@ import {
 } from "../../config/conceptDefaults.js";
 import type { PageDesign } from "../../config/pageDesign.js";
 import { splitCardText } from "../../config/reviewConcept.js";
-import { propField, withProp } from "../../src/boards/pages/cms/cmsEdit";
 
 /**
  * A component's properties each read a CMS field, and a component in a

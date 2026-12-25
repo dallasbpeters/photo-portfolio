@@ -1,7 +1,4 @@
-import type {
-  ComponentProp,
-  PropField,
-} from "../src/boards/components/model.js";
+import type { ComponentProp, PropField } from "../boards/components/model.js";
 import { isSlotBehaviour, slotFits } from "./componentNodes.js";
 
 const LAYER_ID = /^[a-zA-Z0-9_-]{1,64}$/;

@@ -459,7 +459,7 @@ export const outputsOf = (
     return single ? [single] : [];
   }
   // A designed frame is handed over flattened: the browser draws it before
-  // the run (src/boards/io/frameRender.ts) and keeps it on the frame.
+  // the run (boards/io/frameRender.ts) and keeps it on the frame.
   const render = asObject(row.config).renderUrl;
   if (typeof render === "string" && render) {
     return [render];

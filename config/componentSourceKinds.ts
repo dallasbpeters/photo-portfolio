@@ -6,7 +6,7 @@ import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
 
 /**
  * The kinds componentSource draws as more than their own box, each as the
- * app draws it (src/components/review: ConceptIcon, ReviewConceptElementView,
+ * app draws it (components/review: ConceptIcon, ReviewConceptElementView,
  * ConceptToastPreview), so the docs preview and the copied code match the
  * kit: a button's or badge's icons, an input's leading icon, a select
  * showing its value, a menu's trigger, a dialog's text and actions, a

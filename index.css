@@ -1,0 +1,817 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* The app-wide primitives. See styles/primitives.css for the strategy. */
+@import "./styles/primitives.css";
+@import "./styles/view-transitions.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * The palette, in two blocks and no more.
+ *
+ * `:root` is light, `.dark` is dark, and `@theme inline` names them for
+ * Tailwind. Nothing else declares a color. This file used to carry two
+ * `@theme` blocks and two `:root` blocks between them, with `--foreground`
+ * defined four times and `--color-background` and `--color-foreground` both
+ * set to `#ffffff` — white text on white — before being overridden further
+ * down. Which declaration won was a question about source order, and reading
+ * it off the file is how it came to be wrong.
+ *
+ * The variant keeps `.dark` itself in scope rather than only its descendants:
+ * the class is set on <html>, so `&:is(.dark *)` alone would leave the root
+ * element out of every `dark:` utility.
+ *
+ * Runtime note: `@theme inline` substitutes `var(--background)` straight into
+ * each utility, so `--color-background` is never emitted and setting *it* at
+ * runtime does nothing. SiteSettingsProvider writes `--background`,
+ * `--foreground` and `--accent` for that reason — see the comment there.
+ */
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(22.213% 0.00003 271.152);
+  --card: oklch(10.668% 0.00001 271.152);
+  --card-foreground: oklch(94.007% 0.00011 271.152);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.81 0.1 252);
+  --chart-2: oklch(0.62 0.19 260);
+  --chart-3: oklch(0.55 0.22 263);
+  --chart-4: oklch(0.49 0.22 264);
+  --chart-5: oklch(0.42 0.18 266);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --radius: 0.625rem;
+  --shadow-color: oklch(0 0 0);
+  --shadow-2xs: 0 1px 3px 0px var(--shadow-color);
+  --shadow-xs: 0 1px 3px 0px var(--shadow-color);
+  --shadow-sm:
+    0 1px 3px 0px var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+  --shadow:
+    0 1px 3px 0px var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+  --shadow-md:
+    0 1px 3px 0px var(--shadow-color), 0 2px 4px -1px var(--shadow-color);
+  --shadow-lg:
+    0 1px 3px 0px var(--shadow-color), 0 4px 6px -1px var(--shadow-color);
+  --shadow-xl:
+    0 1px 3px 0px var(--shadow-color), 0 8px 10px -1px var(--shadow-color);
+  --shadow-2xl: 0 1px 3px 0px var(--shadow-color);
+  --tracking-normal: 0em;
+  --spacing: 0.28rem;
+  --spacing-lg: 0.48rem;
+
+  /*
+   * The board's palette, which is not the site's.
+   *
+   * A published site is branded and a visitor sees that whatever their machine
+   * prefers. The board editor is a working surface rather than a page, so it is
+   * the one place that follows the light/dark switch. Four colors cover it:
+   *
+   *   ink      what is written on the board — text, hairlines, borders
+   *   surface  pure ground, and the scrims laid over it
+   *   panel    a node's own body, which sits above the ground
+   *   ground   the canvas itself, the largest area on screen
+   *
+   * They invert together, which is what let `text-white/70` become
+   * `text-board-ink/70` mechanically: every one of those already meant "the
+   * writing color" and had no way to say so.
+   */
+  --board-ink: oklch(0.145 0 0);
+  --board-surface: oklch(1 0 0);
+  --board-panel: oklch(0.985 0 0);
+  /* Not pure white: the canvas is the largest area on screen, and a full-white
+     field behind colored references is glare rather than neutrality. */
+  --board-ground: oklch(0.97 0 0);
+
+  /* The grid is the ground with dots punched through it, so `--dot-bg` is the
+     canvas and `--dot-color` is the dot. The names read backwards, which is
+     worth knowing before changing either. */
+  --dot-bg: var(--board-ground);
+  --dot-color: oklch(0% 0 0 / 0.14);
+}
+
+.dark {
+  --background: oklch(7.3% 0 0);
+  --foreground: oklch(90.82% 0.02 120deg);
+  --card: oklch(28.3% 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(17.3% 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.88 0 0);
+  --accent: oklch(0.371 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(30.275% 0 120deg);
+  --input: oklch(30.325% 0 0);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.81 0.1 252);
+  --chart-2: oklch(0.62 0.19 260);
+  --chart-3: oklch(0.55 0.22 263);
+  --chart-4: oklch(0.49 0.22 264);
+  --chart-5: oklch(0.42 0.18 266);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.275 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+}
+
+/*
+ * The board as it has always looked: white on black, nodes a shade above the
+ * ground. Pure white and pure black on purpose — these replaced literal
+ * `text-white` and `bg-black/40`, so anything softer would change the canvas.
+ *
+ * `.board-fixed` is a *published* board, which is front end: a visitor sees the
+ * branded dark board whatever their machine prefers, because a board someone
+ * has been sent is part of the site rather than a surface they are working on.
+ * Both selectors, one declaration, so the two cannot drift apart.
+ */
+.dark,
+.board-fixed {
+  --board-ink: oklch(1 0 0);
+  --board-surface: oklch(0 0 0);
+  --board-panel: oklch(16.842% 0.00002 271.152);
+  --board-ground: oklch(7.3% 0 0);
+  /* The board's own near-black, faintly green. Kept exactly as it was rather
+     than swapped for --board-ground: this is what the canvas has always looked
+     like, and it is not a neutral grey. */
+  --dot-bg: oklch(8.8% 0.08 142.17);
+  --dot-color: oklch(27.3% 0 0);
+}
+
+:root {
+  --btn-fg: rgb(255 255 255 / 0.9);
+  --btn-fg-strong: rgb(255 255 255);
+  --btn-border: rgb(255 255 255 / 0.2);
+  --btn-hover-bg: rgb(255 255 255);
+  --btn-hover-fg: rgb(0 0 0);
+  --btn-ghost-hover-bg: rgb(255 255 255 / 0.1);
+  --btn-solid-bg: oklch(57% 0.236 265);
+  --btn-solid-fg: rgb(255 255 255);
+  --btn-solid-hover-bg: oklch(57% 0.236 265);
+  --btn-selected-border: rgb(255 255 255 / 0.3);
+  --btn-selected-bg: rgb(255 255 255 / 0.1);
+  --btn-accent-fg: oklch(0.828 0.189 84.429);
+  --btn-danger-fg: oklch(0.704 0.191 22.216);
+  --btn-danger-border: rgb(239 68 68 / 0.4);
+  --btn-danger-hover-border: rgb(239 68 68 / 0.6);
+  --btn-danger-hover-bg: rgb(239 68 68 / 0.1);
+  --btn-danger-hover-fg: oklch(0.704 0.191 22.216);
+  --btn-danger-solid-bg: oklch(0.637 0.237 25.331);
+  --btn-danger-solid-fg: rgb(255 255 255);
+  --btn-danger-solid-hover-bg: oklch(0.577 0.245 27.325);
+
+  --color-admin-panel: oklch(17.3% 0 0);
+  --color-selection: oklch(62.3% 0.214 259.815);
+  --color-selection-bright: oklch(74.6% 0.16 232.661);
+  --color-selection-soft: oklch(82.8% 0.111 230.318);
+}
+
+[data-surface="board"] {
+  --foreground: var(--board-ink);
+  --muted-foreground: color-mix(
+    in oklch,
+    var(--board-ink) 55%,
+    var(--board-surface)
+  );
+  --card: var(--board-panel);
+  --card-foreground: var(--board-ink);
+  --popover: var(--board-panel);
+  --popover-foreground: var(--board-ink);
+  --muted: color-mix(in oklch, var(--board-ink) 8%, transparent);
+  --accent: color-mix(in oklch, var(--board-ink) 10%, transparent);
+  --accent-foreground: var(--board-ink);
+  --border: color-mix(in oklch, var(--board-ink) 15%, transparent);
+  --input: color-mix(in oklch, var(--board-ink) 15%, transparent);
+  --ring: color-mix(in oklch, var(--board-ink) 40%, transparent);
+  --btn-fg: color-mix(in oklch, var(--board-ink) 80%, transparent);
+  --btn-fg-strong: var(--board-ink);
+  --btn-border: color-mix(in oklch, var(--board-ink) 20%, transparent);
+  --btn-hover-bg: var(--board-ink);
+  --btn-hover-fg: var(--board-surface);
+  --btn-ghost-hover-bg: color-mix(in oklch, var(--board-ink) 10%, transparent);
+  --btn-solid-bg: oklch(44.262% 0.25243 267.827);
+  --btn-solid-fg: var(--board-surface);
+  --btn-solid-hover-bg: color-mix(
+    in oklch,
+    var(--btn-solid-bg) 80%,
+    var(--color-c)
+  );
+  --btn-selected-border: color-mix(in oklch, var(--board-ink) 30%, transparent);
+  --btn-selected-bg: color-mix(in oklch, var(--board-ink) 10%, transparent);
+}
+
+@theme inline {
+  /* The button colors as theme colors (text-btn-fg, hover:bg-btn-hover-bg,
+     ...), so Button needs no arbitrary values. Inline, so a surface that
+     re-points --btn-* (the board, data-surface="board") still recolors them. */
+  --color-btn-accent-fg: var(--btn-accent-fg);
+  --color-btn-border: var(--btn-border);
+  --color-btn-danger-border: var(--btn-danger-border);
+  --color-btn-danger-fg: var(--btn-danger-fg);
+  --color-btn-danger-hover-bg: var(--btn-danger-hover-bg);
+  --color-btn-danger-hover-border: var(--btn-danger-hover-border);
+  --color-btn-danger-hover-fg: var(--btn-danger-hover-fg);
+  --color-btn-danger-solid-bg: var(--btn-danger-solid-bg);
+  --color-btn-danger-solid-fg: var(--btn-danger-solid-fg);
+  --color-btn-danger-solid-hover-bg: var(--btn-danger-solid-hover-bg);
+  --color-btn-fg: var(--btn-fg);
+  --color-btn-fg-strong: var(--btn-fg-strong);
+  --color-btn-ghost-hover-bg: var(--btn-ghost-hover-bg);
+  --color-btn-hover-bg: var(--btn-hover-bg);
+  --color-btn-hover-fg: var(--btn-hover-fg);
+  --color-btn-selected-bg: var(--btn-selected-bg);
+  --color-btn-selected-border: var(--btn-selected-border);
+  --color-btn-solid-bg: var(--btn-solid-bg);
+  --color-btn-solid-fg: var(--btn-solid-fg);
+  --color-btn-solid-hover-bg: var(--btn-solid-hover-bg);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* The board's four, so `bg-board-panel` and `text-board-ink/70` exist. */
+  --color-board-ink: var(--board-ink);
+  --color-board-surface: var(--board-surface);
+  --color-board-panel: var(--board-panel);
+  --color-board-ground: var(--board-ground);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+
+  /*
+   * Tailwind's corner steps, pointed at the three roles below, so every
+   * `rounded-sm/md/lg/xl` lands on one of them. See "Corners" in @theme.
+   */
+  --radius-sm: var(--radius-inner);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-surface);
+  --radius-xl: var(--radius-surface);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+/*
+ * The photo editor's swatches, and everything else that needs a color of its
+ * own rather than a role.
+ *
+ * These are not semantic and do not invert: they are the preset tints in
+ * editor/presets.ts, chosen by eye against a photograph, and a "warm" that
+ * changed with the theme would be a different grade. `contrast-color()` picks
+ * legible type over each without a second list to keep in step.
+ *
+ * Not `inline`, because these are constants rather than pointers at a
+ * switchable variable — there is nothing for a later block to override.
+ */
+@theme {
+  /*
+   * One step past Tailwind's widest container (7xl, 80rem): \`max-w-8xl\`,
+   * for admin pages that hold wide work such as a review's screens.
+   */
+  /* The browser frame drawn around a screenshot (BrowserChrome): its window,
+     its address field, and the three window dots. */
+  --color-chrome-frame: #141416;
+  --color-chrome-field: #2a2a2d;
+  --color-chrome-close: #fc2f24;
+  --color-chrome-minimize: #fbad04;
+  --color-chrome-zoom: #01a019;
+  --container-8xl: 96rem;
+  /* The review editor's side panel, open. */
+  --container-panel: 22rem;
+  /* The widest a phone screenshot is drawn (420px), in the review editor
+     and on the review page: \`max-w-phone\`. */
+  --container-phone: 26.25rem;
+  /* The window less a gutter each side: how wide a dialog may grow before
+     its edges touch the screen's (\`max-w-inset\`). */
+  --container-inset: calc(100% - var(--spacing) * 8);
+  --color-a: oklch(50.07% 0.1634 31.33);
+  --color-b: oklch(62.67% 0.1766 32.76);
+  --color-c: oklch(81.46% 0.1738 111.52);
+  --color-d: oklch(41.57% 0.0581 190.24);
+  --color-e: oklch(55% 0.2946 299.41);
+  --color-f: oklch(63.34% 0.1429 114.51);
+  --color-g: oklch(60.05% 0.1025 194.77);
+  --color-m: oklch(48.53% 0.1786 257.86);
+  --color-a-contrast: contrast-color(var(--color-a));
+  --color-b-contrast: contrast-color(var(--color-b));
+  --color-c-contrast: contrast-color(var(--color-c));
+  --color-d-contrast: contrast-color(var(--color-d));
+  --color-e-contrast: contrast-color(var(--color-e));
+  --color-f-contrast: contrast-color(var(--color-f));
+  --color-g-contrast: contrast-color(var(--color-g));
+  --color-m-contrast: contrast-color(var(--color-m));
+
+  /* Only the grid's geometry. Its two colors follow the board, so they live
+     with the board palette above. */
+  --dot-size: 2px;
+  --dot-space: 16px;
+
+  --breakpoint-sm: 568px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-3xl: 1920px;
+
+  --animate-photo-enter: photo-enter 1.4s cubic-bezier(0.22, 1, 0.36, 1)
+    forwards;
+  --animate-gradient-spin: gradient-spin 3s linear infinite;
+  --animate-stack-in: stack-in 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+
+  /* Typography scale — perfect fourth (1.333). */
+  --text-xs: 0.6rem;
+  --text-sm: 0.68rem;
+  --text-base: 0.75rem;
+  --text-lg: 0.85rem;
+  --text-xl: 1rem;
+  --text-2xl: 1.321rem;
+  --text-3xl: 1.86rem;
+  --text-4xl: 2.046rem;
+  --text-5xl: 3.1rem;
+  --text-6xl: 3.4rem;
+  --text-7xl: 5.346rem;
+  --text-8xl: 6.458rem;
+  --text-9xl: 8.606rem;
+
+  /*
+   * The micro ladder: instrument type, below the scale above.
+   *
+   * Seven steps because seven were already in use — the board's chrome and the
+   * pages' micro-caps had accumulated 8, 9, 10, 11, 12, 13 and 0.875rem written as
+   * literals across 111 call sites, and `.label` a 10px one of its own. They are
+   * gathered here unchanged rather than flattened: collapsing them is a visible
+   * redesign of every panel on the board, and this file is the place a raw value
+   * is allowed to be invented, so it is the place they belong until that
+   * decision is taken deliberately.
+   *
+   * In rem, so they answer to the root size like everything else. As px they
+   * could not: a reader who enlarges type got a board whose chrome stayed
+   * exactly as small as before.
+   *
+   * `--text-micro-xs` is `.label`'s step, shared with the pages. The rest are
+   * the board's own.
+   */
+  --text-micro-3xs: 0.5rem;
+  --text-micro-2xs: 0.5625rem;
+  --text-micro-xs: 0.625rem;
+  --text-micro-sm: 0.6875rem;
+  --text-micro-md: 0.75rem;
+  --text-micro-lg: 0.8125rem;
+  --text-micro-xl: 0.875rem;
+
+  /*
+   * Interface text on the admin chrome.
+   *
+   * Tailwind's own `text-sm` and `text-xs`, which the app was using directly
+   * because the type scale above starts too small for a form field and jumps
+   * from 0.738rem to 1.15rem with nothing in between. Named rather than left as
+   * bare utilities; whether the page scale should grow a rung here is a real
+   * question, and now it is one line rather than forty call sites.
+   */
+  --text-sm-ui: 0.75rem;
+  --text-xs-ui: 0.65rem;
+  --text-base-ui: 1rem;
+  --text-xl-ui: 1.15rem;
+  --text-2xl-ui: 1.3rem;
+
+  /*
+   * Prose: the one thing in this app meant to be read at length.
+   *
+   * Its own step because the scale above is built for headings and instrument
+   * labels — `--text-base` is 0.738rem, which is a caption, not a paragraph.
+   * 15px with 1.75 leading is what the CMS pages have always set.
+   */
+  --text-prose: 0.9375rem;
+  --leading-prose: 1.75;
+
+  /*
+   * Tracking for that ladder. Tailwind's own stops at `widest` (0.1em), and
+   * every one of these is wider — small uppercase type needs the room, which is
+   * why four of them had been written out by hand.
+   */
+  --tracking-micro-tight: 0.08em;
+  --tracking-micro: 0.14em;
+  --tracking-micro-wide: 0.16em;
+  --tracking-micro-caps: 0.18em;
+  /* The widest the app goes, for a single word standing alone — `.label--stamped`. */
+  --tracking-stamped: 0.3em;
+  /* Between --tracking-micro-caps and --tracking-stamped. The CMS headings use
+     it; it had been written out as `` at twenty-one sites. */
+  --tracking-micro-widest: 0.2em;
+  /* A page heading, wider still than the label steps. */
+  --tracking-heading: 0.24em;
+  /* The gate screens, which track wider than anything else in the admin. */
+  --tracking-gate: 0.25em;
+  --tracking-gate-tight: 0.15em;
+
+  /*
+   * Corners. Every part of the UI takes one of three, by what it is:
+   *
+   *   --radius-control  inputs, selects, buttons, text areas, chips, tool
+   *                     buttons, search fields (rounded-control, rounded-md)
+   *   --radius-surface  what holds controls: cards, pop-ups, menus, dialogs,
+   *                     toolbars, panels (rounded-surface, rounded-lg/xl)
+   *   --radius-inner    things inside a surface: menu rows, grid cells,
+   *                     thumbnails (rounded-inner, rounded-sm)
+   *
+   * plus --radius-pill for anything fully round (pins, dots, avatars). The
+   * steps are close on purpose: one family of corners, nested a step apart.
+   * Change a role here and every control, surface or row follows.
+   * `--radius-glyph` is only for a borrowed icon drawn as a rounded square.
+   */
+  --radius-inner: 0.25rem;
+  --radius-control: 0.375rem;
+  --radius-surface: 0.5rem;
+  --radius-glyph: 0.1875rem;
+  /* A borrowed macOS window (the browser node dressed as Safari). */
+  --radius-window: 0.625rem;
+  /* Fully round, whatever the box. `infinity` rather than a big number, which
+     is what 9999px was pretending to be. */
+  --radius-pill: calc(infinity * 1px);
+
+  /* A single-pixel rule. Named because it is a decision, not an accident. */
+  --border-hairline: 1px;
+
+  /* Long enough to read as the same wire moving, short enough not to lag the
+     node it follows. */
+  --duration-wire: 300ms;
+  /* Slower than a state change: the hover glow is decoration, and it should
+     arrive after the thing it decorates. */
+  --duration-glow: 500ms;
+
+  /*
+   * What sits in front of what.
+   *
+   * Named by role, because the numbers were the problem. The app had eleven
+   * distinct z-indexes written as literals — 4, 10, 20, 40, 50, 60, 61, 70,
+   * 100, 200, 1000 — and a `61` only means anything if you already know what
+   * 60 is. A stack this shallow needs six rungs, and anything reaching for a
+   * bigger number than the layer above it is answering the wrong question.
+   *
+   * The gaps are deliberate: room to slot a layer in without renumbering.
+   */
+  --z-canvas-item: 10;
+  --z-canvas-chrome: 20;
+  --z-scrim: 40;
+  --z-popover: 50;
+  --z-modal-scrim: 60;
+  --z-modal: 70;
+  /* Wires sit above every node so a connection is never hidden behind the box
+     it runs to. Its own rung rather than a big number: this was `z-1000`. */
+  /* The board editor is a fixed surface over the admin; its own floating panels
+     sit above the photo editor that can open on top of it. These were 50, 100
+     and 200 as literals, in three different files. */
+  --z-board: 50;
+  --z-photo-editor: 100;
+  --z-board-panel: 200;
+  --z-wires: 1000;
+  /* A menu that portals out of its control (the shared Select) opens above
+     anything it can sit in: the board's panels and the wires over them. At
+     --z-popover it opened behind every board panel, out of reach. */
+  --z-menu: 1100;
+  /* The variable manager and its nested color picker open from editor dialogs. */
+  --z-color-variables: calc(var(--z-menu) + 1);
+  --z-color-picker: calc(var(--z-color-variables) + 2);
+  /* A tooltip names what is under the pointer, so nothing may cover it. */
+  --z-tooltip: calc(var(--z-color-picker) + 1);
+}
+
+/* Register --gradient-angle as a typed property so browsers can interpolate it */
+@property --gradient-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer base {
+  body {
+    letter-spacing: var(--tracking-normal);
+    @apply antialiased bg-background text-foreground;
+  }
+}
+
+input:not([data-slot="input"]):not([type="button"]):not([type="submit"]):not(
+  [type="reset"]
+):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+  [type="color"]
+):not([type="file"]):not([type="hidden"]):focus-visible,
+textarea:focus-visible,
+select:not([data-slot="select-trigger"]):focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+.italic-serif {
+  @apply font-serif italic;
+}
+
+@keyframes stack-in {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gradient-spin {
+  to {
+    --gradient-angle: 360deg;
+  }
+}
+
+@keyframes photo-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.93);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.015);
+    box-shadow:
+      0 0 0 3px rgba(255, 255, 255, 0.3),
+      0 0 20px rgba(255, 255, 255, 0.06);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}
+
+/* ── CMS editor surface ──────────────────────────────────────────────────────
+   The public renderer (cms/PageContent.tsx) styles nodes with Tailwind
+   classes, but inside ProseMirror the markup is produced by TipTap, so the
+   equivalent styling has to be declared here to keep authoring WYSIWYG. */
+.cms-editor .ProseMirror {
+  outline: none;
+}
+.cms-editor .ProseMirror > * + * {
+  margin-top: 0.9em;
+}
+.cms-editor .ProseMirror h2 {
+  margin-top: 2rem;
+  font-size: 1rem;
+  font-weight: 300;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+}
+.cms-editor .ProseMirror h3 {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 300;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+.cms-editor .ProseMirror p {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+.cms-editor .ProseMirror ul,
+.cms-editor .ProseMirror ol {
+  padding-left: 1.25rem;
+}
+.cms-editor .ProseMirror ul {
+  list-style: disc;
+}
+.cms-editor .ProseMirror ol {
+  list-style: decimal;
+}
+.cms-editor .ProseMirror li {
+  margin: 0.35em 0;
+}
+.cms-editor .ProseMirror blockquote {
+  padding-left: 1.25rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.5);
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+.cms-editor .ProseMirror pre {
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cms-editor .ProseMirror code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}
+/* Alignment and width, mirroring imageLayout() in cms/imageAttributes.ts.
+   TipTap writes both as data attributes on the img itself, and with nothing
+   here to read them the width buttons changed the stored document while the
+   editor showed no difference at all — the formatting only appeared once the
+   page was published.
+
+   Block display so the auto margins below can centre and align it; an inline
+   image ignores them. */
+.cms-editor .ProseMirror img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.cms-editor .ProseMirror img[data-width="25"] {
+  width: 25%;
+}
+.cms-editor .ProseMirror img[data-width="50"] {
+  width: 50%;
+}
+.cms-editor .ProseMirror img[data-width="75"] {
+  width: 75%;
+}
+.cms-editor .ProseMirror img[data-width="100"] {
+  width: 100%;
+}
+/* After the widths on purpose: these carry equal specificity, so source order
+   decides, and "full" means edge to edge regardless of any width set earlier —
+   the same rule imageLayout() applies. */
+.cms-editor .ProseMirror img[data-align="left"] {
+  margin-inline: 0 auto;
+}
+.cms-editor .ProseMirror img[data-align="center"] {
+  margin-inline: auto;
+}
+.cms-editor .ProseMirror img[data-align="right"] {
+  margin-inline: auto 0;
+}
+.cms-editor .ProseMirror img[data-align="full"] {
+  width: 100%;
+  margin-inline: 0;
+}
+.cms-editor .ProseMirror a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cms-editor .ProseMirror hr {
+  margin: 2rem 0;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/*
+ * How tall a dialog may grow: a form to most of the window, a list to a
+ * readable column or the window, whichever is less. Both scroll inside.
+ */
+@utility max-h-dialog {
+  max-height: 85dvh;
+}
+
+@utility max-h-dialog-list {
+  max-height: min(32rem, 85dvh);
+}
+
+/*
+ * A dialog that is almost the window: a picker of many pictures, the shader
+ * designer. A header row, then a body that takes the rest and scrolls.
+ */
+@utility dialog-full {
+  grid-template-rows: auto minmax(0, 1fr);
+  width: calc(100vw - var(--spacing) * 16);
+  max-width: none;
+  height: calc(100dvh - var(--spacing) * 16);
+}
+
+/*
+ * Named column layouts the admin uses more than once, instead of
+ * grid-cols-[...] at each call site.
+ */
+@utility grid-cols-feature {
+  /* A wide main column beside a narrower one. */
+  grid-template-columns: 1.2fr 0.8fr;
+}
+
+@utility grid-cols-label-field {
+  /* A short label column, then the field. */
+  grid-template-columns: 8rem minmax(0, 1fr);
+}
+
+@utility grid-cols-field-amount {
+  /* A field, then a short amount column. */
+  grid-template-columns: minmax(0, 1fr) 8rem;
+}
+
+@utility grid-cols-line-item {
+  /* An invoice line: description, amount, remove. */
+  grid-template-columns: minmax(0, 1fr) 9rem auto;
+}
+
+@utility grid-cols-package {
+  /* A proposal package: name, price, remove. */
+  grid-template-columns: 2fr 1fr auto;
+}
+
+@utility grid-cols-tiles {
+  /* As many small tiles as fit. */
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+}
+
+/* How tall a framed picture or picker may be against the window. */
+@utility max-h-frame {
+  max-height: 80vh;
+}
+
+@utility max-h-lightbox {
+  max-height: 90vh;
+}

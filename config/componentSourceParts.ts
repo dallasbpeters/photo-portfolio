@@ -61,7 +61,7 @@ export const withIconDrawings = (
  * The parts of componentSource that draw more than one box: a card's icon,
  * title and slots, a panel's slots, tabs and their indicator, a progress
  * bar's label and track. Each mirrors how the app draws it
- * (src/components/review: ReviewConceptElementView, ConceptSlotsView,
+ * (components/review: ReviewConceptElementView, ConceptSlotsView,
  * ConceptTabsPreview, ConceptProgressPreview), so the copied component and
  * the docs preview look like the kit.
  *

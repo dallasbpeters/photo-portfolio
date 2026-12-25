@@ -2,7 +2,7 @@ import type { AgentToolDef } from "./canvasAgent.js";
 import { CMS_FIELD_TYPES } from "./cmsModel.js";
 
 /**
- * The canvas agent's CMS tools (src/boards/agent/cmsTools.ts runs them):
+ * The canvas agent's CMS tools (boards/agent/cmsTools.ts runs them):
  * read the board's site collections and items, make or change a collection,
  * and write, publish or delete items. Pages pick the content up as they draw.
  */

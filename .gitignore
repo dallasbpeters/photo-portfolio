@@ -1,4 +1,7 @@
 node_modules/
+.next/
+/public/modules/studio-runtime/
+next-env.d.ts
 .pnpm-store/
 build/
 dist/

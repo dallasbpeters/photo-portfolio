@@ -23,7 +23,7 @@ export const IMAGE_UPLOAD_TYPES = [
   /*
    * Photoshop documents, so a PSD can sit on a board as the thing somebody
    * actually works in. The board never renders one — it uploads a flattened
-   * PNG beside it and shows that; see src/boards/io/psdPreview.ts — so nothing
+   * PNG beside it and shows that; see boards/io/psdPreview.ts — so nothing
    * downstream has to learn a new format.
    *
    * Every spelling browsers use, because they disagree: the type comes from

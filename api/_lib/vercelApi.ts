@@ -130,7 +130,7 @@ export const createProject = async (input: {
 }): Promise<VercelProject> =>
   await request<VercelProject>("/v11/projects", {
     body: {
-      framework: "vite",
+      framework: "nextjs",
       gitRepository: { repo: input.repo, type: "github" },
       name: input.name,
     },

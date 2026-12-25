@@ -57,7 +57,7 @@ const loadWires = async (sql: Sql, boardId: string) =>
     WHERE board_id = ${boardId}
   `) as BoardWireRow[];
 
-/** One image in a node's result. Mirrors BoardItemVariation in src/types.ts. */
+/** One image in a node's result. Mirrors BoardItemVariation in types.ts. */
 
 /**
  * Why this model cannot run on this wiring, or null when it can.

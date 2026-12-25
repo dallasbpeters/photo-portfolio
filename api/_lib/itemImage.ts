@@ -1,7 +1,7 @@
 /**
  * The picture a board item shows now, from its stored row: what the public
  * image link (/i/<item id>) serves. The same choice the canvas makes
- * (src/boards/itemOutput.ts outputImageOf), read from the database.
+ * (boards/itemOutput.ts outputImageOf), read from the database.
  *
  * A placed picture is its edited version if it has one, else what was
  * placed; a node is the version picked on it; an element is its key image;

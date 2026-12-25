@@ -130,7 +130,7 @@ export interface LogoEntry {
   clearSpace: number;
   /**
    * A canvas component this logo is drawn from: saving the component draws
-   * it again and puts the new picture here (src/boards/components/logoSync.ts).
+   * it again and puts the new picture here (boards/components/logoSync.ts).
    */
   componentId?: string;
   label: string;
@@ -145,7 +145,7 @@ export interface LogoEntry {
  * The grade a brand is finished in.
  *
  * A *reference* to one of the editor's looks rather than the look itself: the
- * catalogue lives in src/editor/presets.ts with 72 entries and their edit
+ * catalogue lives in editor/presets.ts with 72 entries and their edit
  * payloads, and this module is dependency-free by design — see the note at the
  * top of the file. So the id is validated for shape here and resolved against
  * the real catalogue by whoever has it.

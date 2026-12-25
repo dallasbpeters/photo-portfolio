@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { syncBoardComponents } from "../../boards/pages/siteComponentBoard";
 import { cleanInstance } from "../../config/componentInstance.js";
 import {
   createConcept,
@@ -13,8 +14,7 @@ import {
   syncInstances,
 } from "../../config/pageComponents.js";
 import { cleanPageDesign, type PageDesign } from "../../config/pageDesign.js";
-import { syncBoardComponents } from "../../src/boards/pages/siteComponentBoard";
-import type { BoardItem } from "../../src/types";
+import type { BoardItem } from "../../types";
 
 const title = { ...createConceptElement("text"), id: "title", text: "Title" };
 const note = { ...createConceptElement("text"), id: "note", text: "Note" };

@@ -3,7 +3,7 @@
  *
  * Plain browser JavaScript with nothing from outside its own body, because
  * Playwright serialises it into the page. The admin calls it with a sandboxed
- * frame's window instead (src/lib/scanSite.ts), so every DOM read goes
+ * frame's window instead (lib/scanSite.ts), so every DOM read goes
  * through `win`. Colors come back as #rrggbb (via a 1×1 canvas,
  * so oklch() and named colors convert too), sizes as computed pixels.
  */

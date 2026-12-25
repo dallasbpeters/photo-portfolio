@@ -14,7 +14,7 @@
  * (.github/workflows/docs-components.yml) runs it without installing the app.
  *
  *   node scripts/docs-components.mjs
- *   DOCS_FEED_ORIGIN=http://localhost:3006 node scripts/docs-components.mjs
+ *   DOCS_FEED_ORIGIN=http://localhost:3000 node scripts/docs-components.mjs
  *   DOCS_FEED_FILE=/tmp/feed.json node scripts/docs-components.mjs
  */
 

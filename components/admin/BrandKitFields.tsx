@@ -1,0 +1,368 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
+import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
+import { GripVertical } from "lucide-react";
+import { useState } from "react";
+import { paletteSwatches } from "../../boards/brand/ActiveBrand";
+import { ColorWell } from "../../boards/ColorWell";
+import type { BrandKitDoc } from "../../config/brandKit.js";
+import { isHexColor, MAX_PALETTE } from "../../config/brandKit.js";
+import { paletteIds } from "../../config/paletteBinding.js";
+import { paletteFromCss } from "../../config/paletteFromCss.js";
+import { LOOK_FAMILIES, LOOKS } from "../../editor/presets";
+import {
+  findLook,
+  SAVED_FAMILY,
+  SAVED_LOOK_FAMILY,
+  savedToLook,
+  useExtraLooks,
+} from "../../editor/savedLooks";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { moved } from "./BrandKitLogoEditor";
+import "./BrandKitsPanel.css";
+
+/**
+ * The parts of a kit somebody types into: look, colors, logos, typefaces.
+ *
+ * Split out of BrandKitsPanel, which was over the 500-line ceiling and failing
+ * CI. The seam is editing: everything here takes a document and a setter and
+ * changes one part of it, and none of it knows about loading, saving, versions or
+ * the library — which is what KitEditor and the panel are about.
+ */
+
+export function LookPicker({
+  doc,
+  onChange,
+}: {
+  doc: BrandKitDoc;
+  onChange: (next: BrandKitDoc) => void;
+}) {
+  // Saved looks (made in the photo editor) can be a brand's look too.
+  const { saved } = useExtraLooks();
+  const savedLooks = saved.map(savedToLook);
+  const families = [
+    ...(savedLooks.length > 0 ? [SAVED_LOOK_FAMILY] : []),
+    ...LOOK_FAMILIES,
+  ];
+  const chosen = doc.look ? findLook(doc.look.id, saved) : null;
+  const [family, setFamily] = useState(
+    chosen?.family ?? LOOK_FAMILIES[0]?.id ?? "a"
+  );
+  const inFamily =
+    family === SAVED_FAMILY
+      ? savedLooks
+      : LOOKS.filter((look) => look.family === family);
+
+  return (
+    <div className="stack stack--tight">
+      <div className="brand-kit__families">
+        {families.map((entry) => (
+          <button
+            aria-pressed={entry.id === family}
+            className={`brand-kit__family ${
+              entry.id === family ? "brand-kit__family--on" : ""
+            }`}
+            key={entry.id}
+            onClick={() => setFamily(entry.id)}
+            style={{ background: entry.color }}
+            title={`${entry.name} — ${entry.description}`}
+            type="button"
+          >
+            {entry.letter}
+          </button>
+        ))}
+      </div>
+
+      <div className="brand-kit__looks">
+        <button
+          className={`brand-kit__look ${doc.look ? "" : "brand-kit__look--on"}`}
+          onClick={() => onChange({ ...doc, look: null })}
+          type="button"
+        >
+          No look
+        </button>
+        {inFamily.map((look) => (
+          <button
+            className={`brand-kit__look ${
+              doc.look?.id === look.id ? "brand-kit__look--on" : ""
+            }`}
+            key={look.id}
+            onClick={() =>
+              onChange({
+                ...doc,
+                look: { id: look.id, strength: doc.look?.strength ?? 1 },
+              })
+            }
+            title={look.name}
+            type="button"
+          >
+            {look.code}
+          </button>
+        ))}
+      </div>
+
+      {doc.look ? (
+        <label className="brand-kit__strength">
+          <span className="admin-note--quiet">
+            {chosen ? chosen.name : "Unknown look"} ·{" "}
+            {Math.round(doc.look.strength * 100)}%
+          </span>
+          <input
+            aria-label="Look strength"
+            max={1}
+            min={0}
+            onChange={(e) =>
+              onChange({
+                ...doc,
+                look: {
+                  id: doc.look?.id ?? "",
+                  strength: Number(e.target.value),
+                },
+              })
+            }
+            step={0.05}
+            type="range"
+            value={doc.look.strength}
+          />
+        </label>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Colors out of a pasted stylesheet.
+ *
+ * A brand's colors almost always already exist as CSS — a tokens file, a theme
+ * block — and retyping six hex codes into six fields is how one of them ends up
+ * wrong. Custom property names come across as the color's name, because
+ * `--brand-ink: #101a2b` already knows both halves of a palette entry.
+ *
+ * Added to the palette rather than replacing it, and deduplicated against what
+ * is already there: pasting twice should not double the palette.
+ */
+export function CssImport({
+  doc,
+  onChange,
+}: {
+  doc: BrandKitDoc;
+  onChange: (next: BrandKitDoc) => void;
+}) {
+  const [css, setCss] = useState("");
+  const found = paletteFromCss(css);
+  const fresh = found.filter(
+    (entry) => !doc.palette.some((existing) => existing.value === entry.value)
+  );
+
+  return (
+    <div className="stack stack--snug">
+      <textarea
+        aria-label="CSS to read colors from"
+        className="admin-control brand-kit__css"
+        onChange={(e) => setCss(e.target.value)}
+        placeholder={
+          ":root {\n  --brand-ink: #101a2b;\n  --brand-signal: #4ade80;\n}"
+        }
+        value={css}
+      />
+      <div className="row row--between">
+        <span className="admin-note--quiet">
+          {css.trim() === ""
+            ? "Paste a tokens file, a theme block, or any rule."
+            : `${found.length} found · ${fresh.length} new`}
+        </span>
+        <Button
+          disabled={fresh.length === 0}
+          onClick={() => {
+            onChange({
+              ...doc,
+              palette: [...doc.palette, ...fresh].slice(0, MAX_PALETTE),
+            });
+            setCss("");
+          }}
+          type="button"
+          variant="outline"
+        >
+          Add {fresh.length || ""} color{fresh.length === 1 ? "" : "s"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+const PALETTE_ROLES = [
+  ["background", "Background"],
+  ["ink", "Ink / text"],
+  ["surface", "Surface"],
+  ["accent", "Accent"],
+  ["button", "Button"],
+  ["button-text", "Button text"],
+  ["muted-text", "Muted text"],
+  ["border", "Border"],
+  ["success", "Success"],
+  ["warning", "Warning"],
+  ["error", "Error"],
+  ["danger", "Danger"],
+  ["info", "Info"],
+  ["decorative", "Decorative / other"],
+] as const;
+
+/** One color row: what it is, what it is for, and the color itself. */
+export function PaletteEditor({
+  doc,
+  onChange,
+}: {
+  doc: BrandKitDoc;
+  onChange: (next: BrandKitDoc) => void;
+}) {
+  const paletteKeys = paletteIds(doc.palette);
+  const identified = doc.palette.map((entry, i) => ({
+    ...entry,
+    id: paletteKeys[i],
+  }));
+  const set = (index: number, patch: Partial<BrandKitDoc["palette"][number]>) =>
+    onChange({
+      ...doc,
+      palette: identified.map((entry, i) =>
+        i === index ? { ...entry, ...patch } : entry
+      ),
+    });
+  /* Order matters: the first brand color is the kit's accent everywhere it
+     is used, and the guide shows colors in this order. Drag a row by its
+     handle, or focus the handle and use the arrow keys. */
+  const move = (from: number, to: number) => {
+    const palette = moved(identified, from, to);
+    if (palette) {
+      onChange({ ...doc, palette });
+    }
+  };
+  return (
+    <div className="stack stack--tight">
+      {doc.palette.map((entry, index) => (
+        // biome-ignore lint/a11y/noStaticElementInteractions: the row is a drop target; the handle inside it is the keyboard route
+        // biome-ignore lint/a11y/noNoninteractiveElementInteractions: same
+        <div
+          className="brand-kit__row brand-kit__row--sortable"
+          // biome-ignore lint/suspicious/noArrayIndexKey: a palette entry has no identity but its position — two colors may share a value and a name, and keying on content collapsed two new entries into one
+          key={`palette-${index}`}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            move(Number(e.dataTransfer.getData("text/x-palette-index")), index);
+          }}
+        >
+          <button
+            aria-label={`Move ${entry.name || entry.value}: drag, or use the arrow keys`}
+            className="brand-kit__handle"
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.setData("text/x-palette-index", String(index));
+              e.dataTransfer.effectAllowed = "move";
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                e.preventDefault();
+                move(index, index + (e.key === "ArrowUp" ? -1 : 1));
+              }
+            }}
+            title="Drag to reorder"
+            type="button"
+          >
+            <GripVertical aria-hidden size={14} />
+          </button>
+          <ColorWell
+            alpha={false}
+            label="Color"
+            onChange={(value) => set(index, { value })}
+            swatches={paletteSwatches(doc.palette)}
+            value={isHexColor(entry.value) ? entry.value : "#000000"}
+          />
+          <Input
+            aria-label="Color name"
+            onChange={(e) => set(index, { name: e.target.value })}
+            placeholder="Ink"
+            value={entry.name}
+          />
+          <Select
+            onValueChange={(role) => {
+              if (role !== null) {
+                set(index, { role });
+              }
+            }}
+            value={
+              PALETTE_ROLES.some(([role]) => role === entry.role)
+                ? entry.role
+                : ""
+            }
+          >
+            <SelectTrigger aria-label="Color role">
+              <SelectValue placeholder="Choose role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {PALETTE_ROLES.map(([role, label]) => (
+                  <SelectItem key={role} value={role}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Button
+            aria-label={`Remove ${entry.name || entry.value}`}
+            onClick={() =>
+              onChange({
+                ...doc,
+                palette: identified.filter((_, i) => i !== index),
+              })
+            }
+            size="icon"
+            tone="danger"
+            type="button"
+            variant="ghost"
+          >
+            <HugeiconsIcon icon={Delete02Icon} size={14} />
+          </Button>
+        </div>
+      ))}
+      {doc.palette.length < MAX_PALETTE ? (
+        <Button
+          onClick={() =>
+            onChange({
+              ...doc,
+              palette: [
+                ...doc.palette,
+                {
+                  id: crypto.randomUUID(),
+                  name: "",
+                  role: "",
+                  value: "#000000",
+                },
+              ],
+            })
+          }
+          type="button"
+          variant="outline"
+        >
+          <HugeiconsIcon icon={PlusSignIcon} size={14} />
+          Add color
+        </Button>
+      ) : (
+        <p className="brand-kit__empty-note">
+          {MAX_PALETTE} colors is the most a kit can constrain anything with.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The kit being edited, beside what it produces. */

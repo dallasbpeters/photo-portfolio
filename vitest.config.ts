@@ -15,8 +15,8 @@ import { defineConfig } from "vitest/config";
  */
 const ICON_IMPORT = /from "(@hugeicons-pro\/[^"]+)"/g;
 const ICON_MAP_IMPORTS = [
-  ...readFileSync("src/cms/iconMap.ts", "utf8").matchAll(ICON_IMPORT),
-  ...readFileSync("src/cms/filledIconMap.ts", "utf8").matchAll(ICON_IMPORT),
+  ...readFileSync("cms/iconMap.ts", "utf8").matchAll(ICON_IMPORT),
+  ...readFileSync("cms/filledIconMap.ts", "utf8").matchAll(ICON_IMPORT),
 ].map((match) => match[1] as string);
 
 /*
@@ -108,7 +108,7 @@ export default defineConfig({
   // was meaningless.
   plugins: [tailwindcss()],
   resolve: {
-    alias: { "@": path.resolve(import.meta.dirname, "./src") },
+    alias: { "@": path.resolve(import.meta.dirname, ".") },
   },
   test: {
     projects: [

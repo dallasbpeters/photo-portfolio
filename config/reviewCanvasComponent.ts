@@ -1,4 +1,4 @@
-import type { BrandComponent } from "../src/boards/components/model.js";
+import type { BrandComponent } from "../boards/components/model.js";
 import { cleanProps } from "./canvasComponentProps.js";
 import { cleanMotion } from "./componentMotion.js";
 import { bounded } from "./conceptValues.js";

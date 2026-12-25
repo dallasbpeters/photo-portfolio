@@ -45,7 +45,7 @@ export const parseFrameConfig = (
     config.designed = true;
   }
   // The flattened picture of a designed frame and the fingerprint it was
-  // drawn at (src/boards/io/frameRender.ts): what a run hands a wired model.
+  // drawn at (boards/io/frameRender.ts): what a run hands a wired model.
   // Dropped here once, so every save lost it and a run got the frame's loose
   // layers instead — or nothing, and "not a public http(s) URL".
   const renderUrl = text(source.renderUrl, 2000);

@@ -2,7 +2,7 @@
  * Per-site branding for the shared photo-portfolio codebase.
  *
  * One codebase serves several photography sites. Everything that differs between
- * them lives here; the rest of `src/`, `api/` and `scripts/` is identical for all
+ * them lives here; the rest of ``, `api/` and `scripts/` is identical for all
  * of them. Adding a site means adding one entry below — not forking the repo.
  *
  * Selecting a site:

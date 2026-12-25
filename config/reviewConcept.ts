@@ -1,4 +1,4 @@
-import type { BrandComponent } from "../src/boards/components/model.js";
+import type { BrandComponent } from "../boards/components/model.js";
 import { type ComponentInstance, cleanInstance } from "./componentInstance.js";
 import type { ConceptContentAlign } from "./conceptContentAlign.js";
 import { cleanEffects, type LayerEffects } from "./conceptEffects.js";
@@ -137,7 +137,7 @@ const FONT_WEIGHTS = [400, 500, 600, 700] as const;
 /** Every kind of element a concept can hold. */
 export type ReviewConceptElementKind = (typeof ELEMENT_KINDS)[number];
 
-/** A Hugeicons export name (src/cms/icons.ts), e.g. "FavouriteIcon". */
+/** A Hugeicons export name (cms/icons.ts), e.g. "FavouriteIcon". */
 export type ReviewConceptIcon = string;
 
 export interface ReviewConceptElement

@@ -16,8 +16,8 @@ import { fileURLToPath } from "node:url";
  * endpoints down on a green build. This check is the thing that would have
  * caught it before the push.
  *
- * `src/` is deliberately not checked: it is bundled by Vite, where
- * extensionless is the convention throughout.
+ * Browser app code is deliberately not checked: Vite bundles it, where
+ * extensionless imports are the convention throughout.
  *
  * A `.js` specifier pointing at a `.ts` file on disk is correct and expected —
  * that is how TypeScript's NodeNext resolution is written.

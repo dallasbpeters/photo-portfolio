@@ -1,6 +1,6 @@
 -- Saved looks: a photo-editor grade, saved under a name.
 --
--- The editor's built-in looks are code (src/editor/presets.ts). A saved look
+-- The editor's built-in looks are code (editor/presets.ts). A saved look
 -- is one Dallas made himself, by choosing a look and adjusting the sliders,
 -- and wants back by name: "Bird Creek Warm". The edit is the editor's whole
 -- EditState as JSON; the editor merges it onto neutral when it loads, so a

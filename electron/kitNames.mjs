@@ -5,7 +5,7 @@ import path from "node:path";
  * Kit sync's file names (kitSync.mjs): the clean name the sync gives a
  * file, and the folder's names made clean, so the Mac and the kit agree.
  * Its own file so it can be tested without Electron. The page side keeps
- * the same rule (src/boards/brand/kitSync/plan.ts safeName).
+ * the same rule (boards/brand/kitSync/plan.ts safeName).
  */
 
 const UNSAFE = /[^\p{L}\p{N} ._()&'+,-]+/gu;

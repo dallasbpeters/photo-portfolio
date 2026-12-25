@@ -27,9 +27,9 @@ Two recipes that work:
 SITE=dallas-images npx tsx scripts/<throwaway>.ts     # import signToken from api/_lib/auth.js
 ```
 
-Chrome MCP: navigate to `http://localhost:3006`, then `javascript_tool` to hit
+Chrome MCP: navigate to `http://localhost:3000`, then `javascript_tool` to hit
 `/api/...` with the token from `localStorage`, or to exercise canvas/CORS
-directly. Fetch a module from the dev server (`/src/boards/Foo.tsx`) to confirm
+directly. Fetch a module from the dev server (`/boards/Foo.tsx`) to confirm
 what the browser will actually run.
 
 **3. `refuse()` now writes `run_error`.** *(Fixed.)* In `api/boards/[id]/run.ts`
@@ -83,9 +83,9 @@ returned base-style images.
 Recraft-vectorise a folder (5 images / 17s). Key in `~/.fal_key`.
 
 **Board light/dark theme** — the editor now has a palette of its own
-(`--board-ink/surface/panel/ground` in `src/index.css`, one set in `:root` and
+(`--board-ink/surface/panel/ground` in `index.css`, one set in `:root` and
 one in `.dark`), a ThemeToggle in the board header, and an inline pre-paint
-script in `index.html` so the right theme is up before React. A *published*
+script in `app/layout.tsx` so the right theme is up before React. A *published*
 board is pinned dark via `.board-fixed` — it is front end, part of the branded
 site, not a surface being worked on. The elements UI is painted with these
 tokens. (In the same uncommitted change set as Elements.)

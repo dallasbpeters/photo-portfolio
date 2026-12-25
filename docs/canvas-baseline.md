@@ -101,7 +101,7 @@ Measured against "zero", the criterion fails by five orders of magnitude.
 
 ### Why `React.memo` alone would not fix it
 
-`BoardItemView` is a plain function component (`src/boards/BoardItemView.tsx:699`
+`BoardItemView` is a plain function component (`boards/BoardItemView.tsx:699`
 — no `memo`). Even wrapped in `memo` it would still re-render every frame,
 because `BoardCanvas.tsx:1319-1383` hands every item a fresh object identity on
 every render: `onDelete`, `onEditBody`, `onFontSize`, `onSelect`, `onBeginEdit`,
@@ -111,12 +111,12 @@ the prerequisite; memoisation is the follow-on.
 
 Confirmed in source, as the spec states:
 
-- `src/boards/useCanvasViewport.ts:172` — `useState<Viewport>`; `:449` writes it
+- `boards/useCanvasViewport.ts:172` — `useState<Viewport>`; `:449` writes it
   from `onPointerMove`; `:382` writes it from the wheel handler.
-- `src/boards/BoardCanvas.tsx:358` — `useState<number[]>` selection, by index.
-- `src/boards/BoardCanvas.tsx:360` — marquee rect in state, written per move.
-- `src/boards/BoardCanvas.tsx:437` — stroke points in state, same.
-- `src/boards/BoardCanvas.tsx:1243` — the transform is a template string in JSX,
+- `boards/BoardCanvas.tsx:358` — `useState<number[]>` selection, by index.
+- `boards/BoardCanvas.tsx:360` — marquee rect in state, written per move.
+- `boards/BoardCanvas.tsx:437` — stroke points in state, same.
+- `boards/BoardCanvas.tsx:1243` — the transform is a template string in JSX,
   so moving the board *is* a React commit.
 
 ---
@@ -289,13 +289,13 @@ by the wave's rules, and by this task), the Vite dev server's *response* for a
 module was rewritten in flight by Playwright, turning
 
 ```js
-import { BoardItemView } from "/src/boards/BoardItemView.tsx";
+import { BoardItemView } from "/boards/BoardItemView.tsx";
 ```
 
 into
 
 ```js
-import { BoardItemView as __orig_BoardItemView } from "/src/boards/BoardItemView.tsx";
+import { BoardItemView as __orig_BoardItemView } from "/boards/BoardItemView.tsx";
 const BoardItemView = (p) => {
   const c = (globalThis.__rc ||= {});
   c.BoardItemView = (c.BoardItemView || 0) + 1;
@@ -466,10 +466,10 @@ if (COUNTS) {
       status: 200,
     });
   };
-  await page.route("**/src/boards/BoardCanvas.tsx*", (r) =>
+  await page.route("**/boards/BoardCanvas.tsx*", (r) =>
     wrap(r, "BoardItemView")
   );
-  await page.route("**/src/pages/BoardViewPage.tsx*", (r) =>
+  await page.route("**/spa-pages/BoardViewPage.tsx*", (r) =>
     wrap(r, "BoardCanvas")
   );
 }

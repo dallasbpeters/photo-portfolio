@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { authApi, authStorage } from "../../services/portfolioService";
+import "../../styles/primitives.css";
+import "../../styles/adminChrome.css";
+import "./GoogleSignInButton.css";
+
+const GIS_SRC = "https://accounts.google.com/gsi/client";
+
+/** Loads the GIS script once per page, shared across mounts. */
+let gisLoader: Promise<void> | null = null;
+
+const loadGis = (): Promise<void> => {
+  if (gisLoader) {
+    return gisLoader;
+  }
+
+  gisLoader = new Promise<void>((resolve, reject) => {
+    if (window.google?.accounts?.id) {
+      resolve();
+      return;
+    }
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${GIS_SRC}"]`
+    );
+    const script = existing ?? document.createElement("script");
+    script.src = GIS_SRC;
+    script.async = true;
+    script.defer = true;
+    script.addEventListener("load", () => resolve());
+    script.addEventListener("error", () =>
+      reject(new Error("Could not load Google sign-in"))
+    );
+    if (!existing) {
+      document.head.appendChild(script);
+    }
+  });
+
+  return gisLoader;
+};
+
+interface GoogleSignInButtonProps {
+  onSignedIn: () => void;
+}
+
+/**
+ * Renders Google's official sign-in button and exchanges the resulting ID token
+ * for a session. The server only accepts addresses that already have an admin
+ * account, so this signs existing admins in — it never creates one.
+ *
+ * Renders nothing when NEXT_PUBLIC_GOOGLE_CLIENT_ID is unset, so a deployment without
+ * Google configured simply shows password sign-in.
+ */
+export function GoogleSignInButton({ onSignedIn }: GoogleSignInButtonProps) {
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!(clientId && containerRef.current)) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const handleCredential = async (
+      response: GoogleCredentialResponse
+    ): Promise<void> => {
+      if (!response.credential) {
+        toast.error("Google did not return a credential");
+        return;
+      }
+      try {
+        const { token } = await authApi.loginWithGoogle(response.credential);
+        authStorage.setToken(token);
+        toast.success("Signed in");
+        onSignedIn();
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : "Google sign-in failed"
+        );
+      }
+    };
+
+    loadGis()
+      .then(() => {
+        if (cancelled || !containerRef.current) {
+          return;
+        }
+        const api = window.google?.accounts?.id;
+        if (!api) {
+          setFailed(true);
+          return;
+        }
+        api.initialize({
+          // One Tap is deliberately off: this is an admin screen, not a
+          // consumer signup, and an auto-prompt on page load is jarring.
+          auto_select: false,
+          callback: (response) => void handleCredential(response),
+          cancel_on_tap_outside: true,
+          client_id: clientId,
+        });
+        api.renderButton(containerRef.current, {
+          logo_alignment: "left",
+          shape: "rectangular",
+          size: "large",
+          text: "signin_with",
+          theme: "outline",
+          type: "standard",
+          width: 320,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFailed(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [onSignedIn, clientId]);
+
+  if (!clientId) {
+    return null;
+  }
+
+  return (
+    <div className="admin-gate__form stack stack--mid">
+      <div aria-hidden className="admin-or">
+        <span className="admin-or__rule" />
+        <span className="admin-or__word">or</span>
+        <span className="admin-or__rule" />
+      </div>
+      <div className="google-signin__slot" ref={containerRef} />
+      {failed ? (
+        <p className="google-signin__note">
+          Google sign-in is unavailable. Use your email and password.
+        </p>
+      ) : null}
+    </div>
+  );
+}

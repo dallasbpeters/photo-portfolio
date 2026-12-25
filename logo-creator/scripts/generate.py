@@ -66,7 +66,7 @@ DIRECTION_ENTRY = re.compile(
 def load_directions():
     """
     The app's own direction list, so the skill and the logo board never drift.
-    src/boards/logo/logoStyles.ts is the source of truth when it is on disk.
+    boards/logo/logoStyles.ts is the source of truth when it is on disk.
     """
     here = Path(__file__).resolve()
     for root in here.parents:

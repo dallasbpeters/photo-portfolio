@@ -7,7 +7,7 @@ import { PRIORITY_BY_KIND, REVIEW_FIX_PRIORITIES } from "./reviewPriorities.js";
 /**
  * A review's numbered notes as rows for a spreadsheet: one row per note,
  * numbered as the page numbers them, with what the client decided and said
- * on each. The writer (src/components/review/reviewWorkbook.ts) only lays
+ * on each. The writer (components/review/reviewWorkbook.ts) only lays
  * these out, so what the file says is tested here, without a workbook.
  */
 export interface ReviewExportRow {

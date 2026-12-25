@@ -167,7 +167,7 @@ export interface ReviewDoc {
   /**
    * The board this review is synced with, or null. Set by "Send to board" in
    * the review editor or by publishing from a board; both directions then
-   * find each other through it (src/boards/review/).
+   * find each other through it (boards/review/).
    */
   boardId: string | null;
   /** What the client asked the review to cover (config/reviewBrief.ts). */

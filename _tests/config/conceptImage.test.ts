@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { targetOf } from "../../boards/pages/cms/cmsEdit.js";
 import { bindPage } from "../../config/cmsBinding.js";
 import { componentSource } from "../../config/componentSource.js";
 import {
@@ -10,7 +11,6 @@ import {
   createConceptElement,
 } from "../../config/conceptDefaults.js";
 import { cleanElement } from "../../config/reviewConcept.js";
-import { targetOf } from "../../src/boards/pages/cms/cmsEdit.js";
 
 it("keeps an image's picture, fit and alt text", () => {
   const image = cleanElement({

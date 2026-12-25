@@ -60,7 +60,7 @@ export const slotStyleProp = (
 /**
  * The slots laid out top to bottom. `hide` is a panel's own: what it holds
  * (a close button, an ✕) sits in the panel's top-right corner, and a click
- * on it slides the panel away (src/components/review/ConceptPanelPreview).
+ * on it slides the panel away (components/review/ConceptPanelPreview).
  */
 export const LAYOUT_SLOTS = ["header", "body", "footer"] as const;
 

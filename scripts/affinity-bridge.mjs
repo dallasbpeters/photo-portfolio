@@ -207,7 +207,7 @@ const download = async (url) => {
  * through a JSON body otherwise, over the cap /open enforces.
  *
  * Sized to the picture's own pixels, measured in the browser — see
- * src/boards/io/measureRaster.ts, and the comment there about why not here.
+ * boards/io/measureRaster.ts, and the comment there about why not here.
  */
 const wrapRaster = async ({ url, width, height }) => {
   const w = Math.round(Number(width));

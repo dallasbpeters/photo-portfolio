@@ -12,7 +12,7 @@
  *
  * Scope is a directory prefix so the sweep can be enforced one directory at a
  * time while the rest of the app is still being converted:
- *   pnpm check:utilities src/boards
+ *   pnpm check:utilities boards
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -20,16 +20,16 @@ import path from "node:path";
 /*
  * Left alone on purpose.
  *
- * src/components/ui is shadcn. Its utility classes are the upstream API — a
+ * components/ui is shadcn. Its utility classes are the upstream API — a
  * caller restyles one of these by passing utilities that `cn()` merges over the
  * defaults — so converting them to BEM would fork the whole directory off
  * upstream permanently and break the way every call site already customises
  * them. The cost is ongoing; the benefit is tidiness in files nobody edits by
  * hand. Excluded by the owner's decision, not by oversight.
  */
-const EXCLUDED = ["src/components/ui"];
+const EXCLUDED = ["components/ui"];
 
-/** The primitives in src/styles/primitives.css, which are not utilities. */
+/** The primitives in styles/primitives.css, which are not utilities. */
 const PRIMITIVES = new Set([
   "label",
   "page",
@@ -61,7 +61,7 @@ const tsxUnder = (dir: string): string[] =>
 /**
  * Every class this project's own stylesheets define.
  *
- * Collected across all of src rather than per directory. The first version of
+ * Collected across all root app folders rather than per directory. The first version of
  * this looked only beside the file, which was wrong the moment a shared
  * stylesheet moved one level up — every shared class then read as a utility.
  * Where a class is declared is not the question; whether we declare it is.
@@ -89,7 +89,16 @@ const declaredClasses = (dir: string): Set<string> => {
   return found;
 };
 
-const OURS = declaredClasses("src");
+const STYLE_ROOTS = [
+  "boards",
+  "cms",
+  "components",
+  "editor",
+  "spa-pages",
+  "styles",
+  "theme",
+];
+const OURS = new Set(STYLE_ROOTS.flatMap((dir) => [...declaredClasses(dir)]));
 
 /**
  * A block whose elements we declare, even if the block needs no rules itself.
@@ -111,7 +120,7 @@ const isOurBlock = (token: string): boolean => {
   return false;
 };
 
-const root = process.argv[2] ?? "src";
+const root = process.argv[2] ?? "boards";
 if (!statSync(root).isDirectory()) {
   throw new Error(`Not a directory: ${root}`);
 }
