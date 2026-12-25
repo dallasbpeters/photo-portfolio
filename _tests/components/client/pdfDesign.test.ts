@@ -118,3 +118,22 @@ describe("pdfDesign", () => {
     expect(kindOfPage({ height: 792, svg: "", width: 612 })).toBe("letterhead");
   });
 });
+
+/** An 8×8 sky-blue CMYK JPEG, the way print PDFs (Canva's) hold photos. */
+const CMYK_JPEG =
+  "/9j/7gAOQWRvYmUAZAAAAAAA/9sAQwADAgIDAgIDAwMDBAMDBAUIBQUEBAUKBwcGCAwKDAwLCgsLDQ4SEA0OEQ4LCxAWEBETFBUVFQwPFxgWFBgSFBUU/8AAFAgACAAIBEMRAE0RAFkRAEsRAP/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/aAA4EQwBNAFkASwAAPwD5yr6zr9U6/VOv/9k=";
+
+describe("a print PDF's photo", () => {
+  it("comes in as RGB, not a CMYK JPEG a browser draws inverted", async () => {
+    const doc = await PDFDocument.create();
+    const photo = await doc.embedJpg(
+      Uint8Array.from(atob(CMYK_JPEG), (c) => c.charCodeAt(0))
+    );
+    doc
+      .addPage([252, 144])
+      .drawImage(photo, { height: 144, width: 252, x: 0, y: 0 });
+    const [page] = await readPdf((await doc.save()).buffer as ArrayBuffer);
+    expect(page?.svg).not.toContain("data:image/jpeg");
+    expect(page?.svg).toContain("data:image/png");
+  });
+});

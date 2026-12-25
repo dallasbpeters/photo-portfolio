@@ -31,6 +31,68 @@ export interface PdfPage {
   width: number;
 }
 
+type MuPdf = typeof import("mupdf");
+
+/**
+ * Print PDFs (Canva's among them) hold photos as CMYK JPEGs. The SVG writer
+ * copies a JPEG as it is, and a browser draws a CMYK one with its colours
+ * inverted: a blue sky came out near black. Each four-colour picture is
+ * decoded by MuPDF, which reads it right, and put back as RGB, its
+ * transparency kept, before the pages are written.
+ */
+export const rgbPictures = (
+  mupdf: MuPdf,
+  doc: InstanceType<MuPdf["Document"]>
+) => {
+  const pdf = doc.asPDF();
+  if (!pdf) {
+    return;
+  }
+  const swapped = new Map<number, ReturnType<typeof pdf.addImage>>();
+  const count = pdf.countObjects();
+  for (let n = 1; n < count; n += 1) {
+    const ref = pdf.newIndirect(n);
+    if (!ref.isStream() || ref.get("Subtype").toString() !== "/Image") {
+      continue;
+    }
+    const image = pdf.loadImage(ref);
+    if (image.getImageMask() || image.getNumberOfComponents() < 4) {
+      continue;
+    }
+    const rgb = image
+      .toPixmap()
+      .convertToColorSpace(mupdf.ColorSpace.DeviceRGB, false);
+    const mask = image.getMask();
+    swapped.set(
+      n,
+      pdf.addImage(mask ? new mupdf.Image(rgb, mask) : new mupdf.Image(rgb))
+    );
+  }
+  if (!swapped.size) {
+    return;
+  }
+  // Every page and form that names one of them names the RGB one instead.
+  for (let n = 1; n < count; n += 1) {
+    const ref = pdf.newIndirect(n);
+    if (!(ref.isDictionary() || ref.isStream())) {
+      continue;
+    }
+    const resources = ref.get("Resources");
+    const pictures = resources.isDictionary()
+      ? resources.get("XObject")
+      : resources;
+    if (!pictures.isDictionary()) {
+      continue;
+    }
+    pictures.forEach((value, key) => {
+      const rgb = value.isIndirect() ? swapped.get(value.asIndirect()) : null;
+      if (rgb) {
+        pictures.put(key, rgb);
+      }
+    });
+  }
+};
+
 /** Every page of the PDF as an SVG, its words kept as words. */
 export const readPdf = async (
   data: ArrayBuffer,
@@ -42,6 +104,7 @@ export const readPdf = async (
     "application/pdf"
   );
   try {
+    rgbPictures(mupdf, doc);
     const pages: PdfPage[] = [];
     const count = Math.min(doc.countPages(), Math.max(1, maxPages));
     for (let i = 0; i < count; i += 1) {
