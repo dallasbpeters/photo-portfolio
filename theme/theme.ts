@@ -5,10 +5,8 @@
  * at sunset should take the app with it, and a two-way switch can only freeze
  * the choice at whatever it happened to be the first time it was pressed.
  *
- * Kept apart from the component that draws the switch because the choice has to
- * be read twice — once by the inline script in app/layout.tsx, before the first
- * paint, and once by React. See the note there for why that duplication is
- * deliberate rather than an oversight.
+ * Kept apart from the component that draws the switch so both the app's initial
+ * theme and the switch use the same stored choice and system preference.
  */
 export type ThemeChoice = "dark" | "light" | "system";
 

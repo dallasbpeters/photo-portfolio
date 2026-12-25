@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
 import { resolveSite } from "../config/sites";
 import { AppProviders } from "./providers";
 import "../index.css";
@@ -53,13 +52,6 @@ export default function RootLayout({
       data-next-fonts="true"
       lang="en"
     >
-      <head>
-        <Script
-          id="theme-before-paint"
-          src="/theme-before-paint.js"
-          strategy="beforeInteractive"
-        />
-      </head>
       <body>
         <AppProviders>{children}</AppProviders>
       </body>
