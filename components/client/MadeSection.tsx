@@ -5,6 +5,7 @@ import { useNavigate } from "@/lib/nextRouterCompat";
 import type { ClientDeck, DeckCopy } from "../../config/clientBrand";
 import {
   deliverableKey,
+  deliverableName,
   isSlideDeliverable,
   isStationeryDeliverable,
 } from "../../config/kitDeliverables";
@@ -27,7 +28,9 @@ import { useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
 import { DeliverableComments } from "./DeliverableComments";
 import { DeliverableDownload } from "./DeliverableDownload";
+import { EditableName } from "./EditableName";
 import { canvasLink } from "./makeCanvasDesign";
+import { renameDeliverable } from "./renameDeliverable";
 
 const LETTERHEAD = /letter\s*head/i;
 
@@ -101,6 +104,16 @@ export function MadeSection({
       />
     );
   }
+  const rename = async (one: Live, name: string) => {
+    const saved = await renameDeliverable(
+      kit.id,
+      { boardId: one.boardId, frameId: one.itemId },
+      name
+    );
+    if (saved) {
+      await mutate(["client-kit", kit.id], saved, { revalidate: false });
+    }
+  };
   const remove = async (boardId: string, itemId: string, label: string) => {
     const key = deliverableKey({ boardId, itemId });
     setRemoving(key);
@@ -142,7 +155,7 @@ export function MadeSection({
           frameId: saved.frameId,
           id: saved.id,
           kind: "deliverable",
-          name: one.label,
+          name: deliverableName(one),
         },
       });
     } catch (cause) {
@@ -160,6 +173,11 @@ export function MadeSection({
       <DeliverableGroups
         actions={(one) => (
           <>
+            <EditableName
+              editable={!own}
+              name={deliverableName(one)}
+              onRename={(name) => rename(one, name)}
+            />
             {own ? (
               <Button
                 disabled={opening === deliverableKey(one)}
@@ -280,7 +298,7 @@ export function MadeTiles({
           frameId: saved.frameId,
           id: saved.id,
           kind: LETTERHEAD.test(one.label) ? "letterhead" : "card",
-          name: one.label,
+          name: deliverableName(one),
         },
       });
     } catch (error) {
@@ -289,6 +307,16 @@ export function MadeTiles({
       );
     } finally {
       setOpening(null);
+    }
+  };
+  const rename = async (one: Live, name: string) => {
+    const saved = await renameDeliverable(
+      kit.id,
+      { boardId: one.boardId, frameId: one.itemId },
+      name
+    );
+    if (saved) {
+      await mutate(["client-kit", kit.id], saved, { revalidate: false });
     }
   };
   const remove = async (boardId: string, itemId: string, label: string) => {
@@ -330,7 +358,13 @@ export function MadeTiles({
         <li className="stationery-tile" key={deliverableKey(one)}>
           <Deliverable one={one} />
           <div className="stationery-tile__foot">
-            <span className="client-portal__note">{one.label}</span>
+            <span className="client-portal__note">
+              <EditableName
+                editable={!own}
+                name={deliverableName(one)}
+                onRename={(name) => rename(one, name)}
+              />
+            </span>
           </div>
           {own ? null : (
             <Button

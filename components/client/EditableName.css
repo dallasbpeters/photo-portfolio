@@ -1,0 +1,15 @@
+/* A deliverable's name, with a rename pencil for the studio. */
+.editable-name {
+  display: inline-flex;
+  gap: var(--space-1, 0.25rem);
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.editable-name__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,9 +1,10 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { EMPTY_KIT, sanitizeKitDoc } from "../../config/brandKit";
 import {
   byType,
   cleanKitDeliverables,
   deliverableFor,
+  deliverableName,
 } from "../../config/kitDeliverables";
 import {
   alignChecklist,
@@ -64,4 +65,20 @@ it("answers a checklist line with a deliverable of its type", () => {
     ["Event flyer", true],
     ["Signage", false],
   ]);
+});
+
+describe("a deliverable's own name", () => {
+  it("is kept beside its type, trimmed, and dropped when blank", () => {
+    expect(
+      cleanKitDeliverables([
+        { boardId: "b", itemId: "i", label: "Flyer cover", name: "  Spring  " },
+        { boardId: "b", itemId: "j", label: "Poster", name: "   " },
+      ])
+    ).toEqual([
+      { boardId: "b", itemId: "i", label: "Flyer cover", name: "Spring" },
+      { boardId: "b", itemId: "j", label: "Poster" },
+    ]);
+    expect(deliverableName({ label: "Poster" })).toBe("Poster");
+    expect(deliverableName({ label: "Poster", name: "Gala" })).toBe("Gala");
+  });
 });

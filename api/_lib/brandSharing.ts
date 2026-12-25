@@ -301,6 +301,31 @@ const setDeckBoard = async (
   return { body: await sharingOf(db, kitId), status: 200 };
 };
 
+/** A canvas design's name on the client page; its type stays. */
+const renameDeck = async (
+  db: Db,
+  kitId: string,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const deckId = typeof body.deckId === "string" ? body.deckId : "";
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!UUID.test(deckId)) {
+    return refuse(400, "Pick a design to rename");
+  }
+  if (!name) {
+    return refuse(400, "Give it a name");
+  }
+  const renamed = await db
+    .update(brandDecks)
+    .set({ name: name.slice(0, MAX_DECK_NAME) })
+    .where(and(eq(brandDecks.id, deckId), eq(brandDecks.kitId, kitId)))
+    .returning({ id: brandDecks.id });
+  if (!renamed.length) {
+    return refuse(404, "That design no longer exists");
+  }
+  return { body: await sharingOf(db, kitId), status: 200 };
+};
+
 const change = async (
   db: Db,
   kitId: string,
@@ -318,6 +343,9 @@ const change = async (
   }
   if (body.action === "setDeckBoard") {
     return await setDeckBoard(db, kitId, body);
+  }
+  if (body.action === "renameDeck") {
+    return await renameDeck(db, kitId, body);
   }
   const { deckId, userId } = body;
   if (

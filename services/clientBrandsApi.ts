@@ -219,6 +219,13 @@ export const brandSharingApi = {
       action: "removeDeck",
       deckId,
     }),
+  /** A canvas design's name on the client page. */
+  renameDeck: (kitId: string, deckId: string, name: string) =>
+    call<BrandSharing>(sharingPath(kitId), "Could not rename it", {
+      action: "renameDeck",
+      deckId,
+      name,
+    }),
   saveLogoOptions: (kitId: string, logos: { label: string; url: string }[]) =>
     call<{ ok: true }>(
       `brand-kits/${encodeURIComponent(kitId)}?part=logo-options`,

@@ -15,6 +15,7 @@ import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { OptionSelect } from "../ui/option-select";
 import { withWords } from "./deckWords";
+import { EditableName } from "./EditableName";
 import { canvasLink } from "./makeCanvasDesign";
 import "./Stationery.css";
 import "./DeckFill.css";
@@ -271,6 +272,7 @@ function DesignTile({
   onDesign,
   onPairCard,
   onRemove,
+  onRename,
   onOpen,
 }: {
   deck: ClientDeck;
@@ -280,6 +282,7 @@ function DesignTile({
   onDesign?: (boardId: string) => void | Promise<void>;
   onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
   onRemove?: (deck: ClientDeck) => Promise<void>;
+  onRename?: (deck: ClientDeck, name: string) => Promise<void>;
   onOpen: (opened: Opened) => void;
 }) {
   const navigate = useNavigate();
@@ -346,7 +349,12 @@ function DesignTile({
       : onOpen({ deck });
   return (
     <li className="stationery-tile">
-      <button className="client-portal__tile" onClick={open} type="button">
+      <button
+        aria-label={`Open ${deck.name}`}
+        className="client-portal__tile"
+        onClick={open}
+        type="button"
+      >
         {pairedBack ? (
           <span className="deck-fill__paired-thumbs">
             <span className="deck-fill__paired-side">
@@ -361,8 +369,14 @@ function DesignTile({
         ) : (
           <DeckThumb deckId={deck.id} />
         )}
-        <span>{deck.name}</span>
       </button>
+      <EditableName
+        editable={Boolean(onRename)}
+        name={deck.name}
+        onRename={async (name) => {
+          await onRename?.(deck, name);
+        }}
+      />
       <div className="deck-fill__tile-actions">
         {designer && onDesign ? (
           <label className="client-portal__note" htmlFor={`canvas-${deck.id}`}>
@@ -462,11 +476,13 @@ export function CanvasDesignTiles({
   designer,
   kitId,
   onRemoveDeck,
+  onRenameDeck,
   onPairCard,
   onDesign,
   onOpen,
 }: CanvasProps & {
   onRemoveDeck?: (deck: ClientDeck) => Promise<void>;
+  onRenameDeck?: (deck: ClientDeck, name: string) => Promise<void>;
   onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
   onDesign?: (boardId: string) => void | Promise<void>;
 }) {
@@ -500,6 +516,7 @@ export function CanvasDesignTiles({
           onOpen={onOpen}
           onPairCard={onPairCard}
           onRemove={onRemoveDeck}
+          onRename={onRenameDeck}
         />
       ))}
       {mine.map(({ copy, deck }) => (

@@ -28,6 +28,7 @@ import {
   makeCanvasDesign,
   makePdfDesign,
 } from "./makeCanvasDesign";
+import { renameDeliverable } from "./renameDeliverable";
 import { type Draft, StationeryEditor } from "./StationeryEditor";
 import {
   blankStationery,
@@ -148,6 +149,18 @@ export function StationerySection({
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not delete it");
     }
+  };
+
+  const renameDeck = async (deck: ClientDeck, name: string) => {
+    const saved = await renameDeliverable(
+      kit.id,
+      { boardId: deck.boardId, deckId: deck.id, frameId: deck.frameId },
+      name
+    );
+    if (saved) {
+      await mutateCache(["client-kit", kit.id], saved, { revalidate: false });
+    }
+    await mutateCache(["client-home", kit.id]);
   };
 
   const removeDeck = async (deck: ClientDeck) => {
@@ -311,6 +324,7 @@ export function StationerySection({
           onOpen={setFilling}
           onPairCard={designer ? pairCard : undefined}
           onRemoveDeck={designer ? removeDeck : undefined}
+          onRenameDeck={designer ? renameDeck : undefined}
         />
         <MadeTiles decks={decks} kit={kit} own={!designer} />
         <TileItems
