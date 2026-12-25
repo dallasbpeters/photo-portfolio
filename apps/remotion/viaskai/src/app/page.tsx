@@ -2,7 +2,7 @@
 
 import { Player } from "@remotion/player";
 import type { NextPage } from "next";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   COMPOSITION_IDS,
   type CompositionId,
@@ -79,7 +79,38 @@ const COMPOSITIONS = {
 const Home: NextPage = () => {
   const [compositionId, setCompositionId] = useState<CompositionId>("Film16x9");
   const [inputProps, setInputProps] = useState(defaultMyCompProps);
+  const [logoOptions, setLogoOptions] = useState<
+    { id: string; label: string; svg: string }[]
+  >([]);
   const composition = COMPOSITIONS[compositionId];
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/remotion/logos", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return [];
+        return (
+          (await response.json()) as {
+            options: { id: string; label: string; svg: string }[];
+          }
+        ).options;
+      })
+      .then((options) => {
+        if (live) setLogoOptions(options);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const chooseLogo = (id: string) => {
+    const selected = logoOptions.find((option) => option.id === id);
+    setInputProps((current) => ({
+      ...current,
+      logo: selected ? { id: selected.id, svg: selected.svg } : defaultMyCompProps.logo,
+    }));
+  };
 
   return (
     <RemotionAuthGate>
@@ -107,6 +138,21 @@ const Home: NextPage = () => {
               setInputProps((current) => ({ ...current, text }))
             }
           />
+          <label className="flex max-w-sm flex-col gap-2 font-medium text-foreground text-sm">
+            Logo artwork
+            <select
+              className="rounded-geist border border-unfocused-border-color bg-background px-3 py-2 text-foreground"
+              onChange={(event) => chooseLogo(event.currentTarget.value)}
+              value={inputProps.logo.id}
+            >
+              <option value="default">Build default</option>
+              {logoOptions.map((logo) => (
+                <option key={logo.id} value={logo.id}>
+                  {logo.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="overflow-hidden rounded-geist">
             <Player
               autoPlay

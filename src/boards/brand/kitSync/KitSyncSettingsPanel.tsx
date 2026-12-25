@@ -137,7 +137,11 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
                 Show in Finder
               </Button>
             </p>
-          ) : null}
+          ) : (
+            <p className="kit-sync__shared">
+              Update the desktop app to sync canvas deliverables.
+            </p>
+          )}
         </>
       ) : null}
     </section>

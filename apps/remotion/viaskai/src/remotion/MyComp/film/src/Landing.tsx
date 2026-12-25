@@ -42,7 +42,7 @@ const PRETEXT_LOGO = givenPretext
 
 import type { StudioText } from "../../../../../types/copy";
 import {
-  StudioTextContext,
+  StudioCompositionProvider,
   useStudioText,
 } from "../../../../../types/copy-context";
 import { PretextScreens } from "./PretextScreens";
@@ -359,8 +359,14 @@ const LandingContent: React.FC = () => {
   );
 };
 
-export const Landing: React.FC<{ text: StudioText }> = ({ text }) => (
-  <StudioTextContext.Provider value={text}>
+export const Landing: React.FC<{
+  logo?: { id: string; svg: string };
+  text: StudioText;
+}> = ({
+  logo,
+  text,
+}) => (
+  <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
     <LandingContent />
-  </StudioTextContext.Provider>
+  </StudioCompositionProvider>
 );

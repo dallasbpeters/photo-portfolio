@@ -12,7 +12,7 @@ import {
 } from "remotion";
 import type { StudioText } from "../../../../../types/copy";
 import {
-  StudioTextContext,
+  StudioCompositionProvider,
   useStudioText,
 } from "../../../../../types/copy-context";
 import { segments } from "./anchors";
@@ -1496,8 +1496,14 @@ const FilmContent: React.FC = () => {
   );
 };
 
-export const Film: React.FC<{ text: StudioText }> = ({ text }) => (
-  <StudioTextContext.Provider value={text}>
+export const Film: React.FC<{
+  logo?: { id: string; svg: string };
+  text: StudioText;
+}> = ({
+  logo,
+  text,
+}) => (
+  <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
     <FilmContent />
-  </StudioTextContext.Provider>
+  </StudioCompositionProvider>
 );

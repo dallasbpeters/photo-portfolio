@@ -1,10 +1,18 @@
-import type { BrandDeck } from "../../../../config/clientBrand.js";
+import {
+  type BrandDeck,
+  STATIONERY_SIDES,
+  type Stationery,
+} from "../../../../config/clientBrand.js";
 import type { KitDeliverable } from "../../../../config/kitDeliverables.js";
 import { guidePdf, layersFor } from "../../../components/brandGuide/guidePages";
 import { makePdfDesign } from "../../../components/client/makeCanvasDesign";
+import { sideSvg, sidesPdf } from "../../../components/client/stationeryModel";
 import type { BrandKit } from "../../../services/brandKitService";
 import { brandKitsApi } from "../../../services/brandKitService";
-import { brandSharingApi } from "../../../services/clientBrandsApi";
+import {
+  brandSharingApi,
+  clientBrandsApi,
+} from "../../../services/clientBrandsApi";
 import { readPostBoard } from "../../../services/socialPostService";
 import type { Board, BoardItem } from "../../../types";
 import { exportPrintPdf } from "../../creative/exportPrint";
@@ -162,10 +170,35 @@ const importLocalPdfs = async (
     return { failed, lines };
   }
   for (const file of files) {
-    if (!PDF.test(file.name) || record.imports[file.name]?.sha === file.sha) {
+    if (!PDF.test(file.name)) {
+      continue;
+    }
+    const imported = record.imports[file.name];
+    if (imported?.sha === file.sha) {
+      continue;
+    }
+    const renamedImport = Object.entries(record.imports).find(
+      ([name, entry]) => name !== file.name && entry.sha === file.sha
+    );
+    if (renamedImport) {
+      const [oldName, entry] = renamedImport;
+      delete record.imports[oldName];
+      record.imports[file.name] = entry;
+      lines.push(
+        `Renamed ${oldName} to ${file.name}; kept its existing canvas design`
+      );
       continue;
     }
     if (record.exports[file.name]?.sha === file.sha) {
+      continue;
+    }
+    const renamedExport = Object.entries(record.exports).find(
+      ([name, entry]) => name !== file.name && entry.sha === file.sha
+    );
+    if (renamedExport) {
+      const [oldName, entry] = renamedExport;
+      delete record.exports[oldName];
+      record.exports[file.name] = entry;
       continue;
     }
     try {
@@ -216,7 +249,12 @@ const exportOne = async (
     const { blob, extension } = await exportItem(item, board, source.label);
     const name = `${safeName(source.label)}-${safeName(item.body || item.id).slice(0, 48)}.${extension}`;
     const nextSha = await shaOf(blob);
-    const previous = record.exports[name];
+    const exportSource = sourceKey(source.boardId, item.id);
+    const previous =
+      record.exports[name] ??
+      Object.values(record.exports).find(
+        (entry) => entry.source === exportSource
+      );
     const existing = localByName.get(name);
     if (existing && (!previous || existing.sha !== previous.sha)) {
       return {};
@@ -228,13 +266,74 @@ const exportOne = async (
     const writtenSha = await parts.write(folder, PART, name, base64);
     record.exports[name] = {
       sha: writtenSha,
-      source: sourceKey(source.boardId, item.id),
+      source: exportSource,
     };
     localByName.set(name, { name, sha: writtenSha, size: blob.size });
     return { line: `Synced ${source.label} to ${folder}/Deliverables` };
   } catch (error) {
     return { failed: `${source.label} (${reasonOf(error)})` };
   }
+};
+
+const exportStationery = async (
+  sync: KitSyncBridge,
+  kit: BrandKit,
+  folder: string,
+  stationery: Stationery[],
+  localByName: Map<string, KitSyncFile>,
+  record: DeliverableRecord
+): Promise<{ failed: string[]; lines: string[] }> => {
+  const failed: string[] = [];
+  const lines: string[] = [];
+  const { parts } = sync;
+  if (!parts) {
+    return { failed, lines };
+  }
+  for (const item of stationery) {
+    if (!item.design) {
+      continue;
+    }
+    try {
+      // biome-ignore lint/performance/noAwaitInLoops: keep one stationery PDF in memory at a time.
+      const sides = await Promise.all(
+        STATIONERY_SIDES[item.kind].map(async (side) => ({
+          side,
+          svg: await sideSvg(kit, side, item.sides[side] ?? {}),
+        }))
+      );
+      const blob = await sidesPdf(sides);
+      const name = `${safeName(item.kind)}-${safeName(item.name)}.pdf`;
+      const nextSha = await shaOf(blob);
+      const exportSource = `stationery:${item.id}`;
+      const previous =
+        record.exports[name] ??
+        Object.values(record.exports).find(
+          (entry) => entry.source === exportSource
+        );
+      const existing = localByName.get(name);
+      if (existing && (!previous || existing.sha !== previous.sha)) {
+        continue;
+      }
+      if (previous?.sha === nextSha) {
+        continue;
+      }
+      const writtenSha = await parts.write(
+        folder,
+        PART,
+        name,
+        await base64Of(blob)
+      );
+      record.exports[name] = {
+        sha: writtenSha,
+        source: exportSource,
+      };
+      localByName.set(name, { name, sha: writtenSha, size: blob.size });
+      lines.push(`Synced ${item.name} to ${folder}/Deliverables`);
+    } catch (error) {
+      failed.push(`${item.name} (${reasonOf(error)})`);
+    }
+  }
+  return { failed, lines };
 };
 
 const exportDeliverables = async (
@@ -244,15 +343,16 @@ const exportDeliverables = async (
   localByName: Map<string, KitSyncFile>,
   record: DeliverableRecord
 ): Promise<{ failed: string[]; lines: string[] }> => {
-  const [fresh, sharing] = await Promise.all([
+  const [fresh, sharing, stationery] = await Promise.all([
     brandKitsApi.get(kit.id),
     brandSharingApi.load(kit.id),
+    clientBrandsApi.stationery(kit.id),
   ]);
   const importedBoards = new Set(
     Object.values(record.imports).map(({ boardId }) => boardId)
   );
   const sources = allSources(
-    fresh.doc.deliverables ?? [],
+    fresh.resolvedDoc.deliverables ?? [],
     sharing.decks
   ).filter((source) => !importedBoards.has(source.boardId));
   const boards = new Map<string, Board>();
@@ -265,7 +365,12 @@ const exportDeliverables = async (
       board = await readPostBoard(source.boardId);
       boards.set(source.boardId, board);
     }
-    for (const item of itemsFor(source, board)) {
+    const items = itemsFor(source, board);
+    if (!items.length) {
+      failed.push(`${source.label} (no matching canvas item)`);
+      continue;
+    }
+    for (const item of items) {
       // biome-ignore lint/performance/noAwaitInLoops: keep one artwork at a time to bound PDF memory
       const result = await exportOne(
         sync,
@@ -284,7 +389,18 @@ const exportDeliverables = async (
       }
     }
   }
-  return { failed, lines };
+  const savedStationery = await exportStationery(
+    sync,
+    fresh,
+    folder,
+    stationery,
+    localByName,
+    record
+  );
+  return {
+    failed: [...failed, ...savedStationery.failed],
+    lines: [...lines, ...savedStationery.lines],
+  };
 };
 
 /**
@@ -298,7 +414,10 @@ export const runDeliverablesSync = async (
   kit: BrandKit
 ): Promise<string[]> => {
   if (!sync.parts) {
-    return [];
+    throw new PartSyncError(
+      "Update the desktop app to sync canvas deliverables.",
+      []
+    );
   }
   const folder = folderOf(kit);
   const local = await sync.parts.list(folder, PART);

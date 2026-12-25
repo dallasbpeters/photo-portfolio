@@ -1,5 +1,8 @@
 import type React from "react";
+import { useMemo } from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { useStudioLogo } from "../../../../../types/copy-context";
+import { fitLogo } from "../scripts/fitLogo.mjs";
 import {
   BRACKETS,
   CLOUDS,
@@ -10,6 +13,7 @@ import {
   SKAI,
   VIA,
 } from "./logoData";
+import * as baked from "./logoBaked";
 
 const INK = "#2c312b";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -53,10 +57,26 @@ export const Logo: React.FC<{
   ink?: string;
   delay?: number;
 }> = ({ width, ink = INK, delay = 0 }) => {
+  const logoSvg = useStudioLogo();
+  const selected = useMemo(() => {
+    if (!logoSvg) return null;
+    try {
+      return fitLogo(logoSvg) as Omit<typeof baked, "CLOUDS">;
+    } catch {
+      return null;
+    }
+  }, [logoSvg]);
+  const brackets = selected?.BRACKETS ?? BRACKETS;
+  const fit = selected?.FIT ?? FIT;
+  const fitTransform = selected?.FIT_TRANSFORM ?? FIT_TRANSFORM;
+  const layout = selected?.LAYOUT ?? LAYOUT;
+  const mint = selected?.MINT ?? MINT;
+  const skai = selected?.SKAI ?? SKAI;
+  const via = selected?.VIA ?? VIA;
   const t = (useCurrentFrame() - delay) / 30;
-  const C = LAYOUT.caretX;
+  const C = layout.caretX;
   const caretX = t < 0.35 ? C[0] : t < 0.6 ? C[1] : t < 0.82 ? C[2] : C[3];
-  const line = 2.4 / FIT.s;
+  const line = 2.4 / fit.s;
   const p = t / 1.6;
   const caretOn =
     t < 1.6 &&
@@ -87,24 +107,24 @@ export const Logo: React.FC<{
           <stop offset="1" stopColor="#2a7fd0" />
         </linearGradient>
         <clipPath id="skai-clip">
-          {SKAI.map((d) => (
-            <path d={d} key={d} transform={FIT_TRANSFORM} />
+          {skai.map((d) => (
+            <path d={d} key={d} transform={fitTransform} />
           ))}
         </clipPath>
       </defs>
-      {BRACKETS.map((d, i) => (
+      {brackets.map((d, i) => (
         <g key={d}>
           <path
             d={d}
-            fill={MINT}
+            fill={mint}
             opacity={lin(t, 4.05, 4.5)}
-            transform={FIT_TRANSFORM}
+            transform={fitTransform}
           />
           <path
             d={d}
             fill="none"
             pathLength={1}
-            stroke={MINT}
+            stroke={mint}
             strokeDasharray={1}
             strokeDashoffset={
               1 - lin(t, 3.35 + i * 0.1, 4.2 + i * 0.1, 0, 1, draw)
@@ -112,36 +132,36 @@ export const Logo: React.FC<{
             strokeLinejoin="round"
             strokeOpacity={t < 3.35 ? 0 : 1 - lin(t, 4.4, 4.7)}
             strokeWidth={line}
-            transform={FIT_TRANSFORM}
+            transform={fitTransform}
           />
         </g>
       ))}
       <g fill={ink} transform={`translate(${slide} 0)`}>
-        {VIA.map((d, i) => (
+        {via.map((d, i) => (
           <path
             d={d}
             key={d}
             opacity={t >= [0.35, 0.6, 0.82][i] ? 1 : 0}
-            transform={FIT_TRANSFORM}
+            transform={fitTransform}
           />
         ))}
         <rect
-          fill={MINT}
-          height={LAYOUT.caretH}
+          fill={mint}
+          height={layout.caretH}
           opacity={caretOn ? 1 : 0}
           width={6}
           x={caretX}
-          y={LAYOUT.caretY}
+          y={layout.caretY}
         />
       </g>
       <g transform={`translate(${-slide} 0)`}>
         <g clipPath="url(#skai-clip)" opacity={lin(t, 2.7, 3.4)}>
           <rect
             fill="url(#sky)"
-            height={LAYOUT.sky.h}
-            width={LAYOUT.sky.w}
-            x={LAYOUT.sky.x}
-            y={LAYOUT.sky.y}
+            height={layout.sky.h}
+            width={layout.sky.w}
+            x={layout.sky.x}
+            y={layout.sky.y}
           />
           {DRIFT.map(([id, x, y, s, op, travel, dur, delay], k) => {
             const prog = ((((t - delay) / dur) % 1) + 1) % 1;
@@ -158,7 +178,7 @@ export const Logo: React.FC<{
             );
           })}
         </g>
-        {SKAI.map((d, i) => (
+        {skai.map((d, i) => (
           <path
             d={d}
             fill="none"
@@ -172,7 +192,7 @@ export const Logo: React.FC<{
             strokeLinejoin="round"
             strokeOpacity={t < delays[i] ? 0 : strokeOp}
             strokeWidth={line}
-            transform={FIT_TRANSFORM}
+            transform={fitTransform}
           />
         ))}
       </g>

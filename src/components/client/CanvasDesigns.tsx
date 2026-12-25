@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import type { ClientDeck, DeckCopy } from "../../../config/clientBrand";
 import { rememberComponents } from "../../boards/components/store";
-import { deckSlides } from "../../boards/present/deckSlides";
+import { cardSideOf, deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import { saveBlob } from "../../boards/studio/render";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
@@ -300,6 +300,30 @@ function DesignTile({
         (front) => front.id !== deck.id && front.pairedDeckId === candidate.id
       )
   );
+  const backOptionKey = availableBacks
+    .map((candidate) => candidate.id)
+    .join(",");
+  const { data: backBoards = [] } = useSWR(
+    designer && deck.kind === "card" && onPairCard
+      ? ["card-back-options", backOptionKey]
+      : null,
+    () =>
+      Promise.all(
+        availableBacks.map((candidate) => clientBrandsApi.deck(candidate.id))
+      )
+  );
+  const backLabel = (candidate: ClientDeck) => {
+    const at = availableBacks.findIndex((one) => one.id === candidate.id);
+    const frame = backBoards[at]?.items?.find(
+      (item) => item.id === candidate.frameId
+    );
+    const side = frame ? cardSideOf(frame) : null;
+    if (side) {
+      return `${side === "back" ? "Back" : "Front"} · ${candidate.name}`;
+    }
+    const frameName = frame?.body?.trim();
+    return `${frameName || candidate.name} · ${candidate.frameId?.slice(-6) ?? candidate.id.slice(-6)}`;
+  };
   let repairOption: { label: string; value: string }[] = [];
   if (deck.pairedDeckId && !currentBack) {
     repairOption = [
@@ -311,7 +335,7 @@ function DesignTile({
   ) {
     repairOption = [
       {
-        label: `${currentBack.name} (repair this pair)`,
+        label: `${backLabel(currentBack)} (repair this pair)`,
         value: currentBack.id,
       },
     ];
@@ -406,7 +430,7 @@ function DesignTile({
               options={[
                 { label: "No back paired", value: "" },
                 ...availableBacks.map((candidate) => ({
-                  label: candidate.name,
+                  label: backLabel(candidate),
                   value: candidate.id,
                 })),
                 ...repairOption,

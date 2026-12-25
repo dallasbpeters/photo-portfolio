@@ -14,7 +14,7 @@ import {
 } from "remotion";
 import type { StudioText } from "../../../../../types/copy";
 import {
-  StudioTextContext,
+  StudioCompositionProvider,
   useStudioText,
 } from "../../../../../types/copy-context";
 import { AUDIO } from "./approachAudio";
@@ -453,8 +453,14 @@ const ApproachContent: React.FC = () => {
   );
 };
 
-export const Approach: React.FC<{ text: StudioText }> = ({ text }) => (
-  <StudioTextContext.Provider value={text}>
+export const Approach: React.FC<{
+  logo?: { id: string; svg: string };
+  text: StudioText;
+}> = ({
+  logo,
+  text,
+}) => (
+  <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
     <ApproachContent />
-  </StudioTextContext.Provider>
+  </StudioCompositionProvider>
 );

@@ -15,9 +15,18 @@ export type CompositionId = (typeof COMPOSITION_IDS)[number];
 
 export const COMP_NAME: CompositionId = "Film16x9";
 
-export const CompositionProps = z.object({ text: StudioTextSchema });
+export const StudioLogoSchema = z.object({
+  id: z.string().default("default"),
+  svg: z.string().default(""),
+});
+
+export const CompositionProps = z.object({
+  logo: StudioLogoSchema.default({ id: "default", svg: "" }),
+  text: StudioTextSchema,
+});
 
 export const defaultMyCompProps: z.infer<typeof CompositionProps> = {
+  logo: { id: "default", svg: "" },
   text: DEFAULT_STUDIO_TEXT,
 };
 

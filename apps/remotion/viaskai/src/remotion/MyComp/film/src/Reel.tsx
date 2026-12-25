@@ -12,7 +12,7 @@ import {
 } from "remotion";
 import type { StudioText } from "../../../../../types/copy";
 import {
-  StudioTextContext,
+  StudioCompositionProvider,
   useStudioText,
 } from "../../../../../types/copy-context";
 import { Logo } from "./Logo";
@@ -956,8 +956,14 @@ const ReelContent: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const Reel: React.FC<{ text: StudioText }> = ({ text }) => (
-  <StudioTextContext.Provider value={text}>
+export const Reel: React.FC<{
+  logo?: { id: string; svg: string };
+  text: StudioText;
+}> = ({
+  logo,
+  text,
+}) => (
+  <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
     <ReelContent />
-  </StudioTextContext.Provider>
+  </StudioCompositionProvider>
 );
