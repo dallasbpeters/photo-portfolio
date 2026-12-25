@@ -5,7 +5,15 @@ import { getInputProps } from "remotion";
 import { pretextFromSvg } from "../../../scripts/pretextLogo.mjs";
 import * as baked from "./pretextBaked";
 
-const given = (getInputProps() as { pretextLogoSvg?: string }).pretextLogoSvg;
+const given = (() => {
+  try {
+    return (getInputProps() as { pretextLogoSvg?: string }).pretextLogoSvg;
+  } catch {
+    // The static Studio bundle evaluates this module before input props exist.
+    // Use the baked logo until Remotion provides input props during rendering.
+    return undefined;
+  }
+})();
 
 const fitted = (() => {
   if (!given) return null;
