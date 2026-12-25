@@ -80,8 +80,8 @@
   width: 100%;
   background-image: linear-gradient(
     to top,
-    var(--board-panel),
-    var(--board-ink)
+    var(--board-panel, oklch(100% 0.00011 271.152 / 0.151)),
+    var(--board-surface, oklch(0% 0 0 / 0.907))
   );
   border: solid 1px var(--border-hairline);
 }
