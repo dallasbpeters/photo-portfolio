@@ -1,0 +1,547 @@
+import { Download, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import useSWR from "swr";
+import { useNavigate } from "@/lib/nextRouterCompat";
+import { rememberComponents } from "../../boards/components/store";
+import { cardSideOf, deckSlides } from "../../boards/present/deckSlides";
+import { FrameSlide } from "../../boards/present/FrameSlide";
+import { saveBlob } from "../../boards/studio/render";
+import type { ClientDeck, DeckCopy } from "../../config/clientBrand";
+import { clientBrandsApi } from "../../services/clientBrandsApi";
+import { boardsApi } from "../../services/portfolioService";
+import type { BoardItem } from "../../types";
+import { useConfirm } from "../admin/ConfirmProvider";
+import { Button } from "../ui/button";
+import { OptionSelect } from "../ui/option-select";
+import { withWords } from "./deckWords";
+import { canvasLink } from "./makeCanvasDesign";
+import "./Stationery.css";
+import "./DeckFill.css";
+
+/** A design with its own words, or with a copy's. */
+export interface Opened {
+  copy?: DeckCopy;
+  deck: ClientDeck;
+}
+
+/** The words clients put in this brand's canvas designs. */
+export const useCopies = (kitId: string) =>
+  useSWR(["client-copies", kitId], () => clientBrandsApi.copies(kitId));
+
+/** A design's first slide or side, small, with a copy's words when given. */
+export function DeckThumb({
+  deckId,
+  words,
+}: {
+  deckId: string;
+  words?: Record<string, string>;
+}) {
+  const { data } = useSWR(["client-deck", deckId], () =>
+    clientBrandsApi.deck(deckId)
+  );
+  const first = useMemo(
+    () => deckSlides(withWords(data?.items ?? [], words ?? {}))[0],
+    [data, words]
+  );
+  return first?.kind === "frame" ? (
+    <span
+      className="deck-fill__thumb"
+      style={{ aspectRatio: `${first.frame.width} / ${first.frame.height}` }}
+    >
+      <FrameSlide frame={first.frame} layers={first.layers} />
+    </span>
+  ) : (
+    <span className="stationery-tile__sheet" />
+  );
+}
+
+/** Every side of a canvas design (a card's front and back), small. */
+export function DeckSides({ deckId }: { deckId: string }) {
+  const { data } = useSWR(["client-deck", deckId], () =>
+    clientBrandsApi.deck(deckId)
+  );
+  const sides = useMemo(
+    () => deckSlides(data?.items ?? []).filter((s) => s.kind === "frame"),
+    [data]
+  );
+  return (
+    <>
+      {sides.map((side) =>
+        side.kind === "frame" ? (
+          <span
+            className="deck-fill__thumb"
+            key={side.frame.id}
+            style={{
+              aspectRatio: `${side.frame.width} / ${side.frame.height}`,
+            }}
+          >
+            <FrameSlide frame={side.frame} layers={side.layers} />
+          </span>
+        ) : null
+      )}
+    </>
+  );
+}
+
+/** The copies clients filled in from these designs, and how to delete one. */
+const useFilledCopies = (kitId: string, decks: ClientDeck[]) => {
+  const { confirm } = useConfirm();
+  const { data: copies, mutate } = useCopies(kitId);
+  const mine = (copies ?? []).flatMap((copy) => {
+    const deck = decks.find((one) => one.id === copy.deckId);
+    return deck ? [{ copy, deck }] : [];
+  });
+  const remove = async (copy: DeckCopy) => {
+    const ok = await confirm({
+      confirmLabel: "Delete",
+      description:
+        "It is gone for everyone this brand is shared with. This can't be undone.",
+      destructive: true,
+      title: `Delete "${copy.name}"?`,
+    });
+    if (!ok) {
+      return;
+    }
+    try {
+      await clientBrandsApi.deleteCopy(kitId, copy.id);
+      await mutate();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not delete it");
+    }
+  };
+  return { mine, remove };
+};
+
+const printFrameOf = (deck: ClientDeck, frame: BoardItem): BoardItem => {
+  const landscape = frame.width >= frame.height;
+  let dimensions: string;
+  if (deck.kind === "card") {
+    dimensions = landscape ? "1050×600" : "600×1050";
+  } else {
+    dimensions = landscape ? "3300×2550" : "2550×3300";
+  }
+  const title = deck.kind === "card" ? "Business card" : "Letterhead";
+  return { ...frame, body: `${title} · ${dimensions}` };
+};
+
+const printFramePdf = async (
+  frame: BoardItem,
+  layers: BoardItem[]
+): Promise<Blob> => {
+  const { exportPrintPdf } = await import("../../boards/creative/exportPrint");
+  const { blob } = await exportPrintPdf(frame, layers, () => null, {
+    bleed: true,
+    cmyk: true,
+    marks: true,
+  });
+  return blob;
+};
+
+/** A canvas stationery design as one CMYK, trimmed PDF, with a page per side. */
+const pressPdfOf = async (
+  deck: ClientDeck,
+  words: Record<string, string>
+): Promise<Blob> => {
+  const [board, paired] = await Promise.all([
+    clientBrandsApi.deck(deck.id),
+    deck.pairedDeckId ? clientBrandsApi.deck(deck.pairedDeckId) : null,
+  ]);
+  const components = [
+    ...(board.components ?? []),
+    ...(paired?.components ?? []),
+  ];
+  const design = withWords(
+    [...(board.items ?? []), ...(paired?.items ?? [])],
+    words,
+    components
+  );
+  rememberComponents(components);
+  const slides = deckSlides(design).filter((slide) => slide.kind === "frame");
+  if (slides.length === 0) {
+    throw new Error("This design has no printable sides");
+  }
+  const { PDFDocument } = await import("pdf-lib");
+  const result = await PDFDocument.create();
+  for (const slide of slides) {
+    if (slide.kind !== "frame") {
+      continue;
+    }
+    // biome-ignore lint/performance/noAwaitInLoops: Keep print requests and PDF memory bounded, in front-to-back order.
+    const blob = await printFramePdf(
+      printFrameOf(deck, slide.frame),
+      slide.layers
+    );
+    const source = await PDFDocument.load(await blob.arrayBuffer());
+    const pages = await result.copyPages(source, source.getPageIndices());
+    for (const page of pages) {
+      result.addPage(page);
+    }
+  }
+  const bytes = await result.save();
+  return new Blob([bytes.buffer as ArrayBuffer], { type: "application/pdf" });
+};
+
+function PrintDeckButton({
+  deck,
+  words,
+}: {
+  deck: ClientDeck;
+  words?: Record<string, string>;
+}) {
+  const [printing, setPrinting] = useState(false);
+  if (deck.kind !== "card" && deck.kind !== "letterhead") {
+    return null;
+  }
+  const print = async () => {
+    setPrinting(true);
+    try {
+      const file = await pressPdfOf(deck, words ?? {});
+      const name = deck.name.replace(/[^\w.-]+/g, "-");
+      saveBlob(file, `${name}-CMYK-press.pdf`);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not make the print PDF"
+      );
+    } finally {
+      setPrinting(false);
+    }
+  };
+  return (
+    <Button
+      disabled={printing}
+      onClick={() => void print()}
+      size="sm"
+      type="button"
+      variant="ghost"
+    >
+      <span>{printing ? "Making…" : "Print PDF"}</span>
+      <Download aria-hidden size={14} />
+    </Button>
+  );
+}
+
+/** A copy a client filled in, as a tile. */
+function CopyTile({
+  copy,
+  deck,
+  note,
+  onOpen,
+  onRemove,
+}: {
+  copy: DeckCopy;
+  deck: ClientDeck;
+  note: string;
+  onOpen: (opened: Opened) => void;
+  onRemove: (copy: DeckCopy) => Promise<void>;
+}) {
+  return (
+    <li className="stationery-tile">
+      <button
+        className="client-portal__tile"
+        onClick={() => onOpen({ copy, deck })}
+        type="button"
+      >
+        <DeckThumb deckId={deck.id} words={copy.words} />
+        <span>{copy.name}</span>
+      </button>
+      <div className="stationery-tile__foot">
+        <span className="client-portal__note">{note}</span>
+        <Button
+          aria-label={`Delete ${copy.name}`}
+          onClick={() => void onRemove(copy)}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          <Trash2 size={14} />
+        </Button>
+      </div>
+      <PrintDeckButton deck={deck} words={copy.words} />
+    </li>
+  );
+}
+
+/** A design itself, as a tile: the studio opens it on the canvas, anyone fills it in. */
+function DesignTile({
+  deck,
+  decks,
+  boards,
+  designer,
+  onDesign,
+  onPairCard,
+  onRemove,
+  onOpen,
+}: {
+  deck: ClientDeck;
+  decks: ClientDeck[];
+  boards: { id: string; title: string }[];
+  designer: boolean;
+  onDesign?: (boardId: string) => void | Promise<void>;
+  onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
+  onRemove?: (deck: ClientDeck) => Promise<void>;
+  onOpen: (opened: Opened) => void;
+}) {
+  const navigate = useNavigate();
+  const [canvasId, setCanvasId] = useState(deck.boardId ?? boards[0]?.id ?? "");
+  const currentBack = deck.pairedDeckId
+    ? decks.find((candidate) => candidate.id === deck.pairedDeckId)
+    : undefined;
+  const pairedBack =
+    currentBack?.kind === "card" && !currentBack.pairedDeckId
+      ? currentBack
+      : undefined;
+  const availableBacks = decks.filter(
+    (candidate) =>
+      candidate.kind === "card" &&
+      candidate.id !== deck.id &&
+      !candidate.pairedDeckId &&
+      !decks.some(
+        (front) => front.id !== deck.id && front.pairedDeckId === candidate.id
+      )
+  );
+  const backOptionKey = availableBacks
+    .map((candidate) => candidate.id)
+    .join(",");
+  const { data: backBoards = [] } = useSWR(
+    designer && deck.kind === "card" && onPairCard
+      ? ["card-back-options", backOptionKey]
+      : null,
+    () =>
+      Promise.all(
+        availableBacks.map((candidate) => clientBrandsApi.deck(candidate.id))
+      )
+  );
+  const backLabel = (candidate: ClientDeck) => {
+    const at = availableBacks.findIndex((one) => one.id === candidate.id);
+    const frame = backBoards[at]?.items?.find(
+      (item) => item.id === candidate.frameId
+    );
+    const side = frame ? cardSideOf(frame) : null;
+    if (side) {
+      return `${side === "back" ? "Back" : "Front"} · ${candidate.name}`;
+    }
+    const frameName = frame?.body?.trim();
+    return `${frameName || candidate.name} · ${candidate.frameId?.slice(-6) ?? candidate.id.slice(-6)}`;
+  };
+  let repairOption: { label: string; value: string }[] = [];
+  if (deck.pairedDeckId && !currentBack) {
+    repairOption = [
+      { label: "Missing paired card (remove it)", value: deck.pairedDeckId },
+    ];
+  } else if (
+    currentBack &&
+    !availableBacks.some((candidate) => candidate.id === currentBack.id)
+  ) {
+    repairOption = [
+      {
+        label: `${backLabel(currentBack)} (repair this pair)`,
+        value: currentBack.id,
+      },
+    ];
+  }
+  const open = () =>
+    designer && deck.boardId
+      ? navigate(canvasLink(deck.boardId))
+      : onOpen({ deck });
+  return (
+    <li className="stationery-tile">
+      <button className="client-portal__tile" onClick={open} type="button">
+        {pairedBack ? (
+          <span className="deck-fill__paired-thumbs">
+            <span className="deck-fill__paired-side">
+              <DeckThumb deckId={deck.id} />
+              <span>Front</span>
+            </span>
+            <span className="deck-fill__paired-side">
+              <DeckThumb deckId={pairedBack.id} />
+              <span>Back</span>
+            </span>
+          </span>
+        ) : (
+          <DeckThumb deckId={deck.id} />
+        )}
+        <span>{deck.name}</span>
+      </button>
+      <div className="deck-fill__tile-actions">
+        {designer && onDesign ? (
+          <label className="client-portal__note" htmlFor={`canvas-${deck.id}`}>
+            Canvas
+            <OptionSelect
+              aria-label={`Canvas for ${deck.name}`}
+              id={`canvas-${deck.id}`}
+              onValueChange={setCanvasId}
+              options={boards.map((board) => ({
+                label: board.title,
+                value: board.id,
+              }))}
+              size="sm"
+              value={canvasId}
+              width="fit"
+            />
+          </label>
+        ) : null}
+        <div className="button-group">
+          {designer && onDesign ? (
+            <Button
+              disabled={!canvasId}
+              onClick={() => void onDesign(canvasId)}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              Design
+            </Button>
+          ) : null}
+          <PrintDeckButton deck={deck} />
+          <Button
+            onClick={() => onOpen({ deck })}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            Fill in
+          </Button>
+          {onRemove ? (
+            <Button
+              aria-label={`Remove ${deck.name} from the client page`}
+              onClick={() => void onRemove(deck)}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <Trash2 size={14} />
+            </Button>
+          ) : null}
+        </div>
+        {designer &&
+        deck.kind === "card" &&
+        onPairCard &&
+        !decks.some((candidate) => candidate.pairedDeckId === deck.id) ? (
+          <label
+            className="client-portal__note"
+            htmlFor={`card-back-${deck.id}`}
+          >
+            Card back
+            <OptionSelect
+              aria-label={`Card back for ${deck.name}`}
+              id={`card-back-${deck.id}`}
+              onValueChange={(value) => void onPairCard(deck.id, value || null)}
+              options={[
+                { label: "No back paired", value: "" },
+                ...availableBacks.map((candidate) => ({
+                  label: backLabel(candidate),
+                  value: candidate.id,
+                })),
+                ...repairOption,
+              ]}
+              size="sm"
+              value={deck.pairedDeckId ?? ""}
+              width="fit"
+            />
+          </label>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+interface CanvasProps {
+  decks: ClientDeck[];
+  designer: boolean;
+  kitId: string;
+  onOpen: (opened: Opened) => void;
+}
+
+/**
+ * The canvas designs and the copies filled in from them, as bare tiles, for
+ * a page that shows them in one grid with its other designs.
+ */
+export function CanvasDesignTiles({
+  decks,
+  designer,
+  kitId,
+  onRemoveDeck,
+  onPairCard,
+  onDesign,
+  onOpen,
+}: CanvasProps & {
+  onRemoveDeck?: (deck: ClientDeck) => Promise<void>;
+  onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
+  onDesign?: (boardId: string) => void | Promise<void>;
+}) {
+  const { data: boards = [] } = useSWR(
+    designer ? ["boards-for-canvas-design"] : null,
+    () => boardsApi.list()
+  );
+  const pairedBackIds = new Set(
+    decks.flatMap((front) => {
+      if (!front.pairedDeckId) {
+        return [];
+      }
+      const back = decks.find(
+        (candidate) => candidate.id === front.pairedDeckId
+      );
+      return back?.kind === "card" && !back.pairedDeckId ? [back.id] : [];
+    })
+  );
+  const primaryDecks = decks.filter((deck) => !pairedBackIds.has(deck.id));
+  const { mine, remove } = useFilledCopies(kitId, primaryDecks);
+  return (
+    <>
+      {primaryDecks.map((deck) => (
+        <DesignTile
+          boards={boards}
+          deck={deck}
+          decks={decks}
+          designer={designer}
+          key={deck.id}
+          onDesign={onDesign}
+          onOpen={onOpen}
+          onPairCard={onPairCard}
+          onRemove={onRemoveDeck}
+        />
+      ))}
+      {mine.map(({ copy, deck }) => (
+        <CopyTile
+          copy={copy}
+          deck={deck}
+          key={copy.id}
+          note={`Filled in from ${deck.name}`}
+          onOpen={onOpen}
+          onRemove={remove}
+        />
+      ))}
+    </>
+  );
+}
+
+/**
+ * The copies filled in from the brand's canvas designs, under a heading.
+ * The designs themselves are listed by the page.
+ */
+export function CanvasDesigns({ decks, designer, kitId, onOpen }: CanvasProps) {
+  const { mine, remove } = useFilledCopies(kitId, decks);
+  if (decks.length === 0 || mine.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <h3 className="client-portal__name">
+        {designer ? "Filled in by clients" : "Filled in"}
+      </h3>
+      <ul className="client-portal__grid">
+        {mine.map(({ copy, deck }) => (
+          <CopyTile
+            copy={copy}
+            deck={deck}
+            key={copy.id}
+            note={deck.name}
+            onOpen={onOpen}
+            onRemove={remove}
+          />
+        ))}
+      </ul>
+    </>
+  );
+}

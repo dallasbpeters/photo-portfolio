@@ -35,7 +35,7 @@ export const isSocialPreviewId = (value: unknown): value is SocialPreviewId =>
 
 /**
  * Whose post a mock-up shows, as kept on a Social Preview node so a published
- * board shows it to visitors (src/boards/studio/socialBrand.tsx).
+ * board shows it to visitors (boards/studio/socialBrand.tsx).
  */
 export interface SocialBrand {
   /** What the business is, as a page lists it ("Research software"). */

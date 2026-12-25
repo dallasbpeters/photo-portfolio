@@ -1,6 +1,6 @@
-import type { NodeType, SettingDef } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
-import { VIDEO_ASPECT, VIDEO_RESOLUTION } from "./videoFormat.js";
+import type { NodeType, SettingDef } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
+import { VIDEO_ASPECT, VIDEO_RESOLUTION } from "./videoFormat.ts";
 
 /**
  * Animating a still.

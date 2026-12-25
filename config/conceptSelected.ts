@@ -1,4 +1,4 @@
-import { isConceptPaint } from "./conceptColor.js";
+import { isConceptPaint } from "./conceptColor.ts";
 
 /**
  * A button group used to choose between views (Status | Source Updates): one

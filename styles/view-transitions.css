@@ -1,0 +1,29 @@
+/*
+ * Page transitions. Short on purpose: a tool used for hours should never make
+ * anyone wait for it, so a page change is a 160ms fade and nothing moves.
+ * app/template.tsx decides which navigations get one.
+ */
+::view-transition-old(.page-change) {
+  animation: 90ms ease-in both fade reverse;
+}
+::view-transition-new(.page-change) {
+  animation: 160ms ease-out 40ms both fade;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

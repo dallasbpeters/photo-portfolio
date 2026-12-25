@@ -1,8 +1,4 @@
-import type {
-  ResumeCondition,
-  ResumeExpr,
-  ResumeRepeat,
-} from "./resumeLayout.js";
+import type { ResumeCondition, ResumeExpr, ResumeRepeat } from "./resumeLayout";
 
 /**
  * Working out a layout's expressions against the content.

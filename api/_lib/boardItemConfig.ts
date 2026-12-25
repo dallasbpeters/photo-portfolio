@@ -462,7 +462,7 @@ export const parseDrawingConfig = (
   Object.assign(config, shapeAppearance(o));
 
   // A box's border on only some sides, and a Studio picture as the fill with
-  // how it was made (src/boards/drawing/shapePaint.ts).
+  // how it was made (boards/drawing/shapePaint.ts).
   if (Array.isArray(o.borderSides)) {
     config.borderSides = BORDER_SIDES.filter((s) =>
       (o.borderSides as unknown[]).includes(s)

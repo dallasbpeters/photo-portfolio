@@ -37,7 +37,7 @@ same database" — two URLs reporting the same identifier are one instance.
 
 **Migrate every database before deploying code that reads a new column.**
 Deploying first takes the un-migrated sites down: `PHOTO_COLUMNS` is consumed by
-both `api/photos/index.ts` and `api/shell.ts`, so one added column 503s every
+both `api/photos/index.ts` and `api/_lib/shareCard.ts`, so one added column 503s every
 photo endpoint on any database that lacks it. Ask CodeGraph for the blast radius
 of a shared constant before touching it.
 
@@ -53,26 +53,27 @@ reads and the failure will look unchanged.
 
 ## The site key must match exactly
 
-`resolveSite()` compares `VITE_SITE` / `SITE` literally. An unmatched key falls
+`resolveSite()` compares `SITE` / `NEXT_PUBLIC_SITE` literally. An unmatched key falls
 through to the default site's configuration and serves that site's branding
 rather than erroring, so a typo looks like a styling bug. The deployed keys are
 `addison`, `cyan` and `dallas-images`.
 
-Locally, `scripts/dev-stack.mjs` mirrors `VITE_SITE` into `SITE`: the browser
-bundle reads the first and the serverless functions read the second.
+Locally, the Next scripts set `SITE` for both the client bundle and serverless
+functions. `next.config.ts` maps old `VITE_*` deployment values to the matching
+`NEXT_PUBLIC_*` names while the sites are being moved.
 
 ## Every test lives in `_tests/`
 
 All tests are in one folder at the repo root, `_tests/`, which mirrors the
-tree it tests: the test for `src/boards/BoardCanvas.tsx` is
-`_tests/src/boards/BoardCanvas.test.tsx`, and the test for
+tree it tests: the test for `boards/BoardCanvas.tsx` is
+`_tests/boards/BoardCanvas.test.tsx`, and the test for
 `api/_lib/steerPrompt.ts` is `_tests/api/_lib/steerPrompt.node.test.ts`.
 
 - Never put a test next to the code it tests. A new test goes in `_tests/`,
   at the same path as its source, with `.test.ts` or `.test.tsx` (or
   `.node.test.ts` for a server test that must run in Node, not the browser).
 - Import the code under test by a relative path from the test, as any file
-  does (`../../../src/boards/...`), and give `vi.mock` the same path.
+  does (`../../../boards/...`), and give `vi.mock` the same path.
 - `vitest.config.ts` only looks in `_tests/`: a test anywhere else does not
   run, and passes by never running.
 - `_tests/config/` is left out of `tsc`, as `config/` tests always were.
@@ -90,9 +91,9 @@ pnpm dlx ultracite check
 pnpm lint:ui  # @shadcn/lint via Oxlint (.oxlintrc.json): no arbitrary
               # values, no restyling a ui component. Part of `pnpm lint`, so
               # CI fails on any finding. A component's look lives in
-              # src/components/ui as a variant; call sites pick a variant and
+              # components/ui as a variant; call sites pick a variant and
               # put layout on a wrapper. Missing a token? Add it to
-              # src/index.css (@theme, or an @utility) rather than [value].
+              # index.css (@theme, or an @utility) rather than [value].
 ```
 
 ## Giving local development its own database
@@ -244,14 +245,14 @@ Most formatting and common issues are automatically fixed by Biome. Run `pnpm dl
 
 # Design
 
-The canvas has a written design context. It governs `src/boards/**` and the
+The canvas has a written design context. It governs `boards/**` and the
 admin shell around it — not the public photo sites, which are themed per site
 from the database. The full version, including the reasoning, is in
 `.impeccable.md` at the repo root.
 
 ## Design Context
 
-**Scope: the canvas.** `src/boards/**` and the admin shell around it — nodes,
+**Scope: the canvas.** `boards/**` and the admin shell around it — nodes,
 wires, panels, the inspector, the insert palette. Not the public photo sites;
 those are a separate surface with their own theme, editable per site from the
 database, and nothing here should reach into them.
@@ -291,7 +292,7 @@ and much harder goal than looking impressive in a screenshot.
   they read brighter against black.
 
 This is already how `--board-ink` / `--board-surface` / `--board-panel` work in
-`src/index.css`, inverted by `.board-fixed`. Keep the mechanism; do not
+`index.css`, inverted by `.board-fixed`. Keep the mechanism; do not
 introduce a second theming path beside it.
 
 **Anti-reference: the generic design-tool look.** Figma, Framer, and every
@@ -370,9 +371,27 @@ Keep the OKLCH tokens. Two changes:
 ### Implementation
 
 Named BEM classes in a co-located `Component.css`, against the theme
-variables — the pattern `src/boards/OpNodeView.css` already sets. Tailwind
+variables — the pattern `boards/OpNodeView.css` already sets. Tailwind
 stays as the token layer (`--color-board-*`, `--spacing`, `--radius-*`); the
 utility soup in JSX goes.
 
-`src/boards/` first. One area per commit, reviewable, and stoppable after any
+`boards/` first. One area per commit, reviewable, and stoppable after any
 of them.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

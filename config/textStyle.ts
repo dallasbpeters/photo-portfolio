@@ -1,4 +1,4 @@
-import { parsePaletteToken } from "./paletteBinding.js";
+import { parsePaletteToken } from "./paletteBinding.ts";
 /**
  * How a board's words are set: family, weight, color, alignment and the rest.
  *
@@ -27,9 +27,9 @@ import { parsePaletteToken } from "./paletteBinding.js";
  * that edits rows, which scripts/check-migrations.ts forbids for good reason.
  */
 
-import { DEFAULT_NOTE_FONT_SIZE, DEFAULT_TEXT_FONT_SIZE } from "./canvas.js";
-import { fontRefStack, parseFontRef } from "./fontRef.js";
-import { type FontId, findFont } from "./theme.js";
+import { DEFAULT_NOTE_FONT_SIZE, DEFAULT_TEXT_FONT_SIZE } from "./canvas.ts";
+import { fontRefStack, parseFontRef } from "./fontRef.ts";
+import { type FontId, findFont } from "./theme.ts";
 
 export type TextAlign = "center" | "left" | "right";
 
@@ -90,7 +90,7 @@ export interface TextStyle {
   transform: TextTransform | null;
   /**
    * Where the words sit in the layer's box, top to bottom. Absent is the top,
-   * as text always sat; set by measuring (src/boards/hooks/useVerticalAlign).
+   * as text always sat; set by measuring (boards/hooks/useVerticalAlign).
    */
   verticalAlign?: TextVerticalAlign | null;
   weight: number | null;

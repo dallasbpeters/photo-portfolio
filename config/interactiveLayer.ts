@@ -1,7 +1,7 @@
-import { createConceptElement } from "./conceptDefaults.js";
-import { freshIds } from "./conceptSteps.js";
-import type { PageBox } from "./pageDesign.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import { createConceptElement } from "./conceptDefaults";
+import { freshIds } from "./conceptSteps";
+import type { PageBox } from "./pageDesign";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /**
  * Any layer on a page (a canvas component, a button, an image) made

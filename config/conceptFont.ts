@@ -1,6 +1,6 @@
-import { fontRefStack, parseFontRef } from "./fontRef.js";
-import { findFont } from "./theme.js";
-import { typefaceToken } from "./typefaceBinding.js";
+import { fontRefStack, parseFontRef } from "./fontRef.ts";
+import { findFont } from "./theme.ts";
+import { typefaceToken } from "./typefaceBinding.ts";
 
 /**
  * The CSS font stack for a concept's or element's typeface choice, in one

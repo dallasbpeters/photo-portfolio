@@ -1,13 +1,13 @@
-import type { BrandKitDoc } from "./brandKit.js";
-import { cleanSlot, everyElement } from "./conceptSlots.js";
-import { cleanPageSections } from "./pageSections.js";
-import { cleanElement, type ReviewConceptElement } from "./reviewConcept.js";
-import { make, words } from "./sectionDesignParts.js";
+import type { BrandKitDoc } from "./brandKit";
+import { cleanSlot, everyElement } from "./conceptSlots";
+import { cleanPageSections } from "./pageSections";
+import { cleanElement, type ReviewConceptElement } from "./reviewConcept";
+import { make, words } from "./sectionDesignParts";
 import {
   designedSection,
   SECTION_DESIGNS,
   type SectionDesignId,
-} from "./sectionDesigns.js";
+} from "./sectionDesigns";
 
 /**
  * A section design as components: its eyebrow, heading and words, then a

@@ -1,11 +1,11 @@
-import { cardRingCssOf } from "./cardRingSource.js";
-import { componentStateSource } from "./componentStateSource.js";
-import { groupDisclosure, usesNamedStates } from "./componentStates.js";
-import { CONTENT_ALIGN_CSS } from "./conceptContentAlign.js";
-import { flexSize } from "./conceptFlex.js";
-import { gridItemStyle } from "./conceptGridItem.js";
-import { type ConceptIconSvg, conceptIconName } from "./conceptIcon.js";
-import { iconSizeOf } from "./conceptKinds.js";
+import { cardRingCssOf } from "./cardRingSource.ts";
+import { componentStateSource } from "./componentStateSource.ts";
+import { groupDisclosure, usesNamedStates } from "./componentStates.ts";
+import { CONTENT_ALIGN_CSS } from "./conceptContentAlign.ts";
+import { flexSize } from "./conceptFlex.ts";
+import { gridItemStyle } from "./conceptGridItem.ts";
+import { type ConceptIconSvg, conceptIconName } from "./conceptIcon.ts";
+import { iconSizeOf } from "./conceptKinds.ts";
 import {
   type ConceptSlot,
   type ConceptSlotName,
@@ -13,16 +13,16 @@ import {
   mapChildren,
   panelHandleElements,
   SLOT_DEFAULTS,
-} from "./conceptSlots.js";
-import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
+} from "./conceptSlots.ts";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept.ts";
 import {
   gridColumns,
   gridRows,
   SLOT_JUSTIFY_CSS,
   slotGap,
   slotPadding,
-} from "./slotLayout.js";
-import { tableIconDrawings } from "./tableItemIcons.js";
+} from "./slotLayout.ts";
+import { tableIconDrawings } from "./tableItemIcons.ts";
 
 /** Looks an icon's drawing up by its Hugeicons name. */
 export type IconLookup = (name: string) => ConceptIconSvg | undefined;
@@ -61,7 +61,7 @@ export const withIconDrawings = (
  * The parts of componentSource that draw more than one box: a card's icon,
  * title and slots, a panel's slots, tabs and their indicator, a progress
  * bar's label and track. Each mirrors how the app draws it
- * (src/components/review: ReviewConceptElementView, ConceptSlotsView,
+ * (components/review: ReviewConceptElementView, ConceptSlotsView,
  * ConceptTabsPreview, ConceptProgressPreview), so the copied component and
  * the docs preview look like the kit.
  *

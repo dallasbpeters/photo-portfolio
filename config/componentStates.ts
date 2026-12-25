@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "./brandKit.js";
-import { createConceptElement } from "./conceptDefaults.js";
-import type { ConceptSlot } from "./conceptSlots.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import type { BrandKitDoc } from "./brandKit.ts";
+import { createConceptElement } from "./conceptDefaults.ts";
+import type { ConceptSlot } from "./conceptSlots.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
 
 export const stateLabel = (child: ReviewConceptElement, index: number) =>
   child.stateName?.trim() || `State ${index + 1}`;

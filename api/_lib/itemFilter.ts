@@ -1,5 +1,5 @@
 /**
- * A picture's live filter (src/boards/filters/filterModel.ts), as the board
+ * A picture's live filter (boards/filters/filterModel.ts), as the board
  * save keeps it in `config.filter`: which filter, its strength, the controls
  * changed from it, and, for a filter the owner saved, its own definition.
  *

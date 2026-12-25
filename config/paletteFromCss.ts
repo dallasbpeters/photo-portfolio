@@ -1,4 +1,4 @@
-import { HEX, MAX_PALETTE, type PaletteEntry } from "./brandKit.js";
+import { HEX, MAX_PALETTE, type PaletteEntry } from "./brandKit";
 
 /**
  * The colors in a pasted stylesheet.

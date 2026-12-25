@@ -1,9 +1,5 @@
-import type {
-  ResumeLayout,
-  ResumeNode,
-  ResumeNodeType,
-} from "./resumeLayout.js";
-import type { ResumeTheme } from "./resumeTheme.js";
+import type { ResumeLayout, ResumeNode, ResumeNodeType } from "./resumeLayout";
+import type { ResumeTheme } from "./resumeTheme";
 
 /**
  * Changes to a resume's layout tree. Each one returns a new layout and leaves

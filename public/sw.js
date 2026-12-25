@@ -15,13 +15,19 @@
 
 // v2: drops the v1 image cache, which could hold multi-megabyte originals the
 // image optimizer passed through untouched.
-const VERSION = "v2";
+// v3: the app is server-rendered by Next now, so each page's HTML is its own
+// and no longer one shared shell; drops the old single-page shell.
+const VERSION = "v3";
 const SHELL_CACHE = `shell-${VERSION}`;
 const IMAGE_CACHE = `images-${VERSION}`;
 const ASSET_CACHE = `assets-${VERSION}`;
 
 /** Keeps the photo cache from growing without bound on a phone. */
 const MAX_IMAGES = 120;
+/** Pages kept for offline, newest last; the same reason. */
+const MAX_PAGES = 40;
+/** Signed-in pages: never left on the device after signing out. */
+const PRIVATE_PAGE = /^\/(admin|reset-password|shared)(\/|$)/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -53,13 +59,14 @@ self.addEventListener("activate", (event) => {
  * images at once, so this runs at most once every few seconds rather than once
  * per image.
  */
-let lastTrim = 0;
+const lastTrim = new Map();
 const trim = async (cacheName, max) => {
   const now = Date.now();
-  if (now - lastTrim < 5000) {
+  // Per cache, so trimming the photos does not skip the pages.
+  if (now - (lastTrim.get(cacheName) ?? 0) < 5000) {
     return;
   }
-  lastTrim = now;
+  lastTrim.set(cacheName, now);
   const cache = await caches.open(cacheName);
   const keys = await cache.keys();
   if (keys.length <= max) {
@@ -100,15 +107,30 @@ self.addEventListener("fetch", (event) => {
           const fresh = await fetch(request);
           // Only the app's own routes are the shell; a static page such as
           // /page-preview.html or /home.html must not stand in for it.
-          if (!STATIC_PAGE.test(url.pathname)) {
-            const cache = await caches.open(SHELL_CACHE);
-            cache.put("/", fresh.clone());
+          // Each page is kept under its own path: Next renders every page's
+          // HTML separately, so one page cannot stand in for another.
+          const keep =
+            fresh.ok &&
+            !STATIC_PAGE.test(url.pathname) &&
+            !PRIVATE_PAGE.test(url.pathname);
+          if (keep) {
+            const copy = fresh.clone();
+            event.waitUntil(
+              (async () => {
+                const cache = await caches.open(SHELL_CACHE);
+                await cache.put(url.pathname, copy);
+                await trim(SHELL_CACHE, MAX_PAGES);
+              })().catch(() => undefined)
+            );
           }
           return fresh;
         } catch {
-          // Offline: any route falls back to the cached shell, and the SPA
-          // router takes it from there.
-          const cached = await caches.match("/", { cacheName: SHELL_CACHE });
+          // Offline: the page as last seen. Another page's HTML would hydrate
+          // as the wrong page, so an unvisited one gets the browser's own
+          // offline screen.
+          const cached = await caches.match(url.pathname, {
+            cacheName: SHELL_CACHE,
+          });
           return cached ?? Response.error();
         }
       })()
@@ -150,7 +172,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/assets/")) {
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       (async () => {
         const cached = await caches.match(request, { cacheName: ASSET_CACHE });

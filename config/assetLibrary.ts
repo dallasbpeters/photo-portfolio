@@ -3,7 +3,7 @@ import {
   FRAME_STATUS_LABELS,
   FRAME_STATUSES,
   type FrameStatus,
-} from "./frameInventory.js";
+} from "./frameInventory.ts";
 
 /**
  * The asset library: every file in the studio, wherever it lives, with what

@@ -1,0 +1,406 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import Add01Icon from "@hugeicons-pro/core-stroke-standard/Add01Icon";
+import MinusSignIcon from "@hugeicons-pro/core-stroke-standard/MinusSignIcon";
+import Settings01Icon from "@hugeicons-pro/core-stroke-standard/Settings01Icon";
+import TextAlignCenterIcon from "@hugeicons-pro/core-stroke-standard/TextAlignCenterIcon";
+import TextAlignLeftIcon from "@hugeicons-pro/core-stroke-standard/TextAlignLeftIcon";
+import TextAlignRightIcon from "@hugeicons-pro/core-stroke-standard/TextAlignRightIcon";
+import TextItalicIcon from "@hugeicons-pro/core-stroke-standard/TextItalicIcon";
+import { type RefObject, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "../components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
+import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../config/canvas";
+import {
+  MAX_LETTER_SPACING,
+  MAX_LINE_HEIGHT,
+  MIN_LETTER_SPACING,
+  MIN_LINE_HEIGHT,
+  normalizeTextStyle,
+  TEXT_ALIGNS,
+  TEXT_TRANSFORMS,
+  type TextAlign,
+  type TextStyle,
+  type TextTransform,
+  textStyleCss,
+  WEIGHT_CHOICES,
+  weightsFor,
+} from "../config/textStyle";
+import type { BoardItem } from "../types";
+import { BoardFontPicker } from "./BoardFontPicker";
+import { ColorWell } from "./ColorWell";
+import { outlineTextLayer } from "./creative/textOutlines";
+import { isTransparent, NO_FILL } from "./drawing/drawing";
+import { useTextFont } from "./hooks/useTextFont";
+import { useAnchoredPanel } from "./panels/useAnchoredPanel";
+import "./BoardTextTools.css";
+import { uprightChrome } from "./geometry/uprightChrome";
+
+/**
+ * How a selected text or note item is set.
+ *
+ * Anchored to the item rather than parked in a bar at the bottom of the canvas.
+ * It is a child of the item's own box, pinned to its top edge and counter-
+ * scaled by `chromeScale` exactly as the delete button and the resize handles
+ * are — so it follows the item through every pan, drag and zoom for free, with
+ * no position arithmetic to keep in step, and stays a constant size on screen.
+ *
+ * Being a child of the item is also what makes it honest. BoardItemView is
+ * handed the live item on every render, so there is no snapshot to go stale and
+ * no lookup by id: the panel edits exactly what it is showing. An earlier
+ * version sat in the editor's toolbar and had to re-find the item in the list,
+ * because the selection is reported upward when the *id* changes and not when
+ * the item does — every control there read one edit behind.
+ *
+ * One panel per selected item would be a wall of controls, so BoardItemView
+ * renders this for the lone selection only: with several picked it is absent
+ * rather than quietly editing whichever one it happened to hold.
+ *
+ * Size lives here too, which is why the item no longer carries its own
+ * smaller/larger pill. One place to set the type, rather than size in one
+ * place and everything else in another.
+ */
+
+/** One press changes the size by this much, in canvas units. */
+const FONT_STEP = 4;
+const LINE_HEIGHT_STEP = 0.05;
+const LETTER_SPACING_STEP = 0.01;
+
+const ALIGN_ICONS: Record<TextAlign, typeof TextAlignLeftIcon> = {
+  center: TextAlignCenterIcon,
+  left: TextAlignLeftIcon,
+  right: TextAlignRightIcon,
+};
+
+/**
+ * What each control's trigger reads before its popup has ever been opened.
+ *
+ * A select only learns an item's label when that item mounts, and the popup is
+ * lazy — so without these the toolbar would sit there saying "700" until
+ * someone opened each menu once.
+ */
+const WEIGHT_LABELS: Record<string, string> = Object.fromEntries(
+  WEIGHT_CHOICES.map((choice) => [String(choice.value), choice.label])
+);
+
+const TRANSFORM_LABELS: Record<TextTransform, string> = {
+  capitalize: "Capitalise",
+  lowercase: "lowercase",
+  none: "As typed",
+  uppercase: "UPPERCASE",
+};
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(Math.max(value, min), max);
+
+/** Two decimal places, so stepping by 0.05 does not accumulate float dust. */
+const round = (value: number): number => Math.round(value * 100) / 100;
+
+interface BoardTextToolsProps {
+  /**
+   * The item's own element, measured to decide whether the panel fits above it.
+   *
+   * The item's screen position is not knowable from its canvas coordinates —
+   * the viewport that maps one to the other lives in a ref precisely so that
+   * panning does not re-render — so it is read off the DOM instead.
+   */
+  anchor: RefObject<HTMLElement | null>;
+  /** Cancels the canvas zoom, so the panel is one size at every zoom. */
+  chromeScale: { transform: string };
+  /** The live item. Not a snapshot: this is what the panel edits. */
+  item: BoardItem;
+  /**
+   * One callback for both, because they are stored in two places for reasons
+   * that are none of this panel's business: `textStyle` is a JSONB column and
+   * `fontSize` a numeric one that predates it.
+   */
+  onPatch: (patch: Partial<BoardItem>) => void;
+}
+
+function Stepper({
+  label,
+  onStep,
+  value,
+}: {
+  label: string;
+  onStep: (direction: number) => void;
+  value: string;
+}) {
+  return (
+    <span className="board-text-tools__stepper">
+      <Button
+        aria-label={`Decrease ${label}`}
+        onClick={() => onStep(-1)}
+        size="icon-xs"
+        title={`Decrease ${label}`}
+        type="button"
+        variant="ghost"
+      >
+        <HugeiconsIcon icon={MinusSignIcon} />
+      </Button>
+      <span className="board-text-tools__value">{value}</span>
+      <Button
+        aria-label={`Increase ${label}`}
+        onClick={() => onStep(1)}
+        size="icon-xs"
+        title={`Increase ${label}`}
+        type="button"
+        variant="ghost"
+      >
+        <HugeiconsIcon icon={Add01Icon} />
+      </Button>
+    </span>
+  );
+}
+
+/**
+ * The text item as vector outlines of its letters, measured from its own
+ * text box on the board (creative/textOutlines.ts). One patch, so one undo
+ * puts the text back.
+ */
+const toOutlines = async (
+  item: BoardItem,
+  box: HTMLElement | null,
+  onPatch: (patch: Partial<BoardItem>) => void
+) => {
+  const field = box?.querySelector("textarea");
+  if (!field) {
+    return;
+  }
+  try {
+    const { body, config, fontSize, kind, textStyle } = await outlineTextLayer(
+      item,
+      field
+    );
+    onPatch({ body, config, fontSize, kind, textStyle });
+    toast.success("Text converted to a vector shape.");
+  } catch (err) {
+    toast.error(
+      err instanceof Error
+        ? err.message
+        : "Couldn't convert the text to a vector shape."
+    );
+  }
+};
+
+export function BoardTextTools({
+  anchor,
+  chromeScale,
+  item,
+  onPatch,
+}: BoardTextToolsProps) {
+  const [showMore, setShowMore] = useState(false);
+  const { panelRef, placement } = useAnchoredPanel(anchor);
+  const style = item.textStyle ?? null;
+  useTextFont(style);
+
+  if (!(item.kind === "text" || item.kind === "note")) {
+    return null;
+  }
+
+  const css = textStyleCss(item);
+  const weights = weightsFor(style?.family ?? null);
+  // The nearest weight the chosen family actually has. A default of 300 on
+  // Playfair Display, whose axis starts at 400, would otherwise show a blank
+  // trigger for a value the browser is already drawing as 400.
+  const weight =
+    weights.find((choice) => choice.value >= css.fontWeight) ?? weights.at(-1);
+
+  const set = (next: Partial<TextStyle>) =>
+    onPatch({ textStyle: normalizeTextStyle({ ...(style ?? {}), ...next }) });
+
+  const above = placement === "above";
+
+  return (
+    // Chrome inside an item has to swallow its own presses: without this the
+    // canvas reads a press on a control as the start of a drag and the item
+    // slides out from under the pointer — the same guard the delete button and
+    // every resize handle carry.
+    <div
+      className={`board-text-tools ${
+        above ? "board-text-tools--above" : "board-text-tools--below"
+      }`}
+      onPointerDown={(e) => e.stopPropagation()}
+      ref={panelRef}
+      style={uprightChrome(item, chromeScale.transform, above)}
+    >
+      {showMore ? (
+        <div className="board-text-tools__detail">
+          <Button
+            aria-label="Italic"
+            aria-pressed={css.fontStyle === "italic"}
+            onClick={() =>
+              set({ italic: style?.italic === true ? null : true })
+            }
+            size="icon-sm"
+            title="Italic"
+            type="button"
+            variant={css.fontStyle === "italic" ? "selected" : "ghost"}
+          >
+            <HugeiconsIcon icon={TextItalicIcon} />
+          </Button>
+
+          <Select
+            items={TRANSFORM_LABELS}
+            onValueChange={(value) =>
+              set({ transform: (value ?? "none") as TextTransform })
+            }
+            value={css.textTransform}
+          >
+            <SelectTrigger aria-label="Letter case" size="sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {TEXT_TRANSFORMS.map((transform) => (
+                  <SelectItem key={transform} value={transform}>
+                    {TRANSFORM_LABELS[transform]}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+
+          <span className="board-text-tools__field">
+            Leading
+            <Stepper
+              label="line height"
+              onStep={(direction) =>
+                set({
+                  lineHeight: clamp(
+                    round(css.lineHeight + direction * LINE_HEIGHT_STEP),
+                    MIN_LINE_HEIGHT,
+                    MAX_LINE_HEIGHT
+                  ),
+                })
+              }
+              value={css.lineHeight.toFixed(2)}
+            />
+          </span>
+
+          <span className="board-text-tools__field">
+            Tracking
+            <Stepper
+              label="letter spacing"
+              onStep={(direction) =>
+                set({
+                  letterSpacing: clamp(
+                    round(
+                      (style?.letterSpacing ?? 0) +
+                        direction * LETTER_SPACING_STEP
+                    ),
+                    MIN_LETTER_SPACING,
+                    MAX_LETTER_SPACING
+                  ),
+                })
+              }
+              value={(style?.letterSpacing ?? 0).toFixed(2)}
+            />
+          </span>
+        </div>
+      ) : null}
+
+      <div className="board-text-tools__row">
+        {/* Chequered when nothing is set, because nothing set is a real state:
+            the words take the board's ink, which inverts with the theme. Pull
+            the alpha to zero in the picker to hand it back. */}
+        <ColorWell
+          bindPalette
+          label="Text color"
+          onChange={(color) =>
+            set({ color: isTransparent(color) ? null : color })
+          }
+          value={style?.color ?? NO_FILL}
+        />
+
+        <BoardFontPicker
+          onChange={(family) => set({ family })}
+          value={style?.family ?? null}
+        />
+
+        <Select
+          items={WEIGHT_LABELS}
+          onValueChange={(value) => set({ weight: Number(value) })}
+          value={String(weight?.value ?? css.fontWeight)}
+        >
+          <div className="board-text-tools__select-weight">
+            <SelectTrigger aria-label="Weight" size="sm" tone="board">
+              <SelectValue />
+            </SelectTrigger>
+          </div>
+          <SelectContent>
+            <SelectGroup>
+              {weights.map((choice) => (
+                <SelectItem key={choice.value} value={String(choice.value)}>
+                  {choice.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+
+        <Stepper
+          label="text size"
+          onStep={(direction) =>
+            onPatch({
+              fontSize: clamp(
+                css.fontSize + direction * FONT_STEP,
+                MIN_FONT_SIZE,
+                MAX_FONT_SIZE
+              ),
+            })
+          }
+          value={String(Math.round(css.fontSize))}
+        />
+
+        <span aria-hidden className="board-text-tools__divider" />
+
+        {TEXT_ALIGNS.map((align) => (
+          <Button
+            aria-label={`Align ${align}`}
+            aria-pressed={(style?.align ?? "left") === align}
+            key={align}
+            onClick={() => set({ align })}
+            size="icon-sm"
+            title={`Align ${align}`}
+            type="button"
+            variant={(style?.align ?? "left") === align ? "selected" : "ghost"}
+          >
+            <HugeiconsIcon icon={ALIGN_ICONS[align]} />
+          </Button>
+        ))}
+
+        {item.kind === "text" ? (
+          <Button
+            onClick={() => void toOutlines(item, anchor.current, onPatch)}
+            size="sm"
+            title="Convert the text to a vector shape of its letters"
+            type="button"
+            variant="ghost"
+          >
+            To vector
+          </Button>
+        ) : null}
+
+        <Button
+          aria-expanded={showMore}
+          aria-label="More text settings"
+          onClick={() => setShowMore((open) => !open)}
+          size="icon-sm"
+          title="More text settings"
+          type="button"
+          variant="ghost"
+        >
+          <HugeiconsIcon icon={Settings01Icon} />
+        </Button>
+      </div>
+    </div>
+  );
+}

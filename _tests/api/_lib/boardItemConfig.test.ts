@@ -9,8 +9,8 @@ import {
   parseImageConfig,
   parseTextConfig,
 } from "../../../api/_lib/layerConfig.js";
+import { DRAW_TOOLS as CLIENT_DRAW_TOOLS } from "../../../boards/drawing/drawing.js";
 import { MAX_BUNDLE_HELD } from "../../../config/nodes/bundle.js";
-import { DRAW_TOOLS as CLIENT_DRAW_TOOLS } from "../../../src/boards/drawing/drawing.js";
 
 /**
  * What a save keeps of a node's config.

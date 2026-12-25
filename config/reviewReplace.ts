@@ -1,11 +1,11 @@
-import type { RichText } from "./proposal.js";
+import type { RichText } from "./proposal";
 import type {
   ReviewDoc,
   ReviewPin,
   ReviewRecommendation,
   ReviewScreen,
   ReviewSection,
-} from "./review.js";
+} from "./review";
 
 /**
  * Find and replace across the words a review is written in: the opening,

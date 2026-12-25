@@ -1,0 +1,139 @@
+.board-font-picker__trigger {
+  display: flex;
+  gap: var(--spacing);
+  align-items: center;
+  justify-content: space-between;
+  width: calc(var(--spacing) * 40);
+  block-size: calc(var(--spacing) * 10);
+  padding-inline: calc(var(--spacing) * 3.5);
+  font-size: var(--text-micro-md);
+  color: var(--foreground);
+  cursor: pointer;
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--border) 80%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.board-font-picker__trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-font-picker__trigger svg {
+  flex-shrink: 0;
+}
+
+.board-font-picker__positioner {
+  z-index: var(--z-menu);
+}
+
+.board-font-picker {
+  display: flex;
+  flex-direction: column;
+  inline-size: calc(var(--spacing) * 120);
+  max-inline-size: calc(100vw - var(--spacing) * 4);
+  max-block-size: var(--available-height);
+  height: calc(var(--available-height) / 2);
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  background: var(--background);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--border) 60%, transparent);
+}
+
+.board-font-picker__search {
+  width: 100%;
+  padding: calc(var(--spacing) * 3);
+  font-size: var(--text-micro-md);
+  color: inherit;
+  outline: none;
+  border-bottom: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 15%, transparent);
+}
+
+.board-font-picker__sources {
+  display: flex;
+  gap: var(--spacing);
+  padding: calc(var(--spacing) * 2);
+}
+
+.board-font-picker__sources button,
+.board-font-picker__status button {
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  font-size: var(--text-micro-sm);
+  cursor: pointer;
+}
+
+.board-font-picker__sources [aria-pressed="true"] {
+  background: color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+
+.board-font-picker__status {
+  padding: var(--spacing) calc(var(--spacing) * 3);
+  font-size: var(--text-micro-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.board-font-picker__list {
+  min-height: 0;
+  max-height: calc(var(--spacing) * 72);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.board-font-picker__option {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  font-size: var(--text-micro-xl);
+  text-align: left;
+  cursor: pointer;
+}
+
+.board-font-picker__option small {
+  flex-shrink: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-micro-xs);
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+.board-font-picker__option span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-font-picker__trigger:focus-visible,
+.board-font-picker__search:focus-visible,
+.board-font-picker button:focus-visible {
+  outline: var(--border-hairline) solid var(--color-board-ink);
+  outline-offset: calc(var(--spacing) * -0.5);
+}
+
+.board-font-picker__option:hover,
+.board-font-picker__option:focus-visible,
+.board-font-picker__option[aria-pressed="true"] {
+  background: color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+}
+
+.board-font-picker__more {
+  width: 100%;
+  padding: calc(var(--spacing) * 3);
+  font-size: var(--text-micro-md);
+  cursor: pointer;
+}
+
+/* In a panel: the field's whole width. */
+.board-font-picker__trigger[data-wide] {
+  width: 100%;
+  min-width: 0;
+}

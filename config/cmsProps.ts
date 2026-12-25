@@ -4,8 +4,8 @@ import {
   type CardSettingField,
   type CardSettingKey,
   isCardSetting,
-} from "./cmsCardSettings.js";
-import type { ReviewConceptElementKind } from "./reviewConcept.js";
+} from "./cmsCardSettings.ts";
+import type { ReviewConceptElementKind } from "./reviewConcept.ts";
 
 /**
  * A component's properties that can each read a CMS field (Framer's

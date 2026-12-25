@@ -1,12 +1,12 @@
-import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts.js";
-import { conceptFontStack } from "./conceptFont.js";
-import { iconSizeOf } from "./conceptKinds.js";
-import { shadowCss, shadowOf } from "./conceptShadow.js";
-import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
+import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts.ts";
+import { conceptFontStack } from "./conceptFont.ts";
+import { iconSizeOf } from "./conceptKinds.ts";
+import { shadowCss, shadowOf } from "./conceptShadow.ts";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept.ts";
 
 /**
  * The kinds componentSource draws as more than their own box, each as the
- * app draws it (src/components/review: ConceptIcon, ReviewConceptElementView,
+ * app draws it (components/review: ConceptIcon, ReviewConceptElementView,
  * ConceptToastPreview), so the docs preview and the copied code match the
  * kit: a button's or badge's icons, an input's leading icon, a select
  * showing its value, a menu's trigger, a dialog's text and actions, a

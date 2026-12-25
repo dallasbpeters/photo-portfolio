@@ -55,7 +55,7 @@ Write the brief as one line: `Logo for "<Name>", <what it is / who it's for>, <t
 
 ### 2. Generate: several directions in one go
 
-Directions come from the app's own list (`src/boards/logo/logoStyles.ts`), so the skill and the logo board stay in step: `minimal`, `lettermark`, `wordmark`, `abstract`, `emblem`, `mascot`, `hand-drawn`, `pixel`.
+Directions come from the app's own list (`boards/logo/logoStyles.ts`), so the skill and the logo board stay in step: `minimal`, `lettermark`, `wordmark`, `abstract`, `emblem`, `mascot`, `hand-drawn`, `pixel`.
 
 ```bash
 D=.skill-archive/logo-creator/<date>-<name>

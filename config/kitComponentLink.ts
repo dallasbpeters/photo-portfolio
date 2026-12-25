@@ -1,10 +1,10 @@
-import type { BrandKitDoc, PaletteEntry, TypefaceEntry } from "./brandKit.js";
-import type { ConceptStyle } from "./conceptStyle.js";
+import type { BrandKitDoc, PaletteEntry, TypefaceEntry } from "./brandKit.ts";
+import type { ConceptStyle } from "./conceptStyle.ts";
 import {
   paletteIds,
   paletteToken,
   parsePaletteToken,
-} from "./paletteBinding.js";
+} from "./paletteBinding.ts";
 
 /**
  * One brand's component styles followed by another, live.

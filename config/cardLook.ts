@@ -1,4 +1,4 @@
-import { isConceptPaint } from "./conceptColor.js";
+import { isConceptPaint } from "./conceptColor.ts";
 
 /**
  * A card's extra look (ConceptCardPreview): a gradient fill over its color,

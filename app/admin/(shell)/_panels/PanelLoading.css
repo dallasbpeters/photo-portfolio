@@ -1,0 +1,6 @@
+.admin-panel-loading__ring {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  color: var(--muted-foreground);
+}

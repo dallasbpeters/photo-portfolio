@@ -1,13 +1,13 @@
-import type { BrandKitDoc } from "./brandKit.js";
-import { PANEL_CHEVRON } from "./conceptIcon.js";
-import { columnStyleOf } from "./conceptStyle.js";
-import { type ConceptTable, DEFAULT_TABLE } from "./conceptTable.js";
-import { paintFallback, paletteIds, paletteToken } from "./paletteBinding.js";
+import type { BrandKitDoc } from "./brandKit.ts";
+import { PANEL_CHEVRON } from "./conceptIcon.ts";
+import { columnStyleOf } from "./conceptStyle.ts";
+import { type ConceptTable, DEFAULT_TABLE } from "./conceptTable.ts";
+import { paintFallback, paletteIds, paletteToken } from "./paletteBinding.ts";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept.js";
-import { contrastRatio, inkOn } from "./theme.js";
+} from "./reviewConcept.ts";
+import { contrastRatio, inkOn } from "./theme.ts";
 
 /**
  * Where new elements start: the kit's palette color for a role, and the

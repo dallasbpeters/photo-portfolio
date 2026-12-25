@@ -1,5 +1,5 @@
-import type { GuidePlatform } from "./guideSocialPosts.js";
-import { isPackFileUrl } from "./socialPack.js";
+import type { GuidePlatform } from "./guideSocialPosts.ts";
+import { isPackFileUrl } from "./socialPack.ts";
 
 /**
  * Posting a brand kit's social posts to the client's own accounts, through

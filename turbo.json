@@ -48,19 +48,51 @@
         "SANITY_DATASET",
         "SANITY_STUDIO_URL",
         "SANITY_API_WRITE_TOKEN",
-        "AGENTATION_CORS_ORIGIN"
+        "AGENTATION_CORS_ORIGIN",
+        "NEXT_PUBLIC_SITE",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "NEXT_PUBLIC_POSTHOG_KEY",
+        "NEXT_PUBLIC_POSTHOG_HOST",
+        "NEXT_PUBLIC_POSTHOG_UI_HOST",
+        "NEXT_PUBLIC_GOOGLE_CLIENT_ID",
+        "NEXT_PUBLIC_NEON_AUTH_URL",
+        "NEXT_PUBLIC_AGENTATION_ENDPOINT",
+        "NEXT_PUBLIC_AFFINITY_BRIDGE_ORIGIN"
       ],
       "inputs": [
-        "src/**",
+        "app/**",
+        "boards/**",
+        "cms/**",
+        "components/**",
+        "data/**",
+        "editor/**",
+        "hooks/**",
+        "index.css",
+        "lib/**",
+        "services/**",
+        "shaders/**",
+        "site.ts",
+        "sites/**",
+        "app/spa-pages/**",
+        "styles/**",
+        "templates/**",
+        "theme/**",
+        "types/**",
+        "types.ts",
         "config/**",
         "public/**",
-        "index.html",
-        "vite.config.ts",
         "postcss.config.*",
         "tailwind.config.*",
-        "components.json"
+        "components.json",
+        "next.config.ts",
+        "scripts/build-studio-runtime.mjs",
+        "tsconfig.next.json"
       ],
-      "outputs": ["dist/**"]
+      "outputs": [
+        ".next/**",
+        "public/modules/stage-menu/StageMenu.js",
+        "public/modules/studio-runtime/**"
+      ]
     },
     "build:addison": {
       "env": [
@@ -107,19 +139,51 @@
         "SANITY_DATASET",
         "SANITY_STUDIO_URL",
         "SANITY_API_WRITE_TOKEN",
-        "AGENTATION_CORS_ORIGIN"
+        "AGENTATION_CORS_ORIGIN",
+        "NEXT_PUBLIC_SITE",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "NEXT_PUBLIC_POSTHOG_KEY",
+        "NEXT_PUBLIC_POSTHOG_HOST",
+        "NEXT_PUBLIC_POSTHOG_UI_HOST",
+        "NEXT_PUBLIC_GOOGLE_CLIENT_ID",
+        "NEXT_PUBLIC_NEON_AUTH_URL",
+        "NEXT_PUBLIC_AGENTATION_ENDPOINT",
+        "NEXT_PUBLIC_AFFINITY_BRIDGE_ORIGIN"
       ],
       "inputs": [
-        "src/**",
+        "app/**",
+        "boards/**",
+        "cms/**",
+        "components/**",
+        "data/**",
+        "editor/**",
+        "hooks/**",
+        "index.css",
+        "lib/**",
+        "services/**",
+        "shaders/**",
+        "site.ts",
+        "sites/**",
+        "app/spa-pages/**",
+        "styles/**",
+        "templates/**",
+        "theme/**",
+        "types/**",
+        "types.ts",
         "config/**",
         "public/**",
-        "index.html",
-        "vite.config.ts",
         "postcss.config.*",
         "tailwind.config.*",
-        "components.json"
+        "components.json",
+        "next.config.ts",
+        "scripts/build-studio-runtime.mjs",
+        "tsconfig.next.json"
       ],
-      "outputs": ["dist/**"]
+      "outputs": [
+        ".next/**",
+        "public/modules/stage-menu/StageMenu.js",
+        "public/modules/studio-runtime/**"
+      ]
     },
     "build:cyan": {
       "env": [
@@ -166,19 +230,51 @@
         "SANITY_DATASET",
         "SANITY_STUDIO_URL",
         "SANITY_API_WRITE_TOKEN",
-        "AGENTATION_CORS_ORIGIN"
+        "AGENTATION_CORS_ORIGIN",
+        "NEXT_PUBLIC_SITE",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "NEXT_PUBLIC_POSTHOG_KEY",
+        "NEXT_PUBLIC_POSTHOG_HOST",
+        "NEXT_PUBLIC_POSTHOG_UI_HOST",
+        "NEXT_PUBLIC_GOOGLE_CLIENT_ID",
+        "NEXT_PUBLIC_NEON_AUTH_URL",
+        "NEXT_PUBLIC_AGENTATION_ENDPOINT",
+        "NEXT_PUBLIC_AFFINITY_BRIDGE_ORIGIN"
       ],
       "inputs": [
-        "src/**",
+        "app/**",
+        "boards/**",
+        "cms/**",
+        "components/**",
+        "data/**",
+        "editor/**",
+        "hooks/**",
+        "index.css",
+        "lib/**",
+        "services/**",
+        "shaders/**",
+        "site.ts",
+        "sites/**",
+        "app/spa-pages/**",
+        "styles/**",
+        "templates/**",
+        "theme/**",
+        "types/**",
+        "types.ts",
         "config/**",
         "public/**",
-        "index.html",
-        "vite.config.ts",
         "postcss.config.*",
         "tailwind.config.*",
-        "components.json"
+        "components.json",
+        "next.config.ts",
+        "scripts/build-studio-runtime.mjs",
+        "tsconfig.next.json"
       ],
-      "outputs": ["dist/**"]
+      "outputs": [
+        ".next/**",
+        "public/modules/stage-menu/StageMenu.js",
+        "public/modules/studio-runtime/**"
+      ]
     },
     "build:dallas-images": {
       "env": [
@@ -225,36 +321,136 @@
         "SANITY_DATASET",
         "SANITY_STUDIO_URL",
         "SANITY_API_WRITE_TOKEN",
-        "AGENTATION_CORS_ORIGIN"
+        "AGENTATION_CORS_ORIGIN",
+        "NEXT_PUBLIC_SITE",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "NEXT_PUBLIC_POSTHOG_KEY",
+        "NEXT_PUBLIC_POSTHOG_HOST",
+        "NEXT_PUBLIC_POSTHOG_UI_HOST",
+        "NEXT_PUBLIC_GOOGLE_CLIENT_ID",
+        "NEXT_PUBLIC_NEON_AUTH_URL",
+        "NEXT_PUBLIC_AGENTATION_ENDPOINT",
+        "NEXT_PUBLIC_AFFINITY_BRIDGE_ORIGIN"
       ],
       "inputs": [
-        "src/**",
+        "app/**",
+        "boards/**",
+        "cms/**",
+        "components/**",
+        "data/**",
+        "editor/**",
+        "hooks/**",
+        "index.css",
+        "lib/**",
+        "services/**",
+        "shaders/**",
+        "site.ts",
+        "sites/**",
+        "app/spa-pages/**",
+        "styles/**",
+        "templates/**",
+        "theme/**",
+        "types/**",
+        "types.ts",
         "config/**",
         "public/**",
-        "index.html",
-        "vite.config.ts",
         "postcss.config.*",
         "tailwind.config.*",
-        "components.json"
+        "components.json",
+        "next.config.ts",
+        "scripts/build-studio-runtime.mjs",
+        "tsconfig.next.json"
       ],
-      "outputs": ["dist/**"]
+      "outputs": [
+        ".next/**",
+        "public/modules/stage-menu/StageMenu.js",
+        "public/modules/studio-runtime/**"
+      ]
     },
     "lint": {
       "inputs": [
-        "src/**",
+        "app/**",
+        "boards/**",
+        "cms/**",
+        "components/**",
+        "data/**",
+        "editor/**",
+        "hooks/**",
+        "index.css",
+        "lib/**",
+        "services/**",
+        "shaders/**",
+        "site.ts",
+        "sites/**",
+        "app/spa-pages/**",
+        "styles/**",
+        "templates/**",
+        "theme/**",
+        "types/**",
+        "types.ts",
         "api/**",
         "config/**",
         "scripts/**",
         "db/**",
         ".oxlintrc.json",
-        "file-size-baseline.json"
+        "file-size-baseline.json",
+        "next.config.ts",
+        "tsconfig.next.json"
       ]
     },
     "lint:ui": {
-      "inputs": ["src/**", ".oxlintrc.json"]
+      "inputs": [
+        "app/**",
+        "boards/**",
+        "cms/**",
+        "components/**",
+        "data/**",
+        "editor/**",
+        "hooks/**",
+        "index.css",
+        "lib/**",
+        "services/**",
+        "shaders/**",
+        "site.ts",
+        "sites/**",
+        "app/spa-pages/**",
+        "styles/**",
+        "templates/**",
+        "theme/**",
+        "types/**",
+        "types.ts",
+        ".oxlintrc.json",
+        "next.config.ts",
+        "tsconfig.next.json"
+      ]
     },
     "test": {
-      "inputs": ["src/**", "config/**", "api/**", "vitest.config.ts"]
+      "inputs": [
+        "app/**",
+        "boards/**",
+        "cms/**",
+        "components/**",
+        "data/**",
+        "editor/**",
+        "hooks/**",
+        "index.css",
+        "lib/**",
+        "services/**",
+        "shaders/**",
+        "site.ts",
+        "sites/**",
+        "app/spa-pages/**",
+        "styles/**",
+        "templates/**",
+        "theme/**",
+        "types/**",
+        "types.ts",
+        "config/**",
+        "api/**",
+        "vitest.config.ts",
+        "next.config.ts",
+        "tsconfig.next.json"
+      ]
     }
   }
 }

@@ -1,4 +1,4 @@
-import { bounded } from "./conceptValues.js";
+import { bounded } from "./conceptValues.ts";
 
 /** An explicit flex item size. An omitted basis uses the item's natural size. */
 export interface ConceptFlex {

@@ -1,17 +1,17 @@
-import { createConceptElement } from "./conceptDefaults.js";
+import { createConceptElement } from "./conceptDefaults";
 import {
   type ConceptSlot,
   type ConceptSlots,
   hasSlots,
   SLOT_NAMES,
-} from "./conceptSlots.js";
-import { type ConceptStyleLook, lookOf } from "./conceptStyle.js";
-import { tableOf } from "./conceptTable.js";
+} from "./conceptSlots";
+import { type ConceptStyleLook, lookOf } from "./conceptStyle";
+import { tableOf } from "./conceptTable";
 import {
   ELEMENT_STYLE_KEYS,
   type ReviewConceptElement,
   splitCardText,
-} from "./reviewConcept.js";
+} from "./reviewConcept";
 
 // These properties identify the content or control its behavior.
 const INSTANCE_KEYS = new Set<string>([

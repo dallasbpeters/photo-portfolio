@@ -56,26 +56,15 @@ Requirements: Node 22+, pnpm, and a Hugeicons Pro registry token
 pnpm install
 pnpm vercel:env:pull          # writes .env.development.local from Vercel
 pnpm db:info                  # which database am I pointed at? (it is live)
-pnpm dev                      # dallas-images on http://localhost:3006
+pnpm dev                      # dallas-images on http://localhost:3000
 ```
 
 Other sites: `pnpm dev:addison`, `pnpm dev:cyan`.
 
-`pnpm dev` runs `scripts/dev-stack.mjs`, which:
-
-1. Frees ports 3006 (`PORT`), 3007 (`API_PORT`), 4123 (vector bridge) and
-   5173–5175.
-2. Prints the database host it is about to use.
-3. Copies `VITE_SITE` into `SITE`. The browser bundle reads `VITE_SITE`; the
-   serverless functions read `SITE`.
-4. Starts Vite on `PORT`, and `scripts/api-dev.ts` on `API_PORT`. That file
-   imitates Vercel's file routing and loads each handler once, so an `/api`
-   call skips the ~1 s bundling that `vercel dev` does. Vite proxies `/api`
-   to it.
-5. Starts the vector-editor bridge (`scripts/affinity-bridge.mjs`).
-
-Use `pnpm dev:vercel` (or `DEV_STACK=vercel`) to run real `vercel dev`
-instead.
+`pnpm dev` runs Next.js on port 3000 and the local API server on port 3007.
+Next rewrites `/api/*` to that API server. `pnpm dev:addison` and
+`pnpm dev:cyan` start the other site builds. Use `pnpm electron:local` to start
+the same Next app inside Electron.
 
 ---
 
@@ -83,10 +72,10 @@ instead.
 
 | Layer      | Choice                                                                 |
 | ---------- | ---------------------------------------------------------------------- |
-| Front end  | Vite, React 19, react-router-dom 7, Tailwind CSS v4                    |
+| Front end  | Next.js App Router, React 19, react-router-dom 7, Tailwind CSS v4       |
 | UI kit     | shadcn (`base-nova` style) on Base UI; lucide and Hugeicons Pro icons  |
-| Rich text  | TipTap (`src/cms/PageEditor.tsx`)                                      |
-| Data fetch | Plain `fetch` services (`src/services/*`), SWR in a few hooks          |
+| Rich text  | TipTap (`cms/PageEditor.tsx`)                                      |
+| Data fetch | Plain `fetch` services (`services/*`), SWR in a few hooks          |
 | Back end   | Vercel serverless functions in TypeScript (`api/`)                     |
 | Database   | Neon Postgres; Drizzle for typed queries, raw SQL for the rest         |
 | Storage    | Vercel Blob: a public store, and a private store for review images     |
@@ -119,14 +108,13 @@ schemas/             Zod models that generate openapi.json / openapi.yaml
 scripts/             Dev stack, migrations, seeds, checks, bridges, scanners
 skills/              Agent skills shipped with the repo
 specs/               spec-kit specs for the canvas
-src/
-  boards/            The canvas: nodes, wires, tools, studio, creative editor
-  cms/               Page editor and renderer
-  components/        admin/, review/, brandGuide/, ui/ (shadcn)
-  editor/            WebGL photo darkroom
-  hooks/ lib/ services/ theme/
-  pages/             Route pages (public and admin shells)
-middleware.ts        Sends crawlers to /api/shell for share cards
+app/                 Next App Router pages, layouts and route-level components
+boards/              The canvas: nodes, wires, tools, studio, creative editor
+cms/                 Page editor and renderer
+components/          admin/, review/, brandGuide/, ui/ (shadcn)
+editor/              WebGL photo darkroom
+hooks/ lib/ services/ theme/
+app/spa-pages/      Shared page components used by App Router page files
 vercel.json          Build, headers, rewrites, image hosts
 ```
 
@@ -136,8 +124,8 @@ vercel.json          Build, headers, rewrites, image hosts
 
 ### Public sites
 
-Routes are in `src/App.tsx`. Every page except the home page is
-lazy-loaded.
+Routes live in `app/` as App Router `page.tsx` files. Route transitions use
+the view-transition boundary in `app/template.tsx`.
 
 | Route                          | Page                    | What it shows                                   |
 | ------------------------------ | ----------------------- | ----------------------------------------------- |
@@ -153,24 +141,26 @@ lazy-loaded.
 | `/:slug`                       | `ContentPage`           | Any CMS page (the catch-all, last)               |
 
 **Theming per site.** `config/sites.ts` holds each site's fixed facts
-(domain, email sender, origins). `src/theme/SiteSettingsProvider.tsx` paints
+(domain, email sender, origins). `theme/SiteSettingsProvider.tsx` paints
 compiled defaults first, then loads the saved settings from
 `/api/site-settings` and writes `--background`, `--foreground`, `--accent`
 and the font stacks onto `:root`. An admin edits them in **Settings**: name,
 tagline, colors, fonts, the shader background, and the color of each kind
 of review note.
 
-The site is a PWA (service worker, manifest from `/api/manifest`). Crawlers
-get server-rendered share cards from `/api/shell` (see `middleware.ts`).
+The site is a PWA (service worker, manifest from `/api/manifest`). Every page's
+share card is in its server-rendered `<head>` (`app/_routes/shareCard.tsx`,
+which reads `/api/share-card`).
 
 ### Admin
 
-`/admin` signs in by email and password or Google. Sections are in
-`src/pages/AdminPage.tsx`; the components are in `src/components/admin/`.
+`/admin` signs in by email and password or Google. Sections have individual
+App Router page files under `app/admin/`; shared page components are in
+`app/spa-pages/`, with controls in `components/admin/`.
 
 | Section      | Main component          | What it does                                                    |
 | ------------ | ----------------------- | --------------------------------------------------------------- |
-| Photos       | `src/components/Admin.tsx` | Library, batch upload, categories, details, WebGL darkroom editor (`src/editor/`), daily challenge |
+| Photos       | `components/Admin.tsx` | Library, batch upload, categories, details, WebGL darkroom editor (`editor/`), daily challenge |
 | Boards       | `BoardsPanel`, `BoardEditor` | List and edit canvases (see below)                         |
 | Collections  | `CollectionsPanel`      | Shared, unpublished material for the portfolio and boards        |
 | Brand kits   | `BrandKitsPanel`        | Palettes, type, logos, voice, references, website scans; guide page at `/admin/brand-kits/:id/guide` |
@@ -187,14 +177,14 @@ sending, Unsplash search, the Google Drive picker, and Framer page export.
 
 ### The canvas (boards)
 
-A node-based moodboard in `src/boards/`. Items sit on a board; nodes have
+A node-based moodboard in `boards/`. Items sit on a board; nodes have
 typed input and output ports (image, text, video) joined by wires. Running a
 node calls `POST /api/boards/:id/run`, one node per request; the browser
-drives the whole graph (`src/boards/run/runStore.ts`,
-`src/boards/hooks/useGraphRun.ts`).
+drives the whole graph (`boards/run/runStore.ts`,
+`boards/hooks/useGraphRun.ts`).
 
 **Node types** (registry: `config/nodeTypes.ts`, each defined in
-`config/nodes/*.ts`, views in `src/boards/nodes/`):
+`config/nodes/*.ts`, views in `boards/nodes/`):
 
 `batch`, `brand`, `browser`, `bundle`, `clip`, `composite`, `cover`,
 `describe` (Analyse), `element`, `generate`, `icon`, `iterate`, `join`
@@ -205,7 +195,7 @@ Plain items (note, photo, reference, text, frame) also have output ports, and
 frames collect inputs. The same port rules are shared by the canvas and the
 API.
 
-**Tools** (`src/boards/tools/registry.ts`, one list for the toolbar, the
+**Tools** (`boards/tools/registry.ts`, one list for the toolbar, the
 right-click menu and chat commands): flip, crop, edit image, generate image,
 replace area, restyle, remove background, vectorize, describe.
 
@@ -434,7 +424,7 @@ key is stored. `ANTHROPIC_API_KEY` is only a fallback.
   DATABASE_URL='<that site’s production string>' pnpm db:migrate
   ```
 - **Migrate every database before deploying code that reads a new column.**
-  `PHOTO_COLUMNS` feeds both `api/photos/index.ts` and `api/shell.ts`, so one
+  `PHOTO_COLUMNS` feeds both `api/photos/index.ts` and `api/_lib/shareCard.ts`, so one
   missing column takes every photo endpoint down on that site.
 - `vercel env pull` defaults to the Development environment. Pass
   `--environment=production` when you need the production string.
@@ -450,9 +440,9 @@ production they are set per Vercel project. **(S)** marks a secret.
 
 | Group | Variables |
 | ----- | --------- |
-| Site | `SITE` (server), `VITE_SITE` (build); optional `SITE_*` overrides in `config/sites.ts` |
+| Site | `SITE` (server/build), `NEXT_PUBLIC_SITE` (optional client override); optional `SITE_*` overrides in `config/sites.ts` |
 | Database | `DATABASE_URL` (S) (or `POSTGRES_URL`, `POSTGRES_PRISMA_URL`); `TARGET_DATABASE_URL` (S) for `migrate-target` |
-| Auth | `JWT_SECRET` (S, 16+ chars), `BROWSER_LOGIN_KEY` (S), `ADMIN_SETUP_SECRET` (S), `OWNER_EMAIL`, `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`, `CORS_ALLOWED_ORIGINS` |
+| Auth | `JWT_SECRET` (S, 16+ chars), `BROWSER_LOGIN_KEY` (S), `ADMIN_SETUP_SECRET` (S), `OWNER_EMAIL`, `GOOGLE_CLIENT_ID` / `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`, `CORS_ALLOWED_ORIGINS` |
 | Storage | `BLOB_READ_WRITE_TOKEN` (S, public store), `REVIEW_BLOB_READ_WRITE_TOKEN` (S, private review store) |
 | AI | `FAL_API_KEY` (S), `MAGNIFIC_API_KEY` (S), `ANTHROPIC_API_KEY` (S, fallback), `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_WORKSPACE_ID` |
 | Audit agent | `EVE_AGENT_URL`, `EVE_API_TOKEN` (S) |
@@ -461,9 +451,9 @@ production they are set per Vercel project. **(S)** marks a secret.
 | Payments | `STRIPE_SECRET_KEY` (S), `STRIPE_WEBHOOK_SECRET` (S) |
 | Integrations | `UNSPLASH_ACCESS_KEY` (S), `ADOBE_CLIENT_ID`, `ADOBE_CLIENT_SECRET` (S), `ADOBE_REDIRECT_URI`, `CANVA_REDIRECT_URI` |
 | Site provisioning | `VERCEL_TOKEN` (S), `VERCEL_TEAM_ID`, `SITES_REPO` |
-| Analytics | `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST`, `VITE_POSTHOG_UI_HOST`; scripts: `POSTHOG_API_KEY` (S), `POSTHOG_HOST`, `POSTHOG_PROJECT_ID` |
-| Dev | `PORT`, `API_PORT`, `VITE_API_BASE_URL`, `VITE_API_PROXY_TARGET`, `DISABLE_HMR`, `DEV_STACK` |
-| Desktop and bridge | `ELECTRON_SITE`, `ELECTRON_ORIGIN`, `ELECTRON_BYPASS`, `GOOGLE_DESKTOP_CLIENT_FILE`, `VECTOR_APP`, `VECTOR_PORT`, `VITE_AFFINITY_BRIDGE_ORIGIN` |
+| Analytics | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_POSTHOG_UI_HOST`; scripts: `POSTHOG_API_KEY` (S), `POSTHOG_HOST`, `POSTHOG_PROJECT_ID` |
+| Dev | `PORT`, `API_PORT`, `NEXT_PUBLIC_API_BASE_URL` |
+| Desktop and bridge | `ELECTRON_SITE`, `ELECTRON_ORIGIN`, `ELECTRON_BYPASS`, `GOOGLE_DESKTOP_CLIENT_FILE`, `VECTOR_APP`, `VECTOR_PORT`, `NEXT_PUBLIC_AFFINITY_BRIDGE_ORIGIN` |
 | Install | `HUGEICONS_TOKEN` (S) |
 
 Doppler holds the Hugeicons token (`photo-portfolio`) and the audit agent's
@@ -512,7 +502,7 @@ pnpm vitest run --project node          # server tests only
 `vitest.config.ts` has two projects:
 
 - **browser**: real headless Chromium (Playwright). All `*.test.ts(x)` under
-  `src/`, `config/` and `api/`. Tailwind is loaded, so sizes and hit-testing
+  root app code, `config/` and `api/`. Tailwind is loaded, so sizes and hit-testing
   are real. Canvas code needs this: jsdom returns `null` from `getContext`
   and every assertion would pass.
 - **node**: `api/**/*.node.test.ts`, for code that touches env, fs, fetch or
@@ -537,9 +527,9 @@ the real click fails.
 4. `check:migrations` — blocks `DELETE`, `TRUNCATE`, `DROP TABLE` and
    `DROP COLUMN`; `INSERT` only with `ON CONFLICT`. Anything else needs a
    `-- migration-safety: <why>` comment on the line before.
-5. `check:utilities` — no Tailwind utility classes in `src/boards` or
-   `src/pages`; BEM classes only.
-6. `oxlint src` — `@shadcn/lint`: no arbitrary values, no restyling a ui
+5. `check:utilities` — no Tailwind utility classes in `boards` or
+   `spa-pages`; BEM classes only.
+6. `pnpm lint:ui` — `@shadcn/lint`: no arbitrary values, no restyling a ui
    component (see below).
 
 Also:
@@ -548,13 +538,13 @@ Also:
   hook (`.husky/pre-commit`) runs `ultracite fix` on staged files.
 - **@shadcn/lint** (`pnpm lint:ui`), run through Oxlint and configured in
   `.oxlintrc.json`. It finds components, aliases and the theme from
-  `components.json` and `src/index.css`. Enabled rule:
+  `components.json` and `index.css`. Enabled rule:
   `shadcn/no-arbitrary-values` (use theme tokens, not `[calc(...)]`-style
   values). Other rules — `no-restyle`, `no-raw-colors`, `no-inline-styles`,
   `no-unknown-classes`, `require-static-classes` — are added in that file;
   see the [rule docs](https://github.com/shadcn-ui/lint/blob/main/README.md#rules).
   `no-restyle` is on too: a ui component's look is a variant in
-  `src/components/ui`, never classes at the call site. Both run in
+  `components/ui`, never classes at the call site. Both run in
   `pnpm lint`, so CI fails on any finding.
 - **CI** (`.github/workflows/ci.yml`, on push to `main` and PRs): install,
   Playwright Chromium, `pnpm lint`, `ultracite check`, `pnpm test`,
@@ -572,13 +562,13 @@ Also:
   server need (node types, the review model, site and theme rules) goes
   there, with `.js` extensions on relative imports.
 - **Styling:**
-  - `src/boards` and `src/pages`: named BEM classes in a co-located
-    `Component.css`, against theme variables (see `src/boards/nodes/OpNodeView.css`).
+  - `boards` and `spa-pages`: named BEM classes in a co-located
+    `Component.css`, against theme variables (see `boards/nodes/OpNodeView.css`).
   - Admin and components: Tailwind utilities on the tokens in
-    `src/index.css` (`--spacing` is 0.28rem, `--container-8xl`,
+    `index.css` (`--spacing` is 0.28rem, `--container-8xl`,
     `--container-phone`, `--container-panel`, `--z-menu`). No arbitrary
     values; add a token instead.
-  - UI primitives come from `src/components/ui` (shadcn on Base UI). Every
+  - UI primitives come from `components/ui` (shadcn on Base UI). Every
     dropdown uses `ui/select.tsx`; pass `items` so the closed trigger shows
     the label.
   - The canvas design context ("machined, quiet, unfashionable") is in
@@ -587,7 +577,7 @@ Also:
 - **Theme values are data.** Colors are stored as hex in `site_settings`
   and written to CSS variables at runtime, because Tailwind cannot generate
   classes from a database row.
-- **Client data:** services in `src/services/*` call `/api` with the bearer
+- **Client data:** services in `services/*` call `/api` with the bearer
   token. There is no global store; use React state, context, small stores
   and SWR.
 - **Long-running work runs in the browser.** A board run is one node per
@@ -621,9 +611,8 @@ Also:
 - **Install:** `pnpm install` with the Hugeicons token from
   `HUGEICONS_TOKEN`.
 - **Audit agent:** see [above](#the-audit-agent-agentsaudit).
-- **Headers and routing:** `vercel.json` sets security headers, rewrites
-  `/robots.txt` and `/sitemap.xml`, sends crawlers to `/api/shell`, and serves
-  `index.html` for everything else.
+- **Headers and routing:** `vercel.json` sets security headers, and rewrites
+  `/robots.txt` and `/sitemap.xml` to their functions.
 
 ---
 

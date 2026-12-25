@@ -1,5 +1,5 @@
 /**
- * A layer's border and padding (src/boards/creative/layerBox.ts), as it is
+ * A layer's border and padding (boards/creative/layerBox.ts), as it is
  * stored on the item's config under `box`. Shared by the board save, which
  * keeps it for every kind, and the client, which draws it.
  */

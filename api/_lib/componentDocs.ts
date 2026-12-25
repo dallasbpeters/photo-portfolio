@@ -1,3 +1,4 @@
+import { ICON_COMPONENTS } from "../../cms/iconMap.js";
 import { componentPreviews } from "../../config/componentPreview.js";
 import type { ComponentSource } from "../../config/componentSource.js";
 import type { ConceptIconSvg } from "../../config/conceptIcon.js";
@@ -14,7 +15,6 @@ import {
   namePaletteVars,
   paletteExportNames,
 } from "../../config/paletteNames.js";
-import { ICON_COMPONENTS } from "../../src/cms/iconMap.js";
 import { loadKits } from "./brandKitStore.js";
 import type { getSql } from "./db.js";
 

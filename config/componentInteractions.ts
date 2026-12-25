@@ -1,7 +1,7 @@
-import { everyElement } from "./conceptSlots.js";
-import { stepsOf } from "./conceptSteps.js";
-import type { PageDesign } from "./pageDesign.js";
-import type { PageInteractions } from "./pageInteractions.js";
+import { everyElement } from "./conceptSlots";
+import { stepsOf } from "./conceptSteps";
+import type { PageDesign } from "./pageDesign";
+import type { PageInteractions } from "./pageInteractions";
 
 /** The runtime uses one set of listeners for the page and its placed components. */
 export function interactionsFor(

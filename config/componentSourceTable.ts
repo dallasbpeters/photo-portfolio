@@ -1,5 +1,5 @@
-import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts.js";
-import { shadowCss } from "./conceptShadow.js";
+import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts.ts";
+import { shadowCss } from "./conceptShadow.ts";
 import {
   type ConceptCellLook,
   type ConceptTable,
@@ -9,14 +9,14 @@ import {
   progressLabelOf,
   progressOf,
   tableOf,
-} from "./conceptTable.js";
-import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
-import { cellColumn, progressCellBar } from "./tableCellStyles.js";
-import { tableItemIcon } from "./tableItemIcons.js";
+} from "./conceptTable.ts";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept.ts";
+import { cellColumn, progressCellBar } from "./tableCellStyles.ts";
+import { tableItemIcon } from "./tableItemIcons.ts";
 
 /**
  * A table for componentSource, drawn as the app draws one
- * (src/components/review/ConceptTablePreview): each column's cells by their
+ * (components/review/ConceptTablePreview): each column's cells by their
  * type — tags, chips, buttons, two-line text, progress — in the column's
  * color, or in the brand kit badge or button style the column follows.
  *

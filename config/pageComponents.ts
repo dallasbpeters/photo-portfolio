@@ -1,20 +1,17 @@
-import type {
-  InstanceOverride,
-  PageComponentInfo,
-} from "./componentInstance.js";
-import { remapTriggerElements } from "./componentTriggers.js";
-import { createConceptElement } from "./conceptDefaults.js";
+import type { InstanceOverride, PageComponentInfo } from "./componentInstance";
+import { remapTriggerElements } from "./componentTriggers";
+import { createConceptElement } from "./conceptDefaults";
 import {
   type ConceptSlot,
   MAX_GROUP_DEPTH,
   MAX_SLOT_ELEMENTS,
   mapChildren,
-} from "./conceptSlots.js";
-import { stepsOf } from "./conceptSteps.js";
-import { boxOf, type PageDesign } from "./pageDesign.js";
-import { remapInteractions } from "./pageInteractions.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
-import { mapSectionElements } from "./sectionElements.js";
+} from "./conceptSlots";
+import { stepsOf } from "./conceptSteps";
+import { boxOf, type PageDesign } from "./pageDesign";
+import { remapInteractions } from "./pageInteractions";
+import type { ReviewConceptElement } from "./reviewConcept";
+import { mapSectionElements } from "./sectionElements";
 
 /**
  * Site components, as Framer has them: a frame on the board marked as a

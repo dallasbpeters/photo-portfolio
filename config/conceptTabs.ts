@@ -1,4 +1,4 @@
-import { isConceptPaint } from "./conceptColor.js";
+import { isConceptPaint } from "./conceptColor.ts";
 /**
  * A tabs element's look: the indicator under the active tab, the active and
  * inactive tab colors, and the row's height. Each is optional; without it

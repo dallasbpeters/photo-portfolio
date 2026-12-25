@@ -1,6 +1,6 @@
-import { isEditorDoc } from "./proposal.js";
-import type { ReviewDoc, RichText } from "./review.js";
-import { nodesOf } from "./reviewAudit.js";
+import { isEditorDoc } from "./proposal";
+import type { ReviewDoc, RichText } from "./review";
+import { nodesOf } from "./reviewAudit";
 
 /**
  * The review without its last UX audit, so the audit can run again and

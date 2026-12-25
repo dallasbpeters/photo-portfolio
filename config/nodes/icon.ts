@@ -1,6 +1,6 @@
-import { ICON_STYLES } from "../iconStyles.js";
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import { ICON_STYLES } from "../iconStyles.ts";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
 
 /** Matches MAX_PROMPT in api/ai/icon.ts: an icon is a few words, not a paragraph. */
 const ICON_PROMPT_MAX = 300;

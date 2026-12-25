@@ -3,7 +3,7 @@
  * body, or for a component on the board (a Note node, say) the words typed
  * into its fields, kept in config.props. Read from the body alone, a board
  * of Note nodes looked empty to every agent (api/_lib/mcpBoardTools.ts
- * read_board, src/boards/agent/boardSummary.ts).
+ * read_board, boards/agent/boardSummary.ts).
  */
 
 const URLISH = /^(https?:|data:|blob:|\/)/;

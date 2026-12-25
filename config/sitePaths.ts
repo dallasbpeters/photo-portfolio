@@ -1,4 +1,4 @@
-import type { PageRoute } from "./pageRoute.js";
+import type { PageRoute } from "./pageRoute";
 
 /**
  * How the pages of one site address each other.

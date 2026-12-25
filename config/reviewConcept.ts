@@ -1,16 +1,16 @@
-import type { BrandComponent } from "../src/boards/components/model.js";
-import { type ComponentInstance, cleanInstance } from "./componentInstance.js";
-import type { ConceptContentAlign } from "./conceptContentAlign.js";
-import { cleanEffects, type LayerEffects } from "./conceptEffects.js";
+import type { BrandComponent } from "../boards/components/model.ts";
+import { type ComponentInstance, cleanInstance } from "./componentInstance.ts";
+import type { ConceptContentAlign } from "./conceptContentAlign.ts";
+import { cleanEffects, type LayerEffects } from "./conceptEffects.ts";
 import {
   cleanAttachedTooltip,
   cleanElementFocus,
-} from "./conceptElementParts.js";
-import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
-import type { ConceptFocus } from "./conceptFocus.js";
-import { cleanGridPlacement, type GridPlacement } from "./conceptGridItem.js";
-import { type ConceptHover, cleanHover, takesHover } from "./conceptHover.js";
-import type { ConceptIconSvg } from "./conceptIcon.js";
+} from "./conceptElementParts.ts";
+import { type ConceptFlex, cleanFlex } from "./conceptFlex.ts";
+import type { ConceptFocus } from "./conceptFocus.ts";
+import { cleanGridPlacement, type GridPlacement } from "./conceptGridItem.ts";
+import { type ConceptHover, cleanHover, takesHover } from "./conceptHover.ts";
+import type { ConceptIconSvg } from "./conceptIcon.ts";
 import {
   CARD_STYLE_KEYS,
   type CardTypeLook,
@@ -25,20 +25,20 @@ import {
   cleanStateName,
   cleanToast,
   IMAGE_STYLE_KEYS,
-} from "./conceptKinds.js";
-import { cleanLayoutItem, type LayoutItem } from "./conceptLayoutItem.js";
-import { cleanElementLink } from "./conceptLink.js";
+} from "./conceptKinds.ts";
+import { cleanLayoutItem, type LayoutItem } from "./conceptLayoutItem.ts";
+import { cleanElementLink } from "./conceptLink.ts";
 import {
   type ConceptMenuLook,
   cleanMenuLook,
   takesMenu,
-} from "./conceptMenu.js";
-import type { ProgressCount } from "./conceptProgress.js";
+} from "./conceptMenu.ts";
+import type { ProgressCount } from "./conceptProgress.ts";
 import {
   type ConceptSelected,
   cleanGroupSelection,
-} from "./conceptSelected.js";
-import type { ConceptShadow } from "./conceptShadow.js";
+} from "./conceptSelected.ts";
+import type { ConceptShadow } from "./conceptShadow.ts";
 import {
   type ConceptSlot,
   type ConceptSlotName,
@@ -52,33 +52,33 @@ import {
   SLOT_STYLE_FIELDS,
   type SlideSide,
   type SlotStyleField,
-} from "./conceptSlots.js";
+} from "./conceptSlots.ts";
 import {
   type ConceptStep,
   cleanFirstStep,
   cleanSteps,
   type StepEnter,
-} from "./conceptSteps.js";
-import { type ConceptTable, cleanTable } from "./conceptTable.js";
-import { type ConceptTabLook, cleanTabLook } from "./conceptTabs.js";
+} from "./conceptSteps.ts";
+import { type ConceptTable, cleanTable } from "./conceptTable.ts";
+import { type ConceptTabLook, cleanTabLook } from "./conceptTabs.ts";
 import {
   type ConceptTextAlign,
   cleanInputType,
   cleanTextAlign,
-} from "./conceptTextFields.js";
-import type { ConceptTooltip } from "./conceptTooltip.js";
-import { bounded, cleanColor, isHex, str } from "./conceptValues.js";
-import { type ConceptVideo, VIDEO_STYLE_KEYS } from "./conceptVideo.js";
-import { cleanWords, type WordStyled } from "./conceptWords.js";
-import { isFontRef } from "./fontRef.js";
-import type { FramerComponent } from "./framerComponent.js";
-import { newItemId } from "./proposal.js";
+} from "./conceptTextFields.ts";
+import type { ConceptTooltip } from "./conceptTooltip.ts";
+import { bounded, cleanColor, isHex, str } from "./conceptValues.ts";
+import { type ConceptVideo, VIDEO_STYLE_KEYS } from "./conceptVideo.ts";
+import { cleanWords, type WordStyled } from "./conceptWords.ts";
+import { isFontRef } from "./fontRef.ts";
+import type { FramerComponent } from "./framerComponent.ts";
+import { newItemId } from "./proposal.ts";
 import {
   cleanCanvas,
   cleanReviewCanvasComponent,
   type ShaderLayerFields,
-} from "./reviewCanvasComponent.js";
-import { TYPEFACE_ID } from "./typefaceBinding.js";
+} from "./reviewCanvasComponent.ts";
+import { TYPEFACE_ID } from "./typefaceBinding.ts";
 
 /** Concepts in one review, across every note: at a few KB each, 60 fit one request. */
 export const MAX_REVIEW_CONCEPTS = 60;
@@ -137,7 +137,7 @@ const FONT_WEIGHTS = [400, 500, 600, 700] as const;
 /** Every kind of element a concept can hold. */
 export type ReviewConceptElementKind = (typeof ELEMENT_KINDS)[number];
 
-/** A Hugeicons export name (src/cms/icons.ts), e.g. "FavouriteIcon". */
+/** A Hugeicons export name (cms/icons.ts), e.g. "FavouriteIcon". */
 export type ReviewConceptIcon = string;
 
 export interface ReviewConceptElement

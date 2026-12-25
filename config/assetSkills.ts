@@ -1,4 +1,4 @@
-import type { AssetFilters } from "./assetLibrary.js";
+import type { AssetFilters } from "./assetLibrary.ts";
 
 /**
  * Skills and agents for the asset library (api/_lib/assetSkills.ts).

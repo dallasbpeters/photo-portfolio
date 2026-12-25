@@ -18,7 +18,7 @@
  * render it).
  */
 
-import { FONT_CHOICES } from "./theme.js";
+import { FONT_CHOICES } from "./theme.ts";
 
 export type FontSource = "adobe" | "app" | "fontshare" | "google" | "upload";
 

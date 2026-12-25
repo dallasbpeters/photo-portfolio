@@ -1,4 +1,4 @@
-import { findFont } from "./theme.js";
+import { findFont } from "./theme.ts";
 
 /**
  * A resume's styles: rule name -> its properties. A node in the layout names

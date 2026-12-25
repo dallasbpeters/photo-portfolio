@@ -1,4 +1,4 @@
-import type { NodeType } from "../nodeTypes.js";
+import type { NodeType } from "../nodeTypes.ts";
 
 /**
  * Several kinds of thing, gathered once and sent on together.

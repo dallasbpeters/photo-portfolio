@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "./brandKit.js";
-import { componentSource } from "./componentSource.js";
-import { styleSample } from "./conceptDefaults.js";
-import type { ConceptStyle } from "./conceptStyle.js";
+import type { BrandKitDoc } from "./brandKit.ts";
+import { componentSource } from "./componentSource.ts";
+import { styleSample } from "./conceptDefaults.ts";
+import type { ConceptStyle } from "./conceptStyle.ts";
 
 /**
  * A site's components, taken from a brand kit.
@@ -13,7 +13,7 @@ import type { ConceptStyle } from "./conceptStyle.js";
  * renamed — --site-button-*, --site-button-secondary-*, --site-input-*,
  * --site-tag-*, --site-tabs-*, --site-card-*, --site-link-* — for example
  * --site-button-background or --site-input-radius. The whole public site
- * reads them (src/theme/siteKit.css) with its own look as the fallback, so a
+ * reads them (theme/siteKit.css) with its own look as the fallback, so a
  * site with no kit, or a kit without one of these, looks as it did.
  */
 

@@ -14,7 +14,7 @@
  * rather than 400s.
  */
 
-import { type ChecklistItem, cleanChecklist } from "./proposalChecklist.js";
+import { type ChecklistItem, cleanChecklist } from "./proposalChecklist.ts";
 
 export type ProposalStatus = "draft" | "published";
 

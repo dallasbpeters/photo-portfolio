@@ -1,5 +1,5 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
 
 /**
  * Several pictures flattened into one.

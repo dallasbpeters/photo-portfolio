@@ -1,9 +1,8 @@
+import type { ComponentProp } from "../../boards/components/model.js";
 import { cleanProps as cleanCanvasProps } from "../../config/canvasComponentProps.js";
 import { cleanMotion } from "../../config/componentMotion.js";
 import { isNodeRole } from "../../config/componentNodes.js";
 import { cleanComponentLayers as cleanArtworkLayers } from "../../config/reviewCanvasComponent.js";
-
-import type { ComponentProp } from "../../src/boards/components/model.js";
 
 import type { getSql } from "./db.js";
 import { sanitizeText } from "./httpUrl.js";

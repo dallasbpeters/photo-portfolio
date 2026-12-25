@@ -8,9 +8,9 @@
  * place whatever size the image is shown at.
  */
 
-import { type BrandMerge, cleanBrandMerge } from "./brandMerge.js";
-import { cleanPageDesign, type PageDesign } from "./pageDesign.js";
-import { cleanPageStyles, type PageStyles } from "./pageStyles.js";
+import { type BrandMerge, cleanBrandMerge } from "./brandMerge.ts";
+import { cleanPageDesign, type PageDesign } from "./pageDesign.ts";
+import { cleanPageStyles, type PageStyles } from "./pageStyles.ts";
 import {
   type EditorDoc,
   isEditorDoc,
@@ -18,21 +18,21 @@ import {
   newItemId,
   type RichText,
   trimEditorDoc,
-} from "./proposal.js";
-import { cleanReviewApp, type ReviewApp } from "./reviewApp.js";
+} from "./proposal.ts";
+import { cleanReviewApp, type ReviewApp } from "./reviewApp.ts";
 import {
   type BriefCoverage,
   cleanBrief,
   cleanCoverage,
-} from "./reviewBrief.js";
+} from "./reviewBrief.ts";
 import {
   cleanConcept,
   MAX_REVIEW_CONCEPTS,
   type ReviewConcept,
-} from "./reviewConcept.js";
-import { wcagCriterion } from "./wcag.js";
+} from "./reviewConcept.ts";
+import { wcagCriterion } from "./wcag.ts";
 
-export type { RichText } from "./proposal.js";
+export type { RichText } from "./proposal.ts";
 export const MAX_REVIEW_TITLE = MAX_PROPOSAL_TITLE;
 
 export type ReviewStatus = "draft" | "published";
@@ -167,7 +167,7 @@ export interface ReviewDoc {
   /**
    * The board this review is synced with, or null. Set by "Send to board" in
    * the review editor or by publishing from a board; both directions then
-   * find each other through it (src/boards/review/).
+   * find each other through it (boards/review/).
    */
   boardId: string | null;
   /** What the client asked the review to cover (config/reviewBrief.ts). */

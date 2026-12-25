@@ -28,7 +28,7 @@ Optional: a material named with `body`, `frame`, `case`, `housing`,
 `chassis` or `shell` takes the Finish color (Black, Silver, Gold, White).
 
 The screen shape the picture is fitted to is set per device in
-`src/boards/studio/mockup/settings.ts` (`MOCKUP_KINDS`, `screen`).
+`boards/studio/mockup/settings.ts` (`MOCKUP_KINDS`, `screen`).
 
 A mug or bottle that is printed on has its printed surface as a mesh named
 `print`, with UVs that wrap once round it (the front at u = 0.5) and

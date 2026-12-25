@@ -23,7 +23,26 @@ const MAX_LINES = 600;
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BASELINE_PATH = path.join(ROOT, "file-size-baseline.json");
-const SCANNED = ["src", "api", "config", "scripts"];
+const SCANNED = [
+  "api",
+  "boards",
+  "cms",
+  "components",
+  "config",
+  "data",
+  "editor",
+  "hooks",
+  "lib",
+  "scripts",
+  "services",
+  "sites",
+  "app",
+  "shaders",
+  "styles",
+  "templates",
+  "theme",
+  "types",
+];
 const EXTENSIONS = new Set([".ts", ".tsx"]);
 /** Generated, vendored, or otherwise not ours to split. */
 const SKIP_DIRECTORIES = new Set([

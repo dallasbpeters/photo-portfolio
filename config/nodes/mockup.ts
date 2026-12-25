@@ -1,5 +1,5 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
 
 /**
  * A cover shown as a book, for presenting.
@@ -8,7 +8,7 @@ import { OUTPUT_PORT_KEY } from "../ports.js";
  * board: a client is sent the mockup, not the flat file.
  *
  * Drawn into a photograph, not a model of one. The templates are the bought
- * Photoshop mockups in src/templates, baked once by scripts/bake-mockup.py
+ * Photoshop mockups in templates, baked once by scripts/bake-mockup.py
  * into pictures the browser can apply directly — the photograph, the shading
  * the mockup's author painted over the cover, and a map of where each point
  * of the cover lands. So the result is the Photoshop render, with the page
@@ -51,7 +51,7 @@ export const MOCKUP: NodeType = {
   settings: [
     {
       /*
-       * One per baked template. The list is src/boards/canvas/mockupTemplate.ts;
+       * One per baked template. The list is boards/canvas/mockupTemplate.ts;
        * the ids here must match its entries, and adding a template is baking
        * it and listing it in both.
        */

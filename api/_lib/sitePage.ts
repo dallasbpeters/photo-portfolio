@@ -7,7 +7,7 @@ import { resolvePublicUrl } from "./publicHost.js";
  * does: public addresses only, every redirect hop checked the same way, size
  * capped. Scripts are stripped here and the admin renders the page in a
  * sandboxed frame with scripts off as well, so nothing on the scanned site
- * ever runs. See src/lib/scanSite.ts.
+ * ever runs. See lib/scanSite.ts.
  *
  * The page's linked stylesheets come back too, as text: the scan reads the
  * site's color variables from them, and a sandboxed frame can't read

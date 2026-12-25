@@ -6,7 +6,7 @@ import {
   type ResumeItem,
   type ResumeSection,
   type ResumeSectionKind,
-} from "./resumePage.js";
+} from "./resumePage";
 
 /**
  * The sections a resume can add, each with the kind of fields it needs and

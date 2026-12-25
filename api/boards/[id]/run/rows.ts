@@ -50,7 +50,7 @@ export const toGraphWires = (rows: BoardWireRow[]): GraphWire[] =>
 /** A chain of Combine nodes longer than this is a mistake, not a design. */
 export const MAX_JOIN_DEPTH = 8;
 
-/** One row per line, blanks dropped. Mirrors parseItems in src/boards. */
+/** One row per line, blanks dropped. Mirrors parseItems in boards. */
 const LIST_LINES = /\r?\n/;
 export const listRowsOf = (stored: unknown): string[] =>
   typeof stored === "string"

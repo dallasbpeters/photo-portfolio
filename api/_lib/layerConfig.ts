@@ -213,7 +213,7 @@ const ITEM_ID = /^[\w-]{1,100}$/;
 const FAR = 1_000_000;
 
 /**
- * A filter layer's link (src/boards/filters/filterLayers.ts): the picture it
+ * A filter layer's link (boards/filters/filterLayers.ts): the picture it
  * lies over, and where that picture sits relative to the layer.
  */
 const filterLayerOf = (raw: unknown): Bag | null => {

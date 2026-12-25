@@ -1,7 +1,7 @@
-import type { SiteComponents } from "./siteComponents.js";
-import type { SiteConfig } from "./sites.js";
-import type { SiteTypography } from "./siteType.js";
-import { DEFAULT_THEME, normalizeTheme, type SiteTheme } from "./theme.js";
+import type { SiteComponents } from "./siteComponents.ts";
+import type { SiteConfig } from "./sites.ts";
+import type { SiteTypography } from "./siteType.ts";
+import { DEFAULT_THEME, normalizeTheme, type SiteTheme } from "./theme.ts";
 
 /** The subset of a site that an admin may edit. */
 export interface EditableSiteFields {

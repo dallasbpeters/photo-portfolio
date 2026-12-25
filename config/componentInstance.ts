@@ -1,4 +1,4 @@
-import { str } from "./conceptValues.js";
+import { str } from "./conceptValues.ts";
 
 /**
  * The stored shape of site components (pageComponents.ts): which frame an

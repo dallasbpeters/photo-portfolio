@@ -4,7 +4,7 @@ import { launch } from "./screenshot.js";
 /**
  * A print-ready sheet as a vector PDF, printed by a real browser.
  *
- * The page arrives as HTML built in the frame editor (src/boards/creative/
+ * The page arrives as HTML built in the frame editor (boards/creative/
  * printHtml.ts): type as live text with its fonts embedded, shapes as paths,
  * pictures as the pictures themselves. Chromium's PDF output keeps all of it
  * that way, so nothing is flattened to pixels the way a canvas export would.

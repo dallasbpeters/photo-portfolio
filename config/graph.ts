@@ -21,8 +21,8 @@
  * the way of testing it, the day this project grows a test runner.
  */
 
-import { instancePortsOf } from "./componentNodes.js";
-import { directlyHeld, heldWithin, withFrame } from "./frameMembership.js";
+import { instancePortsOf } from "./componentNodes.ts";
+import { directlyHeld, heldWithin, withFrame } from "./frameMembership.ts";
 import {
   FRAME_INPUTS,
   type InputPort,
@@ -31,7 +31,7 @@ import {
   type Port,
   SHADER_INPUTS,
   SOURCE_PORTS,
-} from "./nodeTypes.js";
+} from "./nodeTypes.ts";
 
 /** The little an item has to expose for the graph to reason about it. */
 export interface GraphItem {

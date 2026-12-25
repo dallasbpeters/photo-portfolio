@@ -29,9 +29,9 @@ have no file overlap and can be built simultaneously.
 
 | Module | File | Owns |
 |---|---|---|
-| Viewport | `src/boards/viewportModel.ts` | pan, zoom, clamp, `toCanvas`/`toScreen`, framing bounds |
-| Selection | `src/boards/selectionModel.ts` | id-keyed set ops, marquee hit-testing, reconciliation against a changed item list |
-| Guides | `src/boards/alignmentGuides.ts` | edge/centre/spacing alignment for one or many moving boxes |
+| Viewport | `boards/viewportModel.ts` | pan, zoom, clamp, `toCanvas`/`toScreen`, framing bounds |
+| Selection | `boards/selectionModel.ts` | id-keyed set ops, marquee hit-testing, reconciliation against a changed item list |
+| Guides | `boards/alignmentGuides.ts` | edge/centre/spacing alignment for one or many moving boxes |
 
 **Integration (sequential, one at a time).** Wiring each model into
 `BoardCanvas.tsx`, converting viewport writes to refs and direct
@@ -62,13 +62,13 @@ down, and it cannot be done concurrently.
 
 ## Current state, read from source
 
-- `src/boards/BoardCanvas.tsx:358` — `useState<number[]>` selection, by index.
-- `src/boards/BoardCanvas.tsx:360` — marquee rect in React state, written per
+- `boards/BoardCanvas.tsx:358` — `useState<number[]>` selection, by index.
+- `boards/BoardCanvas.tsx:360` — marquee rect in React state, written per
   `pointermove`.
-- `src/boards/BoardCanvas.tsx:437` — stroke points in React state, same.
-- `src/boards/useCanvasViewport.ts` — the viewport hook. Holds React state; its
+- `boards/BoardCanvas.tsx:437` — stroke points in React state, same.
+- `boards/useCanvasViewport.ts` — the viewport hook. Holds React state; its
   `CanvasViewport` type is consumed in `BoardCanvas` and re-created each render.
-- `src/boards/alignmentGuides.ts` — 137 lines, one moving box only, scans every
+- `boards/alignmentGuides.ts` — 137 lines, one moving box only, scans every
   item every frame. No spacing, distribution, resize snapping, frame or canvas
   edge snapping, and no multi-select support.
 - None of the above has any test coverage.

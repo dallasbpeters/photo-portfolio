@@ -1,6 +1,6 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
-import { GENERATE_PROMPT_MAX } from "./limits.js";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
+import { GENERATE_PROMPT_MAX } from "./limits.ts";
 
 /**
  * Looks at a picture and writes down how it looks.

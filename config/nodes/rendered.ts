@@ -15,7 +15,7 @@
  * - the canvas's `outputImageOf`, so a wire from one of these shows what it
  *   carries, and the next node's own flush can read it.
  *
- * One table, in config, because it is consulted from api/, src/boards/ and
+ * One table, in config, because it is consulted from api/, boards/ and
  * the finishers, and three copies of "which key" is how they drift.
  */
 export const RENDER_URL_KEYS: Readonly<Record<string, string>> = {

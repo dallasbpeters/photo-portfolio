@@ -10,7 +10,7 @@
  * This is the main-process half, and it is deliberately dumb, as the vector
  * bridge is: it lists, reads and writes files inside ~/Brand Kits, and says
  * when one changes. Deciding what to download, what to upload and what to add
- * is the site's job (src/boards/brand/kitSync), because the site holds the
+ * is the site's job (boards/brand/kitSync), because the site holds the
  * session and the kit; nothing here talks to the server.
  *
  * Every name the page hands in is cleaned to a plain file name, and every

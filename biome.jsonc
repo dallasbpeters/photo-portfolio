@@ -34,7 +34,7 @@
       "!docs/site/components",
       "!docs/components-site/components",
       "!docs/components-site/brand-components.css",
-      "!src/vendor",
+      "!vendor",
       "!public/modules",
       // The eve audit agent: its own package, install and lint (npm, not pnpm).
       "!agents",

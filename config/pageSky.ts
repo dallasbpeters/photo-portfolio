@@ -1,4 +1,4 @@
-import { paintFallback } from "./paletteBinding.js";
+import { paintFallback } from "./paletteBinding.ts";
 
 /**
  * A Sky section: a sky behind the whole page, with clouds from a collection

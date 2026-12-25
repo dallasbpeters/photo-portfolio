@@ -21,7 +21,7 @@ import { defineConfig } from "vitest/config";
  */
 export default defineConfig({
   plugins: [tailwindcss()],
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+  resolve: { alias: { "@": path.resolve(import.meta.dirname, ".") } },
   test: {
     browser: {
       enabled: true,
@@ -31,6 +31,6 @@ export default defineConfig({
       screenshotFailures: false,
       viewport: { height: 1000, width: 1400 },
     },
-    include: ["src/**/*.shot.tsx"],
+    include: ["boards/**/*.shot.tsx"],
   },
 });

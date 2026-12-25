@@ -383,7 +383,7 @@ chrome.commands.onCommand.addListener((command) => {
  *
  * Asked of any open dallaspeters.com tab (bridge.js), which saves it as the
  * signed-in admin and copies the picture into the site's store
- * (src/components/ExtensionCollections.tsx). The list of collections is kept
+ * (components/ExtensionCollections.tsx). The list of collections is kept
  * here to build the menu; it's refreshed from the popup or the menu.
  */
 

@@ -35,7 +35,7 @@ interface Config extends SanitySource {
 }
 
 export const sanityConfig = (
-  env: NodeJS.ProcessEnv = process.env
+  env: Readonly<Record<string, string | undefined>> = process.env
 ): Config | null => {
   const projectId = env.SANITY_PROJECT_ID?.trim() ?? "";
   if (!ID.test(projectId)) {

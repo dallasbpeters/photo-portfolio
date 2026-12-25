@@ -1,6 +1,6 @@
-import { stepsOf } from "./conceptSteps.js";
-import { type PageDesign, pageElementBox } from "./pageDesign.js";
-import { gridCells, tracksOf } from "./pageFrameGrid.js";
+import { stepsOf } from "./conceptSteps";
+import { type PageDesign, pageElementBox } from "./pageDesign";
+import { gridCells, tracksOf } from "./pageFrameGrid";
 
 /**
  * The side navs a page's sections make room for: panels docked on the
@@ -8,7 +8,7 @@ import { gridCells, tracksOf } from "./pageFrameGrid.js";
  * at most 40% of the page wide; in a layout grid, one in the first column
  * that does not span them all. A panel that slides in over the page takes
  * no room. Their drawn width is measured where the page is drawn
- * (src/sites/navInset.ts), as a grid column sized to its content is known
+ * (sites/navInset.ts), as a grid column sized to its content is known
  * only then.
  */
 

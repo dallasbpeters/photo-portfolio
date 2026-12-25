@@ -1,0 +1,36 @@
+/*
+ * The full-page notice every route shares when it cannot show its page:
+ * an error, a missing page, a page still loading. On the site's own
+ * background, so it reads as part of whichever site it is on.
+ */
+.route-notice {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: calc(var(--spacing) * 6);
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.route-notice__body {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  max-width: 28rem;
+}
+
+.route-notice__title {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.route-notice__text {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.route-notice__actions {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+}

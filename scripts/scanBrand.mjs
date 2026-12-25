@@ -1,7 +1,7 @@
 /**
  * A rendered page's color theme and logo, read the way scanPage.mjs reads
  * its components: plain browser JavaScript run against `win` (the admin's
- * sandboxed frame, src/lib/scanSite.ts), each function carrying its helpers
+ * sandboxed frame, lib/scanSite.ts), each function carrying its helpers
  * inside so it can also be handed to Playwright's page.evaluate().
  */
 

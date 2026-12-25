@@ -27,29 +27,29 @@
  * and Node globals so every layer can import it.
  */
 
-import { BATCH } from "./nodes/batch.js";
-import { BRAND } from "./nodes/brand.js";
-import { BROWSER } from "./nodes/browser.js";
-import { BUNDLE } from "./nodes/bundle.js";
-import { CLIP } from "./nodes/clip.js";
-import { COMPOSITE } from "./nodes/composite.js";
-import { COVER } from "./nodes/cover.js";
-import { DESCRIBE } from "./nodes/describe.js";
-import { ELEMENT } from "./nodes/element.js";
-import { GENERATE } from "./nodes/generate.js";
-import { ICON } from "./nodes/icon.js";
-import { ITERATE } from "./nodes/iterate.js";
-import { JOIN } from "./nodes/join.js";
-import { LIST } from "./nodes/list.js";
-import { MOCKUP } from "./nodes/mockup.js";
-import { PALETTE } from "./nodes/palette.js";
-import { PROMPT } from "./nodes/prompt.js";
-import { SOCIAL } from "./nodes/social.js";
-import { STANDARD } from "./nodes/standard.js";
-import { TRACE } from "./nodes/trace.js";
-import { VIDEO } from "./nodes/video.js";
-import { WRAP } from "./nodes/wrap.js";
-import { OUTPUT_PORT_KEY } from "./ports.js";
+import { BATCH } from "./nodes/batch.ts";
+import { BRAND } from "./nodes/brand.ts";
+import { BROWSER } from "./nodes/browser.ts";
+import { BUNDLE } from "./nodes/bundle.ts";
+import { CLIP } from "./nodes/clip.ts";
+import { COMPOSITE } from "./nodes/composite.ts";
+import { COVER } from "./nodes/cover.ts";
+import { DESCRIBE } from "./nodes/describe.ts";
+import { ELEMENT } from "./nodes/element.ts";
+import { GENERATE } from "./nodes/generate.ts";
+import { ICON } from "./nodes/icon.ts";
+import { ITERATE } from "./nodes/iterate.ts";
+import { JOIN } from "./nodes/join.ts";
+import { LIST } from "./nodes/list.ts";
+import { MOCKUP } from "./nodes/mockup.ts";
+import { PALETTE } from "./nodes/palette.ts";
+import { PROMPT } from "./nodes/prompt.ts";
+import { SOCIAL } from "./nodes/social.ts";
+import { STANDARD } from "./nodes/standard.ts";
+import { TRACE } from "./nodes/trace.ts";
+import { VIDEO } from "./nodes/video.ts";
+import { WRAP } from "./nodes/wrap.ts";
+import { OUTPUT_PORT_KEY } from "./ports.ts";
 
 /** What travels down a wire. A new one is an entry here plus a handle color. */
 export type PortType = "image" | "text" | "video";

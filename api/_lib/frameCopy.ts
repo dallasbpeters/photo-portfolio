@@ -7,7 +7,7 @@ import type { getSql } from "./db.js";
 
 /**
  * Words for every text box in a design, in the brand's voice: the Brand
- * panel's writer (src/boards/creative/BrandPanel.tsx). It is given each box
+ * panel's writer (boards/creative/BrandPanel.tsx). It is given each box
  * as it is (its words, size, place, and its job when the layer says), so
  * the words go where they belong, not where a guess put them. Three
  * variants, each a set of words for every box; or one, translated.

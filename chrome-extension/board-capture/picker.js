@@ -7,7 +7,7 @@
  * copies it; Escape stops. Every box's computed styles are written onto it
  * inline, pictures and links get full addresses, and scripts are left out,
  * so the copy looks the same wherever it is drawn. The page builder reads
- * it back as layers (src/boards/pages/htmlImport.ts).
+ * it back as layers (boards/pages/htmlImport.ts).
  *
  * It runs in each frame of the page as well (background.js): a section
  * library such as BYQ draws its sections in frames from another site. The

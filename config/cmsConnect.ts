@@ -1,7 +1,7 @@
-import type { CmsFieldType } from "./cmsModel.js";
-import type { CmsProp } from "./cmsProps.js";
-import { everyElement } from "./conceptSlots.js";
-import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
+import type { CmsFieldType } from "./cmsModel";
+import type { CmsProp } from "./cmsProps";
+import { everyElement } from "./conceptSlots";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept";
 
 /**
  * A section's cards connected to the CMS in one go, as BYQ's Connect to CMS

@@ -17,29 +17,29 @@ import {
   type BrandGuidelines,
   EMPTY_GUIDELINES,
   sanitizeGuidelines,
-} from "./brandGuidelines.js";
-import { describePalette } from "./colorWords.js";
-import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle.js";
-import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
-import { cleanGuidePages, type GuidePage } from "./guidePages.js";
-import { cleanGuideSlots, type GuideSlot } from "./guideSlots.js";
-import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
+} from "./brandGuidelines.ts";
+import { describePalette } from "./colorWords.ts";
+import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle.ts";
+import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.ts";
+import { cleanGuidePages, type GuidePage } from "./guidePages.ts";
+import { cleanGuideSlots, type GuideSlot } from "./guideSlots.ts";
+import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.ts";
 import {
   cleanKitDeliverables,
   type KitDeliverable,
-} from "./kitDeliverables.js";
-import { cleanKitDrawings, type KitDrawing } from "./kitDrawings.js";
-import { cleanKitFilm, type KitFilm } from "./kitFilm.js";
-import { cleanKitIcons, type KitIconSet } from "./kitIcons.js";
-import { cleanKitMotion, type KitMotion } from "./kitMotion.js";
-import { cleanKitShaders, type KitShader } from "./kitShaders.js";
-import { type KitShadows, sanitizeKitShadows } from "./kitShadows.js";
-import { cleanKitSounds, type KitSound } from "./kitSound.js";
-import { cleanNodeStyle, type NodeStyle } from "./nodeStyle.js";
-import { PALETTE_ID } from "./paletteBinding.js";
-import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.js";
-import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding.js";
-import { sanitizeTypeScale, type TypeScale } from "./typeScale.js";
+} from "./kitDeliverables.ts";
+import { cleanKitDrawings, type KitDrawing } from "./kitDrawings.ts";
+import { cleanKitFilm, type KitFilm } from "./kitFilm.ts";
+import { cleanKitIcons, type KitIconSet } from "./kitIcons.ts";
+import { cleanKitMotion, type KitMotion } from "./kitMotion.ts";
+import { cleanKitShaders, type KitShader } from "./kitShaders.ts";
+import { type KitShadows, sanitizeKitShadows } from "./kitShadows.ts";
+import { cleanKitSounds, type KitSound } from "./kitSound.ts";
+import { cleanNodeStyle, type NodeStyle } from "./nodeStyle.ts";
+import { PALETTE_ID } from "./paletteBinding.ts";
+import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.ts";
+import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding.ts";
+import { sanitizeTypeScale, type TypeScale } from "./typeScale.ts";
 
 /** Six-digit hex, the one color notation this app writes and reads. */
 export const HEX = /^#[0-9a-f]{6}$/i;
@@ -130,7 +130,7 @@ export interface LogoEntry {
   clearSpace: number;
   /**
    * A canvas component this logo is drawn from: saving the component draws
-   * it again and puts the new picture here (src/boards/components/logoSync.ts).
+   * it again and puts the new picture here (boards/components/logoSync.ts).
    */
   componentId?: string;
   label: string;
@@ -145,7 +145,7 @@ export interface LogoEntry {
  * The grade a brand is finished in.
  *
  * A *reference* to one of the editor's looks rather than the look itself: the
- * catalogue lives in src/editor/presets.ts with 72 entries and their edit
+ * catalogue lives in editor/presets.ts with 72 entries and their edit
  * payloads, and this module is dependency-free by design — see the note at the
  * top of the file. So the id is validated for shape here and resolved against
  * the real catalogue by whoever has it.

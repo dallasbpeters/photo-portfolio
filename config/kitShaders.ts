@@ -2,7 +2,7 @@
  * Shaders kept in a brand kit: a named shader stack, saved from a board's
  * shader panel and placed on any board from the Brand panel.
  *
- * The stack is the board's own shape (src/boards/shaders/shaderConfig.ts):
+ * The stack is the board's own shape (boards/shaders/shaderConfig.ts):
  * layers, each a shader by name with the props changed from its defaults,
  * effects holding what they apply to. Kept dependency-free like the rest of
  * the kit document, so it is cleaned here rather than by the board's parser.

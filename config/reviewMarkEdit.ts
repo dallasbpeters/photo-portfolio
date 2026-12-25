@@ -1,4 +1,4 @@
-import type { ReviewMark } from "./review.js";
+import type { ReviewMark } from "./review";
 
 /**
  * Editing a mark after it is drawn: moving it whole, or moving one of its
@@ -6,7 +6,7 @@ import type { ReviewMark } from "./review.js";
  * review, and an edit never pushes a mark off the picture.
  *
  * Shared by the review editor and the board's Browser node
- * (src/components/review/MarkEditLayer.tsx).
+ * (components/review/MarkEditLayer.tsx).
  */
 
 type Point = [number, number];

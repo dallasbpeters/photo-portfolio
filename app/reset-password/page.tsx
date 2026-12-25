@@ -1,0 +1,8 @@
+import type { Metadata } from "next";
+import { ResetPassword } from "../_routes/clientPages";
+
+export const metadata: Metadata = { title: "Reset password" };
+
+export default function Page() {
+  return <ResetPassword />;
+}

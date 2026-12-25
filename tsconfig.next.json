@@ -1,0 +1,42 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "resolveJsonModule": true
+  },
+  "include": [
+    "next-env.d.ts",
+    "app/**/*.tsx",
+    "boards/**/*.ts",
+    "boards/**/*.tsx",
+    "cms/**/*.ts",
+    "cms/**/*.tsx",
+    "components/**/*.ts",
+    "components/**/*.tsx",
+    "data/**/*.ts",
+    "data/**/*.tsx",
+    "editor/**/*.ts",
+    "editor/**/*.tsx",
+    "hooks/**/*.ts",
+    "hooks/**/*.tsx",
+    "lib/**/*.ts",
+    "lib/**/*.tsx",
+    "services/**/*.ts",
+    "services/**/*.tsx",
+    "sites/**/*.ts",
+    "sites/**/*.tsx",
+    "app/spa-pages/**/*.ts",
+    "app/spa-pages/**/*.tsx",
+    "theme/**/*.ts",
+    "theme/**/*.tsx",
+    "styles/**/*.ts",
+    "styles/**/*.tsx",
+    "types/**/*.ts",
+    "types/**/*.tsx",
+    "types.ts",
+    "config/**/*.ts",
+    "next.config.ts"
+  ],
+  "exclude": ["node_modules", "_tests", "apps"]
+}

@@ -1,4 +1,4 @@
-import type { BrandKitDoc } from "./brandKit.js";
+import type { BrandKitDoc } from "./brandKit.ts";
 
 /**
  * A brand's email signature, as HTML an email client keeps.

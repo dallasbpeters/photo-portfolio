@@ -1,4 +1,4 @@
-import type { FramerComponent, FramerValue } from "./framerComponent.js";
+import type { FramerComponent, FramerValue } from "./framerComponent.ts";
 
 /**
  * The Stage header section type: the site's logo and Menu button, and the

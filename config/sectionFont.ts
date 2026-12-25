@@ -4,7 +4,7 @@ import {
   googleFontCss,
   isUploadedFontCss,
   parseFontRef,
-} from "./fontRef.js";
+} from "./fontRef.ts";
 
 const VARIABLE_SUFFIX = / Variable$/;
 export type SectionFont = Record<string, string | number>;

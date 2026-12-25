@@ -1,9 +1,9 @@
-import { type ConceptSlot, cleanSlot } from "./conceptSlots.js";
-import type { WordStyle } from "./conceptWords.js";
-import { NARROW_BREAKPOINTS, type NarrowBreakpoint } from "./pageRoute.js";
-import { cleanElement } from "./reviewConcept.js";
-import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
-import { sectionHref } from "./sectionHref.js";
+import { type ConceptSlot, cleanSlot } from "./conceptSlots.ts";
+import type { WordStyle } from "./conceptWords.ts";
+import { NARROW_BREAKPOINTS, type NarrowBreakpoint } from "./pageRoute.ts";
+import { cleanElement } from "./reviewConcept.ts";
+import { cleanSectionFont, type SectionFont } from "./sectionFont.ts";
+import { sectionHref } from "./sectionHref.ts";
 
 /**
  * A Story section: a pinned field of particles that the reader moves through

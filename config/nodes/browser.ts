@@ -1,18 +1,18 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
 import {
   cleanMark,
   cleanPin,
   type ReviewMark,
   type ReviewPin,
-} from "../review.js";
+} from "../review.ts";
 
 /**
  * A browser on the board: open a site (signed in, if it needs it), click
  * around it, and screenshot the page you end up on. The screenshot is the
  * node's picture from then on, wired out like any image, marked up in place,
  * with numbered notes beside it; publishing a review gathers every one
- * (src/boards/review/publishReview.ts).
+ * (boards/review/publishReview.ts).
  *
  * Everything lives in the node's config:
  *

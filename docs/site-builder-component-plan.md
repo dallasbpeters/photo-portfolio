@@ -26,7 +26,7 @@ Reviewed local main at `9eafe24` and the seven newer commits available on `origi
 
 **First PR acceptance:** Drop a canvas tile at desktop and phone widths, release, move it again, save and reopen. The artwork remains visible, the position matches the intended point or grid cell, and only one instance exists. Include the omitted-field fixture and the reported component when available.
 
-Code: `api/_lib/brandComponents.ts`, `config/reviewCanvasComponent.ts`, `src/boards/pages/pageLibraryDrag.ts`, `usePageCanvas.ts` and `PageCanvasStage.tsx` under `src/boards/pages/`.
+Code: `api/_lib/brandComponents.ts`, `config/reviewCanvasComponent.ts`, `boards/pages/pageLibraryDrag.ts`, `usePageCanvas.ts` and `PageCanvasStage.tsx` under `boards/pages/`.
 
 ## 2. Make Woodblock Accordion the Framer loading test
 
@@ -38,7 +38,7 @@ The parser accepts the supplied URL, preserves its pinned revision and identifie
 
 The supplied hosted preview reached its shell, then displayed “The page builder didn't answer.” PR #64 uses a same-origin BroadcastChannel and an ID belonging to the open builder. A fresh browser session with only the preview link cannot reconstruct the page. Test Woodblock from the original editor session or from an exported HTML fixture. This timeout happens before any component loads.
 
-Code: `config/framerComponent.ts`, `src/components/review/FramerFrame.tsx`, `src/boards/pages/PageFramerFields.tsx`, `PageBrowserPreview.tsx` and `public/page-preview.html`.
+Code: `config/framerComponent.ts`, `components/review/FramerFrame.tsx`, `boards/pages/PageFramerFields.tsx`, `PageBrowserPreview.tsx` and `public/page-preview.html`.
 
 ## 3. Edit the canvas master from the page
 
@@ -46,7 +46,7 @@ Double-click and **Edit main component** should resolve the placed canvas compon
 
 Keep placement and exposed property overrides on the instance. On master save, refresh the component definition and reapply overrides by stable layer/property ID. Preserve legacy page copies when the kit is unavailable and keep published output self-contained. Return to the same page, breakpoint and selection. Verify that Cancel leaves both copies intact, and that adding a master layer updates two instances while preserving different labels.
 
-Code: `PageCanvasEditor.tsx`, `PageCanvasMenu.tsx`, `PageCanvasPropFields.tsx` and `liveComponentMotion.ts` under `src/boards/pages/`, plus `src/boards/components/ComponentEditorHost.tsx`. The host currently looks up the master in a component store, so opening from a cold page must hydrate that store or pass the resolved definition.
+Code: `PageCanvasEditor.tsx`, `PageCanvasMenu.tsx`, `PageCanvasPropFields.tsx` and `liveComponentMotion.ts` under `boards/pages/`, plus `boards/components/ComponentEditorHost.tsx`. The host currently looks up the master in a component store, so opening from a cold page must hydrate that store or pass the resolved definition.
 
 ## 4. Wire a child layer to another variant
 
@@ -57,7 +57,7 @@ Extend the native canvas component’s existing states and stable layer IDs. The
 - **Playback.** Resolve a rule within the active instance and variant. Give actionable child layers semantic keyboard and pointer activation. Apply the destination state before handling the next event. Use the same transition logic for component preview, board instances, page preview and static site output. Reduced motion should still change the state.
 - **Acceptance.** Place two accordions. In the first, click its header to open it, then its close control to collapse it. Clicking the background does nothing and the second instance stays closed. Repeat by keyboard, after save/reopen and in exported HTML. Add a third variant reached by a different child to prove the implementation can branch. Keep a legacy looping component in the fixture to catch playback regressions.
 
-Code: `config/componentMotion.ts`, `src/boards/creative/components/useMotionStates.ts`, `MotionStatesBar.tsx`, `src/boards/components/InstanceView.tsx`, `instanceMotion.ts` and `src/sites/siteDocument.ts`. Existing page-group triggers and page-wide rules use different IDs and scopes. Reuse their interaction vocabulary and UI patterns while keeping canvas rules on their shared component definition. [Framer’s component interaction model](https://www.framer.com/academy/lessons/framer-animations-component-interactions)
+Code: `config/componentMotion.ts`, `boards/creative/components/useMotionStates.ts`, `MotionStatesBar.tsx`, `boards/components/InstanceView.tsx`, `instanceMotion.ts` and `sites/siteDocument.ts`. Existing page-group triggers and page-wide rules use different IDs and scopes. Reuse their interaction vocabulary and UI patterns while keeping canvas rules on their shared component definition. [Framer’s component interaction model](https://www.framer.com/academy/lessons/framer-animations-component-interactions)
 
 ## Verification from this review
 

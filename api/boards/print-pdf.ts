@@ -15,7 +15,7 @@ import { renderSheetPdf, sheetSpecFrom } from "../_lib/printSheet.js";
  *
  * A sheet or PDF past Vercel's 4.5 MB limit goes through Blob storage: the
  * HTML arrives as the address of an uploaded copy, and the PDF goes back as
- * the address of one (src/boards/creative/printTransport.ts). Both are
+ * the address of one (boards/creative/printTransport.ts). Both are
  * deleted once read: the HTML here, the PDF when the browser says it's done.
  */
 

@@ -1,15 +1,15 @@
-import { cleanTriggers, type StateTrigger } from "./componentTriggers.js";
-import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
-import { PANEL_CHEVRON } from "./conceptIcon.js";
-import { bounded } from "./conceptValues.js";
+import { cleanTriggers, type StateTrigger } from "./componentTriggers.ts";
+import { type ConceptFlex, cleanFlex } from "./conceptFlex.ts";
+import { PANEL_CHEVRON } from "./conceptIcon.ts";
+import { bounded } from "./conceptValues.ts";
 import {
   cleanInteractions,
   type PageInteractions,
-} from "./pageInteractions.js";
+} from "./pageInteractions.ts";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept.js";
+} from "./reviewConcept.ts";
 
 /**
  * Slots: the places inside a card or panel that hold other elements. Each
@@ -60,7 +60,7 @@ export const slotStyleProp = (
 /**
  * The slots laid out top to bottom. `hide` is a panel's own: what it holds
  * (a close button, an ✕) sits in the panel's top-right corner, and a click
- * on it slides the panel away (src/components/review/ConceptPanelPreview).
+ * on it slides the panel away (components/review/ConceptPanelPreview).
  */
 export const LAYOUT_SLOTS = ["header", "body", "footer"] as const;
 

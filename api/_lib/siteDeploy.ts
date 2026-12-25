@@ -11,7 +11,7 @@ import {
 /**
  * A board's website deployed to Vercel (POST /api/boards/<id>?part=deploy).
  *
- * The browser draws the pages, as Export site does (src/sites/exportSite.ts),
+ * The browser draws the pages, as Export site does (sites/exportSite.ts),
  * and sends them here; they go to Vercel as a static site, in a project named
  * for the board's site address (site-<slug>). The first deploy makes the
  * project; each later one replaces what it serves.

@@ -1,5 +1,5 @@
-import type { CmsContent, CmsList } from "./cmsBinding.js";
-import { type CmsItem, fieldValue, referencedIds } from "./cmsModel.js";
+import type { CmsContent, CmsList } from "./cmsBinding.ts";
+import { type CmsItem, fieldValue, referencedIds } from "./cmsModel.ts";
 
 /** The items a list shows, in its order. */
 export const listItems = (

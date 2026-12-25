@@ -8971,13 +8971,59 @@
         "x-undocumented": true
       }
     },
-    "/api/shell": {
+    "/api/share-card": {
       "get": {
-        "description": "Server-rendered <head> and a photograph list, so a crawler and a share card see real content rather than an empty root div.",
-        "operationId": "get_api_shell",
+        "description": "What a page says about itself to a link preview or a search engine. Each page's generateMetadata reads it, so the card is in every page's HTML. A failed lookup answers with the site's own card.",
+        "operationId": "get_api_share-card",
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "canonical": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "image": {
+                          "type": "string"
+                        },
+                        "jsonLd": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "description",
+                        "title",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "siteKey": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "card",
+                    "siteKey"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Request rejected",
@@ -9001,9 +9047,9 @@
           }
         },
         "security": [],
-        "summary": "Pre-rendered HTML shell (text/html).",
+        "summary": "A page's title, description and share card.",
         "tags": [
-          "shell"
+          "share-card"
         ]
       }
     },
@@ -9653,7 +9699,7 @@
   "servers": [
     {
       "description": "Local",
-      "url": "http://localhost:3006"
+      "url": "http://localhost:3000"
     },
     {
       "description": "Production",

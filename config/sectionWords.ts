@@ -1,6 +1,6 @@
-import type { ConceptSlot } from "./conceptSlots.js";
-import { SLOT_NAMES } from "./conceptSlots.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import type { ConceptSlot } from "./conceptSlots.ts";
+import { SLOT_NAMES } from "./conceptSlots.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
 
 /**
  * The words in a section (or a Story chapter): its eyebrow, heading, body

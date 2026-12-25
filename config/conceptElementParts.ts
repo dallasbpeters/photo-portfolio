@@ -1,9 +1,9 @@
-import { cleanFocus, takesFocus } from "./conceptFocus.js";
-import { cleanTooltip } from "./conceptTooltip.js";
+import { cleanFocus, takesFocus } from "./conceptFocus.ts";
+import { cleanTooltip } from "./conceptTooltip.ts";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept.js";
+} from "./reviewConcept.ts";
 
 /** A tooltip attached to a component; a tooltip has none of its own. */
 export const cleanAttachedTooltip = (

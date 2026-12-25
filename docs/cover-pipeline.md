@@ -12,7 +12,7 @@ parts/  ──cover:seed──▶  Frame ──▶ Composite ──▶ Cover ─
 ```
 
 Every node right of the frame is rendered in the browser and stored by the
-run, the way Composite always was — see `src/boards/canvas/finishers.ts` for
+run, the way Composite always was — see `boards/canvas/finishers.ts` for
 the table of them and `api/boards/[id]/run/capabilities.ts` for the server
 side. Press Run once and the chain renders left to right in one pass.
 
@@ -58,7 +58,7 @@ JSON — and the node's own fields win over it.
 Takes the Cover's output on `front`. Builds the KDP wrap at 300 dpi: back,
 spine, front, 0.125" bleed, spine width from page count × paper thickness,
 spine text only from 79 pages, a white barcode zone, and optional guides for
-proofing. The maths is `src/boards/canvas/wrapLayout.ts` and is tested against
+proofing. The maths is `boards/canvas/wrapLayout.ts` and is tested against
 KDP's numbers for Centrifuge (312 pp cream 6×9 → 0.78" spine, 13.03 × 9.25").
 
 `back` takes optional artwork for the back panel; `words` takes back-cover copy
@@ -73,7 +73,7 @@ browser. That is the file KDP takes. Turn guides off first.
 
 Takes the Cover on `cover` — and the Print wrap on `wrap`, for templates
 that show the back of the book — and draws them into one of the bought
-Photoshop mockups from `src/templates`: the photograph, its shading and its
+Photoshop mockups from `templates`: the photograph, its shading and its
 warp, not a model of a book. Pick the template on the node; the spine color
 is a setting where a template shows one, and the trim tells it where the
 wrap's back panel is.
@@ -81,7 +81,7 @@ wrap's back panel is.
 The templates are baked once with `scripts/bake-mockup.py` (needs
 `pip install psd-tools numpy pillow scipy`) into `public/mockups/<id>/` —
 `a.jpg`, `b.jpg`, `uv.png`, `template.json` — and listed in
-`src/boards/canvas/mockupTemplate.ts` and `config/nodes/mockup.ts`. Re-bake
+`boards/canvas/mockupTemplate.ts` and `config/nodes/mockup.ts`. Re-bake
 after editing a PSD; nothing else changes. The softcover templates are
 baked at the PSD's full 5000 × 3500 (`--scale 1.0`), so a mockup comes out
 around 4000 px wide; the others are at 0.6.

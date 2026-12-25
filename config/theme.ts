@@ -7,14 +7,14 @@
  */
 /** biome-ignore-all lint/suspicious/noUnnecessaryConditions: reasons */
 
-import type { FontId } from "./fontId.js";
+import type { FontId } from "./fontId.ts";
 // A cycle (fontRef reads FONT_CHOICES), safe because neither module uses the
 // other until a function is called.
-import { isFontRef } from "./fontRef.js";
-import { PIN_KINDS, type PinKind } from "./review.js";
-import { STATIC_FONTS } from "./staticFonts.js";
+import { isFontRef } from "./fontRef.ts";
+import { PIN_KINDS, type PinKind } from "./review.ts";
+import { STATIC_FONTS } from "./staticFonts.ts";
 
-export type { FontId } from "./fontId.js";
+export type { FontId } from "./fontId.ts";
 
 export interface FontChoice {
   /**
@@ -53,7 +53,7 @@ export interface FontChoice {
  * text, and an admin cannot land on a family that fails to load.
  *
  * Adding a font means adding the package, an entry here, and a line in
- * FONT_LOADERS (src/theme/fonts.ts). That deploy is the deliberate cost of
+ * FONT_LOADERS (theme/fonts.ts). That deploy is the deliberate cost of
  * never shipping a broken font.
  */
 export const FONT_CHOICES: FontChoice[] = [

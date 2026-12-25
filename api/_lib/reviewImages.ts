@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { head, issueSignedToken, presignUrl, put } from "@vercel/blob";
+import type { BrandComponent } from "../../boards/components/model.js";
 import type { ReviewDoc, ReviewScreen } from "../../config/review.js";
 import type {
   ReviewConcept,
   ReviewConceptElement,
 } from "../../config/reviewConcept.js";
-import type { BrandComponent } from "../../src/boards/components/model.js";
 
 /**
  * Review screenshots kept in a private Blob store.

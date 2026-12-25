@@ -1,12 +1,12 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
 
 /**
  * A front cover wrapped into a print cover: back, spine, front, with bleed.
  *
  * The last step before KDP, and the one that used to be a Photoshop script
  * and a Python spine calculator that had to agree with each other. The maths
- * is in src/boards/canvas/wrapLayout.ts, tested; this node is the settings
+ * is in boards/canvas/wrapLayout.ts, tested; this node is the settings
  * that feed it and the wiring that gets a picture in.
  *
  * Wire the Cover node's output into `front`. The back can take a second
