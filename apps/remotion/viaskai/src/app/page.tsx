@@ -9,6 +9,8 @@ import {
   defaultMyCompProps,
 } from "../../types/constants";
 import { RenderControls } from "../components/RenderControls";
+import { RemotionAuthGate } from "../components/RemotionAuthGate";
+import { TextEditor } from "../components/TextEditor";
 import { Tips } from "../components/Tips";
 import { APPROACH_TOTAL, Approach } from "../remotion/MyComp/film/src/Approach";
 import { FILM_TOTAL, Film } from "../remotion/MyComp/film/src/Film";
@@ -76,55 +78,63 @@ const COMPOSITIONS = {
 
 const Home: NextPage = () => {
   const [compositionId, setCompositionId] = useState<CompositionId>("Film16x9");
+  const [inputProps, setInputProps] = useState(defaultMyCompProps);
   const composition = COMPOSITIONS[compositionId];
-  const inputProps = defaultMyCompProps;
 
   return (
-    <div>
-      <div className="m-auto mt-16 mb-5 flex flex-col gap-10 px-4">
-        <label className="flex max-w-sm flex-col gap-2 font-medium text-foreground text-sm">
-          Composition
-          <select
-            className="rounded-geist border border-unfocused-border-color bg-background px-3 py-2 text-foreground"
-            onChange={(event) =>
-              setCompositionId(event.currentTarget.value as CompositionId)
+    <RemotionAuthGate>
+      <div>
+        <div className="m-auto mt-16 mb-5 flex flex-col gap-10 px-4">
+          <label className="flex max-w-sm flex-col gap-2 font-medium text-foreground text-sm">
+            Composition
+            <select
+              className="rounded-geist border border-unfocused-border-color bg-background px-3 py-2 text-foreground"
+              onChange={(event) =>
+                setCompositionId(event.currentTarget.value as CompositionId)
+              }
+              value={compositionId}
+            >
+              {COMPOSITION_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {id}
+                </option>
+              ))}
+            </select>
+          </label>
+          <TextEditor
+            value={inputProps.text}
+            onChange={(text) =>
+              setInputProps((current) => ({ ...current, text }))
             }
-            value={compositionId}
-          >
-            {COMPOSITION_IDS.map((id) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="overflow-hidden rounded-geist">
-          <Player
-            autoPlay
-            component={composition.component}
-            compositionHeight={composition.height}
-            compositionWidth={composition.width}
-            controls
-            durationInFrames={composition.durationInFrames}
-            fps={30}
-            initiallyMuted
-            inputProps={inputProps}
-            key={compositionId}
-            loop
-            style={{
-              width: "100%",
-            }}
           />
+          <div className="overflow-hidden rounded-geist">
+            <Player
+              autoPlay
+              component={composition.component}
+              compositionHeight={composition.height}
+              compositionWidth={composition.width}
+              controls
+              durationInFrames={composition.durationInFrames}
+              fps={30}
+              initiallyMuted
+              inputProps={inputProps}
+              key={compositionId}
+              loop
+              style={{
+                width: "100%",
+              }}
+            />
+          </div>
+          <section className="flex flex-col gap-4">
+            <RenderControls
+              compositionId={compositionId}
+              inputProps={inputProps}
+            />
+          </section>
+          <Tips />
         </div>
-        <section className="flex flex-col gap-4">
-          <RenderControls
-            compositionId={compositionId}
-            inputProps={inputProps}
-          />
-        </section>
-        <Tips />
       </div>
-    </div>
+    </RemotionAuthGate>
   );
 };
 

@@ -12,10 +12,26 @@ import {
   type RenderProgress,
 } from "./helpers";
 import { restoreSnapshot } from "./restore-snapshot";
+import {
+  remotionAuthOrigin,
+  remotionSessionToken,
+} from "../../../lib/remotionSession";
 
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
+  const token = remotionSessionToken(req.headers.get("cookie"));
+  if (!token) {
+    return Response.json({ error: "Sign in to render videos" }, { status: 401 });
+  }
+  const session = await fetch(`${remotionAuthOrigin()}/api/auth/me`, {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!session.ok) {
+    return Response.json({ error: "Your sign-in has expired" }, { status: 401 });
+  }
+
   const encoder = new TextEncoder();
   const stream = new TransformStream();
   const writer = stream.writable.getWriter();
