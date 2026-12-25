@@ -2,7 +2,71 @@
 
 import type { ReactNode } from "react";
 import type { FormEvent } from "react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+interface GoogleCredentialResponse {
+  credential?: string;
+}
+
+interface GoogleIdentityApi {
+  initialize(options: {
+    auto_select: false;
+    callback: (response: GoogleCredentialResponse) => void;
+    cancel_on_tap_outside: true;
+    client_id: string;
+  }): void;
+  renderButton(
+    parent: HTMLElement,
+    options: {
+      logo_alignment: "left";
+      shape: "rectangular";
+      size: "large";
+      text: "signin_with";
+      theme: "outline";
+      type: "standard";
+      width: number;
+    }
+  ): void;
+}
+
+declare global {
+  interface Window {
+    google?: { accounts?: { id?: GoogleIdentityApi } };
+  }
+}
+
+const GIS_SRC = "https://accounts.google.com/gsi/client";
+let gisLoader: Promise<void> | null = null;
+
+const loadGoogleIdentity = (): Promise<void> => {
+  if (window.google?.accounts?.id) {
+    return Promise.resolve();
+  }
+  if (gisLoader) {
+    return gisLoader;
+  }
+
+  gisLoader = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${GIS_SRC}"]`
+    );
+    const script = existing ?? document.createElement("script");
+    script.addEventListener("load", () => resolve(), { once: true });
+    script.addEventListener(
+      "error",
+      () => reject(new Error("Could not load Google sign-in")),
+      { once: true }
+    );
+    if (!existing) {
+      script.src = GIS_SRC;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+  });
+
+  return gisLoader;
+};
 
 interface AuthUser {
   email: string;
@@ -32,12 +96,36 @@ const saveSession = async (token: string): Promise<AuthUser> => {
 };
 
 export function RemotionAuthGate({ children }: { children: ReactNode }) {
+  const googleButtonRef = useRef<HTMLDivElement>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [googleError, setGoogleError] = useState("");
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+  const signInWithGoogle = useCallback(async (credential: string) => {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/remotion-auth/exchange", {
+        body: JSON.stringify({ credential }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      });
+      if (!response.ok) {
+        throw new Error(await messageOf(response));
+      }
+      const result = (await response.json()) as { token: string };
+      setUser(await saveSession(result.token));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Google sign-in failed");
+    } finally {
+      setBusy(false);
+    }
+  }, []);
 
   useEffect(() => {
     let current = true;
@@ -63,6 +151,59 @@ export function RemotionAuthGate({ children }: { children: ReactNode }) {
       current = false;
     };
   }, []);
+
+  useEffect(() => {
+    const container = googleButtonRef.current;
+    if (!(googleClientId && container)) {
+      return;
+    }
+
+    let live = true;
+    loadGoogleIdentity()
+      .then(() => {
+        if (!live || !googleButtonRef.current) {
+          return;
+        }
+        const google = window.google?.accounts?.id;
+        if (!google) {
+          throw new Error("Google sign-in is unavailable");
+        }
+        google.initialize({
+          auto_select: false,
+          callback: (response) => {
+            if (!response.credential) {
+              setError("Google did not return a credential");
+              return;
+            }
+            void signInWithGoogle(response.credential);
+          },
+          cancel_on_tap_outside: true,
+          client_id: googleClientId,
+        });
+        google.renderButton(googleButtonRef.current, {
+          logo_alignment: "left",
+          shape: "rectangular",
+          size: "large",
+          text: "signin_with",
+          theme: "outline",
+          type: "standard",
+          width: 320,
+        });
+      })
+      .catch((cause: unknown) => {
+        if (live) {
+          setGoogleError(
+            cause instanceof Error
+              ? cause.message
+              : "Google sign-in is unavailable"
+          );
+        }
+      });
+
+    return () => {
+      live = false;
+    };
+  }, [googleClientId, signInWithGoogle]);
 
   const signIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -188,6 +329,25 @@ export function RemotionAuthGate({ children }: { children: ReactNode }) {
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
+      <div aria-hidden className="flex items-center gap-3 text-sm text-muted-foreground">
+        <span className="h-px flex-1 bg-unfocused-border-color" />
+        <span>or</span>
+        <span className="h-px flex-1 bg-unfocused-border-color" />
+      </div>
+      {googleClientId ? (
+        <div className="flex min-h-10 flex-col items-center gap-2">
+          <div ref={googleButtonRef} />
+          {googleError ? (
+            <p className="text-sm text-red-500" role="status">
+              {googleError}
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground" role="status">
+          Google sign-in is not configured for this deployment.
+        </p>
+      )}
     </main>
   );
 }
