@@ -69,7 +69,7 @@
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
   --radius: 0.625rem;
-  --shadow-color: oklch(0 0 0);
+  --shadow-color: oklch(0% 0 0 / 0.156);
   --shadow-2xs: 0 1px 3px 0px var(--shadow-color);
   --shadow-xs: 0 1px 3px 0px var(--shadow-color);
   --shadow-sm:
