@@ -1,7 +1,7 @@
-import { CoverGlError } from "./coverGl";
-import { AUTHOR_FACE, TITLE_FACE, wordsFromText } from "./coverLayout";
-import { loadImage } from "./halftoneGl";
-import { loadFaces, readColor, readText } from "./renderCoverNode";
+import { CoverGlError } from "./coverGl.ts";
+import { AUTHOR_FACE, TITLE_FACE, wordsFromText } from "./coverLayout.ts";
+import { loadImage } from "./halftoneGl.ts";
+import { loadFaces, readColor, readText } from "./renderCoverNode.ts";
 import {
   backWithBleed,
   frontWithBleed,
@@ -14,7 +14,7 @@ import {
   spineWithBleed,
   type WrapSpec,
   wrapSpec,
-} from "./wrapLayout";
+} from "./wrapLayout.ts";
 
 /**
  * Rendering a Print wrap node to a file.

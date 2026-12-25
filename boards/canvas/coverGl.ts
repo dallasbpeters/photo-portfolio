@@ -1,4 +1,4 @@
-import { colorVector } from "./halftoneGl";
+import { colorVector } from "./halftoneGl.ts";
 
 /**
  * A cover's finishing, as one WebGL pass.

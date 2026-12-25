@@ -1,5 +1,5 @@
-import type { TextStyle } from "../../config/textStyle";
-import type { ComponentLayer, ComponentProp, PropField } from "./model";
+import type { TextStyle } from "../../config/textStyle.ts";
+import type { ComponentLayer, ComponentProp, PropField } from "./model.ts";
 
 /**
  * The fields of a component's layers that a property can set, and reading

@@ -1,5 +1,5 @@
-import { containedBy, type GraphBox } from "./graph";
-import { printLabel, printSpecOf } from "./printSize";
+import { containedBy, type GraphBox } from "./graph.ts";
+import { printLabel, printSpecOf } from "./printSize.ts";
 
 /**
  * A board's frames as an inventory: name, size, what is in each, and where

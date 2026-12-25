@@ -1,4 +1,4 @@
-import { isConceptPaint } from "./conceptColor";
+import { isConceptPaint } from "./conceptColor.ts";
 /**
  * A concept card's drop shadow: one CSS box-shadow, edited field by field.
  *

@@ -1,7 +1,7 @@
-import { containedBy } from "../../config/graph";
-import type { BoardItem } from "../../types";
-import { instanceOf } from "../components/model";
-import { componentById } from "../components/store";
+import { containedBy } from "../../config/graph.ts";
+import type { BoardItem } from "../../types.ts";
+import { instanceOf } from "../components/model.ts";
+import { componentById } from "../components/store.ts";
 
 /**
  * A designed frame as one picture, for the nodes it's wired into.

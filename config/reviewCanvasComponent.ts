@@ -1,14 +1,14 @@
-import type { BrandComponent } from "../boards/components/model";
-import { cleanProps } from "./canvasComponentProps";
-import { cleanMotion } from "./componentMotion";
-import { bounded } from "./conceptValues";
-import { cleanFramerComponent } from "./framerComponent";
-import { cleanKitShader, type KitShader } from "./kitShaders";
+import type { BrandComponent } from "../boards/components/model.ts";
+import { cleanProps } from "./canvasComponentProps.ts";
+import { cleanMotion } from "./componentMotion.ts";
+import { bounded } from "./conceptValues.ts";
+import { cleanFramerComponent } from "./framerComponent.ts";
+import { cleanKitShader, type KitShader } from "./kitShaders.ts";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept";
-import { cleanSectionFont, type SectionFont } from "./sectionFont";
+} from "./reviewConcept.ts";
+import { cleanSectionFont, type SectionFont } from "./sectionFont.ts";
 
 export interface ShaderLayerFields {
   sectionFont?: SectionFont;

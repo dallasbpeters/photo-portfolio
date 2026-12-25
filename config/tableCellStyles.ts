@@ -1,4 +1,4 @@
-import type { ConceptCellLook, ConceptTableColumn } from "./conceptTable";
+import type { ConceptCellLook, ConceptTableColumn } from "./conceptTable.ts";
 
 export interface TableCellStyle {
   box?: ConceptCellLook;

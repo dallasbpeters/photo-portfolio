@@ -1,13 +1,13 @@
-import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
+import { BLANK_ITEM } from "../../components/admin/boardEditor/placement.ts";
 import {
   layoutStacks,
   newStack,
   type StackConfig,
   stackOf,
-} from "../../config/stackLayout";
-import type { BoardItem } from "../../types";
-import { type DrawingConfig, NO_FILL } from "../drawing/drawing";
-import { newItemId } from "../io/newItemId";
+} from "../../config/stackLayout.ts";
+import type { BoardItem } from "../../types.ts";
+import { type DrawingConfig, NO_FILL } from "../drawing/drawing.ts";
+import { newItemId } from "../io/newItemId.ts";
 
 /**
  * Making and unmaking auto-layout stacks (config/stackLayout.ts).

@@ -1,4 +1,4 @@
-import { colorDistance, hexToRgb, type Rgb } from "./brandCheck";
+import { colorDistance, hexToRgb, type Rgb } from "./brandCheck.ts";
 
 /**
  * Colors as words, because a hex code in a prompt gets drawn.

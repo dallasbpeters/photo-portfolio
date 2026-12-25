@@ -1,4 +1,4 @@
-import type { BoardItem, BoardItemVariation } from "../types";
+import type { BoardItem, BoardItemVariation } from "../types.ts";
 
 /** Every usable image in the shapes older board results may have. */
 export const pickImages = (

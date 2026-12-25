@@ -1,4 +1,4 @@
-import type { GridCell } from "./pageFrameGrid";
+import type { GridCell } from "./pageFrameGrid.ts";
 
 export type GridPlacement = Partial<GridCell>;
 

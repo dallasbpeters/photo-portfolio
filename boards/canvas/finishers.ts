@@ -1,18 +1,18 @@
-import { containedBy } from "../../config/graph";
-import { MAX_SHADER_RENDERS } from "../../config/nodes/limits";
-import { RENDER_URL_KEYS } from "../../config/nodes/rendered";
-import type { BoardItem } from "../../types";
-import { outputImagesOf } from "../itemOutput";
-import { renderCover } from "./renderCoverNode";
-import { renderMockup } from "./renderMockupNode";
-import { renderTrace } from "./renderTraceNode";
-import { renderWrap } from "./renderWrapNode";
+import { containedBy } from "../../config/graph.ts";
+import { MAX_SHADER_RENDERS } from "../../config/nodes/limits.ts";
+import { RENDER_URL_KEYS } from "../../config/nodes/rendered.ts";
+import type { BoardItem } from "../../types.ts";
+import { outputImagesOf } from "../itemOutput.ts";
+import { renderCover } from "./renderCoverNode.ts";
+import { renderMockup } from "./renderMockupNode.ts";
+import { renderTrace } from "./renderTraceNode.ts";
+import { renderWrap } from "./renderWrapNode.ts";
 import {
   type Graph,
   wiredImageOnPort,
   wiredImagesOnPort,
   wiredTextOnPort,
-} from "./wiredPreviews";
+} from "./wiredPreviews.ts";
 
 /**
  * The nodes the browser finishes before a run: Trace, Cover, Print wrap, Mockup.

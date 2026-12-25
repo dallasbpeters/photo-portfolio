@@ -1,8 +1,8 @@
-import type { PageCms } from "./cmsBinding";
-import { everyElement } from "./conceptSlots";
-import type { PageDesign } from "./pageDesign";
-import type { ReviewConceptElement } from "./reviewConcept";
-import { mapSectionElements } from "./sectionElements";
+import type { PageCms } from "./cmsBinding.ts";
+import { everyElement } from "./conceptSlots.ts";
+import type { PageDesign } from "./pageDesign.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
+import { mapSectionElements } from "./sectionElements.ts";
 
 /**
  * A component's states (Default, Hover, Pressed) are copies of its layers.

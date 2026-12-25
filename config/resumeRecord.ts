@@ -1,7 +1,7 @@
-import type { ResumeContent } from "./resumeContent";
-import { cleanResumeLayout } from "./resumeLayout";
-import { type ResumeDesign, templateDesign } from "./resumeTemplates";
-import { cleanResumeTheme } from "./resumeTheme";
+import type { ResumeContent } from "./resumeContent.ts";
+import { cleanResumeLayout } from "./resumeLayout.ts";
+import { type ResumeDesign, templateDesign } from "./resumeTemplates.ts";
+import { cleanResumeTheme } from "./resumeTheme.ts";
 
 /**
  * A resume as the site keeps it: its words (resumeContent.ts) and its design

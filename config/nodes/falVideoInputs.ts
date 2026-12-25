@@ -2,7 +2,7 @@ import {
   FAL_VIDEO_INPUTS,
   type FalVideoInputs,
   type FalVideoSlot,
-} from "./falVideoInputs.generated";
+} from "./falVideoInputs.generated.ts";
 
 /**
  * What a Video node may send to the endpoint it has chosen.

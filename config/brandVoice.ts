@@ -1,4 +1,4 @@
-import type { BrandKitDoc } from "./brandKit";
+import type { BrandKitDoc } from "./brandKit.ts";
 
 /**
  * How a brand speaks, as one block of text for whatever writes in its name:

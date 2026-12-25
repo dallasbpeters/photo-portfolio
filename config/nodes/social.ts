@@ -1,4 +1,4 @@
-import type { NodeType } from "../nodeTypes";
+import type { NodeType } from "../nodeTypes.ts";
 
 /** A canvas mockup that presents a wired image in a social platform shell. */
 export const SOCIAL: NodeType = {

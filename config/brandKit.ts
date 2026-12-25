@@ -17,26 +17,29 @@ import {
   type BrandGuidelines,
   EMPTY_GUIDELINES,
   sanitizeGuidelines,
-} from "./brandGuidelines";
-import { describePalette } from "./colorWords";
-import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle";
-import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef";
-import { cleanGuidePages, type GuidePage } from "./guidePages";
-import { cleanGuideSlots, type GuideSlot } from "./guideSlots";
-import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts";
-import { cleanKitDeliverables, type KitDeliverable } from "./kitDeliverables";
-import { cleanKitDrawings, type KitDrawing } from "./kitDrawings";
-import { cleanKitFilm, type KitFilm } from "./kitFilm";
-import { cleanKitIcons, type KitIconSet } from "./kitIcons";
-import { cleanKitMotion, type KitMotion } from "./kitMotion";
-import { cleanKitShaders, type KitShader } from "./kitShaders";
-import { type KitShadows, sanitizeKitShadows } from "./kitShadows";
-import { cleanKitSounds, type KitSound } from "./kitSound";
-import { cleanNodeStyle, type NodeStyle } from "./nodeStyle";
-import { PALETTE_ID } from "./paletteBinding";
-import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan";
-import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding";
-import { sanitizeTypeScale, type TypeScale } from "./typeScale";
+} from "./brandGuidelines.ts";
+import { describePalette } from "./colorWords.ts";
+import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle.ts";
+import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.ts";
+import { cleanGuidePages, type GuidePage } from "./guidePages.ts";
+import { cleanGuideSlots, type GuideSlot } from "./guideSlots.ts";
+import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.ts";
+import {
+  cleanKitDeliverables,
+  type KitDeliverable,
+} from "./kitDeliverables.ts";
+import { cleanKitDrawings, type KitDrawing } from "./kitDrawings.ts";
+import { cleanKitFilm, type KitFilm } from "./kitFilm.ts";
+import { cleanKitIcons, type KitIconSet } from "./kitIcons.ts";
+import { cleanKitMotion, type KitMotion } from "./kitMotion.ts";
+import { cleanKitShaders, type KitShader } from "./kitShaders.ts";
+import { type KitShadows, sanitizeKitShadows } from "./kitShadows.ts";
+import { cleanKitSounds, type KitSound } from "./kitSound.ts";
+import { cleanNodeStyle, type NodeStyle } from "./nodeStyle.ts";
+import { PALETTE_ID } from "./paletteBinding.ts";
+import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.ts";
+import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding.ts";
+import { sanitizeTypeScale, type TypeScale } from "./typeScale.ts";
 
 /** Six-digit hex, the one color notation this app writes and reads. */
 export const HEX = /^#[0-9a-f]{6}$/i;

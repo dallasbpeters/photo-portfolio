@@ -1,4 +1,4 @@
-import type { BrandComponent } from "./boards/components/model";
+import type { BrandComponent } from "./boards/components/model.ts";
 import type { FalModelInput } from "./config/falModels.js";
 import type { RunState } from "./config/nodeTypes.js";
 import type { TextStyle } from "./config/textStyle.js";

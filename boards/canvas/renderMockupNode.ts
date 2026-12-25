@@ -1,12 +1,12 @@
-import { loadImage } from "./halftoneGl";
+import { loadImage } from "./halftoneGl.ts";
 import {
   isMockupTemplateId,
   MOCKUP_TEMPLATES,
   renderTemplate,
   wrapBackWindow,
-} from "./mockupTemplate";
-import { readColor } from "./renderCoverNode";
-import { isTrim, TRIMS } from "./wrapLayout";
+} from "./mockupTemplate.ts";
+import { readColor } from "./renderCoverNode.ts";
+import { isTrim, TRIMS } from "./wrapLayout.ts";
 
 /**
  * Rendering a Mockup node to a file.

@@ -1,8 +1,8 @@
-import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts";
-import { conceptFontStack } from "./conceptFont";
-import { iconSizeOf } from "./conceptKinds";
-import { shadowCss, shadowOf } from "./conceptShadow";
-import { type ReviewConceptElement, splitCardText } from "./reviewConcept";
+import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts.ts";
+import { conceptFontStack } from "./conceptFont.ts";
+import { iconSizeOf } from "./conceptKinds.ts";
+import { shadowCss, shadowOf } from "./conceptShadow.ts";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept.ts";
 
 /**
  * The kinds componentSource draws as more than their own box, each as the

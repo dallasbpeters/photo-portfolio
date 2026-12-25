@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { type BrandComponent, withUniqueLids } from "./model";
+import { type BrandComponent, withUniqueLids } from "./model.ts";
 
 /**
  * The component definitions this page knows, by id: the ones a loaded board

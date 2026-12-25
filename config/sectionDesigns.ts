@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "./brandKit";
-import type { ConceptSlot } from "./conceptSlots";
-import { DEFAULT_SECTION_LAYOUT } from "./pageSectionStyle";
-import type { PageContentSection } from "./pageSections";
+import type { BrandKitDoc } from "./brandKit.ts";
+import type { ConceptSlot } from "./conceptSlots.ts";
+import { DEFAULT_SECTION_LAYOUT } from "./pageSectionStyle.ts";
+import type { PageContentSection } from "./pageSections.ts";
 import {
   column,
   frame,
@@ -15,18 +15,18 @@ import {
   stack,
   ticked,
   words,
-} from "./sectionDesignParts";
+} from "./sectionDesignParts.ts";
 import {
   BOLD_DESIGNS,
   BOLD_SECTION_DESIGNS,
   type BoldDesignId,
   boldColors,
-} from "./sectionDesignsBold";
+} from "./sectionDesignsBold.ts";
 import {
   MORE_DESIGNS,
   MORE_SECTION_DESIGNS,
   type MoreDesignId,
-} from "./sectionDesignsMore";
+} from "./sectionDesignsMore.ts";
 
 /**
  * Ready-made page sections for the page builder: the common ones a website

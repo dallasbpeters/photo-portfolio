@@ -1,5 +1,5 @@
-import type { NodeType } from "../nodeTypes";
-import { OUTPUT_PORT_KEY } from "../ports";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
 
 /**
  * A list of prompts you can actually edit.

@@ -1,7 +1,7 @@
 import ImageTracer, {
   type ImageTracerOptions,
 } from "../../vendor/imagetracer.js";
-import { loadImage } from "./halftoneGl";
+import { loadImage } from "./halftoneGl.ts";
 
 /**
  * Rendering a Trace node to an SVG file.

@@ -1,5 +1,5 @@
-import type { ConceptImageFit } from "./conceptKinds";
-import { str } from "./conceptValues";
+import type { ConceptImageFit } from "./conceptKinds.ts";
+import { str } from "./conceptValues.ts";
 
 /**
  * A video layer: a clip in any slot, card or chapter. It plays on its own,

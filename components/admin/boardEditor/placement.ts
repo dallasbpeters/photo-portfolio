@@ -1,6 +1,6 @@
-import { FINISHER_URL_KEYS } from "../../../boards/canvas/finishers";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../config/canvas";
-import type { BoardItem } from "../../../types";
+import { FINISHER_URL_KEYS } from "../../../boards/canvas/finishers.ts";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../config/canvas.ts";
+import type { BoardItem } from "../../../types.ts";
 
 /**
  * Where a new item lands, and what it starts out holding.

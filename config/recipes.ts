@@ -1,4 +1,4 @@
-import type { NodeTypeId, PortType } from "./nodeTypes";
+import type { NodeTypeId, PortType } from "./nodeTypes.ts";
 
 /**
  * What a recipe may hold, and what it hands over when it is used.

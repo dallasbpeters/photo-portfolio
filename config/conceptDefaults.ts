@@ -1,5 +1,5 @@
-import type { BrandKitDoc, TypefaceEntry } from "./brandKit";
-import { DEFAULT_SHADOW } from "./conceptShadow";
+import type { BrandKitDoc, TypefaceEntry } from "./brandKit.ts";
+import { DEFAULT_SHADOW } from "./conceptShadow.ts";
 import {
   badgeLook,
   logoLook,
@@ -9,22 +9,22 @@ import {
   progressLook,
   tableFromKit,
   tagLook,
-} from "./conceptStarters";
+} from "./conceptStarters.ts";
 import {
   applyColumnStyles,
   type ConceptStyle,
   linkStyle,
   styleElement,
-} from "./conceptStyle";
-import { refreshPalettePaints } from "./paletteBinding";
-import { newItemId } from "./proposal";
+} from "./conceptStyle.ts";
+import { refreshPalettePaints } from "./paletteBinding.ts";
+import { newItemId } from "./proposal.ts";
 import type {
   ReviewConcept,
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept";
-import { joinCardText } from "./reviewConcept";
-import { refreshTypefaceRefs } from "./typefaceBinding";
+} from "./reviewConcept.ts";
+import { joinCardText } from "./reviewConcept.ts";
+import { refreshTypefaceRefs } from "./typefaceBinding.ts";
 
 /**
  * Where new concept elements start: each kind's sample content and the look

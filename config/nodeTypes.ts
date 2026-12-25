@@ -27,29 +27,29 @@
  * and Node globals so every layer can import it.
  */
 
-import { BATCH } from "./nodes/batch";
-import { BRAND } from "./nodes/brand";
-import { BROWSER } from "./nodes/browser";
-import { BUNDLE } from "./nodes/bundle";
-import { CLIP } from "./nodes/clip";
-import { COMPOSITE } from "./nodes/composite";
-import { COVER } from "./nodes/cover";
-import { DESCRIBE } from "./nodes/describe";
-import { ELEMENT } from "./nodes/element";
-import { GENERATE } from "./nodes/generate";
-import { ICON } from "./nodes/icon";
-import { ITERATE } from "./nodes/iterate";
-import { JOIN } from "./nodes/join";
-import { LIST } from "./nodes/list";
-import { MOCKUP } from "./nodes/mockup";
-import { PALETTE } from "./nodes/palette";
-import { PROMPT } from "./nodes/prompt";
-import { SOCIAL } from "./nodes/social";
-import { STANDARD } from "./nodes/standard";
-import { TRACE } from "./nodes/trace";
-import { VIDEO } from "./nodes/video";
-import { WRAP } from "./nodes/wrap";
-import { OUTPUT_PORT_KEY } from "./ports";
+import { BATCH } from "./nodes/batch.ts";
+import { BRAND } from "./nodes/brand.ts";
+import { BROWSER } from "./nodes/browser.ts";
+import { BUNDLE } from "./nodes/bundle.ts";
+import { CLIP } from "./nodes/clip.ts";
+import { COMPOSITE } from "./nodes/composite.ts";
+import { COVER } from "./nodes/cover.ts";
+import { DESCRIBE } from "./nodes/describe.ts";
+import { ELEMENT } from "./nodes/element.ts";
+import { GENERATE } from "./nodes/generate.ts";
+import { ICON } from "./nodes/icon.ts";
+import { ITERATE } from "./nodes/iterate.ts";
+import { JOIN } from "./nodes/join.ts";
+import { LIST } from "./nodes/list.ts";
+import { MOCKUP } from "./nodes/mockup.ts";
+import { PALETTE } from "./nodes/palette.ts";
+import { PROMPT } from "./nodes/prompt.ts";
+import { SOCIAL } from "./nodes/social.ts";
+import { STANDARD } from "./nodes/standard.ts";
+import { TRACE } from "./nodes/trace.ts";
+import { VIDEO } from "./nodes/video.ts";
+import { WRAP } from "./nodes/wrap.ts";
+import { OUTPUT_PORT_KEY } from "./ports.ts";
 
 /** What travels down a wire. A new one is an entry here plus a handle color. */
 export type PortType = "image" | "text" | "video";

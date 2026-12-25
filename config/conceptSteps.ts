@@ -1,8 +1,8 @@
-import { remapTriggerElements } from "./componentTriggers";
-import { everyElement, mapChildren } from "./conceptSlots";
-import { remapInteractions } from "./pageInteractions";
-import { newItemId } from "./proposal";
-import type { ReviewConcept, ReviewConceptElement } from "./reviewConcept";
+import { remapTriggerElements } from "./componentTriggers.ts";
+import { everyElement, mapChildren } from "./conceptSlots.ts";
+import { remapInteractions } from "./pageInteractions.ts";
+import { newItemId } from "./proposal.ts";
+import type { ReviewConcept, ReviewConceptElement } from "./reviewConcept.ts";
 
 /**
  * A concept as a sequence of steps: what the screen shows, then what it shows

@@ -1,5 +1,5 @@
-import type { PaletteEntry } from "./brandKit";
-import { paletteIds } from "./paletteBinding";
+import type { PaletteEntry } from "./brandKit.ts";
+import { paletteIds } from "./paletteBinding.ts";
 
 /**
  * Readable names for a palette's CSS variables, for what a kit exports:

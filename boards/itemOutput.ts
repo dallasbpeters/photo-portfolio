@@ -1,14 +1,14 @@
-import { slotValueOf } from "../config/componentNodes";
-import { containedBy } from "../config/graph";
-import { bundleHeldImages } from "../config/nodes/bundle";
-import { DEFAULT_PLACEHOLDER } from "../config/nodes/iterate";
-import { HEX_COLOR } from "../config/nodes/palette";
-import { renderedUrlOf } from "../config/nodes/rendered";
-import type { BoardItem, BoardWire } from "../types";
-import { bundleWired } from "./bundleWires";
-import { currentFrameRender } from "./io/frameRenderKey";
-import { pickImages } from "./itemImages";
-import { parseItems } from "./listItems";
+import { slotValueOf } from "../config/componentNodes.ts";
+import { containedBy } from "../config/graph.ts";
+import { bundleHeldImages } from "../config/nodes/bundle.ts";
+import { DEFAULT_PLACEHOLDER } from "../config/nodes/iterate.ts";
+import { HEX_COLOR } from "../config/nodes/palette.ts";
+import { renderedUrlOf } from "../config/nodes/rendered.ts";
+import type { BoardItem, BoardWire } from "../types.ts";
+import { bundleWired } from "./bundleWires.ts";
+import { currentFrameRender } from "./io/frameRenderKey.ts";
+import { pickImages } from "./itemImages.ts";
+import { parseItems } from "./listItems.ts";
 
 /**
  * Drag-and-drop type for an image pulled off a node.

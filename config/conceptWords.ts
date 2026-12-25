@@ -1,5 +1,5 @@
-import { bounded, isHex } from "./conceptValues";
-import type { ReviewConceptElement } from "./reviewConcept";
+import { bounded, isHex } from "./conceptValues.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
 
 /**
  * A text's words, each with its own type where it is set: a word in

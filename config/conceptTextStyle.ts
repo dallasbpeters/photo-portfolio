@@ -1,5 +1,5 @@
-import type { ConceptStyle } from "./conceptStyle";
-import type { ReviewConceptElement } from "./reviewConcept";
+import type { ConceptStyle } from "./conceptStyle.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
 
 /**
  * A component whose words are set by a kit Text component (textStyleId):

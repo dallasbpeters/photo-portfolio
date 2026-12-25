@@ -1,4 +1,4 @@
-import type { FontChoice, FontId } from "./theme";
+import type { FontChoice, FontId } from "./theme.ts";
 
 /**
  * A static family from an @fontsource package: one file per weight rather

@@ -1,5 +1,5 @@
-import { parseFontRef } from "./fontRef";
-import { parsePaletteToken } from "./paletteBinding";
+import { parseFontRef } from "./fontRef.ts";
+import { parsePaletteToken } from "./paletteBinding.ts";
 
 /**
  * How a brand kit draws the nodes on its boards: every node, from Generate to

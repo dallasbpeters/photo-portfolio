@@ -1,6 +1,6 @@
-import { MOTION_EASINGS, type MotionEasing } from "./componentMotion";
-import type { ConceptSlot } from "./conceptSlots";
-import type { ReviewConceptElement } from "./reviewConcept";
+import { MOTION_EASINGS, type MotionEasing } from "./componentMotion.ts";
+import type { ConceptSlot } from "./conceptSlots.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
 
 /**
  * Variant triggers, as Framer has them: while a component shows one variant,

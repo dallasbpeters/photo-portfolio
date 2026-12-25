@@ -1,5 +1,5 @@
-import { cleanSocialBrand, type SocialBrand } from "./socialPreview";
-import { SOCIAL_SIZES } from "./socialSizes";
+import { cleanSocialBrand, type SocialBrand } from "./socialPreview.ts";
+import { SOCIAL_SIZES } from "./socialSizes.ts";
 
 /**
  * A social pack as it is stored and sent: one design at every platform size,

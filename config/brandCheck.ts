@@ -1,4 +1,4 @@
-import type { PaletteEntry } from "./brandKit";
+import type { PaletteEntry } from "./brandKit.ts";
 
 /**
  * What a brand check reports, and the arithmetic half of how it decides.

@@ -1,6 +1,6 @@
-import { descendantsOf, type GraphWire, topologicalOrder } from "./graph";
-import { type NodeCapability, nodeTypeFor } from "./nodeTypes";
-import type { DeclaredInput, RecipeGraph, RecipeNode } from "./recipes";
+import { descendantsOf, type GraphWire, topologicalOrder } from "./graph.ts";
+import { type NodeCapability, nodeTypeFor } from "./nodeTypes.ts";
+import type { DeclaredInput, RecipeGraph, RecipeNode } from "./recipes.ts";
 
 /**
  * A board recipe as a client runs it.

@@ -1,6 +1,6 @@
-import type { NodeType } from "../nodeTypes";
-import { OUTPUT_PORT_KEY } from "../ports";
-import { GENERATE_PROMPT_MAX } from "./limits";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
+import { GENERATE_PROMPT_MAX } from "./limits.ts";
 
 /**
  * A prompt, as a first-class node.

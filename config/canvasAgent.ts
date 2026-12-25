@@ -12,7 +12,7 @@
  * Dependency-free, like the rest of config/.
  */
 
-import { CMS_AGENT_TOOLS } from "./canvasAgentCms";
+import { CMS_AGENT_TOOLS } from "./canvasAgentCms.ts";
 
 export type AgentMode = "owner" | "visitor";
 

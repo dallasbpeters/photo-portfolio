@@ -1,4 +1,4 @@
-import { docsSlugOf } from "./docsSite";
+import { docsSlugOf } from "./docsSite.ts";
 
 /**
  * The brand films the app can render again, by kit: which Remotion bundle

@@ -3,7 +3,7 @@
  * area at /shared shows, and the rules both sides keep.
  */
 
-import type { AssetStatus } from "./assetLibrary";
+import type { AssetStatus } from "./assetLibrary.ts";
 
 /** A client a brand is shared with, as the admin sees them. */
 export interface BrandClient {

@@ -1,11 +1,11 @@
-import type { ComponentMotion } from "../../config/componentMotion";
-import type { NodeRole, SlotBehaviour } from "../../config/componentNodes";
-import { layoutStacks } from "../../config/stackLayout";
-import type { TextStyle } from "../../config/textStyle";
-import type { BoardItem } from "../../types";
-import { newItemId } from "../io/newItemId";
-import { healStacks } from "../stack/stackCommands";
-import { FIELDS_OF, fieldValue, withField } from "./fields";
+import type { ComponentMotion } from "../../config/componentMotion.ts";
+import type { NodeRole, SlotBehaviour } from "../../config/componentNodes.ts";
+import { layoutStacks } from "../../config/stackLayout.ts";
+import type { TextStyle } from "../../config/textStyle.ts";
+import type { BoardItem } from "../../types.ts";
+import { newItemId } from "../io/newItemId.ts";
+import { healStacks } from "../stack/stackCommands.ts";
+import { FIELDS_OF, fieldValue, withField } from "./fields.ts";
 
 /**
  * Brand components, Figma style: a group of frame-editor layers saved with a

@@ -1,4 +1,4 @@
-import type { LogoEntry } from "./brandKit";
+import type { LogoEntry } from "./brandKit.ts";
 
 /**
  * The logos a kit save gave a new file: each pair of old and new address.

@@ -3,9 +3,9 @@ import {
   cleanSource,
   guessKitPart,
   type KitPart,
-} from "./checklistSources";
-import { GUIDE_PLATFORMS, type GuidePlatform } from "./guideSocialPosts";
-import { deliverableFor, type KitDeliverable } from "./kitDeliverables";
+} from "./checklistSources.ts";
+import { GUIDE_PLATFORMS, type GuidePlatform } from "./guideSocialPosts.ts";
+import { deliverableFor, type KitDeliverable } from "./kitDeliverables.ts";
 
 /**
  * A proposal's checklist: what was promised, line by line, and whether each

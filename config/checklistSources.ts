@@ -1,5 +1,5 @@
-import type { BrandKitDoc } from "./brandKit";
-import type { DeckKind, StationeryKind } from "./clientBrand";
+import type { BrandKitDoc } from "./brandKit.ts";
+import type { DeckKind, StationeryKind } from "./clientBrand.ts";
 
 /**
  * What answers a checklist line: a part of the brand kit, a frame on a board,

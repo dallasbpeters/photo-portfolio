@@ -1,8 +1,8 @@
-import type { CmsCollection, CmsItem, CmsValue } from "./cmsModel";
-import { linkTextKey } from "./cmsModel";
-import type { FramerValue } from "./framerComponent";
-import type { PageLink } from "./pageRoute";
-import type { PageContentSection } from "./pageSections";
+import type { CmsCollection, CmsItem, CmsValue } from "./cmsModel.ts";
+import { linkTextKey } from "./cmsModel.ts";
+import type { FramerValue } from "./framerComponent.ts";
+import type { PageLink } from "./pageRoute.ts";
+import type { PageContentSection } from "./pageSections.ts";
 
 /**
  * A section (a hero among them) showing a CMS item: which item, and which

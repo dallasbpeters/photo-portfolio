@@ -1,4 +1,4 @@
-import { bounded } from "./conceptValues";
+import { bounded } from "./conceptValues.ts";
 
 /**
  * A layer's effects, Framer style: how it looks at rest (opacity, rotation,

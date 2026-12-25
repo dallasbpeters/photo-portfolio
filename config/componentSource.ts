@@ -1,4 +1,7 @@
-import { buttonGroupMarkup, progressMarkup } from "./componentSourceControls";
+import {
+  buttonGroupMarkup,
+  progressMarkup,
+} from "./componentSourceControls.ts";
 import {
   alertMarkup,
   dialogMarkup,
@@ -7,7 +10,7 @@ import {
   selectMarkup,
   toastMarkup,
   withIcons,
-} from "./componentSourceKinds";
+} from "./componentSourceKinds.ts";
 import {
   accordionMarkup,
   cardMarkup,
@@ -22,18 +25,18 @@ import {
   navbarMarkup,
   panelMarkup,
   tabsMarkup,
-} from "./componentSourceParts";
-import { tableMarkup } from "./componentSourceTable";
-import { withTooltipSource } from "./componentSourceTooltip";
-import { flexSize } from "./conceptFlex";
-import { conceptFontStack } from "./conceptFont";
-import { takesBox } from "./conceptKinds";
-import { shadowCss, shadowOf } from "./conceptShadow";
+} from "./componentSourceParts.ts";
+import { tableMarkup } from "./componentSourceTable.ts";
+import { withTooltipSource } from "./componentSourceTooltip.ts";
+import { flexSize } from "./conceptFlex.ts";
+import { conceptFontStack } from "./conceptFont.ts";
+import { takesBox } from "./conceptKinds.ts";
+import { shadowCss, shadowOf } from "./conceptShadow.ts";
 import {
   type ReviewConceptElement,
   type ReviewConceptElementKind,
   splitCardText,
-} from "./reviewConcept";
+} from "./reviewConcept.ts";
 
 /**
  * A brand kit component style as source to paste into another project: one

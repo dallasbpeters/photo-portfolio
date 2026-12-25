@@ -1,4 +1,4 @@
-import { CoverGlError, coverGlOptionsFrom, paintCover } from "./coverGl";
+import { CoverGlError, coverGlOptionsFrom, paintCover } from "./coverGl.ts";
 import {
   COVER_HEIGHT,
   COVER_WIDTH,
@@ -6,8 +6,8 @@ import {
   coverLayout,
   type Run,
   wordsFromText,
-} from "./coverLayout";
-import { loadImage } from "./halftoneGl";
+} from "./coverLayout.ts";
+import { loadImage } from "./halftoneGl.ts";
 
 /**
  * Rendering a Cover node to a file.

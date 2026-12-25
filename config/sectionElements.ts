@@ -1,7 +1,7 @@
-import { type ConceptSlot, everyElement, mapChildren } from "./conceptSlots";
-import type { PageContentSection } from "./pageSections";
-import type { ReviewConceptElement } from "./reviewConcept";
-import { mapStageElements } from "./sanityElements";
+import { type ConceptSlot, everyElement, mapChildren } from "./conceptSlots.ts";
+import type { PageContentSection } from "./pageSections.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
+import { mapStageElements } from "./sanityElements.ts";
 
 type Visit = (element: ReviewConceptElement) => ReviewConceptElement;
 

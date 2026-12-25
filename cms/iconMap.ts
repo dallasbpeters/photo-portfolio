@@ -190,7 +190,7 @@ import WhatsappIcon from "@hugeicons-pro/core-stroke-standard/WhatsappIcon";
 import WifiConnected01Icon from "@hugeicons-pro/core-stroke-standard/WifiConnected01Icon";
 import WorkoutRunIcon from "@hugeicons-pro/core-stroke-standard/WorkoutRunIcon";
 import YoutubeIcon from "@hugeicons-pro/core-stroke-standard/YoutubeIcon";
-import { FILLED_ICONS } from "./filledIconMap";
+import { FILLED_ICONS } from "./filledIconMap.ts";
 
 /** One icon's drawing data, as HugeiconsIcon's `icon` prop takes it. */
 export type IconComponent = IconSvgElement;

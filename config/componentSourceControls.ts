@@ -3,14 +3,14 @@ import {
   escapeJsx,
   type Markup,
   withSlots,
-} from "./componentSourceParts";
+} from "./componentSourceParts.ts";
 import {
   progressAria,
   progressPercent,
   progressValueText,
-} from "./conceptProgress";
-import { selectedCss, selectedTokens } from "./conceptSelected";
-import type { ReviewConceptElement } from "./reviewConcept";
+} from "./conceptProgress.ts";
+import { selectedCss, selectedTokens } from "./conceptSelected.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
 
 /** Markup for a button group and a progress bar (componentSource.ts). */
 

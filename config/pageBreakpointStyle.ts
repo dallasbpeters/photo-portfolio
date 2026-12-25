@@ -1,5 +1,5 @@
-import { type ConceptSlot, mapChildren } from "./conceptSlots";
-import { cleanElement, type ReviewConceptElement } from "./reviewConcept";
+import { type ConceptSlot, mapChildren } from "./conceptSlots.ts";
+import { cleanElement, type ReviewConceptElement } from "./reviewConcept.ts";
 
 /**
  * What a tablet or phone layout may set apart from desktop, as Framer's

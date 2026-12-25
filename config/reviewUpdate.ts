@@ -1,5 +1,5 @@
-import { numberPins, type ReviewDoc } from "./review";
-import type { ReviewFeedback } from "./reviewFeedback";
+import { numberPins, type ReviewDoc } from "./review.ts";
+import type { ReviewFeedback } from "./reviewFeedback.ts";
 
 /**
  * What changed on a client's comments since the last email: the designer's

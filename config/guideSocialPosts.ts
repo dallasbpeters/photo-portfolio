@@ -1,5 +1,8 @@
-import { cleanPostShots, type PostShot } from "./postShots";
-import { SOCIAL_PREVIEW_OPTIONS, type SocialPreviewId } from "./socialPreview";
+import { cleanPostShots, type PostShot } from "./postShots.ts";
+import {
+  SOCIAL_PREVIEW_OPTIONS,
+  type SocialPreviewId,
+} from "./socialPreview.ts";
 
 /** Every platform the Social Preview can draw, as "Instagram · Story / Reel". */
 export type GuidePlatform = Exclude<SocialPreviewId, "artwork">;

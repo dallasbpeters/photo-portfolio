@@ -1,8 +1,12 @@
-import { bundleHeldClips } from "../../config/nodes/bundle";
-import { clipUrlOf } from "../../config/nodes/clip";
-import type { BoardItem, BoardWire } from "../../types";
-import { bundleWired } from "../bundleWires";
-import { currentImageUrl, outputImagesOf, outputListOf } from "../itemOutput";
+import { bundleHeldClips } from "../../config/nodes/bundle.ts";
+import { clipUrlOf } from "../../config/nodes/clip.ts";
+import type { BoardItem, BoardWire } from "../../types.ts";
+import { bundleWired } from "../bundleWires.ts";
+import {
+  currentImageUrl,
+  outputImagesOf,
+  outputListOf,
+} from "../itemOutput.ts";
 
 /**
  * Everything wired into a Video node, read off the board.

@@ -1,4 +1,4 @@
-import { isConceptPaint } from "./conceptColor";
+import { isConceptPaint } from "./conceptColor.ts";
 
 /** Small checks every concept cleaner uses. */
 

@@ -1,5 +1,5 @@
-import { isConceptPaint } from "./conceptColor";
-import type { ReviewConceptElementKind } from "./reviewConcept";
+import { isConceptPaint } from "./conceptColor.ts";
+import type { ReviewConceptElementKind } from "./reviewConcept.ts";
 
 /**
  * The open list of a select or dropdown menu: its fill, text, edge and

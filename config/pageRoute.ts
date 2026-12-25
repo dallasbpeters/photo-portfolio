@@ -1,9 +1,9 @@
-import { bounded, str } from "./conceptValues";
+import { bounded, str } from "./conceptValues.ts";
 import {
   type BreakpointStyle,
   cleanBreakpointStyles,
-} from "./pageBreakpointStyle";
-import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid";
+} from "./pageBreakpointStyle.ts";
+import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid.ts";
 
 /**
  * A page frame as one page of a website.

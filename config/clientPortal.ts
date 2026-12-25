@@ -1,4 +1,4 @@
-import type { AssetStatus } from "./assetLibrary";
+import type { AssetStatus } from "./assetLibrary.ts";
 
 /**
  * The client portal (api/_lib/clientPortal.ts): collections shared with a

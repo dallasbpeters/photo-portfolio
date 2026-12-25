@@ -1,17 +1,21 @@
-import { mapChildren } from "./conceptSlots";
-import { stepsOf } from "./conceptSteps";
-import type { FramerComponent, FramerControl } from "./framerComponent";
-import type { PageDesign } from "./pageDesign";
-import type { ReviewConceptElement } from "./reviewConcept";
-import type { SanitySource } from "./sanityCms";
-import { elementDoc, mapStageElements, stageDocs } from "./sanityElements";
-import { fieldChanges, keyedChanges, type SanityMutation } from "./sanityPatch";
+import { mapChildren } from "./conceptSlots.ts";
+import { stepsOf } from "./conceptSteps.ts";
+import type { FramerComponent, FramerControl } from "./framerComponent.ts";
+import type { PageDesign } from "./pageDesign.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
+import type { SanitySource } from "./sanityCms.ts";
+import { elementDoc, mapStageElements, stageDocs } from "./sanityElements.ts";
+import {
+  fieldChanges,
+  keyedChanges,
+  type SanityMutation,
+} from "./sanityPatch.ts";
 import {
   controlsFromProps,
   propChanges,
   propDoc,
   type SanityProp,
-} from "./sanityProps";
+} from "./sanityProps.ts";
 
 /**
  * A site page's content in Sanity: one `sitePage` document per page frame,

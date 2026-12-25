@@ -1,4 +1,4 @@
-import type { BoardItem, BoardWire } from "../types";
+import type { BoardItem, BoardWire } from "../types.ts";
 
 /**
  * A Bundle's three stacks, each read off its matching input.

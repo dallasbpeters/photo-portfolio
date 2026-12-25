@@ -1,10 +1,10 @@
-import { wantsBlend } from "../../config/nodes/generate";
-import { MAX_LOOPS } from "../../config/nodes/generation";
-import { MAX_BATCH_COUNT } from "../../config/nodes/limits";
-import type { BoardItem } from "../../types";
-import { outputListOf } from "../itemOutput";
-import type { Graph } from "./wiredPreviews";
-import { wiredImagesFor } from "./wiredPreviews";
+import { wantsBlend } from "../../config/nodes/generate.ts";
+import { MAX_LOOPS } from "../../config/nodes/generation.ts";
+import { MAX_BATCH_COUNT } from "../../config/nodes/limits.ts";
+import type { BoardItem } from "../../types.ts";
+import { outputListOf } from "../itemOutput.ts";
+import type { Graph } from "./wiredPreviews.ts";
+import { wiredImagesFor } from "./wiredPreviews.ts";
 
 /**
  * How many generations pressing Run will actually buy.

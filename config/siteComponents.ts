@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "./brandKit";
-import { componentSource } from "./componentSource";
-import { styleSample } from "./conceptDefaults";
-import type { ConceptStyle } from "./conceptStyle";
+import type { BrandKitDoc } from "./brandKit.ts";
+import { componentSource } from "./componentSource.ts";
+import { styleSample } from "./conceptDefaults.ts";
+import type { ConceptStyle } from "./conceptStyle.ts";
 
 /**
  * A site's components, taken from a brand kit.

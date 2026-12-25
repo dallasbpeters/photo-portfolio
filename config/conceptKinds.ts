@@ -1,14 +1,14 @@
-import { type CardLook, cleanCardLook } from "./cardLook";
-import { CONTENT_ALIGNS } from "./conceptContentAlign";
-import { cleanIconSvg, conceptIconName } from "./conceptIcon";
-import { cleanProgressCount } from "./conceptProgress";
-import { cleanShadow } from "./conceptShadow";
-import { bounded, isHex, str } from "./conceptValues";
-import { cleanVideo } from "./conceptVideo";
+import { type CardLook, cleanCardLook } from "./cardLook.ts";
+import { CONTENT_ALIGNS } from "./conceptContentAlign.ts";
+import { cleanIconSvg, conceptIconName } from "./conceptIcon.ts";
+import { cleanProgressCount } from "./conceptProgress.ts";
+import { cleanShadow } from "./conceptShadow.ts";
+import { bounded, isHex, str } from "./conceptValues.ts";
+import { cleanVideo } from "./conceptVideo.ts";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept";
+} from "./reviewConcept.ts";
 
 /**
  * What only some kinds of element carry — an icon, a box's border and

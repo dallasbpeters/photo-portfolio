@@ -1,4 +1,4 @@
-import { parsePaletteToken } from "./paletteBinding";
+import { parsePaletteToken } from "./paletteBinding.ts";
 /**
  * How a board's words are set: family, weight, color, alignment and the rest.
  *
@@ -27,9 +27,9 @@ import { parsePaletteToken } from "./paletteBinding";
  * that edits rows, which scripts/check-migrations.ts forbids for good reason.
  */
 
-import { DEFAULT_NOTE_FONT_SIZE, DEFAULT_TEXT_FONT_SIZE } from "./canvas";
-import { fontRefStack, parseFontRef } from "./fontRef";
-import { type FontId, findFont } from "./theme";
+import { DEFAULT_NOTE_FONT_SIZE, DEFAULT_TEXT_FONT_SIZE } from "./canvas.ts";
+import { fontRefStack, parseFontRef } from "./fontRef.ts";
+import { type FontId, findFont } from "./theme.ts";
 
 export type TextAlign = "center" | "left" | "right";
 

@@ -3,8 +3,8 @@ import type {
   ResumeExpr,
   ResumeLayout,
   ResumeNode,
-} from "./resumeLayout";
-import type { ResumeRule, ResumeTheme } from "./resumeTheme";
+} from "./resumeLayout.ts";
+import type { ResumeRule, ResumeTheme } from "./resumeTheme.ts";
 
 /**
  * The designs a new resume can start from. Each is a layout tree and the

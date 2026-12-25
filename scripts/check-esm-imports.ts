@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,8 +16,12 @@ import { fileURLToPath } from "node:url";
  * endpoints down on a green build. This check is the thing that would have
  * caught it before the push.
  *
- * Browser app code is deliberately not checked: Vite bundles it, where
- * extensionless imports are the convention throughout.
+ * Browser app code is not checked: Next bundles it, where extensionless
+ * imports are the convention throughout. But every file a function imports
+ * runs as real ESM too, wherever it lives (config/, schemas/, services/), so
+ * the check follows the imports out of api/ and db/ and holds each file it
+ * reaches to the same rule. Leaving that out let config/siteSettings.ts lose
+ * its `.js` specifiers and take every endpoint down on a green build.
  *
  * A `.js` specifier pointing at a `.ts` file on disk is correct and expected —
  * that is how TypeScript's NodeNext resolution is written.
@@ -41,7 +45,11 @@ const SKIP_DIRS = new Set(["node_modules", "dist", ".vercel", "meta"]);
 const SPECIFIER =
   /(?:\bfrom\s*|\bimport\s*\(\s*)["'](\.{1,2}\/[^"']*)["']|\bimport\s+["'](\.{1,2}\/[^"']*)["']/g;
 
-const HAS_EXTENSION = /\.[a-z0-9]+$/i;
+/** A real module ending, not a dot in the name (falParams.generated). */
+const HAS_EXTENSION = /\.(?:[cm]?[jt]sx?|json|css)$/i;
+/** The tsconfig path alias: resolved by bundlers, never by Node. */
+const ALIAS = /(?:\bfrom\s*|\bimport\s*\(\s*)["'](@\/[^"']*)["']/g;
+const JS_EXTENSION = /\.(m?)js$/;
 
 const filesUnder = (dir: string): string[] => {
   const out: string[] = [];
@@ -65,39 +73,91 @@ interface Offence {
   specifier: string;
 }
 
-const offencesIn = (file: string): Offence[] => {
-  const text = readFileSync(file, "utf8");
-  const found: Offence[] = [];
-  for (const match of text.matchAll(SPECIFIER)) {
-    const specifier = match[1] ?? match[2];
-    if (!specifier || HAS_EXTENSION.test(specifier)) {
-      continue;
-    }
-    found.push({
-      file: relative(ROOT, file),
-      // The line the specifier sits on, for a message somebody can act on.
-      line: text.slice(0, match.index).split("\n").length,
-      specifier,
-    });
-  }
-  return found;
+/** The file on disk a relative specifier names, if there is one. */
+const resolveImport = (from: string, specifier: string): string | null => {
+  const base = join(dirname(from), specifier);
+  const candidates = [
+    base.replace(JS_EXTENSION, ".$1ts"),
+    base.replace(JS_EXTENSION, ".tsx"),
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    join(base, "index.ts"),
+  ];
+  return (
+    candidates.find((path) => existsSync(path) && statSync(path).isFile()) ??
+    null
+  );
 };
 
-const offences = CHECKED.flatMap((dir) => {
+const lineOf = (text: string, index: number | undefined) =>
+  text.slice(0, index).split("\n").length;
+
+/** One file's offences, and the files it imports, to be checked in turn. */
+const scan = (file: string): { imports: string[]; offences: Offence[] } => {
+  const text = readFileSync(file, "utf8");
+  const offences: Offence[] = [];
+  const imports: string[] = [];
+  for (const match of text.matchAll(SPECIFIER)) {
+    const specifier = match[1] ?? match[2];
+    if (!specifier) {
+      continue;
+    }
+    const target = resolveImport(file, specifier);
+    if (target && SOURCE.test(target)) {
+      imports.push(target);
+    }
+    if (!HAS_EXTENSION.test(specifier)) {
+      offences.push({
+        file: relative(ROOT, file),
+        // The line the specifier sits on, for a message somebody can act on.
+        line: lineOf(text, match.index),
+        specifier,
+      });
+    }
+  }
+  for (const match of text.matchAll(ALIAS)) {
+    offences.push({
+      file: relative(ROOT, file),
+      line: lineOf(text, match.index),
+      specifier: match[1] ?? "@/",
+    });
+  }
+  return { imports, offences };
+};
+
+const roots = CHECKED.flatMap((dir) => {
   try {
-    return filesUnder(join(ROOT, dir)).flatMap(offencesIn);
+    return filesUnder(join(ROOT, dir));
   } catch {
     // A directory that does not exist is not a failure.
     return [];
   }
 });
 
+const offences: Offence[] = [];
+const seen = new Set<string>(roots);
+const queue = [...roots];
+for (let file = queue.shift(); file; file = queue.shift()) {
+  const result = scan(file);
+  offences.push(...result.offences);
+  for (const next of result.imports) {
+    if (!seen.has(next)) {
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+}
+
 if (offences.length > 0) {
   console.error(
     "\nRelative imports without a file extension. These resolve under `vercel dev` and fail in production:\n"
   );
   for (const o of offences) {
-    console.error(`  ${o.file}:${o.line}  ${o.specifier}  → add .js`);
+    const fix = o.specifier.startsWith("@/")
+      ? "use a relative path"
+      : "add .js";
+    console.error(`  ${o.file}:${o.line}  ${o.specifier}  → ${fix}`);
   }
   console.error(
     "\nUse a .js specifier even when the file on disk is .ts — that is how NodeNext resolution is written.\n"
@@ -106,5 +166,5 @@ if (offences.length > 0) {
 }
 
 console.log(
-  `Every relative import under ${CHECKED.join("/ and ")}/ names an extension.`
+  `Every relative import in the ${seen.size} files ${CHECKED.join("/ and ")}/ load names an extension.`
 );

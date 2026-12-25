@@ -1,10 +1,10 @@
-import { type CardLook, cleanCardLook, withCardLook } from "./cardLook";
-import type { CmsValue } from "./cmsModel";
+import { type CardLook, cleanCardLook, withCardLook } from "./cardLook.ts";
+import type { CmsValue } from "./cmsModel.ts";
 import {
   CONCEPT_STYLE_KEYS,
   type ConceptStyleKey,
   type ReviewConceptElement,
-} from "./reviewConcept";
+} from "./reviewConcept.ts";
 
 /**
  * Every setting of a card a CMS field can fill, beyond its words, pictures

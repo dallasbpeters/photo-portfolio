@@ -11,7 +11,7 @@
  * trial quota while the integration is under development.
  */
 
-import { bootstrapEnv } from "../api/_lib/bootstrapEnv";
+import { bootstrapEnv } from "../api/_lib/bootstrapEnv.ts";
 
 // The token exchange reads these at module load, and a serverless function can
 // evaluate this module before db.ts runs its own bootstrap — so the env files

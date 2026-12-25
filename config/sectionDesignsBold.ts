@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "./brandKit";
-import type { ConceptSlot } from "./conceptSlots";
-import type { PageContentSection } from "./pageSections";
-import type { ReviewConceptElement } from "./reviewConcept";
+import type { BrandKitDoc } from "./brandKit.ts";
+import type { ConceptSlot } from "./conceptSlots.ts";
+import type { PageContentSection } from "./pageSections.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
 import {
   column,
   frame,
@@ -13,7 +13,7 @@ import {
   row,
   stack,
   words,
-} from "./sectionDesignParts";
+} from "./sectionDesignParts.ts";
 
 /**
  * Bold section designs, after editorial landing pages such as Numenu's

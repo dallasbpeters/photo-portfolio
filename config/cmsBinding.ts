@@ -5,7 +5,7 @@ import {
   LOCAL_LINK,
   valueAsText,
   WEB_URL,
-} from "./cmsBindProps";
+} from "./cmsBindProps.ts";
 import {
   CMS_HREF,
   cmsHref,
@@ -16,15 +16,15 @@ import {
   pageHrefSlug,
   resolveCmsLinks,
   withReferenceTitles,
-} from "./cmsLinks";
-import { listItems } from "./cmsListItems";
+} from "./cmsLinks.ts";
+import { listItems } from "./cmsListItems.ts";
 import {
   type CmsCollection,
   type CmsItem,
   fieldValue,
   linkTextKey,
-} from "./cmsModel";
-import { type CmsPropFields, cleanCmsProps } from "./cmsProps";
+} from "./cmsModel.ts";
+import { type CmsPropFields, cleanCmsProps } from "./cmsProps.ts";
 import {
   chapterCmsKey,
   cleanSectionCms,
@@ -32,14 +32,14 @@ import {
   fillSection,
   type SectionCms,
   sectionItem,
-} from "./cmsSections";
-import { withStateAliases } from "./cmsStateAliases";
-import { mapChildren } from "./conceptSlots";
-import type { PageDesign } from "./pageDesign";
-import type { PageLink } from "./pageRoute";
-import type { PageContentSection } from "./pageSections";
-import type { ReviewConceptElement } from "./reviewConcept";
-import { mapSectionElements } from "./sectionElements";
+} from "./cmsSections.ts";
+import { withStateAliases } from "./cmsStateAliases.ts";
+import { mapChildren } from "./conceptSlots.ts";
+import type { PageDesign } from "./pageDesign.ts";
+import type { PageLink } from "./pageRoute.ts";
+import type { PageContentSection } from "./pageSections.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
+import { mapSectionElements } from "./sectionElements.ts";
 
 /**
  * How a page reads the CMS, Framer style:

@@ -1,5 +1,5 @@
-import { fontRefStack, parseFontRef } from "./fontRef";
-import type { TypeStyle } from "./typeScale";
+import { fontRefStack, parseFontRef } from "./fontRef.ts";
+import type { TypeStyle } from "./typeScale.ts";
 
 /**
  * A site's typography, taken from a brand kit.

@@ -1,11 +1,11 @@
-import type { NodeType } from "../nodeTypes";
-import { OUTPUT_PORT_KEY } from "../ports";
+import type { NodeType } from "../nodeTypes.ts";
+import { OUTPUT_PORT_KEY } from "../ports.ts";
 import {
   cleanMark,
   cleanPin,
   type ReviewMark,
   type ReviewPin,
-} from "../review";
+} from "../review.ts";
 
 /**
  * A browser on the board: open a site (signed in, if it needs it), click

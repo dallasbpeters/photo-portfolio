@@ -1,4 +1,4 @@
-import type { TypefaceEntry } from "./brandKit";
+import type { TypefaceEntry } from "./brandKit.ts";
 
 /**
  * Font variables: a component's typeface tied to one of its kit's

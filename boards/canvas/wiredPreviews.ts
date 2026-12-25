@@ -1,13 +1,13 @@
-import type { BoardItem, BoardWire } from "../../types";
-import { outputClipsOf } from "../io/videoInputs";
+import type { BoardItem, BoardWire } from "../../types.ts";
+import { outputClipsOf } from "../io/videoInputs.ts";
 import {
   iteratedTextOf,
   outputImagesOf,
   outputListOf,
   outputTextOf,
-} from "../itemOutput";
-import { itemsFromWire } from "../listItems";
-import { runPlanFor } from "./runPlan";
+} from "../itemOutput.ts";
+import { itemsFromWire } from "../listItems.ts";
+import { runPlanFor } from "./runPlan.ts";
 
 /**
  * What a node is about to send, shown before it is run.

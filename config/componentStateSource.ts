@@ -1,7 +1,11 @@
-import type { Markup } from "./componentSourceParts";
-import { initialState, stateNames, usesNamedStates } from "./componentStates";
-import type { StateTrigger } from "./componentTriggers";
-import type { ConceptSlot } from "./conceptSlots";
+import type { Markup } from "./componentSourceParts.ts";
+import {
+  initialState,
+  stateNames,
+  usesNamedStates,
+} from "./componentStates.ts";
+import type { StateTrigger } from "./componentTriggers.ts";
+import type { ConceptSlot } from "./conceptSlots.ts";
 
 /**
  * A stateful component as working React: its variants are state, and its

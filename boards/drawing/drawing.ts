@@ -1,4 +1,4 @@
-import type { StackConfig } from "../../config/stackLayout";
+import type { StackConfig } from "../../config/stackLayout.ts";
 /**
  * Marks made by hand on the board: freehand strokes and simple shapes.
  *

@@ -1,18 +1,18 @@
-import { cleanCardLook, withCardLook } from "./cardLook";
-import type { CmsBinding } from "./cmsBinding";
-import { CARD_SETTINGS, isCardSetting } from "./cmsCardSettings";
+import { cleanCardLook, withCardLook } from "./cardLook.ts";
+import type { CmsBinding } from "./cmsBinding.ts";
+import { CARD_SETTINGS, isCardSetting } from "./cmsCardSettings.ts";
 import {
   type CmsCollection,
   type CmsItem,
   type CmsValue,
   fieldValue,
-} from "./cmsModel";
-import { CMS_PROPS, type CmsProp, type CmsPropFields } from "./cmsProps";
+} from "./cmsModel.ts";
+import { CMS_PROPS, type CmsProp, type CmsPropFields } from "./cmsProps.ts";
 import {
   joinCardText,
   type ReviewConceptElement,
   splitCardText,
-} from "./reviewConcept";
+} from "./reviewConcept.ts";
 
 /**
  * One layer filled from a CMS item (config/cmsBinding.ts binds the page):

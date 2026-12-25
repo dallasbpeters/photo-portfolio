@@ -8,9 +8,9 @@
  * place whatever size the image is shown at.
  */
 
-import { type BrandMerge, cleanBrandMerge } from "./brandMerge";
-import { cleanPageDesign, type PageDesign } from "./pageDesign";
-import { cleanPageStyles, type PageStyles } from "./pageStyles";
+import { type BrandMerge, cleanBrandMerge } from "./brandMerge.ts";
+import { cleanPageDesign, type PageDesign } from "./pageDesign.ts";
+import { cleanPageStyles, type PageStyles } from "./pageStyles.ts";
 import {
   type EditorDoc,
   isEditorDoc,
@@ -18,17 +18,21 @@ import {
   newItemId,
   type RichText,
   trimEditorDoc,
-} from "./proposal";
-import { cleanReviewApp, type ReviewApp } from "./reviewApp";
-import { type BriefCoverage, cleanBrief, cleanCoverage } from "./reviewBrief";
+} from "./proposal.ts";
+import { cleanReviewApp, type ReviewApp } from "./reviewApp.ts";
+import {
+  type BriefCoverage,
+  cleanBrief,
+  cleanCoverage,
+} from "./reviewBrief.ts";
 import {
   cleanConcept,
   MAX_REVIEW_CONCEPTS,
   type ReviewConcept,
-} from "./reviewConcept";
-import { wcagCriterion } from "./wcag";
+} from "./reviewConcept.ts";
+import { wcagCriterion } from "./wcag.ts";
 
-export type { RichText } from "./proposal";
+export type { RichText } from "./proposal.ts";
 export const MAX_REVIEW_TITLE = MAX_PROPOSAL_TITLE;
 
 export type ReviewStatus = "draft" | "published";
