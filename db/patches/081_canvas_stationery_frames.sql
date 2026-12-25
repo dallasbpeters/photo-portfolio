@@ -83,7 +83,17 @@ FROM stationery
 WHERE deck.kit_id = stationery.kit_id
   AND deck.board_id = stationery.board_id
   AND deck.kind = stationery.kind
-  AND deck.frame_id IS NULL;
+  AND deck.frame_id IS NULL
+  -- Patches run on every production build. Once a frame has its own deck
+  -- (from an earlier run, or made in the app), a whole-board deck stays as
+  -- it is rather than colliding with it on brand_decks_canvas_frame_uq.
+  AND NOT EXISTS (
+    SELECT 1
+    FROM brand_decks AS taken
+    WHERE taken.kit_id = stationery.kit_id
+      AND taken.board_id = stationery.board_id
+      AND taken.frame_id = stationery.frame_id
+  );
 
 INSERT INTO brand_decks (kit_id, board_id, frame_id, kind, name)
 SELECT DISTINCT

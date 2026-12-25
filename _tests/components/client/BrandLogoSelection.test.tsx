@@ -268,14 +268,19 @@ it("lets the studio pick which logos to offer", async () => {
     },
     <BrandLogoSelectionAdmin kitId="k1" logos={logos} />
   );
-  const boxes = () => [
-    ...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
+  const choices = () => [
+    ...host.querySelectorAll<HTMLButtonElement>(
+      ".logo-selection-admin__choice"
+    ),
   ];
   await vi.waitFor(() =>
-    expect(boxes().map((box) => box.checked)).toEqual([true, false])
+    expect(choices().map((choice) => choice.ariaPressed)).toEqual([
+      "true",
+      "false",
+    ])
   );
-  // The name is part of the label, so clicking it ticks the box.
-  await page.getByText("Logo b", { exact: true }).click();
+  // Each logo is one toggle; its name is inside it.
+  await page.getByRole("button", { name: "Logo b" }).click();
   await page.getByRole("button", { name: "Save logo options" }).click();
   await vi.waitFor(() =>
     expect(brandSharingApi.saveLogoOptions).toHaveBeenCalledWith("k1", logos)
