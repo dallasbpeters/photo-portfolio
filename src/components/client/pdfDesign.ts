@@ -32,7 +32,10 @@ export interface PdfPage {
 }
 
 /** Every page of the PDF as an SVG, its words kept as words. */
-export const readPdf = async (data: ArrayBuffer): Promise<PdfPage[]> => {
+export const readPdf = async (
+  data: ArrayBuffer,
+  maxPages = MAX_PAGES
+): Promise<PdfPage[]> => {
   const mupdf = await import("mupdf");
   const doc = mupdf.Document.openDocument(
     new Uint8Array(data),
@@ -40,7 +43,7 @@ export const readPdf = async (data: ArrayBuffer): Promise<PdfPage[]> => {
   );
   try {
     const pages: PdfPage[] = [];
-    const count = Math.min(doc.countPages(), MAX_PAGES);
+    const count = Math.min(doc.countPages(), Math.max(1, maxPages));
     for (let i = 0; i < count; i += 1) {
       const page = doc.loadPage(i);
       const bounds = page.getBounds();

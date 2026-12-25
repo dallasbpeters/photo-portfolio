@@ -305,7 +305,18 @@ export function KitEditor({
           "Logo selection",
           <BrandLogoSelectionAdmin kitId={kit.id} logos={effective.logos} />
         )}
-        {block("decks", "Slide decks", <BrandKitDecks kit={kit} />)}
+        {block(
+          "decks",
+          "Slide decks",
+          <div className="stack stack--snug">
+            <BrandKitDecks kit={kit} />
+            <KitFolderButton
+              kitId={kit.id}
+              kitName={kit.name}
+              part="Deliverables"
+            />
+          </div>
+        )}
         {block(
           "palette",
           "Palette",

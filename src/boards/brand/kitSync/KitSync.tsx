@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { brandKitsApi } from "../../../services/brandKitService";
 import { getAuthToken } from "../../../services/portfolioService";
+import { runDeliverablesSync } from "./runDeliverablesSync";
 import { folderOf, runKitSync } from "./runKitSync";
 import { PartSyncError, reasonOf } from "./runPart";
 import { runSoundSync } from "./runSoundSync";
@@ -32,6 +33,7 @@ export const syncKit = async (sync: Sync, kit: Kit, only: string | null) => {
   const parts = [
     { run: runKitSync, what: "logos" },
     { run: runSoundSync, what: "sounds" },
+    { run: runDeliverablesSync, what: "deliverables" },
   ];
   for (const { run, what } of parts) {
     let lines: string[] = [];

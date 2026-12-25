@@ -50,8 +50,10 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
             Sync brand kits to this Mac
           </strong>
           <span className="kit-sync__note">
-            Each kit's logos as files. Edit one in any app and it updates here;
-            drop a new file in to add a logo.
+            Each kit's logos and sounds as files, plus canvas deliverables as
+            PDFs. Business cards and letterheads sync as CMYK PDFs with trim
+            marks. Drop a PDF in Deliverables to import it as an editable canvas
+            design.
           </span>
         </span>
       </label>

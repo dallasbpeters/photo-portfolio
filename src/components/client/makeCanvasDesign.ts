@@ -1,4 +1,4 @@
-import { STATIONERY_SIDES } from "../../../config/clientBrand";
+import { type DeckKind, STATIONERY_SIDES } from "../../../config/clientBrand";
 import { paletteSwatches, rememberBrand } from "../../boards/brand/ActiveBrand";
 import { compositionOnBoard } from "../../boards/studio/composition";
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
@@ -108,17 +108,21 @@ export const canvasLink = (boardId: string, frameId?: string | null): string =>
  */
 export const makePdfDesign = async (
   kit: BrandKit,
-  file: File
+  file: File,
+  options: { kind?: DeckKind; maxPages?: number } = {}
 ): Promise<{ boardId: string; frameId: string | null }> => {
-  const pages = await readPdf(await file.arrayBuffer());
+  const pages = await readPdf(await file.arrayBuffer(), options.maxPages);
   const [front] = pages;
   if (!front) {
     throw new Error("That PDF has no pages.");
   }
-  const kind = kindOfPage(front);
-  const sides = STATIONERY_SIDES[kind];
+  const kind = options.kind ?? kindOfPage(front);
+  const sides =
+    kind === "card" || kind === "letterhead" ? STATIONERY_SIDES[kind] : [];
+  const kindLabel =
+    kind === "card" || kind === "letterhead" ? KIND_LABELS[kind] : kind;
   const name =
-    file.name.replace(PDF_EXT, "").trim() || `${kit.name} ${KIND_LABELS[kind]}`;
+    file.name.replace(PDF_EXT, "").trim() || `${kit.name} ${kindLabel}`;
   const items: BoardItem[] = [];
   let x = 0;
   let first: string | null = null;

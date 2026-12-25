@@ -26,11 +26,16 @@ import { cleanNames, safeName } from "./kitNames.mjs";
 
 const LOGOS = "Logos";
 const SOUNDS = "Sounds";
+const DELIVERABLES = "Deliverables";
 /** Each synced folder, its sync record, and the biggest file it takes. */
 const PARTS = {
   [LOGOS]: { manifest: ".kit-sync.json", maxBytes: 20 * 1024 * 1024 },
   // A WAV runs to tens of megabytes.
   [SOUNDS]: { manifest: ".kit-sync-sounds.json", maxBytes: 120 * 1024 * 1024 },
+  [DELIVERABLES]: {
+    manifest: ".kit-sync-deliverables.json",
+    maxBytes: 120 * 1024 * 1024,
+  },
 };
 /** A part the page names, or an error: never a path of its own. */
 const partOf = (part) => {

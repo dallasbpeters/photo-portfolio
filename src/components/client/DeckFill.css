@@ -78,6 +78,11 @@
   grid-template-columns: repeat(4, 1fr);
   place-content: start stretch;
   width: 100%;
+  background-image: linear-gradient(
+    to top,
+    var(--board-panel),
+    var(--board-ink)
+  );
   border: solid 1px var(--border-hairline);
 }
 
