@@ -10,12 +10,17 @@ export const useFitText = (
   onFit?: (patch: Partial<BoardItem>) => void
 ) => {
   const fit = textFitOf(item);
+  // A box hugging its words both ways gets its width from the fit, so a new
+  // width is no reason to fit again. A frame open in the frame editor is
+  // drawn twice, there and on the board behind, and each view sets the words
+  // a little differently: each answered the other's width with its own, back
+  // and forth until React stopped the page (error #185).
   const signature = JSON.stringify([
     fit,
     item.body,
     item.fontSize,
     item.textStyle,
-    item.width,
+    fit === "both" ? null : item.width,
   ]);
   const fitted = useRef(signature);
   const live = useRef({ item, onFit });

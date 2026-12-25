@@ -1,9 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { BrandKit } from "../../../../../src/services/brandKitService";
 
-/** One kit's logos and sounds, each synced on its own. */
+/** One kit's logos, sounds and deliverables, each synced on its own. */
 
 const calls = vi.hoisted(() => ({
+  deliverables: vi.fn(),
   errors: [] as string[],
   logos: vi.fn(),
   sounds: vi.fn(),
@@ -15,6 +16,9 @@ vi.mock("sonner", () => ({
     error: (message: string) => calls.errors.push(message),
     success: (message: string) => calls.successes.push(message),
   },
+}));
+vi.mock("../../../../../src/boards/brand/kitSync/runDeliverablesSync", () => ({
+  runDeliverablesSync: calls.deliverables,
 }));
 vi.mock("../../../../../src/boards/brand/kitSync/runKitSync", () => ({
   folderOf: (brand: { name: string }) => brand.name,
@@ -37,6 +41,8 @@ const sync = {} as KitSyncBridge;
 beforeEach(() => {
   calls.errors = [];
   calls.successes = [];
+  calls.deliverables.mockReset();
+  calls.deliverables.mockResolvedValue([]);
   calls.logos.mockReset();
   calls.sounds.mockReset();
 });
@@ -58,4 +64,13 @@ it("says what synced when some files failed", async () => {
   await syncKit(sync, kit, null);
   expect(calls.successes).toEqual(["Added Fine"]);
   expect(calls.errors).toEqual([]);
+});
+
+it("still syncs logos and sounds when the deliverables fail", async () => {
+  calls.logos.mockResolvedValue(["Added Mark to Acme's logos"]);
+  calls.sounds.mockResolvedValue([]);
+  calls.deliverables.mockRejectedValue(new Error("Update the desktop app"));
+  await syncKit(sync, kit, "Acme");
+  expect(calls.successes).toEqual(["Added Mark to Acme's logos"]);
+  expect(calls.errors).toEqual(["Acme deliverables: Update the desktop app"]);
 });

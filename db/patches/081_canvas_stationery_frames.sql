@@ -83,7 +83,17 @@ FROM stationery
 WHERE deck.kit_id = stationery.kit_id
   AND deck.board_id = stationery.board_id
   AND deck.kind = stationery.kind
-  AND deck.frame_id IS NULL;
+  AND deck.frame_id IS NULL
+  -- The frame may already have a deck of its own: an earlier run of this
+  -- patch, or the app, made one. Leave this row as the whole-board design
+  -- rather than break brand_decks_canvas_frame_uq and fail the migration.
+  AND NOT EXISTS (
+    SELECT 1
+    FROM brand_decks AS taken
+    WHERE taken.kit_id = stationery.kit_id
+      AND taken.board_id = stationery.board_id
+      AND taken.frame_id = stationery.frame_id
+  );
 
 INSERT INTO brand_decks (kit_id, board_id, frame_id, kind, name)
 SELECT DISTINCT
