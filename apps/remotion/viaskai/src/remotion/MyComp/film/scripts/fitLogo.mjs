@@ -8,6 +8,9 @@ import { logoParts } from "./reveal.mjs";
 
 /** Where the logo the film was made with sat in its frame. */
 const FRAME = { maxX: 636.8, maxY: 175.5, minX: 6.5, minY: 12.7 };
+// Keep the animated wordmark on the kit's primary brand color, even when its
+// fitted source is an alternate logo variant with blue brackets.
+const BRAND_ACCENT = "#00ab8c";
 
 const union = (parts) => ({
   maxX: Math.max(...parts.map((p) => p.box.maxX)),
@@ -54,7 +57,7 @@ export const fitLogo = (svg) => {
         y: Y(skai.minY) - 5,
       },
     },
-    MINT: parts.mint,
+    MINT: BRAND_ACCENT,
     SKAI: parts.skai.map((p) => p.d),
     VIA: parts.via.map((p) => p.d),
   };
