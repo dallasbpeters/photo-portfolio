@@ -47,7 +47,7 @@
     "electron:dev": "electron .",
     "electron:local": "pnpm build:studio-runtime && cross-env SITE=dallas-images ELECTRON_ORIGIN=http://localhost:3000 concurrently --kill-others --names api,next,runtime,electron \"tsx watch --clear-screen=false scripts/api-dev.ts\" \"next dev\" \"pnpm dev:studio-runtime\" \"wait-on http://localhost:3000/admin && electron .\"",
     "electron:release": "node scripts/release-desktop.mjs",
-    "fix": "npx ultracite fix --claude",
+    "fix": "npx ultracite fix",
     "lint": "tsc --noEmit && tsx scripts/check-esm-imports.ts && tsx scripts/check-file-size.ts && tsx scripts/check-migrations.ts && tsx scripts/check-utilities.ts boards && tsx scripts/check-utilities.ts app && oxlint boards cms components data editor hooks lib services shaders site.ts sites app styles templates theme types.ts types",
     "lint:ui": "oxlint boards cms components data editor hooks lib services shaders site.ts sites app styles templates theme types.ts types",
     "lora:upload": "tsx scripts/upload-lora.ts",
@@ -66,7 +66,6 @@
     "shots": "vitest run --config vitest.shader.config.ts",
     "test": "node scripts/run-vitest.mjs",
     "test:watch": "vitest",
-    "ultracite": "npx ultracite fix",
     "vercel:blob:create": "vercel blob create-store",
     "vercel:env:pull": "vercel env pull .env.development.local"
   },
