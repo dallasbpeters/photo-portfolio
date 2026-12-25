@@ -2,7 +2,7 @@ import "../../../../src/index.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SWRConfig } from "swr";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { BrandLogoSelection as Selection } from "../../../../config/brandLogoSelection";
 import { commentBodyText } from "../../../../config/richComment";
@@ -67,6 +67,11 @@ const option = (id: string, more: object = {}) => ({
 
 const roots: Root[] = [];
 
+// The window keeps the size the test file before this one left it at, and the
+// full-screen review is checked against the window's edge: say which window.
+beforeAll(async () => {
+  await page.viewport(1440, 900);
+});
 afterEach(() => {
   for (const root of roots.splice(0)) {
     act(() => root.unmount());
@@ -268,14 +273,15 @@ it("lets the studio pick which logos to offer", async () => {
     },
     <BrandLogoSelectionAdmin kitId="k1" logos={logos} />
   );
-  const boxes = () => [
-    ...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
-  ];
-  await vi.waitFor(() =>
-    expect(boxes().map((box) => box.checked)).toEqual([true, false])
-  );
-  // The name is part of the label, so clicking it ticks the box.
+  // Each logo is a button that stays pressed while it is offered.
+  const offered = () =>
+    [...host.querySelectorAll(".logo-selection-admin__choice")].map((choice) =>
+      choice.getAttribute("aria-pressed")
+    );
+  await vi.waitFor(() => expect(offered()).toEqual(["true", "false"]));
+  // The name is part of the button, so clicking it offers the logo.
   await page.getByText("Logo b", { exact: true }).click();
+  await vi.waitFor(() => expect(offered()).toEqual(["true", "true"]));
   await page.getByRole("button", { name: "Save logo options" }).click();
   await vi.waitFor(() =>
     expect(brandSharingApi.saveLogoOptions).toHaveBeenCalledWith("k1", logos)
