@@ -3,15 +3,15 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { KitFolderButton } from "../../boards/brand/kitSync/KitFolderButton";
 import { uploadSound } from "../../boards/io/uploadSound";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   cleanKitSounds,
   type KitSound,
   MAX_CREDIT,
   MAX_LABEL,
   MAX_SOUNDS,
-} from "../../config/kitSound.js";
-import { AUDIO_ACCEPT } from "../../config/uploads.js";
+} from "../../config/kitSound";
+import { AUDIO_ACCEPT } from "../../config/uploads";
 import { Button } from "../ui/button";
 
 const EXTENSION = /\.[^.]+$/;

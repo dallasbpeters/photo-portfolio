@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import type { PageContentSection } from "../../config/pageSections.js";
-import type { StoryChapter } from "../../config/pageStory.js";
+import type { PageContentSection } from "../../config/pageSections";
+import type { StoryChapter } from "../../config/pageStory";
 import {
   type SectionWords,
   sectionLine,
   withWords,
   wordsOf,
-} from "../../config/sectionWords.js";
+} from "../../config/sectionWords";
 import { brandKitsApi } from "../../services/brandKitService";
 import type { usePageCanvas } from "./usePageCanvas";
 

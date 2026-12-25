@@ -1,4 +1,4 @@
-import { framerModuleUrl, framerName } from "../../config/framerComponent.js";
+import { framerModuleUrl, framerName } from "../../config/framerComponent";
 import {
   ALL_SHADERS,
   newLayerId,

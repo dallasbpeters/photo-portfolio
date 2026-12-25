@@ -1,8 +1,8 @@
 import { Download, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { useNavigate } from "@/lib/nextRouterCompat";
 import { rememberComponents } from "../../boards/components/store";
 import { cardSideOf, deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";

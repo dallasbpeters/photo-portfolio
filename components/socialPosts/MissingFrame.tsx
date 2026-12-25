@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { Link } from "@/lib/nextRouterCompat";
 import { renderFrameAt } from "../../boards/io/frameRender";
 import { kitSocialApi } from "../../services/socialPostService";
 import type { BoardItem, BoardWire } from "../../types";

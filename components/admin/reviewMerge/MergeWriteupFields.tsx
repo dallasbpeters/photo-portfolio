@@ -1,4 +1,4 @@
-import type { BrandMerge, MergeOption } from "../../../config/brandMerge.js";
+import type { BrandMerge, MergeOption } from "../../../config/brandMerge";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
 

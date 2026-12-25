@@ -1,6 +1,6 @@
 import { createContext, type RefObject, useContext, useEffect } from "react";
-import type { ConceptStep, StepEnter } from "../../config/conceptSteps.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ConceptStep, StepEnter } from "../../config/conceptSteps";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /**
  * What the step being shown asks of its elements: which one to click for the

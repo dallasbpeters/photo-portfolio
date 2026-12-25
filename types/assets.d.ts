@@ -28,6 +28,11 @@ declare module "*.wasm?url" {
   export default url;
 }
 
+declare module "*.wasm" {
+  const url: string;
+  export default url;
+}
+
 declare module "@fontsource/*" {
   const stylesheet: string;
   export default stylesheet;

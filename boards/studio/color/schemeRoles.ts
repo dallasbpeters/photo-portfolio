@@ -1,5 +1,5 @@
-import type { PaletteEntry } from "../../../config/brandKit.js";
-import { paletteIds } from "../../../config/paletteBinding.js";
+import type { PaletteEntry } from "../../../config/brandKit";
+import { paletteIds } from "../../../config/paletteBinding";
 
 import { keepPaletteNames } from "./keepPaletteNames";
 

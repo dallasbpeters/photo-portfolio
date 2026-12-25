@@ -15,7 +15,7 @@ import {
   type NodeRole,
   nodePortsOf,
   nodeRoleOf,
-} from "../../../config/componentNodes.js";
+} from "../../../config/componentNodes";
 import type { BoardItem } from "../../../types";
 import { useKitCanvasComponents } from "../ReviewCanvasComponents";
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import type { TypeScale } from "../../config/typeScale.js";
+import type { TypeScale } from "../../config/typeScale";
 import type { BoardItem } from "../../types";
 import type { StudioComposition } from "../studio/composition";
 import { recipeOf, type StudioRecipe } from "../studio/types";

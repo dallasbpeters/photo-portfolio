@@ -1,22 +1,22 @@
 import type { CSSProperties, ReactNode } from "react";
-import { groupDisclosure, initialState } from "../../config/componentStates.js";
-import { flexSize } from "../../config/conceptFlex.js";
-import { gridItemStyle } from "../../config/conceptGridItem.js";
+import { groupDisclosure, initialState } from "../../config/componentStates";
+import { flexSize } from "../../config/conceptFlex";
+import { gridItemStyle } from "../../config/conceptGridItem";
 import {
   type ConceptSlot,
   type ConceptSlotName,
   type ConceptSlots,
   LAYOUT_SLOTS,
   SLOT_DEFAULTS,
-} from "../../config/conceptSlots.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptSlots";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import {
   gridColumns,
   gridRows,
   SLOT_JUSTIFY_CSS,
   slotGap,
   slotPadding,
-} from "../../config/slotLayout.js";
+} from "../../config/slotLayout";
 import { CollapsibleCardRow } from "./CollapsibleCardRow";
 import { ComponentStateView } from "./ComponentStateView";
 import "./ConceptSlotsView.css";

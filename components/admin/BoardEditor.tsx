@@ -1,7 +1,7 @@
 import { AnimatePresence } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate } from "@/lib/nextRouterCompat";
 import { OwnerAgentPanel } from "../../boards/agent/OwnerAgentPanel";
 import { BoardCanvas } from "../../boards/BoardCanvas";
 import { BoardProviders } from "../../boards/BoardProviders";
@@ -32,10 +32,7 @@ import { InsertPalette } from "../../boards/panels/InsertPalette";
 import type { ShaderConfig } from "../../boards/shaders/shaderConfig";
 import { BoardImagesContext } from "../../boards/studio/imageShelf";
 import { SvgEditorHost } from "../../boards/svgEditor/SvgEditorHost";
-import {
-  DEFAULT_IMAGE_HEIGHT,
-  DEFAULT_IMAGE_WIDTH,
-} from "../../config/canvas.js";
+import { DEFAULT_IMAGE_HEIGHT, DEFAULT_IMAGE_WIDTH } from "../../config/canvas";
 import type { BoardComment } from "../../services/comments";
 import type {
   Board,

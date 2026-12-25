@@ -1,18 +1,18 @@
-import type { BrandKitDoc, PaletteEntry, TypefaceEntry } from "./brandKit.js";
-import { styleLines } from "./conceptStyleFacts.js";
+import type { BrandKitDoc, PaletteEntry, TypefaceEntry } from "./brandKit";
+import { styleLines } from "./conceptStyleFacts";
 import {
   scaleLayout,
   scaleProse,
   scaleSpacing,
   scaleTypographyLines,
-} from "./designMdScale.js";
+} from "./designMdScale";
 import {
   layoutSection,
   scannedComponentLines,
   scanTokens,
   shapesSection,
-} from "./designMdScan.js";
-import { parseFontRef } from "./fontRef.js";
+} from "./designMdScan";
+import { parseFontRef } from "./fontRef";
 
 /**
  * A brand kit as a DESIGN.md: the open format (google-labs-code/design.md)

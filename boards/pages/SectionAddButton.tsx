@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { PageContentSection } from "../../config/pageSections.js";
+import type { PageContentSection } from "../../config/pageSections";
 import { sectionTiles } from "./sectionInsert";
 import { sectionNode } from "./sectionSelection";
 

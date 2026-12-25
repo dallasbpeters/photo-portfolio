@@ -1,5 +1,5 @@
-import type { BoardItem } from "../../types.js";
-import { maskOf } from "../drawing/mask.js";
+import type { BoardItem } from "../../types";
+import { maskOf } from "../drawing/mask";
 import { currentImageUrl } from "../itemOutput";
 
 /**

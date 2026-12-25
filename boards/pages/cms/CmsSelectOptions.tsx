@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useState } from "react";
-import type { CmsField } from "../../../config/cmsModel.js";
+import type { CmsField } from "../../../config/cmsModel";
 import { splitOptions } from "./CmsSelectField";
 
 /**

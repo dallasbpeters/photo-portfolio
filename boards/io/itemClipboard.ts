@@ -1,5 +1,5 @@
-import { rehome } from "../../config/frameMembership.js";
-import { containedBy } from "../../config/graph.js";
+import { rehome } from "../../config/frameMembership";
+import { containedBy } from "../../config/graph";
 import type { BoardItem, BoardWire } from "../../types";
 import { copyOfFrames } from "./copyToBoard";
 

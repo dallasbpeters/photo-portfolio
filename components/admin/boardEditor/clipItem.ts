@@ -1,5 +1,5 @@
 import { newItemId } from "../../../boards/io/newItemId";
-import { DEFAULT_IMAGE_WIDTH } from "../../../config/canvas.js";
+import { DEFAULT_IMAGE_WIDTH } from "../../../config/canvas";
 import type { BoardItem } from "../../../types";
 import { BLANK_ITEM } from "./placement";
 

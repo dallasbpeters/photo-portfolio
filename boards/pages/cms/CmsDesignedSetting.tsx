@@ -1,13 +1,13 @@
 import {
   CARD_SETTING_CHOICES,
   cardSettingValue,
-} from "../../../config/cardSettingValue.js";
+} from "../../../config/cardSettingValue";
 import {
   CARD_SETTINGS,
   type CardSettingKey,
-} from "../../../config/cmsCardSettings.js";
-import type { CmsValue } from "../../../config/cmsModel.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+} from "../../../config/cmsCardSettings";
+import type { CmsValue } from "../../../config/cmsModel";
+import type { ReviewConceptElement } from "../../../config/reviewConcept";
 import { ColorWell } from "../../ColorWell";
 import { PageField, PageNumber, PageSelect } from "../PageFields";
 

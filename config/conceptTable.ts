@@ -1,17 +1,13 @@
-import { isConceptPaint } from "./conceptColor.js";
+import { isConceptPaint } from "./conceptColor";
 import {
   type ConceptIconSvg,
   cleanIconSvg,
   conceptIconName,
-} from "./conceptIcon.js";
-import { cleanIcon } from "./conceptKinds.js";
-import { type ConceptShadow, cleanShadow } from "./conceptShadow.js";
-import {
-  cleanCells,
-  type TableCellStyle,
-  withoutRow,
-} from "./tableCellStyles.js";
-import { type CellIcons, cleanItemIcons } from "./tableItemIcons.js";
+} from "./conceptIcon";
+import { cleanIcon } from "./conceptKinds";
+import { type ConceptShadow, cleanShadow } from "./conceptShadow";
+import { cleanCells, type TableCellStyle, withoutRow } from "./tableCellStyles";
+import { type CellIcons, cleanItemIcons } from "./tableItemIcons";
 
 /**
  * A concept table: typed columns, and rows of cell text.
@@ -67,7 +63,7 @@ export interface ConceptCellLook extends ReturnType<typeof cleanIcon> {
   textAlign?: "left" | "center" | "right";
 }
 
-export type { CellIcons } from "./tableItemIcons.js";
+export type { CellIcons } from "./tableItemIcons";
 
 export interface ConceptTableColumn {
   /** Button columns: filled with the color, or outlined in it. */

@@ -1,5 +1,5 @@
 import axeUrl from "axe-core/axe.min.js?url";
-import type { ComponentPreview } from "../../config/componentPreview.js";
+import type { ComponentPreview } from "../../config/componentPreview";
 import type { ContrastFailure } from "../../lib/contrastFix";
 
 /**

@@ -1,14 +1,11 @@
 import { useState } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { cellLookOf } from "../../config/conceptStyle.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { cellLookOf } from "../../config/conceptStyle";
 import {
   type ConceptTableColumn,
   cellStyleKinds,
-} from "../../config/conceptTable.js";
-import {
-  cellColumn,
-  type TableCellStyle,
-} from "../../config/tableCellStyles.js";
+} from "../../config/conceptTable";
+import { cellColumn, type TableCellStyle } from "../../config/tableCellStyles";
 import { Button } from "../ui/button";
 import { ConceptField, ConceptSelect } from "./ConceptControls";
 import { ConceptTableCellStyleFields } from "./ConceptTableCellStyleFields";

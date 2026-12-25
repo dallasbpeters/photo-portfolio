@@ -1,8 +1,5 @@
-import {
-  BROWSER_NODE_SIZE,
-  browserConfigOf,
-} from "../../config/nodes/browser.js";
-import type { ReviewScreen } from "../../config/review.js";
+import { BROWSER_NODE_SIZE, browserConfigOf } from "../../config/nodes/browser";
+import type { ReviewScreen } from "../../config/review";
 import { boardsApi } from "../../services/portfolioService";
 import type { ReviewRecord } from "../../services/reviewService";
 import type { Board, BoardItem } from "../../types";

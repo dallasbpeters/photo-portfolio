@@ -4,7 +4,7 @@ import {
   type ScannedStyle,
   type SiteScan,
   spacingScale,
-} from "./siteScan.js";
+} from "./siteScan";
 
 /**
  * The parts of a DESIGN.md that come from scanning the brand's website: the

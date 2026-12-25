@@ -1,5 +1,5 @@
-import type { ConceptStyleProp } from "./conceptStyle.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import type { ConceptStyleProp } from "./conceptStyle";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /**
  * What a copy of a kit component may always set for itself, whatever its

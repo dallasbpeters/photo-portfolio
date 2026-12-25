@@ -1,5 +1,5 @@
 import paper from "paper";
-import { parseFontRef } from "../../config/fontRef.js";
+import { parseFontRef } from "../../config/fontRef";
 import { loadFontRefReady } from "../../theme/remoteFonts";
 import { installEffectsPreview, writeFilters } from "./effects";
 import { adoptLetterSpacing, installLetterSpacing } from "./letterSpacing";

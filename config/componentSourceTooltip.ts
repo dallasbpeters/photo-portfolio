@@ -1,8 +1,8 @@
-import type { ComponentSource } from "./componentSource.js";
-import { escapeJsx } from "./componentSourceParts.js";
-import { conceptFontStack } from "./conceptFont.js";
-import { shadowCss } from "./conceptShadow.js";
-import type { ConceptTooltip } from "./conceptTooltip.js";
+import type { ComponentSource } from "./componentSource";
+import { escapeJsx } from "./componentSourceParts";
+import { conceptFontStack } from "./conceptFont";
+import { shadowCss } from "./conceptShadow";
+import type { ConceptTooltip } from "./conceptTooltip";
 
 /** Include an attached tooltip in copied React and CSS, as well as the preview. */
 export const withTooltipSource = (

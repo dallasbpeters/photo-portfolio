@@ -1,5 +1,5 @@
-import type { BrowserViewport } from "../config/nodes/browser.js";
-import type { ReviewImage } from "../config/review.js";
+import type { BrowserViewport } from "../config/nodes/browser";
+import type { ReviewImage } from "../config/review";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
 /**

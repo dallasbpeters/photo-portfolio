@@ -1,7 +1,7 @@
 import { kindLabel } from "../../components/admin/ConceptControls";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { ContentOnly } from "../../components/admin/stackPanel";
-import { layerText } from "../../config/conceptKinds.js";
+import { layerText } from "../../config/conceptKinds";
 import { CmsLayerFields } from "./cms/CmsLayerFields";
 import { PageSelectedHead } from "./PageSelectedHead";
 import { PageLinkFields } from "./PageSiteFields";

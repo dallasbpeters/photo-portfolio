@@ -1,4 +1,4 @@
-import type { CollectionSort } from "../config/collectionSort.js";
+import type { CollectionSort } from "../config/collectionSort";
 import type { Collection, CollectionItem, Element } from "../types";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 

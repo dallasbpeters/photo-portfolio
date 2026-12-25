@@ -23,10 +23,10 @@ import {
   StretchHorizontal,
   StretchVertical,
 } from "lucide-react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { GridPlacement } from "../../config/conceptGridItem.js";
-import { type ConceptSlot, SLOT_DEFAULTS } from "../../config/conceptSlots.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { GridPlacement } from "../../config/conceptGridItem";
+import { type ConceptSlot, SLOT_DEFAULTS } from "../../config/conceptSlots";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { PageStyleLook } from "./PageStyleLook";
 import {
   bumpKey,

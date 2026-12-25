@@ -1,12 +1,12 @@
-import type { BrandKitDoc } from "./brandKit.js";
-import { createConceptElement } from "./conceptDefaults.js";
-import type { ConceptSlot } from "./conceptSlots.js";
-import { DEFAULT_SECTION_LAYOUT } from "./pageSectionStyle.js";
-import type { PageContentSection } from "./pageSections.js";
+import type { BrandKitDoc } from "./brandKit";
+import { createConceptElement } from "./conceptDefaults";
+import type { ConceptSlot } from "./conceptSlots";
+import { DEFAULT_SECTION_LAYOUT } from "./pageSectionStyle";
+import type { PageContentSection } from "./pageSections";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept.js";
+} from "./reviewConcept";
 
 /**
  * The parts the section designs (sectionDesigns.ts) are built from: type set

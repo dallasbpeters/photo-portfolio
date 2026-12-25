@@ -2,9 +2,9 @@ import {
   type BindOptions,
   bindPage,
   type CmsContent,
-} from "../../../config/cmsBinding.js";
-import { hasCmsLinks } from "../../../config/cmsLinks.js";
-import type { PageDesign } from "../../../config/pageDesign.js";
+} from "../../../config/cmsBinding";
+import { hasCmsLinks } from "../../../config/cmsLinks";
+import type { PageDesign } from "../../../config/pageDesign";
 import { useSiteCms } from "./SiteCms";
 
 /**

@@ -3,7 +3,7 @@ import {
   MAX_INSTRUCTION,
   MAX_SKILL_NAME,
   type SkillOutput,
-} from "./assetSkills.js";
+} from "./assetSkills";
 
 /**
  * A skill brought in from GitHub: a SKILL.md, as the skills that agents share

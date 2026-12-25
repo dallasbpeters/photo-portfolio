@@ -1,17 +1,17 @@
-import { mapChildren } from "./conceptSlots.js";
-import { stepsOf, withStep } from "./conceptSteps.js";
-import type { FramerValue } from "./framerComponent.js";
-import type { PageDesign } from "./pageDesign.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
-import type { SanitySource } from "./sanityCms.js";
+import { mapChildren } from "./conceptSlots";
+import { stepsOf, withStep } from "./conceptSteps";
+import type { FramerValue } from "./framerComponent";
+import type { PageDesign } from "./pageDesign";
+import type { ReviewConceptElement } from "./reviewConcept";
+import type { SanitySource } from "./sanityCms";
 import {
   applyElementDoc,
   applyStageDocs,
   mapStageElements,
-} from "./sanityElements.js";
-import type { SanityComponent, SitePageDoc } from "./sanityPage.js";
-import { builderValueOf } from "./sanityProps.js";
-import { sectionHref } from "./sectionHref.js";
+} from "./sanityElements";
+import type { SanityComponent, SitePageDoc } from "./sanityPage";
+import { builderValueOf } from "./sanityProps";
+import { sectionHref } from "./sectionHref";
 
 /**
  * Sanity to builder: a page's `sitePage` document (sanityPage.ts) written

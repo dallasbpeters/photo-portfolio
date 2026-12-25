@@ -1,9 +1,9 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { kindLabel } from "../../components/admin/ConceptControls";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { createConceptElement } from "../../config/conceptDefaults.js";
-import { type ConceptStyle, fromStyle } from "../../config/conceptStyle.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { createConceptElement } from "../../config/conceptDefaults";
+import { type ConceptStyle, fromStyle } from "../../config/conceptStyle";
 import { libraryDrag } from "./pageLibraryDrag";
 
 /**

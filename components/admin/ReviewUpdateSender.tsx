@@ -1,7 +1,7 @@
 import { Send } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { isEmptyUpdate, reviewUpdate } from "../../config/reviewUpdate.js";
+import { isEmptyUpdate, reviewUpdate } from "../../config/reviewUpdate";
 import { type ReviewRecord, reviewsApi } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";

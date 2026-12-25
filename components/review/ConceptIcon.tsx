@@ -6,9 +6,9 @@ import {
   type ConceptIconSvg,
   conceptIconName,
   iconStrokeWidth,
-} from "../../config/conceptIcon.js";
-import { iconSizeOf } from "../../config/conceptKinds.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptIcon";
+import { iconSizeOf } from "../../config/conceptKinds";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { ConceptWords } from "./ConceptWords";
 
 /**

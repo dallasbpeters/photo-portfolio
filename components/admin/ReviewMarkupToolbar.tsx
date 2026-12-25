@@ -11,8 +11,8 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
-import type { MarkKind } from "../../config/review.js";
-import { Button } from "../ui/button.js";
+import type { MarkKind } from "../../config/review";
+import { Button } from "../ui/button";
 
 /** What a click or drag on the screenshot does. */
 export type ReviewTool = "pin" | "select" | "erase" | MarkKind;

@@ -7,7 +7,7 @@ import {
   framerModuleUrl,
   framerScope,
   isStageMenu,
-} from "../../config/framerComponent.js";
+} from "../../config/framerComponent";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ControlField } from "./FramerControlField";
 import { FramerBrandContext } from "./FramerImageField";

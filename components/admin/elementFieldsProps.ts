@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptStyle } from "../../config/conceptStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptStyle } from "../../config/conceptStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /** ReviewConceptElementFields' props: one element's fields, and its actions. */
 export interface ElementFieldsProps {

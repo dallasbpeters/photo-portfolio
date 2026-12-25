@@ -12,7 +12,7 @@ import {
   type ProposalDoc,
   type ProposalSection,
   type RichText,
-} from "../../config/proposal.js";
+} from "../../config/proposal";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import {
   type ProposalRecord,

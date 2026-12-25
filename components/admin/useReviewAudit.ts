@@ -5,19 +5,19 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { newItemId } from "../../config/proposal.js";
-import { DEFAULT_REVIEW_DOC, type ReviewScreen } from "../../config/review.js";
+import { useNavigate } from "@/lib/nextRouterCompat";
+import { newItemId } from "../../config/proposal";
+import { DEFAULT_REVIEW_DOC, type ReviewScreen } from "../../config/review";
 import {
   mergeAudit,
   mergeFlowAudit,
   type UxAudit,
-} from "../../config/reviewAudit.js";
-import { gapBrief } from "../../config/reviewBrief.js";
-import { mergeChecks, type ReferenceCheck } from "../../config/reviewChecks.js";
-import { withoutAudit } from "../../config/reviewRedo.js";
-import { AUDIT_TOPICS, type AuditTopic } from "../../config/reviewTopics.js";
+} from "../../config/reviewAudit";
+import { gapBrief } from "../../config/reviewBrief";
+import { mergeChecks, type ReferenceCheck } from "../../config/reviewChecks";
+import { withoutAudit } from "../../config/reviewRedo";
+import { AUDIT_TOPICS, type AuditTopic } from "../../config/reviewTopics";
 import { type ReviewRecord, reviewsApi } from "../../services/reviewService";
 import { useConfirm } from "./ConfirmProvider";
 

@@ -1,7 +1,7 @@
-import { portfolioService } from "../../services/portfolioService.js";
-import type { BoardItem } from "../../types.js";
-import { maskOf, naturalSizeOf, rasterizeMask } from "../drawing/mask.js";
-import { imageOf } from "./itemContext.js";
+import { portfolioService } from "../../services/portfolioService";
+import type { BoardItem } from "../../types";
+import { maskOf, naturalSizeOf, rasterizeMask } from "../drawing/mask";
+import { imageOf } from "./itemContext";
 
 /**
  * The painted mask, as a bitmap a generator can fetch.

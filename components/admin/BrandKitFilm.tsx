@@ -2,8 +2,8 @@ import { Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { uploadClip } from "../../boards/io/uploadClip";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { VIDEO_UPLOAD_TYPES } from "../../config/uploads.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { VIDEO_UPLOAD_TYPES } from "../../config/uploads";
 import { Button } from "../ui/button";
 import { BrandKitFilmRender } from "./BrandKitFilmRender";
 

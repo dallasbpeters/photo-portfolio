@@ -9,8 +9,8 @@
  * api/_lib/reviewAccess.ts), so the designer's save can't wipe a client's
  * comment and a client's comment can't reach into the designer's notes.
  */
-import { newItemId } from "./proposal.js";
-import { cleanMark, type ReviewMark } from "./review.js";
+import { newItemId } from "./proposal";
+import { cleanMark, type ReviewMark } from "./review";
 
 export interface ReviewFeedback {
   author: string;

@@ -1,4 +1,4 @@
-import type { ProposalDoc, ProposalStatus } from "../config/proposal.js";
+import type { ProposalDoc, ProposalStatus } from "../config/proposal";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
 /**

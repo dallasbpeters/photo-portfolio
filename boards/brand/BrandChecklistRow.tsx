@@ -14,11 +14,8 @@ import {
   isDeliverablePart,
   KIT_PARTS,
   type KitPart,
-} from "../../config/checklistSources.js";
-import type {
-  AlignedItem,
-  ItemStatus,
-} from "../../config/proposalChecklist.js";
+} from "../../config/checklistSources";
+import type { AlignedItem, ItemStatus } from "../../config/proposalChecklist";
 
 /** A frame on the board in view, as the checklist names it. */
 export interface ChecklistFrame {

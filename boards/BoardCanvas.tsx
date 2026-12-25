@@ -1,8 +1,8 @@
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../config/canvas.js";
-import { findOutputPort, withWire } from "../config/graph.js";
-import type { PortType } from "../config/nodeTypes.js";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../config/canvas";
+import { findOutputPort, withWire } from "../config/graph";
+import type { PortType } from "../config/nodeTypes";
 import type { BoardComment } from "../services/comments";
 import type { BoardItem, BoardWire, CopyTarget } from "../types";
 import { reportSelection } from "./agent/reportSelection";

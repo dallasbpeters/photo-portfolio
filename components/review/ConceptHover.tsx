@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { shadowCss } from "../../config/conceptShadow.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { shadowCss } from "../../config/conceptShadow";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import "./ConceptHover.css";
 
 /**

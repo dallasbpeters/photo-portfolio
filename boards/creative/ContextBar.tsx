@@ -41,7 +41,7 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../config/canvas";
-import { browserConfigOf } from "../../config/nodes/browser.js";
+import { browserConfigOf } from "../../config/nodes/browser";
 import {
   normalizeTextStyle,
   type TextStyle,

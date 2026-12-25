@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import PauseIcon from "@hugeicons-pro/core-stroke-standard/PauseIcon";
 import PlayIcon from "@hugeicons-pro/core-stroke-standard/PlayIcon";
-import { clipUrlOf } from "../config/nodes/clip.js";
+import { clipUrlOf } from "../config/nodes/clip";
 import type { BoardItem } from "../types";
 import { setAutoplay, useAutoplay } from "./autoplayPref";
 import { isVideoUrl } from "./io/isVideo";

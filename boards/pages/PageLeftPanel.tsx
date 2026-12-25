@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { interactionsFor } from "../../config/componentInteractions.js";
-import { MAX_CONCEPT_ELEMENTS } from "../../config/reviewConcept.js";
+import { interactionsFor } from "../../config/componentInteractions";
+import { MAX_CONCEPT_ELEMENTS } from "../../config/reviewConcept";
 import { CmsPanel } from "./cms/CmsPanel";
 import { useSiteCms } from "./cms/SiteCms";
 import { PageInsertPanel } from "./PageInsertPanel";

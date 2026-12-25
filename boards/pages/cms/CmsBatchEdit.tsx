@@ -1,11 +1,11 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { BrandKitDoc } from "../../../config/brandKit.js";
+import type { BrandKitDoc } from "../../../config/brandKit";
 import type {
   CmsCollection,
   CmsItem,
   CmsValue,
-} from "../../../config/cmsModel.js";
+} from "../../../config/cmsModel";
 import { FieldInput } from "./CmsItemForm";
 import type { SiteCmsValue } from "./SiteCms";
 

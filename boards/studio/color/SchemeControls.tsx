@@ -5,7 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MAX_PALETTE } from "../../../config/brandKit.js";
+import { MAX_PALETTE } from "../../../config/brandKit";
 import {
   HUE_MODES,
   MODELS,

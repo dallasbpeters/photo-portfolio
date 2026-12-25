@@ -1,7 +1,7 @@
-import type { BreakpointStyle } from "./pageBreakpointStyle.js";
-import type { PageBox, PageDesign } from "./pageDesign.js";
-import type { FrameGrid } from "./pageFrameGrid.js";
-import type { BreakpointOverride, NarrowBreakpoint } from "./pageRoute.js";
+import type { BreakpointStyle } from "./pageBreakpointStyle";
+import type { PageBox, PageDesign } from "./pageDesign";
+import type { FrameGrid } from "./pageFrameGrid";
+import type { BreakpointOverride, NarrowBreakpoint } from "./pageRoute";
 
 /**
  * Edits to a tablet or phone layout. Each one keeps only what differs from

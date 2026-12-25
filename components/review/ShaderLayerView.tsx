@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { PageSectionShader } from "../../boards/pages/PageSectionShader";
 import { fontStyle } from "../../boards/pages/sectionFontStyle";
 import { ShaderView } from "../../boards/shaders/ShaderView";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { SiteMarkupContext } from "./siteStates";
 
 export function ShaderLayerView({

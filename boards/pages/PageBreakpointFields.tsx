@@ -1,9 +1,9 @@
-import { isHiddenAt, isPlacedAt } from "../../config/pageBreakpointEdit.js";
+import { isHiddenAt, isPlacedAt } from "../../config/pageBreakpointEdit";
 import {
   type ElementKey,
   overriddenKeys,
   type StackKey,
-} from "../../config/pageBreakpointStyle.js";
+} from "../../config/pageBreakpointStyle";
 import { PageNumber } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";

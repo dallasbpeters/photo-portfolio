@@ -9,20 +9,20 @@ import {
   StackEditedElsewhere,
   WordsEditedElsewhere,
 } from "../../components/admin/stackPanel";
-import { type ConceptSlot, everyElement } from "../../config/conceptSlots.js";
+import { type ConceptSlot, everyElement } from "../../config/conceptSlots";
 import {
   type ConceptStyle,
   linkStyle,
   withOverrides,
-} from "../../config/conceptStyle.js";
-import type { PageContentSection } from "../../config/pageSections.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptStyle";
+import type { PageContentSection } from "../../config/pageSections";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import {
   findSectionElement,
   findSectionParent,
   mapSectionElements,
   patchSectionElement,
-} from "../../config/sectionElements.js";
+} from "../../config/sectionElements";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { useBuilderMode } from "./builderMode";
 import { CmsSectionFields } from "./cms/CmsLayerFields";

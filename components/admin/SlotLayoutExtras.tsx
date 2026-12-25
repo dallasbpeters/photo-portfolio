@@ -4,7 +4,7 @@ import {
   cleanColumnWidths,
   SLOT_DEFAULTS,
   SLOT_LIMITS,
-} from "../../config/conceptSlots.js";
+} from "../../config/conceptSlots";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { ConceptField, NumberField } from "./ConceptControls";

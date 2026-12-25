@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { TypefaceEntry } from "../../config/brandKit.js";
-import { isFontFamilyName } from "../../config/fontRef.js";
+import type { TypefaceEntry } from "../../config/brandKit";
+import { isFontFamilyName } from "../../config/fontRef";
 import {
   FONT_ACCEPT,
   FONT_REFUSAL,
@@ -10,7 +10,7 @@ import {
   guessFamily,
   MAX_FONT_BYTES,
   MAX_FONT_FILES,
-} from "../../config/fontUpload.js";
+} from "../../config/fontUpload";
 import {
   type FontFileDraft,
   uploadFontFamily,

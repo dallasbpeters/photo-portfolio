@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptStyleProp } from "../../config/conceptStyle.js";
-import { BODY_WORDS } from "../../config/conceptWords.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptStyleProp } from "../../config/conceptStyle";
+import { BODY_WORDS } from "../../config/conceptWords";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import {
   ConceptField,
   ConceptGroup,

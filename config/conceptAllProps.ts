@@ -1,4 +1,4 @@
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /**
  * Kinds drawn whole, with no words or box to set: a layer with no kit style

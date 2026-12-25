@@ -1,4 +1,4 @@
-import { TIKTOK_PRIVACY, type TikTokPrivacy } from "../../config/socialPost.js";
+import { TIKTOK_PRIVACY, type TikTokPrivacy } from "../../config/socialPost";
 import { Checkbox } from "../ui/checkbox";
 import {
   Select,

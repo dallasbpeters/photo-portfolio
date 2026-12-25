@@ -1,15 +1,12 @@
-import { cleanTriggers, type StateTrigger } from "./componentTriggers.js";
-import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
-import { PANEL_CHEVRON } from "./conceptIcon.js";
-import { bounded } from "./conceptValues.js";
-import {
-  cleanInteractions,
-  type PageInteractions,
-} from "./pageInteractions.js";
+import { cleanTriggers, type StateTrigger } from "./componentTriggers";
+import { type ConceptFlex, cleanFlex } from "./conceptFlex";
+import { PANEL_CHEVRON } from "./conceptIcon";
+import { bounded } from "./conceptValues";
+import { cleanInteractions, type PageInteractions } from "./pageInteractions";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept.js";
+} from "./reviewConcept";
 
 /**
  * Slots: the places inside a card or panel that hold other elements. Each

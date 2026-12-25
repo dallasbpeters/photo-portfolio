@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import {
+  fieldKey,
+  visitorFields,
+} from "../../app/spa-pages/boardEdit/visitorFields";
 import { rememberComponents } from "../../boards/components/store";
 import { deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
@@ -12,10 +16,6 @@ import {
 } from "../../config/clientBrand";
 import { withAllTextOpen } from "../../config/visitorText";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
-import {
-  fieldKey,
-  visitorFields,
-} from "../../spa-pages/boardEdit/visitorFields";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

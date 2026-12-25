@@ -1,12 +1,12 @@
 import { Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { BrandKitDoc } from "../../../config/brandKit.js";
+import type { BrandKitDoc } from "../../../config/brandKit";
 import {
   MAX_SHOT_PROMPT,
   type PostShot,
   SHOT_SECONDS,
   type ShotSeconds,
-} from "../../../config/postShots.js";
+} from "../../../config/postShots";
 import type { AiModel, BoardItem } from "../../../types";
 import { Button } from "../../ui/button";
 import {

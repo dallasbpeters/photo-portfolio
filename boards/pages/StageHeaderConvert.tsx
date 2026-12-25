@@ -1,8 +1,8 @@
 import { toast } from "sonner";
-import { stepsOf, withStep } from "../../config/conceptSteps.js";
-import type { FramerComponent } from "../../config/framerComponent.js";
-import type { PageDesign } from "../../config/pageDesign.js";
-import type { PageContentSection } from "../../config/pageSections.js";
+import { stepsOf, withStep } from "../../config/conceptSteps";
+import type { FramerComponent } from "../../config/framerComponent";
+import type { PageDesign } from "../../config/pageDesign";
+import type { PageContentSection } from "../../config/pageSections";
 
 /**
  * The page with a Framer Stage Menu layer turned into its Stage header

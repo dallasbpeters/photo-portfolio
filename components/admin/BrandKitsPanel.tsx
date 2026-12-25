@@ -4,7 +4,7 @@ import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
 import { Fragment, useCallback, useState } from "react";
 import { toast } from "sonner";
 import { KitSyncSettingsPanel } from "../../boards/brand/kitSync/KitSyncSettingsPanel";
-import { EMPTY_KIT, MAX_KIT_NAME } from "../../config/brandKit.js";
+import { EMPTY_KIT, MAX_KIT_NAME } from "../../config/brandKit";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { type BrandKit, brandKitsApi } from "../../services/brandKitService";
 import { Button } from "../ui/button";

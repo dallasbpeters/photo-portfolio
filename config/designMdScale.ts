@@ -1,4 +1,4 @@
-import type { TypeScale, TypeStyle } from "./typeScale.js";
+import type { TypeScale, TypeStyle } from "./typeScale";
 
 /**
  * The parts of a DESIGN.md that come from the kit's own type and spacing

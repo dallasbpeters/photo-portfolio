@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import type { PageRoute } from "../../config/pageRoute.js";
+import { livePath } from "../../app/spa-pages/LiveSitePage";
+import type { PageRoute } from "../../config/pageRoute";
 import { liveSiteApi } from "../../services/liveSiteService";
-import { livePath } from "../../spa-pages/LiveSitePage";
 import { useCmsBoardId } from "./cms/SiteCms";
 import { PageField, PageSelect } from "./PageFields";
 

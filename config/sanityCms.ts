@@ -1,4 +1,4 @@
-import type { CmsContent } from "./cmsBinding.js";
+import type { CmsContent } from "./cmsBinding";
 import {
   type CmsCollection,
   type CmsField,
@@ -7,8 +7,8 @@ import {
   cleanItem,
   fieldIdOf,
   MAX_FIELDS,
-} from "./cmsModel.js";
-import { slugify } from "./pageRoute.js";
+} from "./cmsModel";
+import { slugify } from "./pageRoute";
 
 /**
  * Sanity as a source for the site's CMS. Each Sanity document type becomes a

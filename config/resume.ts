@@ -12,7 +12,7 @@
  * changed, and "Reset to theme" is only a matter of dropping the changes.
  */
 
-import { isHexColor } from "./theme.js";
+import { isHexColor } from "./theme";
 
 export type ResumeLayout =
   | "single"

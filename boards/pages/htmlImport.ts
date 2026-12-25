@@ -1,13 +1,13 @@
-import { createConceptElement } from "../../config/conceptDefaults.js";
-import type { ConceptSlot } from "../../config/conceptSlots.js";
-import { stepsOf, withStep } from "../../config/conceptSteps.js";
-import { type LayerClip, pasteLayers } from "../../config/pageClipboard.js";
-import type { PageDesign } from "../../config/pageDesign.js";
-import type { PageContentSection } from "../../config/pageSections.js";
+import { createConceptElement } from "../../config/conceptDefaults";
+import type { ConceptSlot } from "../../config/conceptSlots";
+import { stepsOf, withStep } from "../../config/conceptSteps";
+import { type LayerClip, pasteLayers } from "../../config/pageClipboard";
+import type { PageDesign } from "../../config/pageDesign";
+import type { PageContentSection } from "../../config/pageSections";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { isSectionBox, sectionOf } from "./htmlSection";
 import { align, family, hex, justify, px, weight } from "./htmlStyle";
 import {

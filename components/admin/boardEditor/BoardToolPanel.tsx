@@ -25,7 +25,7 @@ import { BrandDock } from "../../../boards/panels/BrandDock";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
 import { openStudio } from "../../../boards/studio/studioEvents";
 import { NewSvgButton } from "../../../boards/svgEditor/NewSvgButton";
-import type { NodeTypeId } from "../../../config/nodeTypes.js";
+import type { NodeTypeId } from "../../../config/nodeTypes";
 import { Button } from "../../ui/button";
 import { Tooltip } from "../../ui/tooltip";
 import type { ExternalImage, InsertTab } from "../BoardInsertPanel";

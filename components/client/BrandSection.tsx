@@ -1,7 +1,7 @@
 import { Download } from "lucide-react";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { Link } from "@/lib/nextRouterCompat";
 import { parseFontRef } from "../../config/fontRef";
 import type { BrandKit } from "../../services/brandKitService";
 import { loadFontRef } from "../../theme/remoteFonts";

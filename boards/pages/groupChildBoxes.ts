@@ -1,10 +1,6 @@
-import {
-  boxOf,
-  type PageBox,
-  type PageDesign,
-} from "../../config/pageDesign.js";
-import { gridCells } from "../../config/pageFrameGrid.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { boxOf, type PageBox, type PageDesign } from "../../config/pageDesign";
+import { gridCells } from "../../config/pageFrameGrid";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /** Convert the rendered flex/grid children back to free-placement frame coordinates. */
 function groupChildBoxes(group: ReviewConceptElement, width: number) {

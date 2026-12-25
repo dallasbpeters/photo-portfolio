@@ -1,10 +1,10 @@
-import type { FramerValue } from "./framerComponent.js";
+import type { FramerValue } from "./framerComponent";
 import {
   DEFAULT_HERO_LAYOUT,
   DEFAULT_SECTION_LAYOUT,
-} from "./pageSectionStyle.js";
-import type { PageContentSection } from "./pageSections.js";
-import type { SectionFont } from "./sectionFont.js";
+} from "./pageSectionStyle";
+import type { PageContentSection } from "./pageSections";
+import type { SectionFont } from "./sectionFont";
 
 /**
  * The page's section style, set once for every section: the words' width,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { resolveSite } from "../config/sites";
+import { AppProviders } from "./providers";
 import "../index.css";
 
 const inter = localFont({
@@ -66,7 +67,7 @@ export default function RootLayout({
   }
 })();`}
         </Script>
-        {children}
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

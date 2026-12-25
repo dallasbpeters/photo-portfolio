@@ -2,17 +2,17 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import { createElement, useId, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   iconFromSvg,
   type SvgDrawing,
   withIcons,
-} from "../../config/kitIconImport.js";
+} from "../../config/kitIconImport";
 import {
   cleanKitIcons,
   type KitIcon,
   type KitIconSet,
-} from "../../config/kitIcons.js";
+} from "../../config/kitIcons";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import {

@@ -1,21 +1,21 @@
 import { ClipboardPaste, Copy, Plus, Trash2 } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { createConcept } from "../../config/conceptDefaults.js";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { freshConcept, stepsOf, withStep } from "../../config/conceptSteps.js";
-import { styleElement } from "../../config/conceptStyle.js";
-import { paletteProperties } from "../../config/paletteBinding.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { createConcept } from "../../config/conceptDefaults";
+import { conceptFontStack } from "../../config/conceptFont";
+import { freshConcept, stepsOf, withStep } from "../../config/conceptSteps";
+import { styleElement } from "../../config/conceptStyle";
+import { paletteProperties } from "../../config/paletteBinding";
 import type {
   ReviewConcept,
   ReviewConceptElement,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import {
   ALIGN_ITEMS,
   ITEM_WIDTH,
   MAX_REVIEW_CONCEPTS,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { useSequencePlayer } from "../review/conceptSequence";
 import { StepElements } from "../review/ReviewConceptPreview";
 import { useConceptFont } from "../review/useConceptFont";

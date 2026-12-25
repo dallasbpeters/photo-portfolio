@@ -1,5 +1,5 @@
-import { bundleHeldClips } from "../../config/nodes/bundle.js";
-import { clipUrlOf } from "../../config/nodes/clip.js";
+import { bundleHeldClips } from "../../config/nodes/bundle";
+import { clipUrlOf } from "../../config/nodes/clip";
 import type { BoardItem, BoardWire } from "../../types";
 import { bundleWired } from "../bundleWires";
 import { currentImageUrl, outputImagesOf, outputListOf } from "../itemOutput";

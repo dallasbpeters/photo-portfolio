@@ -1,7 +1,7 @@
 import { Download } from "lucide-react";
 import { type CSSProperties, useState } from "react";
-import type { BrandKitDoc, PaletteEntry } from "../../config/brandKit.js";
-import { contrastRatio } from "../../config/theme.js";
+import type { BrandKitDoc, PaletteEntry } from "../../config/brandKit";
+import { contrastRatio } from "../../config/theme";
 import {
   formatOklch,
   hexToOklch,

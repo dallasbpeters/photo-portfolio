@@ -10,21 +10,21 @@ import { nodeStarter } from "../../boards/components/nodeStarters";
 import { KitNodeView } from "../../boards/components/slots/KitNodeView";
 import { OpNodeView } from "../../boards/nodes/OpNodeView";
 import { PortHandles } from "../../boards/PortHandles";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { sanitizeKitDoc } from "../../config/brandKit.js";
-import { cleanProps } from "../../config/canvasComponentProps.js";
-import { nodePortsOf } from "../../config/componentNodes.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { sanitizeKitDoc } from "../../config/brandKit";
+import { cleanProps } from "../../config/canvasComponentProps";
+import { nodePortsOf } from "../../config/componentNodes";
 import {
   NODE_SHADOWS,
   type NodeShadow,
   type NodeStyle,
   nodeStyleVars,
-} from "../../config/nodeStyle.js";
+} from "../../config/nodeStyle";
 import {
   paletteIds,
   paletteProperties,
   parsePaletteToken,
-} from "../../config/paletteBinding.js";
+} from "../../config/paletteBinding";
 import type { BoardItem } from "../../types";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";

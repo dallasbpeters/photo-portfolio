@@ -12,8 +12,8 @@
  * changed, and "Reset to theme" is only a matter of dropping the changes.
  */
 
-import { cleanBackdrop, type ResumeBackdrop } from "./resumeBackdrop.js";
-import { isHexColor } from "./theme.js";
+import { cleanBackdrop, type ResumeBackdrop } from "./resumeBackdrop";
+import { isHexColor } from "./theme";
 
 export type ResumeLayout =
   | "single"

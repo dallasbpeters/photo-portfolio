@@ -8,7 +8,7 @@ import {
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 
 /**
  * Kinds whose words are typed straight onto the canvas on a double click.

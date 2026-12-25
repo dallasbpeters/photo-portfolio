@@ -1,6 +1,6 @@
-import type { NodePath } from "./resumeEdit.js";
-import { asText, type ResumeScope, repeatEntries } from "./resumeEval.js";
-import type { ResumeLayout, ResumeNode } from "./resumeLayout.js";
+import type { NodePath } from "./resumeEdit";
+import { asText, type ResumeScope, repeatEntries } from "./resumeEval";
+import type { ResumeLayout, ResumeNode } from "./resumeLayout";
 
 /**
  * The fields the editor's pickers offer.

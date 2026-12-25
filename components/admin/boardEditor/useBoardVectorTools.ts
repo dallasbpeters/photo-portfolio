@@ -22,8 +22,8 @@ import {
   DEFAULT_NODE_WIDTH,
   DEFAULT_SHADER_HEIGHT,
   DEFAULT_SHADER_WIDTH,
-} from "../../../config/canvas.js";
-import { OUTPUT_PORT_KEY } from "../../../config/ports.js";
+} from "../../../config/canvas";
+import { OUTPUT_PORT_KEY } from "../../../config/ports";
 import { boardsApi } from "../../../services/portfolioService";
 import type { BoardItem, BoardItemResult, BoardWire } from "../../../types";
 import { BLANK_ITEM, PORT_SPAWN_GAP } from "./placement";

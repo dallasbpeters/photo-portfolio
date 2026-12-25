@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { textWords, type WordStyle } from "../../config/conceptWords.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import { textWords, type WordStyle } from "../../config/conceptWords";
 import { useConceptFont } from "./useConceptFont";
 
 /** A word's own type, over the text's (conceptWords.ts). */

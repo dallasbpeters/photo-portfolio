@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { isWordsLayer, renderFrameAt } from "../../../boards/io/frameRender";
 import { runClip } from "../../../boards/io/videoRun";
-import { missingVideoInputs } from "../../../config/nodes/falVideoInputs.js";
-import type { PostShot } from "../../../config/postShots.js";
+import { missingVideoInputs } from "../../../config/nodes/falVideoInputs";
+import type { PostShot } from "../../../config/postShots";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem } from "../../../types";
 

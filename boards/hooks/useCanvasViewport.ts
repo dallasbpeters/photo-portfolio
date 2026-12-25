@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MAX_SCALE, MIN_SCALE } from "../../config/canvas.js";
+import { MAX_SCALE, MIN_SCALE } from "../../config/canvas";
 import { onFocusRequest } from "../canvas/focusRequest";
 import {
   frameBounds,

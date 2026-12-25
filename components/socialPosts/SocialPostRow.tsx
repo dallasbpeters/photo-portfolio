@@ -1,8 +1,8 @@
 import { Clapperboard, Download, ExternalLink, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { Link } from "@/lib/nextRouterCompat";
 import { renderFrameAt } from "../../boards/io/frameRender";
 import {
   GUIDE_PLATFORMS,
@@ -11,8 +11,8 @@ import {
   isVideoPlatform,
   MAX_CAPTION,
   postKey,
-} from "../../config/guideSocialPosts.js";
-import type { KitSound } from "../../config/kitSound.js";
+} from "../../config/guideSocialPosts";
+import type { KitSound } from "../../config/kitSound";
 import { readPostBoard } from "../../services/socialPostService";
 import { useConfirm } from "../admin/ConfirmProvider";
 import {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { docsSlugOf } from "../../config/docsSite.js";
-import { KIT_APPS, type KitApp } from "../../config/kitApps.js";
-import { kitDiff, type RuleChange } from "../../config/kitDiff.js";
+import { docsSlugOf } from "../../config/docsSite";
+import { KIT_APPS, type KitApp } from "../../config/kitApps";
+import { kitDiff, type RuleChange } from "../../config/kitDiff";
 import { Button } from "../ui/button";
 import type { KitSaveState } from "./useKitAutosave";
 import "./KitSiteSync.css";

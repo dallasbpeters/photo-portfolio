@@ -9,13 +9,13 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc, LogoEntry } from "../../config/brandKit.js";
-import { designMd } from "../../config/designMd.js";
+import type { BrandKitDoc, LogoEntry } from "../../config/brandKit";
+import { designMd } from "../../config/designMd";
 import {
   MAX_WEBSITES,
   type SiteScan,
   sanitizeWebsites,
-} from "../../config/siteScan.js";
+} from "../../config/siteScan";
 import { type SiteFindings, scanSite } from "../../lib/scanSite";
 import {
   logosWithScan,

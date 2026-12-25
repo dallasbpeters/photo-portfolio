@@ -1,6 +1,6 @@
-import { MOTION_EASINGS, type MotionEasing } from "./componentMotion.js";
-import type { ConceptSlot } from "./conceptSlots.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import { MOTION_EASINGS, type MotionEasing } from "./componentMotion";
+import type { ConceptSlot } from "./conceptSlots";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /**
  * Variant triggers, as Framer has them: while a component shows one variant,

@@ -24,7 +24,7 @@ import { runStore } from "../../../boards/run/runStore";
 import {
   DEFAULT_IMAGE_HEIGHT,
   DEFAULT_IMAGE_WIDTH,
-} from "../../../config/canvas.js";
+} from "../../../config/canvas";
 import { withoutResultVersion } from "../../../config/resultVersions";
 import { boardsApi } from "../../../services/portfolioService";
 import type { BoardItem, BoardWire } from "../../../types";

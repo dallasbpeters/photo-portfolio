@@ -1,5 +1,5 @@
-import type { ConceptSlot } from "./conceptSlots.js";
-import type { PageContentSection } from "./pageSections.js";
+import type { ConceptSlot } from "./conceptSlots";
+import type { PageContentSection } from "./pageSections";
 import {
   centered,
   column,
@@ -17,7 +17,7 @@ import {
   stack,
   ticked,
   words,
-} from "./sectionDesignParts.js";
+} from "./sectionDesignParts";
 
 /**
  * More section designs, after the landing pages in Framer's gallery

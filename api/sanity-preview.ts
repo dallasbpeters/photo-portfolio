@@ -13,7 +13,7 @@ import { getSql } from "./_lib/db.js";
 import { sanityQuery, writeConfig } from "./_lib/sanityPages.js";
 
 /**
- * Sanity Presentation's preview of a site page (spa-pages/SanityPreviewPage).
+ * Sanity Presentation's preview of a site page (app/spa-pages/SanityPreviewPage).
  *
  *   GET ?action=enable&sanity-preview-secret=…&sanity-preview-pathname=…
  *       Presentation opens this first. The secret is checked with Sanity;

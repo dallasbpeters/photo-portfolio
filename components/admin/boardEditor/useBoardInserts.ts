@@ -38,10 +38,10 @@ import {
   DEFAULT_SHADER_WIDTH,
   DEFAULT_TEXT_HEIGHT,
   DEFAULT_TEXT_WIDTH,
-} from "../../../config/canvas.js";
-import { containedBy } from "../../../config/graph.js";
-import { BROWSER_NODE_SIZE } from "../../../config/nodes/browser.js";
-import type { NodeTypeId } from "../../../config/nodeTypes.js";
+} from "../../../config/canvas";
+import { containedBy } from "../../../config/graph";
+import { BROWSER_NODE_SIZE } from "../../../config/nodes/browser";
+import type { NodeTypeId } from "../../../config/nodeTypes";
 import { boardsApi } from "../../../services/portfolioService";
 import type { BoardItem, BoardWire, Element, Photo } from "../../../types";
 import type { ExternalImage } from "../BoardInsertPanel";

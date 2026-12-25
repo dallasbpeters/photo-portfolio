@@ -12,7 +12,7 @@ import {
   COLLECTION_SORTS,
   type CollectionSort,
   isCollectionSort,
-} from "../../config/collectionSort.js";
+} from "../../config/collectionSort";
 import { collectionsApi } from "../../services/libraryService";
 import type { Collection } from "../../types";
 

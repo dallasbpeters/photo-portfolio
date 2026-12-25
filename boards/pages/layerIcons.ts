@@ -39,8 +39,8 @@ import {
   Upload,
 } from "lucide-react";
 import { kindLabel } from "../../components/admin/ConceptControls";
-import { layerText } from "../../config/conceptKinds.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { layerText } from "../../config/conceptKinds";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /** One glyph per layer kind for the Layers panel, as Framer's tree has. */
 const KIND_ICONS: Partial<Record<ReviewConceptElement["kind"], LucideIcon>> = {

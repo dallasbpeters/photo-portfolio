@@ -1,5 +1,5 @@
 import type paper from "paper";
-import { parseFontRef } from "../../config/fontRef.js";
+import { parseFontRef } from "../../config/fontRef";
 import { outlineFontFile } from "../studio/generators/vectorType";
 import { tagLetterSpacing } from "./letterSpacing";
 

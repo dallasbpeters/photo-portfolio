@@ -2,7 +2,7 @@ import { Check, Download, ExternalLink, ImageUp } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { renderFrameAt } from "../../boards/io/frameRender";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
 import {
   GBP_CATEGORIES,
   GBP_PHOTO_KIND,

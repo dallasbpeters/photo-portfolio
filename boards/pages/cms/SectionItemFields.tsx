@@ -1,11 +1,11 @@
-import type { PageCms } from "../../../config/cmsBinding.js";
+import type { PageCms } from "../../../config/cmsBinding";
 import {
   SECTION_CMS_LABELS,
   SECTION_CMS_PARTS,
   type SectionCms,
   type SectionCmsPart,
-} from "../../../config/cmsSections.js";
-import type { PageContentSection } from "../../../config/pageSections.js";
+} from "../../../config/cmsSections";
+import type { PageContentSection } from "../../../config/pageSections";
 import { PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";

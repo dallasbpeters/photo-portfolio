@@ -1,14 +1,10 @@
-import { cleanTriggers, type StateTrigger } from "./componentTriggers.js";
-import { createConceptElement } from "./conceptDefaults.js";
-import { MAX_SLOT_ELEMENTS } from "./conceptSlots.js";
-import { freshIds } from "./conceptSteps.js";
-import {
-  componentSize,
-  fitsInInstance,
-  variantRoot,
-} from "./pageComponents.js";
-import { boxOf, type PageDesign } from "./pageDesign.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import { cleanTriggers, type StateTrigger } from "./componentTriggers";
+import { createConceptElement } from "./conceptDefaults";
+import { MAX_SLOT_ELEMENTS } from "./conceptSlots";
+import { freshIds } from "./conceptSteps";
+import { componentSize, fitsInInstance, variantRoot } from "./pageComponents";
+import { boxOf, type PageDesign } from "./pageDesign";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /**
  * Variants and states for site components, as Framer has them. The first

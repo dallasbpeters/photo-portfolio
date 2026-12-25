@@ -17,8 +17,8 @@ import {
   GUIDE_PLATFORMS,
   type GuidePost,
   postKey,
-} from "../../config/guideSocialPosts.js";
-import { pageDesignOf } from "../../config/pageDesign.js";
+} from "../../config/guideSocialPosts";
+import { pageDesignOf } from "../../config/pageDesign";
 import type { BrandKit } from "../../services/brandKitService";
 import { readPostBoard } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";

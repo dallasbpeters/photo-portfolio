@@ -1,24 +1,21 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { sectionShaderDocument } from "../../boards/pages/PageSectionShader";
-import { cleanSlot } from "../../config/conceptSlots.js";
+import { cleanSlot } from "../../config/conceptSlots";
 import {
   type FramerComponent,
   type FramerValue,
   isStageMenu,
-} from "../../config/framerComponent.js";
-import { cleanKitShader } from "../../config/kitShaders.js";
-import { cleanElement } from "../../config/reviewConcept.js";
-import {
-  cleanSectionFont,
-  type SectionFont,
-} from "../../config/sectionFont.js";
-import { sectionHref } from "../../config/sectionHref.js";
+} from "../../config/framerComponent";
+import { cleanKitShader } from "../../config/kitShaders";
+import { cleanElement } from "../../config/reviewConcept";
+import { cleanSectionFont, type SectionFont } from "../../config/sectionFont";
+import { sectionHref } from "../../config/sectionHref";
 import {
   CARD_ALIGNS,
   CARD_WIDTH_KEYS,
   STAGE_SLOT_KEYS,
   titleWordsOf,
-} from "../../config/stageHeader.js";
+} from "../../config/stageHeader";
 import { Slot } from "./ConceptSlotsView";
 import { ReviewConceptElementView } from "./ReviewConceptElementView";
 export interface StageCards {

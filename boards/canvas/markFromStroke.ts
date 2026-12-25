@@ -1,4 +1,4 @@
-import { MIN_ITEM_SIZE } from "../../config/canvas.js";
+import { MIN_ITEM_SIZE } from "../../config/canvas";
 import type { DrawStyle } from "../drawing/DrawToolbar";
 import {
   boundsOf,

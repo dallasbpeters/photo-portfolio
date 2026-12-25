@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import { Input } from "../../components/ui/input";
-import { stateLabel } from "../../config/componentStates.js";
+import { stateLabel } from "../../config/componentStates";
 import {
   DEFAULT_DELAY,
   MAX_TRIGGERS,
@@ -11,17 +11,17 @@ import {
   triggersFrom,
   variantOwner,
   withoutVariant,
-} from "../../config/componentTriggers.js";
-import { createConceptElement } from "../../config/conceptDefaults.js";
+} from "../../config/componentTriggers";
+import { createConceptElement } from "../../config/conceptDefaults";
 import {
   type ConceptSlot,
   everyElement,
   MAX_SLOT_ELEMENTS,
-} from "../../config/conceptSlots.js";
-import { freshIds } from "../../config/conceptSteps.js";
-import { makeInteractive } from "../../config/interactiveLayer.js";
-import { boxOf } from "../../config/pageDesign.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptSlots";
+import { freshIds } from "../../config/conceptSteps";
+import { makeInteractive } from "../../config/interactiveLayer";
+import { boxOf } from "../../config/pageDesign";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { ElementClickFields } from "./ElementClickFields";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";

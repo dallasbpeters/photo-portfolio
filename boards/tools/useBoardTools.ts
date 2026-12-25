@@ -1,14 +1,14 @@
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { boardsApi } from "../../services/portfolioService";
-import type { BoardItem } from "../../types.js";
-import { maskOf } from "../drawing/mask.js";
-import { keepResultWrite } from "../run/resultWrites.js";
-import { withNewResult } from "../run/runStore.js";
-import { promptOf } from "./itemContext.js";
-import { maskBitmapUrl } from "./maskBitmap.js";
-import type { RunTool } from "./types.js";
-import { useToolRunner } from "./useToolRunner.js";
+import type { BoardItem } from "../../types";
+import { maskOf } from "../drawing/mask";
+import { keepResultWrite } from "../run/resultWrites";
+import { withNewResult } from "../run/runStore";
+import { promptOf } from "./itemContext";
+import { maskBitmapUrl } from "./maskBitmap";
+import type { RunTool } from "./types";
+import { useToolRunner } from "./useToolRunner";
 
 /**
  * A tool run, joined up to a board's item list.

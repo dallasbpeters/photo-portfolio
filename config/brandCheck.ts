@@ -1,4 +1,4 @@
-import type { PaletteEntry } from "./brandKit.js";
+import type { PaletteEntry } from "./brandKit";
 
 /**
  * What a brand check reports, and the arithmetic half of how it decides.

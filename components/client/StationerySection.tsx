@@ -1,8 +1,8 @@
 import { Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
+import { useNavigate } from "@/lib/nextRouterCompat";
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
 import { StudioPreview } from "../../boards/studio/StudioPreview";
 import { useBrandPicture } from "../../boards/studio/useBrandPicture";

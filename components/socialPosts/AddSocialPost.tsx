@@ -5,7 +5,7 @@ import {
   GUIDE_PLATFORMS,
   type GuidePlatform,
   type GuidePost,
-} from "../../config/guideSocialPosts.js";
+} from "../../config/guideSocialPosts";
 import { boardsApi } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import {

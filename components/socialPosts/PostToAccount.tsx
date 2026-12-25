@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { renderFrameAt } from "../../boards/io/frameRender";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
 import {
   GBP_PHOTO_KIND,
   networkForKind,

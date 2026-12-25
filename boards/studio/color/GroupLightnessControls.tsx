@@ -1,4 +1,4 @@
-import type { LightnessRamp } from "../../../config/brandKit.js";
+import type { LightnessRamp } from "../../../config/brandKit";
 import type { Lch } from "./SchemeDials";
 
 export function GroupLightnessControls({

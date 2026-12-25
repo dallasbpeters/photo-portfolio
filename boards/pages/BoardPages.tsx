@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useContext, useMemo } from "react";
-import { pageDesignOf } from "../../config/pageDesign.js";
-import { slugify } from "../../config/pageRoute.js";
+import { pageDesignOf } from "../../config/pageDesign";
+import { slugify } from "../../config/pageRoute";
 import type { BoardItem } from "../../types";
 
 /**

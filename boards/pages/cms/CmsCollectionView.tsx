@@ -1,8 +1,8 @@
 import { ArrowLeft, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import type { BrandKitDoc } from "../../../config/brandKit.js";
-import type { CmsItem } from "../../../config/cmsModel.js";
-import { isSanityCollection } from "../../../config/sanityCms.js";
+import type { BrandKitDoc } from "../../../config/brandKit";
+import type { CmsItem } from "../../../config/cmsModel";
+import { isSanityCollection } from "../../../config/sanityCms";
 import type { NewItem } from "../../../services/siteCmsService";
 import { CmsBatchEdit } from "./CmsBatchEdit";
 import { CmsCollectionSettings } from "./CmsCollectionSettings";

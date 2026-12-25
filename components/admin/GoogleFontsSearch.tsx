@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
-import type { CatalogFont } from "../../config/fontRef.js";
+import type { CatalogFont } from "../../config/fontRef";
 import { brandKitsApi } from "../../services/brandKitService";
 import { loadFontPreview } from "../../theme/remoteFonts";
 import { Input } from "../ui/input";

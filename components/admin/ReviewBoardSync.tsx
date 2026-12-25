@@ -1,8 +1,8 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import DashboardSquare01Icon from "@hugeicons-pro/core-stroke-standard/DashboardSquare01Icon";
 import { type RefObject, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate } from "@/lib/nextRouterCompat";
 import { sendReviewToBoard } from "../../boards/review/sendToBoard";
 import type { ReviewRecord } from "../../services/reviewService";
 import { Button } from "../ui/button";

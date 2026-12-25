@@ -1,5 +1,5 @@
 import type { PointerEvent } from "react";
-import type { PageBox } from "../../config/pageDesign.js";
+import type { PageBox } from "../../config/pageDesign";
 import type { ResizeHandle } from "../geometry/alignmentGuides";
 import { HANDLES } from "./canvasSnap";
 import type { pageGrid } from "./pageGrid";

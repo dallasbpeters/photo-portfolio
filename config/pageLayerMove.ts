@@ -1,4 +1,4 @@
-import { fitsAtDepth, ungroup } from "./conceptGroups.js";
+import { fitsAtDepth, ungroup } from "./conceptGroups";
 import {
   type ConceptSlotName,
   everyElement,
@@ -7,12 +7,12 @@ import {
   MAX_SLOT_DEPTH,
   MAX_SLOT_ELEMENTS,
   SLOT_NAMES,
-} from "./conceptSlots.js";
-import type { PageBox } from "./pageDesign.js";
+} from "./conceptSlots";
+import type { PageBox } from "./pageDesign";
 import {
   type ReviewConceptElement as Layer,
   MAX_CONCEPT_ELEMENTS,
-} from "./reviewConcept.js";
+} from "./reviewConcept";
 
 export type DropPosition = "before" | "inside" | "after" | ConceptSlotName;
 

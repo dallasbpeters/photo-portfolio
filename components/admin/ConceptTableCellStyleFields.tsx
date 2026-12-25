@@ -1,8 +1,8 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import type {
   ConceptCellLook,
   ConceptTableColumn,
-} from "../../config/conceptTable.js";
+} from "../../config/conceptTable";
 import { ConceptField, ConceptSelect, NumberField } from "./ConceptControls";
 import { ConceptColorField } from "./ReviewConceptBrand";
 

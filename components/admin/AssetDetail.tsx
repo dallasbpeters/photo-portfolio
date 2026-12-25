@@ -5,9 +5,9 @@ import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import StarIcon from "@hugeicons-pro/core-stroke-standard/StarIcon";
 import Upload01Icon from "@hugeicons-pro/core-stroke-standard/Upload01Icon";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/lib/nextRouterCompat";
 import {
   ASSET_STATUS_LABELS,
   ASSET_STATUSES,

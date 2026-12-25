@@ -6,19 +6,19 @@ import {
   KIT_PARTS,
   type KitPart,
   kitPartsOf,
-} from "../../config/checklistSources.js";
+} from "../../config/checklistSources";
 import {
   GUIDE_PLATFORMS,
   type GuidePlatform,
-} from "../../config/guideSocialPosts.js";
-import { newItemId, type ProposalDoc } from "../../config/proposal.js";
+} from "../../config/guideSocialPosts";
+import { newItemId, type ProposalDoc } from "../../config/proposal";
 import {
   type AlignedItem,
   alignChecklist,
   checklistStatus,
   type LineAnswer,
   toChecklist,
-} from "../../config/proposalChecklist.js";
+} from "../../config/proposalChecklist";
 import { brandDeliverables } from "../../services/brandDeliverables";
 import { brandKitsApi } from "../../services/brandKitService";
 import { Button } from "../ui/button";

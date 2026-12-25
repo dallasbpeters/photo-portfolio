@@ -1,4 +1,4 @@
-import type { LogoEntry } from "../../config/brandKit.js";
+import type { LogoEntry } from "../../config/brandKit";
 import { brandKitsApi } from "../../services/brandKitService";
 import { portfolioService } from "../../services/portfolioService";
 import { renderCreative } from "../creative/exportPng";

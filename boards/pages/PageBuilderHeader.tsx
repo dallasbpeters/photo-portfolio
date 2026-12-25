@@ -1,8 +1,8 @@
 import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
 import { type CSSProperties, useContext } from "react";
-import { kitTextFontRef } from "../../config/conceptDefaults.js";
-import { MAX_CONCEPT_STEPS } from "../../config/conceptSteps.js";
-import { paletteProperties } from "../../config/paletteBinding.js";
+import { kitTextFontRef } from "../../config/conceptDefaults";
+import { MAX_CONCEPT_STEPS } from "../../config/conceptSteps";
+import { paletteProperties } from "../../config/paletteBinding";
 import { BuilderModeSwitch } from "./builderMode";
 import type { useSiteCms } from "./cms/SiteCms";
 import type { SanitySyncStatus } from "./cms/useSanityPageSync";

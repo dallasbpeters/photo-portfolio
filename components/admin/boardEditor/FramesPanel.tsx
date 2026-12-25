@@ -3,7 +3,7 @@ import ArrowExpand01Icon from "@hugeicons-pro/core-stroke-standard/ArrowExpand01
 import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
 import FrameIcon from "@hugeicons-pro/core-stroke-standard/FrameIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/nextRouterCompat";
 import { requestFocus } from "../../../boards/canvas/focusRequest";
 import { outputImageOf } from "../../../boards/itemOutput";
 import {

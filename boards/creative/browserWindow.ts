@@ -1,4 +1,4 @@
-import { browserConfigOf } from "../../config/nodes/browser.js";
+import { browserConfigOf } from "../../config/nodes/browser";
 import type { BoardItem } from "../../types";
 
 /**

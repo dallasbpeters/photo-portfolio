@@ -1,5 +1,5 @@
 import type PptxGenJS from "pptxgenjs";
-import { pageDesignOf } from "../../config/pageDesign.js";
+import { pageDesignOf } from "../../config/pageDesign";
 import { blocksOf, markerOf } from "../../config/richText";
 import type { BoardItem } from "../../types";
 import { layerKind } from "../creative/creativeModel";

@@ -2,7 +2,7 @@ import "./PaletteSwatches.css";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Add01Icon from "@hugeicons-pro/core-stroke-standard/Add01Icon";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
-import { HEX_COLOR } from "../../config/nodes/palette.js";
+import { HEX_COLOR } from "../../config/nodes/palette";
 import { ColorWell } from "../ColorWell";
 
 /**

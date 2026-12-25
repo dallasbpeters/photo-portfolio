@@ -3,7 +3,7 @@ import {
   newItemId,
   type ProposalDoc,
   type ProposalStep,
-} from "../../config/proposal.js";
+} from "../../config/proposal";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { proposalTextareaClass } from "./proposalStyles";

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { SectionFont } from "../../config/sectionFont.js";
+import type { SectionFont } from "../../config/sectionFont";
 
 /** The most of the section's width (cqi) a heading or body size may take. */
 const FIT_CQI = { body: 6, heading: 14 } as const;

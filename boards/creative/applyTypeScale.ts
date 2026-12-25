@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { facesOf } from "../../config/designMd.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { facesOf } from "../../config/designMd";
 import { normalizeTextStyle, type TextStyle } from "../../config/textStyle";
-import type { TypeScale, TypeStyle } from "../../config/typeScale.js";
+import type { TypeScale, TypeStyle } from "../../config/typeScale";
 import type { BoardItem } from "../../types";
 import type { Box } from "./creativeModel";
 import { rolesOf } from "./roles";

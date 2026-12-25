@@ -5,8 +5,8 @@ import {
   useRef,
   useState,
 } from "react";
-import type { SetURLSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import type { SetURLSearchParams } from "@/lib/nextRouterCompat";
 import {
   ASSET_STATUS_LABELS,
   ASSET_STATUSES,

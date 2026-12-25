@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
+import { useParams } from "@/lib/nextRouterCompat";
 import {
   Select,
   SelectContent,
@@ -13,7 +13,7 @@ import {
   GUIDE_PLATFORMS,
   type GuidePlatform,
   postKey,
-} from "../../config/guideSocialPosts.js";
+} from "../../config/guideSocialPosts";
 import { brandKitsApi } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "./ActiveBrand";

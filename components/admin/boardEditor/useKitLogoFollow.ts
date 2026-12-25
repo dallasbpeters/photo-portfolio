@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import type { LogoEntry } from "../../../config/brandKit.js";
-import { changedLogos, withLogoUrls } from "../../../config/logoChanges.js";
+import type { LogoEntry } from "../../../config/brandKit";
+import { changedLogos, withLogoUrls } from "../../../config/logoChanges";
 import { useBrandKits } from "../../../hooks/useBrandKits";
 import type { BoardItem } from "../../../types";
 

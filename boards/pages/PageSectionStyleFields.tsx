@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ImagePickerDialog } from "../../components/admin/ImagePickerDialog";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   DEFAULT_HERO_LAYOUT,
   DEFAULT_SECTION_LAYOUT,
@@ -8,8 +8,8 @@ import {
   type SectionFill,
   type SectionImage,
   type SectionLayout,
-} from "../../config/pageSectionStyle.js";
-import type { PageContentSection } from "../../config/pageSections.js";
+} from "../../config/pageSectionStyle";
+import type { PageContentSection } from "../../config/pageSections";
 import { ColorWell } from "../ColorWell";
 import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
 import {

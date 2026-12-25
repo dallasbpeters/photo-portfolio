@@ -1,4 +1,4 @@
-import type { KitDrawing } from "../../../config/kitDrawings.js";
+import type { KitDrawing } from "../../../config/kitDrawings";
 import { brandDrawingsTool } from "./brandDrawings";
 
 /**

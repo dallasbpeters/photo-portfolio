@@ -9,7 +9,7 @@ import {
   isKitModel,
   type KitShader,
   type KitShaderLayer,
-} from "../../config/kitShaders.js";
+} from "../../config/kitShaders";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { KitShaderPreview, shaderConfigOf } from "../brand/KitShaderPreview";
 import { PasteShader } from "../studio/shader/PasteShader";

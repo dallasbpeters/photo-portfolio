@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CmsField } from "../../../config/cmsModel.js";
+import type { CmsField } from "../../../config/cmsModel";
 
 const NONE = "__none";
 

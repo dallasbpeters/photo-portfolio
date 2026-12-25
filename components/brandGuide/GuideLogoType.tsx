@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import { rationaleCovers, rationaleFor } from "../../config/brandGuidelines.js";
-import type { BrandKitDoc, LogoEntry } from "../../config/brandKit.js";
-import { parseFontRef } from "../../config/fontRef.js";
-import { styleCss } from "../../config/typeScale.js";
+import { rationaleCovers, rationaleFor } from "../../config/brandGuidelines";
+import type { BrandKitDoc, LogoEntry } from "../../config/brandKit";
+import { parseFontRef } from "../../config/fontRef";
+import { styleCss } from "../../config/typeScale";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
 import { useAnimatedSvg, useLocalSvg, useSeenOnce } from "./animatedSvg";

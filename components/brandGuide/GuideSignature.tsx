@@ -11,7 +11,7 @@ import {
   signatureLogoUrl,
   signatureLookOf,
   signatureText,
-} from "../../config/emailSignature.js";
+} from "../../config/emailSignature";
 import type { BrandKit } from "../../services/brandKitService";
 import { frameSignature } from "./frameSignature";
 import { useSlotItem } from "./GuideHub";

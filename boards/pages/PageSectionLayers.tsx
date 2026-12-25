@@ -8,7 +8,7 @@ import {
   Star,
 } from "lucide-react";
 import { SortableList } from "../../components/admin/SortableList";
-import type { PageContentSection } from "../../config/pageSections.js";
+import type { PageContentSection } from "../../config/pageSections";
 import { sectionCmsSummary } from "./cms/SectionCmsDialog";
 import { useOpenSectionContent } from "./cms/SectionContentHost";
 import { useSiteCms } from "./cms/SiteCms";

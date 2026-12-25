@@ -19,7 +19,7 @@ import SparklesIcon from "@hugeicons-pro/core-stroke-standard/SparklesIcon";
 import TextIcon from "@hugeicons-pro/core-stroke-standard/TextIcon";
 import VideoReplayIcon from "@hugeicons-pro/core-stroke-standard/VideoReplayIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { NodeTypeId } from "../../config/nodeTypes.js";
+import type { NodeTypeId } from "../../config/nodeTypes";
 import { ALL_SHADERS } from "../shaders/shaderConfig";
 import { openStudio } from "../studio/studioEvents";
 import { STUDIO_TOOLS } from "../studio/tools";

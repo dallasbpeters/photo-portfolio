@@ -5,35 +5,29 @@ import {
   LayerDragProvider,
   useLayerDrag,
 } from "../../boards/pages/PageLayerDrag";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { editsEverything } from "../../config/conceptAllProps.js";
-import { createConceptElement } from "../../config/conceptDefaults.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { editsEverything } from "../../config/conceptAllProps";
+import { createConceptElement } from "../../config/conceptDefaults";
 import {
   fitsAtDepth,
   groupAbove,
   moveIntoGroupAbove,
   ungroup,
   wrapInGroup,
-} from "../../config/conceptGroups.js";
-import {
-  MAX_GROUP_DEPTH,
-  MAX_SLOT_ELEMENTS,
-} from "../../config/conceptSlots.js";
+} from "../../config/conceptGroups";
+import { MAX_GROUP_DEPTH, MAX_SLOT_ELEMENTS } from "../../config/conceptSlots";
 import {
   type ConceptStyle,
   fromStyle,
   linkStyle,
   withOverrides,
-} from "../../config/conceptStyle.js";
-import {
-  type DropPosition,
-  movePageLayer,
-} from "../../config/pageLayerMove.js";
+} from "../../config/conceptStyle";
+import { type DropPosition, movePageLayer } from "../../config/pageLayerMove";
 import {
   MAX_CONCEPT_ELEMENTS,
   type ReviewConceptElement,
   type ReviewConceptElementKind,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { ConceptSelect, ELEMENT_KINDS, kindLabel } from "./ConceptControls";

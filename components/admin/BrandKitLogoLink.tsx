@@ -4,7 +4,7 @@ import useSWR from "swr";
 import { componentLogoUrl, relinked } from "../../boards/components/logoSync";
 import type { BrandComponent } from "../../boards/components/model";
 import { componentsApi } from "../../boards/creative/components/componentsApi";
-import { type BrandKitDoc, MAX_LOGOS } from "../../config/brandKit.js";
+import { type BrandKitDoc, MAX_LOGOS } from "../../config/brandKit";
 import { Button } from "../ui/button";
 import { ConceptSelect } from "./ConceptControls";
 

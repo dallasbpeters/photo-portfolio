@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type BrandKitDoc, sanitizeKitDoc } from "../../config/brandKit.js";
+import { type BrandKitDoc, sanitizeKitDoc } from "../../config/brandKit";
 import { useBeforeSiteReload } from "../../hooks/beforeSiteReload";
 import { type BrandKit, brandKitsApi } from "../../services/brandKitService";
 

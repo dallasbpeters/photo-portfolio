@@ -1,6 +1,6 @@
 import { type CSSProperties, useState } from "react";
-import type { TypefaceEntry } from "../../config/brandKit.js";
-import { parseFontRef } from "../../config/fontRef.js";
+import type { TypefaceEntry } from "../../config/brandKit";
+import { parseFontRef } from "../../config/fontRef";
 import { OptionSelect } from "../ui/option-select";
 import { copyText } from "./GuideHub";
 

@@ -1,5 +1,5 @@
 import { renderFrameAt } from "../../../boards/io/frameRender";
-import type { MergeImage } from "../../../config/brandMerge.js";
+import type { MergeImage } from "../../../config/brandMerge";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem } from "../../../types";
 

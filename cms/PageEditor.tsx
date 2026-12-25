@@ -31,7 +31,7 @@ import {
   isVideoUploadType,
   UPLOAD_ACCEPT,
   uploadTypeOf,
-} from "../config/uploads.js";
+} from "../config/uploads";
 import { portfolioService } from "../services/portfolioService";
 import { AssetPicker } from "./AssetPicker";
 import { lowlight } from "./codeHighlight";

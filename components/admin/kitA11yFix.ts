@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { componentPreviews } from "../../config/componentPreview.js";
-import type { IconLookup } from "../../config/componentSourceParts.js";
-import type { ConceptStyle } from "../../config/conceptStyle.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { componentPreviews } from "../../config/componentPreview";
+import type { IconLookup } from "../../config/componentSourceParts";
+import type { ConceptStyle } from "../../config/conceptStyle";
 import { planContrastFixes } from "../../lib/contrastFix";
 import { type A11yResult, scanComponents } from "./componentA11yScan";
 

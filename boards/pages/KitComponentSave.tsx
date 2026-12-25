@@ -2,9 +2,9 @@ import { CloudUpload } from "lucide-react";
 import { useState } from "react";
 import { useConfirm } from "../../components/admin/ConfirmProvider";
 import { useKitStyleSync } from "../../components/admin/kitStyleSync";
-import { newComponentStyleLook } from "../../config/componentStyleTransfer.js";
-import type { ConceptStyle } from "../../config/conceptStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { newComponentStyleLook } from "../../config/componentStyleTransfer";
+import type { ConceptStyle } from "../../config/conceptStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { newItemId } from "../io/newItemId";
 
 /**

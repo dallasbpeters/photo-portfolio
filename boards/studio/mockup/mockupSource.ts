@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { pageDesignOf } from "../../../config/pageDesign.js";
+import { pageDesignOf } from "../../../config/pageDesign";
 import type { BoardItem, BoardWire } from "../../../types";
 import {
   exportWidthFor,

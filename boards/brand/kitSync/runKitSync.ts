@@ -1,5 +1,5 @@
-import { type LogoEntry, MAX_LOGOS } from "../../../config/brandKit.js";
-import { uploadTypeOf } from "../../../config/uploads.js";
+import { type LogoEntry, MAX_LOGOS } from "../../../config/brandKit";
+import { uploadTypeOf } from "../../../config/uploads";
 import { type BrandKit, brandKitsApi } from "../../../services/brandKitService";
 import { portfolioService } from "../../../services/portfolioService";
 import { LOGO_RULES, safeName } from "./plan";

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { onSvgEdit } from "../../boards/io/svgEditEvents";
 import { SvgEditor } from "../../boards/svgEditor/SvgEditor";
-import type { LogoEntry } from "../../config/brandKit.js";
+import type { LogoEntry } from "../../config/brandKit";
 import { portfolioService } from "../../services/portfolioService";
 
 /**

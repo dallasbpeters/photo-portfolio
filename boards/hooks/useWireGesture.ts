@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { checkWire, type GraphItem } from "../../config/graph.js";
+import { checkWire, type GraphItem } from "../../config/graph";
 import type { BoardItem, BoardWire } from "../../types";
 import type { Point } from "../geometry/portGeometry";
 import { newItemId } from "../io/newItemId";

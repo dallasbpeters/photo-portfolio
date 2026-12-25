@@ -22,7 +22,7 @@ import { useConfirm } from "./ConfirmProvider";
 
 /**
  * A collection's client links: each one a private gallery a client opens
- * without signing in (spa-pages/GalleryPage.tsx), with its own password,
+ * without signing in (app/spa-pages/GalleryPage.tsx), with its own password,
  * expiry, download setting and favorites limit. Made and changed in place,
  * under the collection, so the photos being sent stay in view.
  */

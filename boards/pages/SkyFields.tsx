@@ -1,5 +1,5 @@
 import useSWR from "swr";
-import type { PageContentSection } from "../../config/pageSections.js";
+import type { PageContentSection } from "../../config/pageSections";
 import {
   defaultSky,
   SKY_RANGES,
@@ -8,7 +8,7 @@ import {
   type SkyData,
   type SkyTime,
   skyLookOf,
-} from "../../config/pageSky.js";
+} from "../../config/pageSky";
 import { collectionsApi } from "../../services/libraryService";
 import { ColorWell } from "../ColorWell";
 import { PageField, PageNumber, PageSelect } from "./PageFields";

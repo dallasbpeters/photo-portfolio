@@ -38,7 +38,7 @@
  * work within a session, and not enough to survive a reload.
  */
 
-import type { BoardItemResult, BoardItemVariation } from "../../types.js";
+import type { BoardItemResult, BoardItemVariation } from "../../types";
 
 /**
  * Kept equal to MAX_HISTORY in api/boards/[id]/run.ts.

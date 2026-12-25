@@ -1,6 +1,6 @@
-import { browserConfigOf } from "../../config/nodes/browser.js";
-import { pageDesignOf } from "../../config/pageDesign.js";
-import { DEFAULT_REVIEW_DOC, type ReviewScreen } from "../../config/review.js";
+import { browserConfigOf } from "../../config/nodes/browser";
+import { pageDesignOf } from "../../config/pageDesign";
+import { DEFAULT_REVIEW_DOC, type ReviewScreen } from "../../config/review";
 import { type ReviewRecord, reviewsApi } from "../../services/reviewService";
 import type { Board, BoardItem } from "../../types";
 

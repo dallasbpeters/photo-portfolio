@@ -3,9 +3,9 @@ import {
   cleanGridPlacement,
   type GridPlacement,
   gridFields,
-} from "../../config/conceptGridItem.js";
-import { SLOT_DEFAULTS } from "../../config/conceptSlots.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptGridItem";
+import { SLOT_DEFAULTS } from "../../config/conceptSlots";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { PageField } from "./PageFields";
 
 export function NestedGridPlacement({

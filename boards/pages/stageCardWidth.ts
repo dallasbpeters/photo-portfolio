@@ -1,7 +1,7 @@
 import { createContext } from "react";
-import type { FramerValue } from "../../config/framerComponent.js";
-import type { Breakpoint } from "../../config/pageRoute.js";
-import { CARD_ALIGNS, CARD_WIDTH_KEYS } from "../../config/stageHeader.js";
+import type { FramerValue } from "../../config/framerComponent";
+import type { Breakpoint } from "../../config/pageRoute";
+import { CARD_ALIGNS, CARD_WIDTH_KEYS } from "../../config/stageHeader";
 
 /**
  * The width the builder is editing. A Stage card's font Align, or its

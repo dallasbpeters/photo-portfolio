@@ -1,11 +1,11 @@
-import type { PageCms } from "../../../config/cmsBinding.js";
-import type { CmsCollection } from "../../../config/cmsModel.js";
+import type { PageCms } from "../../../config/cmsBinding";
+import type { CmsCollection } from "../../../config/cmsModel";
 import {
   SECTION_CMS_LABELS,
   type SectionCms,
   type SectionCmsPart,
-} from "../../../config/cmsSections.js";
-import type { PageContentSection } from "../../../config/pageSections.js";
+} from "../../../config/cmsSections";
+import type { PageContentSection } from "../../../config/pageSections";
 import type { usePageCanvas } from "../usePageCanvas";
 import { CmsChip } from "./CmsChip";
 import { bindableFields, linkFields } from "./cmsEdit";

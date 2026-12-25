@@ -1,14 +1,14 @@
-import { type CardLook, cleanCardLook } from "./cardLook.js";
-import { CONTENT_ALIGNS } from "./conceptContentAlign.js";
-import { cleanIconSvg, conceptIconName } from "./conceptIcon.js";
-import { cleanProgressCount } from "./conceptProgress.js";
-import { cleanShadow } from "./conceptShadow.js";
-import { bounded, isHex, str } from "./conceptValues.js";
-import { cleanVideo } from "./conceptVideo.js";
+import { type CardLook, cleanCardLook } from "./cardLook";
+import { CONTENT_ALIGNS } from "./conceptContentAlign";
+import { cleanIconSvg, conceptIconName } from "./conceptIcon";
+import { cleanProgressCount } from "./conceptProgress";
+import { cleanShadow } from "./conceptShadow";
+import { bounded, isHex, str } from "./conceptValues";
+import { cleanVideo } from "./conceptVideo";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "./reviewConcept.js";
+} from "./reviewConcept";
 
 /**
  * What only some kinds of element carry — an icon, a box's border and

@@ -1,16 +1,12 @@
-import type { FramerControl, FramerValue } from "./framerComponent.js";
-import { imageUrlOf, type SanitySource } from "./sanityCms.js";
+import type { FramerControl, FramerValue } from "./framerComponent";
+import { imageUrlOf, type SanitySource } from "./sanityCms";
 import {
   fromSanityColor,
   type SanityColor,
   sameCssColor,
   toSanityColor,
-} from "./sanityColor.js";
-import {
-  fieldChanges,
-  keyedChanges,
-  type SanityMutation,
-} from "./sanityPatch.js";
+} from "./sanityColor";
+import { fieldChanges, keyedChanges, type SanityMutation } from "./sanityPatch";
 
 /**
  * A Framer component's props as Sanity fields (the `framerProp` type in the

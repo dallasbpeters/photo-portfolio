@@ -6,8 +6,8 @@ import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
 import SparklesIcon from "@hugeicons-pro/core-stroke-standard/SparklesIcon";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate } from "@/lib/nextRouterCompat";
 import { useRunningBoards } from "../../boards/run/useRunStore";
 import posthog from "../../lib/posthog";
 import { boardsApi } from "../../services/portfolioService";
@@ -43,11 +43,11 @@ import "./BoardsPanel.css";
  *
  * Hovering happens before clicking essentially every time with a pointer, so
  * starting the import there usually means the module is already resolved by the
- * time the press lands. The specifier matches App.tsx's exactly so both reach
+ * time the press lands. The specifier matches the board route page's exactly so both reach
  * the same module — warming this warms what `lazy()` will await.
  */
 const prefetchBoardEditor = () => {
-  void import("../../spa-pages/BoardPage");
+  void import("../../app/spa-pages/BoardPage");
 };
 
 /**

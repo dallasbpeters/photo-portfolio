@@ -3,7 +3,7 @@ import {
   isAudioUploadType,
   SOUND_UPLOAD_PREFIX,
   uploadTypeOf,
-} from "../../config/uploads.js";
+} from "../../config/uploads";
 import { apiBase, authStorage } from "../../services/portfolioService";
 import { sessionProblem, uploadFailure } from "../../services/uploadSession";
 

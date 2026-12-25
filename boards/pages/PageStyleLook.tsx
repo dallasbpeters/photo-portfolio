@@ -1,14 +1,11 @@
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight } from "lucide-react";
 import { useContext } from "react";
 import { ConceptFontField } from "../../components/admin/ConceptFontField";
-import { takesBox } from "../../config/conceptKinds.js";
-import { SHADOW_PRESETS } from "../../config/conceptShadow.js";
-import { withTextOwn } from "../../config/conceptTextStyle.js";
-import {
-  paintFallback,
-  parsePaletteToken,
-} from "../../config/paletteBinding.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { takesBox } from "../../config/conceptKinds";
+import { SHADOW_PRESETS } from "../../config/conceptShadow";
+import { withTextOwn } from "../../config/conceptTextStyle";
+import { paintFallback, parsePaletteToken } from "../../config/paletteBinding";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { paletteSwatches } from "../brand/ActiveBrand";
 import { ColorWell } from "../ColorWell";
 import { Choice, Group, Pixels, Row, StyleBrand } from "./PageStyleParts";

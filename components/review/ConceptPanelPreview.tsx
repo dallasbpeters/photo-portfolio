@@ -1,8 +1,8 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import { type CSSProperties, type ReactNode, useCallback, useRef } from "react";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { panelHandleElements } from "../../config/conceptSlots.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import { panelHandleElements } from "../../config/conceptSlots";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { ConceptSlotsView } from "./ConceptSlotsView";
 import { PANEL_HIDDEN, useSequenceMarks } from "./conceptSequence";
 import { useConceptFont } from "./useConceptFont";

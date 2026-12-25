@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { FontId } from "../../config/theme.js";
+import type { FontId } from "../../config/theme";
 import { loadFont } from "../../theme/fonts";
 import { loadFontRef } from "../../theme/remoteFonts";
 

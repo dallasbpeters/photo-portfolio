@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { lineHeightFrom } from "../../config/conceptValues.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { lineHeightFrom } from "../../config/conceptValues";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Input } from "../ui/input";
 import { ConceptField, optionsOf } from "./ConceptControls";
 

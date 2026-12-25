@@ -5,19 +5,19 @@ import {
   type CmsList,
   ITEM_LINK,
   type PageCms,
-} from "../../../config/cmsBinding.js";
+} from "../../../config/cmsBinding";
 import {
   CARD_SETTING_FIELD_TYPES,
   type CardSettingField,
-} from "../../../config/cmsCardSettings.js";
+} from "../../../config/cmsCardSettings";
 import {
   type CmsCollection,
   type CmsFieldType,
   linkTextKey,
   linkTitleKey,
-} from "../../../config/cmsModel.js";
-import { type CmsProp, cmsPropTarget } from "../../../config/cmsProps.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+} from "../../../config/cmsModel";
+import { type CmsProp, cmsPropTarget } from "../../../config/cmsProps";
+import type { ReviewConceptElement } from "../../../config/reviewConcept";
 
 /**
  * Edits to a page's CMS settings, each returning the settings to store (or

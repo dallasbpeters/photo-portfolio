@@ -1,4 +1,4 @@
-import type { PageBox } from "../../config/pageDesign.js";
+import type { PageBox } from "../../config/pageDesign";
 
 /** The rows a box takes: a box hanging off the top starts at the top. */
 const span = (box: PageBox) => {

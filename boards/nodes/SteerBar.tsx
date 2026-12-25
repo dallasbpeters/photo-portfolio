@@ -10,7 +10,7 @@ import {
   steering,
   steerOf,
   withMark,
-} from "../../config/steer.js";
+} from "../../config/steer";
 import type { BoardItem, BoardItemVariation } from "../../types";
 import "./SteerBar.css";
 

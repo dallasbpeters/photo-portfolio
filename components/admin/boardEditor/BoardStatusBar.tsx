@@ -3,7 +3,7 @@ import ArrowDown01Icon from "@hugeicons-pro/core-stroke-standard/ArrowDown01Icon
 import GridViewIcon from "@hugeicons-pro/core-stroke-standard/GridViewIcon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-standard/Tick02Icon";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/nextRouterCompat";
 import { BoardSwitcher } from "./BoardSwitcher";
 import "./boardEditorChrome.css";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { KitShader } from "../../config/kitShaders.js";
-import { cleanSectionFont } from "../../config/sectionFont.js";
+import type { KitShader } from "../../config/kitShaders";
+import { cleanSectionFont } from "../../config/sectionFont";
 import { ColorWell } from "../ColorWell";
 import { ShaderControls } from "../shaders/ShaderControls";
 import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";

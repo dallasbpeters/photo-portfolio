@@ -1,7 +1,7 @@
 import { Clapperboard } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { kitFilmOf } from "../../config/kitFilms.js";
+import { kitFilmOf } from "../../config/kitFilms";
 import { brandKitsApi } from "../../services/brandKitService";
 import {
   type FilmRenderJob,

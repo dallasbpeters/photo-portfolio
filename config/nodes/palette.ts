@@ -1,5 +1,5 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import type { NodeType } from "../nodeTypes";
+import { OUTPUT_PORT_KEY } from "../ports";
 
 /** Hex colors, however they were separated when written down. */
 export const HEX_COLOR = /#[0-9a-f]{6}\b/gi;

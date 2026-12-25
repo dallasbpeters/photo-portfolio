@@ -1,4 +1,4 @@
-import type { PageBox } from "../../config/pageDesign.js";
+import type { PageBox } from "../../config/pageDesign";
 import type { Guides } from "../geometry/alignmentGuides";
 import { HAIRLINE } from "./measureGeometry";
 

@@ -1,5 +1,5 @@
 import loadGhostscript from "@okathira/ghostpdl-wasm";
-import wasmUrl from "@okathira/ghostpdl-wasm/gs.wasm?url";
+import wasmUrl from "@okathira/ghostpdl-wasm/gs.wasm";
 import { outlinePdfArgs } from "./outlinePdfArgs";
 
 /**

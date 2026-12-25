@@ -3,7 +3,7 @@ import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
-import { MAX_ELEMENT_IMAGES } from "../../config/elements.js";
+import { MAX_ELEMENT_IMAGES } from "../../config/elements";
 import { elementsApi } from "../../services/libraryService";
 import type { Element } from "../../types";
 import "../boardChrome.css";

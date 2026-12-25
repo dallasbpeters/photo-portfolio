@@ -1,4 +1,4 @@
-import { clipLabelOf, clipUrlOf } from "../../config/nodes/clip.js";
+import { clipLabelOf, clipUrlOf } from "../../config/nodes/clip";
 import type { BoardItem } from "../../types";
 import { isVideoUrl } from "./isVideo";
 

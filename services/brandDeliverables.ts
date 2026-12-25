@@ -1,4 +1,4 @@
-import type { BrandDeliverables } from "../config/checklistSources.js";
+import type { BrandDeliverables } from "../config/checklistSources";
 import { brandSharingApi, clientBrandsApi } from "./clientBrandsApi";
 
 /**

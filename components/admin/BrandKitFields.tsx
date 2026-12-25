@@ -5,10 +5,10 @@ import { GripVertical } from "lucide-react";
 import { useState } from "react";
 import { paletteSwatches } from "../../boards/brand/ActiveBrand";
 import { ColorWell } from "../../boards/ColorWell";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { isHexColor, MAX_PALETTE } from "../../config/brandKit.js";
-import { paletteIds } from "../../config/paletteBinding.js";
-import { paletteFromCss } from "../../config/paletteFromCss.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { isHexColor, MAX_PALETTE } from "../../config/brandKit";
+import { paletteIds } from "../../config/paletteBinding";
+import { paletteFromCss } from "../../config/paletteFromCss";
 import { LOOK_FAMILIES, LOOKS } from "../../editor/presets";
 import {
   findLook,

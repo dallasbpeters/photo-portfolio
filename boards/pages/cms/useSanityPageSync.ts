@@ -4,15 +4,15 @@ import {
   framerControlsOf,
   useFramerReports,
 } from "../../../components/review/FramerFrame";
-import type { PageDesign } from "../../../config/pageDesign.js";
-import type { SanitySource } from "../../../config/sanityCms.js";
+import type { PageDesign } from "../../../config/pageDesign";
+import type { SanitySource } from "../../../config/sanityCms";
 import {
   controlsFromDoc,
   pageMutations,
   type SitePageDoc,
   sitePageDoc,
-} from "../../../config/sanityPage.js";
-import { applySitePage } from "../../../config/sanityPageApply.js";
+} from "../../../config/sanityPage";
+import { applySitePage } from "../../../config/sanityPageApply";
 import { sanityPageApi } from "../../../services/sanityPageService";
 import { useCmsBoardId } from "./SiteCms";
 

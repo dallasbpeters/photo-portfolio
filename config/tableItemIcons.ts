@@ -1,6 +1,6 @@
-import { type ConceptIconSvg, conceptIconName } from "./conceptIcon.js";
-import type { ConceptTable, ConceptTableColumn } from "./conceptTable.js";
-import { cellColumn } from "./tableCellStyles.js";
+import { type ConceptIconSvg, conceptIconName } from "./conceptIcon";
+import type { ConceptTable, ConceptTableColumn } from "./conceptTable";
+import { cellColumn } from "./tableCellStyles";
 
 export type CellIcons = Partial<Record<"start" | "end", string | null>>;
 

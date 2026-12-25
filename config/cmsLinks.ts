@@ -1,12 +1,12 @@
-import { type CmsCollection, type CmsItem, referencedIds } from "./cmsModel.js";
-import { mapChildren } from "./conceptSlots.js";
-import { stepsOf } from "./conceptSteps.js";
-import type { FramerValue } from "./framerComponent.js";
-import type { PageDesign } from "./pageDesign.js";
-import type { PageLink } from "./pageRoute.js";
-import type { PageContentSection } from "./pageSections.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
-import { mapSectionElements } from "./sectionElements.js";
+import { type CmsCollection, type CmsItem, referencedIds } from "./cmsModel";
+import { mapChildren } from "./conceptSlots";
+import { stepsOf } from "./conceptSteps";
+import type { FramerValue } from "./framerComponent";
+import type { PageDesign } from "./pageDesign";
+import type { PageLink } from "./pageRoute";
+import type { PageContentSection } from "./pageSections";
+import type { ReviewConceptElement } from "./reviewConcept";
+import { mapSectionElements } from "./sectionElements";
 
 /**
  * A link to one CMS item's own page, wherever a link is set: a component's

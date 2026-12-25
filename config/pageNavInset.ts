@@ -1,6 +1,6 @@
-import { stepsOf } from "./conceptSteps.js";
-import { type PageDesign, pageElementBox } from "./pageDesign.js";
-import { gridCells, tracksOf } from "./pageFrameGrid.js";
+import { stepsOf } from "./conceptSteps";
+import { type PageDesign, pageElementBox } from "./pageDesign";
+import { gridCells, tracksOf } from "./pageFrameGrid";
 
 /**
  * The side navs a page's sections make room for: panels docked on the

@@ -1,5 +1,5 @@
 import { containedBy } from "../../config/graph";
-import { itemComponent, itemWords } from "../../config/itemWords.js";
+import { itemComponent, itemWords } from "../../config/itemWords";
 import { NODE_TYPES } from "../../config/nodeTypes";
 import { stackOf } from "../../config/stackLayout";
 import type { BoardItem, BoardWire } from "../../types";

@@ -1,4 +1,4 @@
-import type { SettingDef } from "../../config/nodeTypes.js";
+import type { SettingDef } from "../../config/nodeTypes";
 import { VideoDurationField } from "./VideoDurationField";
 import { VideoFormatField } from "./VideoFormatField";
 

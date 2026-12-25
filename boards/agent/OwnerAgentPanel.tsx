@@ -1,7 +1,7 @@
 import { GripVertical } from "lucide-react";
 import { useCallback, useMemo, useRef } from "react";
 import { Button } from "../../components/ui/button";
-import { brandVoiceContext } from "../../config/brandVoice.js";
+import { brandVoiceContext } from "../../config/brandVoice";
 import type { BoardItem, BoardWire } from "../../types";
 import { useActiveBrand, useBrandSwatches } from "../brand/ActiveBrand";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";

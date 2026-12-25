@@ -1,6 +1,6 @@
 import { useContext } from "react";
-import type { ConceptStyleProp } from "../../config/conceptStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ConceptStyleProp } from "../../config/conceptStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { CmsWordsBound } from "./CmsWordsBound";
 import { CmsWords } from "./elementExtras";
 import { ReviewConceptContentField } from "./ReviewConceptContentField";

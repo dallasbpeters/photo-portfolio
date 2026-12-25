@@ -1,5 +1,5 @@
-import type { ItemSize, LayoutItem } from "../../config/conceptLayoutItem.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ItemSize, LayoutItem } from "../../config/conceptLayoutItem";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { bumpKey, Choice, Group, Pixels, Row } from "./PageStyleParts";
 
 /**

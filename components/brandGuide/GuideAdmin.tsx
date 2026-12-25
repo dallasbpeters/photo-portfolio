@@ -7,8 +7,8 @@ import {
   Printer,
 } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { Link } from "@/lib/nextRouterCompat";
 import {
   adminGuidePath,
   brandGuidePath,

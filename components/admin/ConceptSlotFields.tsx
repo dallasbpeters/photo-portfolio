@@ -1,6 +1,6 @@
 import { useContext, useId } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { createConceptElement } from "../../config/conceptDefaults.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { createConceptElement } from "../../config/conceptDefaults";
 import {
   type ConceptSlot,
   type ConceptSlotAlign,
@@ -15,10 +15,10 @@ import {
   type SlideSide,
   type SlotStyleField,
   slotStyleProp,
-} from "../../config/conceptSlots.js";
-import { closeButton } from "../../config/conceptStarters.js";
-import type { ConceptStyleProp } from "../../config/conceptStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptSlots";
+import { closeButton } from "../../config/conceptStarters";
+import type { ConceptStyleProp } from "../../config/conceptStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { SlotLayoutContext } from "./ConceptBoxFields";

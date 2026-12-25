@@ -1,12 +1,12 @@
 import { useContext, useId, useRef, useState } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { conceptFontStack } from "../../config/conceptFont.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { conceptFontStack } from "../../config/conceptFont";
 import {
   WORD_WEIGHTS,
   type WordStyle,
   wordsOf,
-} from "../../config/conceptWords.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptWords";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Checkbox } from "../ui/checkbox";
 import {
   ConceptField,

@@ -11,9 +11,9 @@ import {
   type SignatureFields,
   shownSite,
   telHref,
-} from "../../config/emailSignature.js";
-import { blocksOf, type Run } from "../../config/richText.js";
-import { textStyleCss } from "../../config/textStyle.js";
+} from "../../config/emailSignature";
+import { blocksOf, type Run } from "../../config/richText";
+import { textStyleCss } from "../../config/textStyle";
 import type { BoardItem } from "../../types";
 
 /**

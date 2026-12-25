@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { nodeStyleVars } from "../../config/nodeStyle.js";
-import { paletteProperties } from "../../config/paletteBinding.js";
+import { nodeStyleVars } from "../../config/nodeStyle";
+import { paletteProperties } from "../../config/paletteBinding";
 import { useActiveBrand } from "./ActiveBrand";
 import "./NodeStyleScope.css";
 

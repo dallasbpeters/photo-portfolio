@@ -1,8 +1,8 @@
 import type { RefObject } from "react";
 import { lazy, Suspense, useMemo } from "react";
 import { nodeRoleOf } from "../../config/componentNodes";
-import { pageDesignOf } from "../../config/pageDesign.js";
-import { textStyleCss } from "../../config/textStyle.js";
+import { pageDesignOf } from "../../config/pageDesign";
+import { textStyleCss } from "../../config/textStyle";
 import type { BoardItem } from "../../types";
 import { InstanceView } from "../components/InstanceView";
 import { instanceOf } from "../components/model";

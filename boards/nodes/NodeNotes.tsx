@@ -1,4 +1,4 @@
-import { videoInputsNote } from "../../config/nodes/falVideoInputs.js";
+import { videoInputsNote } from "../../config/nodes/falVideoInputs";
 import { useModels } from "../ModelsContext";
 import {
   loraTriggerNote,

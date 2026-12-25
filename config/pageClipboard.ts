@@ -1,9 +1,9 @@
-import { freshIds } from "./conceptSteps.js";
-import { boxOf, type PageBox, type PageDesign } from "./pageDesign.js";
+import { freshIds } from "./conceptSteps";
+import { boxOf, type PageBox, type PageDesign } from "./pageDesign";
 import {
   MAX_CONCEPT_ELEMENTS,
   type ReviewConceptElement,
-} from "./reviewConcept.js";
+} from "./reviewConcept";
 
 /**
  * Copy and paste for page layers. A copy keeps each layer with its box, so

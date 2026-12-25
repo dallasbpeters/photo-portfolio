@@ -1,6 +1,6 @@
 import { Pause, Play } from "lucide-react";
 import { useRef, useState } from "react";
-import type { KitSound } from "../../config/kitSound.js";
+import type { KitSound } from "../../config/kitSound";
 import { Button } from "../ui/button";
 import {
   Select,

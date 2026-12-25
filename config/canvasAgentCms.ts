@@ -1,5 +1,5 @@
-import type { AgentToolDef } from "./canvasAgent.js";
-import { CMS_FIELD_TYPES } from "./cmsModel.js";
+import type { AgentToolDef } from "./canvasAgent";
+import { CMS_FIELD_TYPES } from "./cmsModel";
 
 /**
  * The canvas agent's CMS tools (boards/agent/cmsTools.ts runs them):

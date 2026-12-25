@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { ConceptFlex } from "../../config/conceptFlex.js";
+import type { ConceptFlex } from "../../config/conceptFlex";
 import { Checkbox } from "../ui/checkbox";
 import { ConceptGroup, NumberField } from "./ConceptControls";
 

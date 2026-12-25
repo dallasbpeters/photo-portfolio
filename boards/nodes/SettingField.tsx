@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { SettingDef } from "../../config/nodeTypes.js";
+import type { SettingDef } from "../../config/nodeTypes";
 
 /*
  * The "no kit" option's value.

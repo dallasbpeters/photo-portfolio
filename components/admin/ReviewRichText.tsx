@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 import { PageEditor } from "../../cms/PageEditor";
-import type { ReviewDoc, RichText } from "../../config/review.js";
+import type { ReviewDoc, RichText } from "../../config/review";
 import { toEditorDoc } from "./reviewEditing";
 
 export const ReviewRichText = memo(function RichTextBody({

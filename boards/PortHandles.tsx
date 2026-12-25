@@ -1,5 +1,5 @@
-import { PORT_HIT_PX, PORT_RADIUS_PX } from "../config/canvas.js";
-import { inputPortsFor, outputPortsFor } from "../config/graph.js";
+import { PORT_HIT_PX, PORT_RADIUS_PX } from "../config/canvas";
+import { inputPortsFor, outputPortsFor } from "../config/graph";
 import type { BoardItem } from "../types";
 import type { PortHandlers } from "./BoardItemView";
 import { inputPoints, outputPoints } from "./geometry/portGeometry";

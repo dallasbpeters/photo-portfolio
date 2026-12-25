@@ -1,13 +1,13 @@
 import { Database } from "lucide-react";
 import { createContext, type ReactNode, useContext } from "react";
-import { fieldValue } from "../../../config/cmsModel.js";
+import { fieldValue } from "../../../config/cmsModel";
 import {
   type SectionCmsPart,
   STAGE_CMS_LABELS,
   STAGE_CMS_PROPS,
   sectionItem,
-} from "../../../config/cmsSections.js";
-import type { PageContentSection } from "../../../config/pageSections.js";
+} from "../../../config/cmsSections";
+import type { PageContentSection } from "../../../config/pageSections";
 import type { usePageCanvas } from "../usePageCanvas";
 import { SectionFieldCms } from "./SectionFieldCms";
 import { useSiteCms } from "./SiteCms";

@@ -2,7 +2,7 @@ import "../../index.css";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { NODE_TYPES } from "../../config/nodeTypes.js";
+import { NODE_TYPES } from "../../config/nodeTypes";
 import { HalftonePreview } from "./HalftonePreview";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

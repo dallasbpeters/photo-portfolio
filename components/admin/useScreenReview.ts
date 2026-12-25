@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import type { ReviewScreen } from "../../config/review.js";
-import { screenAuditPins } from "../../config/reviewAudit.js";
+import type { ReviewScreen } from "../../config/review";
+import { screenAuditPins } from "../../config/reviewAudit";
 import type { ScreenUpdate } from "./ReviewScreenEditor";
 import { deepAudit } from "./useReviewAudit";
 

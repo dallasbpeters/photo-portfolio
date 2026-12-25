@@ -1,4 +1,4 @@
-import { bounded } from "./conceptValues.js";
+import { bounded } from "./conceptValues";
 
 /**
  * How a layer sizes and places itself inside a stack or grid, as Framer's

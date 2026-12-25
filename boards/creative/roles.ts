@@ -1,4 +1,4 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import type { BoardItem } from "../../types";
 import { isDrawingConfig, isFreehand } from "../drawing/drawing";
 import { currentImageUrl } from "../itemOutput";

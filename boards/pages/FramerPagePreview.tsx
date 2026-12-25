@@ -1,8 +1,8 @@
 import { type CSSProperties, useEffect, useState } from "react";
-import { everyElement } from "../../config/conceptSlots.js";
-import { stepsOf } from "../../config/conceptSteps.js";
-import { framerScope } from "../../config/framerComponent.js";
-import type { PageDesign } from "../../config/pageDesign.js";
+import { everyElement } from "../../config/conceptSlots";
+import { stepsOf } from "../../config/conceptSteps";
+import { framerScope } from "../../config/framerComponent";
+import type { PageDesign } from "../../config/pageDesign";
 import { renderSitePage } from "../../sites/renderSitePage";
 import { PageDesignView } from "./PageDesignView";
 

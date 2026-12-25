@@ -1,6 +1,6 @@
 import { Download } from "lucide-react";
 import { toast } from "sonner";
-import type { LogoEntry } from "../../config/brandKit.js";
+import type { LogoEntry } from "../../config/brandKit";
 import { useAnimatedSvg } from "./animatedSvg";
 import { copyText } from "./GuideHub";
 import { downloadFile, downloadPng } from "./logoFiles";

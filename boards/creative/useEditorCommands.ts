@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { normalizeTextStyle, type TextStyle } from "../../config/textStyle";
-import type { TypeScale } from "../../config/typeScale.js";
+import type { TypeScale } from "../../config/typeScale";
 import type { BoardItem } from "../../types";
 import {
   fitVectorBox,

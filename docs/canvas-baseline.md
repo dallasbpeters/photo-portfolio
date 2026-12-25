@@ -469,7 +469,7 @@ if (COUNTS) {
   await page.route("**/boards/BoardCanvas.tsx*", (r) =>
     wrap(r, "BoardItemView")
   );
-  await page.route("**/spa-pages/BoardViewPage.tsx*", (r) =>
+  await page.route("**/app/spa-pages/BoardViewPage.tsx*", (r) =>
     wrap(r, "BoardCanvas")
   );
 }

@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import "./ConceptOptionsField.css";

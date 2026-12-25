@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
-import type { FramerValue } from "../../config/framerComponent.js";
-import { cleanKitShader } from "../../config/kitShaders.js";
+import type { FramerValue } from "../../config/framerComponent";
+import { cleanKitShader } from "../../config/kitShaders";
 import { KitShaderPreview } from "../brand/KitShaderPreview";
 import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
 import { FramerBrandContext } from "./FramerImageField";

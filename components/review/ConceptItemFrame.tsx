@@ -1,9 +1,9 @@
 import { type CSSProperties, type ReactNode, useContext, useRef } from "react";
-import { triggerSource } from "../../config/componentTriggers.js";
-import { effectsProps } from "../../config/conceptEffects.js";
-import { flexSize } from "../../config/conceptFlex.js";
-import { layoutItemStyle } from "../../config/conceptLayoutItem.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { triggerSource } from "../../config/componentTriggers";
+import { effectsProps } from "../../config/conceptEffects";
+import { flexSize } from "../../config/conceptFlex";
+import { layoutItemStyle } from "../../config/conceptLayoutItem";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import {
   ElementPickContext,
   PageLayersContext,

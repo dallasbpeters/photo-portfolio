@@ -6,7 +6,7 @@ import {
   type ReactNode,
   useRef,
 } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 
 /**
  * The page's brand kit, for the panel's colour pickers: its palette is

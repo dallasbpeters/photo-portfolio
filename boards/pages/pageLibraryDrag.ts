@@ -1,5 +1,5 @@
 import type { DragEvent } from "react";
-import type { GridCell } from "../../config/pageFrameGrid.js";
+import type { GridCell } from "../../config/pageFrameGrid";
 
 export const GRID_LAYER_TYPE = "application/x-page-grid-layer";
 const COMPONENT_TYPE = "application/x-page-library-component";

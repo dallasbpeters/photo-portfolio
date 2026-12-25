@@ -1,14 +1,11 @@
 import { createContext, useContext, useId, useState } from "react";
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
-import { STAGE_FRONT_CARD } from "../../config/cmsSections.js";
-import { cleanSlot } from "../../config/conceptSlots.js";
-import type {
-  FramerControl,
-  FramerValue,
-} from "../../config/framerComponent.js";
-import { cleanElement } from "../../config/reviewConcept.js";
-import { sectionHref } from "../../config/sectionHref.js";
+import { STAGE_FRONT_CARD } from "../../config/cmsSections";
+import { cleanSlot } from "../../config/conceptSlots";
+import type { FramerControl, FramerValue } from "../../config/framerComponent";
+import { cleanElement } from "../../config/reviewConcept";
+import { sectionHref } from "../../config/sectionHref";
 import { ColorWell } from "../ColorWell";
 import { CardShaderField } from "./CardShaderField";
 import { CardSlotField } from "./CardSlotField";

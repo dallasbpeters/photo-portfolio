@@ -1,6 +1,6 @@
-import { useParams } from "react-router-dom";
 import useSWR from "swr";
 import { Button } from "@/components/ui/button";
+import { useParams } from "@/lib/nextRouterCompat";
 import { brandSharingApi } from "../../services/clientBrandsApi";
 import type { BoardItem } from "../../types";
 import { type CardSide, cardSideOf } from "../present/deckSlides";

@@ -7,12 +7,12 @@ import {
   Star,
 } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import type { PageContentSection } from "../../config/pageSections.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import type { PageContentSection } from "../../config/pageSections";
 import {
   SECTION_DESIGNS,
   type SectionDesignId,
-} from "../../config/sectionDesigns.js";
+} from "../../config/sectionDesigns";
 import { PageSectionsView } from "./PageSectionsView";
 import { libraryDrag } from "./pageLibraryDrag";
 import { newSection, SECTION_INSERT, sectionTiles } from "./sectionInsert";

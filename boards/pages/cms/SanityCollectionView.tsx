@@ -1,5 +1,5 @@
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import type { CmsCollection, CmsItem } from "../../../config/cmsModel.js";
+import type { CmsCollection, CmsItem } from "../../../config/cmsModel";
 import "./Cms.css";
 
 const TYPE_LABEL: Record<string, string> = {

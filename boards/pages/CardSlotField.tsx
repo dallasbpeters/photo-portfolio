@@ -1,13 +1,10 @@
 import { useContext } from "react";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
-import { cleanSlot } from "../../config/conceptSlots.js";
-import type { FramerValue } from "../../config/framerComponent.js";
-import { cleanElement } from "../../config/reviewConcept.js";
-import {
-  SLOTTABLE_DESIGNS,
-  sectionAsGroup,
-} from "../../config/sectionAsGroup.js";
-import type { SectionDesignId } from "../../config/sectionDesigns.js";
+import { cleanSlot } from "../../config/conceptSlots";
+import type { FramerValue } from "../../config/framerComponent";
+import { cleanElement } from "../../config/reviewConcept";
+import { SLOTTABLE_DESIGNS, sectionAsGroup } from "../../config/sectionAsGroup";
+import type { SectionDesignId } from "../../config/sectionDesigns";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageSelect } from "./PageFields";
 

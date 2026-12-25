@@ -2,7 +2,7 @@ import type {
   BrandKitDoc,
   PaletteEntry,
   TypefaceEntry,
-} from "../../config/brandKit.js";
+} from "../../config/brandKit";
 import { formatOklch, hexToOklch } from "../../lib/oklch";
 
 /**

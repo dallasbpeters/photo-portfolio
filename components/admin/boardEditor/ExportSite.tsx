@@ -5,10 +5,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useActiveBrand } from "../../../boards/brand/ActiveBrand";
 import { downloadNamed } from "../../../boards/io/downloadImage";
-import { hasCmsLinks } from "../../../config/cmsLinks.js";
-import { kitTextFontRef } from "../../../config/conceptDefaults.js";
-import { slugify } from "../../../config/pageRoute.js";
-import { paletteProperties } from "../../../config/paletteBinding.js";
+import { hasCmsLinks } from "../../../config/cmsLinks";
+import { kitTextFontRef } from "../../../config/conceptDefaults";
+import { slugify } from "../../../config/pageRoute";
+import { paletteProperties } from "../../../config/paletteBinding";
 import {
   apiBase,
   jsonHeaders,

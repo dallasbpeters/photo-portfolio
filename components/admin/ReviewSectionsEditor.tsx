@@ -1,9 +1,9 @@
 import { Plus, Trash2, X } from "lucide-react";
 import { PageEditor } from "../../cms/PageEditor";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { newItemId } from "../../config/proposal.js";
-import type { ReviewSection, RichText } from "../../config/review.js";
-import { MAX_REVIEW_CONCEPTS } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { newItemId } from "../../config/proposal";
+import type { ReviewSection, RichText } from "../../config/review";
+import { MAX_REVIEW_CONCEPTS } from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { type CollapsedBlocks, EditorBlock } from "./EditorBlock";

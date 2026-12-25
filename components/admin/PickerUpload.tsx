@@ -1,7 +1,7 @@
 import { Upload } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { IMAGE_UPLOAD_TYPES, isUploadType } from "../../config/uploads.js";
+import { IMAGE_UPLOAD_TYPES, isUploadType } from "../../config/uploads";
 import { portfolioService } from "../../services/portfolioService";
 
 /** Pictures uploaded from the picker are kept here, apart from the portfolio. */

@@ -1,7 +1,7 @@
 import { ImageIcon, X } from "lucide-react";
 import { useState } from "react";
-import type { BrandKitDoc } from "../../../config/brandKit.js";
-import type { PostShot } from "../../../config/postShots.js";
+import type { BrandKitDoc } from "../../../config/brandKit";
+import type { PostShot } from "../../../config/postShots";
 import type { BoardItem } from "../../../types";
 import { ImagePickerDialog } from "../../admin/ImagePickerDialog";
 import { Button } from "../../ui/button";

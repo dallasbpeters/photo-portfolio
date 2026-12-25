@@ -6,7 +6,7 @@ import {
 } from "../../../components/brandGuide/guideTheme";
 import type { PaletteEntry } from "../../../config/brandKit.js";
 import { contrastRatio } from "../../../config/theme.js";
-import "../../../spa-pages/docShell.css";
+import "../../../app/spa-pages/docShell.css";
 import "../../../components/brandGuide/BrandGuide.css";
 
 const entry = (role: string, value: string, name = role): PaletteEntry => ({

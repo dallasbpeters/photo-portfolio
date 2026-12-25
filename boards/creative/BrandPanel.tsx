@@ -6,8 +6,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useParams } from "@/lib/nextRouterCompat";
 import {
   Select,
   SelectContent,

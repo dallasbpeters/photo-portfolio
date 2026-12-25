@@ -5,7 +5,7 @@ import {
   LOCAL_LINK,
   valueAsText,
   WEB_URL,
-} from "./cmsBindProps.js";
+} from "./cmsBindProps";
 import {
   CMS_HREF,
   cmsHref,
@@ -16,15 +16,15 @@ import {
   pageHrefSlug,
   resolveCmsLinks,
   withReferenceTitles,
-} from "./cmsLinks.js";
-import { listItems } from "./cmsListItems.js";
+} from "./cmsLinks";
+import { listItems } from "./cmsListItems";
 import {
   type CmsCollection,
   type CmsItem,
   fieldValue,
   linkTextKey,
-} from "./cmsModel.js";
-import { type CmsPropFields, cleanCmsProps } from "./cmsProps.js";
+} from "./cmsModel";
+import { type CmsPropFields, cleanCmsProps } from "./cmsProps";
 import {
   chapterCmsKey,
   cleanSectionCms,
@@ -32,14 +32,14 @@ import {
   fillSection,
   type SectionCms,
   sectionItem,
-} from "./cmsSections.js";
-import { withStateAliases } from "./cmsStateAliases.js";
-import { mapChildren } from "./conceptSlots.js";
-import type { PageDesign } from "./pageDesign.js";
-import type { PageLink } from "./pageRoute.js";
-import type { PageContentSection } from "./pageSections.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
-import { mapSectionElements } from "./sectionElements.js";
+} from "./cmsSections";
+import { withStateAliases } from "./cmsStateAliases";
+import { mapChildren } from "./conceptSlots";
+import type { PageDesign } from "./pageDesign";
+import type { PageLink } from "./pageRoute";
+import type { PageContentSection } from "./pageSections";
+import type { ReviewConceptElement } from "./reviewConcept";
+import { mapSectionElements } from "./sectionElements";
 
 /**
  * How a page reads the CMS, Framer style:

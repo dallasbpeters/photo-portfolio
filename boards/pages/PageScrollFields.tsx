@@ -1,4 +1,4 @@
-import type { EffectPose, ScrollEffect } from "../../config/conceptEffects.js";
+import type { EffectPose, ScrollEffect } from "../../config/conceptEffects";
 import { PageNumber, PageSelect } from "./PageFields";
 
 const POSE = [

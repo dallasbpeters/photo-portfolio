@@ -1,7 +1,7 @@
 import { domToBlob, waitUntilLoad } from "modern-screenshot";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import type { PageDesign } from "../../config/pageDesign.js";
+import type { PageDesign } from "../../config/pageDesign";
 import { PageDesignView } from "./PageDesignView";
 
 /** Render the initial prototype state at its authored dimensions, independent

@@ -2,8 +2,8 @@ import {
   cleanKitSounds,
   type KitSound,
   MAX_SOUNDS,
-} from "../../../config/kitSound.js";
-import { SOUND_UPLOAD_PREFIX } from "../../../config/uploads.js";
+} from "../../../config/kitSound";
+import { SOUND_UPLOAD_PREFIX } from "../../../config/uploads";
 import { type BrandKit, brandKitsApi } from "../../../services/brandKitService";
 import { uploadSound } from "../../io/uploadSound";
 import { labelOf, recordOf, SOUND_RULES } from "./plan";

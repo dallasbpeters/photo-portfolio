@@ -1,18 +1,15 @@
 import { useId } from "react";
 import { IconPicker } from "../../cms/IconPicker";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptFocus } from "../../config/conceptFocus.js";
-import type { ConceptHover } from "../../config/conceptHover.js";
-import {
-  type ConceptIconSvg,
-  conceptIconName,
-} from "../../config/conceptIcon.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptFocus } from "../../config/conceptFocus";
+import type { ConceptHover } from "../../config/conceptHover";
+import { type ConceptIconSvg, conceptIconName } from "../../config/conceptIcon";
 import {
   iconSizeOf,
   PROGRESS_LIMITS,
   takesEndIcon,
   takesIcon,
-} from "../../config/conceptKinds.js";
+} from "../../config/conceptKinds";
 import {
   type ConceptShadow,
   glowShadow,
@@ -22,10 +19,10 @@ import {
   SHADOW_PRESETS,
   type ShadowPreset,
   shadowOf,
-} from "../../config/conceptShadow.js";
-import { type ConceptTabLook, TAB_LIMITS } from "../../config/conceptTabs.js";
-import { paletteIds, paletteToken } from "../../config/paletteBinding.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptShadow";
+import { type ConceptTabLook, TAB_LIMITS } from "../../config/conceptTabs";
+import { paletteIds, paletteToken } from "../../config/paletteBinding";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import {

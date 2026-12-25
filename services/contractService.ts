@@ -1,4 +1,4 @@
-import type { ContractDoc, ContractStatus } from "../config/contract.js";
+import type { ContractDoc, ContractStatus } from "../config/contract";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
 /** Agreements: the client for api/contracts. */

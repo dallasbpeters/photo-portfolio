@@ -1,9 +1,9 @@
-import { cleanSocialBrand, type SocialBrand } from "./socialPreview.js";
-import { SOCIAL_SIZES } from "./socialSizes.js";
+import { cleanSocialBrand, type SocialBrand } from "./socialPreview";
+import { SOCIAL_SIZES } from "./socialSizes";
 
 /**
  * A social pack as it is stored and sent: one design at every platform size,
- * opened by a client from a link (spa-pages/SocialPackPage.tsx). Shared by
+ * opened by a client from a link (app/spa-pages/SocialPackPage.tsx). Shared by
  * the editor that makes it, the API that stores it, and the page that shows
  * it, so all three agree on what a pack is.
  */

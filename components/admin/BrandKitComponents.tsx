@@ -1,18 +1,18 @@
 import { ChevronDown, Code2, Copy, Trash2 } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   componentSource,
   componentSourceText,
-} from "../../config/componentSource.js";
-import { withIconDrawings } from "../../config/componentSourceParts.js";
+} from "../../config/componentSource";
+import { withIconDrawings } from "../../config/componentSourceParts";
 import {
   createConceptElement,
   styleSample,
-} from "../../config/conceptDefaults.js";
-import type { ConceptIconSvg } from "../../config/conceptIcon.js";
-import { hasSlots } from "../../config/conceptSlots.js";
+} from "../../config/conceptDefaults";
+import type { ConceptIconSvg } from "../../config/conceptIcon";
+import { hasSlots } from "../../config/conceptSlots";
 import {
   type ConceptStyle,
   type ConceptStyleProp,
@@ -20,15 +20,15 @@ import {
   componentPropsOf,
   lookOf,
   MAX_CONCEPT_STYLES,
-} from "../../config/conceptStyle.js";
-import { withLinkedComponents } from "../../config/kitComponentLink.js";
-import { groupKitVariants } from "../../config/kitVariants.js";
-import { newItemId } from "../../config/proposal.js";
+} from "../../config/conceptStyle";
+import { withLinkedComponents } from "../../config/kitComponentLink";
+import { groupKitVariants } from "../../config/kitVariants";
+import { newItemId } from "../../config/proposal";
 import {
   type ReviewConceptElement,
   type ReviewConceptElementKind,
   splitCardText,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { rememberedOpen, rememberOpen } from "../../hooks/useRememberedOpen";
 import { ReviewConceptElementView } from "../review/ReviewConceptElementView";

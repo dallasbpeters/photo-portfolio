@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/ui/select";
-import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../config/canvas.js";
+import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../config/canvas";
 import {
   MAX_LETTER_SPACING,
   MAX_LINE_HEIGHT,
@@ -32,7 +32,7 @@ import {
   textStyleCss,
   WEIGHT_CHOICES,
   weightsFor,
-} from "../config/textStyle.js";
+} from "../config/textStyle";
 import type { BoardItem } from "../types";
 import { BoardFontPicker } from "./BoardFontPicker";
 import { ColorWell } from "./ColorWell";

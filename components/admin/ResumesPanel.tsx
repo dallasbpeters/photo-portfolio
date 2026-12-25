@@ -4,8 +4,8 @@ import File02Icon from "@hugeicons-pro/core-stroke-standard/File02Icon";
 import { Plus, X } from "lucide-react";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate, useParams } from "@/lib/nextRouterCompat";
 import {
   type ResumeRecord,
   type ResumeSummary,

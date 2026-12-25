@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { SocialCalendar } from "./calendar/SocialCalendar";
 

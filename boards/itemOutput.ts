@@ -1,9 +1,9 @@
-import { slotValueOf } from "../config/componentNodes.js";
-import { containedBy } from "../config/graph.js";
-import { bundleHeldImages } from "../config/nodes/bundle.js";
-import { DEFAULT_PLACEHOLDER } from "../config/nodes/iterate.js";
-import { HEX_COLOR } from "../config/nodes/palette.js";
-import { renderedUrlOf } from "../config/nodes/rendered.js";
+import { slotValueOf } from "../config/componentNodes";
+import { containedBy } from "../config/graph";
+import { bundleHeldImages } from "../config/nodes/bundle";
+import { DEFAULT_PLACEHOLDER } from "../config/nodes/iterate";
+import { HEX_COLOR } from "../config/nodes/palette";
+import { renderedUrlOf } from "../config/nodes/rendered";
 import type { BoardItem, BoardWire } from "../types";
 import { bundleWired } from "./bundleWires";
 import { currentFrameRender } from "./io/frameRenderKey";

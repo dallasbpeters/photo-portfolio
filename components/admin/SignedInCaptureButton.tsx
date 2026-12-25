@@ -1,7 +1,7 @@
 import { KeyRound, LogIn } from "lucide-react";
 import { type FormEvent, type RefObject, useState } from "react";
 import { toast } from "sonner";
-import type { ReviewImage, ReviewScreen } from "../../config/review.js";
+import type { ReviewImage, ReviewScreen } from "../../config/review";
 import { browserApi } from "../../services/browserService";
 import { Button } from "../ui/button";
 import {

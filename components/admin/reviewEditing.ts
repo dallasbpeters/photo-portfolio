@@ -6,7 +6,7 @@ import type {
   ReviewPin,
   ReviewScreen,
   RichText,
-} from "../../config/review.js";
+} from "../../config/review";
 
 /** Helpers shared by the review editor and its screens. */
 

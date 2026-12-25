@@ -1,6 +1,6 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { newItemId } from "../../config/proposal.js";
-import type { ReviewMark } from "../../config/review.js";
+import { newItemId } from "../../config/proposal";
+import type { ReviewMark } from "../../config/review";
 import { markIdAt } from "../review/ReviewMarkup";
 import type { ReviewTool } from "./ReviewMarkupToolbar";
 import { isActiveScreen, isTyping, touchScreen } from "./reviewEditing";

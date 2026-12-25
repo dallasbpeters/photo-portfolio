@@ -1,4 +1,4 @@
-import type { Port, PortType } from "./nodeTypes.js";
+import type { Port, PortType } from "./nodeTypes";
 
 /**
  * Kit components as whiteboard nodes.

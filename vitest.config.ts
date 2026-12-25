@@ -86,7 +86,7 @@ export default defineConfig({
       "jsonwebtoken",
       "pdf-lib",
       "posthog-js",
-      "react-router-dom",
+      "@/lib/nextRouterCompat",
       "sharp",
       "@hugeicons/react",
       // The full library the concept icon picker searches.

@@ -1,16 +1,16 @@
 import { Plus, X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import {
+  ReviewAppFrame,
+  ReviewAppLink,
+} from "../../app/spa-pages/ReviewAppPreview";
+import {
   cleanAppUrl,
   REVIEW_APP_HEIGHTS,
   type ReviewApp,
   type ReviewAppChoice,
   reviewAppChoices,
-} from "../../config/reviewApp.js";
-import {
-  ReviewAppFrame,
-  ReviewAppLink,
-} from "../../spa-pages/ReviewAppPreview";
+} from "../../config/reviewApp";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";

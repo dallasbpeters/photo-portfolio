@@ -9,10 +9,10 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { newItemId } from "../../config/proposal.js";
-import type { ReviewPin, ReviewScreen } from "../../config/review.js";
-import { MAX_REVIEW_CONCEPTS } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { newItemId } from "../../config/proposal";
+import type { ReviewPin, ReviewScreen } from "../../config/review";
+import { MAX_REVIEW_CONCEPTS } from "../../config/reviewConcept";
 import { portfolioService } from "../../services/portfolioService";
 import { reviewsApi } from "../../services/reviewService";
 import { MarkEditLayer } from "../review/MarkEditLayer";

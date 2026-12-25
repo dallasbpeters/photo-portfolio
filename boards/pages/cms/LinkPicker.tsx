@@ -19,8 +19,8 @@ import {
   PAGE_HREF,
   pageHref,
   pageHrefSlug,
-} from "../../../config/cmsLinks.js";
-import { cleanHref } from "../../../config/conceptLink.js";
+} from "../../../config/cmsLinks";
+import { cleanHref } from "../../../config/conceptLink";
 import { pageLabel, useBoardPages } from "../BoardPages";
 import { useSiteCms } from "./SiteCms";
 import "./LinkPicker.css";

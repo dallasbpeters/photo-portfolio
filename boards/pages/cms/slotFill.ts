@@ -1,9 +1,9 @@
-import type { CmsList, PageCms } from "../../../config/cmsBinding.js";
-import { createConceptElement } from "../../../config/conceptDefaults.js";
-import type { ConceptSlot } from "../../../config/conceptSlots.js";
-import type { PageContentSection } from "../../../config/pageSections.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
-import { patchSectionElement } from "../../../config/sectionElements.js";
+import type { CmsList, PageCms } from "../../../config/cmsBinding";
+import { createConceptElement } from "../../../config/conceptDefaults";
+import type { ConceptSlot } from "../../../config/conceptSlots";
+import type { PageContentSection } from "../../../config/pageSections";
+import type { ReviewConceptElement } from "../../../config/reviewConcept";
+import { patchSectionElement } from "../../../config/sectionElements";
 import type { usePageCanvas } from "../usePageCanvas";
 import { withList } from "./cmsEdit";
 

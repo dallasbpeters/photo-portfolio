@@ -4,23 +4,19 @@ import { PageSectionsView } from "../boards/pages/PageSectionsView";
 import { PageSheet } from "../boards/pages/PageSheet";
 import { SiteMarkupContext } from "../components/review/siteStates";
 import { prepareSlotMarkup } from "../components/review/stageCardMarkup";
-import { interactionsFor } from "../config/componentInteractions.js";
-import { conceptFontStack } from "../config/conceptFont.js";
-import { stepsOf } from "../config/conceptSteps.js";
-import { type PageDesign, pageAt } from "../config/pageDesign.js";
-import {
-  dockedNavIds,
-  isNavShell,
-  shellBarIds,
-} from "../config/pageNavInset.js";
+import { interactionsFor } from "../config/componentInteractions";
+import { conceptFontStack } from "../config/conceptFont";
+import { stepsOf } from "../config/conceptSteps";
+import { type PageDesign, pageAt } from "../config/pageDesign";
+import { dockedNavIds, isNavShell, shellBarIds } from "../config/pageNavInset";
 import {
   type Breakpoint,
   hrefOf,
   isExternal,
   NARROW_BREAKPOINTS,
   type PageRoute,
-} from "../config/pageRoute.js";
-import type { FontId } from "../config/theme.js";
+} from "../config/pageRoute";
+import type { FontId } from "../config/theme";
 import { loadFont } from "../theme/fonts";
 import { loadFontRefReady } from "../theme/remoteFonts";
 import { collectCss } from "./collectCss";

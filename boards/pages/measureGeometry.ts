@@ -1,4 +1,4 @@
-import type { PageBox } from "../../config/pageDesign.js";
+import type { PageBox } from "../../config/pageDesign";
 
 /** One measured gap, in page pixels: a line from (x1, y1) to (x2, y2). */
 export interface Measure {

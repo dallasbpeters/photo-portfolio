@@ -6,7 +6,7 @@ import {
   gridCells,
   tracksOf,
   validTracks,
-} from "../../config/pageFrameGrid.js";
+} from "../../config/pageFrameGrid";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 
 function Tracks({

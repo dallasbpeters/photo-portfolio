@@ -1,4 +1,4 @@
-import { MAX_PALETTE } from "../../../config/brandKit.js";
+import { MAX_PALETTE } from "../../../config/brandKit";
 import {
   hexToOklch,
   type Oklch,

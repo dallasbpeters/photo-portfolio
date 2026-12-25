@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useContext } from "react";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { CmsWords } from "./elementExtras";
 
 /**

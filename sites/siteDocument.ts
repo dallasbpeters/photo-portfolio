@@ -11,12 +11,12 @@ import {
 } from "../components/review/pageInteractions";
 import { runScrollEffects } from "../components/review/scrollEffects";
 import { siteStatesScript } from "../components/review/siteStates";
-import type { PageInteractions } from "../config/pageInteractions.js";
+import type { PageInteractions } from "../config/pageInteractions";
 import {
   BREAKPOINT_BELOW,
   type Breakpoint,
   type PageRoute,
-} from "../config/pageRoute.js";
+} from "../config/pageRoute";
 import { runCmsTabs } from "./cmsTabs";
 import {
   PAGE_MODULE_MARKUP,

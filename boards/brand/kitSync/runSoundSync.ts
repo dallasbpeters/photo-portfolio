@@ -2,7 +2,7 @@ import {
   cleanKitSounds,
   type KitSound,
   MAX_SOUNDS,
-} from "../../../config/kitSound.js";
+} from "../../../config/kitSound";
 import type { BrandKit } from "../../../services/brandKitService";
 import { uploadSound } from "../../io/uploadSound";
 import { SOUND_RULES } from "./plan";

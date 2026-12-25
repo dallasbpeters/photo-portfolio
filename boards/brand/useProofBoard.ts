@@ -1,6 +1,6 @@
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import type { BrandKitDoc, LogoEntry } from "../../config/brandKit.js";
+import { useNavigate } from "@/lib/nextRouterCompat";
+import type { BrandKitDoc, LogoEntry } from "../../config/brandKit";
 import { boardsApi, portfolioService } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { drawProofSheet, proofBoardTitle, proofItems } from "./buildProofBoard";

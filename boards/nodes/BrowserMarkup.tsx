@@ -21,8 +21,8 @@ import {
   ReviewMarks,
   reviewPinClass,
 } from "../../components/review/ReviewMarkup";
-import type { BrowserCapture } from "../../config/nodes/browser.js";
-import { newItemId, richTextPlainText } from "../../config/proposal.js";
+import type { BrowserCapture } from "../../config/nodes/browser";
+import { newItemId, richTextPlainText } from "../../config/proposal";
 import {
   type MarkKind,
   PIN_KINDS,
@@ -30,7 +30,7 @@ import {
   type PinKind,
   type ReviewMark,
   type ReviewPin,
-} from "../../config/review.js";
+} from "../../config/review";
 
 /** The note kinds with their labels, so the closed menu shows "Issue", not "issue". */
 const KIND_ITEMS = PIN_KINDS.map((kind) => ({

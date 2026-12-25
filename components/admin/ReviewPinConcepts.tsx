@@ -1,7 +1,7 @@
 import { memo, useCallback } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ReviewPin } from "../../config/review.js";
-import type { ReviewConcept } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ReviewPin } from "../../config/review";
+import type { ReviewConcept } from "../../config/reviewConcept";
 import { ReviewConceptsEditor } from "./ReviewConceptsEditor";
 
 const EMPTY_CONCEPTS: ReviewConcept[] = [];

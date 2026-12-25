@@ -1,9 +1,9 @@
 import { ExternalLink } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { bindPage, type CmsContent } from "../../config/cmsBinding.js";
-import { hasCmsLinks } from "../../config/cmsLinks.js";
-import type { PageDesign } from "../../config/pageDesign.js";
+import { bindPage, type CmsContent } from "../../config/cmsBinding";
+import { hasCmsLinks } from "../../config/cmsLinks";
+import type { PageDesign } from "../../config/pageDesign";
 import { renderSitePage } from "../../sites/renderSitePage";
 import { previewPageHref } from "./cms/cmsPreview";
 

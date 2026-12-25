@@ -1,8 +1,8 @@
 import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../config/canvas";
 import { containedBy } from "../../config/graph";
-import { browserConfigOf } from "../../config/nodes/browser.js";
+import { browserConfigOf } from "../../config/nodes/browser";
 import type { BoardItem } from "../../types";
 import type { DrawingConfig } from "../drawing/drawing";
 import { newItemId } from "../io/newItemId";

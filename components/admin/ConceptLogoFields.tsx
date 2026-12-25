@@ -1,5 +1,5 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { ConceptGroup, NumberField } from "./ConceptControls";
 
 /**

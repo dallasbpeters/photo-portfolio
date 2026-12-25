@@ -2,7 +2,7 @@ import { type FormEvent, type MouseEvent, useRef, useState } from "react";
 import {
   type BrowserViewport,
   browserConfigOf,
-} from "../../config/nodes/browser.js";
+} from "../../config/nodes/browser";
 import {
   type BrowseRequest,
   type BrowseStep,

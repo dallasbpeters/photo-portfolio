@@ -1,4 +1,4 @@
-import type { ReviewScreen } from "../../config/review.js";
+import type { ReviewScreen } from "../../config/review";
 import type { ReviewRecord } from "../../services/reviewService";
 
 /** Draft edits preserve references outside the field that changed. Comparing

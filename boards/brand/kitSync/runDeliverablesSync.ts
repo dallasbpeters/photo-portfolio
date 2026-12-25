@@ -5,8 +5,8 @@ import {
   type BrandDeck,
   STATIONERY_SIDES,
   type Stationery,
-} from "../../../config/clientBrand.js";
-import type { KitDeliverable } from "../../../config/kitDeliverables.js";
+} from "../../../config/clientBrand";
+import type { KitDeliverable } from "../../../config/kitDeliverables";
 import type { BrandKit } from "../../../services/brandKitService";
 import { brandKitsApi } from "../../../services/brandKitService";
 import {

@@ -1,4 +1,4 @@
-import { type ConceptSlot, SLOT_DEFAULTS } from "./conceptSlots.js";
+import { type ConceptSlot, SLOT_DEFAULTS } from "./conceptSlots";
 
 /**
  * How a slot or group lays out, as CSS values, shared by the builder's view

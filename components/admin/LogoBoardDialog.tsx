@@ -13,7 +13,7 @@ import {
   type LogoModelId,
   type LogoStyleId,
 } from "../../boards/logo/logoStyles";
-import { MAX_BATCH_COUNT } from "../../config/nodes/limits.js";
+import { MAX_BATCH_COUNT } from "../../config/nodes/limits";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import posthog from "../../lib/posthog";
 import { boardsApi } from "../../services/portfolioService";

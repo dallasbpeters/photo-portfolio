@@ -1,4 +1,4 @@
-import type { KitMotion } from "../../config/kitMotion.js";
+import type { KitMotion } from "../../config/kitMotion";
 import "./GuideMotion.css";
 
 /**

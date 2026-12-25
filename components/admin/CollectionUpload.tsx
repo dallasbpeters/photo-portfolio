@@ -2,7 +2,7 @@ import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { uploadClip } from "../../boards/io/uploadClip";
-import { isVideoUploadType, UPLOAD_TYPES } from "../../config/uploads.js";
+import { isVideoUploadType, UPLOAD_TYPES } from "../../config/uploads";
 import { collectionsApi } from "../../services/libraryService";
 import { portfolioService } from "../../services/portfolioService";
 import type { CollectionItem } from "../../types";

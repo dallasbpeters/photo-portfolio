@@ -3,9 +3,9 @@ import {
   type CmsList,
   MAX_LIST_ITEMS,
   type PageCms,
-} from "../../../config/cmsBinding.js";
-import type { CmsCollection } from "../../../config/cmsModel.js";
-import type { ConceptSlot } from "../../../config/conceptSlots.js";
+} from "../../../config/cmsBinding";
+import type { CmsCollection } from "../../../config/cmsModel";
+import type { ConceptSlot } from "../../../config/conceptSlots";
 import { PageNumber, PageSelect } from "../PageFields";
 import type { usePageCanvas } from "../usePageCanvas";
 import { CmsConnectDialog } from "./CmsConnectDialog";

@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
-import { SOCIAL } from "../../config/nodes/social.js";
+import { SOCIAL } from "../../config/nodes/social";
 import {
   isSocialPreviewId,
   type SocialPreviewId,

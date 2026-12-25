@@ -1,5 +1,5 @@
 import { type RefObject, useEffect } from "react";
-import type { AppearEffect } from "../../config/conceptEffects.js";
+import type { AppearEffect } from "../../config/conceptEffects";
 
 /**
  * Shows a layer with an appear effect: at once for "load", or when it first

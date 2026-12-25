@@ -1,4 +1,4 @@
-import { clipUrlOf } from "../../config/nodes/clip.js";
+import { clipUrlOf } from "../../config/nodes/clip";
 import type { BoardItem } from "../../types";
 import { useAutoplay } from "../autoplayPref";
 import { BundleDropZone } from "./BundleImages";

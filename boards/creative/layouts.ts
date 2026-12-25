@@ -4,7 +4,7 @@ import {
   inkOn,
   paperAndInk,
 } from "../../components/brandGuide/guideModel";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import type { BoardItem } from "../../types";
 import { currentImageUrl } from "../itemOutput";
 import { BENTO_BUILDERS, BENTO_LAYOUTS } from "./bento";

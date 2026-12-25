@@ -1,8 +1,8 @@
-import { type CopyRole, isCopyRole } from "../../../config/copyRoles.js";
+import { type CopyRole, isCopyRole } from "../../../config/copyRoles";
 import {
   mapPalettePaints,
   parsePaletteToken,
-} from "../../../config/paletteBinding.js";
+} from "../../../config/paletteBinding";
 import type { BoardItem } from "../../../types";
 
 /**

@@ -1,5 +1,5 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import type { NodeType } from "../nodeTypes";
+import { OUTPUT_PORT_KEY } from "../ports";
 
 /**
  * A picture finished as a book cover: brand palette, print texture, and type.

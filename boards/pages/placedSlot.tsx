@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Slot } from "../../components/review/ConceptSlotsView";
-import type { ConceptSlot, SlotPlace } from "../../config/conceptSlots.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ConceptSlot, SlotPlace } from "../../config/conceptSlots";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /**
  * A section's or Story chapter's slot, drawn where its place says

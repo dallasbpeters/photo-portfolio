@@ -1,11 +1,11 @@
-import type { BrandKitDoc } from "./brandKit.js";
-import { createConceptElement } from "./conceptDefaults.js";
+import type { BrandKitDoc } from "./brandKit";
+import { createConceptElement } from "./conceptDefaults";
 import {
   MAX_GROUP_DEPTH,
   MAX_SLOT_DEPTH,
   MAX_SLOT_ELEMENTS,
-} from "./conceptSlots.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+} from "./conceptSlots";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /** This element in a new group, in its place: the group to add more to. */
 export const wrapInGroup = (

@@ -1,8 +1,8 @@
 import { toast } from "sonner";
 import { DRAWINGS } from "../../boards/studio/generators/brandDrawingShapes";
 import { kitDrawingSvg } from "../../boards/studio/generators/kitDrawingSvg";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { KitDrawing } from "../../config/kitDrawings.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { KitDrawing } from "../../config/kitDrawings";
 import { brandKitsApi } from "../../services/brandKitService";
 import { copyText, HubBlock } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";

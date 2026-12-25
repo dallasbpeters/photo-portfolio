@@ -15,7 +15,7 @@ import {
   MAX_PROPOSAL_TITLE,
   newItemId,
   type ProposalDoc,
-} from "./proposal.js";
+} from "./proposal";
 
 export const MAX_CONTRACT_TITLE = MAX_PROPOSAL_TITLE;
 

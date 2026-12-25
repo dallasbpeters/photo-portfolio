@@ -1,6 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { GuideFilm } from "./GuideFilm";
 import { GuideSlotView, hasSlot } from "./GuideHub";
 import "./GuideHero.css";

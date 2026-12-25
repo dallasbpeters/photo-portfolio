@@ -9,17 +9,17 @@ import ViewOffIcon from "@hugeicons-pro/core-stroke-standard/ViewOffIcon";
 import { Plus, X } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate, useParams } from "@/lib/nextRouterCompat";
 import { IconPicker } from "../../cms/IconPicker";
 import { PageEditor } from "../../cms/PageEditor";
-import { parsePageIcon, storePageIcon } from "../../config/pageIcon.js";
+import { parsePageIcon, storePageIcon } from "../../config/pageIcon";
 import {
   isResumeContent,
   resumeContent,
   resumeOfContent,
-} from "../../config/resumePage.js";
-import { sampleResume } from "../../config/resumeSample.js";
+} from "../../config/resumePage";
+import { sampleResume } from "../../config/resumeSample";
 import {
   type PageRecord,
   type PageSummary,

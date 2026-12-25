@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
 import type { BoardItem } from "../../types";
 import { postVideoBlob } from "./postVideoBlob";
 

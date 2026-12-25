@@ -1,5 +1,5 @@
-import type { SettingDef } from "../nodeTypes.js";
-import { FAL_PARAM_SUPPORT } from "./falParams.generated.js";
+import type { SettingDef } from "../nodeTypes";
+import { FAL_PARAM_SUPPORT } from "./falParams.generated";
 
 /**
  * A Video node's shape (aspect_ratio) and quality (resolution), offered as

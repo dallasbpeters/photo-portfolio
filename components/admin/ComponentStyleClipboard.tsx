@@ -4,9 +4,9 @@ import { toast } from "sonner";
 import {
   copyComponentLook,
   pasteComponentLook,
-} from "../../config/componentStyleTransfer.js";
-import { cleanConceptStyles } from "../../config/conceptStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/componentStyleTransfer";
+import { cleanConceptStyles } from "../../config/conceptStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 
 const KEY = "studio-component-style";

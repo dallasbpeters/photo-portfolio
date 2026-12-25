@@ -1,10 +1,10 @@
 import { Check, ListPlus, RotateCcw, Save, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { newComponentStyleLook } from "../../config/componentStyleTransfer.js";
-import type { ConceptStyle } from "../../config/conceptStyle.js";
-import { lookOf } from "../../config/conceptStyle.js";
-import { newItemId } from "../../config/proposal.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { newComponentStyleLook } from "../../config/componentStyleTransfer";
+import type { ConceptStyle } from "../../config/conceptStyle";
+import { lookOf } from "../../config/conceptStyle";
+import { newItemId } from "../../config/proposal";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConceptSelect } from "./ConceptControls";

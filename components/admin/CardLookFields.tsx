@@ -1,6 +1,6 @@
 import { Database } from "lucide-react";
 import { useContext, useId, useState } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   CARD_EXPAND_LIMITS,
   CARD_MEDIA_LIMITS,
@@ -13,8 +13,8 @@ import {
   type CardRing,
   cardMediaKind,
   withCardLook,
-} from "../../config/cardLook.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/cardLook";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import {

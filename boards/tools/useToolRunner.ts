@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { BoardItem } from "../../types.js";
-import { runTool } from "./executors.js";
-import { blockedReason, withDefaults } from "./registry.js";
+import type { BoardItem } from "../../types";
+import { runTool } from "./executors";
+import { blockedReason, withDefaults } from "./registry";
 import {
   failed,
   type Tool,
@@ -9,7 +9,7 @@ import {
   type ToolOutcome,
   type ToolProgress,
   type ToolSuccess,
-} from "./types.js";
+} from "./types";
 
 /**
  * Running one tool, from a component, without the component learning how.

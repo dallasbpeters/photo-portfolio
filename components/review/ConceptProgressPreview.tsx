@@ -3,8 +3,8 @@ import {
   progressAria,
   progressPercent,
   progressValueText,
-} from "../../config/conceptProgress.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptProgress";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import "./ConceptProgressPreview.css";
 
 /**

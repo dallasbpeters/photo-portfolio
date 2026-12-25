@@ -8,11 +8,11 @@ import {
   removeStep,
   stepsOf,
   withStep,
-} from "../../config/conceptSteps.js";
+} from "../../config/conceptSteps";
 import type {
   ReviewConcept,
   ReviewConceptElement,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import {

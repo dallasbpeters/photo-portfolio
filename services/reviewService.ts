@@ -1,21 +1,21 @@
-import type { MergeWriteup } from "../config/brandMerge.js";
+import type { MergeWriteup } from "../config/brandMerge";
 import type {
   ReviewDoc,
   ReviewImage,
   ReviewPin,
   ReviewScreen,
   ReviewStatus,
-} from "../config/review.js";
-import type { UxAudit } from "../config/reviewAudit.js";
-import type { BriefCoverage } from "../config/reviewBrief.js";
-import type { ReferenceCheck } from "../config/reviewChecks.js";
+} from "../config/review";
+import type { UxAudit } from "../config/reviewAudit";
+import type { BriefCoverage } from "../config/reviewBrief";
+import type { ReferenceCheck } from "../config/reviewChecks";
 import type {
   NoteStatus,
   ReviewDecision,
   ReviewDecisions,
-} from "../config/reviewDecision.js";
-import type { ReviewFeedback } from "../config/reviewFeedback.js";
-import type { AuditTopic, AuditTopicKey } from "../config/reviewTopics.js";
+} from "../config/reviewDecision";
+import type { ReviewFeedback } from "../config/reviewFeedback";
+import type { AuditTopic, AuditTopicKey } from "../config/reviewTopics";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 import type { ProposalBrand, ProposalSent } from "./proposalService";
 import { keepPass, passHeaders } from "./reviewPass";

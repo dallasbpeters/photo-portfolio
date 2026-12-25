@@ -1,5 +1,5 @@
-import { isRichTextEmpty, richTextPlainText } from "./proposal.js";
-import { numberPins, type PinKind, type ReviewDoc } from "./review.js";
+import { isRichTextEmpty, richTextPlainText } from "./proposal";
+import { numberPins, type PinKind, type ReviewDoc } from "./review";
 
 const COLON_SUFFIX = /:$/;
 const TITLE_END = /[.\s]+$/;

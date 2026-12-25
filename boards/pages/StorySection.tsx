@@ -5,12 +5,12 @@ import {
 } from "../../components/OptimizedImage";
 import { ConceptWords } from "../../components/review/ConceptWords";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
-import type { Breakpoint } from "../../config/pageRoute.js";
-import { fillCss } from "../../config/pageSectionStyle.js";
-import type { PageContentSection } from "../../config/pageSections.js";
-import { CHAPTER_FONTS, type StoryChapter } from "../../config/pageStory.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
-import { fontSheet } from "../../config/sectionFont.js";
+import type { Breakpoint } from "../../config/pageRoute";
+import { fillCss } from "../../config/pageSectionStyle";
+import type { PageContentSection } from "../../config/pageSections";
+import { CHAPTER_FONTS, type StoryChapter } from "../../config/pageStory";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
+import { fontSheet } from "../../config/sectionFont";
 import { runStory } from "../../sites/storyRuntime";
 import { PageSectionShader } from "./PageSectionShader";
 import { PageView, valueAtView } from "./pageView";

@@ -17,29 +17,26 @@ import {
   type BrandGuidelines,
   EMPTY_GUIDELINES,
   sanitizeGuidelines,
-} from "./brandGuidelines.js";
-import { describePalette } from "./colorWords.js";
-import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle.js";
-import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
-import { cleanGuidePages, type GuidePage } from "./guidePages.js";
-import { cleanGuideSlots, type GuideSlot } from "./guideSlots.js";
-import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
-import {
-  cleanKitDeliverables,
-  type KitDeliverable,
-} from "./kitDeliverables.js";
-import { cleanKitDrawings, type KitDrawing } from "./kitDrawings.js";
-import { cleanKitFilm, type KitFilm } from "./kitFilm.js";
-import { cleanKitIcons, type KitIconSet } from "./kitIcons.js";
-import { cleanKitMotion, type KitMotion } from "./kitMotion.js";
-import { cleanKitShaders, type KitShader } from "./kitShaders.js";
-import { type KitShadows, sanitizeKitShadows } from "./kitShadows.js";
-import { cleanKitSounds, type KitSound } from "./kitSound.js";
-import { cleanNodeStyle, type NodeStyle } from "./nodeStyle.js";
-import { PALETTE_ID } from "./paletteBinding.js";
-import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.js";
-import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding.js";
-import { sanitizeTypeScale, type TypeScale } from "./typeScale.js";
+} from "./brandGuidelines";
+import { describePalette } from "./colorWords";
+import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle";
+import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef";
+import { cleanGuidePages, type GuidePage } from "./guidePages";
+import { cleanGuideSlots, type GuideSlot } from "./guideSlots";
+import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts";
+import { cleanKitDeliverables, type KitDeliverable } from "./kitDeliverables";
+import { cleanKitDrawings, type KitDrawing } from "./kitDrawings";
+import { cleanKitFilm, type KitFilm } from "./kitFilm";
+import { cleanKitIcons, type KitIconSet } from "./kitIcons";
+import { cleanKitMotion, type KitMotion } from "./kitMotion";
+import { cleanKitShaders, type KitShader } from "./kitShaders";
+import { type KitShadows, sanitizeKitShadows } from "./kitShadows";
+import { cleanKitSounds, type KitSound } from "./kitSound";
+import { cleanNodeStyle, type NodeStyle } from "./nodeStyle";
+import { PALETTE_ID } from "./paletteBinding";
+import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan";
+import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding";
+import { sanitizeTypeScale, type TypeScale } from "./typeScale";
 
 /** Six-digit hex, the one color notation this app writes and reads. */
 export const HEX = /^#[0-9a-f]{6}$/i;

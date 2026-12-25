@@ -1,8 +1,8 @@
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ContentOnly } from "../../components/admin/stackPanel";
-import type { PageContentSection } from "../../config/pageSections.js";
-import { MAX_STORY_COLORS } from "../../config/pageStory.js";
-import { cleanSectionFont } from "../../config/sectionFont.js";
+import type { PageContentSection } from "../../config/pageSections";
+import { MAX_STORY_COLORS } from "../../config/pageStory";
+import { cleanSectionFont } from "../../config/sectionFont";
 import { ColorWell } from "../ColorWell";
 import { useBuilderMode } from "./builderMode";
 import { SectionContentLine } from "./cms/SectionContentLine";

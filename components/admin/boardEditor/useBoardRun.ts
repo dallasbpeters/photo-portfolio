@@ -25,9 +25,9 @@ import {
   DEFAULT_FRAME_WIDTH,
   DEFAULT_NODE_HEIGHT,
   DEFAULT_NODE_WIDTH,
-} from "../../../config/canvas.js";
-import { containedBy } from "../../../config/graph.js";
-import { MAX_SHADER_RENDERS } from "../../../config/nodes/limits.js";
+} from "../../../config/canvas";
+import { containedBy } from "../../../config/graph";
+import { MAX_SHADER_RENDERS } from "../../../config/nodes/limits";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem, BoardWire } from "../../../types";
 import { BLANK_ITEM, PORT_SPAWN_GAP } from "./placement";

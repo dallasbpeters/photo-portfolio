@@ -1,14 +1,11 @@
 import { useContext } from "react";
 import { IconPicker } from "../../cms/IconPicker";
-import {
-  type ConceptIconSvg,
-  conceptIconName,
-} from "../../config/conceptIcon.js";
+import { type ConceptIconSvg, conceptIconName } from "../../config/conceptIcon";
 import {
   joinCardText,
   type ReviewConceptElement,
   splitCardText,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { Input } from "../ui/input";
 import { ConceptField } from "./ConceptControls";
 import { ConceptLinkField } from "./ConceptLinkField";

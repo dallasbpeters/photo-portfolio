@@ -1,7 +1,7 @@
 import { ImageIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { KitShader } from "../../../config/kitShaders.js";
+import type { KitShader } from "../../../config/kitShaders";
 import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
 import type { StudioRecipe } from "../types";

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { LinkPicker } from "../../boards/pages/cms/LinkPicker";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Checkbox } from "../ui/checkbox";
 import { ConceptField } from "./ConceptControls";
 

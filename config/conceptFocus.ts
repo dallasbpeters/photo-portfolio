@@ -1,5 +1,5 @@
-import { isConceptPaint } from "./conceptColor.js";
-import { type ConceptHover, cleanHover } from "./conceptHover.js";
+import { isConceptPaint } from "./conceptColor";
+import { type ConceptHover, cleanHover } from "./conceptHover";
 
 /** A component's appearance while keyboard focus is within it. */
 export interface ConceptFocus extends ConceptHover {

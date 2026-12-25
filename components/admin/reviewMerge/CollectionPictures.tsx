@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import type { MergeImage } from "../../../config/brandMerge.js";
+import type { MergeImage } from "../../../config/brandMerge";
 import { useCollectionImages } from "../../../hooks/useCollectionImages";
 import type { CollectionItem } from "../../../types";
 

@@ -1,7 +1,7 @@
 import { type DragEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
-import type { PaletteEntry } from "../../config/brandKit.js";
-import type { KitIconSet } from "../../config/kitIcons.js";
+import type { PaletteEntry } from "../../config/brandKit";
+import type { KitIconSet } from "../../config/kitIcons";
 import {
   ICON_PLACED_SIDE,
   type IconGround,

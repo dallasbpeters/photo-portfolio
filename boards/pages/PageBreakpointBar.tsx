@@ -1,5 +1,5 @@
 import { Monitor, Smartphone, Tablet } from "lucide-react";
-import type { Breakpoint } from "../../config/pageRoute.js";
+import type { Breakpoint } from "../../config/pageRoute";
 import type { usePageCanvas } from "./usePageCanvas";
 
 const BREAKPOINTS: {

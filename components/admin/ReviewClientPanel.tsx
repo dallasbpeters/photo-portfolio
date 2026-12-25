@@ -1,11 +1,8 @@
 import { FileSpreadsheet, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { numberPins } from "../../config/review.js";
-import {
-  reviewExportName,
-  reviewExportRows,
-} from "../../config/reviewExport.js";
+import { numberPins } from "../../config/review";
+import { reviewExportName, reviewExportRows } from "../../config/reviewExport";
 import { type ReviewRecord, reviewsApi } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

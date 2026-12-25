@@ -1,8 +1,8 @@
 import {
   type VideoFormatField as Field,
   videoFormatOptions,
-} from "../../config/nodes/videoFormat.js";
-import type { SettingDef } from "../../config/nodeTypes.js";
+} from "../../config/nodes/videoFormat";
+import type { SettingDef } from "../../config/nodeTypes";
 import { SettingField } from "./SettingField";
 
 /**

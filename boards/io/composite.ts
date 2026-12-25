@@ -1,4 +1,4 @@
-import { containedBy } from "../../config/graph.js";
+import { containedBy } from "../../config/graph";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem, BoardWire } from "../../types";
 

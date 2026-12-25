@@ -8,18 +8,18 @@ import {
   type BrandKitDoc,
   MAX_TYPEFACES,
   type TypefaceEntry,
-} from "../../config/brandKit.js";
+} from "../../config/brandKit";
 import {
   type AdobeFamily,
   fontRefId,
   isAdobeKitId,
   parseFontRef,
-} from "../../config/fontRef.js";
+} from "../../config/fontRef";
 import {
   retargetTypeface,
   typefaceIds,
   typefaceVar,
-} from "../../config/typefaceBinding.js";
+} from "../../config/typefaceBinding";
 import { brandKitsApi } from "../../services/brandKitService";
 import { loadAdobeKit, loadFontRef } from "../../theme/remoteFonts";
 import { Button } from "../ui/button";

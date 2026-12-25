@@ -1,17 +1,17 @@
-import type { BrandKitDoc } from "./brandKit.js";
-import { type ComponentSource, componentSource } from "./componentSource.js";
-import { type IconLookup, withIconDrawings } from "./componentSourceParts.js";
-import { styleSample } from "./conceptDefaults.js";
-import type { ConceptStyle } from "./conceptStyle.js";
+import type { BrandKitDoc } from "./brandKit";
+import { type ComponentSource, componentSource } from "./componentSource";
+import { type IconLookup, withIconDrawings } from "./componentSourceParts";
+import { styleSample } from "./conceptDefaults";
+import type { ConceptStyle } from "./conceptStyle";
 import {
   adobeFontCss,
   fontshareFontCss,
   googleFontCss,
   parseFontRef,
-} from "./fontRef.js";
-import { jsxToHtml } from "./jsxToHtml.js";
-import { darkGroundFor } from "./previewGround.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+} from "./fontRef";
+import { jsxToHtml } from "./jsxToHtml";
+import { darkGroundFor } from "./previewGround";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /**
  * A kit's component styles drawn once each, as the docs draw them: the

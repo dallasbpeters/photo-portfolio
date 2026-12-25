@@ -5,7 +5,7 @@ import {
   type BrandKitDoc,
   MAX_OFFBRAND,
   MAX_ONBRAND,
-} from "../../config/brandKit.js";
+} from "../../config/brandKit";
 import { portfolioService } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import { BrandImagePicker } from "./BrandImagePicker";

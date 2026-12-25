@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { useConfirm } from "../../components/admin/ConfirmProvider";
-import { type KitDrawing, MAX_KIT_DRAWINGS } from "../../config/kitDrawings.js";
+import { type KitDrawing, MAX_KIT_DRAWINGS } from "../../config/kitDrawings";
 import { brandKitsApi } from "../../services/brandKitService";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { newItemId } from "../io/newItemId";

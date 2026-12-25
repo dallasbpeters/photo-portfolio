@@ -1,4 +1,4 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 
 /** The brand guide's References: decisions and feedback, newest first as the kit holds them. */
 

@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../components/ui/dialog";
-import type { PageCms } from "../../../config/cmsBinding.js";
+import type { PageCms } from "../../../config/cmsBinding";
 import {
   type CardPart,
   cardParts,
@@ -14,14 +14,14 @@ import {
   PART_LABEL,
   partValue,
   suggestedNames,
-} from "../../../config/cmsConnect.js";
+} from "../../../config/cmsConnect";
 import {
   type CmsCollection,
   type CmsField,
   fieldIdOf,
-} from "../../../config/cmsModel.js";
-import type { ConceptSlot } from "../../../config/conceptSlots.js";
-import { slugify } from "../../../config/pageRoute.js";
+} from "../../../config/cmsModel";
+import type { ConceptSlot } from "../../../config/conceptSlots";
+import { slugify } from "../../../config/pageRoute";
 import { bindableFields, linkFields, withLink, withProp } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
 import "./CmsConnectDialog.css";

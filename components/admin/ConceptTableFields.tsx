@@ -1,15 +1,12 @@
 import { Plus, Trash2 } from "lucide-react";
 import { IconPicker } from "../../cms/IconPicker";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import {
-  type ConceptIconSvg,
-  conceptIconName,
-} from "../../config/conceptIcon.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { type ConceptIconSvg, conceptIconName } from "../../config/conceptIcon";
 import {
   CUSTOM_CELL_STYLE,
   cellLookOf,
   columnStyleOf,
-} from "../../config/conceptStyle.js";
+} from "../../config/conceptStyle";
 import {
   addColumn,
   addRow,
@@ -37,13 +34,13 @@ import {
   updateBorders,
   updateColumn,
   updateHeader,
-} from "../../config/conceptTable.js";
+} from "../../config/conceptTable";
 import {
   joinCardText,
   type ReviewConceptElement,
   splitCardText,
-} from "../../config/reviewConcept.js";
-import { cellColumn } from "../../config/tableCellStyles.js";
+} from "../../config/reviewConcept";
+import { cellColumn } from "../../config/tableCellStyles";
 import { tableItemIcon } from "../../config/tableItemIcons";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

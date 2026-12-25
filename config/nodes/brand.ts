@@ -1,5 +1,5 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import type { NodeType } from "../nodeTypes";
+import { OUTPUT_PORT_KEY } from "../ports";
 import {
   DEFAULT_LOGO_PLACEMENT,
   DEFAULT_LOGO_WIDTH,
@@ -7,7 +7,7 @@ import {
   LOGO_PLACEMENTS,
   LOGO_WIDTH_MAX,
   LOGO_WIDTH_MIN,
-} from "./logoPlacement.js";
+} from "./logoPlacement";
 
 /**
  * A brand kit, on the board.

@@ -1,6 +1,6 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { type ConceptMenuLook, MENU_LIMITS } from "../../config/conceptMenu.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { type ConceptMenuLook, MENU_LIMITS } from "../../config/conceptMenu";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { ConceptGroup, NumberField } from "./ConceptControls";
 import { ConceptColorField } from "./ReviewConceptBrand";
 

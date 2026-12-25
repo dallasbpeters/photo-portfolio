@@ -1,4 +1,4 @@
-import { type CardRing, cardRingCss } from "./cardLook.js";
+import { type CardRing, cardRingCss } from "./cardLook";
 
 /**
  * A card's ring (cardLook.ts), in the kit's exported CSS: the gradient round

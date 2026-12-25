@@ -10,12 +10,12 @@ import RepeatIcon from "@hugeicons-pro/core-stroke-standard/RepeatIcon";
 import SearchVisualIcon from "@hugeicons-pro/core-stroke-standard/SearchVisualIcon";
 import SparklesIcon from "@hugeicons-pro/core-stroke-standard/SparklesIcon";
 import TextIcon from "@hugeicons-pro/core-stroke-standard/TextIcon";
-import { inputPortsFor } from "../../config/graph.js";
+import { inputPortsFor } from "../../config/graph";
 import {
   NODE_TYPES,
   type NodeTypeId,
   type PortType,
-} from "../../config/nodeTypes.js";
+} from "../../config/nodeTypes";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
 import "../boardChrome.css";
 

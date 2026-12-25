@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc, PaletteEntry } from "../../../config/brandKit.js";
+import type { BrandKitDoc, PaletteEntry } from "../../../config/brandKit";
 import { useBrandKits } from "../../../hooks/useBrandKits";
 import { brandKitsApi } from "../../../services/brandKitService";
 import { useActiveBrand } from "../../brand/ActiveBrand";

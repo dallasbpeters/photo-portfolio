@@ -3,8 +3,8 @@ import {
   type ConceptSelected,
   selectedCss,
   selectedTokens,
-} from "../../config/conceptSelected.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptSelected";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { ConceptSlotsView } from "./ConceptSlotsView";
 
 const cssDimension = (value: CSSProperties["borderRadius"]): string =>

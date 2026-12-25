@@ -4,8 +4,8 @@ import {
   type ContractDoc,
   type ContractScope,
   defaultClauses,
-} from "../../config/contract.js";
-import { newItemId } from "../../config/proposal.js";
+} from "../../config/contract";
+import { newItemId } from "../../config/proposal";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";

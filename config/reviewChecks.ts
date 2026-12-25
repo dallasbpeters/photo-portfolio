@@ -9,8 +9,8 @@
  * agent did not check is named there rather than silently missing.
  */
 
-import type { ReviewDoc, ReviewSection } from "./review.js";
-import { PRINCIPLE_LABELS, type PrincipleStatus, rich } from "./reviewAudit.js";
+import type { ReviewDoc, ReviewSection } from "./review";
+import { PRINCIPLE_LABELS, type PrincipleStatus, rich } from "./reviewAudit";
 
 export const HEURISTIC_SECTIONS = [
   "Section 1: First Impressions & Visual Coherence",

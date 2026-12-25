@@ -1,4 +1,4 @@
-import { isKitModel, type KitShader } from "../../../config/kitShaders.js";
+import { isKitModel, type KitShader } from "../../../config/kitShaders";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { KitShaderPreview } from "../../brand/KitShaderPreview";
 

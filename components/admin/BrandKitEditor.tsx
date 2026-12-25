@@ -3,16 +3,16 @@ import PaintBoardIcon from "@hugeicons-pro/core-stroke-standard/PaintBoardIcon";
 import { type ReactNode, useEffect, useState } from "react";
 import { KitFolderButton } from "../../boards/brand/kitSync/KitFolderButton";
 import { useProofBoard } from "../../boards/brand/useProofBoard";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   kitPromptText,
   MAX_KIT_NAME,
   MAX_VOICE,
   sanitizeKitDoc,
-} from "../../config/brandKit.js";
-import { inheritedParts, resolveKitDoc } from "../../config/brandKitInherit.js";
-import { docsSlugOf } from "../../config/docsSite.js";
-import { withLinkedPalette } from "../../config/kitComponentLink.js";
+} from "../../config/brandKit";
+import { inheritedParts, resolveKitDoc } from "../../config/brandKitInherit";
+import { docsSlugOf } from "../../config/docsSite";
+import { withLinkedPalette } from "../../config/kitComponentLink";
 import type { BrandKit } from "../../services/brandKitService";
 import { BrandLogoSelectionAdmin } from "../client/BrandLogoSelection";
 import { Button } from "../ui/button";

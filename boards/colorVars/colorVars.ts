@@ -1,7 +1,4 @@
-import {
-  paletteToken,
-  parsePaletteToken,
-} from "../../config/paletteBinding.js";
+import { paletteToken, parsePaletteToken } from "../../config/paletteBinding";
 import type { BoardItem } from "../../types";
 
 /**

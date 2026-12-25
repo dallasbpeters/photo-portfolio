@@ -9,8 +9,8 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import type { ReviewDoc } from "../../config/review.js";
-import { replaceInReview } from "../../config/reviewReplace.js";
+import type { ReviewDoc } from "../../config/review";
+import { replaceInReview } from "../../config/reviewReplace";
 import type { ReviewRecord } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";

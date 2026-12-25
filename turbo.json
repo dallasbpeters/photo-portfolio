@@ -61,7 +61,6 @@
       ],
       "inputs": [
         "app/**",
-        "App.tsx",
         "boards/**",
         "cms/**",
         "components/**",
@@ -74,7 +73,7 @@
         "shaders/**",
         "site.ts",
         "sites/**",
-        "spa-pages/**",
+        "app/spa-pages/**",
         "styles/**",
         "templates/**",
         "theme/**",
@@ -154,7 +153,6 @@
       ],
       "inputs": [
         "app/**",
-        "App.tsx",
         "boards/**",
         "cms/**",
         "components/**",
@@ -167,7 +165,7 @@
         "shaders/**",
         "site.ts",
         "sites/**",
-        "spa-pages/**",
+        "app/spa-pages/**",
         "styles/**",
         "templates/**",
         "theme/**",
@@ -247,7 +245,6 @@
       ],
       "inputs": [
         "app/**",
-        "App.tsx",
         "boards/**",
         "cms/**",
         "components/**",
@@ -260,7 +257,7 @@
         "shaders/**",
         "site.ts",
         "sites/**",
-        "spa-pages/**",
+        "app/spa-pages/**",
         "styles/**",
         "templates/**",
         "theme/**",
@@ -340,7 +337,6 @@
       ],
       "inputs": [
         "app/**",
-        "App.tsx",
         "boards/**",
         "cms/**",
         "components/**",
@@ -353,7 +349,7 @@
         "shaders/**",
         "site.ts",
         "sites/**",
-        "spa-pages/**",
+        "app/spa-pages/**",
         "styles/**",
         "templates/**",
         "theme/**",
@@ -378,7 +374,6 @@
     "lint": {
       "inputs": [
         "app/**",
-        "App.tsx",
         "boards/**",
         "cms/**",
         "components/**",
@@ -391,7 +386,7 @@
         "shaders/**",
         "site.ts",
         "sites/**",
-        "spa-pages/**",
+        "app/spa-pages/**",
         "styles/**",
         "templates/**",
         "theme/**",
@@ -411,7 +406,6 @@
     "lint:ui": {
       "inputs": [
         "app/**",
-        "App.tsx",
         "boards/**",
         "cms/**",
         "components/**",
@@ -424,7 +418,7 @@
         "shaders/**",
         "site.ts",
         "sites/**",
-        "spa-pages/**",
+        "app/spa-pages/**",
         "styles/**",
         "templates/**",
         "theme/**",
@@ -439,7 +433,6 @@
     "test": {
       "inputs": [
         "app/**",
-        "App.tsx",
         "boards/**",
         "cms/**",
         "components/**",
@@ -452,7 +445,7 @@
         "shaders/**",
         "site.ts",
         "sites/**",
-        "spa-pages/**",
+        "app/spa-pages/**",
         "styles/**",
         "templates/**",
         "theme/**",

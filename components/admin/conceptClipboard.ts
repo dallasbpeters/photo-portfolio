@@ -1,8 +1,5 @@
 import { useSyncExternalStore } from "react";
-import {
-  cleanConcept,
-  type ReviewConcept,
-} from "../../config/reviewConcept.js";
+import { cleanConcept, type ReviewConcept } from "../../config/reviewConcept";
 
 /**
  * One concept held for pasting: copied from any note and pasted into

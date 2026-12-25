@@ -1,16 +1,16 @@
 import type { CSSProperties } from "react";
-import type { CmsContent } from "../config/cmsBinding.js";
-import { expandCmsPages } from "../config/cmsSite.js";
-import type { ConceptStyle } from "../config/conceptStyle.js";
-import { styledPage } from "../config/kitStyledPage.js";
-import { type PageDesign, pageDesignOf } from "../config/pageDesign.js";
-import type { PageRoute } from "../config/pageRoute.js";
+import type { CmsContent } from "../config/cmsBinding";
+import { expandCmsPages } from "../config/cmsSite";
+import type { ConceptStyle } from "../config/conceptStyle";
+import { styledPage } from "../config/kitStyledPage";
+import { type PageDesign, pageDesignOf } from "../config/pageDesign";
+import type { PageRoute } from "../config/pageRoute";
 import {
   pageHrefFor,
   pagePath,
   type SitePathStyle,
   settleRoutes,
-} from "../config/sitePaths.js";
+} from "../config/sitePaths";
 import { type ZipFile, zip } from "../lib/zip";
 import type { BoardItem } from "../types";
 import { renderSitePage } from "./renderSitePage";

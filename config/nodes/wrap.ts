@@ -1,5 +1,5 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import type { NodeType } from "../nodeTypes";
+import { OUTPUT_PORT_KEY } from "../ports";
 
 /**
  * A front cover wrapped into a print cover: back, spine, front, with bleed.

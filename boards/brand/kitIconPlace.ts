@@ -1,10 +1,10 @@
 import { guideColors } from "../../components/brandGuide/guideTheme";
-import type { PaletteEntry } from "../../config/brandKit.js";
+import type { PaletteEntry } from "../../config/brandKit";
 import {
   type KitIcon,
   type KitIconSet,
   kitIconSvg,
-} from "../../config/kitIcons.js";
+} from "../../config/kitIcons";
 import { getAuthToken, uploadPath } from "../../services/portfolioService";
 import { uploadSvgText } from "../../services/svgUpload";
 import { svgDataUrl } from "../svgEditor/newSvg";

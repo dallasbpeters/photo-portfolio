@@ -1,13 +1,13 @@
-import { type ConceptSlot, cleanSlot } from "./conceptSlots.js";
-import { cleanFramerProps, type FramerValue } from "./framerComponent.js";
-import { cleanKitShader, type KitShader } from "./kitShaders.js";
-import { slugify } from "./pageRoute.js";
-import { cleanSectionStyle, type SectionStyle } from "./pageSectionStyle.js";
-import { cleanSky, type SkyData } from "./pageSky.js";
-import { cleanStory, type StoryData } from "./pageStory.js";
-import { cleanElement } from "./reviewConcept.js";
-import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
-import { sectionHref } from "./sectionHref.js";
+import { type ConceptSlot, cleanSlot } from "./conceptSlots";
+import { cleanFramerProps, type FramerValue } from "./framerComponent";
+import { cleanKitShader, type KitShader } from "./kitShaders";
+import { slugify } from "./pageRoute";
+import { cleanSectionStyle, type SectionStyle } from "./pageSectionStyle";
+import { cleanSky, type SkyData } from "./pageSky";
+import { cleanStory, type StoryData } from "./pageStory";
+import { cleanElement } from "./reviewConcept";
+import { cleanSectionFont, type SectionFont } from "./sectionFont";
+import { sectionHref } from "./sectionHref";
 
 export interface PageContentSection extends SectionStyle {
   anchor: string;

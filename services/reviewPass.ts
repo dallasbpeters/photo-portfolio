@@ -1,4 +1,4 @@
-import { reviewPassKey } from "../config/reviewFeedback.js";
+import { reviewPassKey } from "../config/reviewFeedback";
 
 /**
  * The pass this browser holds for a password-protected review, kept once

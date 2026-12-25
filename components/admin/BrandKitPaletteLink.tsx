@@ -1,4 +1,4 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { Button } from "../ui/button";
 import { ConceptSelect } from "./ConceptControls";

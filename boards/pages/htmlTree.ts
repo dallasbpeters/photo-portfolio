@@ -1,8 +1,5 @@
-import {
-  MAX_GROUP_DEPTH,
-  MAX_SLOT_ELEMENTS,
-} from "../../config/conceptSlots.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { MAX_GROUP_DEPTH, MAX_SLOT_ELEMENTS } from "../../config/conceptSlots";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /**
  * The shape of pasted HTML as it is read into layers (htmlImport.ts): which

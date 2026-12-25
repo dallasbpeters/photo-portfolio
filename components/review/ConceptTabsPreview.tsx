@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import "./ConceptTabsPreview.css";
 
 /** Where the indicator sits: under the active tab, its full width. */

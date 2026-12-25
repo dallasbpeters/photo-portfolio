@@ -1,10 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import type { ConceptStyle } from "../../config/conceptStyle.js";
+import type { ConceptStyle } from "../../config/conceptStyle";
 import {
   filterKitGroups,
   type groupKitVariants,
-} from "../../config/kitVariants.js";
+} from "../../config/kitVariants";
 import { rememberedOpen, rememberOpen } from "../../hooks/useRememberedOpen";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

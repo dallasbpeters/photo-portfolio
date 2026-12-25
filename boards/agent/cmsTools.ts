@@ -5,14 +5,14 @@ import type {
   CmsItem,
   CmsItemStatus,
   CmsValue,
-} from "../../config/cmsModel.js";
+} from "../../config/cmsModel";
 import {
   CMS_FIELD_TYPES,
   cleanOptions,
   fieldIdOf,
-} from "../../config/cmsModel.js";
-import { slugify } from "../../config/pageRoute.js";
-import { isSanityCollection } from "../../config/sanityCms.js";
+} from "../../config/cmsModel";
+import { slugify } from "../../config/pageRoute";
+import { isSanityCollection } from "../../config/sanityCms";
 import { siteCmsApi } from "../../services/siteCmsService";
 import type { MemoryToolContext } from "./memoryTools";
 

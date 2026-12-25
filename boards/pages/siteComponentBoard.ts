@@ -2,8 +2,8 @@ import {
   siteComponentsOf,
   syncInstances,
   usesComponent,
-} from "../../config/pageComponents.js";
-import { type PageDesign, pageDesignOf } from "../../config/pageDesign.js";
+} from "../../config/pageComponents";
+import { type PageDesign, pageDesignOf } from "../../config/pageDesign";
 import type { BoardItem } from "../../types";
 import { newItemId } from "../io/newItemId";
 

@@ -1,11 +1,11 @@
 import { X } from "lucide-react";
-import type { PinWcag } from "../../config/review.js";
+import type { PinWcag } from "../../config/review";
 import {
   WCAG_CRITERIA,
   wcagCriterion,
   wcagLabel,
   wcagUrl,
-} from "../../config/wcag.js";
+} from "../../config/wcag";
 import { Button } from "../ui/button";
 import {
   Select,

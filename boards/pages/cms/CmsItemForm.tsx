@@ -1,15 +1,15 @@
 import { Copy, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { IconPicker } from "../../../cms/IconPicker";
-import type { BrandKitDoc } from "../../../config/brandKit.js";
+import type { BrandKitDoc } from "../../../config/brandKit";
 import {
   type CmsCollection,
   type CmsField,
   type CmsItem,
   type CmsValue,
   imageStudioKey,
-} from "../../../config/cmsModel.js";
-import { slugify } from "../../../config/pageRoute.js";
+} from "../../../config/cmsModel";
+import { slugify } from "../../../config/pageRoute";
 import type { NewItem } from "../../../services/siteCmsService";
 import { ColorWell } from "../../ColorWell";
 import { isTransparent } from "../../drawing/drawing";

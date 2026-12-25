@@ -3,13 +3,13 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
 import { imageOf } from "../../boards/tools/itemContext";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   GUIDE_SLOTS,
   type GuideSlot,
   type GuideSlotId,
-} from "../../config/guideSlots.js";
-import { pageDesignOf } from "../../config/pageDesign.js";
+} from "../../config/guideSlots";
+import { pageDesignOf } from "../../config/pageDesign";
 import { readPostBoard } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";
 import { PageLoader } from "../ui/PageLoader";

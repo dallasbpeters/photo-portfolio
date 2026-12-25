@@ -1,11 +1,11 @@
-import { mapChildren } from "../../config/conceptSlots.js";
-import { stepsOf, withStep } from "../../config/conceptSteps.js";
-import { cleanReviewCanvasComponent } from "../../config/reviewCanvasComponent.js";
+import { mapChildren } from "../../config/conceptSlots";
+import { stepsOf, withStep } from "../../config/conceptSteps";
+import { cleanReviewCanvasComponent } from "../../config/reviewCanvasComponent";
 import type {
   ReviewConcept,
   ReviewConceptElement,
-} from "../../config/reviewConcept.js";
-import { normalizeTextStyle } from "../../config/textStyle.js";
+} from "../../config/reviewConcept";
+import { normalizeTextStyle } from "../../config/textStyle";
 import { FIELDS_OF, fieldValue, withField } from "../components/fields";
 import {
   dimensionOf,

@@ -5,7 +5,7 @@ import {
   WIRE_BADGE_PX,
   WIRE_HIT_PX,
   WIRE_STROKE_PX,
-} from "../config/canvas.js";
+} from "../config/canvas";
 import type { BoardItem, BoardWire } from "../types";
 import {
   inputPointFor,

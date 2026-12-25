@@ -12,7 +12,7 @@ import {
   paletteProperties,
   paletteToken,
   parsePaletteToken,
-} from "../../config/paletteBinding.js";
+} from "../../config/paletteBinding";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import type { BrandKit } from "../../services/brandKitService";
 

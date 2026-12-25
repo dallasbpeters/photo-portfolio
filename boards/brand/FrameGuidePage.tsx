@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { Button } from "@/components/ui/button";
+import { useParams } from "@/lib/nextRouterCompat";
 import { pageKey } from "../../config/guidePages";
 import { brandKitsApi } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";

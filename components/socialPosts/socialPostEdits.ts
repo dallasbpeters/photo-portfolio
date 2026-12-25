@@ -1,5 +1,5 @@
-import { containedBy } from "../../config/graph.js";
-import { type GuidePost, postKey } from "../../config/guideSocialPosts.js";
+import { containedBy } from "../../config/graph";
+import { type GuidePost, postKey } from "../../config/guideSocialPosts";
 import { brandKitsApi } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";

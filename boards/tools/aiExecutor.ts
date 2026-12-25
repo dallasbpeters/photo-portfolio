@@ -28,15 +28,15 @@
  * fingerprint. A bar acting on a selected photograph has none of that.
  */
 
-import { aiApi, type GeneratedImage } from "../../services/portfolioService.js";
-import { appendVariation } from "./history.js";
-import { imageOf } from "./itemContext.js";
+import { aiApi, type GeneratedImage } from "../../services/portfolioService";
+import { appendVariation } from "./history";
+import { imageOf } from "./itemContext";
 import {
   failed,
   type ToolExecutor,
   type ToolInvocation,
   type ToolOutcome,
-} from "./types.js";
+} from "./types";
 
 /** Tools this executor actually calls the service for. See the header. */
 const IMPLEMENTED = new Set([

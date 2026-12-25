@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
+import { useParams } from "@/lib/nextRouterCompat";
 import {
   Select,
   SelectContent,
@@ -15,7 +15,7 @@ import {
   GUIDE_SLOTS,
   type GuideSlotId,
   slotLabel,
-} from "../../config/guideSlots.js";
+} from "../../config/guideSlots";
 import { brandKitsApi } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";
 import { imageOf } from "../tools/itemContext";

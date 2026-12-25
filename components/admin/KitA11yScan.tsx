@@ -1,9 +1,9 @@
 import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptIconSvg } from "../../config/conceptIcon.js";
-import type { ConceptStyle } from "../../config/conceptStyle.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptIconSvg } from "../../config/conceptIcon";
+import type { ConceptStyle } from "../../config/conceptStyle";
 import { type ContrastFix, planContrastFixes } from "../../lib/contrastFix";
 import { Button } from "../ui/button";
 import type { A11yResult, A11yViolation } from "./componentA11yScan";

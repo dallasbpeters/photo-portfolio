@@ -2,13 +2,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
 import { type CSSProperties, useId, useRef } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   type KitShadow,
   type KitShadows,
   MAX_SHADOWS,
   shadowName,
-} from "../../config/kitShadows.js";
+} from "../../config/kitShadows";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import "./BrandKitShadows.css";

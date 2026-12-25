@@ -7,9 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { shadowCss } from "../../config/conceptShadow.js";
-import type { ConceptTooltip as TooltipConfig } from "../../config/conceptTooltip.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import { shadowCss } from "../../config/conceptShadow";
+import type { ConceptTooltip as TooltipConfig } from "../../config/conceptTooltip";
 import { useConceptFont } from "./useConceptFont";
 import "./ConceptTooltip.css";
 

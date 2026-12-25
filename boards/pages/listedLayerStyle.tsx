@@ -1,12 +1,12 @@
 import { lookInStylePanel } from "../../components/admin/stackPanel";
-import { everyElement } from "../../config/conceptSlots.js";
-import { withOverrides } from "../../config/conceptStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { everyElement } from "../../config/conceptSlots";
+import { withOverrides } from "../../config/conceptStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import {
   findSectionElement,
   mapSectionElements,
   patchSectionElement,
-} from "../../config/sectionElements.js";
+} from "../../config/sectionElements";
 import { PageStylePanel } from "./PageStylePanel";
 import type { usePageCanvas } from "./usePageCanvas";
 

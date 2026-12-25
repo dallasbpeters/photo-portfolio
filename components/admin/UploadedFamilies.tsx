@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc, TypefaceEntry } from "../../config/brandKit.js";
-import { parseFontRef } from "../../config/fontRef.js";
-import { retargetTypeface, typefaceIds } from "../../config/typefaceBinding.js";
+import type { BrandKitDoc, TypefaceEntry } from "../../config/brandKit";
+import { parseFontRef } from "../../config/fontRef";
+import { retargetTypeface, typefaceIds } from "../../config/typefaceBinding";
 import { mergeUploadedFamily } from "../../services/uploadFontFamily";
 import { Button } from "../ui/button";
 

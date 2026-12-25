@@ -1,5 +1,5 @@
 import { Database, Plus } from "lucide-react";
-import { isSanityCollection } from "../../../config/sanityCms.js";
+import { isSanityCollection } from "../../../config/sanityCms";
 import type { SiteCmsValue } from "./SiteCms";
 import "./Cms.css";
 

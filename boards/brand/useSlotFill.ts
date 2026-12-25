@@ -1,5 +1,5 @@
 import useSWR from "swr";
-import type { GuideSlot } from "../../config/guideSlots.js";
+import type { GuideSlot } from "../../config/guideSlots";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 

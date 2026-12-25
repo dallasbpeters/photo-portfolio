@@ -1,8 +1,8 @@
 import { Plus, X } from "lucide-react";
 import { useId } from "react";
 import { Checkbox } from "../../components/ui/checkbox";
-import { stateNames, usesNamedStates } from "../../config/componentStates.js";
-import { everyElement } from "../../config/conceptSlots.js";
+import { stateNames, usesNamedStates } from "../../config/componentStates";
+import { everyElement } from "../../config/conceptSlots";
 import {
   ACTION_NAMES,
   INTERACTION_ACTIONS,
@@ -13,14 +13,14 @@ import {
   type PageInteraction,
   type PageInteractions,
   TRIGGER_NAMES,
-} from "../../config/pageInteractions.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/pageInteractions";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { newItemId } from "../io/newItemId";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./PageComponentEditor.css";
-import { layerText } from "../../config/conceptKinds.js";
+import { layerText } from "../../config/conceptKinds";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 

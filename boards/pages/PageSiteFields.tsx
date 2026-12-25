@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import { Input } from "../../components/ui/input";
-import {
-  type PageLink,
-  type PageRoute,
-  slugify,
-} from "../../config/pageRoute.js";
+import { type PageLink, type PageRoute, slugify } from "../../config/pageRoute";
 import { pageLabel, useBoardPages } from "./BoardPages";
 import { CmsItemLinkSelect } from "./cms/CmsItemLinkSelect";
 import { useSiteCms } from "./cms/SiteCms";

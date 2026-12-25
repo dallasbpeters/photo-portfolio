@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/react";
 import { marked, type Tokens } from "marked";
-import { UPLOAD_TYPES, uploadTypeOf } from "../config/uploads.js";
+import { UPLOAD_TYPES, uploadTypeOf } from "../config/uploads";
 
 /**
  * A Markdown file put into a page becomes the page's own text: headings,

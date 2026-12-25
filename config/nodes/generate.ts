@@ -1,4 +1,4 @@
-import type { NodeType } from "../nodeTypes.js";
+import type { NodeType } from "../nodeTypes";
 
 /**
  * What several wired pictures mean on one Generate node.
@@ -22,7 +22,7 @@ export const MULTI_IMAGE_LABELS: Record<string, string> = {
 export const wantsBlend = (config: Record<string, unknown>): boolean =>
   config.multiImage === MULTI_IMAGE_BLEND;
 
-import { OUTPUT_PORT_KEY } from "../ports.js";
+import { OUTPUT_PORT_KEY } from "../ports";
 import {
   IMAGE_SIZE_LABELS,
   IMAGE_SIZES,
@@ -31,14 +31,14 @@ import {
   OUTPUT_FORMATS,
   QUALITIES,
   QUALITY_LABELS,
-} from "./generation.js";
+} from "./generation";
 import {
   DEFAULT_RESTYLE,
   GENERATE_PROMPT_MAX,
   MAX_BATCH_COUNT,
   MAX_RESTYLE,
   MIN_RESTYLE,
-} from "./limits.js";
+} from "./limits";
 
 /**
  * An image, invented from words or reworked from a picture.

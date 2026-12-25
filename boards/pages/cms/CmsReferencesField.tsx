@@ -4,7 +4,7 @@ import {
   type CmsItem,
   type CmsValue,
   referencedIds,
-} from "../../../config/cmsModel.js";
+} from "../../../config/cmsModel";
 
 const ADD = "";
 

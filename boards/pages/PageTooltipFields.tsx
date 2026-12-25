@@ -1,13 +1,13 @@
 import { useId } from "react";
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   cleanTooltip,
   TOOLTIP_SIDES,
   type TooltipSide,
-} from "../../config/conceptTooltip.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptTooltip";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { PageField, PageSelect } from "./PageFields";
 
 export function PageTooltipFields({

@@ -1,6 +1,6 @@
-import { numberPins, type ReviewDoc } from "./review.js";
-import type { ReviewDecision, ReviewDecisions } from "./reviewDecision.js";
-import type { ReviewFeedback } from "./reviewFeedback.js";
+import { numberPins, type ReviewDoc } from "./review";
+import type { ReviewDecision, ReviewDecisions } from "./reviewDecision";
+import type { ReviewFeedback } from "./reviewFeedback";
 
 /**
  * Everything a client said on a review, gathered for the designer: one thread

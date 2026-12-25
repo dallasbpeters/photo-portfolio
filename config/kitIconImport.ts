@@ -1,9 +1,4 @@
-import type {
-  KitIcon,
-  KitIconPart,
-  KitIconSet,
-  KitIconTag,
-} from "./kitIcons.js";
+import type { KitIcon, KitIconPart, KitIconSet, KitIconTag } from "./kitIcons";
 
 /**
  * Turns an SVG file into a kit icon, for the kit editor's Icons panel.

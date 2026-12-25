@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   canvasFields,
   canvasFieldValue,
   withCanvasValue,
-} from "../../config/canvasFields.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/canvasFields";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptGroup } from "./ConceptControls";

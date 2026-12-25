@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { hasGuidelines } from "../../config/brandGuidelines.js";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import { hasGuidelines } from "../../config/brandGuidelines";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { GuideSlotView, HubBlock } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 

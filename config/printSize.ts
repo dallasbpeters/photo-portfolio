@@ -1,4 +1,4 @@
-import { type AdSize, PRINT_DPI, sizeFromTitle } from "./adLayout.js";
+import { type AdSize, PRINT_DPI, sizeFromTitle } from "./adLayout";
 
 /**
  * Print sizes in inches, for a frame that will be printed.

@@ -1,4 +1,4 @@
-import type { NodeTypeId, PortType } from "./nodeTypes.js";
+import type { NodeTypeId, PortType } from "./nodeTypes";
 
 /**
  * What a recipe may hold, and what it hands over when it is used.

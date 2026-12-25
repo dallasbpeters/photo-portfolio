@@ -1,4 +1,4 @@
-import { cmsHref, isCmsHref, isPageHref } from "../../../config/cmsLinks.js";
+import { cmsHref, isCmsHref, isPageHref } from "../../../config/cmsLinks";
 import { pageLabel, useBoardPages } from "../BoardPages";
 import { PageSelect } from "../PageFields";
 import { itemLinkOptions } from "./cmsEdit";

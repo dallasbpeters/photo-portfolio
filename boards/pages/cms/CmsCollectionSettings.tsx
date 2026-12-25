@@ -6,7 +6,7 @@ import {
   type CmsField,
   type CmsFieldType,
   fieldIdOf,
-} from "../../../config/cmsModel.js";
+} from "../../../config/cmsModel";
 import { CmsSelectOptions } from "./CmsSelectOptions";
 import type { SiteCmsValue } from "./SiteCms";
 

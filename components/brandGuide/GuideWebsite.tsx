@@ -1,12 +1,12 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { livePath } from "../../app/spa-pages/LiveSitePage";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { docsSlugOf } from "../../config/docsSite.js";
-import { KIT_APPS } from "../../config/kitApps.js";
-import { pageDesignOf } from "../../config/pageDesign.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { docsSlugOf } from "../../config/docsSite";
+import { KIT_APPS } from "../../config/kitApps";
+import { pageDesignOf } from "../../config/pageDesign";
 import { brandKitsApi } from "../../services/brandKitService";
-import { livePath } from "../../spa-pages/LiveSitePage";
 import { useSlotItem } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import "./GuideWebsite.css";

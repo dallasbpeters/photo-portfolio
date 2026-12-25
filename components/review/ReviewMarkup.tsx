@@ -1,10 +1,6 @@
 import type { CSSProperties, MouseEvent } from "react";
-import {
-  PIN_KINDS,
-  type PinKind,
-  type ReviewMark,
-} from "../../config/review.js";
-import { DEFAULT_PIN_COLORS, inkOn, isHexColor } from "../../config/theme.js";
+import { PIN_KINDS, type PinKind, type ReviewMark } from "../../config/review";
+import { DEFAULT_PIN_COLORS, inkOn, isHexColor } from "../../config/theme";
 import "./reviewMarkup.css";
 
 /**

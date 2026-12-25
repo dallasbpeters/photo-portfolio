@@ -9,7 +9,7 @@ import PenTool01Icon from "@hugeicons-pro/core-stroke-standard/PenTool01Icon";
 import SparklesIcon from "@hugeicons-pro/core-stroke-standard/SparklesIcon";
 import TextIcon from "@hugeicons-pro/core-stroke-standard/TextIcon";
 import { useRef, useState } from "react";
-import { nodeTypeFor } from "../../config/nodeTypes.js";
+import { nodeTypeFor } from "../../config/nodeTypes";
 import type { BoardItem } from "../../types";
 import { outputImageOf } from "../itemOutput";
 import "../boardChrome.css";

@@ -1,7 +1,4 @@
-import {
-  buttonGroupMarkup,
-  progressMarkup,
-} from "./componentSourceControls.js";
+import { buttonGroupMarkup, progressMarkup } from "./componentSourceControls";
 import {
   alertMarkup,
   dialogMarkup,
@@ -10,7 +7,7 @@ import {
   selectMarkup,
   toastMarkup,
   withIcons,
-} from "./componentSourceKinds.js";
+} from "./componentSourceKinds";
 import {
   accordionMarkup,
   cardMarkup,
@@ -25,18 +22,18 @@ import {
   navbarMarkup,
   panelMarkup,
   tabsMarkup,
-} from "./componentSourceParts.js";
-import { tableMarkup } from "./componentSourceTable.js";
-import { withTooltipSource } from "./componentSourceTooltip.js";
-import { flexSize } from "./conceptFlex.js";
-import { conceptFontStack } from "./conceptFont.js";
-import { takesBox } from "./conceptKinds.js";
-import { shadowCss, shadowOf } from "./conceptShadow.js";
+} from "./componentSourceParts";
+import { tableMarkup } from "./componentSourceTable";
+import { withTooltipSource } from "./componentSourceTooltip";
+import { flexSize } from "./conceptFlex";
+import { conceptFontStack } from "./conceptFont";
+import { takesBox } from "./conceptKinds";
+import { shadowCss, shadowOf } from "./conceptShadow";
 import {
   type ReviewConceptElement,
   type ReviewConceptElementKind,
   splitCardText,
-} from "./reviewConcept.js";
+} from "./reviewConcept";
 
 /**
  * A brand kit component style as source to paste into another project: one

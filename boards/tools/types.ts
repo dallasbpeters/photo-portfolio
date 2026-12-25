@@ -25,15 +25,15 @@
  * reads its options from the `models` table through ModelsProvider.
  */
 
-import type { SettingDef } from "../../config/nodeTypes.js";
+import type { SettingDef } from "../../config/nodeTypes";
 import type {
   BoardItem,
   BoardItemKind,
   BoardItemResult,
   BoardItemVariation,
-} from "../../types.js";
+} from "../../types";
 
-export type { SettingDef } from "../../config/nodeTypes.js";
+export type { SettingDef } from "../../config/nodeTypes";
 
 /**
  * The tool panel's tabs, exactly.

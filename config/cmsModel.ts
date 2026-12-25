@@ -1,6 +1,6 @@
-import { cleanHref } from "./conceptLink.js";
-import { slugify } from "./pageRoute.js";
-import { cleanStudio } from "./pageSectionStyle.js";
+import { cleanHref } from "./conceptLink";
+import { slugify } from "./pageRoute";
+import { cleanStudio } from "./pageSectionStyle";
 
 /**
  * A site's content, Framer CMS style: collections of items, each item a set

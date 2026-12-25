@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { OptionSelect } from "../../../components/ui/option-select";
-import { contrastRatio } from "../../../config/theme.js";
+import { contrastRatio } from "../../../config/theme";
 
 export function SchemeContrast({
   colors,

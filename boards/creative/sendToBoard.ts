@@ -1,4 +1,4 @@
-import { NO_FRAME } from "../../config/frameMembership.js";
+import { NO_FRAME } from "../../config/frameMembership";
 import type { BoardItem } from "../../types";
 import { clearSpotRightOf } from "../geometry/placement";
 import type { Box } from "./creativeModel";

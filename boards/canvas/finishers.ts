@@ -1,6 +1,6 @@
-import { containedBy } from "../../config/graph.js";
-import { MAX_SHADER_RENDERS } from "../../config/nodes/limits.js";
-import { RENDER_URL_KEYS } from "../../config/nodes/rendered.js";
+import { containedBy } from "../../config/graph";
+import { MAX_SHADER_RENDERS } from "../../config/nodes/limits";
+import { RENDER_URL_KEYS } from "../../config/nodes/rendered";
 import type { BoardItem } from "../../types";
 import { outputImagesOf } from "../itemOutput";
 import { renderCover } from "./renderCoverNode";

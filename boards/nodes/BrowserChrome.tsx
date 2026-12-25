@@ -18,7 +18,7 @@ import {
 import type {
   BrowserNodeConfig,
   BrowserViewport,
-} from "../../config/nodes/browser.js";
+} from "../../config/nodes/browser";
 import { MARKUP_TOOLS, type MarkupTool } from "./BrowserMarkup";
 import type { BrowserSession } from "./useBrowserSession";
 

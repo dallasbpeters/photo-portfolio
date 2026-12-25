@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { KitShaderPreview } from "../../boards/brand/KitShaderPreview";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import "./BrandKitShaders.css";

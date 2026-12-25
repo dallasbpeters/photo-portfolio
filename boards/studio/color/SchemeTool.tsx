@@ -18,8 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MAX_KIT_NAME, MAX_PALETTE } from "../../../config/brandKit.js";
-import { contrastRatio } from "../../../config/theme.js";
+import { MAX_KIT_NAME, MAX_PALETTE } from "../../../config/brandKit";
+import { contrastRatio } from "../../../config/theme";
 import { formatOklch, hexToOklch } from "../../../lib/oklch";
 import { ColorWell } from "../../ColorWell";
 import { ImagePick } from "../ImagePick";

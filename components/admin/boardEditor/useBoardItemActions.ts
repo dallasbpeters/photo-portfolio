@@ -16,8 +16,8 @@ import { isShaderConfig } from "../../../boards/shaders/shaderConfig";
 import {
   DEFAULT_IMAGE_HEIGHT,
   DEFAULT_IMAGE_WIDTH,
-} from "../../../config/canvas.js";
-import { nodeTypeFor } from "../../../config/nodeTypes.js";
+} from "../../../config/canvas";
+import { nodeTypeFor } from "../../../config/nodeTypes";
 import { type BoardComment, commentsApi } from "../../../services/comments";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem, BoardWire } from "../../../types";

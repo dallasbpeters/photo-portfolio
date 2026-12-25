@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { pageDesignOf } from "../../config/pageDesign.js";
+import { pageDesignOf } from "../../config/pageDesign";
 import type { BoardItem } from "../../types";
 import { selectedItems } from "../geometry/selectionModel";
 import {

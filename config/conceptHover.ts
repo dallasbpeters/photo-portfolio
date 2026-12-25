@@ -1,5 +1,5 @@
-import { isConceptPaint } from "./conceptColor.js";
-import { type ConceptShadow, cleanShadow } from "./conceptShadow.js";
+import { isConceptPaint } from "./conceptColor";
+import { type ConceptShadow, cleanShadow } from "./conceptShadow";
 
 /**
  * How an element changes under the pointer: fill, text, border color and

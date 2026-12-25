@@ -1,6 +1,6 @@
-import type { CardSettingKey } from "./cmsCardSettings.js";
-import type { CmsValue } from "./cmsModel.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import type { CardSettingKey } from "./cmsCardSettings";
+import type { CmsValue } from "./cmsModel";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /**
  * What a card's setting is now, as designed: read back so the CMS panel can

@@ -1,6 +1,6 @@
 import { PageDesignView } from "../../boards/pages/PageDesignView";
 import { PageEditor } from "../../cms/PageEditor";
-import type { ReviewScreen, RichText } from "../../config/review.js";
+import type { ReviewScreen, RichText } from "../../config/review";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";

@@ -1,4 +1,4 @@
-import { type SiteScan, sanitizeScans } from "../config/siteScan.js";
+import { type SiteScan, sanitizeScans } from "../config/siteScan";
 import { scanColors, scanLogo } from "../scripts/scanBrand.mjs";
 import { scanPage } from "../scripts/scanPage.mjs";
 import { brandKitsApi } from "../services/brandKitService";

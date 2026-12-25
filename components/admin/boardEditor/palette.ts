@@ -1,5 +1,5 @@
 import type { InsertAction } from "../../../boards/panels/InsertPalette";
-import type { NodeTypeId } from "../../../config/nodeTypes.js";
+import type { NodeTypeId } from "../../../config/nodeTypes";
 
 /** What the insert palette's choices do on the board. */
 export interface PaletteHandlers {

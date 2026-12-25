@@ -11,18 +11,18 @@ import {
   StackEditedElsewhere,
   WordsEditedElsewhere,
 } from "../../components/admin/stackPanel";
-import { stateLabel } from "../../config/componentStates.js";
-import { editsEverything } from "../../config/conceptAllProps.js";
-import { takesHover } from "../../config/conceptHover.js";
-import { linkStyle } from "../../config/conceptStyle.js";
-import { DEFAULT_FRAME_GRID } from "../../config/pageFrameGrid.js";
-import { layerDestination, layerSlots } from "../../config/pageLayerMove.js";
-import { workspaceGrid } from "../../config/pageWorkspaceGrid.js";
+import { stateLabel } from "../../config/componentStates";
+import { editsEverything } from "../../config/conceptAllProps";
+import { takesHover } from "../../config/conceptHover";
+import { linkStyle } from "../../config/conceptStyle";
+import { DEFAULT_FRAME_GRID } from "../../config/pageFrameGrid";
+import { layerDestination, layerSlots } from "../../config/pageLayerMove";
+import { workspaceGrid } from "../../config/pageWorkspaceGrid";
 import { NestedGridPlacement } from "./NestedGridPlacement";
 import { PageContentFields } from "./PageContentFields";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { CmsWords, ElementExtras } from "../../components/admin/elementExtras";
-import { layerText } from "../../config/conceptKinds.js";
+import { layerText } from "../../config/conceptKinds";
 import { useBuilderMode } from "./builderMode";
 import { CanvasVariantLayerFields } from "./CanvasVariantLayerFields";
 import { CmsPageOf, CmsSectionFields } from "./cms/CmsLayerFields";

@@ -7,7 +7,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import type { ContractStatus } from "../../config/contract.js";
+import { downloadPagePdf } from "../../app/spa-pages/pagePdf";
+import type { ContractStatus } from "../../config/contract";
 import { invoicesApi } from "../../services/activityService";
 import {
   type ContractRecord,
@@ -15,7 +16,6 @@ import {
   contractsApi,
 } from "../../services/contractService";
 import type { ProposalRecord } from "../../services/proposalService";
-import { downloadPagePdf } from "../../spa-pages/pagePdf";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";

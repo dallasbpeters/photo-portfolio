@@ -1,18 +1,18 @@
 import { ChevronDown, Copy, Trash2 } from "lucide-react";
 import { type ReactNode, useContext, useEffect, useId, useRef } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { alwaysEditable } from "../../config/conceptEditable.js";
-import { takesFocus } from "../../config/conceptFocus.js";
-import { takesHover } from "../../config/conceptHover.js";
-import { takesBox, takesIcon } from "../../config/conceptKinds.js";
-import { takesMenu } from "../../config/conceptMenu.js";
-import { hasSlots, MAX_SLOT_DEPTH } from "../../config/conceptSlots.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { alwaysEditable } from "../../config/conceptEditable";
+import { takesFocus } from "../../config/conceptFocus";
+import { takesHover } from "../../config/conceptHover";
+import { takesBox, takesIcon } from "../../config/conceptKinds";
+import { takesMenu } from "../../config/conceptMenu";
+import { hasSlots, MAX_SLOT_DEPTH } from "../../config/conceptSlots";
 import {
   type ConceptStyleProp,
   componentPropOptionsForKind,
   componentPropsOf,
-} from "../../config/conceptStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { useRememberedOpen } from "../../hooks/useRememberedOpen";
 import { iconLabel } from "../review/ConceptIcon";
 import { Button } from "../ui/button";

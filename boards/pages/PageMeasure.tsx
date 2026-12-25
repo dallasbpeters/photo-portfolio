@@ -3,8 +3,8 @@ import {
   type PageBox,
   type PageDesign,
   pageElementBox,
-} from "../../config/pageDesign.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/pageDesign";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { HAIRLINE, measure } from "./measureGeometry";
 
 /** A layer's box in page pixels: a top-level layer's own box, a nested

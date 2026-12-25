@@ -1,4 +1,4 @@
-import type { PaletteEntry } from "./brandKit.js";
+import type { PaletteEntry } from "./brandKit";
 
 export const PALETTE_ID = /^[a-z0-9-]{1,64}$/;
 const TOKEN = /^var\(--kit-([a-z0-9-]{1,120}), (#[\da-f]{6}(?:[\da-f]{2})?)\)$/;

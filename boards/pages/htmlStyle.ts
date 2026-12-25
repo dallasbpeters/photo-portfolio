@@ -1,5 +1,5 @@
-import type { ConceptSlot } from "../../config/conceptSlots.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ConceptSlot } from "../../config/conceptSlots";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /**
  * Computed CSS read as the page builder's values (htmlImport.ts): lengths,

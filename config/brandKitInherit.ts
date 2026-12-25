@@ -5,8 +5,8 @@
  * Dependency-free and free of browser and Node globals, like every module here.
  */
 
-import { hasGuidelines } from "./brandGuidelines.js";
-import type { BrandKitDoc } from "./brandKit.js";
+import { hasGuidelines } from "./brandGuidelines";
+import type { BrandKitDoc } from "./brandKit";
 
 /**
  * A sub-brand's document, resolved against its parent.

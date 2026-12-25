@@ -1,9 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import type { CSSProperties } from "react";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { iconSizeOf, takesBox } from "../../config/conceptKinds.js";
-import { shadowCss, shadowOf } from "../../config/conceptShadow.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import { iconSizeOf, takesBox } from "../../config/conceptKinds";
+import { shadowCss, shadowOf } from "../../config/conceptShadow";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Accordion } from "../ui/accordion";
 import { Avatar } from "../ui/avatar";
 import {

@@ -27,29 +27,29 @@
  * and Node globals so every layer can import it.
  */
 
-import { BATCH } from "./nodes/batch.js";
-import { BRAND } from "./nodes/brand.js";
-import { BROWSER } from "./nodes/browser.js";
-import { BUNDLE } from "./nodes/bundle.js";
-import { CLIP } from "./nodes/clip.js";
-import { COMPOSITE } from "./nodes/composite.js";
-import { COVER } from "./nodes/cover.js";
-import { DESCRIBE } from "./nodes/describe.js";
-import { ELEMENT } from "./nodes/element.js";
-import { GENERATE } from "./nodes/generate.js";
-import { ICON } from "./nodes/icon.js";
-import { ITERATE } from "./nodes/iterate.js";
-import { JOIN } from "./nodes/join.js";
-import { LIST } from "./nodes/list.js";
-import { MOCKUP } from "./nodes/mockup.js";
-import { PALETTE } from "./nodes/palette.js";
-import { PROMPT } from "./nodes/prompt.js";
-import { SOCIAL } from "./nodes/social.js";
-import { STANDARD } from "./nodes/standard.js";
-import { TRACE } from "./nodes/trace.js";
-import { VIDEO } from "./nodes/video.js";
-import { WRAP } from "./nodes/wrap.js";
-import { OUTPUT_PORT_KEY } from "./ports.js";
+import { BATCH } from "./nodes/batch";
+import { BRAND } from "./nodes/brand";
+import { BROWSER } from "./nodes/browser";
+import { BUNDLE } from "./nodes/bundle";
+import { CLIP } from "./nodes/clip";
+import { COMPOSITE } from "./nodes/composite";
+import { COVER } from "./nodes/cover";
+import { DESCRIBE } from "./nodes/describe";
+import { ELEMENT } from "./nodes/element";
+import { GENERATE } from "./nodes/generate";
+import { ICON } from "./nodes/icon";
+import { ITERATE } from "./nodes/iterate";
+import { JOIN } from "./nodes/join";
+import { LIST } from "./nodes/list";
+import { MOCKUP } from "./nodes/mockup";
+import { PALETTE } from "./nodes/palette";
+import { PROMPT } from "./nodes/prompt";
+import { SOCIAL } from "./nodes/social";
+import { STANDARD } from "./nodes/standard";
+import { TRACE } from "./nodes/trace";
+import { VIDEO } from "./nodes/video";
+import { WRAP } from "./nodes/wrap";
+import { OUTPUT_PORT_KEY } from "./ports";
 
 /** What travels down a wire. A new one is an entry here plus a handle color. */
 export type PortType = "image" | "text" | "video";

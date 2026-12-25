@@ -1,11 +1,8 @@
 import {
   type FramerControl,
   plainControls,
-} from "../../config/framerComponent.js";
-import {
-  STAGE_CARD_FIELDS,
-  STAGE_SLOT_FIELDS,
-} from "../../config/stageHeader.js";
+} from "../../config/framerComponent";
+import { STAGE_CARD_FIELDS, STAGE_SLOT_FIELDS } from "../../config/stageHeader";
 import { STAGE_MENU_CONTROLS } from "../../vendor/stageMenu/controls.js";
 
 /**

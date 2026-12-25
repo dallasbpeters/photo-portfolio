@@ -2,7 +2,7 @@
  * A client gallery as it is stored and sent: one collection shared with a
  * client as a private link (/gallery/<token>). Shared by the admin that makes
  * the link, the API that serves it (api/_lib/galleries.ts) and the page the
- * client opens (spa-pages/GalleryPage.tsx), so all three agree on its shape.
+ * client opens (app/spa-pages/GalleryPage.tsx), so all three agree on its shape.
  */
 
 export const MAX_GALLERY_TITLE = 120;

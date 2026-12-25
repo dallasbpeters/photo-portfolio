@@ -7,9 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Link, useSearchParams } from "@/lib/nextRouterCompat";
 import {
   type AssetChange,
   type AssetFilters,

@@ -6,7 +6,7 @@ import {
   isDeliverablePart,
   type KitPart,
   kitPartsOf,
-} from "../../config/checklistSources.js";
+} from "../../config/checklistSources";
 import {
   type AlignedItem,
   alignChecklist,
@@ -14,7 +14,7 @@ import {
   checklistStatus,
   type ItemStatus,
   toChecklist,
-} from "../../config/proposalChecklist.js";
+} from "../../config/proposalChecklist";
 import { brandDeliverables } from "../../services/brandDeliverables";
 import {
   type ProposalRecord,

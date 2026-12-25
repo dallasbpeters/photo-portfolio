@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { GUIDE_SLOTS } from "../../config/guideSlots.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { GUIDE_SLOTS } from "../../config/guideSlots";
 import { LOOKS } from "../../editor/presets";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import type { BrandKit } from "../../services/brandKitService";

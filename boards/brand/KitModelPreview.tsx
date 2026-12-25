@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { KitModel } from "../../config/kitShaders.js";
+import type { KitModel } from "../../config/kitShaders";
 import { settingsFrom } from "../studio/svg3d/settings";
 import { Svg3dStage } from "../studio/svg3d/svgScene";
 

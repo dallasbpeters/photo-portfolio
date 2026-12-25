@@ -1,8 +1,8 @@
 import { kindLabel } from "../../../components/admin/ConceptControls";
-import type { CmsList } from "../../../config/cmsBinding.js";
-import type { CmsCollection } from "../../../config/cmsModel.js";
-import { layerText } from "../../../config/conceptKinds.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import type { CmsList } from "../../../config/cmsBinding";
+import type { CmsCollection } from "../../../config/cmsModel";
+import { layerText } from "../../../config/conceptKinds";
+import type { ReviewConceptElement } from "../../../config/reviewConcept";
 import { PageSelect } from "../PageFields";
 
 /** The tabs that filter a CMS list, and a layer's name in a picker. */

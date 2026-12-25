@@ -1,16 +1,13 @@
 import { Plus } from "lucide-react";
-import { initialState } from "../../config/componentStates.js";
+import { initialState } from "../../config/componentStates";
 import {
   addComponentVariant,
   canHaveVariants,
   componentVariantNames,
   type NewVariant,
-} from "../../config/componentVariants.js";
-import {
-  type SiteComponent,
-  variantRoot,
-} from "../../config/pageComponents.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/componentVariants";
+import { type SiteComponent, variantRoot } from "../../config/pageComponents";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";

@@ -1,7 +1,7 @@
 import type { BrandComponent } from "../../boards/components/model";
 import { rememberComponents } from "../../boards/components/store";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { NODE_ROLE_LABELS, nodeRoleOf } from "../../config/componentNodes.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { NODE_ROLE_LABELS, nodeRoleOf } from "../../config/componentNodes";
 import { NewNodeButtons } from "./KitNodeControls";
 import { useKitCanvasComponents } from "./ReviewCanvasComponents";
 

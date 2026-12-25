@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";
 import "../../../index.css";
-import "../../../spa-pages/ReviewPage.css";
+import "../../../app/spa-pages/ReviewPage.css";
 import "../../../components/admin/ReviewConceptsEditor.css";
 import "../../../components/brandGuide/BrandGuide.css";
 import { ReviewConceptsEditor } from "../../../components/admin/ReviewConceptsEditor";

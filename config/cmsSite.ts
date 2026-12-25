@@ -1,7 +1,7 @@
-import { bindPage, type CmsContent } from "./cmsBinding.js";
-import type { CmsCollection, CmsItem } from "./cmsModel.js";
-import type { PageDesign } from "./pageDesign.js";
-import type { PageRoute } from "./pageRoute.js";
+import { bindPage, type CmsContent } from "./cmsBinding";
+import type { CmsCollection, CmsItem } from "./cmsModel";
+import type { PageDesign } from "./pageDesign";
+import type { PageRoute } from "./pageRoute";
 
 type SitePage = PageDesign & { route: PageRoute };
 

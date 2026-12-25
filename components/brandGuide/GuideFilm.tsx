@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { KitFilm } from "../../config/kitFilm.js";
+import type { KitFilm } from "../../config/kitFilm";
 import posthog from "../../lib/posthog";
 import "./GuideFilm.css";
 

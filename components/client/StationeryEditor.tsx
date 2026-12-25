@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate } from "@/lib/nextRouterCompat";
 import { FixedBrand } from "../../boards/brand/ActiveBrand";
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
 import { saveBlob } from "../../boards/studio/render";

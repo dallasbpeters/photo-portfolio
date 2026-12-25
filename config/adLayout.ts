@@ -20,9 +20,9 @@
  * Pure geometry, shared by the canvas and the tests.
  */
 
-import { type SafeZone, SOCIAL_SIZES } from "./socialSizes.js";
+import { type SafeZone, SOCIAL_SIZES } from "./socialSizes";
 
-export type { SafeCover, SafeZone } from "./socialSizes.js";
+export type { SafeCover, SafeZone } from "./socialSizes";
 
 export interface AdSize {
   group: string;

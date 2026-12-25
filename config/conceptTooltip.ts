@@ -1,7 +1,7 @@
-import { type ConceptShadow, cleanShadow } from "./conceptShadow.js";
-import { bounded, cleanColor, str } from "./conceptValues.js";
-import { isFontRef } from "./fontRef.js";
-import { TYPEFACE_ID } from "./typefaceBinding.js";
+import { type ConceptShadow, cleanShadow } from "./conceptShadow";
+import { bounded, cleanColor, str } from "./conceptValues";
+import { isFontRef } from "./fontRef";
+import { TYPEFACE_ID } from "./typefaceBinding";
 
 export const TOOLTIP_SIDES = ["top", "right", "bottom", "left"] as const;
 export type TooltipSide = (typeof TOOLTIP_SIDES)[number];

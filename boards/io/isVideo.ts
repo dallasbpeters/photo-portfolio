@@ -1,4 +1,4 @@
-import { isVideoUploadType } from "../../config/uploads.js";
+import { isVideoUploadType } from "../../config/uploads";
 import type { BoardItemVariation } from "../../types";
 import { isImageDrop } from "../drawing/svgToRaster";
 

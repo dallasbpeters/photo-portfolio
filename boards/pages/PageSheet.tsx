@@ -4,16 +4,16 @@ import {
   type SheetLink,
 } from "../../components/review/pageLayers";
 import { StepElements } from "../../components/review/ReviewConceptPreview";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { layerText } from "../../config/conceptKinds.js";
-import type { ConceptStep } from "../../config/conceptSteps.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import { layerText } from "../../config/conceptKinds";
+import type { ConceptStep } from "../../config/conceptSteps";
 import {
   boxOf,
   type PageDesign,
   pageElementBox,
-} from "../../config/pageDesign.js";
-import { gridCells, trackCss, tracksOf } from "../../config/pageFrameGrid.js";
-import type { PageInteractions } from "../../config/pageInteractions.js";
+} from "../../config/pageDesign";
+import { gridCells, trackCss, tracksOf } from "../../config/pageFrameGrid";
+import type { PageInteractions } from "../../config/pageInteractions";
 import { pageGrid } from "./pageGrid";
 import "./PageDesignView.css";
 

@@ -11,8 +11,8 @@
  * on a review with writing in it appends to that writing and never replaces it.
  */
 
-import { plainAuditText } from "./auditWording.js";
-import { type EditorDoc, isEditorDoc, newItemId } from "./proposal.js";
+import { plainAuditText } from "./auditWording";
+import { type EditorDoc, isEditorDoc, newItemId } from "./proposal";
 import {
   PIN_KINDS,
   type PinKind,
@@ -20,14 +20,14 @@ import {
   type ReviewPin,
   type ReviewSection,
   type RichText,
-} from "./review.js";
-import { type BriefCoverage, cleanCoverage } from "./reviewBrief.js";
+} from "./review";
+import { type BriefCoverage, cleanCoverage } from "./reviewBrief";
 import {
   AUDIT_TOPICS,
   type AuditTopic,
   cleanAuditTopic,
   type TopicPriority,
-} from "./reviewTopics.js";
+} from "./reviewTopics";
 
 export type PrincipleStatus = "pass" | "opportunity" | "attention";
 const PRINCIPLE_STATUSES: PrincipleStatus[] = [

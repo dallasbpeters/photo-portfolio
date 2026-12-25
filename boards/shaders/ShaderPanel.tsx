@@ -4,7 +4,7 @@ import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import FileExportIcon from "@hugeicons-pro/core-stroke-standard/FileExportIcon";
 import PaintBoardIcon from "@hugeicons-pro/core-stroke-standard/PaintBoardIcon";
 import { useState } from "react";
-import { nodeTypeFor } from "../../config/nodeTypes.js";
+import { nodeTypeFor } from "../../config/nodeTypes";
 import type { BoardItem } from "../../types";
 import { useSaveKitShader } from "../brand/useSaveKitShader";
 import { SettingField } from "../nodes/SettingField";

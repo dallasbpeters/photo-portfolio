@@ -1,4 +1,4 @@
-import type { ReviewMark } from "./review.js";
+import type { ReviewMark } from "./review";
 
 /**
  * Editing a mark after it is drawn: moving it whole, or moving one of its

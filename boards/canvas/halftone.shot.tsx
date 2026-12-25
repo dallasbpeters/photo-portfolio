@@ -1,7 +1,7 @@
 import type { Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { NODE_TYPES } from "../../config/nodeTypes.js";
+import { NODE_TYPES } from "../../config/nodeTypes";
 import { renderHalftone } from "./renderShaderNode";
 
 /**

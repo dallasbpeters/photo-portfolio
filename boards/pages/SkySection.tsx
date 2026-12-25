@@ -1,14 +1,14 @@
 import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { useContext, useEffect, useRef } from "react";
 import { SiteMarkupContext } from "../../components/review/siteStates";
-import { fillCss } from "../../config/pageSectionStyle.js";
-import type { PageContentSection } from "../../config/pageSections.js";
+import { fillCss } from "../../config/pageSectionStyle";
+import type { PageContentSection } from "../../config/pageSections";
 import {
   SKY_LOOKS,
   SKY_TIME_LABELS,
   SKY_TIMES,
   type SkyData,
-} from "../../config/pageSky.js";
+} from "../../config/pageSky";
 import { runSky } from "../../sites/skyRuntime";
 import { PageSectionShader } from "./PageSectionShader";
 import "./SkySection.css";

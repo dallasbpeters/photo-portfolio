@@ -3,7 +3,7 @@ import {
   bundleHeldClips,
   bundleHeldImages,
   MAX_BUNDLE_HELD,
-} from "../../config/nodes/bundle.js";
+} from "../../config/nodes/bundle";
 import type { BoardItem } from "../../types";
 import { BundleDropZone, HeldThumb } from "./BundleImages";
 import { NodeHeader } from "./NodeHeader";

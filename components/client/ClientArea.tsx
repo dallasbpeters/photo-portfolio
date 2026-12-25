@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import useSWR from "swr";
+import { useSearchParams } from "@/lib/nextRouterCompat";
 import { brandLabel, type ClientHome } from "../../config/clientBrand";
 import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";

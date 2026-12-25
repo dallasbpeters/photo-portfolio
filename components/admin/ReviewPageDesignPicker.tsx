@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { PageDesign } from "../../config/pageDesign.js";
-import { pageDesignOf } from "../../config/pageDesign.js";
+import type { PageDesign } from "../../config/pageDesign";
+import { pageDesignOf } from "../../config/pageDesign";
 import { boardsApi } from "../../services/portfolioService";
 import type { Board, BoardItem } from "../../types";
 import { Button } from "../ui/button";

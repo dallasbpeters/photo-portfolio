@@ -1,8 +1,8 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptStyleProp } from "../../config/conceptStyle.js";
-import type { ConceptTextAlign } from "../../config/conceptTextFields.js";
-import { withTextOwn } from "../../config/conceptTextStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptStyleProp } from "../../config/conceptStyle";
+import type { ConceptTextAlign } from "../../config/conceptTextFields";
+import { withTextOwn } from "../../config/conceptTextStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { CardTypeGroups } from "./CardTypeGroups";
 import {
   ConceptField,

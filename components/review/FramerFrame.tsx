@@ -12,7 +12,7 @@ import {
   framerScope,
   isStageMenu,
   plainControls,
-} from "../../config/framerComponent.js";
+} from "../../config/framerComponent";
 import {
   FRAMER_CONTROLS_MESSAGE,
   FRAMER_IMPORTS,

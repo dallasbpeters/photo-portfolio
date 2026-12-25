@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import type { ReviewConceptElementKind } from "../../config/reviewConcept.js";
+import type { ReviewConceptElementKind } from "../../config/reviewConcept";
 import { Input } from "../ui/input";
 import {
   Select,

@@ -1,5 +1,5 @@
-import { alwaysEditable, WORD_PROPS } from "./conceptEditable.js";
-import { cleanIcon } from "./conceptKinds.js";
+import { alwaysEditable, WORD_PROPS } from "./conceptEditable";
+import { cleanIcon } from "./conceptKinds";
 import {
   type ConceptSlot,
   type ConceptSlotName,
@@ -11,8 +11,8 @@ import {
   SLOT_STYLE_FIELDS,
   type SlotStyleProp,
   slotStyleProp,
-} from "./conceptSlots.js";
-import { KIND_COMPONENT_PROPS } from "./conceptStyleProps.js";
+} from "./conceptSlots";
+import { KIND_COMPONENT_PROPS } from "./conceptStyleProps";
 import {
   type ConceptCellLook,
   type ConceptTable,
@@ -22,11 +22,11 @@ import {
   cellStyleKinds,
   cleanTable,
   tableOf,
-} from "./conceptTable.js";
-import { withTextStyle } from "./conceptTextStyle.js";
-import { cleanTooltip } from "./conceptTooltip.js";
-import { newItemId } from "./proposal.js";
-import type { ReviewDoc } from "./review.js";
+} from "./conceptTable";
+import { withTextStyle } from "./conceptTextStyle";
+import { cleanTooltip } from "./conceptTooltip";
+import { newItemId } from "./proposal";
+import type { ReviewDoc } from "./review";
 import {
   CONCEPT_STYLE_KEYS,
   type ConceptStyleKey,
@@ -37,7 +37,7 @@ import {
   type ReviewConceptElement,
   type ReviewConceptElementKind,
   STYLE_ID,
-} from "./reviewConcept.js";
+} from "./reviewConcept";
 
 /**
  * Brand kit component styles, styled once in the kit and followed by every

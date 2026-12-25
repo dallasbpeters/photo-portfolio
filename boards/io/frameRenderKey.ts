@@ -1,4 +1,4 @@
-import { containedBy } from "../../config/graph.js";
+import { containedBy } from "../../config/graph";
 import type { BoardItem } from "../../types";
 import { instanceOf } from "../components/model";
 import { componentById } from "../components/store";

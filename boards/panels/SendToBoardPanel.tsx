@@ -1,8 +1,8 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import ArrowRight02Icon from "@hugeicons-pro/core-stroke-standard/ArrowRight02Icon";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useParams } from "@/lib/nextRouterCompat";
 import { boardsApi } from "../../services/portfolioService";
 import type { Board } from "../../types";
 import { measureRaster } from "../io/measureRaster";

@@ -5,7 +5,7 @@ import {
   type ConceptSlot,
   type ConceptSlotLayout,
   SLOT_DEFAULTS,
-} from "../../config/conceptSlots.js";
+} from "../../config/conceptSlots";
 import "../../boards/pages/FramerFontField.css";
 // The review editor's field rules first: the builder's refine them.
 import "./ReviewConceptsEditor.css";

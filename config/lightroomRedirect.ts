@@ -1,4 +1,4 @@
-import { SITES } from "./sites.js";
+import { SITES } from "./sites";
 
 /**
  * The callback path, and the Adobe console values that have to cover it.

@@ -1,5 +1,5 @@
-import { presetOf } from "./conceptShadow.js";
-import type { ConceptStyle } from "./conceptStyle.js";
+import { presetOf } from "./conceptShadow";
+import type { ConceptStyle } from "./conceptStyle";
 
 /**
  * A component style as plain facts — fill, text, border, corners, padding,

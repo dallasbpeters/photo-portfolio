@@ -1,14 +1,14 @@
 import { toast } from "sonner";
-import { createStatefulComponent } from "../../config/componentStates.js";
-import { createConceptElement } from "../../config/conceptDefaults.js";
-import { fromStyle } from "../../config/conceptStyle.js";
-import type { KitShader } from "../../config/kitShaders.js";
-import type { PageBox, PageDesign } from "../../config/pageDesign.js";
-import { cleanReviewCanvasComponent } from "../../config/reviewCanvasComponent.js";
+import { createStatefulComponent } from "../../config/componentStates";
+import { createConceptElement } from "../../config/conceptDefaults";
+import { fromStyle } from "../../config/conceptStyle";
+import type { KitShader } from "../../config/kitShaders";
+import type { PageBox, PageDesign } from "../../config/pageDesign";
+import { cleanReviewCanvasComponent } from "../../config/reviewCanvasComponent";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import type { BrandComponent } from "../components/model";
 import type { LibraryPlacement } from "./pageLibraryDrag";
 

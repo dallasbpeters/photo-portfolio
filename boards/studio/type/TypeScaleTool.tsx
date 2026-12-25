@@ -3,13 +3,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { facesFor } from "../../../components/typeScale/faces";
 import { TypeScaleEditor } from "../../../components/typeScale/TypeScaleEditor";
-import { MAX_TYPEFACES, type TypefaceEntry } from "../../../config/brandKit.js";
+import { MAX_TYPEFACES, type TypefaceEntry } from "../../../config/brandKit";
 import {
   modularScale,
   scaleCss,
   spacingSteps,
   type TypeScale,
-} from "../../../config/typeScale.js";
+} from "../../../config/typeScale";
 import { useKitPalette } from "../color/useKitPalette";
 import type { StudioComposition } from "../composition";
 import { FacePicker } from "./FacePicker";

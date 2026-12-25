@@ -1,8 +1,8 @@
 import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { newItemId } from "../../config/proposal.js";
-import type { ReviewScreen } from "../../config/review.js";
+import { newItemId } from "../../config/proposal";
+import type { ReviewScreen } from "../../config/review";
 import { type ReviewSummary, reviewsApi } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import {

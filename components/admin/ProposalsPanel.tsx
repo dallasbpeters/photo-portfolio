@@ -4,8 +4,8 @@ import Invoice03Icon from "@hugeicons-pro/core-stroke-standard/Invoice03Icon";
 import { Plus, X } from "lucide-react";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate, useParams } from "@/lib/nextRouterCompat";
 import {
   type ProposalRecord,
   type ProposalSummary,

@@ -6,14 +6,14 @@
  * client and a canvas directly just to run a tool the user picked.
  */
 
-import { aiExecutor } from "./aiExecutor.js";
-import { transformExecutor } from "./transformExecutor.js";
+import { aiExecutor } from "./aiExecutor";
+import { transformExecutor } from "./transformExecutor";
 import type {
   ToolExecutor,
   ToolExecutorId,
   ToolInvocation,
   ToolOutcome,
-} from "./types.js";
+} from "./types";
 
 export const EXECUTORS: Record<ToolExecutorId, ToolExecutor> = {
   ai: aiExecutor,

@@ -1,9 +1,9 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptStyleProp } from "../../config/conceptStyle.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptStyleProp } from "../../config/conceptStyle";
 import {
   PANEL_HEADER_STYLE_KEYS,
   type ReviewConceptElement,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import {
   ConceptField,
   ConceptGroup,

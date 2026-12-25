@@ -1,10 +1,10 @@
 import { ImagePlus, Library, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptImageFit } from "../../config/conceptKinds.js";
-import type { ConceptStyleProp } from "../../config/conceptStyle.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptImageFit } from "../../config/conceptKinds";
+import type { ConceptStyleProp } from "../../config/conceptStyle";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { portfolioService } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

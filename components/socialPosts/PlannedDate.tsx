@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
 import { fromLocalInput, toLocalInput } from "./calendar/localTime";
 
 /**

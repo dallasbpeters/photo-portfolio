@@ -1,6 +1,6 @@
 import { Plus, Trash2, Wand2 } from "lucide-react";
 import { type CSSProperties, useEffect, useState } from "react";
-import type { SiteScan } from "../../config/siteScan.js";
+import type { SiteScan } from "../../config/siteScan";
 import {
   CASES,
   fromScan,
@@ -13,7 +13,7 @@ import {
   type TextCase,
   type TypeScale,
   type TypeStyle,
-} from "../../config/typeScale.js";
+} from "../../config/typeScale";
 import { loadFontRef } from "../../theme/remoteFonts";
 import {
   Select,

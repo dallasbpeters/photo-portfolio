@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import SlidersHorizontalIcon from "@hugeicons-pro/core-stroke-standard/SlidersHorizontalIcon";
-import { nodeTypeFor, type SettingDef } from "../../config/nodeTypes.js";
-import { providerFor } from "../../config/providers.js";
+import { nodeTypeFor, type SettingDef } from "../../config/nodeTypes";
+import { providerFor } from "../../config/providers";
 import type { AiModel, BoardItem, BoardWire } from "../../types";
 import { type RunPlan, runPlanFor } from "../canvas/runPlan";
 import { useModels } from "../ModelsContext";

@@ -1,6 +1,6 @@
-import type { PaletteEntry } from "../config/brandKit.js";
-import { paletteIds, paletteToken } from "../config/paletteBinding.js";
-import { contrastRatio } from "../config/theme.js";
+import type { PaletteEntry } from "../config/brandKit";
+import { paletteIds, paletteToken } from "../config/paletteBinding";
+import { contrastRatio } from "../config/theme";
 import { hexToOklch, type Oklch, oklchToHex } from "./oklch";
 
 /**

@@ -1,7 +1,7 @@
 import { Accessibility } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { toast } from "sonner";
-import type { ReviewScreen } from "../../config/review.js";
+import type { ReviewScreen } from "../../config/review";
 import { reviewsApi } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import type { ScreenUpdate } from "./ReviewScreenEditor";

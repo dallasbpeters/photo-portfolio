@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { isKitModel, type KitShader } from "../../config/kitShaders.js";
+import { isKitModel, type KitShader } from "../../config/kitShaders";
 import { ShaderView } from "../shaders/ShaderView";
 import {
   DEFAULT_SOURCE,

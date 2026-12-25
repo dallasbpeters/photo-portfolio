@@ -1,6 +1,6 @@
 import type { CmsWordsFrom } from "../../../components/admin/elementExtras";
-import type { PageCms } from "../../../config/cmsBinding.js";
-import type { CmsCollection } from "../../../config/cmsModel.js";
+import type { PageCms } from "../../../config/cmsBinding";
+import type { CmsCollection } from "../../../config/cmsModel";
 
 const LINK_PART = /^(.+)\.(text|title)$/;
 

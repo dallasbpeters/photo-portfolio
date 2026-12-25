@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import type { FramerValue } from "../../config/framerComponent.js";
-import { titleWordsOf } from "../../config/stageHeader.js";
+import type { FramerValue } from "../../config/framerComponent";
+import { titleWordsOf } from "../../config/stageHeader";
 import "../../components/admin/WordStyleFields.css";
 
 const WHITESPACE = /\s+/;

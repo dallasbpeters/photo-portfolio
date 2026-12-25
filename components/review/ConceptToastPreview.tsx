@@ -1,10 +1,10 @@
 import { X } from "lucide-react";
 import type { CSSProperties } from "react";
-import { iconSizeOf } from "../../config/conceptKinds.js";
+import { iconSizeOf } from "../../config/conceptKinds";
 import {
   type ReviewConceptElement,
   splitCardText,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { ConceptIcon } from "./ConceptIcon";
 import "./ConceptToastPreview.css";
 

@@ -6,8 +6,8 @@ import {
   type EffectEase,
   type EffectPose,
   type LayerEffects,
-} from "../../config/conceptEffects.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptEffects";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageScrollFields } from "./PageScrollFields";
 import { PageSection } from "./PageSection";

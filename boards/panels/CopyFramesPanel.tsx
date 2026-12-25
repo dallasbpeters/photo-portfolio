@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import CopyIcon from "@hugeicons-pro/core-stroke-standard/CopyIcon";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/nextRouterCompat";
 import { boardsApi } from "../../services/portfolioService";
 import type { Board, BoardItem } from "../../types";
 import type { CopyTarget } from "../io/copyToBoard";

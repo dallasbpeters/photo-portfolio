@@ -12,7 +12,7 @@
  * float off its handle.
  */
 
-import { inputPortsFor, outputPortsFor } from "../../config/graph.js";
+import { inputPortsFor, outputPortsFor } from "../../config/graph";
 import type { BoardItem } from "../../types";
 
 export interface Point {

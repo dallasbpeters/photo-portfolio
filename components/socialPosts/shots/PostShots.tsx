@@ -2,14 +2,10 @@ import { Plus } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import type { BrandKitDoc } from "../../../config/brandKit.js";
-import type { GuidePost } from "../../../config/guideSocialPosts.js";
-import { videoInputsFor } from "../../../config/nodes/falVideoInputs.js";
-import {
-  MAX_SHOTS,
-  newShot,
-  type PostShot,
-} from "../../../config/postShots.js";
+import type { BrandKitDoc } from "../../../config/brandKit";
+import type { GuidePost } from "../../../config/guideSocialPosts";
+import { videoInputsFor } from "../../../config/nodes/falVideoInputs";
+import { MAX_SHOTS, newShot, type PostShot } from "../../../config/postShots";
 import { modelsApi } from "../../../services/portfolioService";
 import type { AiModel, BoardItem } from "../../../types";
 import { Button } from "../../ui/button";

@@ -1,13 +1,13 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
-import type { TypefaceEntry } from "../../../config/brandKit.js";
-import { familyOf } from "../../../config/designMd.js";
+import type { TypefaceEntry } from "../../../config/brandKit";
+import { familyOf } from "../../../config/designMd";
 import {
   type CatalogFont,
   type FontshareFont,
   fontRefId,
-} from "../../../config/fontRef.js";
+} from "../../../config/fontRef";
 import { useAdobeFonts } from "../../../hooks/useAdobeFonts";
 import { brandKitsApi } from "../../../services/brandKitService";
 import {

@@ -20,7 +20,7 @@ import {
   layoutStack,
   type StackMove,
   stackSizing,
-} from "./stackFlow.js";
+} from "./stackFlow";
 
 export type StackDirection = "horizontal" | "vertical";
 export type StackAlign = "center" | "end" | "start";

@@ -1,5 +1,5 @@
-import { NO_BACKDROP, studioPicture } from "./resumeBackdrop.js";
-import type { ResumeDoc, ResumeStyle } from "./resumePage.js";
+import { NO_BACKDROP, studioPicture } from "./resumeBackdrop";
+import type { ResumeDoc, ResumeStyle } from "./resumePage";
 
 /**
  * The resume designer's starting points. Each sets every setting, so a theme

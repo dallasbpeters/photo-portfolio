@@ -1,4 +1,4 @@
-import type { BrandKitDoc, LogoEntry } from "../../config/brandKit.js";
+import type { BrandKitDoc, LogoEntry } from "../../config/brandKit";
 import type { BoardItem } from "../../types";
 import { newItemId } from "../io/newItemId";
 import { pathsOfSvg } from "./bezierPaths";

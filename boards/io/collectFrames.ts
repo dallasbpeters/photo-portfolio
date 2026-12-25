@@ -1,4 +1,4 @@
-import { containedBy } from "../../config/graph.js";
+import { containedBy } from "../../config/graph";
 import { portfolioService } from "../../services/portfolioService";
 import type { BoardItem, BoardWire } from "../../types";
 import { isDesignFrame } from "../geometry/frameLock";

@@ -14,18 +14,18 @@
  * image" in this file would be a second chance to get that wrong.
  */
 
-import { formatBytes, MAX_UPLOAD_BYTES } from "../../editor/engine/export.js";
-import { portfolioService } from "../../services/portfolioService.js";
-import { appendVariation } from "./history.js";
-import { transformImage } from "./imageTransforms.js";
-import { imageOf } from "./itemContext.js";
+import { formatBytes, MAX_UPLOAD_BYTES } from "../../editor/engine/export";
+import { portfolioService } from "../../services/portfolioService";
+import { appendVariation } from "./history";
+import { transformImage } from "./imageTransforms";
+import { imageOf } from "./itemContext";
 import {
   failed,
   type ToolExecutor,
   type ToolInvocation,
   type ToolOutcome,
   type ToolProgress,
-} from "./types.js";
+} from "./types";
 
 /**
  * Tools this executor actually implements.

@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect } from "react";
 import { BoardFontPicker } from "../../boards/BoardFontPicker";
 import type { BoardFontOption } from "../../boards/hooks/useBoardFontCatalog";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { parseFontRef } from "../../config/fontRef.js";
-import type { FontId } from "../../config/theme.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { parseFontRef } from "../../config/fontRef";
+import type { FontId } from "../../config/theme";
 import { loadFont } from "../../theme/fonts";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { conceptFontPatch } from "./ReviewConceptBrand";

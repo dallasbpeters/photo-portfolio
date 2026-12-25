@@ -9,7 +9,7 @@
  * it stays what it was picked as when that tool changes later.
  */
 
-import { isHexColor } from "./theme.js";
+import { isHexColor } from "./theme";
 
 export type BackdropArea = "page" | "header" | "side";
 export type BackdropEdge = "none" | "top" | "bottom" | "left" | "right";

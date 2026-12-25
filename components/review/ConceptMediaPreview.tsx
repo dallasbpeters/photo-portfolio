@@ -1,7 +1,7 @@
 import { Film, ImageIcon } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
-import { VIDEO_PLAY_LABEL, videoPlayback } from "../../config/conceptVideo.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { VIDEO_PLAY_LABEL, videoPlayback } from "../../config/conceptVideo";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { bindVideoPlayer } from "../../sites/videoRuntime";
 import { optimizedAbsoluteSrc, PAGE_IMAGE_WIDTH } from "../OptimizedImage";
 

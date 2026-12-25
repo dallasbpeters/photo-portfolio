@@ -4,8 +4,8 @@ import {
   GUIDE_PLATFORMS,
   type GuidePost,
   postKey,
-} from "../../config/guideSocialPosts.js";
-import type { KitSound } from "../../config/kitSound.js";
+} from "../../config/guideSocialPosts";
+import type { KitSound } from "../../config/kitSound";
 import { Input } from "../ui/input";
 import {
   Select,

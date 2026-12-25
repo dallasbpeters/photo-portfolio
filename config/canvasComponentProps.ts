@@ -1,5 +1,5 @@
-import type { ComponentProp, PropField } from "../boards/components/model.js";
-import { isSlotBehaviour, slotFits } from "./componentNodes.js";
+import type { ComponentProp, PropField } from "../boards/components/model";
+import { isSlotBehaviour, slotFits } from "./componentNodes";
 
 const LAYER_ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const bagOf = (v: unknown): Record<string, unknown> | null =>

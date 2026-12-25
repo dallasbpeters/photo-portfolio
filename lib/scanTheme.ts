@@ -4,7 +4,7 @@ import {
   MAX_LOGOS,
   MAX_PALETTE,
   type PaletteEntry,
-} from "../config/brandKit.js";
+} from "../config/brandKit";
 
 /**
  * What a site scan found for the kit's palette and logos

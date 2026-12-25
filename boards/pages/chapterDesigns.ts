@@ -1,10 +1,10 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { CHAPTER_LOOK, type StoryChapter } from "../../config/pageStory.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { CHAPTER_LOOK, type StoryChapter } from "../../config/pageStory";
 import {
   designedSection,
   SECTION_DESIGNS,
   type SectionDesignId,
-} from "../../config/sectionDesigns.js";
+} from "../../config/sectionDesigns";
 
 /**
  * A Story chapter made from any section design (config/sectionDesigns.ts):

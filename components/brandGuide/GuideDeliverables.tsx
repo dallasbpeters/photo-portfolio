@@ -6,7 +6,7 @@ import {
   byType,
   deliverableKey,
   type KitDeliverable,
-} from "../../config/kitDeliverables.js";
+} from "../../config/kitDeliverables";
 import type { BrandKit } from "../../services/brandKitService";
 import { readPostBoard } from "../../services/socialPostService";
 import type { Board, BoardItem } from "../../types";

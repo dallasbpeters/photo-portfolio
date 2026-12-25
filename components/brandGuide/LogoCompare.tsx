@@ -1,5 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
-import type { LogoEntry } from "../../config/brandKit.js";
+import type { LogoEntry } from "../../config/brandKit";
 import { OptionSelect } from "../ui/option-select";
 import { useLogoTone } from "./logoTone";
 import "./LogoCompare.css";

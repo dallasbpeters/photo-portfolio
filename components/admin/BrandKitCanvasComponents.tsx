@@ -27,7 +27,7 @@ import {
 } from "../../boards/components/model";
 import { rememberComponents } from "../../boards/components/store";
 import { componentsApi } from "../../boards/creative/components/componentsApi";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";

@@ -1,6 +1,6 @@
 import { FileText, Upload } from "lucide-react";
 import type { CSSProperties } from "react";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /**
  * A file upload: a dashed drop area with its prompt, and — once a file name

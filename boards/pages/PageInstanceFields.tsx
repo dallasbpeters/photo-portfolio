@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Checkbox } from "../../components/ui/checkbox";
-import { layerText } from "../../config/conceptKinds.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { layerText } from "../../config/conceptKinds";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import {
   InstanceVariantField,
   PageComponentVariants,

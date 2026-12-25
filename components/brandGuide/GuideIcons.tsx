@@ -3,7 +3,7 @@ import {
   type KitIcon,
   type KitIconSet,
   kitIconSvg,
-} from "../../config/kitIcons.js";
+} from "../../config/kitIcons";
 import { copyText, HubBlock } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import "./GuideIcons.css";

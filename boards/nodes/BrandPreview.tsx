@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { kitPromptText } from "../../config/brandKit.js";
+import { kitPromptText } from "../../config/brandKit";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { type Backdrop, readBackdrop } from "./logoBackdrop";
 import "./BrandPreview.css";

@@ -5,21 +5,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../components/ui/dialog";
-import type { CmsContent, PageCms } from "../../../config/cmsBinding.js";
-import { type CmsCollection, fieldValue } from "../../../config/cmsModel.js";
+import type { CmsContent, PageCms } from "../../../config/cmsBinding";
+import { type CmsCollection, fieldValue } from "../../../config/cmsModel";
 import {
   SECTION_CMS_LABELS,
   SECTION_CMS_PARTS,
   type SectionCms,
   type SectionCmsPart,
   sectionItem,
-} from "../../../config/cmsSections.js";
-import {
-  type ConceptSlot,
-  everyElement,
-} from "../../../config/conceptSlots.js";
-import type { PageContentSection } from "../../../config/pageSections.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+} from "../../../config/cmsSections";
+import { type ConceptSlot, everyElement } from "../../../config/conceptSlots";
+import type { PageContentSection } from "../../../config/pageSections";
+import type { ReviewConceptElement } from "../../../config/reviewConcept";
 import type { usePageCanvas } from "../usePageCanvas";
 import { CmsConnectDialog } from "./CmsConnectDialog";
 import { bindableFields, linkFields } from "./cmsEdit";

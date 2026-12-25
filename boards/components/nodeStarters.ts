@@ -3,11 +3,8 @@ import {
   groupPalette,
   paperAndInk,
 } from "../../components/brandGuide/guideModel";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import {
-  NODE_ROLE_LABELS,
-  type NodeRole,
-} from "../../config/componentNodes.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { NODE_ROLE_LABELS, type NodeRole } from "../../config/componentNodes";
 import { style } from "../creative/layoutKit";
 import type { DrawingConfig } from "../drawing/drawing";
 import type { ComponentLayer, ComponentProp, Draft } from "./model";

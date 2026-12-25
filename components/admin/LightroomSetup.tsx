@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import {
   lightroomRedirectPattern,
   lightroomRedirectUris,
-} from "../../config/lightroomRedirect.js";
+} from "../../config/lightroomRedirect";
 import {
   type LightroomCredentials,
   lightroomApi,

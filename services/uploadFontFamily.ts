@@ -1,8 +1,4 @@
-import {
-  fontRefId,
-  isUploadedFontCss,
-  parseFontRef,
-} from "../config/fontRef.js";
+import { fontRefId, isUploadedFontCss, parseFontRef } from "../config/fontRef";
 import {
   type FontCut,
   fontFaceCss,
@@ -10,7 +6,7 @@ import {
   fontFormat,
   fontSlug,
   mergeFontSheets,
-} from "../config/fontUpload.js";
+} from "../config/fontUpload";
 import { apiBase, authStorage } from "./portfolioService";
 import { sessionProblem, uploadFailure } from "./uploadSession";
 

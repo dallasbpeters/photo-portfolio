@@ -1,4 +1,4 @@
-import { MIN_DRAWING_SIZE, MIN_ITEM_SIZE } from "../../config/canvas.js";
+import { MIN_DRAWING_SIZE, MIN_ITEM_SIZE } from "../../config/canvas";
 import type { ResizeHandle } from "./alignmentGuides";
 import type { Box } from "./snapIndex";
 

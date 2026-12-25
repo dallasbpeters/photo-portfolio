@@ -1,5 +1,5 @@
 import { type RefObject, useRef, useState } from "react";
-import { LAYER_NAME_MAX } from "../../config/conceptKinds.js";
+import { LAYER_NAME_MAX } from "../../config/conceptKinds";
 
 /**
  * The field a layer's name becomes on a double-click in the Layers panel.

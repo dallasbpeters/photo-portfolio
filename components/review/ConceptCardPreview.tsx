@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { iconSizeOf } from "../../config/conceptKinds.js";
-import { BODY_WORDS, type WordStyle } from "../../config/conceptWords.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import { iconSizeOf } from "../../config/conceptKinds";
+import { BODY_WORDS, type WordStyle } from "../../config/conceptWords";
 import {
   type ReviewConceptElement,
   splitCardText,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { CardLookLayers, cardLookAttrs, cardLookStyle } from "./CardMediaView";
 import { ConceptIcon } from "./ConceptIcon";
 import { ConceptSlotsView } from "./ConceptSlotsView";

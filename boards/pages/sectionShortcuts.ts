@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import type { PageContentSection } from "../../config/pageSections.js";
+import type { PageContentSection } from "../../config/pageSections";
 import type { SectionPick } from "./SectionPopover";
 import type { usePageCanvas } from "./usePageCanvas";
 

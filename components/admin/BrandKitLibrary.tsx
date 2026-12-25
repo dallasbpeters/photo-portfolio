@@ -7,8 +7,8 @@ import {
   MAX_KIT_NAME,
   MAX_REFERENCE_BODY,
   MAX_REFERENCES,
-} from "../../config/brandKit.js";
-import { newItemId } from "../../config/proposal.js";
+} from "../../config/brandKit";
+import { newItemId } from "../../config/proposal";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useCollections } from "../../hooks/useCollections";
 import { collectionsApi } from "../../services/libraryService";

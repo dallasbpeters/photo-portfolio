@@ -4,8 +4,8 @@ import SearchVisualIcon from "@hugeicons-pro/core-stroke-standard/SearchVisualIc
 import { Plus, X } from "lucide-react";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate, useParams } from "@/lib/nextRouterCompat";
 import {
   type ReviewRecord,
   type ReviewSummary,

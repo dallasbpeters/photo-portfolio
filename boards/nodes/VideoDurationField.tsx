@@ -1,7 +1,7 @@
 import {
   durationLabelFor,
   durationOptionsFor,
-} from "../../config/nodes/videoDuration.js";
+} from "../../config/nodes/videoDuration";
 import { SettingField } from "./SettingField";
 
 /**

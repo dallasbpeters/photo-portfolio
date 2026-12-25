@@ -3,8 +3,8 @@ import type {
   ItemSize,
   ItemSizeMode,
   LayoutItem,
-} from "../../config/conceptLayoutItem.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptLayoutItem";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { PageNumber, PageSegmented, PageSelect } from "./PageFields";
 
 const AUTO = "auto";

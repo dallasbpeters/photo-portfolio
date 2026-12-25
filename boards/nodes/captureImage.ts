@@ -1,5 +1,5 @@
 import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
-import { browserConfigOf } from "../../config/nodes/browser.js";
+import { browserConfigOf } from "../../config/nodes/browser";
 import type { BoardItem } from "../../types";
 import { newItemId } from "../io/newItemId";
 

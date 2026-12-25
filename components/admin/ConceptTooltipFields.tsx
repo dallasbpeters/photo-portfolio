@@ -1,11 +1,11 @@
 import { useId } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   cleanTooltip,
   TOOLTIP_SIDES,
   type TooltipSide,
-} from "../../config/conceptTooltip.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptTooltip";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptGroup, ConceptSelect } from "./ConceptControls";

@@ -1,8 +1,8 @@
-import { richTextPlainText } from "./proposal.js";
-import { numberPins, PIN_LABELS, type ReviewDoc } from "./review.js";
-import { NOTE_STATUS_LABELS, type ReviewDecisions } from "./reviewDecision.js";
-import type { ReviewFeedback } from "./reviewFeedback.js";
-import { PRIORITY_BY_KIND, REVIEW_FIX_PRIORITIES } from "./reviewPriorities.js";
+import { richTextPlainText } from "./proposal";
+import { numberPins, PIN_LABELS, type ReviewDoc } from "./review";
+import { NOTE_STATUS_LABELS, type ReviewDecisions } from "./reviewDecision";
+import type { ReviewFeedback } from "./reviewFeedback";
+import { PRIORITY_BY_KIND, REVIEW_FIX_PRIORITIES } from "./reviewPriorities";
 
 /**
  * A review's numbered notes as rows for a spreadsheet: one row per note,

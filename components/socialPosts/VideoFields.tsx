@@ -1,5 +1,5 @@
-import type { GuidePost } from "../../config/guideSocialPosts.js";
-import type { KitSound } from "../../config/kitSound.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
+import type { KitSound } from "../../config/kitSound";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import type { BoardItem } from "../../types";
 import { SoundPicker } from "./SoundPicker";

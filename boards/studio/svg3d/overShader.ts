@@ -1,4 +1,4 @@
-import type { KitShader } from "../../../config/kitShaders.js";
+import type { KitShader } from "../../../config/kitShaders";
 import { shaderConfigOf } from "../../brand/KitShaderPreview";
 import { renderShaderStack } from "../../canvas/renderShaderStack";
 

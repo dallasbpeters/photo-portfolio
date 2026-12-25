@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
-import type { InstanceOverride } from "../../config/componentInstance.js";
-import { everyElement, mapChildren } from "../../config/conceptSlots.js";
-import { withStep } from "../../config/conceptSteps.js";
+import type { InstanceOverride } from "../../config/componentInstance";
+import { everyElement, mapChildren } from "../../config/conceptSlots";
+import { withStep } from "../../config/conceptSteps";
 import {
   componentSize,
   createInstance,
@@ -10,21 +10,17 @@ import {
   type SiteComponent,
   syncInstances,
   variantRoot,
-} from "../../config/pageComponents.js";
-import {
-  boxOf,
-  type PageBox,
-  type PageDesign,
-} from "../../config/pageDesign.js";
+} from "../../config/pageComponents";
+import { boxOf, type PageBox, type PageDesign } from "../../config/pageDesign";
 import {
   cleanInteractions,
   remapInteractions,
-} from "../../config/pageInteractions.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/pageInteractions";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import {
   mapSectionElements,
   patchSectionElement,
-} from "../../config/sectionElements.js";
+} from "../../config/sectionElements";
 import { newItemId } from "../io/newItemId";
 import type { usePageCanvas } from "./usePageCanvas";
 

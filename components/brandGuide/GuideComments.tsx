@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import { MAX_COMMENT_BODY } from "../../config/comments.js";
+import { MAX_COMMENT_BODY } from "../../config/comments";
 import { brandKitsApi } from "../../services/brandKitService";
 
 /**

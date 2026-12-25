@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { MAX_RECIPE_NAME } from "../../config/recipes.js";
+import { MAX_RECIPE_NAME } from "../../config/recipes";
 import "../boardChrome.css";
 
 /**

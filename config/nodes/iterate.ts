@@ -1,6 +1,6 @@
-import type { NodeType } from "../nodeTypes.js";
-import { OUTPUT_PORT_KEY } from "../ports.js";
-import { GENERATE_PROMPT_MAX } from "./limits.js";
+import type { NodeType } from "../nodeTypes";
+import { OUTPUT_PORT_KEY } from "../ports";
+import { GENERATE_PROMPT_MAX } from "./limits";
 
 /** Where a value is dropped into the template, unless another is chosen. */
 export const DEFAULT_PLACEHOLDER = "{}";

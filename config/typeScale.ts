@@ -1,4 +1,4 @@
-import type { SiteScan } from "./siteScan.js";
+import type { SiteScan } from "./siteScan";
 
 /**
  * A brand's type and spacing scale: the named text styles (display, h1…,

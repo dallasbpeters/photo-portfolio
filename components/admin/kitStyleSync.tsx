@@ -6,7 +6,7 @@ import {
   useMemo,
 } from "react";
 import { toast } from "sonner";
-import type { ConceptStyle } from "../../config/conceptStyle.js";
+import type { ConceptStyle } from "../../config/conceptStyle";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { brandKitsApi } from "../../services/brandKitService";
 

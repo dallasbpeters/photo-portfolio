@@ -61,9 +61,6 @@ const config: NextConfig = {
       : [],
   turbopack: {
     resolveAlias: {
-      "@okathira/ghostpdl-wasm/gs.wasm": require.resolve(
-        "@okathira/ghostpdl-wasm/gs.wasm"
-      ),
       canvas: { browser: false },
       jsdom: false,
       module: { browser: false },
@@ -93,6 +90,7 @@ const config: NextConfig = {
           type: "text",
         },
       ],
+      "*.wasm": { type: "asset" },
     },
   },
   typescript: { tsconfigPath: "tsconfig.next.json" },

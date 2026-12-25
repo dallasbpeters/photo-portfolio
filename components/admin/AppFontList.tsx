@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { fontRefId } from "../../config/fontRef.js";
-import { FONT_CHOICES, type FontChoice } from "../../config/theme.js";
+import { fontRefId } from "../../config/fontRef";
+import { FONT_CHOICES, type FontChoice } from "../../config/theme";
 import { loadFontFace } from "../../theme/fonts";
 
 /** The weights an app font has, in hundreds, for the kit to record. */

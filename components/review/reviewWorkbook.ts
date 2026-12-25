@@ -1,8 +1,8 @@
-import { NOTE_STATUS_LABELS } from "../../config/reviewDecision.js";
+import { NOTE_STATUS_LABELS } from "../../config/reviewDecision";
 import {
   REVIEW_EXPORT_COLUMNS,
   type ReviewExportRow,
-} from "../../config/reviewExport.js";
+} from "../../config/reviewExport";
 
 const STATUS_LIST = `"${Object.values(NOTE_STATUS_LABELS).join(",")}"`;
 

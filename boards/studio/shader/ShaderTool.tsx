@@ -1,7 +1,7 @@
 import { ImageIcon, Layers } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { isKitModel } from "../../../config/kitShaders.js";
+import { isKitModel } from "../../../config/kitShaders";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { KitShaderPreview, shaderConfigOf } from "../../brand/KitShaderPreview";
 import { renderShaderStack } from "../../canvas/renderShaderStack";

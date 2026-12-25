@@ -1,5 +1,5 @@
 import { exportWidthFor } from "../boards/creative/exportPng";
-import { pageDesignOf } from "../config/pageDesign.js";
+import { pageDesignOf } from "../config/pageDesign";
 import { portfolioService } from "../services/portfolioService";
 import type { BoardItem, BoardWire } from "../types";
 import { pageFrameKey } from "./pageFrameKey";

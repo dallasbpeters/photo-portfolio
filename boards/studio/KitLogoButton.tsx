@@ -5,7 +5,7 @@ import {
 } from "@hugeicons-pro/core-stroke-sharp";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { type LogoEntry, MAX_LOGOS } from "../../config/brandKit.js";
+import { type LogoEntry, MAX_LOGOS } from "../../config/brandKit";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { isReveal } from "../../scripts/viaskai-logo/reveal.mjs";
 import { brandKitsApi } from "../../services/brandKitService";

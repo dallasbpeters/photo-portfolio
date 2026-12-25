@@ -26,8 +26,8 @@ import {
   RotateLeft01Icon,
   RotateRight01Icon,
 } from "@hugeicons-pro/core-stroke-sharp";
-import type { BoardItemKind } from "../../types.js";
-import type { SettingDef, Tool, ToolGroup, ToolIcon } from "./types.js";
+import type { BoardItemKind } from "../../types";
+import type { SettingDef, Tool, ToolGroup, ToolIcon } from "./types";
 
 /**
  * Item kinds a tool can be pointed at. Written out so a `photo`-only tool is

@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { ControlField } from "../../boards/pages/FramerControlField";
 import { FramerBrandContext } from "../../boards/pages/FramerImageField";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   editableControls,
   type FramerComponent,
   framerModuleUrl,
   framerName,
-} from "../../config/framerComponent.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/framerComponent";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { useFramerStatus } from "../review/FramerFrame";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptGroup, NumberField } from "./ConceptControls";

@@ -3,8 +3,8 @@ import {
   type GuidePlatform,
   type GuidePost,
   postKey,
-} from "../../../config/guideSocialPosts.js";
-import type { SocialPost } from "../../../config/socialPost.js";
+} from "../../../config/guideSocialPosts";
+import type { SocialPost } from "../../../config/socialPost";
 
 /**
  * The Social posts calendar's days and what sits on them: posts planned

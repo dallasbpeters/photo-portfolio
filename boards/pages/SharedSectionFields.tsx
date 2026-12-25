@@ -1,9 +1,9 @@
-import type { PageContentSection } from "../../config/pageSections.js";
-import { cleanSectionFont } from "../../config/sectionFont.js";
+import type { PageContentSection } from "../../config/pageSections";
+import { cleanSectionFont } from "../../config/sectionFont";
 import {
   sharedSectionStyle,
   withSharedSectionStyle,
-} from "../../config/sectionShared.js";
+} from "../../config/sectionShared";
 import { ColorWell } from "../ColorWell";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";

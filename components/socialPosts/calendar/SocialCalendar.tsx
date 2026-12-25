@@ -4,7 +4,7 @@ import {
   GUIDE_PLATFORMS,
   type GuidePost,
   postKey,
-} from "../../../config/guideSocialPosts.js";
+} from "../../../config/guideSocialPosts";
 import { kitSocialApi } from "../../../services/socialPostService";
 import { useKitPosts } from "../PostToAccount";
 import {

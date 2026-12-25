@@ -1,4 +1,4 @@
-import { type FontRef, parseFontRef } from "../config/fontRef.js";
+import { type FontRef, parseFontRef } from "../config/fontRef";
 
 /**
  * The kit fonts uploaded to the app that this page has loaded, by family

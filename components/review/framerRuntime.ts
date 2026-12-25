@@ -1,6 +1,6 @@
 import sectionCss from "../../boards/pages/PageSectionsView.css?inline";
-import { validFontSheet } from "../../config/sectionFont.js";
-import { STAGE_CARD_FIELDS } from "../../config/stageHeader.js";
+import { validFontSheet } from "../../config/sectionFont";
+import { STAGE_CARD_FIELDS } from "../../config/stageHeader";
 import cardCss from "./stageCard.css?inline";
 import { observeStageMenuSheets } from "./stageMenuSheets";
 

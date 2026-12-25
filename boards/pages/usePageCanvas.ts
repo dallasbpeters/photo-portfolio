@@ -1,37 +1,34 @@
 import { useMemo, useState } from "react";
 import { useKitCanvasComponents } from "../../components/admin/ReviewCanvasComponents";
-import type { PageCms } from "../../config/cmsBinding.js";
-import { createConcept } from "../../config/conceptDefaults.js";
+import type { PageCms } from "../../config/cmsBinding";
+import { createConcept } from "../../config/conceptDefaults";
 import {
   fitsAtDepth,
   groupAbove,
   moveIntoGroupAbove,
   wrapInGroup,
-} from "../../config/conceptGroups.js";
+} from "../../config/conceptGroups";
 import {
   everyElement,
   MAX_SLOT_ELEMENTS,
   mapChildren,
-} from "../../config/conceptSlots.js";
+} from "../../config/conceptSlots";
 import {
   addStepAfter,
   freshIds,
   removeStep,
   stepsOf,
   withStep,
-} from "../../config/conceptSteps.js";
-import {
-  applyConceptStyles,
-  withOverrides,
-} from "../../config/conceptStyle.js";
-import type { KitShader } from "../../config/kitShaders.js";
-import { styledSections } from "../../config/kitStyledPage.js";
-import { withBoxesAt, withGridAt } from "../../config/pageBreakpointEdit.js";
+} from "../../config/conceptSteps";
+import { applyConceptStyles, withOverrides } from "../../config/conceptStyle";
+import type { KitShader } from "../../config/kitShaders";
+import { styledSections } from "../../config/kitStyledPage";
+import { withBoxesAt, withGridAt } from "../../config/pageBreakpointEdit";
 import {
   copyLayers,
   type LayerClip,
   pasteLayers,
-} from "../../config/pageClipboard.js";
+} from "../../config/pageClipboard";
 import {
   boxOf,
   cleanPageDesign,
@@ -39,18 +36,18 @@ import {
   type PageDesign,
   pageAt,
   pageDesignOf,
-} from "../../config/pageDesign.js";
-import type { FrameGrid } from "../../config/pageFrameGrid.js";
+} from "../../config/pageDesign";
+import type { FrameGrid } from "../../config/pageFrameGrid";
 import {
   type DropPosition,
   movePageLayer,
   ungroupPageLayer,
-} from "../../config/pageLayerMove.js";
-import type { Breakpoint } from "../../config/pageRoute.js";
+} from "../../config/pageLayerMove";
+import type { Breakpoint } from "../../config/pageRoute";
 import {
   MAX_CONCEPT_ELEMENTS,
   type ReviewConceptElement,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { withList } from "./cms/cmsEdit";

@@ -1,14 +1,14 @@
 import type { CSSProperties, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { everyElement } from "../../config/conceptSlots.js";
-import { stepsOf } from "../../config/conceptSteps.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import { everyElement } from "../../config/conceptSlots";
+import { stepsOf } from "../../config/conceptSteps";
 import {
   ALIGN_ITEMS,
   type ReviewConcept,
   type ReviewConceptElement,
-} from "../../config/reviewConcept.js";
-import type { FontId } from "../../config/theme.js";
+} from "../../config/reviewConcept";
+import type { FontId } from "../../config/theme";
 import { loadFont } from "../../theme/fonts";
 import { loadFontRef } from "../../theme/remoteFonts";
 import {

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import type { PaletteEntry } from "../../config/brandKit.js";
-import { contrastRatio } from "../../config/theme.js";
+import type { PaletteEntry } from "../../config/brandKit";
+import { contrastRatio } from "../../config/theme";
 import { formatOklch, hexToOklch } from "../../lib/oklch";
 import { groupPalette, paperAndInk } from "./guideModel";
 

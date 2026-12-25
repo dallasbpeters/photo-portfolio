@@ -1,4 +1,4 @@
-import { FAL_DURATION } from "./falParams.generated.js";
+import { FAL_DURATION } from "./falParams.generated";
 
 /**
  * How long a clip should be, in the words — and the type — the chosen endpoint

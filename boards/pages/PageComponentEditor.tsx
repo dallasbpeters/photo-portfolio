@@ -1,20 +1,20 @@
 import { ArrowLeft, Play, Plus, RotateCcw } from "lucide-react";
 import { useContext, useState } from "react";
-import { stateLabel } from "../../config/componentStates.js";
+import { stateLabel } from "../../config/componentStates";
 import {
   type StateTrigger,
   TRIGGER_LABELS,
   triggersFrom,
-} from "../../config/componentTriggers.js";
-import { everyElement, MAX_SLOT_ELEMENTS } from "../../config/conceptSlots.js";
-import type { PageBox, PageDesign } from "../../config/pageDesign.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/componentTriggers";
+import { everyElement, MAX_SLOT_ELEMENTS } from "../../config/conceptSlots";
+import type { PageBox, PageDesign } from "../../config/pageDesign";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { CanvasLayerPick } from "./CanvasVariantLayerFields";
 import { PageDesignView } from "./PageDesignView";
 import { addVariant } from "./PageVariantFields";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./PageComponentEditor.css";
-import { layerText } from "../../config/conceptKinds.js";
+import { layerText } from "../../config/conceptKinds";
 
 /** A component that is not on the page itself gets a working size. */
 const FALLBACK_BOX: PageBox = { height: 240, width: 360, x: 0, y: 0 };

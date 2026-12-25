@@ -1,3 +1,4 @@
+import { downloadPagePdf } from "../app/spa-pages/pagePdf";
 import type { ResumeContent } from "../config/resumeContent";
 import type {
   ResumeRecord,
@@ -5,7 +6,6 @@ import type {
   ResumeSummary,
 } from "../config/resumeRecord";
 import type { ResumeDesign } from "../config/resumeTemplates";
-import { downloadPagePdf } from "../spa-pages/pagePdf";
 import {
   apiBase,
   authStorage,

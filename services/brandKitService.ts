@@ -1,11 +1,11 @@
-import type { BrandGuidelines } from "../config/brandGuidelines.js";
-import type { BrandKitDoc } from "../config/brandKit.js";
-import type { ConceptStyle } from "../config/conceptStyle.js";
+import type { BrandGuidelines } from "../config/brandGuidelines";
+import type { BrandKitDoc } from "../config/brandKit";
+import type { ConceptStyle } from "../config/conceptStyle";
 import type {
   AdobeFamily,
   CatalogFont,
   FontshareFont,
-} from "../config/fontRef.js";
+} from "../config/fontRef";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
 /**

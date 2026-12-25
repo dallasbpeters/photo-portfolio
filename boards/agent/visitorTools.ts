@@ -1,8 +1,8 @@
-import type { VisitorChange } from "../../services/boardHistory";
 import {
   fieldKey,
   visitorFields,
-} from "../../spa-pages/boardEdit/visitorFields";
+} from "../../app/spa-pages/boardEdit/visitorFields";
+import type { VisitorChange } from "../../services/boardHistory";
 import type { BoardItem } from "../../types";
 import type { BrandComponent } from "../components/model";
 

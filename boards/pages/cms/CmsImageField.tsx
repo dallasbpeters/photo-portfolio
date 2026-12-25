@@ -8,11 +8,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../components/ui/dialog";
-import type { BrandKitDoc } from "../../../config/brandKit.js";
+import type { BrandKitDoc } from "../../../config/brandKit";
 import {
   cleanStudio,
   type SectionStudio,
-} from "../../../config/pageSectionStyle.js";
+} from "../../../config/pageSectionStyle";
 import { portfolioService } from "../../../services/portfolioService";
 import { StudioImagePick } from "../../studio/StudioImagePick";
 import { IMAGE_TOOLS } from "../../studio/tools";

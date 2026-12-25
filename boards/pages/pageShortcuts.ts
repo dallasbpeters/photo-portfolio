@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { restacked } from "./PageCanvasMenu";
 import type { usePageCanvas } from "./usePageCanvas";
 

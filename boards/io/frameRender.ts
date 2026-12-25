@@ -1,4 +1,4 @@
-import { pageDesignOf } from "../../config/pageDesign.js";
+import { pageDesignOf } from "../../config/pageDesign";
 import type { BoardItem, BoardWire } from "../../types";
 import { layersOf } from "../creative/creativeModel";
 import { exportWidthFor, renderCreative } from "../creative/exportPng";

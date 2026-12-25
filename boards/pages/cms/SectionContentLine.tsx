@@ -1,5 +1,5 @@
 import { Database } from "lucide-react";
-import type { PageContentSection } from "../../../config/pageSections.js";
+import type { PageContentSection } from "../../../config/pageSections";
 import type { usePageCanvas } from "../usePageCanvas";
 import { sectionCmsSummary } from "./SectionCmsDialog";
 import { useOpenSectionContent } from "./SectionContentHost";

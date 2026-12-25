@@ -1,7 +1,7 @@
 import type {
   PageInteraction,
   PageInteractions,
-} from "../../config/pageInteractions.js";
+} from "../../config/pageInteractions";
 
 /** What a state host (ComponentStateView, siteStates.ts) is asked to do. */
 export interface PageStateRequest {

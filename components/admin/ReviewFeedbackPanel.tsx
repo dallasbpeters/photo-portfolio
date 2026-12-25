@@ -1,15 +1,15 @@
 import { Check, Crosshair, RefreshCw, Trash2, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { NOTE_STATUS_LABELS } from "../../config/reviewDecision.js";
-import type { ReviewFeedback } from "../../config/reviewFeedback.js";
+import { NOTE_STATUS_LABELS } from "../../config/reviewDecision";
+import type { ReviewFeedback } from "../../config/reviewFeedback";
 import {
   FEEDBACK_FILTERS,
   type FeedbackFilter,
   type FeedbackThread,
   feedbackThreads,
   matchesFilter,
-} from "../../config/reviewFeedbackThreads.js";
+} from "../../config/reviewFeedbackThreads";
 import { type ReviewRecord, reviewsApi } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import { ReviewUpdateSender } from "./ReviewUpdateSender";

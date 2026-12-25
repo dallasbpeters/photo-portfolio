@@ -1,9 +1,6 @@
 import { ScanSearch } from "lucide-react";
-import type {
-  BriefCoverage,
-  CoverageStatus,
-} from "../../config/reviewBrief.js";
-import { MAX_BRIEF } from "../../config/reviewBrief.js";
+import type { BriefCoverage, CoverageStatus } from "../../config/reviewBrief";
+import { MAX_BRIEF } from "../../config/reviewBrief";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { EditorBlock } from "./EditorBlock";

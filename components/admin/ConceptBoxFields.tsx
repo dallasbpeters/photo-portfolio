@@ -1,8 +1,8 @@
 import { createContext, useContext, useId } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptContentAlign } from "../../config/conceptContentAlign.js";
-import type { ConceptSlotLayout } from "../../config/conceptSlots.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptContentAlign } from "../../config/conceptContentAlign";
+import type { ConceptSlotLayout } from "../../config/conceptSlots";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Checkbox } from "../ui/checkbox";
 import { CardLookFields } from "./CardLookFields";
 import {

@@ -1,9 +1,9 @@
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
 import type { Faces } from "../../../components/typeScale/faces";
-import type { PaletteEntry, TypefaceEntry } from "../../../config/brandKit.js";
-import type { TextStyle } from "../../../config/textStyle.js";
-import { FONT_CHOICES } from "../../../config/theme.js";
-import type { TypeScale, TypeStyle } from "../../../config/typeScale.js";
+import type { PaletteEntry, TypefaceEntry } from "../../../config/brandKit";
+import type { TextStyle } from "../../../config/textStyle";
+import { FONT_CHOICES } from "../../../config/theme";
+import type { TypeScale, TypeStyle } from "../../../config/typeScale";
 import type { BoardItem } from "../../../types";
 import { newItemId } from "../../io/newItemId";
 import type { StudioComposition } from "../composition";

@@ -13,21 +13,21 @@ import { runPageInteractions } from "../../components/review/pageInteractions";
 import { ElementPickContext } from "../../components/review/pageLayers";
 import { runScrollEffects } from "../../components/review/scrollEffects";
 import { useConceptFont } from "../../components/review/useConceptFont";
-import { interactionsFor } from "../../config/componentInteractions.js";
-import { kitTextFontRef } from "../../config/conceptDefaults.js";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import { stepsOf } from "../../config/conceptSteps.js";
-import { styledPage } from "../../config/kitStyledPage.js";
-import type { PageDesign } from "../../config/pageDesign.js";
+import { interactionsFor } from "../../config/componentInteractions";
+import { kitTextFontRef } from "../../config/conceptDefaults";
+import { conceptFontStack } from "../../config/conceptFont";
+import { stepsOf } from "../../config/conceptSteps";
+import { styledPage } from "../../config/kitStyledPage";
+import type { PageDesign } from "../../config/pageDesign";
 import {
   dockedNavIds,
   isNavShell,
   shellBarIds,
-} from "../../config/pageNavInset.js";
-import { fillCss } from "../../config/pageSectionStyle.js";
-import type { PageContentSection } from "../../config/pageSections.js";
-import { skyLookOf } from "../../config/pageSky.js";
-import { paletteProperties } from "../../config/paletteBinding.js";
+} from "../../config/pageNavInset";
+import { fillCss } from "../../config/pageSectionStyle";
+import type { PageContentSection } from "../../config/pageSections";
+import { skyLookOf } from "../../config/pageSky";
+import { paletteProperties } from "../../config/paletteBinding";
 import { runCmsTabs } from "../../sites/cmsTabs";
 import { runNavInset } from "../../sites/navInset";
 import { useActiveBrand } from "../brand/ActiveBrand";

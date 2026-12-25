@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/ui/dialog";
-import type { SectionImage } from "../../config/pageSectionStyle.js";
+import type { SectionImage } from "../../config/pageSectionStyle";
 import { StudioImagePick } from "../studio/StudioImagePick";
 import { IMAGE_TOOLS } from "../studio/tools";
 

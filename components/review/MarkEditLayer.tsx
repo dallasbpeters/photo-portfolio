@@ -4,12 +4,12 @@ import {
   type RefObject,
   useRef,
 } from "react";
-import type { ReviewMark } from "../../config/review.js";
+import type { ReviewMark } from "../../config/review";
 import {
   handleIndexes,
   moveMark,
   movePoint,
-} from "../../config/reviewMarkEdit.js";
+} from "../../config/reviewMarkEdit";
 import { markStroke, Shape } from "./ReviewMarkup";
 
 /**

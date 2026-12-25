@@ -1,8 +1,5 @@
 import { Plus, SlidersHorizontal } from "lucide-react";
-import {
-  paletteToken,
-  parsePaletteToken,
-} from "../../config/paletteBinding.js";
+import { paletteToken, parsePaletteToken } from "../../config/paletteBinding";
 import { boardPaintId, normalHex, varFor } from "./colorVars";
 import { useColorVars } from "./useColorVars";
 import "./ColorVars.css";

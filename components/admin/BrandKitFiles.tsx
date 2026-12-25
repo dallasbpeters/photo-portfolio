@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import useSWR from "swr";
+import { Link } from "@/lib/nextRouterCompat";
 import { EMPTY_FILTERS, filtersToParams } from "../../config/assetLibrary";
 import { brandTag } from "../../config/brandTags";
 import { assetLibraryApi } from "../../services/assetLibraryApi";

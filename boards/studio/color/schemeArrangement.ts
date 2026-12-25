@@ -1,5 +1,5 @@
-import type { LightnessRamp, PaletteEntry } from "../../../config/brandKit.js";
-import { paletteIds } from "../../../config/paletteBinding.js";
+import type { LightnessRamp, PaletteEntry } from "../../../config/brandKit";
+import { paletteIds } from "../../../config/paletteBinding";
 import { oklchToHex, toSrgbGamut } from "../../../lib/oklch";
 import type { Lch } from "./SchemeDials";
 import { STATUS_ROLES } from "./schemeRoles";

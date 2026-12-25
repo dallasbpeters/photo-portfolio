@@ -1,4 +1,4 @@
-import type { ConceptStyle } from "./conceptStyle.js";
+import type { ConceptStyle } from "./conceptStyle";
 
 export function groupKitVariants(styles: ConceptStyle[]) {
   const byKind = new Map<ConceptStyle["kind"], ConceptStyle[]>();

@@ -1,10 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { CSSProperties } from "react";
-import {
-  type ConceptIconSvg,
-  iconStrokeWidth,
-} from "../../config/conceptIcon.js";
-import { shadowCss } from "../../config/conceptShadow.js";
+import { type ConceptIconSvg, iconStrokeWidth } from "../../config/conceptIcon";
+import { shadowCss } from "../../config/conceptShadow";
 import {
   type ConceptCellLook,
   type ConceptTableColumn,
@@ -13,13 +10,13 @@ import {
   progressLabelOf,
   progressOf,
   tableOf,
-} from "../../config/conceptTable.js";
+} from "../../config/conceptTable";
 import {
   type ReviewConceptElement,
   splitCardText,
-} from "../../config/reviewConcept.js";
-import { cellColumn, progressCellBar } from "../../config/tableCellStyles.js";
-import { tableItemIcon } from "../../config/tableItemIcons.js";
+} from "../../config/reviewConcept";
+import { cellColumn, progressCellBar } from "../../config/tableCellStyles";
+import { tableItemIcon } from "../../config/tableItemIcons";
 import { ConceptIcon } from "./ConceptIcon";
 import { ProgressIndicator } from "./ConceptProgressPreview";
 import "./ConceptTablePreview.css";

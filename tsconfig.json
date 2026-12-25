@@ -36,12 +36,10 @@
     "services",
     "shaders",
     "sites",
-    "spa-pages",
     "styles",
     "templates",
     "theme",
     "types",
-    "App.tsx",
     "site.ts",
     "types.ts"
   ],

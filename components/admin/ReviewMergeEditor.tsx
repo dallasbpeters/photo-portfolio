@@ -7,7 +7,7 @@ import {
   hasMergeWriteup,
   MAX_MERGE_OPTIONS,
   type MergeImage,
-} from "../../config/brandMerge.js";
+} from "../../config/brandMerge";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { useCollections } from "../../hooks/useCollections";
 import type { BrandKit } from "../../services/brandKitService";

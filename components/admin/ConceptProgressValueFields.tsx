@@ -1,10 +1,10 @@
-import { PROGRESS_LIMITS } from "../../config/conceptKinds.js";
+import { PROGRESS_LIMITS } from "../../config/conceptKinds";
 import {
   COUNT_LIMITS,
   type CountFormat,
   type ProgressCount,
-} from "../../config/conceptProgress.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/conceptProgress";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptSelect, NumberField } from "./ConceptControls";
 

@@ -1,10 +1,10 @@
-import type { PageDesign } from "./pageDesign.js";
+import type { PageDesign } from "./pageDesign";
 import {
   DEFAULT_FRAME_GRID,
   type FrameGrid,
   type GridCell,
-} from "./pageFrameGrid.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+} from "./pageFrameGrid";
+import type { ReviewConceptElement } from "./reviewConcept";
 
 /** Place the two full-width bands above the working area. Authored positions
  * distinguish the two sidebars even when the layer stack is in paint order. */

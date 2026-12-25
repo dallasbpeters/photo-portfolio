@@ -2,7 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import ColorPickerIcon from "@hugeicons-pro/core-stroke-standard/ColorPickerIcon";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { parsePaletteToken } from "../config/paletteBinding.js";
+import { parsePaletteToken } from "../config/paletteBinding";
 
 /** The picker's own size, used only to keep it on screen. */
 const PICKER_WIDTH = 240;

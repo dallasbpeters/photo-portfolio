@@ -1,5 +1,5 @@
-import type { CmsContent } from "../config/cmsBinding.js";
-import type { CmsCollection, CmsItem } from "../config/cmsModel.js";
+import type { CmsContent } from "../config/cmsBinding";
+import type { CmsCollection, CmsItem } from "../config/cmsModel";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
 /**

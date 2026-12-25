@@ -4,10 +4,10 @@ import {
   DEFAULT_NODE_WIDTH,
   DEFAULT_NOTE_HEIGHT,
   DEFAULT_TEXT_HEIGHT,
-} from "../../config/canvas.js";
-import { DEFAULT_PLACEHOLDER } from "../../config/nodes/iterate.js";
-import { MAX_BATCH_COUNT } from "../../config/nodes/limits.js";
-import { OUTPUT_PORT_KEY } from "../../config/ports.js";
+} from "../../config/canvas";
+import { DEFAULT_PLACEHOLDER } from "../../config/nodes/iterate";
+import { MAX_BATCH_COUNT } from "../../config/nodes/limits";
+import { OUTPUT_PORT_KEY } from "../../config/ports";
 import type { BoardItem, BoardWire } from "../../types";
 import { newItemId } from "../io/newItemId";
 import {

@@ -3,7 +3,7 @@ import {
   BREAKPOINT_BELOW,
   type Breakpoint,
   type NarrowBreakpoint,
-} from "../../config/pageRoute.js";
+} from "../../config/pageRoute";
 
 /**
  * The width the builder shows the page at: Desktop, Tablet or Phone. The

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
 import type { BrandKit } from "../../services/brandKitService";
 import {
   clientSocialApi,
@@ -9,7 +9,7 @@ import { SocialAccounts } from "./SocialAccounts";
 import { SocialPostsList } from "./SocialPostsList";
 import { SocialPostsTabs } from "./SocialPostsTabs";
 // The rows' layout, which the desk needs wherever it is shown.
-import "../../spa-pages/SocialPostsPage.css";
+import "../../app/spa-pages/SocialPostsPage.css";
 
 type ClientKit = BrandKit & { slug: string };
 

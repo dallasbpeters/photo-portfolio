@@ -1,12 +1,9 @@
 import { useState } from "react";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { WordStyleFields } from "../../components/admin/WordStyleFields";
-import {
-  chapterCmsKey,
-  type SectionCmsPart,
-} from "../../config/cmsSections.js";
-import { createConceptElement } from "../../config/conceptDefaults.js";
-import type { PageContentSection } from "../../config/pageSections.js";
+import { chapterCmsKey, type SectionCmsPart } from "../../config/cmsSections";
+import { createConceptElement } from "../../config/conceptDefaults";
+import type { PageContentSection } from "../../config/pageSections";
 import {
   CHAPTER_FONTS,
   CHAPTER_HEIGHT,
@@ -21,9 +18,9 @@ import {
   type StoryData,
   type StoryEdge,
   type StoryFormation,
-} from "../../config/pageStory.js";
-import type { SectionDesignId } from "../../config/sectionDesigns.js";
-import { cleanSectionFont } from "../../config/sectionFont.js";
+} from "../../config/pageStory";
+import type { SectionDesignId } from "../../config/sectionDesigns";
+import { cleanSectionFont } from "../../config/sectionFont";
 import { ColorWell } from "../ColorWell";
 import {
   CHAPTER_DESIGN_OPTIONS,

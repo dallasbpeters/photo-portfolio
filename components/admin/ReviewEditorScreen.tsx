@@ -1,5 +1,5 @@
 import { type ComponentProps, memo, useCallback } from "react";
-import type { ReviewScreen } from "../../config/review.js";
+import type { ReviewScreen } from "../../config/review";
 import { ReviewPageScreenEditor } from "./ReviewPageScreenEditor";
 import { ReviewScreenEditor } from "./ReviewScreenEditor";
 

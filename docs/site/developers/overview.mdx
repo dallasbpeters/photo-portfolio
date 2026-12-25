@@ -13,7 +13,7 @@ The project has three layers, and every site runs the same code in each of them.
 
 | Layer     | What it is                                                                                                                                   | Where                                      |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Front end | A Next.js App Router app using React 19, react-router-dom 7 and Tailwind CSS v4. UI primitives are shadcn on Base UI.                           | `app/` and root feature folders (`boards/`, `components/`, `spa-pages/`, etc.) |
+| Front end | A Next.js App Router app using React 19 and Tailwind CSS v4. UI primitives are shadcn on Base UI.                           | `app/` and root feature folders (`boards/`, `components/`, etc.) |
 | Back end  | Vercel serverless functions in TypeScript, laid out with Vercel file routing. Shared server code lives in `api/_lib/`, which is not a route. | `api/`                                     |
 | Database  | Neon Postgres, one database per site. Drizzle (`getDb()`) is the typed query layer; older endpoints still use raw SQL through `getSql()`.    | `db/`, `api/_lib/orm.ts`, `api/_lib/db.ts` |
 
@@ -66,12 +66,12 @@ cms/                 Page editor and renderer
 components/          admin/, review/, brandGuide/, ui/ (shadcn)
 editor/              WebGL photo darkroom
 hooks/ lib/ services/ theme/
-spa-pages/           Existing route components mounted by Next.js
+app/spa-pages/      Shared page components used by App Router page files
 middleware.ts        Sends crawlers to /api/shell for share cards
 vercel.json          Build, headers, rewrites, image hosts
 ```
 
-Public routes are defined in `App.tsx`, and admin sections in `spa-pages/AdminPage.tsx`. The database schema is `db/schema.sql` plus the patches in `db/patches/`; `db/schema.ts` is generated from a site's database with `pnpm db:pull`, and the patches remain the only thing that creates or alters a table.
+Public and admin routes are defined by `app/**/page.tsx` files. Shared page components live in `app/spa-pages/`, and `app/template.tsx` supplies the route view-transition boundary. The database schema is `db/schema.sql` plus the patches in `db/patches/`; `db/schema.ts` is generated from a site's database with `pnpm db:pull`, and the patches remain the only thing that creates or alters a table.
 
 <Tip>
 The repository is indexed by CodeGraph. Run `codegraph explore "<symbols or question>"` before searching by hand, and read the blast radius before changing a shared symbol such as `PHOTO_COLUMNS`.

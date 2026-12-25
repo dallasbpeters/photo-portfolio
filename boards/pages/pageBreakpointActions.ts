@@ -3,11 +3,11 @@ import {
   withHeightAt,
   withHiddenAt,
   withStylesAt,
-} from "../../config/pageBreakpointEdit.js";
-import { splitAtBreakpoint } from "../../config/pageBreakpointStyle.js";
-import type { PageDesign } from "../../config/pageDesign.js";
-import type { NarrowBreakpoint } from "../../config/pageRoute.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/pageBreakpointEdit";
+import { splitAtBreakpoint } from "../../config/pageBreakpointStyle";
+import type { PageDesign } from "../../config/pageDesign";
+import type { NarrowBreakpoint } from "../../config/pageRoute";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /** What the inspector can do to the tablet or phone layout being shown. */
 export const breakpointActions = (

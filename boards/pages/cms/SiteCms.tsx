@@ -8,8 +8,8 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import type { CmsContent } from "../../../config/cmsBinding.js";
-import type { CmsCollection, CmsItem } from "../../../config/cmsModel.js";
+import type { CmsContent } from "../../../config/cmsBinding";
+import type { CmsCollection, CmsItem } from "../../../config/cmsModel";
 import {
   type NewCollection,
   type NewItem,

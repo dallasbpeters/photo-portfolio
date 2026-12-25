@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { Button } from "@/components/ui/button";
-import { MAX_LOGOS } from "../../config/brandKit.js";
+import { MAX_LOGOS } from "../../config/brandKit";
 import { brandKitsApi } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";
 import { useFrameActions } from "../FrameOpenContext";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { normalizeTextStyle } from "../../config/textStyle.js";
+import { normalizeTextStyle } from "../../config/textStyle";
 import type { BrandComponent } from "../components/model";
 import { PageSelect } from "./PageFields";
 

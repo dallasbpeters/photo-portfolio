@@ -2,7 +2,7 @@ import { useId } from "react";
 import type {
   ConceptSlot,
   ConceptSlotJustify,
-} from "../../config/conceptSlots.js";
+} from "../../config/conceptSlots";
 import { Checkbox } from "../ui/checkbox";
 import { ConceptSelect, optionsOf } from "./ConceptControls";
 

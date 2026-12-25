@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
-import { missingVideoInputs } from "../../config/nodes/falVideoInputs.js";
+import { missingVideoInputs } from "../../config/nodes/falVideoInputs";
 import { portfolioService } from "../../services/portfolioService";
 import type { BoardItem, BoardWire } from "../../types";
 import { framesToRender, withFrameRenders } from "../io/frameRender";

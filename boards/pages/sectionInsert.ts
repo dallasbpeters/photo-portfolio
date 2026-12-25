@@ -1,12 +1,12 @@
-import type { PageContentSection } from "../../config/pageSections.js";
-import { defaultSky } from "../../config/pageSky.js";
-import { defaultStory, MAX_STORY_COLORS } from "../../config/pageStory.js";
+import type { PageContentSection } from "../../config/pageSections";
+import { defaultSky } from "../../config/pageSky";
+import { defaultStory, MAX_STORY_COLORS } from "../../config/pageStory";
 import {
   designedSection,
   SECTION_DESIGNS,
   type SectionDesignId,
-} from "../../config/sectionDesigns.js";
-import { styledLikeThePage } from "../../config/sectionShared.js";
+} from "../../config/sectionDesigns";
+import { styledLikeThePage } from "../../config/sectionShared";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;

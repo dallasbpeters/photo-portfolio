@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { useCurrentEntry } from "../../spa-pages/DocShell";
+import { Link } from "@/lib/nextRouterCompat";
+import { useCurrentEntry } from "../../app/spa-pages/DocShell";
 import { SectionComment } from "./GuideComments";
 import "./GuideShell.css";
 import { Rise, RiseTitle } from "./RiseText";

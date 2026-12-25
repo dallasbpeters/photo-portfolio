@@ -1,4 +1,4 @@
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { TEMPLATES } from "./templates";
 
 /**

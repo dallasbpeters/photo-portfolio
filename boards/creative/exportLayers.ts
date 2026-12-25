@@ -1,7 +1,7 @@
 import {
   mapPalettePaints,
   parsePaletteToken,
-} from "../../config/paletteBinding.js";
+} from "../../config/paletteBinding";
 import type { BoardItem } from "../../types";
 import { expandAll } from "../components/model";
 import { componentById } from "../components/store";

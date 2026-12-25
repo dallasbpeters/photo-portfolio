@@ -1,5 +1,5 @@
 import { type PointerEvent, useRef, useState } from "react";
-import type { PageBox } from "../../config/pageDesign.js";
+import type { PageBox } from "../../config/pageDesign";
 
 interface Rect {
   height: number;

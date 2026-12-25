@@ -5,7 +5,7 @@ import {
   useContext,
   useState,
 } from "react";
-import type { DropPosition } from "../../config/pageLayerMove.js";
+import type { DropPosition } from "../../config/pageLayerMove";
 
 type Move = (id: string, target: string, position: DropPosition) => void;
 const LayerDrag = createContext<{

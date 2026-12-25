@@ -5,8 +5,8 @@ import {
   fontshareFontPreviewCss,
   googleFontCss,
   parseFontRef,
-} from "../config/fontRef.js";
-import type { FontId } from "../config/theme.js";
+} from "../config/fontRef";
+import type { FontId } from "../config/theme";
 import { loadFontStylesheet } from "./fontStylesheets";
 import { loadFont } from "./fonts";
 import { rememberUpload } from "./uploadedFamilies";

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { MergeWriteup } from "../../../config/brandMerge.js";
+import type { MergeWriteup } from "../../../config/brandMerge";
 import { reviewsApi } from "../../../services/reviewService";
 
 /**

@@ -1,6 +1,6 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { NavLink } from "react-router-dom";
-import { parsePageIcon } from "../config/pageIcon.js";
+import { NavLink } from "@/lib/nextRouterCompat";
+import { parsePageIcon } from "../config/pageIcon";
 import { authStorage, type PageSummary } from "../services/portfolioService";
 import { iconFrom, useIconMap } from "./useIconMap";
 import "./SiteNav.css";

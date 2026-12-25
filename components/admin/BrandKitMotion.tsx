@@ -1,13 +1,13 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   isMotionUrl,
   type KitMotion,
   MAX_MOTION,
   MOTION_HEIGHT,
   newMotionId,
-} from "../../config/kitMotion.js";
+} from "../../config/kitMotion";
 import { Button } from "../ui/button";
 
 /**

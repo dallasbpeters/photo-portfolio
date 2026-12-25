@@ -1,6 +1,6 @@
 import paper from "paper";
-import { parseFontRef } from "../../config/fontRef.js";
-import { FONT_CHOICES } from "../../config/theme.js";
+import { parseFontRef } from "../../config/fontRef";
+import { FONT_CHOICES } from "../../config/theme";
 import { uploadedRefFor } from "../../theme/uploadedFamilies";
 import {
   OUTLINE_FAMILIES,

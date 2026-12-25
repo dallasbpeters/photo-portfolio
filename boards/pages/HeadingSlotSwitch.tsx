@@ -1,9 +1,9 @@
 import { useId } from "react";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { Checkbox } from "../../components/ui/checkbox";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { createConceptElement } from "../../config/conceptDefaults.js";
-import type { ConceptSlot } from "../../config/conceptSlots.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { createConceptElement } from "../../config/conceptDefaults";
+import type { ConceptSlot } from "../../config/conceptSlots";
 
 /**
  * Under a heading's field: components in place of the heading (a logo for

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
+import { Link } from "@/lib/nextRouterCompat";
 import { deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import { PresentDeck } from "../../boards/present/PresentDeck";
 import type { ClientDeck } from "../../config/clientBrand";
-import { isSlideDeliverable } from "../../config/kitDeliverables.js";
+import { isSlideDeliverable } from "../../config/kitDeliverables";
 import type { BrandKit } from "../../services/brandKitService";
 import {
   brandSharingApi,

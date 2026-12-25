@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { PageContentSection } from "../../config/pageSections.js";
+import type { PageContentSection } from "../../config/pageSections";
 import {
   SECTION_DESIGNS,
   type SectionDesignId,
-} from "../../config/sectionDesigns.js";
+} from "../../config/sectionDesigns";
 import { PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import { SharedSectionFields } from "./SharedSectionFields";

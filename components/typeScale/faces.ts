@@ -1,6 +1,6 @@
-import type { TypefaceEntry } from "../../config/brandKit.js";
-import { facesOf, familyOf } from "../../config/designMd.js";
-import type { TypeStyle } from "../../config/typeScale.js";
+import type { TypefaceEntry } from "../../config/brandKit";
+import { facesOf, familyOf } from "../../config/designMd";
+import type { TypeStyle } from "../../config/typeScale";
 
 /** A kit's headline and body faces, as the type scale's styles name them. */
 

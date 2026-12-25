@@ -1,8 +1,8 @@
-import { STAGE_FRONT_CARD } from "../../config/cmsSections.js";
-import type { FramerValue } from "../../config/framerComponent.js";
-import { editableControls } from "../../config/framerComponent.js";
-import type { PageContentSection } from "../../config/pageSections.js";
-import { linksToContent } from "../../config/stageHeader.js";
+import { STAGE_FRONT_CARD } from "../../config/cmsSections";
+import type { FramerValue } from "../../config/framerComponent";
+import { editableControls } from "../../config/framerComponent";
+import type { PageContentSection } from "../../config/pageSections";
+import { linksToContent } from "../../config/stageHeader";
 import { StageCardCmsContext } from "./cms/StageCardCms";
 import { ControlField, FoldGroups } from "./FramerControlField";
 import { FramerBrandContext } from "./FramerImageField";

@@ -1,4 +1,4 @@
-import { withinFrame } from "../../config/graph.js";
+import { withinFrame } from "../../config/graph";
 import type { BoardItem, BoardWire } from "../../types";
 import { wiredImageFor } from "../canvas/wiredPreviews";
 import { layersOf } from "../creative/creativeModel";

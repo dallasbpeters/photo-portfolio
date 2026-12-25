@@ -5,7 +5,7 @@ import type {
   StackItem,
   StackJustify,
   StackSizing,
-} from "./stackLayout.js";
+} from "./stackLayout";
 
 /**
  * How one auto-layout stack places what it holds, as in Figma or CSS flex.

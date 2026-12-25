@@ -1,11 +1,11 @@
-import { cardRingCssOf } from "./cardRingSource.js";
-import { componentStateSource } from "./componentStateSource.js";
-import { groupDisclosure, usesNamedStates } from "./componentStates.js";
-import { CONTENT_ALIGN_CSS } from "./conceptContentAlign.js";
-import { flexSize } from "./conceptFlex.js";
-import { gridItemStyle } from "./conceptGridItem.js";
-import { type ConceptIconSvg, conceptIconName } from "./conceptIcon.js";
-import { iconSizeOf } from "./conceptKinds.js";
+import { cardRingCssOf } from "./cardRingSource";
+import { componentStateSource } from "./componentStateSource";
+import { groupDisclosure, usesNamedStates } from "./componentStates";
+import { CONTENT_ALIGN_CSS } from "./conceptContentAlign";
+import { flexSize } from "./conceptFlex";
+import { gridItemStyle } from "./conceptGridItem";
+import { type ConceptIconSvg, conceptIconName } from "./conceptIcon";
+import { iconSizeOf } from "./conceptKinds";
 import {
   type ConceptSlot,
   type ConceptSlotName,
@@ -13,16 +13,16 @@ import {
   mapChildren,
   panelHandleElements,
   SLOT_DEFAULTS,
-} from "./conceptSlots.js";
-import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
+} from "./conceptSlots";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept";
 import {
   gridColumns,
   gridRows,
   SLOT_JUSTIFY_CSS,
   slotGap,
   slotPadding,
-} from "./slotLayout.js";
-import { tableIconDrawings } from "./tableItemIcons.js";
+} from "./slotLayout";
+import { tableIconDrawings } from "./tableItemIcons";
 
 /** Looks an icon's drawing up by its Hugeicons name. */
 export type IconLookup = (name: string) => ConceptIconSvg | undefined;

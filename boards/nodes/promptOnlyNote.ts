@@ -1,4 +1,4 @@
-import { wantsBlend } from "../../config/nodes/generate.js";
+import { wantsBlend } from "../../config/nodes/generate";
 /**
  * A note for the one model shape that silently ignores what is wired to it.
  *

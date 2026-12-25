@@ -94,7 +94,7 @@ const STYLE_ROOTS = [
   "cms",
   "components",
   "editor",
-  "spa-pages",
+  "app/spa-pages",
   "styles",
   "theme",
 ];

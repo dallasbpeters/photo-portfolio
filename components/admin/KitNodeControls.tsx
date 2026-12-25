@@ -6,7 +6,7 @@ import type {
 } from "../../boards/components/model";
 import { nodeStarter } from "../../boards/components/nodeStarters";
 import { componentsApi } from "../../boards/creative/components/componentsApi";
-import type { BrandKitDoc } from "../../config/brandKit.js";
+import type { BrandKitDoc } from "../../config/brandKit";
 import {
   isNodeRole,
   NODE_ROLE_LABELS,
@@ -14,7 +14,7 @@ import {
   type NodeRole,
   SLOT_LABELS,
   slotsForType,
-} from "../../config/componentNodes.js";
+} from "../../config/componentNodes";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import {

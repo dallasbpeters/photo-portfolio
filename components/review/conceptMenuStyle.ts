@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { conceptFontStack } from "../../config/conceptFont.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { conceptFontStack } from "../../config/conceptFont";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /** A soft tint of the text, for the highlighted row when none is set. */
 const TINT = "color-mix(in srgb, var(--menu-ink) 10%, transparent)";

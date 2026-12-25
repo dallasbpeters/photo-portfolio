@@ -6,14 +6,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { stepsOf } from "../../config/conceptSteps.js";
+import { stepsOf } from "../../config/conceptSteps";
 import {
   boxOf,
   type PageBox,
   type PageDesign,
   pageElementBox,
-} from "../../config/pageDesign.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/pageDesign";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import {
   type Guides,
   NO_GUIDES,
@@ -39,7 +39,7 @@ import { pageGrid } from "./pageGrid";
 import { GRID_LAYER_TYPE } from "./pageLibraryDrag";
 import { useMarquee } from "./pageMarquee";
 import "./PageCanvasStage.css";
-import { layerText } from "../../config/conceptKinds.js";
+import { layerText } from "../../config/conceptKinds";
 
 interface Drag {
   before: PageBox;

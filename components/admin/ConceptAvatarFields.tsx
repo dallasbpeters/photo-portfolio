@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptGroup } from "./ConceptControls";
 

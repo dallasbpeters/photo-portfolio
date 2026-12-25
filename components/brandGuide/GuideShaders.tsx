@@ -1,5 +1,5 @@
 import { KitShaderPreview } from "../../boards/brand/KitShaderPreview";
-import type { KitShader } from "../../config/kitShaders.js";
+import type { KitShader } from "../../config/kitShaders";
 
 /** The kit's reusable shader stacks, drawn with their saved settings. */
 export function ShaderSection({ shaders }: { shaders: KitShader[] }) {

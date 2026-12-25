@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
 import { type FormEvent, lazy, Suspense, useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { Link } from "@/lib/nextRouterCompat";
 import type { BrandSharing } from "../../config/clientBrand";
 import { brandSharingApi } from "../../services/clientBrandsApi";
 import { Button } from "../ui/button";

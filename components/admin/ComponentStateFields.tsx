@@ -4,12 +4,12 @@ import {
   stateLabel,
   stateNames,
   usesNamedStates,
-} from "../../config/componentStates.js";
-import { createConceptElement } from "../../config/conceptDefaults.js";
-import { layerText } from "../../config/conceptKinds.js";
-import type { ConceptSlot } from "../../config/conceptSlots.js";
-import { MAX_SLOT_ELEMENTS } from "../../config/conceptSlots.js";
-import { freshIds } from "../../config/conceptSteps.js";
+} from "../../config/componentStates";
+import { createConceptElement } from "../../config/conceptDefaults";
+import { layerText } from "../../config/conceptKinds";
+import type { ConceptSlot } from "../../config/conceptSlots";
+import { MAX_SLOT_ELEMENTS } from "../../config/conceptSlots";
+import { freshIds } from "../../config/conceptSteps";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptSelect } from "./ConceptControls";

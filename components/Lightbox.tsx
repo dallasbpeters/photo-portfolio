@@ -2,7 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import ExternalLinkIcon from "@hugeicons-pro/core-stroke-standard/ExternalLinkIcon";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { motion } from "motion/react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/nextRouterCompat";
 import type { Photo } from "../types";
 import { BrowserChrome } from "./BrowserChrome";
 import { optimizedImageSrc } from "./OptimizedImage";

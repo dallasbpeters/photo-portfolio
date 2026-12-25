@@ -5,10 +5,10 @@ import {
   newInstance,
 } from "../../boards/components/model";
 import { KitNodeView } from "../../boards/components/slots/KitNodeView";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import { nodePortsOf } from "../../config/componentNodes.js";
-import { nodeStyleVars } from "../../config/nodeStyle.js";
-import { paletteProperties } from "../../config/paletteBinding.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import { nodePortsOf } from "../../config/componentNodes";
+import { nodeStyleVars } from "../../config/nodeStyle";
+import { paletteProperties } from "../../config/paletteBinding";
 import "../../boards/BoardItemView.css";
 import "../../boards/itemBodies.css";
 import "./KitNodePreview.css";

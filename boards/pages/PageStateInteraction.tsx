@@ -1,5 +1,5 @@
-import { layerText } from "../../config/conceptKinds.js";
-import { withStep } from "../../config/conceptSteps.js";
+import { layerText } from "../../config/conceptKinds";
+import { withStep } from "../../config/conceptSteps";
 import { PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";

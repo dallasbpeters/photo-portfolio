@@ -7,8 +7,8 @@ import {
   type GraphWire,
   loopMessage,
   topologicalOrder,
-} from "../../config/graph.js";
-import { isRunnableNodeType } from "../../config/nodeTypes.js";
+} from "../../config/graph";
+import { isRunnableNodeType } from "../../config/nodeTypes";
 import {
   boardsApi,
   type RunNodeFailure,

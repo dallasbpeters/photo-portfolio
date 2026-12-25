@@ -1,7 +1,7 @@
-import type { BrandKitDoc } from "./brandKit.js";
-import { componentSource } from "./componentSource.js";
-import { styleSample } from "./conceptDefaults.js";
-import type { ConceptStyle } from "./conceptStyle.js";
+import type { BrandKitDoc } from "./brandKit";
+import { componentSource } from "./componentSource";
+import { styleSample } from "./conceptDefaults";
+import type { ConceptStyle } from "./conceptStyle";
 
 /**
  * A site's components, taken from a brand kit.

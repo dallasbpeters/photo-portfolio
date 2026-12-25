@@ -2,7 +2,7 @@ import {
   monogramFor,
   type Provider,
   providerFor,
-} from "../../config/providers.js";
+} from "../../config/providers";
 import "./ProviderLogo.css";
 
 /**

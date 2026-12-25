@@ -1,5 +1,5 @@
-import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts.js";
-import { shadowCss } from "./conceptShadow.js";
+import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts";
+import { shadowCss } from "./conceptShadow";
 import {
   type ConceptCellLook,
   type ConceptTable,
@@ -9,10 +9,10 @@ import {
   progressLabelOf,
   progressOf,
   tableOf,
-} from "./conceptTable.js";
-import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
-import { cellColumn, progressCellBar } from "./tableCellStyles.js";
-import { tableItemIcon } from "./tableItemIcons.js";
+} from "./conceptTable";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept";
+import { cellColumn, progressCellBar } from "./tableCellStyles";
+import { tableItemIcon } from "./tableItemIcons";
 
 /**
  * A table for componentSource, drawn as the app draws one

@@ -1,8 +1,8 @@
-import type { ConceptSlot } from "../../config/conceptSlots.js";
-import type { PageDesign } from "../../config/pageDesign.js";
-import { DEFAULT_SECTION_LAYOUT } from "../../config/pageSectionStyle.js";
-import type { PageContentSection } from "../../config/pageSections.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ConceptSlot } from "../../config/conceptSlots";
+import type { PageDesign } from "../../config/pageDesign";
+import { DEFAULT_SECTION_LAYOUT } from "../../config/pageSectionStyle";
+import type { PageContentSection } from "../../config/pageSections";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { dissolveBare, flattenDeep, isPinned } from "./htmlTree";
 
 /**

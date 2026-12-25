@@ -7,7 +7,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { TypeScale } from "../../config/typeScale.js";
+import type { TypeScale } from "../../config/typeScale";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import type { ShaderConfig } from "../shaders/shaderConfig";

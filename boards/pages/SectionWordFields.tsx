@@ -1,4 +1,4 @@
-import type { PageContentSection } from "../../config/pageSections.js";
+import type { PageContentSection } from "../../config/pageSections";
 import { SectionFieldCms } from "./cms/SectionFieldCms";
 import { SiteLinkSelect } from "./cms/SiteLinkSelect";
 import { DraftField } from "./PageSiteFields";

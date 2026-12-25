@@ -7,7 +7,7 @@ import {
   type BrandKitDoc,
   type LogoEntry,
   MAX_LOGOS,
-} from "../../config/brandKit.js";
+} from "../../config/brandKit";
 import { portfolioService } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

@@ -7,7 +7,7 @@ import {
   isVideoUploadType,
   UPLOAD_ACCEPT,
   uploadTypeOf,
-} from "../config/uploads.js";
+} from "../config/uploads";
 import { useCollections } from "../hooks/useCollections";
 import { usePhotos } from "../hooks/usePhotos";
 import { collectionsApi } from "../services/libraryService";

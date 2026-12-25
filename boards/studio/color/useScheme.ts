@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import type { LightnessRamp, PaletteEntry } from "../../../config/brandKit.js";
-import { MAX_PALETTE } from "../../../config/brandKit.js";
-import { paletteIds } from "../../../config/paletteBinding.js";
+import type { LightnessRamp, PaletteEntry } from "../../../config/brandKit";
+import { MAX_PALETTE } from "../../../config/brandKit";
+import { paletteIds } from "../../../config/paletteBinding";
 import { hexToOklch, oklchToHex, toSrgbGamut } from "../../../lib/oklch";
 import type { Lch } from "./SchemeDials";
 import {

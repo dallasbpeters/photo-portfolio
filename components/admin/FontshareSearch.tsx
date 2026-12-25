@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
-import type { FontshareFont } from "../../config/fontRef.js";
-import { fontRefId } from "../../config/fontRef.js";
+import type { FontshareFont } from "../../config/fontRef";
+import { fontRefId } from "../../config/fontRef";
 import { brandKitsApi } from "../../services/brandKitService";
 import { loadFontsharePreview } from "../../theme/remoteFonts";
 import { Input } from "../ui/input";

@@ -114,7 +114,7 @@ cms/                 Page editor and renderer
 components/          admin/, review/, brandGuide/, ui/ (shadcn)
 editor/              WebGL photo darkroom
 hooks/ lib/ services/ theme/
-spa-pages/           Existing route components mounted by Next.js
+app/spa-pages/      Shared page components used by App Router page files
 middleware.ts        Sends crawlers to /api/shell for share cards
 vercel.json          Build, headers, rewrites, image hosts
 ```
@@ -125,8 +125,8 @@ vercel.json          Build, headers, rewrites, image hosts
 
 ### Public sites
 
-Routes are in `App.tsx`. Every page except the home page is
-lazy-loaded.
+Routes live in `app/` as App Router `page.tsx` files. Route transitions use
+the view-transition boundary in `app/template.tsx`.
 
 | Route                          | Page                    | What it shows                                   |
 | ------------------------------ | ----------------------- | ----------------------------------------------- |
@@ -154,8 +154,9 @@ get server-rendered share cards from `/api/shell` (see `middleware.ts`).
 
 ### Admin
 
-`/admin` signs in by email and password or Google. Sections are in
-`spa-pages/AdminPage.tsx`; the components are in `components/admin/`.
+`/admin` signs in by email and password or Google. Sections have individual
+App Router page files under `app/admin/`; shared page components are in
+`app/spa-pages/`, with controls in `components/admin/`.
 
 | Section      | Main component          | What it does                                                    |
 | ------------ | ----------------------- | --------------------------------------------------------------- |

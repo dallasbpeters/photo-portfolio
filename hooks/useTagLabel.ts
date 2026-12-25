@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { tagLabel } from "../config/brandTags.js";
+import { tagLabel } from "../config/brandTags";
 import { useBrandKits } from "./useBrandKits";
 
 /** A Library tag as a person reads it: a brand tag by its kit's name. */

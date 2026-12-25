@@ -1,9 +1,9 @@
-import { stateLabel } from "../../config/componentStates.js";
+import { stateLabel } from "../../config/componentStates";
 import {
   MAX_TRIGGERS,
   type StateTrigger,
-} from "../../config/componentTriggers.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/componentTriggers";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";

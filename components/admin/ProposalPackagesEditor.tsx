@@ -4,7 +4,7 @@ import {
   type ProposalAddOn,
   type ProposalDoc,
   type ProposalPackage,
-} from "../../config/proposal.js";
+} from "../../config/proposal";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";

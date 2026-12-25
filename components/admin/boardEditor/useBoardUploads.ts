@@ -8,7 +8,7 @@ import { clipSize, uploadClip } from "../../../boards/io/uploadClip";
 import {
   DEFAULT_IMAGE_HEIGHT,
   DEFAULT_IMAGE_WIDTH,
-} from "../../../config/canvas.js";
+} from "../../../config/canvas";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem } from "../../../types";
 import { clipItem } from "./clipItem";

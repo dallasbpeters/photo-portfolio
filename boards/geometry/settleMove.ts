@@ -1,4 +1,4 @@
-import { settleMembership } from "../../config/frameMembership.js";
+import { settleMembership } from "../../config/frameMembership";
 import type { BoardItem } from "../../types";
 
 interface MoveOrigin {

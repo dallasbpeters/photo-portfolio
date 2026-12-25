@@ -1,18 +1,18 @@
 import { type ReactNode, useState } from "react";
 import { kindLabel } from "../../../components/admin/ConceptControls";
-import type { CmsList } from "../../../config/cmsBinding.js";
-import type { CmsCollection } from "../../../config/cmsModel.js";
-import { chapterCmsKey } from "../../../config/cmsSections.js";
-import { createConceptElement } from "../../../config/conceptDefaults.js";
-import { layerText } from "../../../config/conceptKinds.js";
-import { everyElement } from "../../../config/conceptSlots.js";
-import type { PageContentSection } from "../../../config/pageSections.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import type { CmsList } from "../../../config/cmsBinding";
+import type { CmsCollection } from "../../../config/cmsModel";
+import { chapterCmsKey } from "../../../config/cmsSections";
+import { createConceptElement } from "../../../config/conceptDefaults";
+import { layerText } from "../../../config/conceptKinds";
+import { everyElement } from "../../../config/conceptSlots";
+import type { PageContentSection } from "../../../config/pageSections";
+import type { ReviewConceptElement } from "../../../config/reviewConcept";
 import {
   findSectionElement,
   mapSectionElements,
   patchSectionElement,
-} from "../../../config/sectionElements.js";
+} from "../../../config/sectionElements";
 import { PageNumber, PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";

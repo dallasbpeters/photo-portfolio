@@ -1,13 +1,9 @@
-import {
-  FIELDS_OF,
-  fieldValue,
-  withField,
-} from "../boards/components/fields.js";
+import { FIELDS_OF, fieldValue, withField } from "../boards/components/fields";
 import type {
   BrandComponent,
   ComponentProp,
   PropTarget,
-} from "../boards/components/model.js";
+} from "../boards/components/model";
 
 /**
  * Every layer field a property sets (model.ts targetsOf), here so the

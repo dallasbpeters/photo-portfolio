@@ -1,7 +1,7 @@
 import type { AffinityWriteback } from "../boards/io/affinity";
 import type { IconStyle } from "../config/iconStyles";
 import type { ResolvedSiteSettings } from "../config/siteSettings";
-import { pictureTypeOf } from "../config/uploads.js";
+import { pictureTypeOf } from "../config/uploads";
 import { downscaleForWeb } from "../lib/downscaleForWeb";
 import type {
   AiModel,

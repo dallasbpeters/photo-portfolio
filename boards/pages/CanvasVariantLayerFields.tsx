@@ -1,11 +1,11 @@
 import { createContext, useContext, useState } from "react";
 import { Input } from "../../components/ui/input";
-import { withCanvasValue } from "../../config/canvasFields.js";
-import { stateLabel } from "../../config/componentStates.js";
-import { MAX_TRIGGERS } from "../../config/componentTriggers.js";
-import { MAX_SLOT_ELEMENTS } from "../../config/conceptSlots.js";
-import { freshIds } from "../../config/conceptSteps.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import { withCanvasValue } from "../../config/canvasFields";
+import { stateLabel } from "../../config/componentStates";
+import { MAX_TRIGGERS } from "../../config/componentTriggers";
+import { MAX_SLOT_ELEMENTS } from "../../config/conceptSlots";
+import { freshIds } from "../../config/conceptSteps";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { ColorWell } from "../ColorWell";
 import { FIELDS_OF, fieldValue } from "../components/fields";
 import {

@@ -1,4 +1,4 @@
-import { clipUrlOf } from "../../config/nodes/clip.js";
+import { clipUrlOf } from "../../config/nodes/clip";
 import type { Board, BoardItem } from "../../types";
 import { layersOf } from "../creative/creativeModel";
 import { isVideoUrl } from "../io/isVideo";

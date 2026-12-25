@@ -1,4 +1,4 @@
-import { withinFrame } from "../../config/graph.js";
+import { withinFrame } from "../../config/graph";
 import type { BoardItem } from "../../types";
 import type { Point } from "../drawing/drawing";
 

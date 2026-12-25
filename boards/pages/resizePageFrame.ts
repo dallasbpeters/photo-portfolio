@@ -1,10 +1,10 @@
-import { stepsOf } from "../../config/conceptSteps.js";
+import { stepsOf } from "../../config/conceptSteps";
 import {
   boxOf,
   type PageBox,
   type PageDesign,
   pageDesignOf,
-} from "../../config/pageDesign.js";
+} from "../../config/pageDesign";
 import type { BoardItem } from "../../types";
 
 /** Board units and page pixels may differ. Keep the zoom established before the drag. */

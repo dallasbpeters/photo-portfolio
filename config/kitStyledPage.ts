@@ -1,11 +1,11 @@
-import type { ConceptSlot } from "./conceptSlots.js";
+import type { ConceptSlot } from "./conceptSlots";
 import {
   applyConceptStyles,
   type ConceptStyle,
   styleElement,
-} from "./conceptStyle.js";
-import type { PageDesign } from "./pageDesign.js";
-import type { PageContentSection } from "./pageSections.js";
+} from "./conceptStyle";
+import type { PageDesign } from "./pageDesign";
+import type { PageContentSection } from "./pageSections";
 
 /**
  * A page drawn with its kit's component styles as they are now: the canvas's

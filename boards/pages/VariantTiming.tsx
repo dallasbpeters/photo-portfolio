@@ -2,12 +2,12 @@ import {
   MOTION_EASING_LABELS,
   MOTION_EASINGS,
   type MotionEasing,
-} from "../../config/componentMotion.js";
+} from "../../config/componentMotion";
 import {
   DEFAULT_DELAY,
   DEFAULT_DURATION,
   type StateTrigger,
-} from "../../config/componentTriggers.js";
+} from "../../config/componentTriggers";
 import { PageNumber, PageSelect } from "./PageFields";
 
 export function VariantTiming({

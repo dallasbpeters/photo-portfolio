@@ -1,13 +1,13 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { kindLabel } from "../../components/admin/ConceptControls";
-import type { ConceptStyle } from "../../config/conceptStyle.js";
-import { isKitModel, type KitShader } from "../../config/kitShaders.js";
-import { groupKitVariants } from "../../config/kitVariants.js";
+import type { ConceptStyle } from "../../config/conceptStyle";
+import { isKitModel, type KitShader } from "../../config/kitShaders";
+import { groupKitVariants } from "../../config/kitVariants";
 import {
   ELEMENT_KINDS,
   type ReviewConceptElementKind,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { ALL_SHADERS } from "../shaders/shaderConfig";
 import { PageFramerInsert } from "./PageFramerFields";

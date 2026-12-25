@@ -1,5 +1,5 @@
 import { isWordsLayer, renderFrameAt } from "../../boards/io/frameRender";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
 import type { BoardItem } from "../../types";
 
 /**

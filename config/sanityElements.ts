@@ -2,18 +2,18 @@ import {
   canvasFields,
   canvasFieldValue,
   withCanvasValue,
-} from "./canvasFields.js";
-import type { FramerControl, FramerValue } from "./framerComponent.js";
-import type { PageContentSection } from "./pageSections.js";
+} from "./canvasFields";
+import type { FramerControl, FramerValue } from "./framerComponent";
+import type { PageContentSection } from "./pageSections";
 import {
   joinCardText,
   type ReviewConceptElement,
   splitCardText,
-} from "./reviewConcept.js";
-import type { SanitySource } from "./sanityCms.js";
-import type { SanityComponent } from "./sanityPage.js";
-import { builderValueOf, propDoc, type SanityProp } from "./sanityProps.js";
-import { STAGE_CARD_FIELDS, STAGE_SLOT_KEYS } from "./stageHeader.js";
+} from "./reviewConcept";
+import type { SanitySource } from "./sanityCms";
+import type { SanityComponent } from "./sanityPage";
+import { builderValueOf, propDoc, type SanityProp } from "./sanityProps";
+import { STAGE_CARD_FIELDS, STAGE_SLOT_KEYS } from "./stageHeader";
 
 /**
  * The builder's own components in Sanity, beside the Framer ones: each card

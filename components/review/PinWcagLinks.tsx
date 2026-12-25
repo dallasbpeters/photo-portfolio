@@ -1,5 +1,5 @@
-import type { PinWcag } from "../../config/review.js";
-import { wcagCriterion, wcagLabel, wcagUrl } from "../../config/wcag.js";
+import type { PinWcag } from "../../config/review";
+import { wcagCriterion, wcagLabel, wcagUrl } from "../../config/wcag";
 
 /**
  * What an accessibility note fails, each WCAG criterion linked to the W3C

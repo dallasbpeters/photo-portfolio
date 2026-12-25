@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { GridPlacement } from "../../config/conceptGridItem.js";
+import type { GridPlacement } from "../../config/conceptGridItem";
 import { Checkbox } from "../ui/checkbox";
 import { ConceptGroup, NumberField } from "./ConceptControls";
 

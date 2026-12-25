@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { useConfirm } from "../../components/admin/ConfirmProvider";
-import { type KitShader, MAX_KIT_SHADERS } from "../../config/kitShaders.js";
+import { type KitShader, MAX_KIT_SHADERS } from "../../config/kitShaders";
 import { brandKitsApi } from "../../services/brandKitService";
 import { newItemId } from "../io/newItemId";
 import {

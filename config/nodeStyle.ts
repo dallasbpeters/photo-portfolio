@@ -1,5 +1,5 @@
-import { parseFontRef } from "./fontRef.js";
-import { parsePaletteToken } from "./paletteBinding.js";
+import { parseFontRef } from "./fontRef";
+import { parsePaletteToken } from "./paletteBinding";
 
 /**
  * How a brand kit draws the nodes on its boards: every node, from Generate to

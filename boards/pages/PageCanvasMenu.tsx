@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { isHiddenAt } from "../../config/pageBreakpointEdit.js";
+import { isHiddenAt } from "../../config/pageBreakpointEdit";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
 import { selectedComponent } from "./PageVariantFields";
 import { useSiteComponentActions } from "./siteComponents";

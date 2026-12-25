@@ -1,15 +1,15 @@
 import { Copy, Download, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { Link } from "@/lib/nextRouterCompat";
 import { renderFrameAt } from "../../boards/io/frameRender";
 import {
   SavedSocialBrand,
   socialBrandFor,
 } from "../../boards/studio/socialBrand";
-import type { GuidePost } from "../../config/guideSocialPosts.js";
-import { postKey } from "../../config/guideSocialPosts.js";
+import type { GuidePost } from "../../config/guideSocialPosts";
+import { postKey } from "../../config/guideSocialPosts";
 import { brandSocialPath } from "../../config/kitSlug";
 import type { BrandKit } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";

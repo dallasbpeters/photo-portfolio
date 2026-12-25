@@ -3,7 +3,7 @@ import { reviewAccentStyle } from "../../components/review/ReviewMarkup";
 import {
   type BrowserNodeConfig,
   browserConfigOf,
-} from "../../config/nodes/browser.js";
+} from "../../config/nodes/browser";
 import { browserApi } from "../../services/browserService";
 import { useSiteSettings } from "../../theme/SiteSettingsProvider";
 import type { BoardItem } from "../../types";

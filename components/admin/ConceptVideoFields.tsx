@@ -2,15 +2,15 @@ import { Film, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { uploadClip } from "../../boards/io/uploadClip";
-import type { BrandKitDoc } from "../../config/brandKit.js";
-import type { ConceptImageFit } from "../../config/conceptKinds.js";
+import type { BrandKitDoc } from "../../config/brandKit";
+import type { ConceptImageFit } from "../../config/conceptKinds";
 import {
   type ConceptVideo,
   VIDEO_PLAY_LABEL,
   videoPlayback,
-} from "../../config/conceptVideo.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
-import { VIDEO_UPLOAD_TYPES } from "../../config/uploads.js";
+} from "../../config/conceptVideo";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
+import { VIDEO_UPLOAD_TYPES } from "../../config/uploads";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";

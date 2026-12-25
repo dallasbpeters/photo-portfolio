@@ -7,14 +7,14 @@
  */
 /** biome-ignore-all lint/suspicious/noUnnecessaryConditions: reasons */
 
-import type { FontId } from "./fontId.js";
+import type { FontId } from "./fontId";
 // A cycle (fontRef reads FONT_CHOICES), safe because neither module uses the
 // other until a function is called.
-import { isFontRef } from "./fontRef.js";
-import { PIN_KINDS, type PinKind } from "./review.js";
-import { STATIC_FONTS } from "./staticFonts.js";
+import { isFontRef } from "./fontRef";
+import { PIN_KINDS, type PinKind } from "./review";
+import { STATIC_FONTS } from "./staticFonts";
 
-export type { FontId } from "./fontId.js";
+export type { FontId } from "./fontId";
 
 export interface FontChoice {
   /**

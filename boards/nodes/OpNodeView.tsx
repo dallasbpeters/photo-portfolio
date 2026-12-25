@@ -3,7 +3,7 @@ import Alert02Icon from "@hugeicons-pro/core-stroke-standard/Alert02Icon";
 import PlayIcon from "@hugeicons-pro/core-stroke-standard/PlayIcon";
 import RefreshIcon from "@hugeicons-pro/core-stroke-standard/RefreshIcon";
 import StopIcon from "@hugeicons-pro/core-stroke-standard/StopIcon";
-import { nodeTypeFor } from "../../config/nodeTypes.js";
+import { nodeTypeFor } from "../../config/nodeTypes";
 import type { BoardItem, BoardItemVariation } from "../../types";
 import { HalftonePreview } from "../canvas/HalftonePreview";
 import { pickImages } from "../itemImages";

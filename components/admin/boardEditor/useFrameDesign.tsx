@@ -46,10 +46,10 @@ import {
   onOpenStudioOnFrame,
 } from "../../../boards/studio/studioEvents";
 import { recipeOf } from "../../../boards/studio/types";
-import { holdLayers } from "../../../config/frameMembership.js";
-import { containedBy } from "../../../config/graph.js";
-import { siteComponentsOf } from "../../../config/pageComponents.js";
-import { type PageDesign, pageDesignOf } from "../../../config/pageDesign.js";
+import { holdLayers } from "../../../config/frameMembership";
+import { containedBy } from "../../../config/graph";
+import { siteComponentsOf } from "../../../config/pageComponents";
+import { type PageDesign, pageDesignOf } from "../../../config/pageDesign";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem, BoardWire } from "../../../types";
 import { BLANK_ITEM } from "./placement";

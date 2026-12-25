@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
+import { useParams } from "@/lib/nextRouterCompat";
 import { useConfirm } from "../../components/admin/ConfirmProvider";
 import {
   Select,
@@ -13,13 +13,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
-import type { DeckKind } from "../../config/clientBrand.js";
+import type { DeckKind } from "../../config/clientBrand";
 import {
   DELIVERABLE_TYPES,
   deliverableKey,
   isSlideDeliverable,
   isStationeryDeliverable,
-} from "../../config/kitDeliverables.js";
+} from "../../config/kitDeliverables";
 import { brandKitsApi } from "../../services/brandKitService";
 import { brandSharingApi } from "../../services/clientBrandsApi";
 import type { BoardItem } from "../../types";

@@ -13,8 +13,8 @@
  * which call the same idea `aspect_ratio`.
  */
 
-import { FAL_PARAM_SUPPORT } from "./falParams.generated.js";
-import { QUALITY_OPENAI, QUALITY_STEPS, SIZE_AS_ASPECT } from "./generation.js";
+import { FAL_PARAM_SUPPORT } from "./falParams.generated";
+import { QUALITY_OPENAI, QUALITY_STEPS, SIZE_AS_ASPECT } from "./generation";
 
 /**
  * The generation parameters a node may set, as the panel stores them.

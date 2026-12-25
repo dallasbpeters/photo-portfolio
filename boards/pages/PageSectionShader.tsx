@@ -1,5 +1,5 @@
 import { FRAMER_IMPORTS } from "../../components/review/framerRuntime";
-import type { KitShader } from "../../config/kitShaders.js";
+import type { KitShader } from "../../config/kitShaders";
 import { normalizeLayers } from "../shaders/shaderConfig";
 import { activeLayers } from "../shaders/shaderStack";
 

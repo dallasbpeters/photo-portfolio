@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
-import type { ClientDeck, DeckCopy } from "../../config/clientBrand.js";
+import { useNavigate } from "@/lib/nextRouterCompat";
+import type { ClientDeck, DeckCopy } from "../../config/clientBrand";
 import {
   deliverableKey,
   isSlideDeliverable,
   isStationeryDeliverable,
-} from "../../config/kitDeliverables.js";
+} from "../../config/kitDeliverables";
 import type { Board } from "../../types";
 import {
   Deliverable,

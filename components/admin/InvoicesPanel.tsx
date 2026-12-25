@@ -5,8 +5,8 @@ import LinkSquare02Icon from "@hugeicons-pro/core-stroke-standard/LinkSquare02Ic
 import SentIcon from "@hugeicons-pro/core-stroke-standard/SentIcon";
 import { Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { Link } from "@/lib/nextRouterCompat";
 import {
   formatMoney,
   type Invoice,

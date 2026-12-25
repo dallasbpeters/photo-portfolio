@@ -5,7 +5,7 @@ import type {
   LeadPlace,
   SlotPlace,
   SlotStyleField,
-} from "../../config/conceptSlots.js";
+} from "../../config/conceptSlots";
 import { Checkbox } from "../ui/checkbox";
 import { ComponentStateFields } from "./ComponentStateFields";
 import { ConceptField, ConceptGroup, ConceptSelect } from "./ConceptControls";

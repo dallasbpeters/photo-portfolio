@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { isKitModel, type KitShader } from "../../config/kitShaders.js";
+import { isKitModel, type KitShader } from "../../config/kitShaders";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { BrandChecklist, type ChecklistBoard } from "../brand/BrandChecklist";

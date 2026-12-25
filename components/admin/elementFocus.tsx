@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 
 /**
  * The element picked in the editor's preview, for the settings to open:

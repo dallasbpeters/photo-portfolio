@@ -8,7 +8,6 @@
   "include": [
     "next-env.d.ts",
     "app/**/*.tsx",
-    "App.tsx",
     "boards/**/*.ts",
     "boards/**/*.tsx",
     "cms/**/*.ts",
@@ -27,8 +26,8 @@
     "services/**/*.tsx",
     "sites/**/*.ts",
     "sites/**/*.tsx",
-    "spa-pages/**/*.ts",
-    "spa-pages/**/*.tsx",
+    "app/spa-pages/**/*.ts",
+    "app/spa-pages/**/*.tsx",
     "theme/**/*.ts",
     "theme/**/*.tsx",
     "styles/**/*.ts",

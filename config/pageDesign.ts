@@ -1,17 +1,14 @@
-import { cleanPageCms, type PageCms } from "./cmsBinding.js";
-import { chapterCmsKey } from "./cmsSections.js";
+import { cleanPageCms, type PageCms } from "./cmsBinding";
+import { chapterCmsKey } from "./cmsSections";
 import {
   cleanComponentInfo,
   type PageComponentInfo,
-} from "./componentInstance.js";
-import { everyElement } from "./conceptSlots.js";
-import { stepsOf } from "./conceptSteps.js";
-import { withBreakpointStyles } from "./pageBreakpointStyle.js";
-import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid.js";
-import {
-  cleanInteractions,
-  type PageInteractions,
-} from "./pageInteractions.js";
+} from "./componentInstance";
+import { everyElement } from "./conceptSlots";
+import { stepsOf } from "./conceptSteps";
+import { withBreakpointStyles } from "./pageBreakpointStyle";
+import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid";
+import { cleanInteractions, type PageInteractions } from "./pageInteractions";
 import {
   BREAKPOINT_WIDTH,
   type Breakpoint,
@@ -23,14 +20,14 @@ import {
   type PageLink,
   type PageRoute,
   scaledBox,
-} from "./pageRoute.js";
-import { cleanPageSections, type PageContentSection } from "./pageSections.js";
+} from "./pageRoute";
+import { cleanPageSections, type PageContentSection } from "./pageSections";
 import {
   cleanConcept,
   type ReviewConcept,
   type ReviewConceptElement,
-} from "./reviewConcept.js";
-import { sectionElementIds } from "./sectionElements.js";
+} from "./reviewConcept";
+import { sectionElementIds } from "./sectionElements";
 
 export interface PageBox {
   height: number;

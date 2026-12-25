@@ -4,8 +4,8 @@ import {
   canvasFields,
   canvasFieldValue,
   withCanvasValue,
-} from "../../config/canvasFields.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
+} from "../../config/canvasFields";
+import type { ReviewConceptElement } from "../../config/reviewConcept";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ColorWell } from "../ColorWell";
 import { CanvasTextLayout } from "./CanvasTextLayout";

@@ -1,13 +1,13 @@
 import { Trash2 } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
-import type { PinKind, ReviewDoc, ReviewPin } from "../../config/review.js";
+import type { PinKind, ReviewDoc, ReviewPin } from "../../config/review";
 import {
   MAX_REVIEW_FIXES,
   type PrioritizedFix,
   prioritizedFixes,
   REVIEW_FIX_PRIORITIES,
   type ReviewFixPriority,
-} from "../../config/reviewPriorities.js";
+} from "../../config/reviewPriorities";
 import type { ReviewRecord } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

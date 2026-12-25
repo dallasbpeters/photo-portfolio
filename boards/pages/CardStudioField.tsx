@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/ui/dialog";
-import type { FramerValue } from "../../config/framerComponent.js";
+import type { FramerValue } from "../../config/framerComponent";
 import { StudioImagePick } from "../studio/StudioImagePick";
 import { IMAGE_TOOLS } from "../studio/tools";
 import type { StudioValues } from "../studio/types";

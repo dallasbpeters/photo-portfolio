@@ -2,7 +2,7 @@ import {
   type CmsValue,
   linkTextKey,
   linkTitleKey,
-} from "../../../config/cmsModel.js";
+} from "../../../config/cmsModel";
 
 /**
  * A link field's words and title, under its address: what a button that

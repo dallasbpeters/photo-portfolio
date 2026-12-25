@@ -1,17 +1,14 @@
 import { Fragment } from "react";
-import type { PageCms } from "../../../config/cmsBinding.js";
-import {
-  CARD_SETTINGS,
-  isCardSetting,
-} from "../../../config/cmsCardSettings.js";
-import type { CmsCollection } from "../../../config/cmsModel.js";
+import type { PageCms } from "../../../config/cmsBinding";
+import { CARD_SETTINGS, isCardSetting } from "../../../config/cmsCardSettings";
+import type { CmsCollection } from "../../../config/cmsModel";
 import {
   CMS_PROP_LABELS,
   type CmsProp,
   cmsPropsOf,
   cmsPropTarget,
-} from "../../../config/cmsProps.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+} from "../../../config/cmsProps";
+import type { ReviewConceptElement } from "../../../config/reviewConcept";
 import { PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import { CmsDesignedSetting } from "./CmsDesignedSetting";

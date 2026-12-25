@@ -20,7 +20,7 @@ import {
 import type {
   BrowserNodeConfig,
   BrowserViewport,
-} from "../../config/nodes/browser.js";
+} from "../../config/nodes/browser";
 import { portfolioService } from "../../services/portfolioService";
 
 /**

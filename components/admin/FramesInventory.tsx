@@ -1,8 +1,8 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import FrameIcon from "@hugeicons-pro/core-stroke-standard/FrameIcon";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useNavigate } from "@/lib/nextRouterCompat";
 import {
   FRAME_STATUS_LABELS,
   FRAME_STATUSES,

@@ -1,6 +1,6 @@
 import { Plus, X } from "lucide-react";
 import { SortableList } from "../../components/admin/SortableList";
-import type { StoryChapter } from "../../config/pageStory.js";
+import type { StoryChapter } from "../../config/pageStory";
 import "./StoryChapterList.css";
 
 /**

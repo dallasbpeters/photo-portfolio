@@ -3,21 +3,21 @@ import { Slot } from "../../components/review/ConceptSlotsView";
 import { FramerFrame } from "../../components/review/FramerFrame";
 import { SiteMarkupContext } from "../../components/review/siteStates";
 import { stageCardMarkup } from "../../components/review/stageCardMarkup";
-import { cleanSlot } from "../../config/conceptSlots.js";
-import type { FramerComponent } from "../../config/framerComponent.js";
-import type { Breakpoint } from "../../config/pageRoute.js";
-import { fillCss, type SectionLayout } from "../../config/pageSectionStyle.js";
-import type { PageContentSection } from "../../config/pageSections.js";
+import { cleanSlot } from "../../config/conceptSlots";
+import type { FramerComponent } from "../../config/framerComponent";
+import type { Breakpoint } from "../../config/pageRoute";
+import { fillCss, type SectionLayout } from "../../config/pageSectionStyle";
+import type { PageContentSection } from "../../config/pageSections";
 import {
   cleanElement,
   type ReviewConceptElement,
-} from "../../config/reviewConcept.js";
+} from "../../config/reviewConcept";
 import {
   STAGE_BAR_HEIGHT,
   STAGE_PLACEMENT,
   STAGE_SLOT_KEYS,
   stageComponentOf,
-} from "../../config/stageHeader.js";
+} from "../../config/stageHeader";
 import { StageMenu } from "../../vendor/stageMenu/index.js";
 import "../../components/review/stageCard.css";
 import {
