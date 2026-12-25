@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import type { ClientDeck, DeckCopy } from "../../../config/clientBrand.js";
@@ -26,6 +27,9 @@ import { useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
 import { DeliverableComments } from "./DeliverableComments";
 import { DeliverableDownload } from "./DeliverableDownload";
+import { canvasLink } from "./makeCanvasDesign";
+
+const LETTERHEAD = /letter\s*head/i;
 
 /**
  * The flyers, posters and the rest the studio added to the brand kit from a
@@ -66,6 +70,7 @@ export function MadeSection({
   stationery?: boolean;
 }) {
   const { mutate } = useSWRConfig();
+  const navigate = useNavigate();
   const copies = useCopies(kit.id);
   const [removing, setRemoving] = useState<string | null>(null);
   const [filling, setFilling] = useState<{
@@ -165,6 +170,23 @@ export function MadeSection({
                 {opening === deliverableKey(one) ? "Opening…" : "Fill in"}
               </Button>
             ) : null}
+            {own ? null : (
+              <Button
+                aria-label={`Design ${one.label} on canvas`}
+                onClick={() =>
+                  navigate(
+                    canvasLink(
+                      one.boardId,
+                      one.item.kind === "frame" ? one.itemId : null
+                    )
+                  )
+                }
+                size="xs"
+                type="button"
+              >
+                Design
+              </Button>
+            )}
             <DeliverableDownload one={one} />
             {own ? null : (
               <Button
@@ -209,7 +231,14 @@ export function MadeTiles({
   own: boolean;
 }) {
   const { mutate } = useSWRConfig();
+  const navigate = useNavigate();
+  const copies = useCopies(kit.id);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+  const [filling, setFilling] = useState<{
+    copy?: DeckCopy;
+    deck: ClientDeck;
+  } | null>(null);
   const picked = madeOf(kit, true);
   const { live } = useLiveDeliverables(
     { ...kit, resolvedDoc: { ...kit.resolvedDoc, deliverables: picked } },
@@ -232,6 +261,36 @@ export function MadeTiles({
         fillableFrames.has(`${one.boardId}:${one.itemId}`)
       )
   );
+  const fill = async (one: Live) => {
+    const key = deliverableKey(one);
+    setOpening(key);
+    try {
+      const saved = await clientBrandsApi.deliverableDeck(
+        kit.id,
+        one.boardId,
+        one.itemId
+      );
+      const availableCopies = copies.data ?? (await copies.mutate()) ?? [];
+      setFilling({
+        copy: availableCopies.find(
+          (candidate) => candidate.deckId === saved.id
+        ),
+        deck: {
+          boardId: one.boardId,
+          frameId: saved.frameId,
+          id: saved.id,
+          kind: LETTERHEAD.test(one.label) ? "letterhead" : "card",
+          name: one.label,
+        },
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not open that design"
+      );
+    } finally {
+      setOpening(null);
+    }
+  };
   const remove = async (boardId: string, itemId: string, label: string) => {
     const key = deliverableKey({ boardId, itemId });
     setRemoving(key);
@@ -254,6 +313,17 @@ export function MadeTiles({
       setRemoving(null);
     }
   };
+  if (filling) {
+    return (
+      <DeckFill
+        copy={filling.copy}
+        deck={filling.deck}
+        kitId={kit.id}
+        onClose={() => setFilling(null)}
+        onSaved={() => copies.mutate()}
+      />
+    );
+  }
   return (
     <>
       {visible.map((one) => (
@@ -262,6 +332,33 @@ export function MadeTiles({
           <div className="stationery-tile__foot">
             <span className="client-portal__note">{one.label}</span>
           </div>
+          {own ? null : (
+            <Button
+              aria-label={`Design ${one.label} on canvas`}
+              onClick={() =>
+                navigate(
+                  canvasLink(
+                    one.boardId,
+                    one.item.kind === "frame" ? one.itemId : null
+                  )
+                )
+              }
+              size="xs"
+              type="button"
+            >
+              Design
+            </Button>
+          )}
+          {own && one.item.kind === "frame" ? (
+            <Button
+              disabled={opening === deliverableKey(one)}
+              onClick={() => void fill(one)}
+              size="xs"
+              type="button"
+            >
+              {opening === deliverableKey(one) ? "Opening…" : "Fill in"}
+            </Button>
+          ) : null}
           {isStationeryDeliverable(one) ? null : (
             <DeliverableDownload one={one} />
           )}
