@@ -1,4 +1,11 @@
-import { lazy, Suspense, useState } from "react";
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  startTransition,
+  useState,
+  ViewTransition,
+} from "react";
 import useSWR from "swr";
 import { useSearchParams } from "@/lib/nextRouterCompat";
 import { brandLabel, type ClientHome } from "../../config/clientBrand";
@@ -7,6 +14,7 @@ import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { ClientPortal } from "../admin/ClientPortal";
 import { ClientRecipes } from "../admin/ClientRecipes";
 import { MemberBoards } from "../admin/MemberBoards";
+import { Button } from "../ui/button";
 import { OptionSelect } from "../ui/option-select";
 import { PageLoader } from "../ui/PageLoader";
 import { BrandBoard } from "./BrandBoard";
@@ -45,16 +53,24 @@ const LABELS: Record<SectionId, string> = {
   overview: "Overview",
 };
 
-const SHORTCUT_NOTES: Record<SectionId, string> = {
-  create: "Use assigned recipes and picture tools.",
-  deliverables: "Open social posts, slides, and stationery.",
-  library: "Browse your brand assets and shared files.",
-  "logo-selection": "Review logo options and share your preferences.",
-  overview: "",
-};
-
 const slidesOf = (brand: ClientHome["brands"][number]) =>
   brand.decks.filter((deck) => deck.kind === "slides");
+
+const deliverablesOf = (
+  brand: ClientHome["brands"][number],
+  kit: BrandKit | undefined,
+  own: boolean
+) => [
+  { id: "social", label: "Social" },
+  ...(!own || slidesOf(brand).length > 0
+    ? [{ id: "slides", label: "Slides" }]
+    : []),
+  { id: "stationery", label: "Cards and letterheads" },
+  ...(hasMade(kit) ? [{ id: "made", label: "Flyers, posters and more" }] : []),
+];
+
+const selectedDeliverable = (items: { id: string }[], deliverable: string) =>
+  items.some((item) => item.id === deliverable) ? deliverable : "social";
 
 /** Every board that is one of the brand's designs already. */
 const boardsOf = (brand: ClientHome["brands"][number]) =>
@@ -68,7 +84,13 @@ const boardsOf = (brand: ClientHome["brands"][number]) =>
  * `preview` is the admin looking at one brand as its clients see it: the
  * parts that belong to a client's own account are left out.
  */
-export function ClientArea({ preview = null }: { preview?: string | null }) {
+export function ClientArea({
+  intro,
+  preview = null,
+}: {
+  intro?: ReactNode;
+  preview?: string | null;
+}) {
   const [search, setSearch] = useSearchParams();
   // Kept while the admin moves to another brand, so the page stays drawn.
   const { data: home, error } = useSWR(
@@ -93,6 +115,23 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
     libraryView,
     section,
   } = resolveLocation(search, sections);
+  const deliverableItems = brand
+    ? deliverablesOf(brand, kit, preview === null)
+    : [];
+  const selectedDeliverableId = selectedDeliverable(
+    deliverableItems,
+    requestedDeliverable
+  );
+  let sectionPageKey = "";
+  if (section === "deliverables") {
+    sectionPageKey = selectedDeliverableId;
+  } else if (section === "library") {
+    sectionPageKey = libraryView;
+  }
+  const transitionKey = `${brand?.id ?? "workspace"}:${section}:${sectionPageKey}`;
+  const updateLocation = (params: URLSearchParams) => {
+    startTransition(() => setSearch(params));
+  };
   const goSection = (next: SectionId) => {
     const params = new URLSearchParams(search);
     params.set("section", next);
@@ -102,7 +141,7 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
     if (next === "library" && !params.has("libraryView")) {
       params.set("libraryView", "browse");
     }
-    setSearch(params);
+    updateLocation(params);
   };
   const chooseBrand = (id: string) => {
     const params = new URLSearchParams(search);
@@ -110,39 +149,24 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
     params.set("section", "overview");
     params.delete("deliverable");
     params.delete("libraryView");
-    setSearch(params);
+    updateLocation(params);
   };
   const chooseDeliverable = (id: string) => {
     const params = new URLSearchParams(search);
     params.set("section", "deliverables");
     params.set("deliverable", id);
-    setSearch(params);
+    updateLocation(params);
   };
   const chooseLibraryView = (id: string) => {
     const params = new URLSearchParams(search);
     params.set("section", "library");
     params.set("libraryView", id);
-    setSearch(params);
+    updateLocation(params);
   };
 
   return (
     <div className="client-area">
-      <nav aria-label="Your page" className="client-area__nav">
-        {sections.map((id) => (
-          <button
-            aria-current={id === section ? "page" : undefined}
-            className={
-              id === section
-                ? "admin-page__section admin-page__section--current"
-                : "admin-page__section"
-            }
-            key={id}
-            onClick={() => goSection(id)}
-            type="button"
-          >
-            {LABELS[id]}
-          </button>
-        ))}
+      <nav aria-label="Your page" className="admin-page__rail client-area__nav">
         {shown.brands.length > 1 && brand ? (
           <div className="client-area__pick">
             <OptionSelect
@@ -159,21 +183,98 @@ export function ClientArea({ preview = null }: { preview?: string | null }) {
         {shown.brands.length === 1 && brand ? (
           <span className="client-area__brand-name">{brand.name}</span>
         ) : null}
+        <div className="client-area__rail-shortcuts">
+          <Button
+            aria-current={section === "overview" ? "page" : undefined}
+            onClick={() => goSection("overview")}
+            type="button"
+            variant="ghost"
+          >
+            <span className="client-area__shortcut-title">
+              {LABELS.overview}
+            </span>
+          </Button>
+          {sections
+            .filter((id) => id !== "overview")
+            .map((id) => (
+              <div className="client-area__nav-group" key={id}>
+                <Button
+                  aria-current={id === section ? "page" : undefined}
+                  onClick={() => goSection(id)}
+                  type="button"
+                  variant="ghost"
+                >
+                  <span className="client-area__shortcut-title">
+                    {LABELS[id]}
+                  </span>
+                </Button>
+                {id === "deliverables" && section === id && brand ? (
+                  <nav
+                    aria-label="Deliverables"
+                    className="client-area__rail-subnav"
+                  >
+                    {deliverableItems.map((item) => (
+                      <Button
+                        aria-current={
+                          item.id === selectedDeliverableId ? "page" : undefined
+                        }
+                        key={item.id}
+                        onClick={() => chooseDeliverable(item.id)}
+                        type="button"
+                        variant="ghost"
+                      >
+                        {item.label}
+                      </Button>
+                    ))}
+                  </nav>
+                ) : null}
+                {id === "library" && section === id && brand ? (
+                  <nav
+                    aria-label="Library"
+                    className="client-area__rail-subnav"
+                  >
+                    {[
+                      { id: "browse", label: "Browse" },
+                      { id: "review", label: "Review" },
+                    ].map((item) => (
+                      <Button
+                        aria-current={
+                          item.id === libraryView ? "page" : undefined
+                        }
+                        key={item.id}
+                        onClick={() => chooseLibraryView(item.id)}
+                        type="button"
+                        variant="ghost"
+                      >
+                        {item.label}
+                      </Button>
+                    ))}
+                  </nav>
+                ) : null}
+              </div>
+            ))}
+        </div>
       </nav>
-      <Suspense fallback={<PageLoader label="Loading" />}>
-        <SectionBody
-          brand={brand}
-          deliverable={requestedDeliverable}
-          kit={kit}
-          libraryView={libraryView}
-          onDeliverableChange={chooseDeliverable}
-          onLibraryViewChange={chooseLibraryView}
-          onSectionChange={goSection}
-          own={preview === null}
-          section={section}
-          sections={sections}
-        />
-      </Suspense>
+      <div className="client-area__content">
+        {intro ? <div className="client-area__intro">{intro}</div> : null}
+        <Suspense fallback={<PageLoader label="Loading" />}>
+          <ViewTransition
+            default="none"
+            enter="client-page-enter"
+            exit="client-page-exit"
+            key={transitionKey}
+          >
+            <SectionBody
+              brand={brand}
+              deliverable={requestedDeliverable}
+              kit={kit}
+              libraryView={libraryView}
+              own={preview === null}
+              section={section}
+            />
+          </ViewTransition>
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -186,10 +287,6 @@ function SectionBody({
   kit,
   own,
   section,
-  sections,
-  onDeliverableChange,
-  onLibraryViewChange,
-  onSectionChange,
 }: {
   brand: ClientHome["brands"][number] | undefined;
   kit: BrandKit | undefined;
@@ -198,33 +295,20 @@ function SectionBody({
   /** The client's own account; not the admin looking at their page. */
   own: boolean;
   section: SectionId;
-  sections: SectionId[];
-  onDeliverableChange: (id: string) => void;
-  onLibraryViewChange: (id: string) => void;
-  onSectionChange: (id: SectionId) => void;
 }) {
   if (!brand) {
     if (section === "create" && own) {
       return <ClientRecipes />;
     }
     return section === "library" ? (
-      <FilesSection
-        libraryView={libraryView}
-        onLibraryViewChange={onLibraryViewChange}
-        own={own}
-      />
+      <FilesSection libraryView={libraryView} own={own} />
     ) : (
       <EmptyOverview />
     );
   }
   if (section === "library") {
     return (
-      <FilesSection
-        kitId={brand.id}
-        libraryView={libraryView}
-        onLibraryViewChange={onLibraryViewChange}
-        own={own}
-      />
+      <FilesSection kitId={brand.id} libraryView={libraryView} own={own} />
     );
   }
   if (section === "logo-selection") {
@@ -261,31 +345,19 @@ function SectionBody({
         brand={brand}
         deliverable={deliverable}
         kit={kit}
-        onChange={onDeliverableChange}
         own={own}
       />
     );
   }
-  return (
-    <OverviewSection
-      brand={brand}
-      kit={kit}
-      onSectionChange={onSectionChange}
-      sections={sections}
-    />
-  );
+  return <OverviewSection brand={brand} kit={kit} />;
 }
 
 function OverviewSection({
   brand,
   kit,
-  onSectionChange,
-  sections,
 }: {
   brand: ClientHome["brands"][number];
   kit: BrandKit | undefined;
-  onSectionChange: (id: SectionId) => void;
-  sections: SectionId[];
 }) {
   return (
     <div className="client-area__overview">
@@ -295,28 +367,6 @@ function OverviewSection({
         <p className="client-area__welcome-note">
           Find brand assets, make pictures, and get your finished designs.
         </p>
-        <nav
-          aria-label="Workspace shortcuts"
-          className="client-area__shortcuts"
-        >
-          {sections
-            .filter((id) => id !== "overview")
-            .map((id) => (
-              <button
-                className="client-area__shortcut"
-                key={id}
-                onClick={() => onSectionChange(id)}
-                type="button"
-              >
-                <span className="client-area__shortcut-title">
-                  {LABELS[id]}
-                </span>
-                <span className="client-area__shortcut-note">
-                  {SHORTCUT_NOTES[id]}
-                </span>
-              </button>
-            ))}
-        </nav>
       </section>
       {kit ? (
         <BrandSection kit={kit} />
@@ -347,28 +397,15 @@ function DeliverablesSection({
   brand,
   deliverable,
   kit,
-  onChange,
   own,
 }: {
   brand: ClientHome["brands"][number];
   deliverable: string;
   kit: BrandKit | undefined;
-  onChange: (id: string) => void;
   own: boolean;
 }) {
-  const items = [
-    { id: "social", label: "Social" },
-    ...(!own || slidesOf(brand).length > 0
-      ? [{ id: "slides", label: "Slides" }]
-      : []),
-    { id: "stationery", label: "Cards and letterheads" },
-    ...(hasMade(kit)
-      ? [{ id: "made", label: "Flyers, posters and more" }]
-      : []),
-  ];
-  const selectedId = items.some((item) => item.id === deliverable)
-    ? deliverable
-    : "social";
+  const items = deliverablesOf(brand, kit, own);
+  const selectedId = selectedDeliverable(items, deliverable);
 
   return (
     <div className="client-area__section">
@@ -380,19 +417,6 @@ function DeliverablesSection({
           </p>
         </div>
       </header>
-      <nav aria-label="Deliverable type" className="client-area__subnav">
-        {items.map((item) => (
-          <button
-            aria-current={item.id === selectedId ? "page" : undefined}
-            className="client-area__subtab"
-            key={item.id}
-            onClick={() => onChange(item.id)}
-            type="button"
-          >
-            {item.label}
-          </button>
-        ))}
-      </nav>
       {kit ? null : <PageLoader label="Loading your brand" />}
       {kit && selectedId === "social" ? (
         <SocialSection key={kit.id} kit={kit} own={own} />
@@ -428,44 +452,27 @@ function DeliverablesSection({
 function FilesSection({
   kitId,
   libraryView,
-  onLibraryViewChange,
   own,
 }: {
   kitId?: string;
   libraryView: string;
-  onLibraryViewChange: (id: string) => void;
   own: boolean;
 }) {
   const [shared, setShared] = useState(0);
+  let libraryContent: ReactNode = null;
+
+  if (kitId) {
+    libraryContent =
+      libraryView === "review" ? (
+        <BrandBoard key={kitId} kitId={kitId} own={own} />
+      ) : (
+        <BrandFiles key={kitId} kitId={kitId} />
+      );
+  }
+
   return (
     <div className="admin-page__member">
-      {kitId ? (
-        <>
-          <nav aria-label="Library view" className="client-area__subnav">
-            <button
-              aria-current={libraryView === "review" ? undefined : "page"}
-              className="client-area__subtab"
-              onClick={() => onLibraryViewChange("browse")}
-              type="button"
-            >
-              Browse
-            </button>
-            <button
-              aria-current={libraryView === "review" ? "page" : undefined}
-              className="client-area__subtab"
-              onClick={() => onLibraryViewChange("review")}
-              type="button"
-            >
-              Review
-            </button>
-          </nav>
-          {libraryView === "review" ? (
-            <BrandBoard key={kitId} kitId={kitId} own={own} />
-          ) : (
-            <BrandFiles key={kitId} kitId={kitId} />
-          )}
-        </>
-      ) : null}
+      {libraryContent}
       {own ? <ClientPortal onCount={setShared} /> : null}
       {own ? (
         <MemberBoards quietWhenEmpty={shared > 0 || Boolean(kitId)} />

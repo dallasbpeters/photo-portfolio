@@ -4,14 +4,14 @@
   align-items: center;
   justify-content: space-between;
   width: calc(var(--spacing) * 40);
-  height: calc(var(--spacing) * 7);
-  padding-inline: calc(var(--spacing) * 1.5);
+  block-size: calc(var(--spacing) * 10);
+  padding-inline: calc(var(--spacing) * 3.5);
   font-size: var(--text-micro-md);
-  color: var(--color-board-ink);
+  color: var(--foreground);
   cursor: pointer;
   background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
   border: var(--border-hairline) solid
-    color-mix(in oklch, var(--color-board-ink) 15%, transparent);
+    color-mix(in oklch, var(--border) 80%, transparent);
   border-radius: var(--radius-control);
 }
 
@@ -32,14 +32,15 @@
 .board-font-picker {
   display: flex;
   flex-direction: column;
-  width: calc(var(--spacing) * 80);
-  max-width: calc(100vw - var(--spacing) * 4);
-  max-height: var(--available-height);
+  inline-size: calc(var(--spacing) * 120);
+  max-inline-size: calc(100vw - var(--spacing) * 4);
+  max-block-size: var(--available-height);
+  height: calc(var(--available-height) / 2);
   font-family: var(--font-sans);
-  color: var(--color-board-ink);
-  background: var(--color-board-panel);
+  color: var(--foreground);
+  background: var(--background);
   border: var(--border-hairline) solid
-    color-mix(in oklch, var(--color-board-ink) 25%, transparent);
+    color-mix(in oklch, var(--border) 60%, transparent);
 }
 
 .board-font-picker__search {

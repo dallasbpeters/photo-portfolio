@@ -240,12 +240,13 @@
 }
 
 .logo-review__header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: calc(var(--spacing) * 4);
-  align-items: center;
-  justify-content: space-between;
+  place-content: start stretch;
   min-height: calc(var(--spacing) * 16);
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  padding-block: calc(var(--spacing) * 3);
+  padding-inline: 48px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -297,6 +298,7 @@
   width: 100%;
   height: 100%;
   min-height: 0;
+  padding: 12px;
   object-fit: contain;
 }
 
@@ -453,7 +455,7 @@
   gap: calc(var(--spacing) * 2);
   place-content: start stretch;
   padding: calc(var(--spacing) * 3);
-  background-color: var(--board-panel);
+  background-color: var(--background);
   border-radius: var(--radius-sm);
 }
 

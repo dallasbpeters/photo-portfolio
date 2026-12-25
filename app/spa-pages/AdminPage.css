@@ -16,7 +16,7 @@
 
 /* On the root, so a full-screen editor portalled out of the page reads it. */
 :root {
-  --admin-rail-width: 12rem;
+  --admin-rail-width: 16rem;
 }
 
 .admin-page {
@@ -269,12 +269,6 @@
   .admin-page__settings-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-/* The admin looking at a brand as its clients see it (SharedPage.tsx). */
-.admin-page__preview {
-  width: 100%;
-  padding-inline: calc(var(--spacing) * 4);
 }
 
 /* A member's home: the collections shared with them, then their boards. */

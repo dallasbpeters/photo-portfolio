@@ -144,22 +144,23 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
         </Suspense>
       ) : null}
       <p className="collection-clients__hint">
-        The ticked tools are on every client's Make pictures page. To give one
-        client a different list, click the button beside their email.
-      </p>
-      <p className="collection-clients__hint">
-        <Link to={`/shared?kit=${encodeURIComponent(kitId)}`}>
+        <Link
+          to={`/shared?kit=${encodeURIComponent(kitId)}`}
+          transitionTypes={["nav-forward"]}
+        >
           See it as a client
         </Link>
         {" · "}
         <Link
           to={`/shared?kit=${encodeURIComponent(kitId)}&section=logo-selection`}
+          transitionTypes={["nav-forward"]}
         >
           See logo selection
         </Link>
         {" · "}
         <Link
           to={`/shared?kit=${encodeURIComponent(kitId)}&section=stationery`}
+          transitionTypes={["nav-forward"]}
         >
           Design cards and letterheads
         </Link>

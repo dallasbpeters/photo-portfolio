@@ -13,6 +13,7 @@ import type { Board, BoardItem } from "../../types";
 import { GuideSectionHead } from "./GuideShell";
 import { layersFor } from "./guidePages";
 import "./GuideDeliverables.css";
+import { Card, CardAction, CardContent } from "../ui/card";
 
 /**
  * The brand's deliverables added from boards (config/kitDeliverables.ts),
@@ -92,10 +93,14 @@ export function DeliverableGroups({
           <h3 className="guide-deliverables__type">{type}</h3>
           <ul className="guide-deliverables__grid">
             {(group as Live[]).map((one) => (
-              <li key={deliverableKey(one)}>
-                <Deliverable one={one} />
-                {actions?.(one)}
-              </li>
+              <Card key={deliverableKey(one)}>
+                <CardContent>
+                  <Deliverable one={one} />
+                </CardContent>
+                <CardContent>
+                  <CardAction>{actions?.(one)}</CardAction>
+                </CardContent>
+              </Card>
             ))}
           </ul>
         </div>

@@ -80,10 +80,10 @@
   width: 100%;
   background-image: linear-gradient(
     to top,
-    var(--board-panel, oklch(100% 0.00011 271.152 / 0.151)),
-    var(--board-surface, oklch(0% 0 0 / 0.907))
+    color-mix(in oklch, var(--border) 50%, transparent),
+    var(--background, oklch(0% 0 0 / 0.907))
   );
-  border: solid 1px var(--border-hairline);
+  border: solid 1px color-mix(in oklch, var(--border) 50%, transparent);
 }
 
 .deck-fill__tile-actions .client-portal__note button {

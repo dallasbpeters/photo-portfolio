@@ -124,14 +124,16 @@ export function SharedPage() {
           ) : null}
           {state === "client" ? <ClientArea /> : null}
           {state === "admin" && preview ? (
-            <div className="admin-page__preview">
-              <p className="admin-page__note">
-                You're looking at this as the admin. A client sees this brand
-                the same way, with their own recipes and shared collections.{" "}
-                <Link to="/admin/brand-kits">Back to brand kits</Link>
-              </p>
-              <ClientArea preview={preview} />
-            </div>
+            <ClientArea
+              intro={
+                <p className="admin-page__note">
+                  You're looking at this as the admin. A client sees this brand
+                  the same way, with their own recipes and shared collections.{" "}
+                  <Link to="/admin/brand-kits">Back to brand kits</Link>
+                </p>
+              }
+              preview={preview}
+            />
           ) : null}
           {state === "admin" && !preview ? (
             <p className="admin-gate__note">
