@@ -211,7 +211,7 @@ const pairCard = async (
     .limit(1);
   const backs = backId
     ? await db
-        .select({ id: brandDecks.id })
+        .select({ id: brandDecks.id, pairedDeckId: brandDecks.pairedDeckId })
         .from(brandDecks)
         .where(
           and(
@@ -224,6 +224,24 @@ const pairCard = async (
     : [];
   if (!fronts.length || (backId && !backs.length)) {
     return refuse(404, "Choose cards from this brand");
+  }
+  if (backId && backs[0]?.pairedDeckId) {
+    return refuse(409, "Choose a card that is not already paired as a front");
+  }
+  if (backId) {
+    const frontIsAlreadyABack = await db
+      .select({ id: brandDecks.id })
+      .from(brandDecks)
+      .where(
+        and(eq(brandDecks.kitId, kitId), eq(brandDecks.pairedDeckId, frontId))
+      )
+      .limit(1);
+    if (frontIsAlreadyABack.length) {
+      return refuse(
+        409,
+        "Remove this card from its current pair before pairing it"
+      );
+    }
   }
   if (backId) {
     await db

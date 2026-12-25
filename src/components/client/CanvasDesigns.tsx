@@ -284,9 +284,38 @@ function DesignTile({
 }) {
   const navigate = useNavigate();
   const [canvasId, setCanvasId] = useState(deck.boardId ?? boards[0]?.id ?? "");
-  const pairedBack = deck.pairedDeckId
+  const currentBack = deck.pairedDeckId
     ? decks.find((candidate) => candidate.id === deck.pairedDeckId)
     : undefined;
+  const pairedBack =
+    currentBack?.kind === "card" && !currentBack.pairedDeckId
+      ? currentBack
+      : undefined;
+  const availableBacks = decks.filter(
+    (candidate) =>
+      candidate.kind === "card" &&
+      candidate.id !== deck.id &&
+      !candidate.pairedDeckId &&
+      !decks.some(
+        (front) => front.id !== deck.id && front.pairedDeckId === candidate.id
+      )
+  );
+  let repairOption: { label: string; value: string }[] = [];
+  if (deck.pairedDeckId && !currentBack) {
+    repairOption = [
+      { label: "Missing paired card (remove it)", value: deck.pairedDeckId },
+    ];
+  } else if (
+    currentBack &&
+    !availableBacks.some((candidate) => candidate.id === currentBack.id)
+  ) {
+    repairOption = [
+      {
+        label: `${currentBack.name} (repair this pair)`,
+        value: currentBack.id,
+      },
+    ];
+  }
   const open = () =>
     designer && deck.boardId
       ? navigate(canvasLink(deck.boardId))
@@ -376,21 +405,11 @@ function DesignTile({
               onValueChange={(value) => void onPairCard(deck.id, value || null)}
               options={[
                 { label: "No back paired", value: "" },
-                ...decks
-                  .filter(
-                    (candidate) =>
-                      candidate.kind === "card" &&
-                      candidate.id !== deck.id &&
-                      !decks.some(
-                        (front) =>
-                          front.id !== deck.id &&
-                          front.pairedDeckId === candidate.id
-                      )
-                  )
-                  .map((candidate) => ({
-                    label: candidate.name,
-                    value: candidate.id,
-                  })),
+                ...availableBacks.map((candidate) => ({
+                  label: candidate.name,
+                  value: candidate.id,
+                })),
+                ...repairOption,
               ]}
               size="sm"
               value={deck.pairedDeckId ?? ""}
@@ -431,9 +450,18 @@ export function CanvasDesignTiles({
     designer ? ["boards-for-canvas-design"] : null,
     () => boardsApi.list()
   );
-  const primaryDecks = decks.filter(
-    (deck) => !decks.some((front) => front.pairedDeckId === deck.id)
+  const pairedBackIds = new Set(
+    decks.flatMap((front) => {
+      if (!front.pairedDeckId) {
+        return [];
+      }
+      const back = decks.find(
+        (candidate) => candidate.id === front.pairedDeckId
+      );
+      return back?.kind === "card" && !back.pairedDeckId ? [back.id] : [];
+    })
   );
+  const primaryDecks = decks.filter((deck) => !pairedBackIds.has(deck.id));
   const { mine, remove } = useFilledCopies(kitId, primaryDecks);
   return (
     <>
