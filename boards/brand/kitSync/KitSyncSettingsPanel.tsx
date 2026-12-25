@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { toast } from "sonner";
+import { Accordion } from "../../../components/ui/accordion";
 import { Button } from "../../../components/ui/button";
 import { Checkbox } from "../../../components/ui/checkbox";
 import type { BrandKit } from "../../../services/brandKitService";
@@ -38,7 +39,7 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
   };
 
   return (
-    <section aria-labelledby="kit-sync-title" className="kit-sync">
+    <Accordion aria-labelledby="kit-sync-title" title="Sync Brand Kits">
       <label className="kit-sync__switch" htmlFor={`${uid}-on`}>
         <Checkbox
           checked={settings.enabled}
@@ -47,22 +48,13 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
         />
         <span>
           <strong className="kit-sync__title" id="kit-sync-title">
-            Sync brand kits to this Mac
+            Sync brand kits
           </strong>
-          <span className="kit-sync__note">
-            Each kit's logos and sounds as files, plus canvas deliverables as
-            PDFs. Business cards and letterheads sync as CMYK PDFs with trim
-            marks. Drop a PDF in Deliverables to import it as an editable canvas
-            design.
-          </span>
         </span>
       </label>
       {settings.enabled ? (
         <>
           <div className="kit-sync__row">
-            <span className="kit-sync__folder" title={settings.folder}>
-              {settings.folder}
-            </span>
             <Button
               onClick={() => {
                 chooseFolder().catch((e: unknown) => {
@@ -85,7 +77,7 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
               }}
               size="xs"
               type="button"
-              variant="ghost"
+              variant="outline"
             >
               Show in Finder
             </Button>
@@ -123,9 +115,7 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
           </fieldset>
           {sync.parts ? (
             <p className="kit-sync__shared">
-              Sounds for every kit: drop a track in {settings.folder}/
-              {SHARED_FOLDER}/Sounds and it is added to every brand kit. Take it
-              out and it comes off them.{" "}
+              Sounds in {settings.folder}/ {SHARED_FOLDER}/Sounds t.{" "}
               <Button
                 onClick={() => {
                   sync.reveal(SHARED_FOLDER, "Sounds").catch(() => undefined);
@@ -134,7 +124,7 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
                 type="button"
                 variant="outline"
               >
-                Show in Finder
+                Show
               </Button>
             </p>
           ) : (
@@ -144,6 +134,6 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
           )}
         </>
       ) : null}
-    </section>
+    </Accordion>
   );
 }
