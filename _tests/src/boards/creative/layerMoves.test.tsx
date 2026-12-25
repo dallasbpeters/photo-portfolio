@@ -107,8 +107,9 @@ const press = (k: string, init: KeyboardEventInit = {}) =>
     );
   });
 const typePercent = (value: string) => {
+  // The bar's opacity slider; the typed percentage box was removed.
   const input = document.querySelector(
-    '[aria-label="Opacity percent"]'
+    'input[type="range"][aria-label="Opacity"]'
   ) as HTMLInputElement;
   const set = Object.getOwnPropertyDescriptor(
     HTMLInputElement.prototype,
