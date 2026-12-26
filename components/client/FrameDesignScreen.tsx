@@ -5,6 +5,7 @@ import { FixedBrand } from "../../boards/brand/ActiveBrand";
 import { rememberComponents } from "../../boards/components/store";
 import { CreativeEditor } from "../../boards/creative/CreativeEditor";
 import { markDesigned } from "../../boards/geometry/frameLock";
+import { deckFrames } from "../../boards/present/deckSlides";
 import { SvgEditorHost } from "../../boards/svgEditor/SvgEditorHost";
 import { holdLayers } from "../../config/frameMembership";
 import type { BrandKit } from "../../services/brandKitService";
@@ -28,14 +29,20 @@ import "./FrameDesignScreen.css";
 
 const SAVE_AFTER_MS = 1000;
 
-/** The frame to open: the one asked for, else the board's first frame. */
+/**
+ * The frame to open: the one asked for, else the first the design's tile
+ * shows (deckFrames: reading order, a card's front first). Not the first
+ * frame stored on the board: a design with no frame of its own sits on a
+ * board of many, and that one can be another design altogether.
+ */
 export const frameToOpen = (
   items: BoardItem[],
   frameId: string | null | undefined
 ): string | null =>
   (frameId && items.some((i) => i.id === frameId && i.kind === "frame")
     ? frameId
-    : items.find((i) => i.kind === "frame")?.id) ?? null;
+    : (deckFrames(items)[0] ?? items.find((i) => i.kind === "frame"))?.id) ??
+  null;
 
 interface FrameDesignScreenProps {
   boardId: string;

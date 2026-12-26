@@ -90,6 +90,12 @@ describe("frameToOpen", () => {
     expect(frameToOpen([frame, other], "gone")).toBe("card");
     expect(frameToOpen([box], null)).toBeNull();
   });
+
+  it("with no frame named, opens the frame the tile shows, not the first stored", () => {
+    // Stored first but lower on the board, and empty: the tile shows `card`.
+    const later: BoardItem = { ...frame, id: "later", y: 900 };
+    expect(frameToOpen([later, frame, box], null)).toBe("card");
+  });
 });
 
 describe("FrameDesignScreen", () => {
