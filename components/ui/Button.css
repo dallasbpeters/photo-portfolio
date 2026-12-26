@@ -37,14 +37,16 @@
 }
 
 /* First child SVG automatically takes the leading icon slot */
+[data-slot="button"]:not([data-size="icon"]) > svg:first-child,
 [data-slot="button"]:not([data-size="icon-sm"]) > svg:first-child {
   grid-area: icon-start;
   margin-inline-end: 0.5rem;
 }
 
 /* Last child SVG (when preceded by text/elements) takes the trailing slot */
+[data-slot="button"]:not([data-size="icon"]) > svg:last-child:not(:first-child),
 [data-slot="button"]:not([data-size="icon-sm"])
-> svg:last-child:not(:first-child) {
+  > svg:last-child:not(:first-child) {
   grid-area: icon-end;
   margin-inline-start: 0.5rem;
 }
