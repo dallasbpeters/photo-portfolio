@@ -10,6 +10,7 @@ export const Root = () => (
     <Composition
       component={Film}
       defaultProps={{
+        logo: { id: "default", svg: "" },
         text: {
           approach: {
             labels: {
@@ -189,6 +190,7 @@ export const Root = () => (
     <Composition
       component={Film}
       defaultProps={{
+        logo: { id: "default", svg: "" },
         text: {
           approach: {
             labels: {
@@ -368,6 +370,7 @@ export const Root = () => (
     <Composition
       component={Landing}
       defaultProps={{
+        logo: { id: "default", svg: "" },
         text: {
           approach: {
             labels: {
@@ -547,6 +550,7 @@ export const Root = () => (
     <Composition
       component={Landing}
       defaultProps={{
+        logo: { id: "default", svg: "" },
         text: {
           approach: {
             labels: {
@@ -726,6 +730,7 @@ export const Root = () => (
     <Composition
       component={Approach}
       defaultProps={{
+        logo: { id: "default", svg: "" },
         text: {
           approach: {
             labels: {
@@ -905,6 +910,7 @@ export const Root = () => (
     <Composition
       component={Approach}
       defaultProps={{
+        logo: { id: "default", svg: "" },
         text: {
           approach: {
             labels: {
@@ -1084,6 +1090,7 @@ export const Root = () => (
     <Composition
       component={Reel}
       defaultProps={{
+        logo: { id: "default", svg: "" },
         text: {
           approach: {
             labels: {
@@ -1263,6 +1270,7 @@ export const Root = () => (
     <Composition
       component={Reel}
       defaultProps={{
+        logo: { id: "default", svg: "" },
         text: {
           approach: {
             labels: {
