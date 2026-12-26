@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import type PlayIcon from "@hugeicons-pro/core-stroke-standard/PlayIcon";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminCard, AdminFrame } from "./AdminFrame";
 
@@ -105,6 +106,7 @@ export function AdminListRow({
   actions,
   badges,
   below,
+  href,
   indent = false,
   lead,
   meta,
@@ -118,6 +120,11 @@ export function AdminListRow({
   badges?: ReactNode;
   /** Shown under the row, inside it: a form opened for this row. */
   below?: ReactNode;
+  /**
+   * The thing's own page: the title becomes a link, so it opens in a new
+   * tab and Next.js loads the page ahead on hover. Wins over onOpen.
+   */
+  href?: string;
   /** A child of the row above, e.g. a sub-brand. */
   indent?: boolean;
   /** Before the title: a thumbnail, a swatch strip. */
@@ -149,7 +156,12 @@ export function AdminListRow({
     <li className={indent ? "pl-8" : undefined}>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-5">
         {lead ? <div className="shrink-0">{lead}</div> : null}
-        {onOpen ? (
+        {href ? (
+          <Link className="min-w-0 flex-1 text-left" href={href}>
+            {text}
+          </Link>
+        ) : null}
+        {!href && onOpen ? (
           <button
             className="min-w-0 flex-1 text-left"
             onClick={onOpen}
@@ -157,9 +169,8 @@ export function AdminListRow({
           >
             {text}
           </button>
-        ) : (
-          <div className="min-w-0 flex-1">{text}</div>
-        )}
+        ) : null}
+        {href || onOpen ? null : <div className="min-w-0 flex-1">{text}</div>}
         {status ? (
           <div className="flex shrink-0 items-center gap-4">{status}</div>
         ) : null}

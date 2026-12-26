@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { Pages } from "../../_panels/panels";
+import { PageEdit } from "../../_panels/panels";
 
-export const metadata: Metadata = { title: "Pages" };
+export const metadata: Metadata = { title: "Page" };
 
-export default function Page() {
-  return <Pages />;
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+/** One site page's editor; the list is /admin/pages. */
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  return <PageEdit slug={decodeURIComponent(slug)} />;
 }

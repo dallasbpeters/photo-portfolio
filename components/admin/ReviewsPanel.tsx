@@ -2,15 +2,12 @@ import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-standard/Edit02Icon";
 import SearchVisualIcon from "@hugeicons-pro/core-stroke-standard/SearchVisualIcon";
 import { Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { useNavigate, useParams } from "@/lib/nextRouterCompat";
-import {
-  type ReviewRecord,
-  type ReviewSummary,
-  reviewsApi,
-} from "../../services/reviewService";
+import useSWR from "swr";
+import { type ReviewSummary, reviewsApi } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import { CardContent, CardFooter, CardHeader } from "../ui/card";
 import { Input } from "../ui/input";
@@ -26,7 +23,6 @@ import {
   AdminStatus,
 } from "./AdminList";
 import { useConfirm } from "./ConfirmProvider";
-import { ReviewEditor } from "./ReviewEditor";
 
 const labelClass = "text-sm uppercase tracking-widest text-white/90";
 
@@ -49,44 +45,30 @@ const statusTone = (review: ReviewSummary): "draft" | "pending" | "ready" => {
   return review.status === "published" ? "ready" : "draft";
 };
 
+/** The list is cached: coming back from a review draws it at once. */
+export const REVIEWS_KEY = ["reviews"] as const;
+export const reviewHref = (slug: string) =>
+  `/admin/reviews/${encodeURIComponent(slug)}`;
+
 /**
- * The reviews list, and the editor for whichever one the address names.
- *
- * Same shape as PagesPanel: the URL decides what is open, so a review being
- * edited is a link you can come back to, and Back returns to the list.
+ * The reviews list (/admin/reviews). Each one opens on its own page,
+ * /admin/reviews/<slug> (ReviewEditPage.tsx).
  */
 export function ReviewsPanel() {
   const { confirm } = useConfirm();
-  const navigate = useNavigate();
-  const { slug: editingSlug } = useParams<{ slug: string }>();
-  const [reviews, setReviews] = useState<ReviewSummary[]>([]);
-  const [editing, setEditing] = useState<ReviewRecord | null>(null);
+  const router = useRouter();
+  const { data: reviews = [], mutate } = useSWR(REVIEWS_KEY, () =>
+    reviewsApi.list().catch((err: unknown) => {
+      toast.error(
+        err instanceof Error ? err.message : "Could not load reviews"
+      );
+      throw err;
+    })
+  );
   const [isCreating, setIsCreating] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newClient, setNewClient] = useState("");
   const [isBusy, setIsBusy] = useState(false);
-
-  const reload = useCallback(async () => {
-    try {
-      setReviews(await reviewsApi.list());
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not load reviews"
-      );
-    }
-  }, []);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  const openReview = (slug: string): void => {
-    navigate(`/admin/reviews/${encodeURIComponent(slug)}`);
-  };
-
-  const closeEditor = (): void => {
-    navigate("/admin/reviews");
-  };
 
   const handleCreate = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
@@ -106,8 +88,8 @@ export function ReviewsPanel() {
       setNewTitle("");
       setNewClient("");
       setIsCreating(false);
-      await reload();
-      openReview(created.slug);
+      await mutate();
+      router.push(reviewHref(created.slug));
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not create review"
@@ -116,33 +98,6 @@ export function ReviewsPanel() {
       setIsBusy(false);
     }
   };
-
-  useEffect(() => {
-    if (!editingSlug) {
-      setEditing(null);
-      return;
-    }
-    let cancelled = false;
-    setEditing(null);
-    void (async () => {
-      try {
-        const record = await reviewsApi.get(editingSlug);
-        if (!cancelled) {
-          setEditing(record);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          toast.error(
-            err instanceof Error ? err.message : "Could not open review"
-          );
-          navigate("/admin/reviews", { replace: true });
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [editingSlug, navigate]);
 
   const handleDelete = async (review: ReviewSummary): Promise<void> => {
     const ok = await confirm({
@@ -158,35 +113,13 @@ export function ReviewsPanel() {
     try {
       await reviewsApi.remove(review.slug);
       toast.success("Review deleted");
-      if (editingSlug === review.slug) {
-        closeEditor();
-      }
-      await reload();
+      await mutate();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not delete review"
       );
     }
   };
-
-  if (editing) {
-    return (
-      <ReviewEditor
-        onClose={closeEditor}
-        onSaved={async (saved) => {
-          await reload();
-          // A renamed address moves the editor with it, so a reload after
-          // saving does not land on a 404.
-          if (saved.slug !== editingSlug) {
-            navigate(`/admin/reviews/${encodeURIComponent(saved.slug)}`, {
-              replace: true,
-            });
-          }
-        }}
-        review={editing}
-      />
-    );
-  }
 
   return (
     <AdminListPage
@@ -272,7 +205,7 @@ export function ReviewsPanel() {
                   <AdminRowAction
                     icon={Edit02Icon}
                     label={`Edit ${review.title}`}
-                    onClick={() => openReview(review.slug)}
+                    onClick={() => router.push(reviewHref(review.slug))}
                   />
                   <AdminRowAction
                     danger
@@ -282,6 +215,7 @@ export function ReviewsPanel() {
                   />
                 </>
               }
+              href={reviewHref(review.slug)}
               key={review.id}
               meta={
                 <>
@@ -295,7 +229,6 @@ export function ReviewsPanel() {
                   </span>
                 </>
               }
-              onOpen={() => openReview(review.slug)}
               status={
                 <AdminStatus tone={statusTone(review)}>
                   {listStatus(review)}

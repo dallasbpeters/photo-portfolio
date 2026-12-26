@@ -65,6 +65,11 @@ export const Models = dynamic(
   { loading: PanelLoading, ssr: false }
 );
 
+export const PageEdit = dynamic(
+  () => import("@/components/admin/PageEditPage").then((m) => m.PageEditPage),
+  { loading: PanelLoading, ssr: false }
+);
+
 export const Pages = dynamic(
   () => import("@/components/admin/PagesPanel").then((m) => m.PagesPanel),
   { loading: PanelLoading, ssr: false }
@@ -81,13 +86,33 @@ export const Proposals = dynamic(
   { loading: PanelLoading, ssr: false }
 );
 
+export const ProposalEdit = dynamic(
+  () =>
+    import("@/components/admin/ProposalEditPage").then(
+      (m) => m.ProposalEditPage
+    ),
+  { loading: PanelLoading, ssr: false }
+);
+
 export const Recipes = dynamic(
   () => import("@/components/admin/RecipesPanel").then((m) => m.RecipesPanel),
   { loading: PanelLoading, ssr: false }
 );
 
+export const ResumeEdit = dynamic(
+  () =>
+    import("@/components/admin/ResumeEditPage").then((m) => m.ResumeEditPage),
+  { loading: PanelLoading, ssr: false }
+);
+
 export const Resumes = dynamic(
   () => import("@/components/admin/ResumesPanel").then((m) => m.ResumesPanel),
+  { loading: PanelLoading, ssr: false }
+);
+
+export const ReviewEdit = dynamic(
+  () =>
+    import("@/components/admin/ReviewEditPage").then((m) => m.ReviewEditPage),
   { loading: PanelLoading, ssr: false }
 );
 

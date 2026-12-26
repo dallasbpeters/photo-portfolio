@@ -2,12 +2,12 @@ import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-standard/Edit02Icon";
 import Invoice03Icon from "@hugeicons-pro/core-stroke-standard/Invoice03Icon";
 import { Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { useNavigate, useParams } from "@/lib/nextRouterCompat";
+import useSWR from "swr";
 import {
-  type ProposalRecord,
   type ProposalSummary,
   proposalsApi,
 } from "../../services/proposalService";
@@ -26,7 +26,6 @@ import {
   AdminStatus,
 } from "./AdminList";
 import { useConfirm } from "./ConfirmProvider";
-import { ProposalEditor } from "./ProposalEditor";
 
 const labelClass = "text-sm uppercase tracking-widest text-white/90";
 
@@ -58,44 +57,30 @@ const statusTone = (
   return proposal.status === "published" ? "ready" : "draft";
 };
 
+/** The list is cached: coming back from a proposal draws it at once. */
+export const PROPOSALS_KEY = ["proposals"] as const;
+export const proposalHref = (slug: string) =>
+  `/admin/proposals/${encodeURIComponent(slug)}`;
+
 /**
- * The proposals list, and the editor for whichever one the address names.
- *
- * Same shape as PagesPanel: the URL decides what is open, so a proposal being
- * edited is a link you can come back to, and Back returns to the list.
+ * The proposals list (/admin/proposals). Each one opens on its own page,
+ * /admin/proposals/<slug> (ProposalEditPage.tsx).
  */
 export function ProposalsPanel() {
   const { confirm } = useConfirm();
-  const navigate = useNavigate();
-  const { slug: editingSlug } = useParams<{ slug: string }>();
-  const [proposals, setProposals] = useState<ProposalSummary[]>([]);
-  const [editing, setEditing] = useState<ProposalRecord | null>(null);
+  const router = useRouter();
+  const { data: proposals = [], mutate } = useSWR(PROPOSALS_KEY, () =>
+    proposalsApi.list().catch((err: unknown) => {
+      toast.error(
+        err instanceof Error ? err.message : "Could not load proposals"
+      );
+      throw err;
+    })
+  );
   const [isCreating, setIsCreating] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newClient, setNewClient] = useState("");
   const [isBusy, setIsBusy] = useState(false);
-
-  const reload = useCallback(async () => {
-    try {
-      setProposals(await proposalsApi.list());
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not load proposals"
-      );
-    }
-  }, []);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  const openProposal = (slug: string): void => {
-    navigate(`/admin/proposals/${encodeURIComponent(slug)}`);
-  };
-
-  const closeEditor = (): void => {
-    navigate("/admin/proposals");
-  };
 
   const handleCreate = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
@@ -115,8 +100,8 @@ export function ProposalsPanel() {
       setNewTitle("");
       setNewClient("");
       setIsCreating(false);
-      await reload();
-      openProposal(created.slug);
+      await mutate();
+      router.push(proposalHref(created.slug));
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not create proposal"
@@ -125,33 +110,6 @@ export function ProposalsPanel() {
       setIsBusy(false);
     }
   };
-
-  useEffect(() => {
-    if (!editingSlug) {
-      setEditing(null);
-      return;
-    }
-    let cancelled = false;
-    setEditing(null);
-    void (async () => {
-      try {
-        const record = await proposalsApi.get(editingSlug);
-        if (!cancelled) {
-          setEditing(record);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          toast.error(
-            err instanceof Error ? err.message : "Could not open proposal"
-          );
-          navigate("/admin/proposals", { replace: true });
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [editingSlug, navigate]);
 
   const handleDelete = async (proposal: ProposalSummary): Promise<void> => {
     const ok = await confirm({
@@ -167,35 +125,13 @@ export function ProposalsPanel() {
     try {
       await proposalsApi.remove(proposal.slug);
       toast.success("Proposal deleted");
-      if (editingSlug === proposal.slug) {
-        closeEditor();
-      }
-      await reload();
+      await mutate();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not delete proposal"
       );
     }
   };
-
-  if (editing) {
-    return (
-      <ProposalEditor
-        onClose={closeEditor}
-        onSaved={async (saved) => {
-          await reload();
-          // A renamed address moves the editor with it, so a reload after
-          // saving does not land on a 404.
-          if (saved.slug !== editingSlug) {
-            navigate(`/admin/proposals/${encodeURIComponent(saved.slug)}`, {
-              replace: true,
-            });
-          }
-        }}
-        proposal={editing}
-      />
-    );
-  }
 
   return (
     <AdminListPage
@@ -281,7 +217,7 @@ export function ProposalsPanel() {
                   <AdminRowAction
                     icon={Edit02Icon}
                     label={`Edit ${proposal.title}`}
-                    onClick={() => openProposal(proposal.slug)}
+                    onClick={() => router.push(proposalHref(proposal.slug))}
                   />
                   <AdminRowAction
                     danger
@@ -291,6 +227,7 @@ export function ProposalsPanel() {
                   />
                 </>
               }
+              href={proposalHref(proposal.slug)}
               key={proposal.id}
               meta={
                 <>
@@ -300,7 +237,6 @@ export function ProposalsPanel() {
                   <AdminMono>/proposal/{proposal.slug}</AdminMono>
                 </>
               }
-              onOpen={() => openProposal(proposal.slug)}
               status={
                 <AdminStatus tone={statusTone(proposal)}>
                   {listStatus(proposal)}

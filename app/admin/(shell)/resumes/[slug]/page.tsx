@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { Resumes } from "../../_panels/panels";
+import { ResumeEdit } from "../../_panels/panels";
 
-export const metadata: Metadata = { title: "Resumes" };
+export const metadata: Metadata = { title: "Resume" };
 
-export default function Page() {
-  return <Resumes />;
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+/** One resume's editor; the list is /admin/resumes. */
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  return <ResumeEdit slug={decodeURIComponent(slug)} />;
 }

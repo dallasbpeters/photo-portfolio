@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { Reviews } from "../../_panels/panels";
+import { ReviewEdit } from "../../_panels/panels";
 
-export const metadata: Metadata = { title: "Reviews" };
+export const metadata: Metadata = { title: "Review" };
 
-export default function Page() {
-  return <Reviews />;
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+/** One review's editor; the list is /admin/reviews. */
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  return <ReviewEdit slug={decodeURIComponent(slug)} />;
 }
