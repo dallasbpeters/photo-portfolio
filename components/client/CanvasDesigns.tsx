@@ -1,4 +1,4 @@
-import { Download, Trash2 } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
@@ -13,10 +13,19 @@ import type { BoardItem } from "../../types";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { OptionSelect } from "../ui/option-select";
+import { Tooltip } from "../ui/tooltip";
 import { withWords } from "./deckWords";
 import { EditableName } from "./EditableName";
 import { canvasLink } from "./makeCanvasDesign";
 import "./Stationery.css";
+import {
+  BrushIcon,
+  CanvasIcon,
+  Pdf01Icon,
+  TextColorIcon,
+  Trash,
+} from "@hugeicons-pro/core-stroke-sharp";
+
 import "./DeckFill.css";
 
 /** A design with its own words, or with a copy's. */
@@ -216,7 +225,7 @@ function PrintDeckButton({
       variant="ghost"
     >
       <span>{printing ? "Making…" : "Print PDF"}</span>
-      <Download aria-hidden size={14} />
+      <HugeiconsIcon icon={Pdf01Icon} />
     </Button>
   );
 }
@@ -237,25 +246,24 @@ function CopyTile({
 }) {
   return (
     <li className="stationery-tile">
-      <button
-        className="client-portal__tile"
-        onClick={() => onOpen({ copy, deck })}
-        type="button"
-      >
+      <Button onClick={() => onOpen({ copy, deck })} type="button">
         <DeckThumb deckId={deck.id} words={copy.words} />
         <span>{copy.name}</span>
-      </button>
+      </Button>
       <div className="stationery-tile__foot">
         <span className="client-portal__note">{note}</span>
-        <Button
-          aria-label={`Delete ${copy.name}`}
-          onClick={() => void onRemove(copy)}
-          size="icon-sm"
-          type="button"
-          variant="ghost"
-        >
-          <Trash2 size={14} />
-        </Button>
+        <Tooltip content="Delete" side="bottom">
+          <Button
+            aria-label={`Delete ${copy.name}`}
+            onClick={() => void onRemove(copy)}
+            size="icon-sm"
+            tone="danger"
+            type="button"
+            variant="ghost"
+          >
+            <HugeiconsIcon icon={Trash} size={14} />
+          </Button>
+        </Tooltip>
       </div>
       <PrintDeckButton deck={deck} words={copy.words} />
     </li>
@@ -375,47 +383,53 @@ function DesignTile({
       <div className="deck-fill__tile-actions">
         <div className="button-group">
           {canDesign ? (
-            <Button
-              onClick={() => onDesign?.(deck)}
-              size="sm"
-              title="Edit the design here, in the frame editor"
-              type="button"
-              variant="ghost"
-            >
-              Design
-            </Button>
+            <Tooltip content="Edit here" side="bottom">
+              <Button
+                onClick={() => onDesign?.(deck)}
+                size="sm"
+                title="Edit the design here, in the frame editor"
+                type="button"
+                variant="ghost"
+              >
+                <HugeiconsIcon icon={BrushIcon} />
+              </Button>
+            </Tooltip>
           ) : null}
           {canDesign && deck.boardId ? (
+            <Tooltip content="Edit on Canvas" side="bottom">
+              <Button
+                onClick={() =>
+                  navigate(canvasLink(deck.boardId as string, deck.frameId))
+                }
+                size="sm"
+                title="Open the canvas this design is on"
+                type="button"
+                variant="ghost"
+              >
+                <HugeiconsIcon icon={CanvasIcon} />
+              </Button>
+            </Tooltip>
+          ) : null}
+          <PrintDeckButton deck={deck} />
+          <Tooltip content="Fill in Design" side="bottom">
             <Button
-              onClick={() =>
-                navigate(canvasLink(deck.boardId as string, deck.frameId))
-              }
+              onClick={() => onOpen({ deck })}
               size="sm"
-              title="Open the canvas this design is on"
               type="button"
               variant="ghost"
             >
-              Canvas
+              <HugeiconsIcon icon={TextColorIcon} size={14} />
             </Button>
-          ) : null}
-          <PrintDeckButton deck={deck} />
-          <Button
-            onClick={() => onOpen({ deck })}
-            size="sm"
-            type="button"
-            variant="ghost"
-          >
-            Fill in
-          </Button>
+          </Tooltip>
           {onRemove ? (
             <Button
               aria-label={`Remove ${deck.name} from the client page`}
               onClick={() => void onRemove(deck)}
               size="icon-sm"
+              tone="danger"
               type="button"
-              variant="ghost"
             >
-              <Trash2 size={14} />
+              <HugeiconsIcon icon={Trash} size={14} />
             </Button>
           ) : null}
         </div>
