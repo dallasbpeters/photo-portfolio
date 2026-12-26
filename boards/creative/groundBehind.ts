@@ -1,5 +1,7 @@
 import type { LogoEntry } from "../../config/brandKit";
+import { frameFillHex } from "../../config/frameFill";
 import { type Ground, kitLogoLinkOf, linkedTo } from "../../config/logoSet";
+import { paintFallback } from "../../config/paletteBinding";
 import type { BoardItem } from "../../types";
 import { isDrawingConfig, isTransparent } from "../drawing/drawing";
 import { luminance } from "../studio/layouts/colorMath";
@@ -8,7 +10,7 @@ import { layersOf } from "./creativeModel";
 /**
  * Light or dark: the colour behind a layer, for a logo set to Auto
  * (config/logoSet.ts). The topmost filled shape under the layer's centre
- * decides, else the artboard, which is white.
+ * decides, else the frame's own colour (config/frameFill.ts), else white.
  */
 
 const HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
@@ -26,20 +28,26 @@ const groundOfShape = (shape: BoardItem): Ground | null => {
   if (!isDrawingConfig(shape.config)) {
     return null;
   }
-  const { fill, fillImage, opacity } = shape.config;
+  const { fill: paint, fillImage, opacity } = shape.config;
+  // A brand colour counts by the colour it saved.
+  const fill = paint ? paintFallback(paint) : paint;
   if (fillImage || isTransparent(fill) || !fill || !HEX.test(fill)) {
     return null;
   }
   if (opacity !== undefined && opacity < 0.5) {
     return null;
   }
-  return luminance(fill.slice(0, 7)) < DARK_BELOW ? "dark" : "light";
+  return groundOfHex(fill);
 };
+
+const groundOfHex = (hex: string): Ground =>
+  luminance(hex.slice(0, 7)) < DARK_BELOW ? "dark" : "light";
 
 /** Layers come bottom first; only those under this one count. */
 export const groundBehind = (
   item: BoardItem,
-  layers: readonly BoardItem[]
+  layers: readonly BoardItem[],
+  frame?: BoardItem | null
 ): Ground => {
   const at = layers.findIndex((layer) => layer.id === item.id);
   const below = at < 0 ? layers : layers.slice(0, at);
@@ -55,7 +63,8 @@ export const groundBehind = (
       return ground;
     }
   }
-  return "light";
+  const fill = frameFillHex(frame);
+  return fill && HEX.test(fill) ? groundOfHex(fill) : "light";
 };
 
 /**
@@ -81,7 +90,7 @@ export const withAutoGrounds = (
     if (!link?.auto || link.kitId !== kitId) {
       continue;
     }
-    const ground = groundBehind(layer, layers);
+    const ground = groundBehind(layer, layers, frame);
     if (ground !== link.ground) {
       moved.set(layer.id, ground);
     }

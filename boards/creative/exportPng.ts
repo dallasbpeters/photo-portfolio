@@ -14,7 +14,7 @@ import {
 } from "./browserWindow";
 import type { Box } from "./creativeModel";
 import { drawRich } from "./drawRich";
-import { exportLayers } from "./exportLayers";
+import { exportFrameFill, exportLayers } from "./exportLayers";
 import { drawCover, drawShape, drawTinted } from "./exportPaint";
 import { anchorFractions, anchorOf, fitOf, tintOf } from "./imageAnchor";
 import { imageRadius, layerRadius } from "./imageRadius";
@@ -476,8 +476,10 @@ export const renderCreative = async (
   if (!ctx) {
     throw new Error("This browser can't draw the export");
   }
-  if (background) {
-    ctx.fillStyle = background;
+  // The colour asked for, else the frame's own (config/frameFill.ts).
+  const ground = background ?? exportFrameFill(frame);
+  if (ground) {
+    ctx.fillStyle = ground;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
   // Pictures first, all at once, so the layers can then be drawn in order.

@@ -1,3 +1,4 @@
+import { cleanFrameFill } from "../../config/frameFill.js";
 import { cleanPageDesign } from "../../config/pageDesign.js";
 import { isSocialPreviewId } from "../../config/socialPreview.js";
 import { parseStudioRecipe } from "./layerConfig.js";
@@ -27,7 +28,9 @@ export const parseFrameConfig = (
   raw: unknown
 ): Record<string, unknown> | null => {
   const source = (raw ?? {}) as {
+    cardSide?: unknown;
     designed?: unknown;
+    fill?: unknown;
     pageDesign?: unknown;
     guides?: unknown;
     renderKey?: unknown;
@@ -43,6 +46,15 @@ export const parseFrameConfig = (
   }
   if (source.designed === true) {
     config.designed = true;
+  }
+  // A business card's side, marked on the canvas (FrameCardSide.tsx).
+  if (source.cardSide === "front" || source.cardSide === "back") {
+    config.cardSide = source.cardSide;
+  }
+  // Its own background colour (config/frameFill.ts).
+  const fill = cleanFrameFill(source.fill);
+  if (fill) {
+    config.fill = fill;
   }
   // The flattened picture of a designed frame and the fingerprint it was
   // drawn at (boards/io/frameRender.ts): what a run hands a wired model.

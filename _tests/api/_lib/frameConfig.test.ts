@@ -54,3 +54,14 @@ describe("a frame's Studio settings", () => {
     expect(parseFrameConfig({ studio: { tool: "Bad!" } })).toBeNull();
   });
 });
+
+it("keeps a frame's own colour and a card's side", () => {
+  expect(parseFrameConfig({ cardSide: "back", fill: "#123456" })).toEqual({
+    cardSide: "back",
+    fill: "#123456",
+  });
+  expect(parseFrameConfig({ fill: "var(--kit-ink, #0a0a0a)" })).toEqual({
+    fill: "var(--kit-ink, #0a0a0a)",
+  });
+  expect(parseFrameConfig({ cardSide: "top", fill: "red; x" })).toBeNull();
+});

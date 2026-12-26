@@ -9,6 +9,9 @@ import { cropMarksSvg, printHtml } from "../../../boards/creative/printHtml";
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../../types";
 
+const COLOURED_BLEED = /#bleed\{[^}]*background:#0b3d2e/;
+const WHITE_BLEED = /#bleed\{[^}]*background:#fff/;
+
 const frame = {
   ...BLANK_ITEM,
   body: "Print · Poster · 18×24 · 5400×7200",
@@ -158,6 +161,24 @@ describe("print export", () => {
     expect(html).toContain("width:840px");
     expect(html).toContain("height:1080px");
     expect(html).toContain('stroke="#000"');
+  });
+
+  it("fills the trim and the bleed with the frame's own colour", async () => {
+    const coloured = { ...frame, config: { fill: "#0b3d2e" } } as BoardItem;
+    const html = await printHtml(coloured, [], () => null, {
+      bleedIn: 0.125,
+      heightIn: 24,
+      marksIn: 0,
+      widthIn: 18,
+    });
+    expect(html).toMatch(COLOURED_BLEED);
+    const plain = await printHtml(frame, [], () => null, {
+      bleedIn: 0.125,
+      heightIn: 24,
+      marksIn: 0,
+      widthIn: 18,
+    });
+    expect(plain).toMatch(WHITE_BLEED);
   });
 
   it("draws crop marks only when there is a margin for them", () => {

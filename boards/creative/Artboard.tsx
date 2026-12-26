@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { frameFillOf } from "../../config/frameFill";
 import { stackHolding } from "../../config/stackLayout";
 import type { BoardItem } from "../../types";
 import { sizedByHand } from "../stack/stackCommands";
@@ -409,6 +410,8 @@ export function Artboard({
             onPointerUp={end}
             ref={boardRef}
             style={{
+              // Its own background colour (config/frameFill.ts).
+              background: frameFillOf(frame) ?? undefined,
               height: frame.height,
               transform: `scale(${scale})`,
               width: frame.width,

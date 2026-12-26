@@ -11,7 +11,7 @@ import { fillImageOf } from "../drawing/shapePaint";
 import { currentImageUrl } from "../itemOutput";
 import { richHtml } from "../richText/richHtml";
 import type { Box } from "./creativeModel";
-import { exportLayers } from "./exportLayers";
+import { exportFrameFill, exportLayers } from "./exportLayers";
 import { escapeHtml, px, styleOf } from "./htmlBits";
 import {
   type Fit,
@@ -94,6 +94,8 @@ export const imageHtml = (
     : `<img alt="" src="${escapeHtml(src)}" style="${styleOf({ ...place, "border-radius": radius > 0 ? px(radius) : null, "object-fit": fit, "object-position": position })}">`;
 
 export interface AdPage {
+  /** The frame's own colour (config/frameFill.ts); white without one. */
+  background?: string | null;
   body: string[];
   clickUrl: string;
   fontCss: string;
@@ -140,7 +142,7 @@ ${page.fontLinks.map((href) => `<link rel="stylesheet" href="${escapeHtml(href)}
 <style>
 ${page.fontCss}
 html,body{margin:0;padding:0${page.mode === "page" ? ";overflow-x:hidden" : ""}}
-#ad{position:relative;width:${page.width}px;height:${page.height}px;overflow:hidden;background:#fff;-webkit-font-smoothing:antialiased${page.mode === "page" ? ";margin:0 auto;transform-origin:0 0" : ""}}
+#ad{position:relative;width:${page.width}px;height:${page.height}px;overflow:hidden;background:${escapeHtml(page.background ?? "#fff")};-webkit-font-smoothing:antialiased${page.mode === "page" ? ";margin:0 auto;transform-origin:0 0" : ""}}
 #ad *{box-sizing:border-box;margin:0}
 #click{position:absolute;inset:0;z-index:1;display:block}
 </style>
@@ -388,6 +390,7 @@ export const exportHtml5 = async (
     .filter((markup): markup is string => markup !== null);
 
   const html = adHtml({
+    background: exportFrameFill(frame),
     body,
     clickUrl,
     fontCss,

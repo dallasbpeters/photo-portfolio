@@ -5,7 +5,6 @@ import { isVisitorText, withVisitorText } from "../../config/visitorText";
 import { portfolioService } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
-import { isDrawingConfig } from "../drawing/drawing";
 import { requestHistory } from "../hooks/historyRequest";
 import { isSvgUrl } from "../io/affinity";
 import { onSvgEdit } from "../io/svgEditEvents";
@@ -22,9 +21,10 @@ import { ContextBar } from "./ContextBar";
 import { CreativeRail } from "./CreativeRail";
 import { useComponentScreen } from "./components/componentScreen";
 import { useComponents } from "./components/useComponents";
-import { layersOf, newImage, newShape } from "./creativeModel";
+import { layersOf, newImage } from "./creativeModel";
 import { EditorOverlays } from "./EditorOverlays";
 import { ExportMenu } from "./ExportMenu";
+import { backgroundColorOf, withBackground } from "./frameBackground";
 import { frameSizeOf, frameStudioProps, useFrameStudio } from "./frameStudio";
 import { groundBehind } from "./groundBehind";
 import { useLayerMenu } from "./LayerMenu";
@@ -113,12 +113,6 @@ const backgroundOf = (
     ? bottom
     : null;
 };
-
-/** The background's fill colour, or transparent when there is none. */
-const backgroundFillOf = (background: BoardItem | null): string =>
-  background && isDrawingConfig(background.config)
-    ? (background.config.fill ?? "#00000000")
-    : "#00000000";
 
 /** Opens the SVG editor on a layer that shows an SVG; none for any other. */
 const svgEditorFor = (layer: BoardItem): (() => void) | undefined => {
@@ -294,30 +288,9 @@ export function CreativeEditor({
   }
 
   const name = frame.body?.trim() || "Untitled frame";
-  const setBackground = (fill: string) => {
-    if (background && isDrawingConfig(background.config)) {
-      patch(background.id, {
-        config: { ...background.config, fill } as unknown as Record<
-          string,
-          unknown
-        >,
-      });
-      return;
-    }
-    const rect = newShape(frame, items, "rect", fill);
-    const lowest = Math.min(...layers.map((l) => l.z), rect.z);
-    onChange([
-      ...items,
-      {
-        ...rect,
-        height: frame.height,
-        width: frame.width,
-        x: frame.x,
-        y: frame.y,
-        z: lowest - 1,
-      },
-    ]);
-  };
+  // The Background colour is the frame's own (frameBackground.ts).
+  const setBackground = (fill: string) =>
+    cmd.write(withBackground(latestItems.current, frame, background, fill));
 
   return (
     <div
@@ -412,7 +385,7 @@ export function CreativeEditor({
 
       <CreativeRail
         background={background}
-        backgroundFill={backgroundFillOf(background)}
+        backgroundFill={backgroundColorOf(frame, background)}
         brandPanel={
           <>
             <LogoSection onPlace={placeImage} />
@@ -461,7 +434,7 @@ export function CreativeEditor({
         {chosen.length <= 1 && selected ? (
           <ContextBar
             frame={frame}
-            groundBehind={groundBehind(selected, layers)}
+            groundBehind={groundBehind(selected, layers, frame)}
             item={selected}
             onDelete={() => cmd.removeMany([selected.id])}
             onDuplicate={() => cmd.copyMany([selected])}

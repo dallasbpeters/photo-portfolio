@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { nodeRoleOf } from "../config/componentNodes";
+import { frameFillOf } from "../config/frameFill";
 import type { BoardItem } from "../types";
 import { instanceOf } from "./components/model";
 import { componentById } from "./components/store";
@@ -89,6 +90,9 @@ export function FrameBody({
   const { downloadFor, linkFor, open: openFrame } = useFrameActions();
   const download = readOnly ? (downloadFor?.(item.id) ?? null) : null;
   const rowStyle = frameRowStyle(chromeScale);
+  // Its own background colour, when it has one (config/frameFill.ts).
+  const fill = frameFillOf(item);
+  const surface = fill ? { background: fill } : undefined;
   const href = linkFor?.(item.id) ?? null;
 
   /*
@@ -128,7 +132,7 @@ export function FrameBody({
    */
   if (readOnly && openFrame) {
     return (
-      <div className="frame-body">
+      <div className="frame-body" style={surface}>
         <div className="frame-body__row" style={rowStyle}>
           <button
             className="frame-body__name frame-body__name--open"
@@ -156,7 +160,7 @@ export function FrameBody({
   }
 
   return (
-    <div className="frame-body">
+    <div className="frame-body" style={surface}>
       <div className="frame-body__row" style={rowStyle}>
         <input
           aria-label="Frame name"

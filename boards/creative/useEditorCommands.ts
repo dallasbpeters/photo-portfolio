@@ -424,5 +424,7 @@ export const useEditorCommands = ({
     text,
     toBoard,
     vector,
+    /** A whole new board, as every command writes it (Auto logos follow). */
+    write,
   };
 };

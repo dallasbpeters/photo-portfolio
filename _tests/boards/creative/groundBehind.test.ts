@@ -114,3 +114,22 @@ describe("Auto logos follow the ground", () => {
     expect(withAutoGrounds(items, "f", "k1", logos)).toBe(items);
   });
 });
+
+describe("the frame's own colour behind a layer", () => {
+  it("decides when no shape is under the layer", () => {
+    const l = logoLayer({});
+    const dark = { ...frame, config: { fill: "#101820" } };
+    expect(groundBehind(l, [l], dark)).toBe("dark");
+    const token = { ...frame, config: { fill: "var(--kit-ink, #0a0a0a)" } };
+    expect(groundBehind(l, [l], token)).toBe("dark");
+    expect(
+      groundBehind(l, [l], { ...frame, config: { fill: "#fafafa" } })
+    ).toBe("light");
+  });
+
+  it("is under any shape behind the layer", () => {
+    const l = logoLayer({});
+    const dark = { ...frame, config: { fill: "#101820" } };
+    expect(groundBehind(l, [shape("bg", "#ffffff", 0), l], dark)).toBe("light");
+  });
+});
