@@ -160,7 +160,9 @@
           "framer/audience-grid",
           "framer/hbo-max-video-player",
           "framer/video-player",
-          "framer/video-section"
+          "framer/video-section",
+          "framer/step-progress",
+          "framer/hero-4"
         ]
       }
     ]

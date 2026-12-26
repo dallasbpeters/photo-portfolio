@@ -44,7 +44,8 @@
     "animated-gradient": ["AnimatedGradient.tsx"],
     "tab": ["Pretext/Tab.tsx"],
     "simple-video": ["Video_Content/SimpleVideo.tsx"],
-    "simple-video-overrides": ["Video_Content/SimpleVideoOverrides.tsx"]
+    "simple-video-overrides": ["Video_Content/SimpleVideoOverrides.tsx"],
+    "step-progress": ["StepProgress.tsx"]
   },
   "canvas": {
     "banner": "iaH7mE7WZ",
@@ -104,7 +105,8 @@
     "audience-grid": "ZlVT9PopG",
     "hbo-max-video-player": "zzCDvmp5V",
     "video-player": "uiuOkgKiz",
-    "video-section": "t1XMI8dQT"
+    "video-section": "t1XMI8dQT",
+    "hero-4": "HHfSsEuot"
   },
   "canvasSkip": {
     "WTZsjXgkP": "Features",
