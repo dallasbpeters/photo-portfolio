@@ -13,7 +13,7 @@
   min-width: 0;
 }
 
-.logo-card__body {
+.logo-card [data-slot="card-content"] {
   display: grid;
   gap: calc(var(--spacing) * 3);
   padding: calc(var(--spacing) * 4);
@@ -47,7 +47,7 @@
 }
 
 /* Where the brand uses it on the left, what to do with it on the right. */
-.logo-card__footer {
+.logo-card [data-slot="card-footer"] {
   flex-wrap: wrap;
   justify-content: space-between;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
