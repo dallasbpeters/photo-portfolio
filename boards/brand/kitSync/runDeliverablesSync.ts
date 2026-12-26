@@ -237,6 +237,15 @@ const importLocalPdfs = async (
     if (!PDF.test(file.name)) {
       continue;
     }
+    // A file the sync wrote is never a new design, even when its bytes
+    // changed on disk (Proton Drive rewrites files). Imported, it became a
+    // canvas of its own and was never written again, so it kept a stale
+    // print without its text. One imported that way is let go here, and the
+    // export writes it fresh.
+    if (record.exports[file.name]) {
+      delete record.imports[file.name];
+      continue;
+    }
     const imported = record.imports[file.name];
     if (imported?.sha === file.sha) {
       continue;
@@ -251,9 +260,6 @@ const importLocalPdfs = async (
       lines.push(
         `Renamed ${oldName} to ${file.name}; kept its existing canvas design`
       );
-      continue;
-    }
-    if (record.exports[file.name]?.sha === file.sha) {
       continue;
     }
     const renamedExport = Object.entries(record.exports).find(
@@ -332,7 +338,9 @@ export const uniqueName = (
 ): string => {
   const name = `${base}.${extension}`;
   const owner = record.exports[name]?.source;
-  return owner && owner !== source
+  // A PDF dropped in the folder is the client's: never written over.
+  const theirs = !owner && Boolean(record.imports[name]);
+  return (owner && owner !== source) || theirs
     ? `${base}-${itemId.slice(0, 8)}.${extension}`
     : name;
 };
@@ -399,11 +407,10 @@ const exportOne = async (
       Object.values(record.exports).find(
         (entry) => entry.source === exportSource
       );
-    const existing = localByName.get(name);
-    if (existing && (!previous || existing.sha !== previous.sha)) {
-      return {};
-    }
-    if (previous?.sha === nextSha) {
+    // The canvas is the source: a file of ours that changed on disk is
+    // written again, not left stale (the name is never a client's file).
+    const onDisk = localByName.get(name)?.sha;
+    if (previous?.sha === nextSha && onDisk === previous.sha) {
       if (record.exports[name] === previous) {
         const printed =
           previous.printed ||
@@ -475,18 +482,20 @@ const exportStationery = async (
         }))
       );
       const { blob, heightIn, widthIn } = await sidesVectorPdf(sides);
-      const name = `${safeName(item.kind)}-${safeName(item.name)}.pdf`;
-      const nextSha = await shaOf(blob);
       const exportSource = `stationery:${item.id}`;
+      const name = uniqueName(
+        `${safeName(item.kind)}-${safeName(item.name)}`,
+        "pdf",
+        exportSource,
+        item.id,
+        record
+      );
+      const nextSha = await shaOf(blob);
       const previous =
         record.exports[name] ??
         Object.values(record.exports).find(
           (entry) => entry.source === exportSource
         );
-      const existing = localByName.get(name);
-      if (existing && (!previous || existing.sha !== previous.sha)) {
-        continue;
-      }
       const printFile = {
         bleedIn: 0,
         blob,
@@ -496,7 +505,8 @@ const exportStationery = async (
         source: exportSource,
         widthIn,
       };
-      if (previous?.sha === nextSha) {
+      const onDisk = localByName.get(name)?.sha;
+      if (previous?.sha === nextSha && onDisk === previous.sha) {
         if (record.exports[name] === previous && !previous.printed) {
           previous.printed = await keepPrintFile(kit.id, printFile);
         }

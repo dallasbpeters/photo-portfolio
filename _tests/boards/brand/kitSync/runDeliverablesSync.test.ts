@@ -268,3 +268,53 @@ it("gives a second frame of the same name its own file", async () => {
     "Card-Back.pdf"
   );
 });
+
+it("writes its own file again when the drive changed its bytes, and never imports it", async () => {
+  // Proton Drive rewrote a card the sync made. The older sync took it for
+  // a new PDF from the client, made a canvas of it, and never wrote it
+  // again: the folder kept a stale print without its text.
+  state.deliverables = [
+    { boardId: "cards", itemId: "f1", label: "Business card" },
+  ];
+  const name = "Business card-Front.pdf";
+  let manifest: unknown = {
+    exports: { [name]: { sha: "made-sha", source: "cards:f1" } },
+    imports: { [name]: { boardId: "wrong-canvas", sha: "drive-sha" } },
+  };
+  const written: string[] = [];
+  const sync = {
+    parts: {
+      list: () =>
+        Promise.resolve({ files: [{ name, sha: "drive-sha" }], manifest }),
+      read: () => Promise.resolve(btoa("%PDF-1.4")),
+      saveManifest: (_folder: string, _part: string, record: unknown) => {
+        manifest = structuredClone(record);
+        return Promise.resolve();
+      },
+      write: (_folder: string, _part: string, file: string) => {
+        written.push(file);
+        return Promise.resolve("fresh-sha");
+      },
+    },
+  } as unknown as KitSyncBridge;
+  await runDeliverablesSync(sync, kit);
+  expect(state.imported).toEqual([]);
+  expect(written).toEqual([name]);
+  expect(manifest).toMatchObject({
+    exports: { [name]: { sha: "fresh-sha" } },
+    imports: {},
+  });
+});
+
+it("never writes over a PDF the client dropped in the folder", async () => {
+  const { uniqueName } = await import(
+    "../../../../boards/brand/kitSync/runDeliverablesSync"
+  );
+  const record = {
+    exports: {},
+    imports: { "Card-Front.pdf": { boardId: "b", sha: "s" } },
+  } as never;
+  expect(uniqueName("Card-Front", "pdf", "b:one", "abcdef123456", record)).toBe(
+    "Card-Front-abcdef12.pdf"
+  );
+});
