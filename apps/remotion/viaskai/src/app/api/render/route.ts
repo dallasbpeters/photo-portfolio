@@ -13,7 +13,7 @@ import {
 } from "./helpers";
 import { restoreSnapshot } from "./restore-snapshot";
 import {
-  remotionAuthOrigin,
+  authFetch,
   remotionSessionToken,
 } from "../../../lib/remotionSession";
 
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   if (!token) {
     return Response.json({ error: "Sign in to render videos" }, { status: 401 });
   }
-  const session = await fetch(`${remotionAuthOrigin()}/api/auth/me`, {
+  const session = await authFetch("/api/auth/me", {
     cache: "no-store",
     headers: { Authorization: `Bearer ${token}` },
   });

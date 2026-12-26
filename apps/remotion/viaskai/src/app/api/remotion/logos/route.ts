@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fitLogo } from "../../../../remotion/MyComp/film/scripts/fitLogo.mjs";
-import { remotionAuthOrigin } from "../../../../lib/remotionSession";
+import { authFetch } from "../../../../lib/remotionSession";
 
 interface KitLogo {
   id?: unknown;
@@ -40,10 +40,9 @@ const responseOf = (logos: KitLogo[]) =>
 
 export async function GET() {
   try {
-    const response = await fetch(
-      `${remotionAuthOrigin()}/api/brand-kits?guide=viaskai`,
-      { next: { revalidate: 60 } }
-    );
+    const response = await authFetch("/api/brand-kits?guide=viaskai", {
+      next: { revalidate: 60 },
+    });
     if (!response.ok) {
       return NextResponse.json(
         { error: "Could not load logos from the brand kit" },

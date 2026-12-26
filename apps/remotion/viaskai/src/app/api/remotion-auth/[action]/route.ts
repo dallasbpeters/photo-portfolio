@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { remotionAuthOrigin } from "../../../../lib/remotionSession";
+import {
+  authFetch,
+  remotionAuthOrigin,
+} from "../../../../lib/remotionSession";
 
 const paths: Record<string, string> = {
   admin: "/api/auth/login",
@@ -27,7 +30,7 @@ export async function POST(
     headers.set("Cookie", cookie);
   }
 
-  const upstream = await fetch(`${remotionAuthOrigin()}${path}`, {
+  const upstream = await authFetch(path, {
     body: await request.text(),
     cache: "no-store",
     headers,

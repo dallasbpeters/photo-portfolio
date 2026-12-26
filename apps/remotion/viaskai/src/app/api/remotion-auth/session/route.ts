@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import {
+  authFetch,
   REMOTION_SESSION_COOKIE,
-  remotionAuthOrigin,
   remotionSessionToken,
 } from "../../../../lib/remotionSession";
 
 const userFor = async (token: string) => {
-  const response = await fetch(`${remotionAuthOrigin()}/api/auth/me`, {
+  const response = await authFetch("/api/auth/me", {
     cache: "no-store",
     headers: { Authorization: `Bearer ${token}` },
   });
