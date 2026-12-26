@@ -88,6 +88,11 @@ export const deliverablesOf = (
     label: "Cards and letterheads",
     note: "Business cards, letterheads and envelopes, ready to print.",
   },
+  {
+    id: "print",
+    label: "Print",
+    note: "Send print files to your own printer account.",
+  },
   ...(hasMade(kit)
     ? [
         {

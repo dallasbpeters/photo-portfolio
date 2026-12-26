@@ -3,6 +3,7 @@ import { DeliverableKindPage } from "../../../../../_routes/clientArea";
 
 const TITLES: Record<string, string> = {
   made: "Flyers, posters and more",
+  print: "Print",
   slides: "Slides",
   social: "Social",
   stationery: "Cards and letterheads",

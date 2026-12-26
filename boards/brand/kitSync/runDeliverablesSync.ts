@@ -17,6 +17,10 @@ import {
   clientBrandsApi,
 } from "../../../services/clientBrandsApi";
 import { boardsApi } from "../../../services/portfolioService";
+import {
+  type PrintFileUpload,
+  publishPrintFile,
+} from "../../../services/printOrdersApi";
 import { readPostBoard } from "../../../services/socialPostService";
 import type { Board, BoardItem } from "../../../types";
 import { exportPrintPdf } from "../../creative/exportPrint";
@@ -36,9 +40,13 @@ export interface DeliverableRecord {
   canvasBoardId?: string;
   /**
    * `design` fingerprints what the file was made from, so an unchanged
-   * frame is not printed again on every pass.
+   * frame is not printed again on every pass. `printed` marks a file
+   * also kept online as the deliverable's print file (printOrdersApi).
    */
-  exports: Record<string, { design?: string; sha: string; source: string }>;
+  exports: Record<
+    string,
+    { design?: string; printed?: boolean; sha: string; source: string }
+  >;
   imports: Record<string, { boardId: string; sha: string }>;
 }
 
@@ -154,11 +162,20 @@ const allSources = (
 const itemFor = (board: Board, itemId: string): BoardItem | undefined =>
   board.items?.find((item) => item.id === itemId);
 
+/** A deliverable cut to size: bleed, marks, and a print file to order. */
+const isPrintable = (item: BoardItem, label: string): boolean =>
+  item.kind === "frame" &&
+  (PRINTABLE.test(label) || PRINT_SIZE.test(item.body ?? ""));
+
 const exportItem = async (
   item: BoardItem,
   board: Board,
   label: string
-): Promise<{ blob: Blob; extension: string }> => {
+): Promise<{
+  blob: Blob;
+  extension: string;
+  print?: Omit<PrintFileUpload, "blob" | "name" | "source">;
+}> => {
   if (item.kind === "frame") {
     const frame = { ...item, body: `${label} · ${item.body ?? "Canvas"}` };
     const layers = layersFor({ frame: item, items: board.items ?? [] });
@@ -166,13 +183,21 @@ const exportItem = async (
     // shapes stay vector (guidePdf drew the whole page as one JPEG). Left
     // in RGB: Ghostscript's CMYK pass turns every gradient into a picture,
     // and print services take RGB and convert it themselves.
-    const cut = PRINTABLE.test(label) || PRINT_SIZE.test(item.body ?? "");
-    const { blob } = await exportPrintPdf(frame, layers, null, {
+    const cut = isPrintable(item, label);
+    const { blob, spec } = await exportPrintPdf(frame, layers, null, {
       bleed: cut,
       cmyk: false,
       marks: cut,
     });
-    return { blob, extension: "pdf" };
+    // Only print deliverables become print files a client can order.
+    const print = cut
+      ? {
+          bleedIn: spec.bleedIn,
+          heightIn: spec.heightIn,
+          widthIn: spec.widthIn,
+        }
+      : undefined;
+    return { blob, extension: "pdf", print };
   }
   const url = imageOf(item);
   if (!url) {
@@ -312,8 +337,27 @@ export const uniqueName = (
     : name;
 };
 
+/**
+ * The print PDF kept online too, as the deliverable's print file, so the
+ * client can send it to their printer (docs/plans/print-orders.md). A
+ * failure here does not fail the sync: the file on the Mac is written.
+ */
+const keepPrintFile = async (
+  kitId: string,
+  file: PrintFileUpload
+): Promise<boolean> => {
+  try {
+    await publishPrintFile(kitId, file);
+    return true;
+  } catch {
+    // Tried again on the next pass: the record is not marked printed.
+    return false;
+  }
+};
+
 const exportOne = async (
   sync: KitSyncBridge,
+  kitId: string,
   folder: string,
   source: LocalDeliverable,
   item: BoardItem,
@@ -333,10 +377,15 @@ const exportOne = async (
     const same = Object.entries(record.exports).find(
       ([, entry]) => entry.source === exportSource && entry.design === design
     );
-    if (same && localByName.get(same[0])?.sha === same[1].sha) {
+    const owed = isPrintable(item, source.label) && !same?.[1].printed;
+    if (same && localByName.get(same[0])?.sha === same[1].sha && !owed) {
       return {};
     }
-    const { blob, extension } = await exportItem(item, board, source.label);
+    const { blob, extension, print } = await exportItem(
+      item,
+      board,
+      source.label
+    );
     const name = uniqueName(
       `${safeName(source.label)}-${safeName(item.body || item.id).slice(0, 48)}`,
       extension,
@@ -356,19 +405,44 @@ const exportOne = async (
     }
     if (previous?.sha === nextSha) {
       if (record.exports[name] === previous) {
-        record.exports[name] = { ...previous, design };
+        const printed =
+          previous.printed ||
+          (print
+            ? await keepPrintFile(kitId, {
+                ...print,
+                blob,
+                design,
+                name,
+                source: exportSource,
+              })
+            : false);
+        record.exports[name] = { ...previous, design, printed };
       }
       return {};
     }
     const base64 = await base64Of(blob);
     const writtenSha = await parts.write(folder, PART, name, base64);
+    localByName.set(name, { name, sha: writtenSha, size: blob.size });
+    const printed = print
+      ? await keepPrintFile(kitId, {
+          ...print,
+          blob,
+          design,
+          name,
+          source: exportSource,
+        })
+      : false;
     record.exports[name] = {
       design,
+      printed,
       sha: writtenSha,
       source: exportSource,
     };
-    localByName.set(name, { name, sha: writtenSha, size: blob.size });
-    return { line: `Synced ${source.label} to ${folder}/Deliverables` };
+    return {
+      line: `Synced ${source.label} to ${folder}/Deliverables${
+        printed ? ", and as a print file" : ""
+      }`,
+    };
   } catch (error) {
     return { failed: `${source.label} (${reasonOf(error)})` };
   }
@@ -400,7 +474,7 @@ const exportStationery = async (
           svg: await sideSvg(kit, side, item.sides[side] ?? {}),
         }))
       );
-      const blob = await sidesVectorPdf(sides);
+      const { blob, heightIn, widthIn } = await sidesVectorPdf(sides);
       const name = `${safeName(item.kind)}-${safeName(item.name)}.pdf`;
       const nextSha = await shaOf(blob);
       const exportSource = `stationery:${item.id}`;
@@ -413,7 +487,19 @@ const exportStationery = async (
       if (existing && (!previous || existing.sha !== previous.sha)) {
         continue;
       }
+      const printFile = {
+        bleedIn: 0,
+        blob,
+        heightIn,
+        name,
+        pages: sides.length,
+        source: exportSource,
+        widthIn,
+      };
       if (previous?.sha === nextSha) {
+        if (record.exports[name] === previous && !previous.printed) {
+          previous.printed = await keepPrintFile(kit.id, printFile);
+        }
         continue;
       }
       const writtenSha = await parts.write(
@@ -422,12 +508,18 @@ const exportStationery = async (
         name,
         await base64Of(blob)
       );
+      localByName.set(name, { name, sha: writtenSha, size: blob.size });
+      const printed = await keepPrintFile(kit.id, printFile);
       record.exports[name] = {
+        printed,
         sha: writtenSha,
         source: exportSource,
       };
-      localByName.set(name, { name, sha: writtenSha, size: blob.size });
-      lines.push(`Synced ${item.name} to ${folder}/Deliverables`);
+      lines.push(
+        `Synced ${item.name} to ${folder}/Deliverables${
+          printed ? ", and as a print file" : ""
+        }`
+      );
     } catch (error) {
       failed.push(`${item.name} (${reasonOf(error)})`);
     }
@@ -473,6 +565,7 @@ const exportDeliverables = async (
       // biome-ignore lint/performance/noAwaitInLoops: keep one artwork at a time to bound PDF memory
       const result = await exportOne(
         sync,
+        kit.id,
         folder,
         source,
         item,

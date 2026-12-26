@@ -12,6 +12,7 @@ import { BrandFiles } from "../BrandFiles";
 import { BrandSection } from "../BrandSection";
 import { clientHref, legacyClientHref } from "../clientSections";
 import { MadeSection } from "../MadeSection";
+import { PrintSection } from "../PrintSection";
 import {
   type ClientBrand,
   slidesOf,
@@ -308,6 +309,9 @@ export function DeliverableKindPage({ kind }: { kind: string }) {
             ) : null}
             {kind === "made" ? (
               <MadeSection key={kit.id} kit={kit} own={own} />
+            ) : null}
+            {kind === "print" ? (
+              <PrintSection key={brand.id} kitId={brand.id} />
             ) : null}
             {kind === "stationery" ? (
               <StationerySection

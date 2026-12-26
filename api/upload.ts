@@ -21,6 +21,10 @@ export const typesFor = (pathname: string): string[] => {
   if (pathname.startsWith("print-jobs/")) {
     return ["text/plain"];
   }
+  // A deliverable's print-ready PDF, for the client's printer (printOrders.ts).
+  if (pathname.startsWith("print-files/")) {
+    return ["application/pdf"];
+  }
   if (pathname.startsWith("brand-fonts/")) {
     return [...FONT_UPLOAD_TYPES];
   }

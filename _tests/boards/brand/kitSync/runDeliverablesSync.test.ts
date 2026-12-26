@@ -13,6 +13,8 @@ const state = vi.hoisted(() => ({
   frameBody: "Front",
   imported: [] as (string | undefined)[],
   printed: 0,
+  published: [] as string[],
+  publishFails: false,
 }));
 
 vi.mock("../../../../components/client/makeCanvasDesign", () => ({
@@ -54,7 +56,19 @@ vi.mock("../../../../services/socialPostService", () => ({
 vi.mock("../../../../boards/creative/exportPrint", () => ({
   exportPrintPdf: () => {
     state.printed += 1;
-    return Promise.resolve({ blob: new Blob([`pdf ${state.printed}`]) });
+    return Promise.resolve({
+      blob: new Blob([`pdf ${state.printed}`]),
+      spec: { bleedIn: 0.125, heightIn: 2, widthIn: 3.5 },
+    });
+  },
+}));
+vi.mock("../../../../services/printOrdersApi", () => ({
+  publishPrintFile: (_kitId: string, file: { name: string }) => {
+    if (state.publishFails) {
+      return Promise.reject(new Error("offline"));
+    }
+    state.published.push(file.name);
+    return Promise.resolve();
   },
 }));
 vi.mock("../../../../services/clientBrandsApi", () => ({
@@ -94,6 +108,8 @@ beforeEach(() => {
   state.frameBody = "Front";
   state.printed = 0;
   state.imported = [];
+  state.published = [];
+  state.publishFails = false;
 });
 
 it("starts a new canvas when the folder's canvas was deleted", async () => {
@@ -160,6 +176,26 @@ it("prints a card once, and again only after it changes", async () => {
   state.frameBody = "Front, new phone number";
   await runDeliverablesSync(sync, kit);
   expect(state.printed).toBe(2);
+  // Each new print PDF is kept as the card's print file, once.
+  expect(state.published).toEqual([
+    "Business card-Front.pdf",
+    "Business card-Front, new phone number.pdf",
+  ]);
+});
+
+it("keeps the print file on a later pass when it could not the first time", async () => {
+  state.deliverables = [
+    { boardId: "cards", itemId: "f1", label: "Business card" },
+  ];
+  const sync = livingFolder();
+  state.publishFails = true;
+  await runDeliverablesSync(sync, kit);
+  expect(state.published).toEqual([]);
+  state.publishFails = false;
+  await runDeliverablesSync(sync, kit);
+  expect(state.published).toEqual(["Business card-Front.pdf"]);
+  await runDeliverablesSync(sync, kit);
+  expect(state.published).toHaveLength(1);
 });
 
 it("prints a card again when it was printed before the printer was fixed", async () => {

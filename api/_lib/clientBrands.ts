@@ -45,6 +45,7 @@ import {
 import { designMdOf } from "./mcpBrandTools.js";
 import { getDb, schema } from "./orm.js";
 import { parseJsonBody } from "./parseBody.js";
+import { isPrintAction, printAction } from "./printOrders.js";
 import { boardForKit, clientKitOf } from "./publicGuide.js";
 import { readBoard } from "./socialClient.js";
 import { packsOfBoards } from "./socialPacks.js";
@@ -693,6 +694,14 @@ export const clientBrandRequest = async (
   req: VercelRequest
 ): Promise<Answer | null> => {
   try {
+    // Print files and orders (printOrders.ts).
+    const body = req.method === "POST" ? parseJsonBody(req.body) : null;
+    if (body && isPrintAction(body)) {
+      const db = getDb();
+      return await printAction(sqlOf, user, body, (kitId) =>
+        mayOpen(db, user, kitId)
+      );
+    }
     return await answerFor(sqlOf, user, req);
   } catch (err) {
     if (isMissingTable(err)) {

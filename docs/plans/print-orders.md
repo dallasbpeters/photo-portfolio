@@ -1,61 +1,52 @@
 # Print orders from the client area
 
-Status: plan, not started (2026-12-26).
+Status: first version built (2026-12-26). Needs the database patch
+`db/patches/082_print_orders.sql` before it works.
 
-## Goal
+## Decision
 
-A client sends a deliverable (business card, letterhead, flyer, poster) to
-an online printer from the client area. They either connect their own
-printer account, or pick a printer the studio has connected.
+An add-on for convenience. The client uses their own printer account and
+pays the printer. The studio only provides the print files. No studio
+account, no markup, no invoices for prints.
 
-## What exists
+## How it works
 
-- Print-ready PDFs: `exportPrintPdf` (boards/creative/exportPrint.ts) on the
-  print server (`api/boards/print-pdf.ts`). Vector, with trim, bleed and
-  crop marks. Admin only: it runs a browser over HTML the caller wrote.
-- The Mac kit sync writes those PDFs to the kit's Deliverables folder.
-- Sealed secrets: `api/_lib/sealed.ts` (AES-256-GCM), used for browser
-  node logins. Fit for a client's printer API key.
+1. **Print files.** The Mac kit sync makes each print deliverable's PDF
+   (cards, letterheads, flyers, posters, "Print ·" sizes, stationery). It
+   writes it to the kit's Deliverables folder, as before, and now also
+   uploads it to Blob (`print-files/<kit>/…`) and saves it in `print_files`
+   (`publishPrintFile`, services/printOrdersApi.ts). A file that fails to
+   upload is tried again on the next pass (`printed` in the sync record).
+   - Clients never reach the print server: it takes caller HTML, so it
+     stays admin only.
+2. **Printer account.** In the client area, Deliverables → Print, the client
+   pastes their printer API key. The server checks it with the printer, then
+   seals it (api/_lib/sealed.ts) in `printer_accounts`. Only the last four
+   characters come back. A "Test mode" box marks a sandbox key.
+3. **Order.** The client enters the printer's product code. The server
+   reads the product (its print areas, such as front and back, and its
+   options). The client picks a print file for each area, the options, the
+   copies, the address and shipping, gets a price, and places the order.
+   - The server sends only the brand's own print files (by id, never a URL
+     from the browser), with an idempotency key.
+   - Orders are kept in `print_orders`. Open orders are checked with the
+     printer when the list loads (5 at a time).
+4. **Printers** are in `config/printers.ts`. Prodigi first (v4 API,
+   api/_lib/prodigi.ts).
 
-## Design
+## Code
 
-1. **Print file per deliverable.** The PDF the order sends is made by the
-   studio side (the sync, or an admin "Make print file" action) and stored
-   in Blob as the deliverable's print file, with its size and a fingerprint
-   of the design. Clients never reach the print server. A client sees
-   "Print file out of date" when the design changed since it was made.
-   - Why: the print server takes caller HTML; opening it to clients is a
-     server-side request risk.
-2. **Printers** (`config/printers.ts`): one entry per service, with its
-   products mapped from our sizes (UK card 85×55, A4, A5, A6, DL, US card,
-   Letter, posters) to the service's product codes (SKUs).
-   - Prodigi first: v4 API, sandbox, one request creates and submits an
-     order, assets go by public URL.
-   - Gelato second.
-3. **Accounts** (`printer_accounts` table): per client brand, the service,
-   who pays ("own" = the client's API key, sealed; "studio" = the studio's
-   key from Doppler), and the shipping address.
-4. **Order flow** in the client area, on a deliverable tile:
-   Print → pick printer (connected ones) → product and paper → amount →
-   address → price quote from the service → Place order.
-   - Orders saved (`print_orders`): service, order id, status, cost.
-   - Status from the service's webhook, or a check when the page opens.
-5. **Studio account orders** are billed to the client: each one adds a
-   line to a draft invoice (the invoices feature already exists).
+- Server: api/_lib/printOrders.ts (actions `portal.print*`, routed from
+  api/_lib/clientBrands.ts, so no new Vercel function), api/_lib/prodigi.ts.
+- Client: components/client/PrintSection.tsx, services/printOrdersApi.ts.
+- Upload type: `print-files/` takes PDFs only (api/upload.ts).
 
-## Open questions (the user decides)
+## Not done yet
 
-- Studio account orders: invoice at cost, or with a markup?
-- Does the client approve the proof, or the studio, before an order goes?
-- Which Prodigi products to offer first. Check the SKUs and their asset
-  rules (PDF or image, sizes, bleed) with `GET /v4.0/products/{sku}` in the
-  sandbox, with the studio's API key.
-
-## Steps
-
-1. Print file per deliverable (Blob, fingerprint, "out of date").
-2. `config/printers.ts` with Prodigi products; sandbox check of each SKU.
-3. Accounts: table, sealed keys, connect screen in the client area.
-4. Quote and order, sandbox first; order list with status.
-5. Studio-account billing to draft invoices.
-6. Gelato.
+- Check real Prodigi stationery products with a sandbox key: which product
+  codes, print area names, and whether they take a PDF at our size with
+  bleed. The v4 docs list no stationery codes.
+- Prodigi's status callback (webhook). The list checks status instead.
+- Gelato, or another printer.
+- An old card's print file is made on the next sync pass after this
+  change, one time.

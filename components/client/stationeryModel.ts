@@ -320,15 +320,17 @@ export const sidePng = async (svg: string, side: string): Promise<Blob> => {
  */
 export const sidesVectorPdf = async (
   sides: { side: string; svg: string }[]
-): Promise<Blob> => {
+): Promise<{ blob: Blob; heightIn: number; widthIn: number }> => {
   const { h, w } = SIDES[sides[0]?.side ?? ""] ?? { h: 600, w: 1050 };
+  const size = { heightIn: h / DPI, widthIn: w / DPI };
   const { exportSvgPagesPdf } = await import(
     "../../boards/creative/exportPrint"
   );
-  return await exportSvgPagesPdf(
+  const blob = await exportSvgPagesPdf(
     sides.map(({ svg }) => svg),
-    { heightIn: h / DPI, widthIn: w / DPI }
+    size
   );
+  return { blob, ...size };
 };
 
 /** The sides as one PDF, a page each, at the size they print. */
