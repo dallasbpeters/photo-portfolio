@@ -1,6 +1,7 @@
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useSWRConfig } from "swr";
 import type { BrandKit } from "../../services/brandKitService";
+import type { DesignKind } from "./FrameDesignScreen";
 
 /** The frame editor is large: fetched when a design is first opened. */
 const FrameDesignScreen = lazy(() =>
@@ -10,6 +11,8 @@ const FrameDesignScreen = lazy(() =>
 export interface DesignTarget {
   boardId: string;
   frameId?: string | null;
+  /** A card or letterhead: a missing frame is never swapped for another kind. */
+  kind?: DesignKind;
 }
 
 /**
@@ -36,6 +39,7 @@ export const useDesignScreen = (
         <FrameDesignScreen
           boardId={target.boardId}
           frameId={target.frameId}
+          kind={target.kind}
           kit={kit}
           onClose={() => setTarget(null)}
           onSaved={() => saved(target)}

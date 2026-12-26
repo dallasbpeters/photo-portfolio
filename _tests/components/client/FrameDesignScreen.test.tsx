@@ -96,6 +96,30 @@ describe("frameToOpen", () => {
     const later: BoardItem = { ...frame, id: "later", y: 900 };
     expect(frameToOpen([later, frame, box], null)).toBe("card");
   });
+
+  it("never stands in another kind of design for a deleted frame", () => {
+    // A letterhead whose frame was deleted, on a board of social posts.
+    const cover = {
+      ...frame,
+      height: 1005,
+      id: "facebook-cover",
+      width: 1920,
+    } as BoardItem;
+    const letter = {
+      ...frame,
+      height: 3300,
+      id: "letter",
+      width: 2550,
+      y: 2000,
+    } as BoardItem;
+    expect(frameToOpen([cover, letter], "deleted", "letterhead")).toBe(
+      "letter"
+    );
+    expect(frameToOpen([cover], "deleted", "letterhead")).toBeNull();
+    expect(frameToOpen([cover], "deleted", "card")).toBeNull();
+    const card = { ...cover, height: 651, id: "uk-card", width: 1004 };
+    expect(frameToOpen([cover, card], "deleted", "card")).toBe("uk-card");
+  });
 });
 
 describe("FrameDesignScreen", () => {

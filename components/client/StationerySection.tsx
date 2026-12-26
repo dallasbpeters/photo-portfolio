@@ -327,7 +327,11 @@ export function StationerySection({
             designer
               ? (deck) =>
                   deck.boardId &&
-                  design.open({ boardId: deck.boardId, frameId: deck.frameId })
+                  design.open({
+                    boardId: deck.boardId,
+                    frameId: deck.frameId,
+                    kind: deck.kind === "letterhead" ? "letterhead" : "card",
+                  })
               : undefined
           }
           onOpen={setFilling}

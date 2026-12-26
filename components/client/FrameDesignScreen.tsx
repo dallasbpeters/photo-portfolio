@@ -31,20 +31,54 @@ import "./FrameDesignScreen.css";
 
 const SAVE_AFTER_MS = 1000;
 
+export type DesignKind = "card" | "letterhead";
+
+/** A page's long side over its short side, for each kind of design. */
+const SHAPE: Record<DesignKind, { max: number; min: number; tall?: true }> = {
+  // US business card 1.61 (3.5 × 2.17 too), UK 85 × 55 mm 1.55. A 1920 ×
+  // 1005 Facebook cover (1.91) is not a card.
+  card: { max: 1.8, min: 1.45 },
+  // US Letter 1.29, A4 1.41: always taller than wide.
+  letterhead: { max: 1.5, min: 1.2, tall: true },
+};
+
+/** Whether a frame is shaped like this kind of design. */
+export const fitsKind = (frame: BoardItem, kind: DesignKind): boolean => {
+  const { height, width } = frame;
+  if (!(width && height)) {
+    return false;
+  }
+  const shape = SHAPE[kind];
+  const ratio = Math.max(width, height) / Math.min(width, height);
+  return (
+    ratio >= shape.min && ratio <= shape.max && (!shape.tall || height > width)
+  );
+};
+
 /**
  * The frame to open: the one asked for, else the first the design's tile
  * shows (deckFrames: reading order, a card's front first). Not the first
  * frame stored on the board: a design with no frame of its own sits on a
  * board of many, and that one can be another design altogether.
+ *
+ * With `kind`, a stand-in must be shaped like that design: a letterhead
+ * whose frame was deleted opened a Facebook cover from the same board.
+ * None fits: null, and the screen says the design's frame is gone.
  */
 export const frameToOpen = (
   items: BoardItem[],
-  frameId: string | null | undefined
-): string | null =>
-  (frameId && items.some((i) => i.id === frameId && i.kind === "frame")
-    ? frameId
-    : (deckFrames(items)[0] ?? items.find((i) => i.kind === "frame"))?.id) ??
-  null;
+  frameId: string | null | undefined,
+  kind?: DesignKind
+): string | null => {
+  if (frameId && items.some((i) => i.id === frameId && i.kind === "frame")) {
+    return frameId;
+  }
+  const frames = [
+    ...deckFrames(items),
+    ...items.filter((i) => i.kind === "frame"),
+  ];
+  return (kind ? frames.find((f) => fitsKind(f, kind)) : frames[0])?.id ?? null;
+};
 
 /**
  * A business card's two sides, front first, when the frame opened is one
@@ -95,6 +129,8 @@ function CardSideSwitch({
 interface FrameDesignScreenProps {
   boardId: string;
   frameId?: string | null;
+  /** The kind of design: a missing frame is never swapped for another kind. */
+  kind?: DesignKind;
   /** The brand the design is for: its colors, type and logos in the editor. */
   kit: BrandKit;
   onClose: () => void;
@@ -105,6 +141,7 @@ interface FrameDesignScreenProps {
 function Screen({
   boardId,
   frameId,
+  kind,
   kit,
   onClose,
   onSaved,
@@ -178,9 +215,20 @@ function Screen({
     }
   }, [failed, onClose]);
 
-  const open = frameToOpen(items, picked ?? frameId);
+  const open = frameToOpen(items, picked ?? frameId, kind);
   const sides = cardSidesOf(items, open);
-  if (failed) {
+  // The design's frame was deleted from its canvas, and no other frame
+  // there is its shape: said, never swapped for another design.
+  const lost = Boolean(board) && !open;
+  useEffect(() => {
+    if (lost) {
+      toast.error(
+        "This design's frame was deleted from its canvas. Make the design again, or link it to a frame on the canvas."
+      );
+      onClose();
+    }
+  }, [lost, onClose]);
+  if (failed || lost) {
     return null;
   }
   if (!(board && open)) {
