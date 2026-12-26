@@ -386,7 +386,7 @@ function DesignTile({
             <Tooltip content="Edit here" side="bottom">
               <Button
                 onClick={() => onDesign?.(deck)}
-                size="sm"
+                size="icon"
                 title="Edit the design here, in the frame editor"
                 type="button"
                 variant="ghost"
@@ -401,7 +401,7 @@ function DesignTile({
                 onClick={() =>
                   navigate(canvasLink(deck.boardId as string, deck.frameId))
                 }
-                size="sm"
+                size="icon"
                 title="Open the canvas this design is on"
                 type="button"
                 variant="ghost"
@@ -414,7 +414,7 @@ function DesignTile({
           <Tooltip content="Fill in Design" side="bottom">
             <Button
               onClick={() => onOpen({ deck })}
-              size="sm"
+              size="icon"
               type="button"
               variant="ghost"
             >
@@ -425,7 +425,7 @@ function DesignTile({
             <Button
               aria-label={`Remove ${deck.name} from the client page`}
               onClick={() => void onRemove(deck)}
-              size="icon-sm"
+              size="icon"
               tone="danger"
               type="button"
             >

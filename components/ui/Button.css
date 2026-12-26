@@ -112,6 +112,9 @@
 [data-slot="button"] svg {
   flex-shrink: 0;
   pointer-events: none;
+  path {
+    stroke-color: inherit;
+  }
 }
 
 [data-slot="button"] svg:not([class*="size-"]) {
@@ -293,6 +296,7 @@
 
 /* Danger + Default */
 [data-slot="button"][data-tone="danger"][data-variant="default"] {
+  --site-button-secondary-color: var(--btn-danger-solid-f);
   color: var(--btn-danger-solid-fg);
   background-color: var(--btn-danger-solid-bg);
 }
