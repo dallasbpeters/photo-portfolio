@@ -23,6 +23,7 @@ export function TileActions({ children }: { children: ReactNode }) {
  */
 export function TileAction({
   busy = false,
+  danger = false,
   disabled = false,
   download,
   icon,
@@ -30,6 +31,8 @@ export function TileAction({
   onClick,
 }: {
   busy?: boolean;
+  /** Takes something away: shown in the danger colour. */
+  danger?: boolean;
   disabled?: boolean;
   /** The file to save; the button is then a download link. */
   download?: string;
@@ -45,6 +48,7 @@ export function TileAction({
         disabled={disabled || busy}
         onClick={onClick}
         size="sm"
+        tone={danger ? "danger" : "default"}
         type={download ? undefined : "button"}
         variant="ghost"
         {...(download

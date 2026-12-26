@@ -215,6 +215,7 @@ export function MadeSection({
               {own ? null : (
                 <TileAction
                   busy={removing === deliverableKey(one)}
+                  danger
                   icon={Trash}
                   label={`Remove ${one.label} from client area`}
                   onClick={() =>
@@ -404,6 +405,7 @@ export function MadeTiles({
             {own ? null : (
               <TileAction
                 busy={removing === deliverableKey(one)}
+                danger
                 icon={Trash}
                 label={`Remove ${one.label} from client area`}
                 onClick={() => void remove(one.boardId, one.itemId, one.label)}
