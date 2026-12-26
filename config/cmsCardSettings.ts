@@ -3,8 +3,8 @@ import type { CmsValue } from "./cmsModel.ts";
 import {
   CONCEPT_STYLE_KEYS,
   type ConceptStyleKey,
-  type ReviewConceptElement,
-} from "./reviewConcept.ts";
+} from "./conceptStyleKeys.ts";
+import type { ReviewConceptElement } from "./reviewConcept.ts";
 
 /**
  * Every setting of a card a CMS field can fill, beyond its words, pictures
