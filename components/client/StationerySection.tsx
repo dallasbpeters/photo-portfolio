@@ -18,7 +18,12 @@ import {
 } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
-import { CanvasDesignTiles, type Opened, useCopies } from "./CanvasDesigns";
+import {
+  CanvasDesignTiles,
+  CardSides,
+  type Opened,
+  useCopies,
+} from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
 import { DeliverableComments } from "./DeliverableComments";
 import { MadeTiles } from "./MadeSection";
@@ -405,12 +410,17 @@ function TileItems({
   );
 }
 
+/** A letterhead's page, or a card's front with its back shown on hover. */
 function Thumb({ item, kit }: { item: Stationery; kit: BrandKit }) {
+  const [front = "", back] = STATIONERY_SIDES[item.kind];
   return (
-    <StationerySide
-      item={item}
-      kit={kit}
-      side={STATIONERY_SIDES[item.kind][0] ?? ""}
+    <CardSides
+      back={
+        item.kind === "card" && back ? (
+          <StationerySide item={item} kit={kit} side={back} />
+        ) : undefined
+      }
+      front={<StationerySide item={item} kit={kit} side={front} />}
     />
   );
 }

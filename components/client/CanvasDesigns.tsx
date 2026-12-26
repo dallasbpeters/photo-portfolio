@@ -1,11 +1,12 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { useNavigate } from "@/lib/nextRouterCompat";
 import { rememberComponents } from "../../boards/components/store";
 import { cardSideOf, deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
+import type { Slide } from "../../boards/present/slides";
 import { saveBlob } from "../../boards/studio/render";
 import type { ClientDeck, DeckCopy } from "../../config/clientBrand";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
@@ -39,30 +40,71 @@ export interface Opened {
 export const useCopies = (kitId: string) =>
   useSWR(["client-copies", kitId], () => clientBrandsApi.copies(kitId));
 
-/** A design's first slide or side, small, with a copy's words when given. */
+/**
+ * A card's two sides as one tile: the front shows, and the back slides in
+ * over it while the tile is hovered or focused (DeckFill.css). Without a back
+ * it is only the front.
+ */
+export function CardSides({
+  back,
+  front,
+}: {
+  back?: ReactNode;
+  front: ReactNode;
+}) {
+  if (!back) {
+    return <>{front}</>;
+  }
+  return (
+    <span className="card-sides">
+      {front}
+      <span aria-hidden="true" className="card-sides__back">
+        {back}
+      </span>
+    </span>
+  );
+}
+
+const SlideThumb = ({ slide }: { slide: Slide | undefined }) =>
+  slide?.kind === "frame" ? (
+    <span
+      className="deck-fill__thumb"
+      style={{ aspectRatio: `${slide.frame.width} / ${slide.frame.height}` }}
+    >
+      <FrameSlide frame={slide.frame} layers={slide.layers} />
+    </span>
+  ) : (
+    <span className="stationery-tile__sheet" />
+  );
+
+/**
+ * A design's first slide or side, small, with a copy's words when given. A
+ * card (`card`) whose design holds its back too shows it on hover.
+ */
 export function DeckThumb({
+  card = false,
   deckId,
   words,
 }: {
+  card?: boolean;
   deckId: string;
   words?: Record<string, string>;
 }) {
   const { data } = useSWR(["client-deck", deckId], () =>
     clientBrandsApi.deck(deckId)
   );
-  const first = useMemo(
-    () => deckSlides(withWords(data?.items ?? [], words ?? {}))[0],
+  const frames = useMemo(
+    () =>
+      deckSlides(withWords(data?.items ?? [], words ?? {})).filter(
+        (slide) => slide.kind === "frame"
+      ),
     [data, words]
   );
-  return first?.kind === "frame" ? (
-    <span
-      className="deck-fill__thumb"
-      style={{ aspectRatio: `${first.frame.width} / ${first.frame.height}` }}
-    >
-      <FrameSlide frame={first.frame} layers={first.layers} />
-    </span>
-  ) : (
-    <span className="stationery-tile__sheet" />
+  return (
+    <CardSides
+      back={card && frames[1] ? <SlideThumb slide={frames[1]} /> : undefined}
+      front={<SlideThumb slide={frames[0]} />}
+    />
   );
 }
 
@@ -248,7 +290,11 @@ function CopyTile({
   return (
     <li className="stationery-tile">
       <Button onClick={() => onOpen({ copy, deck })} type="button">
-        <DeckThumb deckId={deck.id} words={copy.words} />
+        <DeckThumb
+          card={deck.kind === "card"}
+          deckId={deck.id}
+          words={copy.words}
+        />
         <span>{copy.name}</span>
       </Button>
       <div className="stationery-tile__foot">
@@ -360,18 +406,12 @@ function DesignTile({
         type="button"
       >
         {pairedBack ? (
-          <span className="deck-fill__paired-thumbs">
-            <span className="deck-fill__paired-side">
-              <DeckThumb deckId={deck.id} />
-              <span>Front</span>
-            </span>
-            <span className="deck-fill__paired-side">
-              <DeckThumb deckId={pairedBack.id} />
-              <span>Back</span>
-            </span>
-          </span>
+          <CardSides
+            back={<DeckThumb deckId={pairedBack.id} />}
+            front={<DeckThumb deckId={deck.id} />}
+          />
         ) : (
-          <DeckThumb deckId={deck.id} />
+          <DeckThumb card={deck.kind === "card"} deckId={deck.id} />
         )}
       </button>
       <EditableName
