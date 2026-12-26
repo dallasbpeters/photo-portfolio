@@ -7,6 +7,7 @@ import {
 import type { BoardItem } from "../../types";
 import { printHtml } from "./printHtml";
 import { pdfFrom, sheetPayload } from "./printTransport";
+import { withTextGhosts } from "./textGhosts";
 
 /**
  * A print-ready PDF of a frame, fully vector, with bleed
@@ -55,7 +56,13 @@ export const printSpecFor = (frame: BoardItem): PrintSpec => {
 export const exportPrintPdf = async (
   frame: BoardItem,
   layers: BoardItem[],
-  textElementFor: (id: string) => HTMLElement | null,
+  /**
+   * The editor's live text, for each text layer's font and size. Null away
+   * from the editor (the Mac sync, the client area): the text is laid out
+   * off screen instead, the way a PNG export does. Without either, every
+   * text layer was left out of the PDF.
+   */
+  textElementFor: ((id: string) => HTMLElement | null) | null,
   options: PrintOptions
 ): Promise<{ blob: Blob; spec: PrintSpec }> => {
   const spec = printSpecFor(frame);
@@ -65,7 +72,11 @@ export const exportPrintPdf = async (
     marksIn: options.marks ? MARKS_IN : 0,
     widthIn: spec.widthIn,
   };
-  const html = await printHtml(frame, layers, textElementFor, layout);
+  const html = textElementFor
+    ? await printHtml(frame, layers, textElementFor, layout)
+    : await withTextGhosts(layers, (ghostFor) =>
+        printHtml(frame, layers, ghostFor, layout)
+      );
   const res = await fetch(`${apiBase()}/api/boards/print-pdf`, {
     body: JSON.stringify({
       ...layout,

@@ -131,7 +131,7 @@ const printFramePdf = async (
   layers: BoardItem[]
 ): Promise<Blob> => {
   const { exportPrintPdf } = await import("../../boards/creative/exportPrint");
-  const { blob } = await exportPrintPdf(frame, layers, () => null, {
+  const { blob } = await exportPrintPdf(frame, layers, null, {
     bleed: true,
     cmyk: true,
     marks: true,

@@ -149,7 +149,7 @@ const exportItem = async (
     const frame = { ...item, body: `${label} · ${item.body ?? "Canvas"}` };
     const layers = layersFor({ frame: item, items: board.items ?? [] });
     if (PRINTABLE.test(label)) {
-      const { blob } = await exportPrintPdf(frame, layers, () => null, {
+      const { blob } = await exportPrintPdf(frame, layers, null, {
         bleed: true,
         cmyk: true,
         marks: true,

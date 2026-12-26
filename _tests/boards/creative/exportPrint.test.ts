@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bleedBox } from "../../../boards/creative/exportPng";
-import { printSpecFor } from "../../../boards/creative/exportPrint";
+import {
+  exportPrintPdf,
+  printSpecFor,
+} from "../../../boards/creative/exportPrint";
 import { cropMarksSvg, printHtml } from "../../../boards/creative/printHtml";
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../../types";
@@ -140,5 +143,51 @@ describe("print export", () => {
     expect(
       cropMarksSvg({ bleedIn: 0.125, heightIn: 1, marksIn: 0, widthIn: 1 })
     ).toBe("");
+  });
+});
+
+describe("printing away from the editor", () => {
+  it("keeps the text when there is no editor to measure it (the Mac sync)", async () => {
+    const card = {
+      ...frame,
+      body: "Business card · Front",
+      height: 120,
+      width: 210,
+    };
+    const name = {
+      ...BLANK_ITEM,
+      body: "Vin Gokhale",
+      height: 20,
+      id: "name",
+      kind: "text",
+      width: 120,
+      x: 10,
+      y: 10,
+      z: 2,
+    } as BoardItem;
+    let sent = "";
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation((_url, init) => {
+        sent = String(init?.body ?? "");
+        return Promise.resolve(new Response("stop here", { status: 500 }));
+      });
+    try {
+      await expect(
+        exportPrintPdf(
+          card,
+          [rect("bg", 0, 0, 210, 120, "#222222"), name],
+          null,
+          {
+            bleed: true,
+            cmyk: false,
+            marks: true,
+          }
+        )
+      ).rejects.toThrow();
+      expect(sent).toContain("Vin Gokhale");
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });
