@@ -27,7 +27,10 @@ export interface PrintPreset {
   w: number;
 }
 
-/** Common photo and poster sizes, portrait; the panel swaps for landscape. */
+/**
+ * Common photo and poster sizes, then UK paper, portrait; the panel swaps
+ * for landscape.
+ */
 export const PRINT_PRESETS: PrintPreset[] = [
   { h: 6, label: "4×6", w: 4 },
   { h: 7, label: "5×7", w: 5 },
@@ -41,6 +44,13 @@ export const PRINT_PRESETS: PrintPreset[] = [
   { h: 24, label: "18×24", w: 18 },
   { h: 30, label: "20×30", w: 20 },
   { h: 36, label: "24×36", w: 24 },
+  // UK and European paper, in inches to two places (mm ÷ 25.4).
+  { h: 3.35, label: "UK card", w: 2.17 },
+  { h: 5.83, label: "A6", w: 4.13 },
+  { h: 8.27, label: "DL", w: 3.9 },
+  { h: 8.27, label: "A5", w: 5.83 },
+  { h: 11.69, label: "A4", w: 8.27 },
+  { h: 16.54, label: "A3", w: 11.69 },
 ];
 
 export const DPI_CHOICES = [300, 240, 150, 72] as const;
