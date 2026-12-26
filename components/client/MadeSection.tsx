@@ -1,3 +1,8 @@
+import {
+  BrushIcon,
+  TextColorIcon,
+  Trash,
+} from "@hugeicons-pro/core-stroke-sharp";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
@@ -21,7 +26,6 @@ import { brandKitsApi } from "../../services/brandKitService";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { fetchGuidePart } from "../../services/guideReader";
 import { boardsApi, readPageError } from "../../services/portfolioService";
-import { Button } from "../ui/button";
 import { PageLoader } from "../ui/PageLoader";
 import { useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
@@ -29,6 +33,7 @@ import { DeliverableComments } from "./DeliverableComments";
 import { DeliverableDownload } from "./DeliverableDownload";
 import { EditableName } from "./EditableName";
 import { renameDeliverable } from "./renameDeliverable";
+import { TileAction, TileActions } from "./TileActions";
 import { useDesignScreen } from "./useDesignScreen";
 
 const LETTERHEAD = /letter\s*head/i;
@@ -185,46 +190,39 @@ export function MadeSection({
               name={deliverableName(one)}
               onRename={(name) => rename(one, name)}
             />
-            {own ? (
-              <Button
-                disabled={opening === deliverableKey(one)}
-                onClick={() => void fill(one)}
-                size="xs"
-                type="button"
-              >
-                {opening === deliverableKey(one) ? "Opening…" : "Fill in"}
-              </Button>
-            ) : null}
-            {own ? null : (
-              <Button
-                aria-label={`Design ${one.label}`}
-                onClick={() =>
-                  design.open({
-                    boardId: one.boardId,
-                    frameId: one.item.kind === "frame" ? one.itemId : null,
-                  })
-                }
-                size="xs"
-                type="button"
-              >
-                Design
-              </Button>
-            )}
-            <DeliverableDownload one={one} />
-            {own ? null : (
-              <Button
-                aria-label={`Remove ${one.label} from client area`}
-                disabled={removing === deliverableKey(one)}
-                onClick={() => void remove(one.boardId, one.itemId, one.label)}
-                size="xs"
-                type="button"
-                variant="ghost"
-              >
-                {removing === deliverableKey(one)
-                  ? "Removing…"
-                  : "Remove from client area"}
-              </Button>
-            )}
+            <TileActions>
+              {own ? (
+                <TileAction
+                  busy={opening === deliverableKey(one)}
+                  icon={TextColorIcon}
+                  label={`Fill in ${one.label}`}
+                  onClick={() => void fill(one)}
+                />
+              ) : null}
+              {own ? null : (
+                <TileAction
+                  icon={BrushIcon}
+                  label={`Design ${one.label}`}
+                  onClick={() =>
+                    design.open({
+                      boardId: one.boardId,
+                      frameId: one.item.kind === "frame" ? one.itemId : null,
+                    })
+                  }
+                />
+              )}
+              <DeliverableDownload one={one} />
+              {own ? null : (
+                <TileAction
+                  busy={removing === deliverableKey(one)}
+                  icon={Trash}
+                  label={`Remove ${one.label} from client area`}
+                  onClick={() =>
+                    void remove(one.boardId, one.itemId, one.label)
+                  }
+                />
+              )}
+            </TileActions>
             <DeliverableComments
               anchor={deliverableKey(one)}
               canReply={!own}
@@ -379,48 +377,39 @@ export function MadeTiles({
               />
             </span>
           </div>
-          {own ? null : (
-            <Button
-              aria-label={`Design ${one.label}`}
-              onClick={() =>
-                design.open({
-                  boardId: one.boardId,
-                  frameId: one.item.kind === "frame" ? one.itemId : null,
-                })
-              }
-              size="xs"
-              type="button"
-            >
-              Design
-            </Button>
-          )}
-          {own && one.item.kind === "frame" ? (
-            <Button
-              disabled={opening === deliverableKey(one)}
-              onClick={() => void fill(one)}
-              size="xs"
-              type="button"
-            >
-              {opening === deliverableKey(one) ? "Opening…" : "Fill in"}
-            </Button>
-          ) : null}
-          {isStationeryDeliverable(one) ? null : (
-            <DeliverableDownload one={one} />
-          )}
-          {own ? null : (
-            <Button
-              aria-label={`Remove ${one.label} from client area`}
-              disabled={removing === deliverableKey(one)}
-              onClick={() => void remove(one.boardId, one.itemId, one.label)}
-              size="xs"
-              type="button"
-              variant="ghost"
-            >
-              {removing === deliverableKey(one)
-                ? "Removing…"
-                : "Remove from client area"}
-            </Button>
-          )}
+          <TileActions>
+            {own && one.item.kind === "frame" ? (
+              <TileAction
+                busy={opening === deliverableKey(one)}
+                icon={TextColorIcon}
+                label={`Fill in ${one.label}`}
+                onClick={() => void fill(one)}
+              />
+            ) : null}
+            {own ? null : (
+              <TileAction
+                icon={BrushIcon}
+                label={`Design ${one.label}`}
+                onClick={() =>
+                  design.open({
+                    boardId: one.boardId,
+                    frameId: one.item.kind === "frame" ? one.itemId : null,
+                  })
+                }
+              />
+            )}
+            {isStationeryDeliverable(one) ? null : (
+              <DeliverableDownload one={one} />
+            )}
+            {own ? null : (
+              <TileAction
+                busy={removing === deliverableKey(one)}
+                icon={Trash}
+                label={`Remove ${one.label} from client area`}
+                onClick={() => void remove(one.boardId, one.itemId, one.label)}
+              />
+            )}
+          </TileActions>
           <DeliverableComments
             anchor={deliverableKey(one)}
             canReply={!own}

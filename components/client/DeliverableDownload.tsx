@@ -1,17 +1,23 @@
-import { Download } from "lucide-react";
+import {
+  Download04Icon,
+  Pdf01Icon,
+  Png01Icon,
+} from "@hugeicons-pro/core-stroke-sharp";
 import { useState } from "react";
 import { toast } from "sonner";
 import { saveBlob } from "../../boards/studio/render";
 import { imageOf } from "../../boards/tools/itemContext";
 import type { Live } from "../brandGuide/GuideDeliverables";
 import { downloadHref } from "./downloadHref";
+import { TileAction } from "./TileActions";
 
 const NOT_FILE = /[^\w.-]+/g;
 
 /**
  * A deliverable's files for a client to keep. A frame is drawn fresh from
  * its board: a PDF at its real size (a print file at its paper size), or a
- * sharp PNG. A picture is its own file.
+ * sharp PNG. A picture is its own file. Icon buttons, for a tile's row
+ * (TileActions).
  */
 export function DeliverableDownload({ one }: { one: Live }) {
   const [busy, setBusy] = useState<"pdf" | "png" | null>(null);
@@ -20,12 +26,11 @@ export function DeliverableDownload({ one }: { one: Live }) {
   if (one.item.kind !== "frame") {
     const src = imageOf(one.item);
     return src ? (
-      <div className="client-made__files">
-        <a className="client-area__file" download href={downloadHref(src)}>
-          <span>Download</span>
-          <Download aria-hidden size={14} />
-        </a>
-      </div>
+      <TileAction
+        download={downloadHref(src)}
+        icon={Download04Icon}
+        label={`Download ${one.label}`}
+      />
     ) : null;
   }
 
@@ -49,19 +54,21 @@ export function DeliverableDownload({ one }: { one: Live }) {
   };
 
   return (
-    <div className="client-made__files">
-      {(["pdf", "png"] as const).map((kind) => (
-        <button
-          className="client-area__file client-made__file"
-          disabled={busy !== null}
-          key={kind}
-          onClick={() => void make(kind)}
-          type="button"
-        >
-          <span>{busy === kind ? "Making…" : kind.toUpperCase()}</span>
-          <Download aria-hidden size={14} />
-        </button>
-      ))}
-    </div>
+    <>
+      <TileAction
+        busy={busy === "pdf"}
+        disabled={busy !== null}
+        icon={Pdf01Icon}
+        label="Download a PDF"
+        onClick={() => void make("pdf")}
+      />
+      <TileAction
+        busy={busy === "png"}
+        disabled={busy !== null}
+        icon={Png01Icon}
+        label="Download a PNG"
+        onClick={() => void make("png")}
+      />
+    </>
   );
 }

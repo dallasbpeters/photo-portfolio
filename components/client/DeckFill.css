@@ -75,7 +75,8 @@
 
 .deck-fill__tile-actions .button-group {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   place-content: start stretch;
   width: 100%;
   background-image: linear-gradient(
@@ -88,4 +89,21 @@
 
 .deck-fill__tile-actions .client-portal__note button {
   width: 100%;
+}
+
+/* A tile action at work (TileActions.tsx): its icon turns. */
+.tile-action__busy {
+  animation: tile-action-spin 900ms linear infinite;
+}
+
+@keyframes tile-action-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-action__busy {
+    animation: none;
+  }
 }
