@@ -226,6 +226,27 @@ export const brandKitsApi = {
     return (await res.json()) as BrandKit & { versions: BrandKitVersion[] };
   },
 
+  /**
+   * A logo a site scan found, kept as our own file: inline SVG markup, or the
+   * address of an image the site serves. Resolves to its new address.
+   */
+  /**
+   * A logo updated in place: every copy of its old address, in every kit,
+   * page, board, review and proposal, becomes the new one.
+   */
+  /** Makes the logos already placed follow the kit's chosen logo. */
+  linkLogos: async (kitId: string): Promise<number> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits`, {
+      body: JSON.stringify({ action: "linkLogos", kitId }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Couldn't link the logos"));
+    }
+    return ((await res.json()) as { linked: number }).linked;
+  },
+
   list: async (): Promise<BrandKit[]> => {
     const res = await fetch(`${apiBase()}/api/brand-kits`, {
       headers: jsonHeaders(),
@@ -289,15 +310,6 @@ export const brandKitsApi = {
     }
     return (await res.json()) as BrandKit;
   },
-
-  /**
-   * A logo a site scan found, kept as our own file: inline SVG markup, or the
-   * address of an image the site serves. Resolves to its new address.
-   */
-  /**
-   * A logo updated in place: every copy of its old address, in every kit,
-   * page, board, review and proposal, becomes the new one.
-   */
   replaceLogo: async (
     from: string,
     to: string

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { toast } from "sonner";
 import type { BrandKitDoc, LogoEntry } from "../../config/brandKit";
 import {
@@ -6,6 +7,7 @@ import {
   logoFor,
   toggleChosen,
 } from "../../config/logoSet";
+import { brandKitsApi } from "../../services/brandKitService";
 import { Button } from "../ui/button";
 import "./BrandKitChosenLogo.css";
 
@@ -52,6 +54,43 @@ export function ChosenLogos({ logos }: { logos: readonly LogoEntry[] }) {
         );
       })}
     </fieldset>
+  );
+}
+
+/**
+ * Makes the logos already placed on boards, cards and slides follow the
+ * choice. Once per kit; logos placed from the Brand panel are linked anyway.
+ */
+export function LinkPlacedLogos({ kitId }: { kitId: string }) {
+  const [busy, setBusy] = useState(false);
+  const link = async () => {
+    setBusy(true);
+    try {
+      const linked = await brandKitsApi.linkLogos(kitId);
+      toast.success(
+        linked === 0
+          ? "No unlinked copies of the chosen logos were found."
+          : `Linked ${linked} placed logo${linked === 1 ? "" : "s"}. They now change when you choose another.`
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't link the logos");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="chosen-logos__link">
+      <Button
+        disabled={busy}
+        onClick={() => void link()}
+        size="sm"
+        title="Copies of the chosen logos already on boards will follow the choice from now on"
+        type="button"
+        variant="outline"
+      >
+        {busy ? "Linking…" : "Link placed logos"}
+      </Button>
+    </div>
   );
 }
 

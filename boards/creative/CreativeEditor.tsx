@@ -524,7 +524,10 @@ export function CreativeEditor({
           onClose={() => setShowBrand(false)}
           onInsert={(image) =>
             void aspectOf(image.imageUrl).then((aspect) =>
-              cmd.add(newImage(frame, items, image.imageUrl, aspect))
+              cmd.add({
+                ...newImage(frame, items, image.imageUrl, aspect),
+                ...(image.config ? { config: image.config } : {}),
+              })
             )
           }
         />

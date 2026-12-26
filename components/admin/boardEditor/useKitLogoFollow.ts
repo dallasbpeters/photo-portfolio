@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { LogoEntry } from "../../../config/brandKit";
 import { changedLogos, withLogoUrls } from "../../../config/logoChanges";
+import { chosenChanges, followChosen } from "../../../config/logoSet";
 import { useBrandKits } from "../../../hooks/useBrandKits";
 import type { BoardItem } from "../../../types";
 
@@ -12,6 +13,8 @@ import type { BoardItem } from "../../../types";
  * while it is open and saves its whole arrangement: it would write its old
  * copy back. So it watches the brand kits, and when a logo's file changes,
  * swaps the address in its own items and saves them, the same as the server.
+ * The same for a different logo chosen for a ground: copies linked to that
+ * ground (config.kitLogo) take the new one (api/_lib/followChosenLogo.ts).
  */
 export const useKitLogoFollow = (
   isLoaded: boolean,
@@ -34,10 +37,22 @@ export const useKitLogoFollow = (
     const pairs = kits.flatMap((kit) =>
       changedLogos(before.get(kit.id) ?? [], kit.doc.logos)
     );
-    if (pairs.length === 0) {
+    // A different logo chosen for a ground: linked copies follow it.
+    const chosen = kits.flatMap((kit) => {
+      const changes = chosenChanges(before.get(kit.id) ?? [], kit.doc.logos);
+      return changes.length > 0 ? [{ changes, kitId: kit.id }] : [];
+    });
+    if (pairs.length === 0 && chosen.length === 0) {
       return;
     }
-    setItems((items) => items.map((item) => withLogoUrls(item, pairs)));
+    setItems((items) =>
+      items.map((item) =>
+        chosen.reduce(
+          (next, { changes, kitId }) => followChosen(next, kitId, changes),
+          withLogoUrls(item, pairs)
+        )
+      )
+    );
     // Saved: one save more than needed when no item held the old file.
     setIsDirty(true);
   }, [kits, isLoaded, setItems, setIsDirty]);

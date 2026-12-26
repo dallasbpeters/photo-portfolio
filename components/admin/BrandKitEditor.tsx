@@ -338,6 +338,7 @@ export function KitEditor({
           <div className="stack stack--snug">
             <LogoEditor
               doc={doc}
+              kitId={kit.id}
               onChange={setDoc}
               onProof={proofHandlerFor(kit)}
             />

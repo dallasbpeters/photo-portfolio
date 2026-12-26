@@ -519,6 +519,7 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
         // photograph is shown, and the search response is long gone by then.
         creditName: image.creditName,
         creditUrl: image.creditUrl,
+        ...(image.config ? { config: image.config } : {}),
         height: size.height,
         id: newItemId(),
         imageUrl: image.imageUrl,

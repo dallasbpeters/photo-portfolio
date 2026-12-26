@@ -122,3 +122,110 @@ export const toggleChosen = (
     };
   });
 };
+
+/**
+ * A placed logo that follows the brand's choice: a picture on a board or a
+ * layer in a design whose config holds `kitLogo`. Choosing another logo for
+ * that ground gives every linked copy the new picture (api/_lib/
+ * followChosenLogo.ts on save, useKitLogoFollow on an open board).
+ */
+export interface KitLogoLink {
+  ground: Ground;
+  kitId: string;
+}
+
+const KIT_ID = /^[\w-]{1,100}$/;
+
+/** The link stored in an item's config, checked, or null. */
+export const kitLogoLinkOf = (config: unknown): KitLogoLink | null => {
+  const link = (config as { kitLogo?: unknown } | null)?.kitLogo as
+    | Record<string, unknown>
+    | undefined;
+  if (!link || typeof link !== "object") {
+    return null;
+  }
+  const { ground, kitId } = link;
+  return (ground === "light" || ground === "dark") &&
+    typeof kitId === "string" &&
+    KIT_ID.test(kitId)
+    ? { ground, kitId }
+    : null;
+};
+
+/** The link a logo placed from the kit gets: its chosen ground, or none. */
+export const linkForLogo = (
+  kitId: string,
+  logo: LogoEntry
+): KitLogoLink | null => {
+  if (!logo.chosenFor) {
+    return null;
+  }
+  return { ground: logo.chosenFor === "dark" ? "dark" : "light", kitId };
+};
+
+export interface ChosenChange {
+  ground: Ground;
+  url: string;
+}
+
+/** The grounds whose logo picture a save changed, with the new picture. */
+export const chosenChanges = (
+  before: readonly LogoEntry[],
+  after: readonly LogoEntry[]
+): ChosenChange[] =>
+  (["light", "dark"] as const).flatMap((ground) => {
+    const was = logoUrlFor(before, ground);
+    const now = logoUrlFor(after, ground);
+    return now && now !== was ? [{ ground, url: now }] : [];
+  });
+
+const followOne = (
+  value: unknown,
+  kitId: string,
+  changes: readonly ChosenChange[]
+): unknown => {
+  if (Array.isArray(value)) {
+    let changed = false;
+    const next = value.map((entry) => {
+      const out = followOne(entry, kitId, changes);
+      changed ||= out !== entry;
+      return out;
+    });
+    return changed ? next : value;
+  }
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+  const record = value as Record<string, unknown>;
+  let next: Record<string, unknown> | null = null;
+  for (const [key, entry] of Object.entries(record)) {
+    const out = followOne(entry, kitId, changes);
+    if (out !== entry) {
+      next ??= { ...record };
+      next[key] = out;
+    }
+  }
+  const link = kitLogoLinkOf(record.config);
+  const change =
+    link?.kitId === kitId
+      ? changes.find((c) => c.ground === link.ground)
+      : undefined;
+  if (change && record.imageUrl !== change.url) {
+    next ??= { ...record };
+    next.imageUrl = change.url;
+    next.thumbUrl = change.url;
+  }
+  return next ?? value;
+};
+
+/**
+ * The value with every logo linked to this kit given its ground's new
+ * picture: a board item, a design's layers, anything that holds items.
+ * The same value back when nothing in it is linked.
+ */
+export const followChosen = <T>(
+  value: T,
+  kitId: string,
+  changes: readonly ChosenChange[]
+): T =>
+  changes.length === 0 ? value : (followOne(value, kitId, changes) as T);

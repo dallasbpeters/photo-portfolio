@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { isKitModel, type KitShader } from "../../config/kitShaders";
+import { type KitLogoLink, linkForLogo } from "../../config/logoSet";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { BrandChecklist, type ChecklistBoard } from "../brand/BrandChecklist";
@@ -31,6 +32,8 @@ import "./BrandDock.css";
  */
 
 export interface BrandDockInsert {
+  /** Set for the brand's chosen logo: the copy follows the choice. */
+  config?: { kitLogo: KitLogoLink };
   imageUrl: string;
   thumbUrl: string;
 }
@@ -243,9 +246,16 @@ export function BrandDock({
                   <button
                     className="brand-dock__tile brand-dock__tile--logo"
                     key={logo.url}
-                    onClick={() =>
-                      onInsert({ imageUrl: logo.url, thumbUrl: logo.url })
-                    }
+                    onClick={() => {
+                      const link = brand.kit
+                        ? linkForLogo(brand.kit.id, logo)
+                        : null;
+                      onInsert({
+                        ...(link ? { config: { kitLogo: link } } : {}),
+                        imageUrl: logo.url,
+                        thumbUrl: logo.url,
+                      });
+                    }}
                     title={logo.rules || logo.label || "Add to board"}
                     type="button"
                   >

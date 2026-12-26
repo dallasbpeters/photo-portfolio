@@ -50,3 +50,8 @@
 .chosen-logos__guess {
   opacity: 0.6;
 }
+
+.chosen-logos__link {
+  display: flex;
+  justify-content: flex-end;
+}

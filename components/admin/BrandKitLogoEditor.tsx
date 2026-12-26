@@ -12,7 +12,11 @@ import { toggleChosen } from "../../config/logoSet";
 import { portfolioService } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { ChooseGround, ChosenLogos } from "./BrandKitChosenLogo";
+import {
+  ChooseGround,
+  ChosenLogos,
+  LinkPlacedLogos,
+} from "./BrandKitChosenLogo";
 import { LogoSvgEdit } from "./BrandKitLogoSvgEdit";
 import "./BrandKitsPanel.css";
 
@@ -40,10 +44,13 @@ export const moved = <T,>(list: readonly T[], from: number, to: number) => {
  */
 export function LogoEditor({
   doc,
+  kitId,
   onChange,
   onProof,
 }: {
   doc: BrandKitDoc;
+  /** The saved kit, for linking placed logos. Absent before the first save. */
+  kitId?: string;
   onChange: (next: BrandKitDoc) => void;
   /** Draws a proof sheet for one mark. Absent on a kit with no version yet. */
   onProof?: (logo: LogoEntry) => void;
@@ -91,6 +98,9 @@ export function LogoEditor({
   return (
     <div className="stack stack--tight">
       {doc.logos.length > 0 ? <ChosenLogos logos={doc.logos} /> : null}
+      {kitId && doc.logos.some((logo) => logo.chosenFor) ? (
+        <LinkPlacedLogos kitId={kitId} />
+      ) : null}
       {doc.logos.length > 0 ? (
         <ul className="brand-kit__logos">
           {doc.logos.map((logo, index) => (

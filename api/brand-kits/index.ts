@@ -21,6 +21,7 @@ import { brandImage, readImageRequest } from "../_lib/creativeImage.js";
 import { getSql } from "../_lib/db.js";
 import { DOCS_FEED_HEADER, hasDocsFeedKey } from "../_lib/docsFeedKey.js";
 import { isFalConfigured } from "../_lib/fal.js";
+import { linkPlacedLogos } from "../_lib/followChosenLogo.js";
 import {
   adobeKitFamilies,
   fontshareCatalog,
@@ -486,6 +487,11 @@ async function handleKitAction(
       .json({ replaced: await replaceLogoUrl(sql, body.from, body.to) });
     return true;
   }
+  // The logos already placed become linked copies of the chosen logo.
+  if (body.action === "linkLogos") {
+    await handleLinkLogos(sql, body, res);
+    return true;
+  }
   // A logo the site scan found, kept as our own file (_lib/siteLogo.ts).
   if (body.action === "siteLogo") {
     const logo = await adoptSiteLogo(body);
@@ -596,4 +602,28 @@ async function serve(req: VercelRequest, res: VercelResponse) {
  */
 export default function handler(req: VercelRequest, res: VercelResponse) {
   return withRequestIdentity(req.headers, () => serve(req, res));
+}
+
+const KIT_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Links every placed copy of a kit's chosen logos (_lib/followChosenLogo.ts). */
+async function handleLinkLogos(
+  sql: Sql,
+  body: Record<string, unknown>,
+  res: VercelResponse
+) {
+  const kitId = typeof body.kitId === "string" ? body.kitId : "";
+  if (!KIT_UUID.test(kitId)) {
+    res.status(400).json({ error: "Pick a brand kit" });
+    return;
+  }
+  const kit = await loadKit(sql, kitId);
+  if (!kit) {
+    res.status(404).json({ error: "Brand kit not found" });
+    return;
+  }
+  res.status(200).json({
+    linked: await linkPlacedLogos(sql, kitId, kit.resolvedDoc.logos),
+  });
 }

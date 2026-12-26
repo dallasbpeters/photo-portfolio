@@ -49,6 +49,8 @@ import { ShaderTab } from "./ShaderTab";
 /** What the board needs to pin an image that is not one of their own. */
 export interface ExternalImage {
   altText: string | null;
+  /** Settings the placed item starts with: a linked brand logo's link. */
+  config?: Record<string, unknown>;
   creditName: string | null;
   creditUrl: string | null;
   imageUrl: string;

@@ -15,6 +15,7 @@ import {
 import { brandSharingRequest } from "../_lib/brandSharing.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
+import { followChosenLogo } from "../_lib/followChosenLogo.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { listLogoSelection, saveLogoOptions } from "../_lib/logoSelection.js";
 import { getDb, schema } from "../_lib/orm.js";
@@ -203,6 +204,8 @@ async function handlePatch(
         replaceLogoUrl(sql, from, to)
       )
     );
+    // A different logo chosen for a ground: every linked copy follows.
+    await followChosenLogo(sql, id, existing.doc.logos, doc.logos);
   }
 
   return res.status(200).json(await loadKit(sql, id));
