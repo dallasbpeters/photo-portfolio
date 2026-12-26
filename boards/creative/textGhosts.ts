@@ -34,6 +34,9 @@ export const withTextGhosts = async <T>(
     const el = document.createElement("div");
     el.className = "creative__text text-body text-body--plain";
     Object.assign(el.style, {
+      // A text with no color of its own is white in the frame editor (its
+      // color picker says so too); away from it, the page's black showed.
+      color: "#ffffff",
       ...css,
       fontSize: `${css.fontSize}px`,
       fontWeight: `${css.fontWeight}`,

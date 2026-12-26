@@ -35,11 +35,56 @@ const ISO_BLEED = 3 / 25.4;
 const MARKS_IN = 0.25;
 const ISO_SIZE = /\bA\d\b/;
 /** The trim size in inches, read from the frame's print size (300 dpi). */
-export const printSpecFor = (frame: BoardItem): PrintSpec => {
-  const px = sizeFromTitle(frame.body) ?? {
+/**
+ * Trim sizes in inches a print frame is cut to. A frame with no size in its
+ * title is usually drawn at half its print pixels (the canvas's own frames),
+ * but one made at full size (a synced card, 1050×600) is that size already.
+ */
+const TRIM_SIZES: [number, number][] = [
+  [3.5, 2],
+  [85 / 25.4, 55 / 25.4],
+  [4, 6],
+  [5, 7],
+  [8.5, 11],
+  [8.5, 14],
+  [11, 17],
+  [9.5, 4.125],
+  [210 / 25.4, 297 / 25.4],
+  [148 / 25.4, 210 / 25.4],
+  [297 / 25.4, 420 / 25.4],
+];
+/** Near enough to a trim size to be meant as it: within 3%. */
+const NEAR = 0.03;
+
+const trimSizeAt = (w: number, h: number): { h: number; w: number } | null => {
+  const wIn = w / PRINT_DPI;
+  const hIn = h / PRINT_DPI;
+  for (const [a, b] of TRIM_SIZES) {
+    for (const [tw, th] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      if (Math.abs(wIn / tw - 1) <= NEAR && Math.abs(hIn / th - 1) <= NEAR) {
+        return { h: th * PRINT_DPI, w: tw * PRINT_DPI };
+      }
+    }
+  }
+  return null;
+};
+
+/** The frame's print size in pixels at 300 dpi. */
+const printPixelsOf = (frame: BoardItem): { h: number; w: number } =>
+  sizeFromTitle(frame.body) ??
+  // Half size first: a half-size letter frame would otherwise pass for a
+  // full-size half letter.
+  trimSizeAt(frame.width * 2, frame.height * 2) ??
+  trimSizeAt(frame.width, frame.height) ?? {
     h: frame.height * 2,
     w: frame.width * 2,
   };
+
+export const printSpecFor = (frame: BoardItem): PrintSpec => {
+  const px = printPixelsOf(frame);
   const iso = ISO_SIZE.test(frame.body ?? "");
   return {
     bleedIn: iso ? ISO_BLEED : US_BLEED,

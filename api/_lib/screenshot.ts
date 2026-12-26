@@ -35,10 +35,20 @@ const NAV_TIMEOUT_MS = 20_000;
 const LOAD_GRACE_MS = 10_000;
 const IDLE_GRACE_MS = 3000;
 
-export const launch = async (): Promise<Browser> => {
+export const launch = async (
+  options: {
+    /**
+     * The software graphics card. A page capture keeps it (a page may draw
+     * with WebGL); printing turns it off, since a PDF never needs it and it
+     * is what crashed the print browser ("AllocateRingBuffer() failed").
+     */
+    graphics?: boolean;
+  } = {}
+): Promise<Browser> => {
   const { chromium } = await import("playwright-core");
   if (process.env.VERCEL) {
     const sparticuz = (await import("@sparticuz/chromium")).default;
+    sparticuz.setGraphicsMode = options.graphics ?? true;
     return chromium.launch({
       args: sparticuz.args,
       executablePath: await sparticuz.executablePath(),

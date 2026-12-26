@@ -46,6 +46,9 @@ const rect = (
     z: 1,
   }) as BoardItem;
 
+/** The name, laid out in white. */
+const WHITE_NAME = /color:rgb\(255, 255, 255\)[^>]*>Vin Gokhale/;
+
 describe("print export", () => {
   it("reads the trim from the frame's print size, with the right bleed", () => {
     expect(printSpecFor(frame)).toEqual({
@@ -55,6 +58,32 @@ describe("print export", () => {
     });
     const a2 = { ...frame, body: "Print · Poster · A2 · 4961×7016" };
     expect(printSpecFor(a2).bleedIn).toBeCloseTo(3 / 25.4, 5);
+  });
+
+  it("prints a frame drawn at full print size at that size, not twice it", () => {
+    // A synced business card is 1050×600 (3.5×2 in at 300 dpi), and a
+    // letter 2550×3300; they printed at 7×4 and 17×22.
+    const card = {
+      ...frame,
+      body: "Business card · Front",
+      height: 600,
+      width: 1050,
+    };
+    expect(printSpecFor(card)).toMatchObject({ heightIn: 2, widthIn: 3.5 });
+    const letter = {
+      ...frame,
+      body: "Vin Gokhale · Letter",
+      height: 3300,
+      width: 2550,
+    };
+    expect(printSpecFor(letter)).toMatchObject({ heightIn: 11, widthIn: 8.5 });
+    // Near a card (1069 wide): snapped to the card it is meant as.
+    expect(printSpecFor({ ...card, width: 1069 })).toMatchObject({
+      widthIn: 3.5,
+    });
+    // The canvas's own half-size frames still double.
+    const half = { ...frame, body: "Letterhead", height: 1650, width: 1275 };
+    expect(printSpecFor(half)).toMatchObject({ heightIn: 11, widthIn: 8.5 });
   });
 
   it("prints the current bound fill and keeps equal custom colors independent", async () => {
@@ -186,6 +215,8 @@ describe("printing away from the editor", () => {
         )
       ).rejects.toThrow();
       expect(sent).toContain("Vin Gokhale");
+      // A text with no color is white, as the frame editor shows it.
+      expect(sent).toMatch(WHITE_NAME);
     } finally {
       fetchSpy.mockRestore();
     }

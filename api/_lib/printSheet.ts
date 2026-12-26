@@ -1,4 +1,5 @@
 import { PDFDocument } from "pdf-lib";
+import type { Browser } from "playwright-core";
 import { launch } from "./screenshot.js";
 
 /**
@@ -105,20 +106,44 @@ export const oneAtATime = <T>(job: () => Promise<T>): Promise<T> => {
   return run;
 };
 
+/**
+ * One browser per warm instance, shared by the prints that follow: starting
+ * Chromium is most of a print's time. A browser that has crashed or closed
+ * is started again for the next print.
+ */
+let warm: Promise<Browser> | null = null;
+const printBrowser = async (): Promise<Browser> => {
+  if (warm) {
+    const browser = await warm.catch(() => null);
+    if (browser?.isConnected()) {
+      return browser;
+    }
+  }
+  warm = launch({ graphics: false });
+  return warm;
+};
+const dropBrowser = async () => {
+  const was = warm;
+  warm = null;
+  const browser = await was?.catch(() => null);
+  await browser?.close().catch(() => undefined);
+};
+
 const printSheet = async (
   html: string,
   origin: string,
   spec: SheetSpec
 ): Promise<Uint8Array> => {
   const sheet = sheetSize(spec);
-  const browser = await launch();
+  const browser = await printBrowser();
+  const context = await browser.newContext({
+    viewport: {
+      height: Math.round(sheet.heightIn * 96),
+      width: Math.round(sheet.widthIn * 96),
+    },
+  });
   try {
-    const page = await browser.newPage({
-      viewport: {
-        height: Math.round(sheet.heightIn * 96),
-        width: Math.round(sheet.widthIn * 96),
-      },
-    });
+    const page = await context.newPage();
     const address = `${origin}/__print-sheet`;
     await page.route(address, (route) =>
       route.fulfill({ body: html, contentType: "text/html; charset=utf-8" })
@@ -142,7 +167,11 @@ const printSheet = async (
       width: `${sheet.widthIn}in`,
     });
     return setPrintBoxes(pdf, spec);
+  } catch (e) {
+    // A crash can leave the browser half alive: the next print starts fresh.
+    await dropBrowser();
+    throw e;
   } finally {
-    await browser.close();
+    await context.close().catch(() => undefined);
   }
 };

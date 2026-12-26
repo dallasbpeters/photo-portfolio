@@ -19,7 +19,11 @@ import { renderSheetPdf, sheetSpecFrom } from "../_lib/printSheet.js";
  * deleted once read: the HTML here, the PDF when the browser says it's done.
  */
 
-export const config = { maxDuration: 60 };
+/**
+ * Prints wait their turn (printSheet.ts), and a letterhead's fonts and
+ * pictures can take a while: 60 seconds timed out mid-sync.
+ */
+export const config = { maxDuration: 300 };
 
 /** Vercel refuses request bodies past 4.5 MB; say so plainly before then. */
 const MAX_HTML = 4_000_000;
