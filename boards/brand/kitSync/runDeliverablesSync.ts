@@ -92,7 +92,14 @@ const shaOf = async (blob: Blob): Promise<string> => {
 
 const sourceKey = (boardId: string, itemId: string) => `${boardId}:${itemId}`;
 
-/** What an item's file is made from: the item, and a frame's layers. */
+/**
+ * Which printer made a file. Raise it when the print path changes what a
+ * file holds: every file made by an older one is printed again, even if its
+ * design has not changed. 2: the text a printed card lost (daddad5, 775fc5b).
+ */
+const PRINTED_WITH = 2;
+
+/** What an item's file is made from: the item, a frame's layers, the printer. */
 const designOf = (item: BoardItem, board: Board): Promise<string> =>
   shaOf(
     new Blob([
@@ -102,6 +109,7 @@ const designOf = (item: BoardItem, board: Board): Promise<string> =>
           item.kind === "frame"
             ? layersFor({ frame: item, items: board.items ?? [] })
             : null,
+        printedWith: PRINTED_WITH,
       }),
     ])
   );

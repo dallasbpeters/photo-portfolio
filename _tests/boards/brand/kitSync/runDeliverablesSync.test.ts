@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { BrandKit } from "../../../../services/brandKitService";
+import type { BoardItem } from "../../../../types";
 
 /**
  * A PDF dropped in a kit's Deliverables folder is imported onto the folder's
@@ -159,4 +160,56 @@ it("prints a card once, and again only after it changes", async () => {
   state.frameBody = "Front, new phone number";
   await runDeliverablesSync(sync, kit);
   expect(state.printed).toBe(2);
+});
+
+it("prints a card again when it was printed before the printer was fixed", async () => {
+  // A card synced by the older printer (which dropped its text): its
+  // design has not changed since, and its file on the Mac is untouched.
+  const { layersFor } = await import(
+    "../../../../components/brandGuide/guidePages"
+  );
+  const frame = { body: "Front", id: "f1", kind: "frame" } as BoardItem;
+  const oldDesign = [
+    ...new Uint8Array(
+      await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(
+          JSON.stringify({
+            item: frame,
+            layers: layersFor({ frame, items: [frame] }),
+          })
+        )
+      )
+    ),
+  ]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  state.deliverables = [
+    { boardId: "cards", itemId: "f1", label: "Business card" },
+  ];
+  const name = "Business card-Front.pdf";
+  const written: string[] = [];
+  const sync = {
+    parts: {
+      list: () =>
+        Promise.resolve({
+          files: [{ name, sha: "old-sha" }],
+          manifest: {
+            exports: {
+              [name]: { design: oldDesign, sha: "old-sha", source: "cards:f1" },
+            },
+            imports: {},
+          },
+        }),
+      read: () => Promise.resolve(""),
+      saveManifest: () => Promise.resolve(),
+      write: (_folder: string, _part: string, file: string) => {
+        written.push(file);
+        return Promise.resolve("new-sha");
+      },
+    },
+  } as unknown as KitSyncBridge;
+  await runDeliverablesSync(sync, kit);
+  expect(state.printed).toBe(1);
+  expect(written).toEqual([name]);
 });
