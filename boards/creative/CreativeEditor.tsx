@@ -1,5 +1,5 @@
 import { Command as CommandIcon, Redo2, Undo2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { sizeFromTitle } from "../../config/adLayout";
 import { isVisitorText, withVisitorText } from "../../config/visitorText";
 import { portfolioService } from "../../services/portfolioService";
@@ -64,6 +64,11 @@ export interface CreativeEditorProps {
    * saves an edited SVG onto its own layers, as a component screen does.
    */
   ownsItems?: boolean;
+  /**
+   * Beside the artboard's name: a card's Front and Back switch, where the
+   * design has two sides (FrameDesignScreen).
+   */
+  sides?: ReactNode;
 }
 
 const aspectOf = (url: string): Promise<number> =>
@@ -141,6 +146,7 @@ export function CreativeEditor({
   onDropFiles,
   onDesignPage,
   ownsItems = false,
+  sides,
 }: CreativeEditorProps) {
   const selection = useLayerSelection();
   // Each side at most a quarter of the window, so a laptop keeps the artboard.
@@ -339,6 +345,7 @@ export function CreativeEditor({
             items={items}
             onChange={onChange}
           />
+          {sides}
         </div>
         <div className="creative__actions">
           <PageBuilderButton

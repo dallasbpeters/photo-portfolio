@@ -141,6 +141,69 @@ describe("FrameDesignScreen", () => {
     expect(sent?.items?.map((i) => i.id).sort()).toEqual(["card", "other"]);
   });
 
+  it("switches a business card between its front and back", async () => {
+    const front: BoardItem = { ...frame, config: { cardSide: "front" } };
+    const back: BoardItem = {
+      ...frame,
+      config: { cardSide: "back" },
+      id: "back",
+      x: 1000,
+    };
+    const backBox: BoardItem = { ...box, id: "back-box", x: 1040 };
+    vi.spyOn(boardsApi, "get").mockResolvedValue({
+      ...board,
+      items: [front, box, back, backBox],
+    } as Board);
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() =>
+      root?.render(
+        <FrameDesignScreen
+          boardId="b1"
+          frameId="card"
+          kit={kit}
+          onClose={vi.fn()}
+        />
+      )
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-layer-id="box"]')).not.toBeNull()
+    );
+    const backButton = [
+      ...document.querySelectorAll('[aria-label="Card side"] button'),
+    ].find((b) => b.textContent === "Back") as HTMLButtonElement;
+    expect(backButton.getAttribute("aria-pressed")).toBe("false");
+    act(() => backButton.click());
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('[data-layer-id="back-box"]')
+      ).not.toBeNull()
+    );
+    expect(document.querySelector('[data-layer-id="box"]')).toBeNull();
+  });
+
+  it("shows no side switch on a design with one side", async () => {
+    vi.spyOn(boardsApi, "get").mockResolvedValue(board);
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() =>
+      root?.render(
+        <FrameDesignScreen
+          boardId="b1"
+          frameId="card"
+          kit={kit}
+          onClose={vi.fn()}
+        />
+      )
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-layer-id="box"]')).not.toBeNull()
+    );
+    expect(document.querySelector('[aria-label="Card side"]')).toBeNull();
+  });
+
   it("opens the SVG editor on a drawing and saves the edit onto its layer", async () => {
     const mark: BoardItem = {
       ...base,

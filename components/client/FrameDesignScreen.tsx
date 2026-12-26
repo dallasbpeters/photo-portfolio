@@ -5,12 +5,14 @@ import { FixedBrand } from "../../boards/brand/ActiveBrand";
 import { rememberComponents } from "../../boards/components/store";
 import { CreativeEditor } from "../../boards/creative/CreativeEditor";
 import { markDesigned } from "../../boards/geometry/frameLock";
-import { deckFrames } from "../../boards/present/deckSlides";
+import { cardSideOf, deckFrames } from "../../boards/present/deckSlides";
 import { SvgEditorHost } from "../../boards/svgEditor/SvgEditorHost";
 import { holdLayers } from "../../config/frameMembership";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
 import type { Board, BoardItem } from "../../types";
+import { Button } from "../ui/button";
+import { ButtonGroup } from "../ui/button-group";
 import "../../boards/components/ComponentEditorHost.css";
 import "./FrameDesignScreen.css";
 
@@ -44,6 +46,52 @@ export const frameToOpen = (
     : (deckFrames(items)[0] ?? items.find((i) => i.kind === "frame"))?.id) ??
   null;
 
+/**
+ * A business card's two sides, front first, when the frame opened is one
+ * of them (deckFrames marks them on the canvas); else none, and the
+ * editor shows no switch.
+ */
+export const cardSidesOf = (
+  items: BoardItem[],
+  open: string | null
+): BoardItem[] => {
+  const sides = deckFrames(items);
+  return sides.length === 2 &&
+    sides.some((side) => cardSideOf(side) !== null) &&
+    sides.some((side) => side.id === open)
+    ? sides
+    : [];
+};
+
+function CardSideSwitch({
+  current,
+  onPick,
+  sides,
+}: {
+  current: string;
+  onPick: (frameId: string) => void;
+  sides: BoardItem[];
+}) {
+  if (sides.length !== 2) {
+    return null;
+  }
+  return (
+    <ButtonGroup aria-label="Card side">
+      {sides.map((side, i) => (
+        <Button
+          aria-pressed={side.id === current}
+          key={side.id}
+          onClick={() => onPick(side.id)}
+          size="sm"
+          variant={side.id === current ? "selected" : "outline"}
+        >
+          {i === 0 ? "Front" : "Back"}
+        </Button>
+      ))}
+    </ButtonGroup>
+  );
+}
+
 interface FrameDesignScreenProps {
   boardId: string;
   frameId?: string | null;
@@ -64,6 +112,8 @@ function Screen({
   const [board, setBoard] = useState<Board | null>(null);
   const [items, setItems] = useState<BoardItem[]>([]);
   const [failed, setFailed] = useState<string | null>(null);
+  // The side picked with the card switch; none: the frame asked for.
+  const [picked, setPicked] = useState<string | null>(null);
   const base = useRef<string | null>(null);
   const pending = useRef<BoardItem[] | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -128,7 +178,8 @@ function Screen({
     }
   }, [failed, onClose]);
 
-  const open = frameToOpen(items, frameId);
+  const open = frameToOpen(items, picked ?? frameId);
+  const sides = cardSidesOf(items, open);
   if (failed) {
     return null;
   }
@@ -145,6 +196,7 @@ function Screen({
         <CreativeEditor
           frameId={open}
           items={items}
+          key={open}
           onChange={(next) => {
             // Any change makes it a designed frame, its layers held in it,
             // the same as on the canvas (useFrameDesign.tsx).
@@ -158,6 +210,9 @@ function Screen({
           }}
           onClose={() => void close()}
           ownsItems
+          sides={
+            <CardSideSwitch current={open} onPick={setPicked} sides={sides} />
+          }
         />
       </div>
       {/* The SVG editor opens over this screen, as it does over the canvas;
