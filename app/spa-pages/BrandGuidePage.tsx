@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { Link } from "@/lib/nextRouterCompat";
+import { kitHref } from "../../components/admin/kitEditor/kitSectionNames";
 import {
   downloadDesignMd,
   GuideBarActions,
@@ -123,12 +124,12 @@ const guideParts = (
   },
 ];
 
-/** Where the bar's arrow goes: the admin's kits, the client's page, nowhere. */
-const backOf = (authed: boolean, client: boolean) => {
+/** Where the bar's arrow goes: the kit's own pages, the client's page, nowhere. */
+const backOf = (authed: boolean, client: boolean, kitId: string) => {
   if (client) {
     return { label: "Your page", to: "/shared" };
   }
-  return authed ? { label: "Brand kits", to: "/admin/brand-kits" } : null;
+  return authed ? { label: "Brand kit", to: kitHref(kitId) } : null;
 };
 
 /** Why there is no guide here, and where to go instead. */
@@ -309,7 +310,7 @@ export function BrandGuidePage() {
               slug={slug}
             />
           }
-          back={backOf(authed, client)}
+          back={backOf(authed, client, kit.id)}
           logo={lightLogo?.url}
           name={kit.name}
         />

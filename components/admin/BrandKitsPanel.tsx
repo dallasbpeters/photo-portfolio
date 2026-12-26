@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import PaintBoardIcon from "@hugeicons-pro/core-stroke-standard/PaintBoardIcon";
 import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
+import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useState } from "react";
 import { toast } from "sonner";
 import { KitSyncSettingsPanel } from "../../boards/brand/kitSync/KitSyncSettingsPanel";
@@ -11,15 +12,15 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { AdminEmpty, AdminList, AdminListPage } from "./AdminList";
 import { KitCard } from "./BrandKitCard";
-import { KitEditor } from "./BrandKitEditor";
 import { KitMoveForm } from "./BrandKitMove";
 import { useConfirm } from "./ConfirmProvider";
+import { kitHref } from "./kitEditor/kitSectionNames";
 import "../../styles/primitives.css";
 import "../../styles/adminChrome.css";
 import "./BrandKitsPanel.css";
 
 /**
- * The brand kits: the library, and the one being edited (BrandKitEditor).
+ * The brand kits: the library. A kit opens at its own pages (kitEditor/).
  */
 
 /**
@@ -32,7 +33,12 @@ import "./BrandKitsPanel.css";
 export function BrandKitsPanel() {
   const { error, isLoading, kits, refresh } = useBrandKits();
   const { confirm } = useConfirm();
-  const [openId, setOpenId] = useState<string | null>(null);
+  const router = useRouter();
+  /** A kit opens at its own address, with a page per part (kitEditor/). */
+  const openKit = useCallback(
+    (id: string) => router.push(kitHref(id)),
+    [router]
+  );
   const [newName, setNewName] = useState("");
   /** Which brand is having a sub-brand added, if any. */
   const [parentFor, setParentFor] = useState<string | null>(null);
@@ -49,8 +55,6 @@ export function BrandKitsPanel() {
       />
     ) : null;
 
-  const open = kits.find((kit) => kit.id === openId) ?? null;
-
   const create = useCallback(async () => {
     const name = newName.trim();
     if (!name) {
@@ -61,11 +65,11 @@ export function BrandKitsPanel() {
       const kit = await brandKitsApi.create(name, EMPTY_KIT);
       setNewName("");
       await refresh();
-      setOpenId(kit.id);
+      openKit(kit.id);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not create the kit");
     }
-  }, [newName, refresh]);
+  }, [newName, openKit, refresh]);
 
   const createSub = async (parentId: string) => {
     const name = subName.trim();
@@ -78,7 +82,7 @@ export function BrandKitsPanel() {
       setSubName("");
       setParentFor(null);
       await refresh();
-      setOpenId(kit.id);
+      openKit(kit.id);
     } catch (e) {
       toast.error(
         e instanceof Error ? e.message : "Could not add the sub-brand"
@@ -105,34 +109,11 @@ export function BrandKitsPanel() {
     }
     try {
       await brandKitsApi.remove(kit.id);
-      if (openId === kit.id) {
-        setOpenId(null);
-      }
       await refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not delete the kit");
     }
   };
-
-  if (open) {
-    return (
-      <KitEditor
-        // One editor per kit: a different kit is a different document, and
-        // the kit's own refresh after each autosave must not reset the edit.
-        key={open.id}
-        kit={open}
-        onClose={() => setOpenId(null)}
-        onSaved={() => void refresh()}
-        /* The parent's *resolved* document, which is what a sub-brand inherits
-           from — taken from the list rather than fetched, since the list already
-           carries every kit's resolution. */
-        parentDoc={
-          kits.find((candidate) => candidate.id === open.parentId)
-            ?.resolvedDoc ?? null
-        }
-      />
-    );
-  }
 
   const listed = !(isLoading || error);
 
@@ -218,7 +199,7 @@ export function BrandKitsPanel() {
                   kit={parent}
                   onAddSub={() => setParentFor(parent.id)}
                   onMove={() => setMoveFor(parent.id)}
-                  onOpen={() => setOpenId(parent.id)}
+                  onOpen={() => openKit(parent.id)}
                   onRemove={() => void remove(parent)}
                 />
                 {kits
@@ -230,7 +211,7 @@ export function BrandKitsPanel() {
                       key={sub.id}
                       kit={sub}
                       onMove={() => setMoveFor(sub.id)}
-                      onOpen={() => setOpenId(sub.id)}
+                      onOpen={() => openKit(sub.id)}
                       onRemove={() => void remove(sub)}
                     />
                   ))}

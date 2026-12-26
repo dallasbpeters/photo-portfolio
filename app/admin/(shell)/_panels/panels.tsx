@@ -105,3 +105,21 @@ export const Settings = dynamic(
   () => import("./SettingsPanel").then((m) => m.SettingsPanel),
   { loading: PanelLoading, ssr: false }
 );
+
+/** One brand kit's pages, around the page open (brand-kits/[kitId]). */
+export const KitEditorLayout = dynamic(
+  () =>
+    import("@/components/admin/kitEditor/KitEditorLayout").then(
+      (m) => m.KitEditorLayout
+    ),
+  { loading: PanelLoading, ssr: false }
+);
+
+/** One page of a brand kit, inside KitEditorLayout. */
+export const KitSection = dynamic(
+  () =>
+    import("@/components/admin/kitEditor/KitSectionPage").then(
+      (m) => m.KitSectionPage
+    ),
+  { loading: PanelLoading, ssr: false }
+);
