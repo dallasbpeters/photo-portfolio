@@ -26,6 +26,7 @@ import { layersOf, newImage, newShape } from "./creativeModel";
 import { EditorOverlays } from "./EditorOverlays";
 import { ExportMenu } from "./ExportMenu";
 import { frameSizeOf, frameStudioProps, useFrameStudio } from "./frameStudio";
+import { groundBehind } from "./groundBehind";
 import { useLayerMenu } from "./LayerMenu";
 import { MultiBar } from "./MultiBar";
 import { PageBuilderButton } from "./PageBuilderButton";
@@ -167,7 +168,8 @@ export function CreativeEditor({
   const textEls = useRef(new Map<string, HTMLElement>());
   const latestItems = useRef(items);
   latestItems.current = items;
-  const kitDoc = useActiveBrand()?.kit?.resolvedDoc ?? null;
+  const activeKit = useActiveBrand()?.kit ?? null;
+  const kitDoc = activeKit?.resolvedDoc ?? null;
   const palette = kitDoc?.palette ?? [];
 
   const frame = items.find((item) => item.id === frameId);
@@ -182,6 +184,8 @@ export function CreativeEditor({
     items,
     kitDoc,
     layers,
+    logoKit:
+      activeKit && kitDoc ? { id: activeKit.id, logos: kitDoc.logos } : null,
     onChange,
     selection,
     setEditingId,
@@ -434,6 +438,7 @@ export function CreativeEditor({
         {chosen.length <= 1 && selected ? (
           <ContextBar
             frame={frame}
+            groundBehind={groundBehind(selected, layers)}
             item={selected}
             onDelete={() => cmd.removeMany([selected.id])}
             onDuplicate={() => cmd.copyMany([selected])}

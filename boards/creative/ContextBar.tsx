@@ -41,6 +41,7 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../config/canvas";
+import type { Ground } from "../../config/logoSet";
 import { browserConfigOf } from "../../config/nodes/browser";
 import {
   normalizeTextStyle,
@@ -77,6 +78,8 @@ import { TextFitControl } from "./TextFitControl";
 
 interface ContextBarProps {
   frame: Box;
+  /** Light or dark, the colour behind the layer (groundBehind.ts). */
+  groundBehind: Ground;
   item: BoardItem;
   onDelete: () => void;
   onDuplicate: () => void;
@@ -312,6 +315,7 @@ function WindowTheme({
 
 export function ContextBar({
   frame,
+  groundBehind,
   item,
   onDelete,
   onDuplicate,
@@ -403,7 +407,11 @@ export function ContextBar({
       ) : null}
       {kind === "image" ? (
         <>
-          <ImageControls item={item} onPatch={onPatch} />
+          <ImageControls
+            groundBehind={groundBehind}
+            item={item}
+            onPatch={onPatch}
+          />
           <LayerFilterTool item={item} onPatch={onPatch} />
         </>
       ) : null}

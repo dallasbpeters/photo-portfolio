@@ -130,6 +130,9 @@ export const toggleChosen = (
  * followChosenLogo.ts on save, useKitLogoFollow on an open board).
  */
 export interface KitLogoLink {
+  /** Set to Auto: the ground follows the colour behind the layer, and the
+   *  editor changes `ground` when that colour changes. */
+  auto?: true;
   ground: Ground;
   kitId: string;
 }
@@ -144,12 +147,17 @@ export const kitLogoLinkOf = (config: unknown): KitLogoLink | null => {
   if (!link || typeof link !== "object") {
     return null;
   }
-  const { ground, kitId } = link;
-  return (ground === "light" || ground === "dark") &&
-    typeof kitId === "string" &&
-    KIT_ID.test(kitId)
-    ? { ground, kitId }
-    : null;
+  const { auto, ground, kitId } = link;
+  if (
+    !(
+      (ground === "light" || ground === "dark") &&
+      typeof kitId === "string" &&
+      KIT_ID.test(kitId)
+    )
+  ) {
+    return null;
+  }
+  return auto === true ? { auto, ground, kitId } : { ground, kitId };
 };
 
 /**
@@ -174,17 +182,24 @@ interface Linkable {
   imageUrl?: string | null;
 }
 
-/** The item linked to a ground of this kit: its picture and its link. */
+/**
+ * The item linked to a ground of this kit: its picture and its link. With
+ * `auto`, the ground is the one behind the layer and follows it.
+ */
 export const linkedTo = <T extends Linkable>(
   item: T,
   kitId: string,
   logos: readonly LogoEntry[],
-  ground: Ground
+  ground: Ground,
+  auto = false
 ): T => {
   const url = logoUrlFor(logos, ground) ?? item.imageUrl ?? null;
+  const kitLogo: KitLogoLink = auto
+    ? { auto: true, ground, kitId }
+    : { ground, kitId };
   return {
     ...item,
-    config: { ...(item.config ?? {}), kitLogo: { ground, kitId } },
+    config: { ...(item.config ?? {}), kitLogo },
     imageUrl: url,
     thumbUrl: url,
   };

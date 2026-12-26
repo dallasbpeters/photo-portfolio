@@ -56,7 +56,7 @@ afterEach(() => {
   host = null;
 });
 
-const show = (item: BoardItem) => {
+const show = (item: BoardItem, groundBehind: "light" | "dark" = "light") => {
   const onPatch = vi.fn();
   host = document.createElement("div");
   document.body.append(host);
@@ -65,7 +65,11 @@ const show = (item: BoardItem) => {
   act(() =>
     made.render(
       <FixedBrand kit={kit}>
-        <LogoLinkControl item={item} onPatch={onPatch} />
+        <LogoLinkControl
+          groundBehind={groundBehind}
+          item={item}
+          onPatch={onPatch}
+        />
       </FixedBrand>
     )
   );
@@ -98,6 +102,32 @@ describe("a logo layer's link to the brand's logo", () => {
       imageUrl: "https://x/mark-white.svg",
       thumbUrl: "https://x/mark-white.svg",
     });
+  });
+
+  it("Auto shows the logo for the colour behind it", () => {
+    const onPatch = show(
+      picture("https://x/mark.svg", {
+        kitLogo: { ground: "light", kitId: "k1" },
+      }),
+      "dark"
+    );
+    expect(button("Auto").getAttribute("aria-pressed")).toBe("false");
+    press("Auto");
+    expect(onPatch).toHaveBeenCalledWith({
+      config: { kitLogo: { auto: true, ground: "dark", kitId: "k1" } },
+      imageUrl: "https://x/mark-white.svg",
+      thumbUrl: "https://x/mark-white.svg",
+    });
+  });
+
+  it("marks Auto, not Light, on an Auto logo", () => {
+    show(
+      picture("https://x/mark.svg", {
+        kitLogo: { auto: true, ground: "light", kitId: "k1" },
+      })
+    );
+    expect(button("Auto").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Light").getAttribute("aria-pressed")).toBe("false");
   });
 
   it("unlinks and keeps the picture", () => {

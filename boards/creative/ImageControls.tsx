@@ -1,3 +1,4 @@
+import type { Ground } from "../../config/logoSet";
 import type { BoardItem } from "../../types";
 import { ColorWell } from "../ColorWell";
 import { ANCHORS, type Anchor, anchorOf, fitOf, tintOf } from "./imageAnchor";
@@ -24,9 +25,11 @@ const LABEL: Record<Anchor, string> = {
 };
 
 export function ImageControls({
+  groundBehind,
   item,
   onPatch,
 }: {
+  groundBehind: Ground;
   item: BoardItem;
   onPatch: (patch: Partial<BoardItem>) => void;
 }) {
@@ -35,7 +38,11 @@ export function ImageControls({
     onPatch({ config: { ...(item.config ?? {}), ...next } });
   return (
     <>
-      <LogoLinkControl item={item} onPatch={onPatch} />
+      <LogoLinkControl
+        groundBehind={groundBehind}
+        item={item}
+        onPatch={onPatch}
+      />
       <SvgColorsButton item={item} onPatch={onPatch} />
       <label className="creative__field">
         <span>Corners</span>

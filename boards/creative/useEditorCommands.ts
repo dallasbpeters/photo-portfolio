@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { toast } from "sonner";
-import type { BrandKitDoc } from "../../config/brandKit";
+import type { BrandKitDoc, LogoEntry } from "../../config/brandKit";
 import { normalizeTextStyle, type TextStyle } from "../../config/textStyle";
 import type { TypeScale } from "../../config/typeScale";
 import type { BoardItem } from "../../types";
@@ -34,6 +34,7 @@ import {
   type ShapeTool,
 } from "./creativeModel";
 import { editorCommandList } from "./editorCommandList";
+import { withAutoGrounds } from "./groundBehind";
 import { type AlignTo, alignLayers, type useLayerSelection } from "./selection";
 import { sendToBoard } from "./sendToBoard";
 import { keepOnFrame } from "./snap";
@@ -60,6 +61,7 @@ export interface EditorUi {
 
 export const useEditorCommands = ({
   kitDoc = null,
+  logoKit = null,
   background,
   brandFill,
   frame,
@@ -72,6 +74,8 @@ export const useEditorCommands = ({
 }: {
   /** The active brand kit, for its faces when applying a type scale. */
   kitDoc?: BrandKitDoc | null;
+  /** The active kit's logos: Auto logos follow the colour behind them. */
+  logoKit?: { id: string; logos: readonly LogoEntry[] } | null;
   background: BoardItem | null;
   brandFill: string;
   frame: BoardItem | undefined;
@@ -93,7 +97,11 @@ export const useEditorCommands = ({
   // lost one again, so boxes changed size and place open after open.
   const live = useRef(items);
   live.current = items;
-  const write = (next: BoardItem[]) => {
+  const write = (written: BoardItem[]) => {
+    const next =
+      frame && logoKit
+        ? withAutoGrounds(written, frame.id, logoKit.id, logoKit.logos)
+        : written;
     live.current = next;
     onChange(next);
   };

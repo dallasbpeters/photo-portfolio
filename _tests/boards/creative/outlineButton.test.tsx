@@ -35,6 +35,7 @@ it("a text layer's bar has a button that converts it to a vector shape", async (
   root.render(
     <ContextBar
       frame={{ height: 400, width: 400, x: 0, y: 0 }}
+      groundBehind="light"
       item={text}
       onDelete={() => undefined}
       onDuplicate={() => undefined}

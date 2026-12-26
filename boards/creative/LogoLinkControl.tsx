@@ -11,8 +11,9 @@ import { useActiveBrand } from "../brand/ActiveBrand";
 /**
  * A logo layer's link to the brand's chosen logo (config/logoSet.ts).
  *
- * Linked: Light or Dark picks which of the brand's two logos it shows, and
- * Unlink makes it a plain picture again. A plain copy of the brand's light
+ * Linked: Auto shows the logo for the colour behind the layer and follows
+ * it (groundBehind.ts), Light or Dark fixes one of the brand's two logos,
+ * and Unlink makes it a plain picture again. A plain copy of the brand's light
  * or dark logo offers Link. Any other picture shows nothing here.
  */
 
@@ -37,9 +38,12 @@ const patchOf = (item: BoardItem): Partial<BoardItem> => ({
 });
 
 export function LogoLinkControl({
+  groundBehind,
   item,
   onPatch,
 }: {
+  /** Light or dark, the colour behind the layer now. */
+  groundBehind: Ground;
   item: BoardItem;
   onPatch: (patch: Partial<BoardItem>) => void;
 }) {
@@ -56,10 +60,25 @@ export function LogoLinkControl({
     <span className="creative__field">
       <span>Brand logo</span>
       <span className="creative-fit">
+        {ours && link ? (
+          <button
+            aria-pressed={link.auto === true}
+            className="creative-fit__option"
+            onClick={() =>
+              onPatch(
+                patchOf(linkedTo(item, ours.id, logos, groundBehind, true))
+              )
+            }
+            title="Show the logo made for the colour behind it, and change with that colour"
+            type="button"
+          >
+            Auto
+          </button>
+        ) : null}
         {ours && link
           ? GROUNDS.map(({ ground, label, title }) => (
               <button
-                aria-pressed={link.ground === ground}
+                aria-pressed={!link.auto && link.ground === ground}
                 className="creative-fit__option"
                 key={ground}
                 onClick={() =>
