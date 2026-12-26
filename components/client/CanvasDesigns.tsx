@@ -429,7 +429,7 @@ function DesignTile({
               tone="danger"
               type="button"
             >
-              <HugeiconsIcon icon={Trash} size={14} />
+              <HugeiconsIcon color="red" icon={Trash} size={14} />
             </Button>
           ) : null}
         </div>
