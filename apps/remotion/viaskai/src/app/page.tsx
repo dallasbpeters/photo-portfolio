@@ -80,7 +80,7 @@ const Home: NextPage = () => {
   const [compositionId, setCompositionId] = useState<CompositionId>("Film16x9");
   const [inputProps, setInputProps] = useState(defaultMyCompProps);
   const [logoOptions, setLogoOptions] = useState<
-    { id: string; label: string; svg: string }[]
+    { chosen: boolean; id: string; label: string; svg: string }[]
   >([]);
   const composition = COMPOSITIONS[compositionId];
 
@@ -91,12 +91,22 @@ const Home: NextPage = () => {
         if (!response.ok) return [];
         return (
           (await response.json()) as {
-            options: { id: string; label: string; svg: string }[];
+            options: { chosen: boolean; id: string; label: string; svg: string }[];
           }
         ).options;
       })
       .then((options) => {
-        if (live) setLogoOptions(options);
+        if (!live) return;
+        setLogoOptions(options);
+        // Start on the brand's chosen logo, not the copy baked at build.
+        const chosen = options.find((option) => option.chosen) ?? options[0];
+        if (chosen) {
+          setInputProps((current) =>
+            current.logo.svg
+              ? current
+              : { ...current, logo: { id: chosen.id, svg: chosen.svg } }
+          );
+        }
       })
       .catch(() => undefined);
     return () => {

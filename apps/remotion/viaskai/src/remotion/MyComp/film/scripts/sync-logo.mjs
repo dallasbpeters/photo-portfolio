@@ -21,8 +21,21 @@ const ON_DARK = /on[ -]?dark|white|reverse|knock/i;
 const SELF = /-reveal\.svg/;
 const CLOUDS_LINE = /^export const CLOUDS[\s\S]*$/m;
 
-/** The kit's light-ground SVG logos, in its order (api/_lib/kitReveal.ts). */
-const lightLogos = (logos) =>
+const CHOSEN = new Set(["light", "both"]);
+
+/**
+ * The kit's light-ground SVG logos: the one chosen for a light ground first
+ * (config/logoSet.ts), then the rest in the kit's order, guessed by name.
+ */
+const lightLogos = (logos) => {
+  const chosen = logos.filter(
+    (logo) => SVG_FILE.test(logo.url) && CHOSEN.has(logo.chosenFor)
+  );
+  return [...chosen, ...guessedLight(logos).filter((l) => !chosen.includes(l))];
+};
+
+/** Light-ground logos guessed from their names (api/_lib/kitReveal.ts). */
+const guessedLight = (logos) =>
   logos.filter(
     (logo) =>
       SVG_FILE.test(logo.url) &&
