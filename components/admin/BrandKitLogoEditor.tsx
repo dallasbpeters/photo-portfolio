@@ -1,6 +1,3 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
-import { GripVertical } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -10,13 +7,8 @@ import {
 } from "../../config/brandKit";
 import { toggleChosen } from "../../config/logoSet";
 import { portfolioService } from "../../services/portfolioService";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import {
-  ChooseGround,
-  ChosenLogos,
-  LinkPlacedLogos,
-} from "./BrandKitChosenLogo";
+import { ChosenLogos, LinkPlacedLogos } from "./BrandKitChosenLogo";
+import { LogoCard } from "./BrandKitLogoCard";
 import { LogoSvgEdit } from "./BrandKitLogoSvgEdit";
 import "./BrandKitsPanel.css";
 
@@ -102,174 +94,42 @@ export function LogoEditor({
         <LinkPlacedLogos kitId={kitId} />
       ) : null}
       {doc.logos.length > 0 ? (
-        <ul className="brand-kit__logos">
+        <ul className="logo-cards">
           {doc.logos.map((logo, index) => (
-            // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the row is a drop target; the handle inside it is the keyboard route
-            <li
-              className="brand-kit__logo"
+            <LogoCard
+              idBase={idBase}
+              index={index}
               // biome-ignore lint/suspicious/noArrayIndexKey: a logo's identity here is its place in the list, and two uploads of the same file share a url
               key={`logo-${index}`}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                move(
-                  Number(e.dataTransfer.getData("text/x-logo-index")),
-                  index
-                );
-              }}
-            >
-              <button
-                aria-label={`Move ${logo.label || "logo"}: drag, or use the arrow keys`}
-                className="brand-kit__handle"
-                draggable
-                onDragStart={(e) => {
-                  e.dataTransfer.setData("text/x-logo-index", String(index));
-                  e.dataTransfer.effectAllowed = "move";
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                    e.preventDefault();
-                    move(index, index + (e.key === "ArrowUp" ? -1 : 1));
-                  }
-                }}
-                title="Drag to reorder"
-                type="button"
-              >
-                <GripVertical aria-hidden size={14} />
-              </button>
-              <img
-                alt={logo.label}
-                className="brand-kit__logo-image"
-                height={64}
-                src={logo.url}
-                width={96}
-              />
-              <Input
-                aria-label="Logo label"
-                onChange={(e) =>
-                  onChange({
-                    ...doc,
-                    logos: doc.logos.map((l, i) =>
-                      i === index ? { ...l, label: e.target.value } : l
-                    ),
-                  })
-                }
-                placeholder="Primary mark"
-                value={logo.label}
-              />
-              {/* The two numbers the guide, the logo stamp and the brand
-                  check measure the mark against. */}
-              <div className="brand-kit__logo-sizes">
-                <label htmlFor={`${idBase}-clear-${index}`}>
-                  <span>Clear space (% of width)</span>
-                  <Input
-                    id={`${idBase}-clear-${index}`}
-                    max={400}
-                    min={0}
-                    onChange={(e) =>
-                      onChange({
-                        ...doc,
-                        logos: doc.logos.map((l, i) =>
-                          i === index
-                            ? {
-                                ...l,
-                                clearSpace:
-                                  Math.max(0, Number(e.target.value) || 0) /
-                                  100,
-                              }
-                            : l
-                        ),
-                      })
-                    }
-                    step={5}
-                    type="number"
-                    value={Math.round(logo.clearSpace * 100)}
-                  />
-                </label>
-                <label htmlFor={`${idBase}-min-${index}`}>
-                  <span>Min width (px)</span>
-                  <Input
-                    id={`${idBase}-min-${index}`}
-                    min={0}
-                    onChange={(e) =>
-                      onChange({
-                        ...doc,
-                        logos: doc.logos.map((l, i) =>
-                          i === index
-                            ? {
-                                ...l,
-                                minWidth: Math.max(
-                                  0,
-                                  Number(e.target.value) || 0
-                                ),
-                              }
-                            : l
-                        ),
-                      })
-                    }
-                    type="number"
-                    value={logo.minWidth}
-                  />
-                </label>
-              </div>
-              {/* Puts the mark through the sizes, grounds and surfaces it is
-                  really met at, and marks where the minWidth typed two fields
-                  away actually falls. Only once the kit exists: a sheet is
-                  named after the version it was made against. */}
-              <div className="brand-kit__logo-actions">
-                <ChooseGround
-                  logo={logo}
-                  onToggle={(ground) =>
-                    onChange({
-                      ...doc,
-                      logos: toggleChosen(doc.logos, index, ground),
-                    })
-                  }
-                />
-                {/* Opens the mark in the SVG editor; saving replaces this row's
-                  file. Not for a logo drawn from a canvas component, which is
-                  drawn again from the component whenever that is saved. */}
-                {SVG_FILE.test(logo.url) && !logo.componentId ? (
-                  <Button
-                    aria-label={`Edit ${logo.label || "logo"}`}
-                    onClick={() => setEditing(index)}
-                    size="xs"
-                    title="Edit this logo; every place that uses it changes"
-                    type="button"
-                    variant="ghost"
-                  >
-                    Edit
-                  </Button>
-                ) : null}
-                {onProof ? (
-                  <Button
-                    aria-label={`Proof ${logo.label || "logo"}`}
-                    onClick={() => onProof(logo)}
-                    size="xs"
-                    title="Draw a proof sheet on a new board"
-                    type="button"
-                    variant="ghost"
-                  >
-                    Proof
-                  </Button>
-                ) : null}
-                <Button
-                  aria-label={`Remove ${logo.label || "logo"}`}
-                  onClick={() =>
-                    onChange({
-                      ...doc,
-                      logos: doc.logos.filter((_, i) => i !== index),
-                    })
-                  }
-                  size="icon"
-                  tone="danger"
-                  type="button"
-                  variant="ghost"
-                >
-                  <HugeiconsIcon icon={Delete02Icon} size={14} />
-                </Button>
-              </div>
-            </li>
+              logo={logo}
+              onEdit={
+                SVG_FILE.test(logo.url) && !logo.componentId
+                  ? () => setEditing(index)
+                  : undefined
+              }
+              onMove={move}
+              onProof={onProof ? () => onProof(logo) : undefined}
+              onRemove={() =>
+                onChange({
+                  ...doc,
+                  logos: doc.logos.filter((_, i) => i !== index),
+                })
+              }
+              onToggle={(ground) =>
+                onChange({
+                  ...doc,
+                  logos: toggleChosen(doc.logos, index, ground),
+                })
+              }
+              onUpdate={(patch) =>
+                onChange({
+                  ...doc,
+                  logos: doc.logos.map((l, i) =>
+                    i === index ? { ...l, ...patch } : l
+                  ),
+                })
+              }
+            />
           ))}
         </ul>
       ) : (

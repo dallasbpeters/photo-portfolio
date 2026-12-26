@@ -98,3 +98,31 @@ describe("LogoEditor order", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe("each logo's card", () => {
+  it("copies the logo's link from its footer", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.spyOn(navigator.clipboard, "writeText").mockImplementation(writeText);
+    const el = mount(() => undefined);
+    const button = el.querySelector<HTMLButtonElement>(
+      '[aria-label="Copy the link to second"]'
+    );
+    expect(button?.closest("[data-slot=card-footer]")).not.toBeNull();
+    await act(async () => {
+      button?.click();
+      await Promise.resolve();
+    });
+    expect(writeText).toHaveBeenCalledWith("https://example.test/second.svg");
+  });
+
+  it("puts every logo in its own card, with its actions in the footer", () => {
+    const el = mount(() => undefined);
+    const cards = el.querySelectorAll("[data-slot=card]");
+    expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      const footer = card.querySelector("[data-slot=card-footer]");
+      expect(footer?.querySelector('[aria-label^="Remove"]')).not.toBeNull();
+      expect(footer?.querySelectorAll("[aria-pressed]")).toHaveLength(2);
+    }
+  });
+});
