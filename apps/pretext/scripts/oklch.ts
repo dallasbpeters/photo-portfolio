@@ -1,4 +1,4 @@
-import { hexToOklch } from "../../../src/lib/oklch.ts";
+import { hexToOklch } from "../../../lib/oklch.ts";
 
 const named: Record<string, string> = {
   black: "#000",
