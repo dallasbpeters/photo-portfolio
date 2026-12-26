@@ -116,5 +116,5 @@ it("links a logo comment to the logo selection, not to the guide", async () => {
   const hrefs = [...host.querySelectorAll("a")].map((a) =>
     a.getAttribute("href")
   );
-  expect(hrefs).toContain("/shared?kit=kit-1&section=logo-selection");
+  expect(hrefs).toContain("/shared/kit-1/logos");
 });
