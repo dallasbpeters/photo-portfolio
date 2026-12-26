@@ -5,6 +5,7 @@ import { FixedBrand } from "../../boards/brand/ActiveBrand";
 import { rememberComponents } from "../../boards/components/store";
 import { CreativeEditor } from "../../boards/creative/CreativeEditor";
 import { markDesigned } from "../../boards/geometry/frameLock";
+import { SvgEditorHost } from "../../boards/svgEditor/SvgEditorHost";
 import { holdLayers } from "../../config/frameMembership";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
@@ -149,8 +150,12 @@ function Screen({
             timer.current = setTimeout(() => void save(), SAVE_AFTER_MS);
           }}
           onClose={() => void close()}
+          ownsItems
         />
       </div>
+      {/* The SVG editor opens over this screen, as it does over the canvas;
+          the saved drawing lands on the layer through onChange above. */}
+      <SvgEditorHost items={items} />
     </FixedBrand>
   );
 }

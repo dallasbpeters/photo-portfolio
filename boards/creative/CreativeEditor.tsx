@@ -57,6 +57,11 @@ export interface CreativeEditorProps {
   onClose: () => void;
   onDesignPage?: () => void;
   onDropFiles?: (files: File[], point: { x: number; y: number }) => void;
+  /**
+   * No board behind this editor (FrameDesignScreen in the client area): it
+   * saves an edited SVG onto its own layers, as a component screen does.
+   */
+  ownsItems?: boolean;
 }
 
 const aspectOf = (url: string): Promise<number> =>
@@ -133,6 +138,7 @@ export function CreativeEditor({
   onClose,
   onDropFiles,
   onDesignPage,
+  ownsItems = false,
 }: CreativeEditorProps) {
   const selection = useLayerSelection();
   // Each side at most a quarter of the window, so a laptop keeps the artboard.
@@ -241,10 +247,10 @@ export function CreativeEditor({
           );
         },
         (itemId) =>
-          Boolean(componentScreen) &&
+          (ownsItems || Boolean(componentScreen)) &&
           latestItems.current.some((item) => item.id === itemId)
       ),
-    [componentScreen, onChange]
+    [componentScreen, onChange, ownsItems]
   );
 
   // Keys, caught before the board's own so a Delete here never reaches the

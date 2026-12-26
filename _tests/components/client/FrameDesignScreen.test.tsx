@@ -3,12 +3,17 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { saveSvgEdit } from "../../../boards/io/svgEditEvents";
+import { openSvgEditor } from "../../../boards/svgEditor/svgEditorEvents";
 import {
   FrameDesignScreen,
   frameToOpen,
 } from "../../../components/client/FrameDesignScreen";
 import { EMPTY_KIT } from "../../../config/brandKit";
-import { boardsApi } from "../../../services/portfolioService";
+import {
+  boardsApi,
+  portfolioService,
+} from "../../../services/portfolioService";
 import type { Board, BoardItem } from "../../../types";
 
 /**
@@ -128,5 +133,63 @@ describe("FrameDesignScreen", () => {
     expect(sent?.baseUpdatedAt).toBe("2026-12-25T00:00:00.000Z");
     // The whole board goes back, the other frame kept, the box gone.
     expect(sent?.items?.map((i) => i.id).sort()).toEqual(["card", "other"]);
+  });
+
+  it("opens the SVG editor on a drawing and saves the edit onto its layer", async () => {
+    const mark: BoardItem = {
+      ...base,
+      height: 60,
+      id: "mark",
+      imageUrl: "https://example.com/mark.svg",
+      kind: "reference",
+      width: 60,
+      x: 100,
+      y: 100,
+      z: 2,
+    };
+    vi.spyOn(boardsApi, "get").mockResolvedValue({
+      ...board,
+      items: [frame, mark],
+    } as Board);
+    const update = vi
+      .spyOn(boardsApi, "update")
+      .mockResolvedValue({ ...board, updatedAt: "2026-12-25T00:00:01.000Z" });
+    vi.spyOn(portfolioService, "uploadImageFile").mockResolvedValue({
+      url: "https://example.com/mark-edited.svg",
+    } as never);
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() =>
+      root?.render(
+        <FrameDesignScreen
+          boardId="b1"
+          frameId="card"
+          kit={kit}
+          onClose={vi.fn()}
+        />
+      )
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector("[data-frame-editor]")).not.toBeNull()
+    );
+    // The editor opens here: before, nothing on this screen answered.
+    act(() =>
+      openSvgEditor({ itemId: "mark", url: "https://example.com/mark.svg" })
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector(".svg-editor")).not.toBeNull()
+    );
+    // Its save lands on the layer and goes back to the board.
+    await act(() =>
+      saveSvgEdit("mark", "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    );
+    await vi.waitFor(() => expect(update).toHaveBeenCalled(), {
+      timeout: 3000,
+    });
+    const sent = update.mock.calls.at(-1)?.[1];
+    expect(sent?.items?.find((i) => i.id === "mark")?.imageUrl).toBe(
+      "https://example.com/mark-edited.svg"
+    );
   });
 });
