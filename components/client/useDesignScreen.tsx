@@ -1,4 +1,5 @@
 import { lazy, type ReactNode, Suspense, useState } from "react";
+import { useSWRConfig } from "swr";
 import type { BrandKit } from "../../services/brandKitService";
 
 /** The frame editor is large: fetched when a design is first opened. */
@@ -21,6 +22,14 @@ export const useDesignScreen = (
   onSaved?: (target: DesignTarget) => void
 ): { open: (target: DesignTarget) => void; screen: ReactNode } => {
   const [target, setTarget] = useState<DesignTarget | null>(null);
+  const { mutate } = useSWRConfig();
+  // The pictures of a design (CanvasDesigns.tsx) read its board once, as
+  // ["client-deck", id]. A save changes that board: draw them again.
+  const saved = (at: DesignTarget) => {
+    // The key alone: fetch again, keeping the old picture until it lands.
+    void mutate((key) => Array.isArray(key) && key[0] === "client-deck");
+    onSaved?.(at);
+  };
   const screen =
     target && kit ? (
       <Suspense fallback={null}>
@@ -29,7 +38,7 @@ export const useDesignScreen = (
           frameId={target.frameId}
           kit={kit}
           onClose={() => setTarget(null)}
-          onSaved={() => onSaved?.(target)}
+          onSaved={() => saved(target)}
         />
       </Suspense>
     ) : null;
