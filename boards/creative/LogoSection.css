@@ -1,0 +1,39 @@
+.logo-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.logo-section__tile {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  cursor: pointer;
+  outline: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+  outline-offset: -1px;
+  background: color-mix(in oklch, var(--color-board-ink) 25%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.logo-section__tile:hover {
+  outline-color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
+}
+
+.logo-section__image {
+  width: 100%;
+  height: 100%;
+  padding: var(--spacing);
+  object-fit: contain;
+}
+
+.logo-section__badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 4px;
+  font-size: var(--text-2xs);
+  color: var(--color-board-ink);
+  background: var(--color-board-surface);
+  border-radius: var(--radius-sm);
+}

@@ -9,7 +9,7 @@ import { isDrawingConfig } from "../drawing/drawing";
 import { requestHistory } from "../hooks/historyRequest";
 import { isSvgUrl } from "../io/affinity";
 import { onSvgEdit } from "../io/svgEditEvents";
-import { BrandDock } from "../panels/BrandDock";
+import { BrandDock, type BrandDockInsert } from "../panels/BrandDock";
 import { useShortcuts } from "../shortcuts/useShortcuts";
 import { StackPanelFor } from "../stack/StackPanel";
 import type { StudioComposition } from "../studio/composition";
@@ -28,6 +28,7 @@ import { ExportMenu } from "./ExportMenu";
 import { frameSizeOf, frameStudioProps, useFrameStudio } from "./frameStudio";
 import { groundBehind } from "./groundBehind";
 import { useLayerMenu } from "./LayerMenu";
+import { LogoSection } from "./LogoSection";
 import { MultiBar } from "./MultiBar";
 import { PageBuilderButton } from "./PageBuilderButton";
 import { PanelEdge } from "./PanelEdge";
@@ -201,6 +202,18 @@ export function CreativeEditor({
     },
   });
   const { chosen, patch, patchMany } = cmd;
+  /** A brand picture or logo onto the artboard, at its own shape. */
+  const placeImage = (image: BrandDockInsert) => {
+    if (!frame) {
+      return;
+    }
+    void aspectOf(image.imageUrl).then((aspect) =>
+      cmd.add({
+        ...newImage(frame, items, image.imageUrl, aspect),
+        ...(image.config ? { config: image.config } : {}),
+      })
+    );
+  };
   const layerMenu = useLayerMenu({
     layers,
     onSelect: selection.setIds,
@@ -394,13 +407,16 @@ export function CreativeEditor({
         background={background}
         backgroundFill={backgroundFillOf(background)}
         brandPanel={
-          <BrandPanel
-            frame={frame}
-            items={items}
-            layers={layers}
-            onChange={onChange}
-            onSelect={setSelectedId}
-          />
+          <>
+            <LogoSection onPlace={placeImage} />
+            <BrandPanel
+              frame={frame}
+              items={items}
+              layers={layers}
+              onChange={onChange}
+              onSelect={setSelectedId}
+            />
+          </>
         }
         chosen={chosen}
         cmd={cmd}
@@ -531,17 +547,7 @@ export function CreativeEditor({
         })}
       />
       {showBrand ? (
-        <BrandDock
-          onClose={() => setShowBrand(false)}
-          onInsert={(image) =>
-            void aspectOf(image.imageUrl).then((aspect) =>
-              cmd.add({
-                ...newImage(frame, items, image.imageUrl, aspect),
-                ...(image.config ? { config: image.config } : {}),
-              })
-            )
-          }
-        />
+        <BrandDock onClose={() => setShowBrand(false)} onInsert={placeImage} />
       ) : null}
     </div>
   );
