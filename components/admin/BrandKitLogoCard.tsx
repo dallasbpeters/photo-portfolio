@@ -63,7 +63,7 @@ export function LogoCard({
       }}
     >
       <Card flush>
-        <CardContent className="logo-card__body">
+        <CardContent>
           <div className="logo-card__head">
             <button
               aria-label={`Move ${name}: drag, or use the arrow keys`}
@@ -135,7 +135,7 @@ export function LogoCard({
             </label>
           </div>
         </CardContent>
-        <CardFooter className="logo-card__footer">
+        <CardFooter>
           {/* biome-ignore lint/a11y/useSemanticElements: a short label for two toggle buttons; a fieldset's border and legend would fight the footer */}
           <div
             aria-label="Brand logo on"

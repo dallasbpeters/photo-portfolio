@@ -1,11 +1,62 @@
 import { PDFDocument } from "pdf-lib";
-import { describe, expect, it } from "vitest";
-import {
-  oneAtATime,
-  setPrintBoxes,
-  sheetSize,
-  sheetSpecFrom,
-} from "../../../api/_lib/printSheet.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * A stand-in for the serverless Chromium, which runs as a single process:
+ * closing a context kills it, though it still says it is connected.
+ */
+const press = vi.hoisted(() => ({
+  contextsClosed: 0,
+  hang: false,
+  launches: 0,
+  pagesClosed: 0,
+  pdf: new Uint8Array() as Uint8Array,
+}));
+vi.mock("../../../api/_lib/screenshot.js", () => ({
+  launch: () => {
+    press.launches += 1;
+    let dead = false;
+    const newPage = () => {
+      if (dead) {
+        return Promise.reject(
+          new Error("Target page, context or browser has been closed")
+        );
+      }
+      return Promise.resolve({
+        close: () => {
+          press.pagesClosed += 1;
+          return Promise.resolve();
+        },
+        evaluate: () =>
+          press.hang ? new Promise(() => undefined) : Promise.resolve(),
+        goto: () => Promise.resolve(),
+        pdf: () => Promise.resolve(press.pdf),
+        route: () => Promise.resolve(),
+        setViewportSize: () => Promise.resolve(),
+        waitForLoadState: () => Promise.resolve(),
+      });
+    };
+    return Promise.resolve({
+      close: () => {
+        dead = true;
+        return Promise.resolve();
+      },
+      isConnected: () => true,
+      newContext: () =>
+        Promise.resolve({
+          close: () => {
+            press.contextsClosed += 1;
+            dead = true;
+            return Promise.resolve();
+          },
+          newPage,
+        }),
+    });
+  },
+}));
+
+const { oneAtATime, renderSheetPdf, setPrintBoxes, sheetSize, sheetSpecFrom } =
+  await import("../../../api/_lib/printSheet.js");
 
 describe("print sheet", () => {
   it("takes a sane sheet and refuses the rest", () => {
@@ -72,5 +123,40 @@ describe("oneAtATime", () => {
       "rejected",
       "fulfilled",
     ]);
+  });
+});
+
+describe("renderSheetPdf", () => {
+  const card = { bleedIn: 0.125, heightIn: 2, marksIn: 0.25, widthIn: 3.5 };
+  const print = (deadlineMs?: number) =>
+    renderSheetPdf("<p>card</p>", "https://example.com", card, deadlineMs);
+
+  beforeEach(async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([306, 198]);
+    press.pdf = await doc.save();
+    press.hang = false;
+  });
+
+  it("prints sheet after sheet on one browser, closing only the page", async () => {
+    const before = press.launches;
+    const closed = press.pagesClosed;
+    const first = await print();
+    await print();
+    await print();
+    expect((await PDFDocument.load(first)).getPageCount()).toBe(1);
+    expect(press.launches - before).toBe(1);
+    expect(press.pagesClosed - closed).toBe(3);
+    expect(press.contextsClosed).toBe(0);
+  });
+
+  it("gives up on a print that hangs, and the next print starts fresh", async () => {
+    await print();
+    const before = press.launches;
+    press.hang = true;
+    await expect(print(20)).rejects.toThrow("took longer");
+    press.hang = false;
+    await expect(print()).resolves.toBeInstanceOf(Uint8Array);
+    expect(press.launches - before).toBe(1);
   });
 });
