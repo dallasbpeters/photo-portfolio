@@ -6,7 +6,7 @@
 }
 
 .word-styles__label {
-  font-size: var(--text-xs-ui, 0.75rem);
+  font-size: var(--text-2xs);
   opacity: 0.75;
 }
 
@@ -33,7 +33,7 @@
 
 .word-styles__brush-button {
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: inherit;
   cursor: pointer;
   background: none;
@@ -57,7 +57,7 @@
 
 .word-styles__word {
   padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
-  font-size: 0.9375rem;
+  font-size: var(--text-base);
   color: inherit;
   cursor: pointer;
   background: none;

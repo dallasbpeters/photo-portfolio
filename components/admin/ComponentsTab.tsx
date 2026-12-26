@@ -52,15 +52,15 @@ export function ComponentsTab({
   return (
     <div className="space-y-2">
       {kitId ? null : (
-        <p className="text-board-ink/50 text-micro-md">
+        <p className="text-board-ink/50 text-xs">
           Choose a brand to use its saved components.
         </p>
       )}
       {loading ? (
-        <p className="text-board-ink/50 text-micro-md">Loading components…</p>
+        <p className="text-board-ink/50 text-xs">Loading components…</p>
       ) : null}
       {kitId && !loading && components.length === 0 ? (
-        <p className="text-board-ink/50 text-micro-md">
+        <p className="text-board-ink/50 text-xs">
           This brand has no saved components yet.
         </p>
       ) : null}
@@ -73,7 +73,7 @@ export function ComponentsTab({
         >
           <Boxes aria-hidden size={15} />
           <span className="min-w-0 flex-1 truncate">{component.name}</span>
-          <span className="text-board-ink/45 text-micro-xs">
+          <span className="text-2xs text-board-ink/45">
             {Math.round(component.width)} × {Math.round(component.height)}
           </span>
         </button>

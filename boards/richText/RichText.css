@@ -123,7 +123,7 @@
   padding: 2px;
   margin-bottom: 6px;
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-style: normal;
   font-weight: 400;
   line-height: 1;

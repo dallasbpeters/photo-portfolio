@@ -163,7 +163,7 @@ const dialogDescriptionVariants = cva(
     variants: {
       variant: {
         /** The sentence that says what the dialog is asking. */
-        body: "text-micro-md leading-relaxed",
+        body: "text-xs leading-relaxed",
         /** A small-caps line under the title. */
         caption: "text-xs uppercase tracking-widest",
       },

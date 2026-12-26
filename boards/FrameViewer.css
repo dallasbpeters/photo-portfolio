@@ -41,7 +41,7 @@
   display: flex;
   gap: calc(var(--spacing) * 3);
   align-items: baseline;
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: oklch(1 0 0);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
@@ -49,7 +49,7 @@
 
 .frame-viewer__count {
   flex-shrink: 0;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   color: color-mix(in oklch, oklch(1 0 0) 50%, transparent);
   letter-spacing: var(--tracking-micro);
@@ -78,7 +78,7 @@
 }
 
 .frame-viewer__empty {
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: color-mix(in oklch, oklch(1 0 0) 60%, transparent);
 }
 

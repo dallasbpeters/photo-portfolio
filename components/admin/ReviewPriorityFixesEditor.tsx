@@ -82,7 +82,7 @@ function FixRow({
   const isRecommendation = fix.anchor.startsWith("review-recommendation-");
   return (
     <li className="space-y-1">
-      <p className="text-micro-sm text-white/60">
+      <p className="text-2xs text-white/60">
         {fix.label} · {fix.context}
       </p>
       <div className="flex items-center gap-2">
@@ -189,7 +189,7 @@ export function ReviewPriorityFixesEditor({
             const group = fixes.filter((fix) => fix.priority === key);
             return group.length === 0 ? null : (
               <section className="space-y-3" key={key}>
-                <h4 className="text-micro-sm text-white/70 uppercase tracking-micro-widest">
+                <h4 className="text-2xs text-white/70 uppercase tracking-micro-widest">
                   {label}
                 </h4>
                 <ol className="space-y-4">

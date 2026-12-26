@@ -65,7 +65,7 @@
 
 .node-slot__button {
   padding: var(--spacing) calc(var(--spacing) * 2.5);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-board-ink);
   background: var(--color-board-surface);
   border: var(--border-hairline) solid
@@ -82,7 +82,7 @@
   position: absolute;
   inset: auto 0 0;
   padding: var(--spacing);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-board-ink);
   text-align: center;
   background: var(--color-board-surface);

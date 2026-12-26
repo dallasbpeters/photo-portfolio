@@ -46,7 +46,7 @@
 .owner-agent__title {
   flex: 1;
   margin: 0;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
   text-transform: uppercase;

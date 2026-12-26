@@ -5,14 +5,14 @@
 }
 
 .review-page__concept-title {
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   font-weight: 600;
 }
 
 .review-page__concept-title span {
   display: block;
   margin-block-start: calc(var(--spacing) * 1);
-  font-size: var(--text-sm-ui);
+  font-size: var(--text-xs);
   font-weight: 500;
   line-height: 1.4;
   text-transform: none;
@@ -51,7 +51,7 @@
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  font-size: var(--text-sm-ui);
+  font-size: var(--text-xs);
 }
 
 .concept-sequence__count {

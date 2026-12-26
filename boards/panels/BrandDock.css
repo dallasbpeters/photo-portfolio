@@ -50,7 +50,7 @@
 
 .brand-dock__label {
   margin-bottom: calc(var(--spacing) * 1.5);
-  font-size: var(--text-micro-xs, 0.6875rem);
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   opacity: 0.6;
@@ -108,7 +108,7 @@
 .brand-dock__list {
   display: grid;
   gap: var(--spacing);
-  font-size: var(--text-sm-ui, 0.8125rem);
+  font-size: var(--text-xs);
 
   & small {
     opacity: 0.6;
@@ -134,7 +134,7 @@
 }
 
 .brand-dock__empty {
-  font-size: var(--text-sm-ui, 0.8125rem);
+  font-size: var(--text-xs);
   opacity: 0.6;
 }
 
@@ -160,7 +160,7 @@
   padding: 2px 4px;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: #fff;
   text-align: start;
   white-space: nowrap;
@@ -186,7 +186,7 @@
 
 .brand-dock__switch-option {
   padding-block: calc(var(--spacing) * 0.5);
-  font-size: var(--text-micro-xs, 0.6875rem);
+  font-size: var(--text-2xs);
   color: inherit;
   opacity: 0.6;
 

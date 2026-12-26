@@ -39,7 +39,7 @@ export function DriveTab({ onAdd }: { onAdd: (files: File[]) => void }) {
       >
         {isPicking ? "Waiting for Google…" : "Choose from Drive"}
       </Button>
-      <p className="text-board-ink/35 text-micro-xs leading-relaxed">
+      <p className="text-2xs text-board-ink/35 leading-relaxed">
         Only the files you pick are shared with this site. They are copied here,
         so a board keeps working if the original moves.
       </p>

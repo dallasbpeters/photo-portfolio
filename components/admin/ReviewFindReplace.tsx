@@ -88,7 +88,7 @@ export function ReviewFindReplace({
         />
       </div>
       <label
-        className="flex items-center gap-2 text-micro-sm text-white/70"
+        className="flex items-center gap-2 text-2xs text-white/70"
         htmlFor={`${id}-case`}
       >
         <Checkbox
@@ -108,7 +108,7 @@ export function ReviewFindReplace({
           <Replace size={14} />
           Replace all
         </Button>
-        <span aria-live="polite" className="text-micro-sm text-white/55">
+        <span aria-live="polite" className="text-2xs text-white/55">
           {find ? `Found in ${times(result.count)}` : ""}
         </span>
       </div>

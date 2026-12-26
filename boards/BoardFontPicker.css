@@ -6,7 +6,7 @@
   width: calc(var(--spacing) * 40);
   block-size: calc(var(--spacing) * 10);
   padding-inline: calc(var(--spacing) * 3.5);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: var(--foreground);
   cursor: pointer;
   background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
@@ -46,7 +46,7 @@
 .board-font-picker__search {
   width: 100%;
   padding: calc(var(--spacing) * 3);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: inherit;
   outline: none;
   border-bottom: var(--border-hairline) solid
@@ -62,7 +62,7 @@
 .board-font-picker__sources button,
 .board-font-picker__status button {
   padding: var(--spacing) calc(var(--spacing) * 2);
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   cursor: pointer;
 }
 
@@ -72,7 +72,7 @@
 
 .board-font-picker__status {
   padding: var(--spacing) calc(var(--spacing) * 3);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -90,7 +90,7 @@
   justify-content: space-between;
   width: 100%;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-  font-size: var(--text-micro-xl);
+  font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
 }
@@ -100,7 +100,7 @@
   max-width: 50%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   white-space: nowrap;
   opacity: 0.6;
 }
@@ -128,7 +128,7 @@
 .board-font-picker__more {
   width: 100%;
   padding: calc(var(--spacing) * 3);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 

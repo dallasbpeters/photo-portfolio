@@ -13,7 +13,7 @@
 .instance--missing {
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 50%, transparent);
   border: 1px dashed
     color-mix(in oklch, var(--color-board-ink) 30%, transparent);

@@ -12,7 +12,7 @@
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   width: 25%;
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--board-ink);
   background: var(--board-panel);
@@ -26,7 +26,7 @@
   justify-content: space-between;
   padding: 0.625rem 0.75rem;
   font-family: var(--font-display, var(--font-sans));
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   border-bottom: var(--border-hairline) solid
@@ -54,7 +54,7 @@
 .filter-panel__heading {
   margin: 0.75rem 0 0.375rem;
   font-family: var(--font-display, var(--font-sans));
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: color-mix(in oklch, var(--board-ink) 70%, transparent);
   text-transform: uppercase;
@@ -65,7 +65,7 @@
   padding-top: 0.75rem;
   margin: 1rem 0 0;
   font-family: var(--font-display, var(--font-sans));
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   border-top: var(--border-hairline) solid
     color-mix(in oklch, var(--board-ink) 12%, transparent);
@@ -89,7 +89,7 @@
   width: 100%;
   padding: 0.25rem;
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: inherit;
   text-align: left;
   cursor: pointer;

@@ -41,13 +41,22 @@ Work: `deliverables-own-storage.md` steps 1 to 7, then `logo-system.md`.
 
 | Token | Size | Use |
 |---|---|---|
-| `--text-2xs` | 11px | Captions, badges |
-| `--text-xs` | 12px | Labels, controls (sm) |
-| `--text-sm` | 13px | Controls, body in panels |
-| `--text-md` | 15px | Body, prose |
-| `--text-lg` | 18px | Section titles |
-| `--text-xl` | 24px | Page titles |
-| `--text-2xl` | 32px | Hero |
+| `--text-2xs` | 11px | Captions, badges, board chrome |
+| `--text-xs` | 12px | Labels, small controls |
+| `--text-sm` | 13px | Controls, panel text (default) |
+| `--text-base` | 15px | Body, prose |
+| `--text-lg` | 17px | Card and section headings |
+| `--text-xl` | 20px | Panel titles |
+| `--text-2xl` | 24px | Page titles |
+
+Done 2026-12-25: the tokens in `index.css`, the old `--text-micro-*` and
+`--text-*-ui` names pointed at them and replaced in code, and raw sizes in
+87 app CSS files moved onto the scale. Files that draw a design at its own
+size (site pages, slides, resume, stationery, email) were left alone.
+
+Found: this app's Tailwind spacing unit is 0.28rem, so `h-7`/`h-8`/
+`min-h-11` were 31/36/49px, not 28/32/44. Controls now use
+`h-control-sm|md|lg` (tokens `--control-*`).
 
 The old names map to these (a codemod), then are deleted. A Stylelint/Biome
 check fails on a raw `font-size` outside `theme/`.

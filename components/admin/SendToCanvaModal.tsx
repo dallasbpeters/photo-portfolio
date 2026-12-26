@@ -339,7 +339,7 @@ export function SendToCanvaModal({
               width={80}
             />
             <div className="min-w-0">
-              <p className="truncate text-board-ink text-micro-lg">{name}</p>
+              <p className="truncate text-board-ink text-sm">{name}</p>
               {stage.kind === "connecting" ? (
                 <p className="mt-1 text-board-ink/50 text-sm leading-relaxed">
                   {templates.length === 0

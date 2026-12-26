@@ -390,13 +390,28 @@
   --animate-gradient-spin: gradient-spin 3s linear infinite;
   --animate-stack-in: stack-in 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
 
-  /* Typography scale — perfect fourth (1.333). */
-  --text-xs: 0.7rem;
-  --text-sm: 0.88rem;
-  --text-base: 0.85rem;
-  --text-lg: 0.95rem;
-  --text-xl: 1rem;
-  --text-2xl: 1.321rem;
+  /*
+   * The type scale: seven sizes for the whole app (docs/plans/
+   * simplify-the-platform.md). Every text size in a panel, a form or a page
+   * is one of these. 11, 12, 13, 15, 17, 20 and 24px.
+   *
+   *   --text-2xs  captions, badges, board chrome
+   *   --text-xs   labels, small controls
+   *   --text-sm   controls, panel text (the default in the app)
+   *   --text-base body, prose
+   *   --text-lg   card and section headings
+   *   --text-xl   panel titles
+   *   --text-2xl  page titles
+   *
+   * 3xl and up are display sizes for the public pages and the guide.
+   */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
   --text-3xl: 1.86rem;
   --text-4xl: 2.046rem;
   --text-5xl: 3.1rem;
@@ -406,54 +421,24 @@
   --text-9xl: 8.606rem;
 
   /*
-   * The micro ladder: instrument type, below the scale above.
-   *
-   * Seven steps because seven were already in use — the board's chrome and the
-   * pages' micro-caps had accumulated 8, 9, 10, 11, 12, 13 and 0.875rem written as
-   * literals across 111 call sites, and `.label` a 10px one of its own. They are
-   * gathered here unchanged rather than flattened: collapsing them is a visible
-   * redesign of every panel on the board, and this file is the place a raw value
-   * is allowed to be invented, so it is the place they belong until that
-   * decision is taken deliberately.
-   *
-   * In rem, so they answer to the root size like everything else. As px they
-   * could not: a reader who enlarges type got a board whose chrome stayed
-   * exactly as small as before.
-   *
-   * `--text-micro-xs` is `.label`'s step, shared with the pages. The rest are
-   * the board's own.
+   * Old names, kept so nothing breaks while call sites move to the scale
+   * above. Each points at its nearest step. Do not use them in new code.
    */
-  --text-micro-3xs: 0.5rem;
-  --text-micro-2xs: 0.5625rem;
-  --text-micro-xs: 0.625rem;
-  --text-micro-sm: 0.6875rem;
-  --text-micro-md: 0.75rem;
-  --text-micro-lg: 0.8125rem;
-  --text-micro-xl: 0.875rem;
+  --text-micro-3xs: var(--text-2xs);
+  --text-micro-2xs: var(--text-2xs);
+  --text-micro-xs: var(--text-2xs);
+  --text-micro-sm: var(--text-2xs);
+  --text-micro-md: var(--text-xs);
+  --text-micro-lg: var(--text-sm);
+  --text-micro-xl: var(--text-sm);
+  --text-xs-ui: var(--text-2xs);
+  --text-sm-ui: var(--text-xs);
+  --text-base-ui: var(--text-base);
+  --text-xl-ui: var(--text-lg);
+  --text-2xl-ui: var(--text-xl);
 
-  /*
-   * Interface text on the admin chrome.
-   *
-   * Tailwind's own `text-sm` and `text-xs`, which the app was using directly
-   * because the type scale above starts too small for a form field and jumps
-   * from 0.738rem to 1.15rem with nothing in between. Named rather than left as
-   * bare utilities; whether the page scale should grow a rung here is a real
-   * question, and now it is one line rather than forty call sites.
-   */
-  --text-sm-ui: 0.75rem;
-  --text-xs-ui: 0.65rem;
-  --text-base-ui: 1rem;
-  --text-xl-ui: 1.15rem;
-  --text-2xl-ui: 1.3rem;
-
-  /*
-   * Prose: the one thing in this app meant to be read at length.
-   *
-   * Its own step because the scale above is built for headings and instrument
-   * labels — `--text-base` is 0.738rem, which is a caption, not a paragraph.
-   * 15px with 1.75 leading is what the CMS pages have always set.
-   */
-  --text-prose: 0.9375rem;
+  /* Prose: body text read at length. */
+  --text-prose: var(--text-base);
   --leading-prose: 1.75;
 
   /*
@@ -493,6 +478,19 @@
    */
   --radius-inner: 0.25rem;
   --radius-control: 0.375rem;
+
+  /*
+   * Control heights: three, shared by every control (buttons, selects,
+   * inputs, tabs, toggles). A small button beside a small select is the
+   * same height. Touch targets grow with an invisible ::after, not the box.
+   */
+  --control-sm: 1.75rem;
+  --control-md: 2rem;
+  --control-lg: 2.75rem;
+  /* The same three as Tailwind sizes: h-control-sm, min-h-control-lg, … */
+  --spacing-control-sm: var(--control-sm);
+  --spacing-control-md: var(--control-md);
+  --spacing-control-lg: var(--control-lg);
   --radius-surface: 0.5rem;
   --radius-glyph: 0.1875rem;
   /* A borrowed macOS window (the browser node dressed as Safari). */

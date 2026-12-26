@@ -131,7 +131,7 @@
   padding-inline: calc(var(--spacing) * 2);
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 80%, transparent);
   white-space: nowrap;
   background: color-mix(in oklch, var(--color-board-surface) 60%, transparent);
@@ -199,7 +199,7 @@
   min-width: calc(var(--spacing) * 5);
   padding-block: calc(var(--spacing) * 0.5);
   padding-inline: calc(var(--spacing) * 1.5);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: #000;
   background: oklch(87.9% 0.169 91.605);

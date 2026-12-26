@@ -38,7 +38,7 @@
 }
 
 .photo-details__group-title {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 90%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-widest);
@@ -53,7 +53,7 @@
 
 /* The quietest thing in the dialog: a note about where these values came from. */
 .photo-details__hint {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   line-height: 1.625;
   color: color-mix(in oklch, var(--admin-ink, #fff) 30%, transparent);
 }

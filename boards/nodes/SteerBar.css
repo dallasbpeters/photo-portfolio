@@ -18,7 +18,7 @@
   min-height: 1.75rem;
   padding: var(--spacing) calc(var(--spacing) * 2);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   cursor: pointer;
   background: none;
@@ -41,7 +41,7 @@
   width: 100%;
   padding: var(--spacing) calc(var(--spacing) * 2);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   background: none;
   border: var(--border-hairline) solid
@@ -56,7 +56,7 @@
   align-items: baseline;
   justify-content: space-between;
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
 }
 

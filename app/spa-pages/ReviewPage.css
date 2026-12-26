@@ -35,7 +35,7 @@
 
 .review-page__pdf-error {
   max-width: 14rem;
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: var(--review-accent);
 }
 
@@ -44,7 +44,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: var(--sheet-ink-soft);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -83,7 +83,7 @@
 }
 
 .review-page__kicker {
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: var(--sheet-ink-soft);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-wide);
@@ -142,12 +142,12 @@
 .review-page__party {
   display: grid;
   gap: calc(var(--spacing) * 1);
-  font-size: var(--text-sm-ui);
+  font-size: var(--text-xs);
   line-height: 1.5;
 }
 
 .review-page__party dt {
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: var(--sheet-ink-soft);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -203,7 +203,7 @@
 .review-page__intro .page-content__paragraph,
 .review-page__intro .review-page__prose {
   max-width: 60ch;
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   line-height: 1.6;
   color: var(--sheet-ink-soft);
 }
@@ -227,7 +227,7 @@
 .review-page__priority-group h3 {
   margin-block-end: calc(var(--spacing) * 2);
   font-family: var(--font-display, var(--font-sans));
-  font-size: var(--text-sm-ui);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
 }
@@ -277,7 +277,7 @@
 
 .review-page__priority-number,
 .review-page__priority-screen {
-  font-size: var(--text-sm-ui);
+  font-size: var(--text-xs);
   color: var(--sheet-ink-soft);
 }
 
@@ -297,7 +297,7 @@
 }
 
 .review-page__source {
-  font-size: var(--text-sm-ui);
+  font-size: var(--text-xs);
   color: var(--sheet-ink-soft);
   overflow-wrap: anywhere;
 }
@@ -492,7 +492,7 @@
   justify-content: center;
   width: calc(var(--spacing) * 7);
   height: calc(var(--spacing) * 7);
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   border-radius: var(--radius-pill);
@@ -604,7 +604,7 @@
   justify-content: center;
   width: calc(var(--spacing) * 7);
   height: calc(var(--spacing) * 7);
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   border-radius: var(--radius-pill);
@@ -687,7 +687,7 @@
 
 .review-page__note-kind {
   margin-inline-start: calc(var(--spacing) * 2);
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   font-weight: 400;
   color: var(--sheet-ink-soft);
   text-transform: uppercase;

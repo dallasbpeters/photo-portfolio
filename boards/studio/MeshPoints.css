@@ -31,7 +31,7 @@
 .mesh-points {
   display: grid;
   gap: calc(var(--spacing) * 2);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .mesh-points__head {
@@ -76,6 +76,6 @@
 
 .mesh-points__hint {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   opacity: 0.7;
 }

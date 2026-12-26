@@ -17,7 +17,7 @@
 }
 
 .elements-tab__message {
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 50%, transparent);
 }
 

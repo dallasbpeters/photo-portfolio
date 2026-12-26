@@ -19,7 +19,7 @@
   gap: 0.75rem;
   align-items: flex-start;
   max-width: 38rem;
-  font-size: 0.9375rem;
+  font-size: var(--text-base);
   line-height: 1.5;
   color: var(--sheet-ink);
   cursor: pointer;

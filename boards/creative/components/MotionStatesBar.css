@@ -16,7 +16,7 @@
   max-height: 45%;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   overflow: auto;
-  font-size: var(--text-sm-ui, 0.8125rem);
+  font-size: var(--text-xs);
   background: var(--color-board-surface);
   border: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 14%, transparent);

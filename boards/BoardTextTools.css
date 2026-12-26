@@ -58,7 +58,7 @@
   display: flex;
   gap: var(--spacing);
   align-items: center;
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -79,7 +79,7 @@
  */
 .board-text-tools__value {
   min-width: calc(var(--spacing) * 8);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
   text-align: center;

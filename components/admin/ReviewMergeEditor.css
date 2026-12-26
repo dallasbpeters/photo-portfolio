@@ -6,12 +6,12 @@
 }
 
 .review-merge__open {
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   text-decoration: underline;
 }
 
 .review-merge__hint {
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   opacity: 0.7;
 }
 
@@ -27,7 +27,7 @@
 }
 
 .review-merge__label {
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-widest);
   opacity: 0.7;

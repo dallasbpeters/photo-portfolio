@@ -6,7 +6,7 @@
   min-width: 0;
 }
 .concept-options__title {
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, currentColor 55%, transparent);
 }
 .concept-options__list {

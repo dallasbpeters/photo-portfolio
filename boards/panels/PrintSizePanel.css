@@ -11,7 +11,7 @@
 .print-size__preset {
   padding-block: calc(var(--spacing) * 1);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   color: var(--color-board-ink);
   border: var(--border-hairline) solid
@@ -38,7 +38,7 @@
 .print-size__field {
   display: grid;
   gap: calc(var(--spacing) * 1);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
 
   & input {

@@ -194,7 +194,7 @@
 
 .guide-reel__count {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--guide-muted);
 }
@@ -204,7 +204,7 @@
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 
@@ -308,7 +308,7 @@
   display: flex;
   gap: 1rem;
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .guide-reel-large__count {

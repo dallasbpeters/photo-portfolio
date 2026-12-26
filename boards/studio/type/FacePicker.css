@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: space-between;
   min-width: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
 }
@@ -51,7 +51,7 @@
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 1rem;
+  font-size: var(--text-base);
   color: inherit;
   text-align: left;
   white-space: nowrap;
@@ -70,6 +70,6 @@
 
 .face-picker__note {
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
 }

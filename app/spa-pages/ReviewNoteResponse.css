@@ -39,7 +39,7 @@
   min-height: calc(var(--spacing) * 8);
   padding-inline: calc(var(--spacing) * 3);
   font: inherit;
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: var(--sheet-ink, var(--foreground));
   cursor: pointer;
   background: transparent;
@@ -69,14 +69,14 @@
 }
 
 .note-response__by {
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: var(--sheet-ink-soft, var(--foreground));
 }
 
 .note-response__comment {
   padding: 0;
   font: inherit;
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: var(--sheet-ink, var(--foreground));
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -94,7 +94,7 @@
 }
 
 .note-response__item {
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   white-space: pre-wrap;
 }
 

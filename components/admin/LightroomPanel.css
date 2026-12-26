@@ -23,7 +23,7 @@
 }
 
 .lightroom__state-title {
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: var(--color-foreground);
 }
 
@@ -81,7 +81,7 @@
   width: 100%;
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-foreground) 75%, transparent);
   text-align: left;
   border-radius: var(--radius-control);
@@ -107,7 +107,7 @@
  */
 .lightroom__album--set {
   padding-block-start: calc(var(--spacing) * 3);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-foreground) 40%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
@@ -163,18 +163,18 @@
 .lightroom__asset-name {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: var(--color-foreground);
   white-space: nowrap;
 }
 
 .lightroom__asset-meta {
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-foreground) 45%, transparent);
 }
 
 .lightroom__asset-badge {
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-foreground) 55%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
@@ -222,7 +222,7 @@
   place-items: center;
   width: calc(var(--spacing) * 5);
   height: calc(var(--spacing) * 5);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-foreground) 60%, transparent);
   border: var(--border-hairline) solid var(--color-border);
   border-radius: var(--radius-pill);
@@ -232,7 +232,7 @@
   display: inline-flex;
   gap: var(--spacing);
   align-items: center;
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: var(--color-foreground);
   text-decoration: underline;
   text-decoration-color: color-mix(
@@ -299,7 +299,7 @@
   padding-inline: calc(var(--spacing) * 2);
   overflow-y: auto;
   font-family: var(--font-mono);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   line-height: 1.6;
   color: var(--color-foreground);
   overflow-wrap: anywhere;
@@ -336,6 +336,6 @@
 /* Which state the tile is in — still coming, or never coming. A blank box reads
    as broken in both cases. */
 .lightroom__thumb-empty {
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-foreground) 35%, transparent);
 }

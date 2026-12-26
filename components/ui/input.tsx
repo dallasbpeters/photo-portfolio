@@ -26,9 +26,9 @@ const inputVariants = cva(
       },
       /** sm and default sit in toolbars and rows; lg is a form field, a touch target. */
       size: {
-        default: "h-8 text-sm",
-        lg: "min-h-11 text-base",
-        sm: "h-7 text-sm",
+        default: "h-control-md text-sm",
+        lg: "min-h-control-lg text-base",
+        sm: "h-control-sm text-xs",
       },
       /** The admin's dark ground, or the board's paper. */
       tone: {

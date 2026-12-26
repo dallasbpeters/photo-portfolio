@@ -50,7 +50,7 @@
 /* Shown in place of the tools while one is running. */
 .board-toolbar__status {
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: var(--color-selection-soft);
   text-transform: uppercase;
   letter-spacing: var(--tracking-widest);

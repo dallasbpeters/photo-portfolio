@@ -24,7 +24,7 @@
 /* A rung quieter and a rung smaller than .panel-header__title: this panel names
    the node it is editing, which the node itself already says. */
 .shader-panel__title {
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
@@ -49,7 +49,7 @@
   align-items: center;
   padding-block: var(--spacing);
   padding-inline: calc(var(--spacing) * 1.5);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);

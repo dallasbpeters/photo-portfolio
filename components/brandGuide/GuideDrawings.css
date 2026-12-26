@@ -36,13 +36,13 @@
 .guide-drawings__meta {
   margin: 0;
   font-family: var(--guide-mono-font, ui-monospace, monospace);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--guide-muted);
 }
 
 .guide-drawings__meaning {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 

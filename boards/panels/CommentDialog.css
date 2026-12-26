@@ -61,7 +61,7 @@
 }
 
 .comment-dialog__title {
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: #fff;
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
@@ -69,7 +69,7 @@
 
 .comment-dialog__note {
   margin-block-start: var(--spacing);
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   line-height: 1.625;
   color: color-mix(in oklch, #fff 50%, transparent);
 }
@@ -90,7 +90,7 @@
 .comment-dialog__label {
   display: block;
   margin-block-end: var(--spacing);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, #fff 40%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
@@ -100,7 +100,7 @@
   width: 100%;
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-lg);
+  font-size: var(--text-sm);
   color: #fff;
   outline: none;
   background: color-mix(in oklch, #000 40%, transparent);
@@ -148,7 +148,7 @@
 .comment-dialog__button {
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 2.5);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: color-mix(in oklch, #fff 60%, transparent);
   border-radius: var(--radius-control);
   transition: color var(--default-transition-duration) var(--ease-in-out);

@@ -490,7 +490,7 @@
 .concept-logo--empty {
   display: inline-grid;
   place-items: center;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   border: 1px dashed color-mix(in oklch, currentColor 40%, transparent);
   opacity: 0.7;
 }
@@ -557,7 +557,7 @@
   top: 50%;
   left: 50%;
   padding: 0.85rem 1.6rem;
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   font-weight: 500;
   line-height: 1;
   color: #141414;

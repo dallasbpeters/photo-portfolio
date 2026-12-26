@@ -78,7 +78,7 @@ export function AdminListNote({
 /** A small-caps heading for a second list on the same page. */
 export function AdminListHeading({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mt-4 text-micro-md text-white/70 uppercase tracking-micro-widest">
+    <h3 className="mt-4 text-white/70 text-xs uppercase tracking-micro-widest">
       {children}
     </h3>
   );
@@ -174,7 +174,7 @@ export function AdminListRow({
 
 /** A piece of the meta line set in mono: an address, an id. */
 export function AdminMono({ children }: { children: ReactNode }) {
-  return <span className="font-mono text-micro-lg">{children}</span>;
+  return <span className="font-mono text-sm">{children}</span>;
 }
 
 const STATUS_TONE = {

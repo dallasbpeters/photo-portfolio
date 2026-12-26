@@ -26,12 +26,12 @@
   gap: calc(var(--spacing) * 2);
   align-items: center;
   justify-content: space-between;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
 }
 
 .control__label {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
 }
 
@@ -40,7 +40,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
 }
 
@@ -73,7 +73,7 @@
   width: 100%;
   padding-block: var(--spacing);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: var(--color-board-ink);
   outline: none;
   background: color-mix(in oklch, var(--color-board-surface) 50%, transparent);
@@ -127,7 +127,7 @@
 .control__add {
   width: 100%;
   padding-block: var(--spacing);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 50%, transparent);
   border: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 15%, transparent);
@@ -146,7 +146,7 @@
  * like the shader being wrong.
  */
 .control__unsupported {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 25%, transparent);
 }
 

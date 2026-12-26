@@ -144,7 +144,7 @@ export function ReviewEditorPanel({
             size="lg"
             value={draft.slug}
           />
-          <p className="font-mono text-micro-xs text-white/60">
+          <p className="font-mono text-2xs text-white/60">
             /review/{draft.slug}
           </p>
         </div>

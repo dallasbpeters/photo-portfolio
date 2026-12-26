@@ -41,7 +41,7 @@
 }
 
 .shader-designer__heading {
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: color-mix(in oklch, #fff 60%, transparent);
   text-transform: uppercase;
@@ -78,7 +78,7 @@
 .shader-designer__tile-name {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   white-space: nowrap;
 }
 
@@ -91,7 +91,7 @@
 .shader-designer__chip,
 .shader-designer__button {
   padding: var(--spacing) calc(var(--spacing) * 2.5);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   cursor: pointer;
   background: color-mix(in oklch, #fff 6%, transparent);

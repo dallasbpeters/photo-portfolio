@@ -101,6 +101,6 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   white-space: nowrap;
 }

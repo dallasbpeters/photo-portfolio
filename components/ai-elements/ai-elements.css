@@ -21,7 +21,7 @@
 }
 
 .ai-conversation__empty {
-  font-size: var(--text-micro-xl);
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
 }
@@ -48,7 +48,7 @@
 }
 
 .ai-message {
-  font-size: var(--text-micro-xl);
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--color-board-ink);
   overflow-wrap: anywhere;
@@ -81,7 +81,7 @@
 }
 
 .ai-tool {
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
 }
 
@@ -118,7 +118,7 @@
 
 .ai-tool__label {
   margin: 0;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
@@ -130,7 +130,7 @@
   margin: 0;
   overflow: auto;
   font-family: inherit;
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   white-space: pre-wrap;
   background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
@@ -154,7 +154,7 @@
   width: 100%;
   padding: calc(var(--spacing) * 2);
   font: inherit;
-  font-size: var(--text-micro-xl);
+  font-size: var(--text-sm);
   color: var(--color-board-ink);
   resize: vertical;
   background: var(--color-board-surface);

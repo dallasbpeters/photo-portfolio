@@ -87,7 +87,7 @@
 }
 
 .editor-shell__group-title {
-  font-size: var(--text-micro-sm, var(--text-sm));
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 70%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-widest);

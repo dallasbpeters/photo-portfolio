@@ -33,7 +33,7 @@
 .provider-logo--monogram {
   display: grid;
   place-items: center;
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
   letter-spacing: var(--tracking-micro);

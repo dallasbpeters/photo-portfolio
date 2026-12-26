@@ -43,7 +43,7 @@
   min-width: 1.1rem;
   height: 1.1rem;
   padding-inline: 0.3rem;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.1rem;
@@ -90,7 +90,7 @@
 }
 
 .notification-bell__title {
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.18em;
 }
@@ -98,7 +98,7 @@
 .notification-bell__link {
   padding: 0;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--foreground);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -118,14 +118,14 @@
 }
 
 .notification-bell__push-label {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--foreground) 60%, transparent);
 }
 
 .notification-bell__empty {
   padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: color-mix(in oklch, var(--foreground) 60%, transparent);
 }
@@ -178,7 +178,7 @@
 }
 
 .notification-bell__item-title {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
   color: color-mix(in oklch, var(--foreground) 75%, transparent);
 }
@@ -191,7 +191,7 @@
 .notification-bell__item-time {
   grid-row: 1;
   grid-column: 2;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   color: color-mix(in oklch, var(--foreground) 50%, transparent);
   white-space: nowrap;
@@ -199,7 +199,7 @@
 
 .notification-bell__item-body {
   grid-column: 1 / -1;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: color-mix(in oklch, var(--foreground) 55%, transparent);
 }

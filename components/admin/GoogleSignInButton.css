@@ -12,7 +12,7 @@
 }
 
 .google-signin__note {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, #fff 90%, transparent);
   text-align: center;
   text-transform: uppercase;

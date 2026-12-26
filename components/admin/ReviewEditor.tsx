@@ -43,7 +43,7 @@ import { AUDIT_LABELS, useReviewAudit } from "./useReviewAudit";
 import { useWritesInOrder } from "./useWritesInOrder";
 
 const fieldsetTitleClass =
-  "text-micro-sm uppercase tracking-micro-widest text-white/70";
+  "text-2xs uppercase tracking-micro-widest text-white/70";
 
 /**
  * The review editor: a side panel on the left with everything that is not

@@ -49,5 +49,5 @@
 }
 
 .kit-node__hint {
-  font-size: var(--text-sm-ui);
+  font-size: var(--text-xs);
 }

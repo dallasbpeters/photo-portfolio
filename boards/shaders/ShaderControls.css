@@ -50,7 +50,7 @@
 .shader-layer__name {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -61,7 +61,7 @@
    why it behaves as it does. */
 .shader-layer__kind {
   flex-shrink: 0;
-  font-size: var(--text-micro-3xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 25%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-widest);
@@ -96,14 +96,14 @@
 }
 
 .shader-layer__group-title {
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 30%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
 }
 
 .shader-layer__note {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
 }
 
@@ -146,7 +146,7 @@
   flex-grow: 1;
   padding-block: var(--spacing);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -164,12 +164,12 @@
 /* The stack's two buttons are a rung larger than a layer's own. */
 .shader-controls__add--root {
   padding-block: calc(var(--spacing) * 1.5);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
 }
 
 /* What a source is and what an effect is, said once at the bottom. */
 .shader-controls__legend {
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   line-height: 1.625;
   color: color-mix(in oklch, var(--color-board-ink) 25%, transparent);
 }
@@ -198,14 +198,14 @@
 }
 
 .shader-picker__title {
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
 }
 
 .shader-picker__cancel {
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -227,7 +227,7 @@
 .shader-picker__category {
   min-height: calc(var(--spacing) * 6);
   padding-inline: calc(var(--spacing) * 1.5);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
   letter-spacing: var(--tracking-micro-tight);
   border-radius: var(--radius-control);
@@ -264,7 +264,7 @@
   width: 100%;
   padding-block: var(--spacing);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 75%, transparent);
   text-align: left;
   border-radius: var(--radius-control);

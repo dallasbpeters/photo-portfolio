@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 0.25rem;
   align-items: flex-start;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1.25rem;
   color: var(--color-gray-900);
@@ -16,7 +16,7 @@
   padding-left: 0.875rem;
   margin: 0;
   font-family: inherit;
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: normal;
   color: var(--color-gray-900);
   background-color: transparent;

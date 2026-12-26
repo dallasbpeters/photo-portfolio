@@ -13,7 +13,7 @@
 
 .studio-image-pick__tool {
   padding: var(--spacing) calc(var(--spacing) * 2.5);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   cursor: pointer;
   background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);

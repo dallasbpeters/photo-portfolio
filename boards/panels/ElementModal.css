@@ -24,7 +24,7 @@
 }
 
 .element-modal__title {
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: var(--color-board-ink);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
@@ -32,7 +32,7 @@
 
 .element-modal__note {
   margin-block-start: var(--spacing);
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   line-height: 1.625;
   color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
 }
@@ -46,7 +46,7 @@
  */
 .element-modal__warning {
   margin-block-start: var(--spacing);
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   line-height: 1.625;
   color: oklch(76.9% 0.188 70.08);
 }
@@ -118,7 +118,7 @@
   inset-inline: 0;
   bottom: 0;
   padding-block: calc(var(--spacing) * 0.5);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: var(--color-board-ink);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-wide);
@@ -156,7 +156,7 @@
   width: 100%;
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-lg);
+  font-size: var(--text-sm);
   color: var(--color-board-ink);
   outline: none;
   background: color-mix(in oklch, var(--color-board-surface) 30%, transparent);
@@ -177,7 +177,7 @@
  */
 .element-modal__field--prose {
   height: calc(var(--spacing) * 40);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   line-height: 1.625;
   resize: vertical;
 }
@@ -185,7 +185,7 @@
 .element-modal__field-hint {
   display: block;
   margin-block-start: var(--spacing);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   line-height: 1.625;
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
 }

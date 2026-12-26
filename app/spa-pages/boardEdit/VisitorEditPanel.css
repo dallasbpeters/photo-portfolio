@@ -22,7 +22,7 @@
   align-items: center;
   justify-content: space-between;
   padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   border-bottom: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 10%, transparent);
 }
@@ -30,7 +30,7 @@
 .visitor-edit__close {
   width: 2rem;
   height: 2rem;
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
   line-height: 1;
   color: inherit;
   opacity: 0.6;
@@ -60,7 +60,7 @@
 
 .visitor-edit__frame {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -70,7 +70,7 @@
 }
 
 .visitor-edit__label {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
 }
@@ -85,7 +85,7 @@
 .visitor-edit__text {
   width: 100%;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: inherit;
   background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
@@ -110,13 +110,13 @@
 
 .visitor-edit__hint {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   opacity: 0.7;
 }
 
 .visitor-edit__error {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: oklch(0.7 0.19 22);
 }
 
@@ -131,7 +131,7 @@
 .visitor-edit__button {
   min-height: 2.5rem;
   padding: 0 calc(var(--spacing) * 4);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-board-panel);
   background: var(--color-board-ink);

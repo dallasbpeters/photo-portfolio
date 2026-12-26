@@ -181,7 +181,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   -webkit-line-clamp: 2;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-weight: 300;
   line-height: 1.25;
   color: #fff;
@@ -194,7 +194,7 @@
   margin-block-start: calc(var(--spacing) * 0.5);
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, #fff 75%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
@@ -205,7 +205,7 @@
 .photo-card__id {
   margin-block-start: calc(var(--spacing) * 0.5);
   font-family: var(--font-mono);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, #fff 55%, transparent);
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
 }
@@ -223,7 +223,7 @@
   padding-block: calc(var(--spacing) * 0.5);
   padding-inline: calc(var(--spacing) * 1.5);
   margin-block-start: var(--spacing);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: oklch(92.4% 0.12 95.746);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);

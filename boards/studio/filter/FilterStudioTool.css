@@ -25,7 +25,7 @@
 }
 
 .filter-studio__empty {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--board-ink) 60%, transparent);
 }
 

@@ -193,7 +193,7 @@ export function ReviewPinList({
             <div className="flex items-center gap-2">
               <button
                 aria-label={`Note ${firstNumber + i}. Drag, or press up or down, to move it`}
-                className="flex size-7 shrink-0 cursor-grab items-center justify-center rounded-full border border-white/30 font-semibold text-micro-md text-white active:cursor-grabbing"
+                className="flex size-7 shrink-0 cursor-grab items-center justify-center rounded-full border border-white/30 font-semibold text-white text-xs active:cursor-grabbing"
                 onClick={() => onSelect(pin.id)}
                 onKeyDown={(e) => onHandleKey(e, pin.id, i)}
                 // Arms the row only while the number is held, so pressing in a

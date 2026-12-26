@@ -161,7 +161,7 @@ export function CollectionsTab({
   if (!isLoading && collections.length === 0) {
     return (
       <div className="space-y-3">
-        <p className="text-board-ink/50 text-micro-md">
+        <p className="text-board-ink/50 text-xs">
           No collections yet. Make one here, or save pictures to one from the
           browser extension or the Library.
         </p>
@@ -225,10 +225,10 @@ export function CollectionsTab({
         ) : null}
       </div>
       {images === null && chosen ? (
-        <p className="text-board-ink/50 text-micro-md">Loading…</p>
+        <p className="text-board-ink/50 text-xs">Loading…</p>
       ) : null}
       {images?.length === 0 ? (
-        <p className="text-board-ink/50 text-micro-md">
+        <p className="text-board-ink/50 text-xs">
           No pictures in this collection.
         </p>
       ) : null}

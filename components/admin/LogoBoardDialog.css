@@ -39,7 +39,7 @@
   align-items: center;
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 3);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 70%, transparent);
   cursor: pointer;
   border: var(--border-hairline) solid
@@ -166,7 +166,7 @@
 }
 
 .logo-colors__hex {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   color: color-mix(in oklch, var(--admin-ink, #fff) 60%, transparent);
   text-transform: uppercase;

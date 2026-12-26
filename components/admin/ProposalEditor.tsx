@@ -63,7 +63,7 @@ const toEditorDoc = (value: RichText): unknown => {
 };
 
 const fieldsetTitleClass =
-  "text-micro-sm uppercase tracking-micro-widest text-white/70";
+  "text-2xs uppercase tracking-micro-widest text-white/70";
 
 /** A kit's name as the brand-kit menu shows it: nested kits under their parent. */
 const kitLabel = (kit: { name: string; parentName?: string | null }): string =>
@@ -236,7 +236,7 @@ export function ProposalEditor({
                 size="lg"
                 value={draft.slug}
               />
-              <p className="font-mono text-micro-xs text-white/60">
+              <p className="font-mono text-2xs text-white/60">
                 /proposal/{draft.slug}
               </p>
             </div>
@@ -428,14 +428,14 @@ export function ProposalEditor({
               {isPublished ? "Unpublish" : "Publish"}
             </Button>
             <span
-              className={`text-micro-xs uppercase tracking-micro-wide ${
+              className={`text-2xs uppercase tracking-micro-wide ${
                 isPublished ? "text-emerald-400/70" : "text-amber-400/70"
               }`}
             >
               {draft.status}
             </span>
             <a
-              className="ml-auto text-micro-xs text-white/90 uppercase tracking-micro-wide transition-colors hover:text-white"
+              className="ml-auto text-2xs text-white/90 uppercase tracking-micro-wide transition-colors hover:text-white"
               href={`/proposal/${draft.slug}`}
               rel="noreferrer"
               target="_blank"

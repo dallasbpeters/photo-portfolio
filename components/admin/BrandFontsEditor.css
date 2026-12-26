@@ -51,7 +51,7 @@
 .brand-fonts__name {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 1.375rem;
+  font-size: var(--text-xl);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -70,7 +70,7 @@
 .brand-fonts__face-name {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-base-ui);
+  font-size: var(--text-base);
   white-space: nowrap;
 }
 
@@ -96,7 +96,7 @@
 }
 
 .brand-fonts__file-sample {
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
   line-height: 1;
 }
 

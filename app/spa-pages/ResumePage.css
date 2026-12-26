@@ -13,7 +13,7 @@
 
 .resume-page__note {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: #55534d;
   text-align: center;
 }
@@ -27,7 +27,7 @@
 
 .resume-page__missing-title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
   font-weight: 600;
 }
 
@@ -42,7 +42,7 @@
 
 .resume-page__error {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: #a12b1b;
 }
 
@@ -50,7 +50,7 @@
   min-height: 2.75rem;
   padding: 0 1rem;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: #1b1a17;
   cursor: pointer;
   background: #fbfaf7;

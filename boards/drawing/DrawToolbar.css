@@ -10,7 +10,7 @@
  * again as round. The two are a visible difference, which is why the control
  * radius is its own token rather than the nearest-looking one.
  *
- * Type is `--text-micro-2xs` on the micro ladder in index.css. Its value is the
+ * Type is `--text-2xs` on the type scale in index.css. Its value is the
  * 9px these controls have always been, now in rem so it answers to the root
  * size; whether the board's dense chrome should keep a step of its own below
  * `.label` is still open, and is now a question about one line in `@theme`
@@ -71,7 +71,7 @@
 /* Said out loud only while a tool is on — see the note at the call site. */
 .draw-toolbar__hint {
   padding-inline: var(--spacing);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 35%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -90,7 +90,7 @@
   display: flex;
   gap: var(--spacing);
   align-items: center;
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -99,7 +99,7 @@
 .draw-toolbar__fill {
   padding-block: var(--spacing);
   padding-inline: calc(var(--spacing) * 1.5);
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
   border-radius: var(--radius-control);

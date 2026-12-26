@@ -28,7 +28,7 @@
     color-mix(in oklch, var(--color-board-ink) 10%, transparent);
 
   & strong {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     font-weight: 600;
   }
 }
@@ -66,7 +66,7 @@
 
 .studio__brand {
   flex: 1;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
 }
 
@@ -92,7 +92,7 @@
   gap: calc(var(--spacing) * 1);
   align-items: center;
   padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   white-space: nowrap;
   border-radius: var(--radius-control);
 }
@@ -122,7 +122,7 @@
 
   & button {
     padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
-    font-size: 0.6125rem;
+    font-size: var(--text-2xs);
     text-align: left;
     border-radius: var(--radius-control);
   }
@@ -240,7 +240,7 @@
 
 .studio__blurb {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
 }
 
@@ -254,7 +254,7 @@
   grid-template-columns: 8rem minmax(0, 1fr) auto;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 
   & output {
     min-width: 2.5rem;
@@ -277,7 +277,7 @@
 .studio__input {
   height: calc(var(--spacing) * 7);
   padding-inline: calc(var(--spacing) * 1.5);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
   border: var(--border-hairline) solid
@@ -290,14 +290,14 @@
 }
 
 .studio__file {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .studio__check {
   display: flex;
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .studio__icon {
@@ -329,7 +329,7 @@
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   border: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 20%, transparent);
   border-radius: var(--radius-control);
@@ -366,7 +366,7 @@
 
 .studio__group-label {
   padding: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 1);
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: color-mix(in oklch, var(--color-board-ink) 50%, transparent);
   text-transform: uppercase;
@@ -393,7 +393,7 @@
   align-items: center;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   white-space: nowrap;
 }
 
@@ -404,7 +404,7 @@
 }
 
 .studio-ramps__chips--steps span {
-  font-size: 0.625rem;
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
   text-align: center;
@@ -478,7 +478,7 @@
 
 .studio-palette__hex {
   font-family: ui-monospace, monospace;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: inherit;
   letter-spacing: 0.04em;
@@ -490,7 +490,7 @@
   padding: calc(var(--spacing) * 0.5) 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: inherit;
   text-align: center;
   background: color-mix(in oklch, currentColor 10%, transparent);
@@ -539,7 +539,7 @@
 
 .studio-pick__source {
   padding: var(--spacing) calc(var(--spacing) * 2.5);
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
   cursor: pointer;
@@ -608,7 +608,7 @@
   }
 
   & small {
-    font-size: var(--text-micro-2xs);
+    font-size: var(--text-2xs);
     line-height: 1;
   }
 }
@@ -633,7 +633,7 @@
 .studio-pick__empty {
   grid-column: 2;
   justify-self: start;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
 }
 
@@ -739,7 +739,7 @@
   gap: 2px;
   align-content: center;
   padding: 2px;
-  font-size: var(--text-micro-2xs);
+  font-size: var(--text-2xs);
   line-height: 1.1;
   text-align: center;
 
@@ -900,7 +900,7 @@
   gap: calc(var(--spacing) * 1);
   place-content: center;
   justify-items: center;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
   background: var(--color-board-panel);
   border-radius: 50%;
@@ -925,7 +925,7 @@
   width: 1.75rem;
   height: 1.75rem;
   margin: -0.875rem;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   touch-action: none;
@@ -967,7 +967,7 @@
 
 .studio-scheme__anchor,
 .studio-scheme__by-hand {
-  font-size: 0.625rem;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.7;
@@ -988,7 +988,7 @@
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   white-space: nowrap;
   border-radius: var(--radius-inner);
@@ -1013,7 +1013,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 
   & output {
     font-variant-numeric: tabular-nums;
@@ -1094,7 +1094,7 @@
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 .studio-scheme__switch {
@@ -1164,7 +1164,7 @@
 .studio-scheme__swatches .studio-scheme__semantic-name,
 .studio-scheme__swatches .studio-scheme__by-hand {
   font-family: ui-monospace, monospace;
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 400;
   pointer-events: none;
 }

@@ -21,7 +21,7 @@ export function ShaderTab({ onAdd }: { onAdd: (name: string) => void }) {
       <div className="flex flex-wrap gap-1">
         {SHADER_CATEGORIES.map((name) => (
           <button
-            className={`min-h-7 rounded px-2 text-micro-xs tracking-micro-tight transition-colors ${
+            className={`min-h-7 rounded px-2 text-2xs tracking-micro-tight transition-colors ${
               category === name
                 ? "bg-board-ink/10 text-board-ink"
                 : "text-board-ink/40 hover:text-board-ink/80"
@@ -44,19 +44,19 @@ export function ShaderTab({ onAdd }: { onAdd: (name: string) => void }) {
             type="button"
           >
             <span className="flex items-center justify-between gap-2">
-              <span className="truncate text-board-ink/85 text-micro-md">
+              <span className="truncate text-board-ink/85 text-xs">
                 {shader.name}
               </span>
               {/* Half the library transforms whatever sits inside it rather
                   than drawing alone, and that changes how it is used. */}
               {shader.requiresChild ? (
-                <span className="shrink-0 text-micro-2xs text-sky-300/60 uppercase tracking-widest">
+                <span className="shrink-0 text-2xs text-sky-300/60 uppercase tracking-widest">
                   wraps
                 </span>
               ) : null}
             </span>
             {shader.description ? (
-              <span className="mt-0.5 block truncate text-board-ink/35 text-micro-xs">
+              <span className="mt-0.5 block truncate text-2xs text-board-ink/35">
                 {shader.description}
               </span>
             ) : null}

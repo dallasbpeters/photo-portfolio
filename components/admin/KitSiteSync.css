@@ -15,7 +15,7 @@
 
 .kit-site-sync__note {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   opacity: 0.75;
 }
 
@@ -26,7 +26,7 @@
   padding: 0;
   margin: 0;
   overflow-y: auto;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   overflow-wrap: anywhere;
   list-style: none;
 

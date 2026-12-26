@@ -4,7 +4,7 @@
 
 .categories-dialog__state {
   padding: calc(var(--spacing) * 4);
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 90%, transparent);
   text-align: center;
 }
@@ -22,7 +22,7 @@
 /* The slug, which is what the URL uses and the label is not. */
 .categories-dialog__slug {
   margin-inline-start: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 90%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
@@ -30,6 +30,6 @@
 
 .categories-dialog__count {
   margin-inline-start: calc(var(--spacing) * 2);
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 90%, transparent);
 }

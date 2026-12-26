@@ -236,9 +236,7 @@ export function BoardInsertPanel({
         {tab === "yours" ? (
           <>
             {photos.length === 0 ? (
-              <p className="text-board-ink/50 text-micro-md">
-                No photographs yet.
-              </p>
+              <p className="text-board-ink/50 text-xs">No photographs yet.</p>
             ) : null}
             <div className="grid grid-cols-2 gap-2">
               {photos.map((photo) => (
@@ -373,10 +371,10 @@ function AiTab({
             width={48}
           />
           <div className="min-w-0 flex-1">
-            <p className="text-board-ink/70 text-micro-xs uppercase tracking-widest">
+            <p className="text-2xs text-board-ink/70 uppercase tracking-widest">
               Based on
             </p>
-            <p className="truncate text-board-ink/40 text-micro-xs">
+            <p className="truncate text-2xs text-board-ink/40">
               {source.creditName}
             </p>
           </div>
@@ -392,7 +390,7 @@ function AiTab({
       ) : null}
 
       <textarea
-        className="min-h-28 w-full resize-y rounded-control border border-board-ink/10 bg-board-surface/40 p-2 text-board-ink text-micro-lg leading-relaxed outline-none focus:border-board-ink/40"
+        className="min-h-28 w-full resize-y rounded-control border border-board-ink/10 bg-board-surface/40 p-2 text-board-ink text-sm leading-relaxed outline-none focus:border-board-ink/40"
         onChange={(e) => onPromptChange(e.target.value)}
         value={prompt}
       />
@@ -445,7 +443,7 @@ function AiTab({
         </div>
       ) : null}
 
-      <p className="text-board-ink/30 text-micro-md leading-relaxed">
+      <p className="text-board-ink/30 text-xs leading-relaxed">
         Generated images are stored with the board, so they stay after the
         model's temporary link expires.
       </p>
@@ -584,7 +582,7 @@ function UnsplashTab({
       </form>
 
       {isSearching ? (
-        <p className="text-board-ink/50 text-micro-sm uppercase tracking-widest">
+        <p className="text-2xs text-board-ink/50 uppercase tracking-widest">
           Searching…
         </p>
       ) : null}
@@ -608,11 +606,11 @@ function UnsplashTab({
             </button>
             {/* Credit is shown here as well as on the board, so it is
                       visible before the photograph is chosen. */}
-            <p className="truncate pt-1 text-board-ink/40 text-micro-2xs">
+            <p className="truncate pt-1 text-2xs text-board-ink/40">
               {result.creditName}
             </p>
             <button
-              className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-1 bg-board-surface/80 py-1 text-board-ink text-micro-2xs uppercase tracking-widest opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+              className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-1 bg-board-surface/80 py-1 text-2xs text-board-ink uppercase tracking-widest opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
               onClick={() => onMakeVersions(result)}
               type="button"
             >
@@ -623,11 +621,11 @@ function UnsplashTab({
         ))}
       </div>
       {results.length === 0 && !isSearching && activeQuery ? (
-        <p className="py-4 text-board-ink/50 text-micro-sm">No photos found.</p>
+        <p className="py-4 text-2xs text-board-ink/50">No photos found.</p>
       ) : null}
       {hasMore ? <div aria-hidden="true" ref={sentinelRef} /> : null}
       {isLoadingMore ? (
-        <p className="py-3 text-center text-board-ink/50 text-micro-sm">
+        <p className="py-3 text-center text-2xs text-board-ink/50">
           Loading more photos…
         </p>
       ) : null}
@@ -690,19 +688,17 @@ function FramerTab({ onAdd }: { onAdd: (image: ExternalImage) => void }) {
       </div>
 
       {notice ? (
-        <p className="text-amber-300/70 text-micro-xs leading-relaxed">
-          {notice}
-        </p>
+        <p className="text-2xs text-amber-300/70 leading-relaxed">{notice}</p>
       ) : null}
 
       {images.length > 0 ? (
         <>
           <div className="flex items-center justify-between">
-            <p className="text-board-ink/30 text-micro-2xs uppercase tracking-micro-caps">
+            <p className="text-2xs text-board-ink/30 uppercase tracking-micro-caps">
               {images.length} found
             </p>
             <button
-              className="text-board-ink/50 text-micro-2xs uppercase tracking-micro hover:text-board-ink"
+              className="text-2xs text-board-ink/50 uppercase tracking-micro hover:text-board-ink"
               onClick={() => {
                 for (const image of images) {
                   onAdd({
@@ -819,8 +815,8 @@ function FalLibraryTab({ onAdd }: { onAdd: (image: ExternalImage) => void }) {
   if (error) {
     return (
       <div className="space-y-2">
-        <p className="text-amber-300/80 text-micro-sm">{error}</p>
-        <p className="text-board-ink/35 text-micro-xs leading-relaxed">
+        <p className="text-2xs text-amber-300/80">{error}</p>
+        <p className="text-2xs text-board-ink/35 leading-relaxed">
           fal's history endpoint is undocumented and still marked alpha, so it
           may simply have moved. Everything else on this panel is unaffected.
         </p>
@@ -834,7 +830,7 @@ function FalLibraryTab({ onAdd }: { onAdd: (image: ExternalImage) => void }) {
   return (
     <div className="space-y-2">
       {items.length === 0 && !(isLoading || hasMore) ? (
-        <p className="text-board-ink/40 text-micro-sm">
+        <p className="text-2xs text-board-ink/40">
           Nothing generated on this fal account in the last 90 days.
         </p>
       ) : null}
@@ -859,7 +855,7 @@ function FalLibraryTab({ onAdd }: { onAdd: (image: ExternalImage) => void }) {
               src={item.previewUrl}
               width={160}
             />
-            <span className="absolute inset-x-0 bottom-0 truncate bg-board-surface/70 px-1 py-0.5 text-board-ink/60 text-micro-3xs">
+            <span className="absolute inset-x-0 bottom-0 truncate bg-board-surface/70 px-1 py-0.5 text-2xs text-board-ink/60">
               {adopting === item.id ? "Saving…" : shortEndpoint(item.endpoint)}
             </span>
           </button>
@@ -867,7 +863,7 @@ function FalLibraryTab({ onAdd }: { onAdd: (image: ExternalImage) => void }) {
       </div>
 
       {isLoading ? (
-        <p className="text-board-ink/40 text-micro-xs uppercase tracking-micro-caps">
+        <p className="text-2xs text-board-ink/40 uppercase tracking-micro-caps">
           Loading…
         </p>
       ) : null}
@@ -995,7 +991,7 @@ function PinterestTab({
         <div className="flex flex-wrap gap-1">
           {sources.map((source) => (
             <span
-              className="flex items-center gap-1 rounded-full border border-board-ink/15 py-1 pr-1 pl-2 text-board-ink/60 text-micro-xs"
+              className="flex items-center gap-1 rounded-full border border-board-ink/15 py-1 pr-1 pl-2 text-2xs text-board-ink/60"
               key={source.id}
             >
               <button
@@ -1019,7 +1015,7 @@ function PinterestTab({
       ) : null}
 
       {isResolving ? (
-        <p className="text-board-ink/50 text-micro-sm uppercase tracking-widest">
+        <p className="text-2xs text-board-ink/50 uppercase tracking-widest">
           Reading…
         </p>
       ) : null}
@@ -1027,12 +1023,12 @@ function PinterestTab({
       {pins.length > 0 ? (
         <>
           <div className="flex items-center justify-between gap-2">
-            <p className="min-w-0 truncate text-board-ink/50 text-micro-xs uppercase tracking-micro-caps">
+            <p className="min-w-0 truncate text-2xs text-board-ink/50 uppercase tracking-micro-caps">
               {boardTitle ?? "Pinterest"} · {pins.length}
             </p>
             {pins.length > 1 ? (
               <button
-                className="shrink-0 text-board-ink/70 text-micro-xs uppercase tracking-micro hover:text-board-ink"
+                className="shrink-0 text-2xs text-board-ink/70 uppercase tracking-micro hover:text-board-ink"
                 onClick={() => onAdd(pins)}
                 type="button"
               >
@@ -1066,7 +1062,7 @@ function PinterestTab({
       {/* Said plainly rather than buried: Pinterest grants no licence of its
           own, and most pins are someone else's photograph. A link back to the
           pin travels with the item, but that is provenance, not permission. */}
-      <p className="text-board-ink/30 text-micro-xs leading-relaxed">
+      <p className="text-2xs text-board-ink/30 leading-relaxed">
         A board link pulls the pins its public feed lists — recent ones, not the
         whole board. Pins are hot-linked and keep a link back. Most are someone
         else's work: fine as private reference, worth checking before you

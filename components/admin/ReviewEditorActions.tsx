@@ -17,7 +17,7 @@ const SAVE_LABELS: Record<SaveState, string> = {
 };
 
 const quietAction =
-  "text-micro-xs text-white/90 uppercase tracking-micro-wide transition-colors hover:text-white disabled:cursor-progress disabled:text-white/50";
+  "text-2xs text-white/90 uppercase tracking-micro-wide transition-colors hover:text-white disabled:cursor-progress disabled:text-white/50";
 
 /**
  * The review editor's last row: save, publish, send to its board, where the
@@ -71,7 +71,7 @@ export function ReviewEditorActions({
         onLinked={onLinkBoard}
       />
       <span
-        className={`text-micro-xs uppercase tracking-micro-wide ${
+        className={`text-2xs uppercase tracking-micro-wide ${
           isPublished ? "text-emerald-400/70" : "text-amber-400/70"
         }`}
       >
@@ -79,7 +79,7 @@ export function ReviewEditorActions({
       </span>
       <span
         aria-live="polite"
-        className={`text-micro-sm ${
+        className={`text-2xs ${
           saveState === "failed" ? "text-red-300" : "text-white/55"
         }`}
       >

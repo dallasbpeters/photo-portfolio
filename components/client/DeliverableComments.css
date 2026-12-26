@@ -15,7 +15,7 @@
 }
 
 .deliverable-comments__toggle {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 .deliverable-comments__body {
@@ -35,19 +35,19 @@
 }
 
 .deliverable-comments__byline {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-muted);
 }
 
 .deliverable-comments__text {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   white-space: pre-wrap;
 }
 
 .deliverable-comments__label {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .deliverable-comments__label textarea {

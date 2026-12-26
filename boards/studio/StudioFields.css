@@ -53,7 +53,7 @@
   width: 100%;
   height: calc(var(--spacing) * 7);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   color: inherit;
   text-align: center;
@@ -180,7 +180,7 @@
   gap: calc(var(--spacing) * 2);
   align-items: center;
   min-height: 1.25rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   cursor: pointer;
   list-style: none;
@@ -216,7 +216,7 @@
 
 .studio-section__blurb {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
 }
@@ -234,7 +234,7 @@
 
 .studio-looks__title {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 

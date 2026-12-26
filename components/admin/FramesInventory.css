@@ -16,7 +16,7 @@
 }
 
 .frames-inventory__count {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 40%, transparent);
 }
 

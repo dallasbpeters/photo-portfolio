@@ -38,9 +38,9 @@ const selectTriggerVariants = cva(
     defaultVariants: { size: "default", tone: "admin", width: "full" },
     variants: {
       size: {
-        default: "h-8 pr-2 pl-2.5 text-sm",
-        lg: "min-h-11 pr-2 pl-3 text-base",
-        sm: "h-7 pr-1 pl-1.5 text-xs",
+        default: "h-control-md pr-2 pl-2.5 text-sm",
+        lg: "min-h-control-lg pr-2 pl-3 text-base",
+        sm: "h-control-sm pr-1 pl-1.5 text-xs",
       },
       tone: {
         /** The admin's dark ground. */

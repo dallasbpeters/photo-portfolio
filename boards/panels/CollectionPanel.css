@@ -28,7 +28,7 @@
 }
 
 .collection-panel__title {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 50%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-wide);
@@ -46,7 +46,7 @@
 .collection-panel__message {
   padding-block: calc(var(--spacing) * 2);
   padding-inline: calc(var(--spacing) * 3);
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
 }
 
@@ -68,7 +68,7 @@
   width: 100%;
   padding-block: calc(var(--spacing) * 1.5);
   padding-inline: calc(var(--spacing) * 3);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: var(--color-board-ink);
   text-align: left;
   transition: background-color var(--default-transition-duration)
@@ -92,7 +92,7 @@
 /* Tabular so the counts form a column instead of jittering. */
 .collection-panel__count {
   flex-shrink: 0;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
   color: color-mix(in oklch, var(--color-board-ink) 35%, transparent);
 }
@@ -113,7 +113,7 @@
   min-width: 0;
   padding-block: var(--spacing);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-md);
+  font-size: var(--text-xs);
   color: var(--color-board-ink);
   outline: none;
   background: color-mix(in oklch, var(--color-board-surface) 40%, transparent);

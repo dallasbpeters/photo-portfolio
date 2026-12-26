@@ -7,7 +7,7 @@
   box-sizing: border-box;
   max-width: 18rem;
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   line-height: 1.35;
   color: var(--color-board-panel);

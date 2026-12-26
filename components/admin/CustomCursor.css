@@ -76,7 +76,7 @@ body.cursor-precise * {
   left: 12px;
   padding: 2px 8px;
   font-family: sans-serif;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: #ffffff;
   white-space: nowrap;
   border-radius: var(--radius-inner);

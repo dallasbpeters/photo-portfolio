@@ -32,7 +32,7 @@
 
   & input {
     flex: 1;
-    font-size: 0.95rem;
+    font-size: var(--text-base);
     color: inherit;
     outline: none;
     background: none;
@@ -54,7 +54,7 @@
   align-items: center;
   width: 100%;
   padding: 0.5rem 0.65rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -71,7 +71,7 @@
 }
 
 .palette__group {
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, currentColor 50%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -86,7 +86,7 @@
   & small {
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     color: color-mix(in oklch, currentColor 55%, transparent);
   }
 }
@@ -95,7 +95,7 @@
 .sheet kbd {
   padding: 0.1rem 0.4rem;
   font-family: inherit;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, currentColor 75%, transparent);
   white-space: nowrap;
   background: color-mix(in oklch, currentColor 7%, transparent);
@@ -105,7 +105,7 @@
 
 .palette__empty {
   padding: 1rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: color-mix(in oklch, currentColor 55%, transparent);
 }
 
@@ -154,7 +154,7 @@
 
   & h3 {
     margin: 0 0 0.4rem;
-    font-size: 0.6875rem;
+    font-size: var(--text-2xs);
     font-weight: 600;
     color: color-mix(in oklch, currentColor 50%, transparent);
     text-transform: uppercase;
@@ -172,7 +172,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.22rem 0;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 
   & dd {
     display: flex;

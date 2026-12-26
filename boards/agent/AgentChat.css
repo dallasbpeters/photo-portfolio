@@ -14,7 +14,7 @@
 
 .agent-chat__error {
   margin: 0;
-  font-size: var(--text-micro-xl);
+  font-size: var(--text-sm);
   color: var(--destructive);
 }
 

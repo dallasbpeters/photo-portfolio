@@ -8,7 +8,7 @@
 }
 
 .instance-tabs__label {
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, currentColor 65%, transparent);
 }
 
@@ -22,6 +22,6 @@
 
 .instance-tabs__editing {
   margin-inline-end: auto;
-  font-size: var(--text-xs-ui);
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }

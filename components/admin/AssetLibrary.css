@@ -47,7 +47,7 @@
 
 .asset-library__count {
   margin-inline-start: auto;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 40%, transparent);
   white-space: nowrap;
 }
@@ -92,7 +92,7 @@
   display: inline-flex;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 60%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-widest);
@@ -114,7 +114,7 @@
 
   padding-block: calc(var(--spacing) * 0.5);
   padding-inline: calc(var(--spacing) * 1.5);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--chip) 85%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
@@ -188,7 +188,7 @@
 .asset-tile__name {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-micro-lg);
+  font-size: var(--text-sm);
   font-weight: 300;
   color: color-mix(in oklch, var(--admin-ink, #fff) 90%, transparent);
   white-space: nowrap;
@@ -199,7 +199,7 @@
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
   min-width: 0;
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 50%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -251,7 +251,7 @@
 
 .asset-bulk__count {
   padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: #fff;
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro);
@@ -317,14 +317,14 @@
 }
 
 .asset-detail__label {
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 60%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-widest);
 }
 
 .asset-detail__meta {
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   line-height: 1.5;
   color: color-mix(in oklch, var(--admin-ink, #fff) 55%, transparent);
 }
@@ -337,7 +337,7 @@
 
 .asset-detail__status {
   min-height: calc(var(--spacing) * 9);
-  font-size: var(--text-micro-xs);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 55%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
@@ -403,7 +403,7 @@
 }
 
 .asset-detail__place {
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--admin-ink, #fff) 80%, transparent);
   text-decoration: underline;
   text-decoration-color: color-mix(
@@ -424,7 +424,7 @@
   display: flex;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  font-size: var(--text-micro-sm);
+  font-size: var(--text-2xs);
   color: #fff;
 
   & img {

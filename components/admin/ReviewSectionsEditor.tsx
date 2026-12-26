@@ -12,7 +12,7 @@ import { toEditorDoc } from "./reviewEditing";
 import { SortableList } from "./SortableList";
 
 const fieldsetTitleClass =
-  "text-micro-sm uppercase tracking-micro-widest text-white/70";
+  "text-2xs uppercase tracking-micro-widest text-white/70";
 
 /**
  * The titled passages between the headline findings and the screens.

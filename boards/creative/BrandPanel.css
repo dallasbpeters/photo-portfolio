@@ -10,7 +10,7 @@
   min-height: 0;
   padding: calc(var(--spacing) * 3);
   overflow-y: auto;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   border-left: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 12%, transparent);
 }
@@ -35,7 +35,7 @@
   display: inline-flex;
   gap: var(--spacing);
   align-items: center;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
   text-transform: uppercase;
@@ -65,7 +65,7 @@
   place-items: center;
   width: 3rem;
   height: 3rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   background:
@@ -171,7 +171,7 @@
     border-color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
   }
   & strong {
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
   }
   & em {
     font-style: normal;
@@ -180,7 +180,7 @@
 }
 
 .brand-panel__angle {
-  font-size: 0.625rem;
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.1em;

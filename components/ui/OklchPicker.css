@@ -3,7 +3,7 @@
   gap: 8px;
   width: 240px;
   padding: 8px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: #e5e5e5;
   background: #1c1c1e;
   border: 1px solid rgb(255 255 255 / 0.1);
@@ -100,7 +100,7 @@
   height: 24px;
   padding-inline: 6px;
   font-family: ui-monospace, monospace;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: inherit;
   background: rgb(255 255 255 / 0.06);
   border: 1px solid rgb(255 255 255 / 0.12);

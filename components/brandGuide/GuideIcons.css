@@ -14,7 +14,7 @@
 
 .guide-icons__spec dt {
   font-family: var(--guide-mono-font, ui-monospace, monospace);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--guide-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -73,11 +73,11 @@
 
 .guide-icons__name {
   font-family: var(--guide-mono-font, ui-monospace, monospace);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .guide-icons__use {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.35;
   color: var(--guide-muted);
 }

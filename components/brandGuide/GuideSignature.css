@@ -24,7 +24,7 @@
 }
 
 .guide-sig__field > span {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--guide-muted);
   text-transform: uppercase;
@@ -35,7 +35,7 @@
   height: 2.5rem;
   padding-inline: 0.75rem;
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--text-base);
   color: var(--guide-ink);
   background: transparent;
   border: 1px solid var(--guide-rule);
@@ -51,7 +51,7 @@
   display: flex;
   gap: 0.5rem;
   align-items: center;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: var(--guide-ink);
 }
 
@@ -78,7 +78,7 @@
 .guide-sig__note {
   max-width: 40rem;
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--guide-muted);
 }

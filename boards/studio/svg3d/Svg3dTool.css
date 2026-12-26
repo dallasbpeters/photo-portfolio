@@ -32,7 +32,7 @@
   inset: auto 0 0;
   padding: var(--spacing) calc(var(--spacing) * 2);
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-board-surface);
   background: var(--color-board-ink);
 }
@@ -56,7 +56,7 @@
   align-items: baseline;
   padding: var(--spacing) calc(var(--spacing) * 2);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   cursor: pointer;
   background: none;
@@ -105,7 +105,7 @@
   display: inline-flex;
   gap: calc(var(--spacing) * 1.5);
   align-items: baseline;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
   text-transform: uppercase;
@@ -130,7 +130,7 @@
   gap: 0.25rem;
   padding: 0.25rem;
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -200,7 +200,7 @@
   gap: 0.25rem;
   padding: 0.25rem;
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -229,6 +229,6 @@
 
 .svg3d__hint {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   opacity: 0.7;
 }

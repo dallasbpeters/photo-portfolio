@@ -32,7 +32,7 @@
 }
 
 .admin-page__checking-note {
-  font-size: 10px;
+  font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--foreground) 40%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.25em;
@@ -102,7 +102,7 @@
      this page that has to be hit without looking. */
   min-height: calc(var(--spacing) * 11);
   padding-inline: calc(var(--spacing) * 2);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.15em;
@@ -128,7 +128,7 @@
   align-items: center;
   min-height: calc(var(--spacing) * 10);
   padding-inline: calc(var(--spacing) * 3);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: color-mix(in oklch, var(--foreground) 55%, transparent);
@@ -199,7 +199,7 @@
   }
 
   .admin-page__back {
-    font-size: 11px;
+    font-size: var(--text-2xs);
     letter-spacing: 0.2em;
   }
 
@@ -280,7 +280,7 @@
 /* Settings: the note above the Download key for scripts button. */
 .admin-page__note {
   margin: 0 0 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
   opacity: 0.75;
 }

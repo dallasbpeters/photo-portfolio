@@ -58,7 +58,7 @@ export function IconTab({ onAdd }: { onAdd: (image: ExternalImage) => void }) {
         <div className="flex flex-wrap gap-1">
           {ICON_STYLES.map((option) => (
             <button
-              className={`min-h-8 px-2 text-micro-xs uppercase tracking-micro transition-colors ${
+              className={`min-h-8 px-2 text-2xs uppercase tracking-micro transition-colors ${
                 style === option
                   ? "bg-board-ink/10 text-board-ink"
                   : "text-board-ink/40 hover:text-board-ink/80"
@@ -112,14 +112,14 @@ export function IconTab({ onAdd }: { onAdd: (image: ExternalImage) => void }) {
       ) : null}
 
       {icon && !icon.isVector ? (
-        <p className="text-amber-300/70 text-micro-xs leading-relaxed">
+        <p className="text-2xs text-amber-300/70 leading-relaxed">
           Magnific's vectoriser was unavailable, so this came back as a PNG
           rather than an SVG. It still works on the board; it will not stay
           sharp all the way in.
         </p>
       ) : null}
 
-      <p className="text-board-ink/30 text-micro-xs leading-relaxed">
+      <p className="text-2xs text-board-ink/30 leading-relaxed">
         Icons are drawn as SVG so they stay sharp at any zoom, falling back to
         PNG when the vectoriser is down. Simple shapes vectorise best.
       </p>

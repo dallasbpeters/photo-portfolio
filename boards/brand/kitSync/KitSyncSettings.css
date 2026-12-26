@@ -22,7 +22,7 @@
 .kit-sync__note,
 .kit-sync__legend {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--muted-foreground);
 }
 
@@ -54,6 +54,6 @@
   display: inline-flex;
   gap: var(--space-2, 0.375rem);
   align-items: center;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   cursor: pointer;
 }

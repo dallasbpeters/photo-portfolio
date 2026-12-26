@@ -20,7 +20,7 @@
 }
 
 .brand-kit-icons__paste > summary {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -33,7 +33,7 @@
   min-width: 0;
   padding: 0.5rem;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: inherit;
   resize: vertical;
@@ -85,12 +85,12 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   white-space: nowrap;
 }
 
 .brand-kit-icons__group {
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: var(--muted-foreground);
 }
 
