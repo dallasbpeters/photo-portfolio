@@ -28,3 +28,10 @@
   width: 100%;
   height: 100%;
 }
+
+/* The mask is the picture itself (FilteredMedia.tsx), fitted as it is. */
+.filtered-media__filter {
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: cover;
+}

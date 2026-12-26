@@ -59,6 +59,53 @@ const renderSettled = async (
 ): Promise<Blob> =>
   renderShaderStack(config, url, size, async (blob) => !(await isFlat(blob)));
 
+/**
+ * The filtered picture laid over the source at `mix`, then cut to the
+ * source's own see-through parts. A shader draws every pixel solid, so a PNG
+ * or SVG with a clear background would otherwise come back on black.
+ */
+const keepSourceAlpha = async (
+  filtered: Blob,
+  source: HTMLImageElement,
+  mix: number
+): Promise<Blob> => {
+  const over = await loadImage(URL.createObjectURL(filtered));
+  const canvas = document.createElement("canvas");
+  canvas.width = over.naturalWidth;
+  canvas.height = over.naturalHeight;
+  const g = canvas.getContext("2d");
+  if (!g) {
+    URL.revokeObjectURL(over.src);
+    throw new Error("The picture could not be drawn.");
+  }
+  const { height, width } = canvas;
+  // The source covers the canvas, as the shader's own picture does.
+  const scale = Math.max(
+    width / Math.max(source.naturalWidth, 1),
+    height / Math.max(source.naturalHeight, 1)
+  );
+  const w = source.naturalWidth * scale;
+  const h = source.naturalHeight * scale;
+  const drawSource = () =>
+    g.drawImage(source, (width - w) / 2, (height - h) / 2, w, h);
+  if (mix < 1) {
+    drawSource();
+  }
+  g.globalAlpha = mix;
+  g.drawImage(over, 0, 0, width, height);
+  URL.revokeObjectURL(over.src);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "destination-in";
+  drawSource();
+  const out = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/png")
+  );
+  if (!out) {
+    throw new Error("The picture could not be drawn.");
+  }
+  return out;
+};
+
 const previews = new Map<string, Promise<string>>();
 const loaded = new Map<string, Promise<unknown>>();
 
@@ -110,7 +157,9 @@ export const filterPreview = (
       url,
       { height, width }
     );
-    return URL.createObjectURL(blob);
+    return URL.createObjectURL(
+      await keepSourceAlpha(blob, await loadImage(url), 1)
+    );
   });
   lanes[lane] = made.catch(() => undefined);
   previews.set(key, made);
@@ -144,27 +193,5 @@ export const flattenFilter = async (
     height,
     width,
   });
-  const mix = filter.mix ?? 1;
-  if (mix >= 1) {
-    return filtered;
-  }
-  const over = await loadImage(URL.createObjectURL(filtered));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const g = canvas.getContext("2d");
-  if (!g) {
-    throw new Error("The picture could not be drawn.");
-  }
-  g.drawImage(source, 0, 0, width, height);
-  g.globalAlpha = mix;
-  g.drawImage(over, 0, 0, width, height);
-  URL.revokeObjectURL(over.src);
-  const out = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/png")
-  );
-  if (!out) {
-    throw new Error("The picture could not be drawn.");
-  }
-  return out;
+  return await keepSourceAlpha(filtered, source, filter.mix ?? 1);
 };

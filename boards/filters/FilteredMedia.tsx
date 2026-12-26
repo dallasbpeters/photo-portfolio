@@ -57,7 +57,12 @@ export function FilteredMedia({
           />
         ) : null}
         {config ? (
-          <div className="filtered-media__filter" style={{ opacity: mix }}>
+          <div
+            className="filtered-media__filter"
+            // Cut to the picture's own clear parts: the shader draws every
+            // pixel solid, so a clear background would show as black.
+            style={{ maskImage: `url("${url}")`, opacity: mix }}
+          >
             <ShaderView config={config} imageUrl={url} />
           </div>
         ) : null}
