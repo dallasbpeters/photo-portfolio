@@ -4,7 +4,7 @@
   "installCommand": "npx -y pnpm@11.28.7 config set //npm.hugeicons.com/:_authToken \"$HUGEICONS_TOKEN\" && npx -y pnpm@11.28.7 config set //npm.pkg.github.com/:_authToken \"$GITHUB_TOKEN\" && npx -y pnpm@11.28.7 install --frozen-lockfile",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../src/lib/oklch.ts ../../config/kitDiff.ts ../../config/kitShadows.ts ../../.vercelignore",
+  "ignoreCommand": "base=\"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\"; git cat-file -e \"$base^{commit}\" 2>/dev/null || exit 1; git diff --quiet \"$base\" HEAD -- . ../../src/lib/oklch.ts ../../config/kitDiff.ts ../../config/kitShadows.ts ../../.vercelignore",
   "rewrites": [
     {
       "source": "/api/auth/:path*",
