@@ -14,6 +14,7 @@ import {
 } from "../../services/brandKitService";
 import { CommentBody } from "../client/CommentBody";
 import { CommentEditor } from "../client/CommentEditor";
+import { clientHref } from "../client/clientSections";
 import { Button } from "../ui/button";
 import {
   AdminEmpty,
@@ -98,10 +99,10 @@ function CommentRow({
   let href = `${adminGuidePath(comment.kitId)}#${comment.anchor}`;
   let linkLabel = "Open the section in the guide";
   if (isLogoComment) {
-    href = `/shared?kit=${encodeURIComponent(comment.kitId)}&section=logo-selection`;
+    href = clientHref({ brand: comment.kitId, section: "logo-selection" });
     linkLabel = "Open the logo selection";
   } else if (isDeliverableComment) {
-    href = `/shared?kit=${encodeURIComponent(comment.kitId)}&section=deliverables`;
+    href = clientHref({ brand: comment.kitId, section: "deliverables" });
     linkLabel = "Open the deliverables";
   }
   return (

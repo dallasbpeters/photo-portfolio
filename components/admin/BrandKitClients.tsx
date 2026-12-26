@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { Link } from "@/lib/nextRouterCompat";
 import type { BrandSharing } from "../../config/clientBrand";
 import { brandSharingApi } from "../../services/clientBrandsApi";
+import { clientHref } from "../client/clientSections";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import "./CollectionClients.css";
@@ -145,21 +146,25 @@ export function BrandKitClients({ kitId }: { kitId: string }) {
       ) : null}
       <p className="collection-clients__hint">
         <Link
-          to={`/shared?kit=${encodeURIComponent(kitId)}`}
+          to={clientHref({ brand: kitId, section: "overview" })}
           transitionTypes={["nav-forward"]}
         >
           See it as a client
         </Link>
         {" · "}
         <Link
-          to={`/shared?kit=${encodeURIComponent(kitId)}&section=logo-selection`}
+          to={clientHref({ brand: kitId, section: "logo-selection" })}
           transitionTypes={["nav-forward"]}
         >
           See logo selection
         </Link>
         {" · "}
         <Link
-          to={`/shared?kit=${encodeURIComponent(kitId)}&section=stationery`}
+          to={clientHref({
+            brand: kitId,
+            deliverable: "stationery",
+            section: "deliverables",
+          })}
           transitionTypes={["nav-forward"]}
         >
           Design cards and letterheads

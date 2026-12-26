@@ -8,7 +8,7 @@ import { Label } from "../ui/label";
 import { EmailLinkForm } from "./EmailLinkForm";
 
 /**
- * The clients' sign-in (SharedPage.tsx): email and password first, since
+ * The clients' sign-in (area/ClientGate.tsx): email and password first, since
  * that is how a client signs in once they have chosen one. Under it, the two
  * ways in for everyone else: a sign-in link by email (first time, or no
  * password yet) and an email to choose a new password (forgotten it).

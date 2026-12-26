@@ -182,7 +182,7 @@ const addComment = async (
       WHERE m.kit_id = ${kitId} AND u.email IS NOT NULL
     `) as { email: string }[];
     const site = getSite();
-    const url = `https://${site.domain}/shared?kit=${encodeURIComponent(kitId)}&section=logo-selection`;
+    const url = `https://${site.domain}/shared/${encodeURIComponent(kitId)}/logos`;
     const title = "A comment on your logo option";
     const intro = `${site.ownerName} left a comment on a logo option in ${kit[0].name}`;
     const deliveries = await Promise.allSettled(
@@ -258,8 +258,9 @@ const reply = async (
     const site = getSite();
     const isLogoComment = parent.section === LOGO_COMMENT_SECTION;
     const subject = isLogoComment ? "logo option" : "deliverable";
-    const section = isLogoComment ? "logo-selection" : "deliverables";
-    const url = `https://${site.domain}/shared?kit=${encodeURIComponent(kitId)}&section=${section}`;
+    // The client area's own addresses (components/client/clientSections.ts).
+    const page = isLogoComment ? "logos" : "deliverables";
+    const url = `https://${site.domain}/shared/${encodeURIComponent(kitId)}/${page}`;
     const title = `A reply on your ${subject}`;
     const replyIntro = `${site.ownerName} replied to a comment on a ${subject}`;
     try {

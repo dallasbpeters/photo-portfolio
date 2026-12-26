@@ -9,7 +9,7 @@ import { Label } from "../ui/label";
 /**
  * Choosing a password, twice over so a typo can't lock anyone out. Used for
  * a client's first password, after their invite link signs them in, and for
- * a new one from a "Forgot your password?" email (SharedPage.tsx).
+ * a new one from a "Forgot your password?" email (area/ClientGate.tsx).
  */
 export function ClientPasswordForm({
   email,

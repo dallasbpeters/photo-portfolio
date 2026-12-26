@@ -118,11 +118,6 @@ export const SanityPreview = dynamic(
   { loading: Loading, ssr: false }
 );
 
-export const Shared = dynamic(
-  () => import("@/app/spa-pages/SharedPage").then((m) => m.SharedPage),
-  { loading: Loading, ssr: false }
-);
-
 /**
  * A live site's page data is asked for as soon as its code starts loading,
  * not after it has arrived and drawn: they then load side by side.

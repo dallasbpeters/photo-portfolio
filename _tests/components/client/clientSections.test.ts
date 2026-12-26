@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  clientHref,
+  legacyClientHref,
   resolveLocation,
+  sectionOfPath,
   sectionsOf,
 } from "../../../components/client/clientSections";
 import type { ClientHome } from "../../../config/clientBrand";
@@ -81,5 +84,45 @@ describe("where an address lands", () => {
     expect(at("", recipesOnly).section).toBe("create");
     expect(at("section=library", recipesOnly).section).toBe("library");
     expect(at("section=nope", recipesOnly).section).toBe("create");
+  });
+});
+
+describe("the client area's own addresses", () => {
+  it("gives each part a page", () => {
+    expect(clientHref({ brand: "k1", section: "overview" })).toBe("/shared/k1");
+    expect(clientHref({ brand: "k1", section: "logo-selection" })).toBe(
+      "/shared/k1/logos"
+    );
+    expect(
+      clientHref({ brand: "k1", libraryView: "review", section: "library" })
+    ).toBe("/shared/k1/library/review");
+    expect(
+      clientHref({
+        brand: "k1",
+        deliverable: "stationery",
+        section: "deliverables",
+      })
+    ).toBe("/shared/k1/deliverables/stationery");
+    expect(clientHref({ section: "create" })).toBe("/shared/create");
+  });
+
+  it("reads a page's section back from its address", () => {
+    expect(sectionOfPath("logos")).toBe("logo-selection");
+    expect(sectionOfPath(undefined)).toBe("overview");
+    expect(sectionOfPath("nope")).toBeUndefined();
+  });
+
+  it("sends an old ?kit=&section= link to its page", () => {
+    const old = (q: string) => legacyClientHref(new URLSearchParams(q), home);
+    expect(old("kit=k1&section=logo-selection")).toBe("/shared/k1/logos");
+    expect(old("kit=k1&section=stationery")).toBe(
+      "/shared/k1/deliverables/stationery"
+    );
+    expect(old("kit=k1&section=library")).toBe("/shared/k1/library/review");
+    // A brand they cannot see: their own first brand.
+    expect(old("kit=other&section=deliverables")).toBe(
+      "/shared/k1/deliverables"
+    );
+    expect(old("")).toBeNull();
   });
 });
