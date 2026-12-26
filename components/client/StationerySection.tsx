@@ -2,7 +2,6 @@ import { Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
-import { useNavigate } from "@/lib/nextRouterCompat";
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
 import { StudioPreview } from "../../boards/studio/StudioPreview";
 import { useBrandPicture } from "../../boards/studio/useBrandPicture";
@@ -23,11 +22,7 @@ import { CanvasDesignTiles, type Opened, useCopies } from "./CanvasDesigns";
 import { DeckFill } from "./DeckFill";
 import { DeliverableComments } from "./DeliverableComments";
 import { MadeTiles } from "./MadeSection";
-import {
-  canvasLink,
-  makeCanvasDesign,
-  makePdfDesign,
-} from "./makeCanvasDesign";
+import { makeCanvasDesign, makePdfDesign } from "./makeCanvasDesign";
 import { renameDeliverable } from "./renameDeliverable";
 import { type Draft, StationeryEditor } from "./StationeryEditor";
 import {
@@ -38,6 +33,7 @@ import {
   KIND_LABELS,
   logoFor,
 } from "./stationeryModel";
+import { useDesignScreen } from "./useDesignScreen";
 import { useSidePictures } from "./useSidePictures";
 import "./Stationery.css";
 
@@ -70,7 +66,6 @@ export function StationerySection({
   const [open, setOpen] = useState<Draft | null>(null);
   const [filling, setFilling] = useState<Opened | null>(null);
   const copies = useCopies(kit.id);
-  const navigate = useNavigate();
   const picker = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
 
@@ -84,22 +79,24 @@ export function StationerySection({
     }
   };
 
-  const designOnCanvas = (boardId: string): void => {
-    navigate(canvasLink(boardId));
-  };
+  // The studio edits a design here, in the frame editor (FrameDesignScreen).
+  const design = useDesignScreen(kit, () => {
+    void mutateCache(["client-home", kit.id]);
+  });
 
   // The studio designs a new one on the canvas: every part a layer to move,
   // size, border and pad. It starts from the brand's own layout.
   const onCanvas = async (kind: (typeof STATIONERY_KINDS)[number]) => {
     setReading(true);
-    const wait = toast.loading("Opening it on the canvas…");
+    const wait = toast.loading("Opening it…");
     try {
       const { boardId, frameId } = await makeCanvasDesign(
         kit,
         blankStationery(kind)
       );
-      toast.success("Opened on the canvas", { id: wait });
-      navigate(canvasLink(boardId, frameId));
+      toast.dismiss(wait);
+      design.open({ boardId, frameId });
+      await mutateCache(["client-home", kit.id]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not open it", {
         id: wait,
@@ -118,8 +115,9 @@ export function StationerySection({
     const wait = toast.loading("Reading the PDF…");
     try {
       const { boardId, frameId } = await makePdfDesign(kit, file);
-      toast.success("Opened on the canvas", { id: wait });
-      navigate(canvasLink(boardId, frameId));
+      toast.dismiss(wait);
+      design.open({ boardId, frameId });
+      await mutateCache(["client-home", kit.id]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not read that PDF", {
         id: wait,
@@ -231,7 +229,7 @@ export function StationerySection({
     (kind) =>
       designer ||
       (data &&
-        !designs.some((design) => design.kind === kind) &&
+        !designs.some((one) => one.kind === kind) &&
         !decks.some((deck) => deck.kind === kind))
   );
   return (
@@ -320,7 +318,13 @@ export function StationerySection({
           decks={decks}
           designer={designer}
           kitId={kit.id}
-          onDesign={designer ? designOnCanvas : undefined}
+          onDesign={
+            designer
+              ? (deck) =>
+                  deck.boardId &&
+                  design.open({ boardId: deck.boardId, frameId: deck.frameId })
+              : undefined
+          }
           onOpen={setFilling}
           onPairCard={designer ? pairCard : undefined}
           onRemoveDeck={designer ? removeDeck : undefined}
@@ -337,6 +341,7 @@ export function StationerySection({
           onRemove={remove}
         />
       </ul>
+      {design.screen}
     </section>
   );
 }

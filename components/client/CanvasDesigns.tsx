@@ -9,7 +9,6 @@ import { FrameSlide } from "../../boards/present/FrameSlide";
 import { saveBlob } from "../../boards/studio/render";
 import type { ClientDeck, DeckCopy } from "../../config/clientBrand";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
-import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
@@ -267,7 +266,6 @@ function CopyTile({
 function DesignTile({
   deck,
   decks,
-  boards,
   designer,
   onDesign,
   onPairCard,
@@ -277,16 +275,15 @@ function DesignTile({
 }: {
   deck: ClientDeck;
   decks: ClientDeck[];
-  boards: { id: string; title: string }[];
   designer: boolean;
-  onDesign?: (boardId: string) => void | Promise<void>;
+  /** Opens the design in the frame editor, here (FrameDesignScreen). */
+  onDesign?: (deck: ClientDeck) => void;
   onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
   onRemove?: (deck: ClientDeck) => Promise<void>;
   onRename?: (deck: ClientDeck, name: string) => Promise<void>;
   onOpen: (opened: Opened) => void;
 }) {
   const navigate = useNavigate();
-  const [canvasId, setCanvasId] = useState(deck.boardId ?? boards[0]?.id ?? "");
   const currentBack = deck.pairedDeckId
     ? decks.find((candidate) => candidate.id === deck.pairedDeckId)
     : undefined;
@@ -343,10 +340,8 @@ function DesignTile({
       },
     ];
   }
-  const open = () =>
-    designer && deck.boardId
-      ? navigate(canvasLink(deck.boardId))
-      : onOpen({ deck });
+  const canDesign = Boolean(designer && onDesign && deck.boardId);
+  const open = () => (canDesign ? onDesign?.(deck) : onOpen({ deck }));
   return (
     <li className="stationery-tile">
       <button
@@ -378,33 +373,29 @@ function DesignTile({
         }}
       />
       <div className="deck-fill__tile-actions">
-        {designer && onDesign ? (
-          <label className="client-portal__note" htmlFor={`canvas-${deck.id}`}>
-            Canvas
-            <OptionSelect
-              aria-label={`Canvas for ${deck.name}`}
-              id={`canvas-${deck.id}`}
-              onValueChange={setCanvasId}
-              options={boards.map((board) => ({
-                label: board.title,
-                value: board.id,
-              }))}
-              size="sm"
-              value={canvasId}
-              width="fit"
-            />
-          </label>
-        ) : null}
         <div className="button-group">
-          {designer && onDesign ? (
+          {canDesign ? (
             <Button
-              disabled={!canvasId}
-              onClick={() => void onDesign(canvasId)}
+              onClick={() => onDesign?.(deck)}
               size="sm"
+              title="Edit the design here, in the frame editor"
               type="button"
               variant="ghost"
             >
               Design
+            </Button>
+          ) : null}
+          {canDesign && deck.boardId ? (
+            <Button
+              onClick={() =>
+                navigate(canvasLink(deck.boardId as string, deck.frameId))
+              }
+              size="sm"
+              title="Open the canvas this design is on"
+              type="button"
+              variant="ghost"
+            >
+              Canvas
             </Button>
           ) : null}
           <PrintDeckButton deck={deck} />
@@ -484,12 +475,8 @@ export function CanvasDesignTiles({
   onRemoveDeck?: (deck: ClientDeck) => Promise<void>;
   onRenameDeck?: (deck: ClientDeck, name: string) => Promise<void>;
   onPairCard?: (frontId: string, backId: string | null) => Promise<void>;
-  onDesign?: (boardId: string) => void | Promise<void>;
+  onDesign?: (deck: ClientDeck) => void;
 }) {
-  const { data: boards = [] } = useSWR(
-    designer ? ["boards-for-canvas-design"] : null,
-    () => boardsApi.list()
-  );
   const pairedBackIds = new Set(
     decks.flatMap((front) => {
       if (!front.pairedDeckId) {
@@ -507,7 +494,6 @@ export function CanvasDesignTiles({
     <>
       {primaryDecks.map((deck) => (
         <DesignTile
-          boards={boards}
           deck={deck}
           decks={decks}
           designer={designer}

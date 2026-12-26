@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
-import { useNavigate } from "@/lib/nextRouterCompat";
 import type { ClientDeck, DeckCopy } from "../../config/clientBrand";
 import {
   deliverableKey,
@@ -29,8 +28,8 @@ import { DeckFill } from "./DeckFill";
 import { DeliverableComments } from "./DeliverableComments";
 import { DeliverableDownload } from "./DeliverableDownload";
 import { EditableName } from "./EditableName";
-import { canvasLink } from "./makeCanvasDesign";
 import { renameDeliverable } from "./renameDeliverable";
+import { useDesignScreen } from "./useDesignScreen";
 
 const LETTERHEAD = /letter\s*head/i;
 
@@ -73,7 +72,14 @@ export function MadeSection({
   stationery?: boolean;
 }) {
   const { mutate } = useSWRConfig();
-  const navigate = useNavigate();
+  const design = useDesignScreen(kit, ({ boardId }) => {
+    void mutate(
+      (key) =>
+        Array.isArray(key) &&
+        key[0] === "guide-deliverables" &&
+        key.includes(boardId)
+    );
+  });
   const copies = useCopies(kit.id);
   const [removing, setRemoving] = useState<string | null>(null);
   const [filling, setFilling] = useState<{
@@ -170,6 +176,7 @@ export function MadeSection({
   };
   return live.length > 0 ? (
     <div className="client-made">
+      {design.screen}
       <DeliverableGroups
         actions={(one) => (
           <>
@@ -190,14 +197,12 @@ export function MadeSection({
             ) : null}
             {own ? null : (
               <Button
-                aria-label={`Design ${one.label} on canvas`}
+                aria-label={`Design ${one.label}`}
                 onClick={() =>
-                  navigate(
-                    canvasLink(
-                      one.boardId,
-                      one.item.kind === "frame" ? one.itemId : null
-                    )
-                  )
+                  design.open({
+                    boardId: one.boardId,
+                    frameId: one.item.kind === "frame" ? one.itemId : null,
+                  })
                 }
                 size="xs"
                 type="button"
@@ -249,7 +254,14 @@ export function MadeTiles({
   own: boolean;
 }) {
   const { mutate } = useSWRConfig();
-  const navigate = useNavigate();
+  const design = useDesignScreen(kit, ({ boardId }) => {
+    void mutate(
+      (key) =>
+        Array.isArray(key) &&
+        key[0] === "guide-deliverables" &&
+        key.includes(boardId)
+    );
+  });
   const copies = useCopies(kit.id);
   const [removing, setRemoving] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -354,6 +366,7 @@ export function MadeTiles({
   }
   return (
     <>
+      {design.screen}
       {visible.map((one) => (
         <li className="stationery-tile" key={deliverableKey(one)}>
           <Deliverable one={one} />
@@ -368,14 +381,12 @@ export function MadeTiles({
           </div>
           {own ? null : (
             <Button
-              aria-label={`Design ${one.label} on canvas`}
+              aria-label={`Design ${one.label}`}
               onClick={() =>
-                navigate(
-                  canvasLink(
-                    one.boardId,
-                    one.item.kind === "frame" ? one.itemId : null
-                  )
-                )
+                design.open({
+                  boardId: one.boardId,
+                  frameId: one.item.kind === "frame" ? one.itemId : null,
+                })
               }
               size="xs"
               type="button"

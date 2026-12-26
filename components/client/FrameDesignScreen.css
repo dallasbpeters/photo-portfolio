@@ -1,0 +1,11 @@
+/* While the board loads: a quiet sheet over the page. */
+.frame-design-screen__loading {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  color: color-mix(in oklch, #fff 70%, transparent);
+  background: color-mix(in oklch, #000 80%, transparent);
+}
