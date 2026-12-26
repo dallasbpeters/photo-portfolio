@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 /**
@@ -28,6 +29,27 @@ const ICON_MAP_IMPORTS = [
  * like a codebase-wide break rather than one stray variable.
  */
 process.env.NODE_ENV = "test";
+
+/*
+ * A bare `.wasm` import means the file's address, as it does in the app.
+ *
+ * Next hands back a URL for `import url from "pkg/file.wasm"`. Vite refuses
+ * that import unless it ends in `?url`, and Next cannot resolve a package
+ * file written with `?url`. So the source keeps the bare import and the tests
+ * add the ending here. Without it the Ghostscript worker died while loading
+ * and outlining a PDF failed before it began.
+ */
+const wasmAsUrl = (): Plugin => ({
+  enforce: "pre",
+  name: "wasm-as-url",
+  async resolveId(source, importer) {
+    if (!source.endsWith(".wasm")) {
+      return null;
+    }
+    const found = await this.resolve(source, importer, { skipSelf: true });
+    return found ? `${found.id}?url` : null;
+  },
+});
 
 export default defineConfig({
   /*
@@ -123,7 +145,7 @@ export default defineConfig({
   // is asking about geometry, and without the utilities the control has no
   // size — the checkbox rendered 414x69 instead of 16x16 and every hit test
   // was meaningless.
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), wasmAsUrl()],
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, ".") },
   },
