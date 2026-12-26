@@ -1,7 +1,17 @@
 # One chosen logo, linked everywhere
 
-Status: planned 2026-12-25. Owner: Dallas. Not started. Pairs with
-`deliverables-own-storage.md` (the editor overlay places linked logos).
+Status: in progress. Owner: Dallas. Pairs with `deliverables-own-storage.md`
+(the editor overlay places linked logos).
+
+Done (2026-12-26): the choice is a mark on the logo (`chosenFor`), not a
+`logoSet` field. Linked copies keep `config.kitLogo = { kitId, ground }` and
+follow the choice on save (`api/_lib/followChosenLogo.ts`) and live
+(`useKitLogoFollow`). Linked when placed: the Brand panel, Studio layouts made
+into frames, brand guide pages, and client-area cards and letterheads
+(`linkKitLogos` in `layoutFrame`). A logo layer's bar has Light / Dark /
+Unlink, or Link for a plain copy (`LogoLinkControl`). "Link placed logos" in
+the kit links older copies. Not done: "auto" by the ground behind the layer;
+Claude's layout tool (`boards/agent/layoutTool.ts`) has no kit to link to.
 
 ## The problem
 

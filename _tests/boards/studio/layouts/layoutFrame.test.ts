@@ -107,6 +107,49 @@ describe("layouts as designed frames", () => {
     expect(onBoard[1]?.x).toBe(100);
   });
 
+  it("links a picture of the brand's chosen logo, so it follows the choice", async () => {
+    const values = {
+      ...defaultsOf(socialLayoutsTool.params),
+      layout: "photo-full",
+    };
+    const ctx = {
+      height: 1080,
+      image: null,
+      palette: DEFAULT_PALETTE,
+      width: 1080,
+    };
+    const mark = "https://blob.test/mark.svg";
+    const c = await layoutFrame({
+      ctx,
+      logoKit: {
+        id: "k1",
+        logos: [
+          {
+            chosenFor: "light",
+            clearSpace: 0.5,
+            label: "Mark",
+            minWidth: 96,
+            rules: "",
+            url: mark,
+          },
+        ],
+      },
+      pictureUrl: mark,
+      title: "t",
+      tool: socialLayoutsTool,
+      upload,
+      values,
+    });
+    const logo = c.items.find((i) => i.imageUrl === mark);
+    expect(logo?.config).toMatchObject({
+      kitLogo: { ground: "light", kitId: "k1" },
+    });
+    const others = c.items.filter((i) => i.imageUrl && i.imageUrl !== mark);
+    for (const item of others) {
+      expect(item.config?.kitLogo).toBeUndefined();
+    }
+  });
+
   it("stacks parts as drawn (a button's label over it) and leaves out what was only measured", async () => {
     await fontReady("DM Sans", 800);
     await fontReady("DM Sans", 400);

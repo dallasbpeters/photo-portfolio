@@ -2,6 +2,7 @@ import type { BoardItem } from "../../types";
 import { ColorWell } from "../ColorWell";
 import { ANCHORS, type Anchor, anchorOf, fitOf, tintOf } from "./imageAnchor";
 import { imageRadius } from "./imageRadius";
+import { LogoLinkControl } from "./LogoLinkControl";
 import { SvgColorsButton } from "./SvgColorsButton";
 
 /**
@@ -34,6 +35,7 @@ export function ImageControls({
     onPatch({ config: { ...(item.config ?? {}), ...next } });
   return (
     <>
+      <LogoLinkControl item={item} onPatch={onPatch} />
       <SvgColorsButton item={item} onPatch={onPatch} />
       <label className="creative__field">
         <span>Corners</span>

@@ -8,11 +8,14 @@ import {
   chosenChanges,
   chosenLogo,
   followChosen,
+  groundOfLogo,
   kitLogoLinkOf,
-  linkForLogo,
+  linkedTo,
+  linkKitLogos,
   logoFor,
   logoUrlFor,
   toggleChosen,
+  unlinked,
 } from "../../config/logoSet";
 
 const logo = (label: string, extra: Partial<LogoEntry> = {}): LogoEntry => ({
@@ -105,12 +108,6 @@ describe("linked logos follow the choice", () => {
   };
   const other = { label: "Alt", url: "https://x/c.svg" };
 
-  it("links only a logo chosen for a ground", () => {
-    expect(linkForLogo("k1", light)).toEqual({ ground: "light", kitId: "k1" });
-    expect(linkForLogo("k1", dark)).toEqual({ ground: "dark", kitId: "k1" });
-    expect(linkForLogo("k1", other)).toBeNull();
-  });
-
   it("reads a link only when it is well formed", () => {
     expect(kitLogoLinkOf({ kitLogo: { ground: "dark", kitId: "k1" } })).toEqual(
       {
@@ -163,5 +160,73 @@ describe("linked logos follow the choice", () => {
     expect(
       followChosen(items, "k1", [{ ground: "dark", url: "https://x/z.svg" }])
     ).toBe(items);
+  });
+});
+
+describe("linking a placed logo", () => {
+  const logos: LogoEntry[] = [
+    logo("Mark", { chosenFor: "light" }),
+    logo("Mark white", { chosenFor: "dark" }),
+    logo("Alt"),
+  ];
+  const [light, dark, alt] = logos.map((l) => l.url);
+
+  it("names the ground a picture is the logo for", () => {
+    expect(groundOfLogo(logos, light)).toBe("light");
+    expect(groundOfLogo(logos, dark)).toBe("dark");
+    expect(groundOfLogo(logos, alt)).toBeNull();
+    expect(groundOfLogo(logos, null)).toBeNull();
+  });
+
+  it("calls a light logo shown on dark the light one's", () => {
+    const one = [logo("Primary")];
+    expect(groundOfLogo(one, one[0].url)).toBe("light");
+  });
+
+  it("links the kit's logos in a made design, and only those", () => {
+    const items = [
+      { config: { fit: "contain" }, imageUrl: light },
+      { config: null, imageUrl: dark },
+      { config: null, imageUrl: alt },
+      { body: "Name", config: null, imageUrl: null },
+    ];
+    const [a, b, c, d] = linkKitLogos(items, "k1", logos);
+    expect(a.config).toEqual({
+      fit: "contain",
+      kitLogo: { ground: "light", kitId: "k1" },
+    });
+    expect(b.config).toEqual({ kitLogo: { ground: "dark", kitId: "k1" } });
+    expect(c).toBe(items[2]);
+    expect(d).toBe(items[3]);
+  });
+
+  it("leaves a logo already linked as it is", () => {
+    const item = {
+      config: { kitLogo: { ground: "dark", kitId: "k2" } },
+      imageUrl: light,
+    };
+    expect(linkKitLogos([item], "k1", logos)[0]).toBe(item);
+  });
+
+  it("switches a linked logo to the other ground's picture", () => {
+    const item = { config: { radius: 4 }, imageUrl: light, thumbUrl: light };
+    const next = linkedTo(item, "k1", logos, "dark");
+    expect(next.imageUrl).toBe(dark);
+    expect(next.thumbUrl).toBe(dark);
+    expect(next.config).toEqual({
+      kitLogo: { ground: "dark", kitId: "k1" },
+      radius: 4,
+    });
+  });
+
+  it("unlinks: the picture stays, the link goes", () => {
+    const item = {
+      config: { kitLogo: { ground: "light", kitId: "k1" }, radius: 4 },
+      imageUrl: light,
+    };
+    expect(unlinked(item)).toEqual({ config: { radius: 4 }, imageUrl: light });
+    expect(
+      unlinked({ config: { kitLogo: { ground: "light", kitId: "k1" } } }).config
+    ).toBeNull();
   });
 });

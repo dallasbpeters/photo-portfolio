@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { isKitModel, type KitShader } from "../../config/kitShaders";
-import { type KitLogoLink, linkForLogo } from "../../config/logoSet";
+import { groundOfLogo, type KitLogoLink } from "../../config/logoSet";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { BrandChecklist, type ChecklistBoard } from "../brand/BrandChecklist";
@@ -247,9 +247,14 @@ export function BrandDock({
                     className="brand-dock__tile brand-dock__tile--logo"
                     key={logo.url}
                     onClick={() => {
-                      const link = brand.kit
-                        ? linkForLogo(brand.kit.id, logo)
-                        : null;
+                      // The chosen light or dark logo (or the one guessed
+                      // from the names) is a linked copy: it follows the
+                      // brand's choice.
+                      const ground = groundOfLogo(doc.logos, logo.url);
+                      const link: KitLogoLink | null =
+                        brand.kit && ground
+                          ? { ground, kitId: brand.kit.id }
+                          : null;
                       onInsert({
                         ...(link ? { config: { kitLogo: link } } : {}),
                         imageUrl: logo.url,

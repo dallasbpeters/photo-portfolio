@@ -166,7 +166,7 @@ describe("BrandDock", () => {
     ).not.toBeNull();
   });
 
-  it("drops a logo onto the board when clicked", async () => {
+  it("drops a logo onto the board when clicked, linked to the brand's logo", async () => {
     localStorage.setItem("board-brand:b2", "kit-1");
     const onInsert = vi.fn();
     const el = await render(
@@ -175,7 +175,10 @@ describe("BrandDock", () => {
       </ActiveBrandProvider>
     );
     (el.querySelector(".brand-dock__tile--logo") as HTMLButtonElement).click();
+    // The kit's only logo is its light logo, chosen or not: the copy follows
+    // whatever the brand picks for light grounds later.
     expect(onInsert).toHaveBeenCalledWith({
+      config: { kitLogo: { ground: "light", kitId: "kit-1" } },
       imageUrl: "https://example.com/logo.svg",
       thumbUrl: "https://example.com/logo.svg",
     });

@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { portfolioService } from "../../services/portfolioService";
-import { useBrandSwatches } from "../brand/ActiveBrand";
+import { useActiveBrand, useBrandSwatches } from "../brand/ActiveBrand";
 import type { StudioComposition } from "./composition";
 import type { BrandCopy } from "./layouts/brandCopy";
 import { layoutFrame } from "./layouts/layoutFrame";
@@ -71,6 +71,8 @@ export const useLayoutFrame = ({
 } => {
   // The brand's colors with their tokens: the frame links its colors.
   const swatches = useBrandSwatches(true) ?? [];
+  // The brand's chosen logos: a frame's logo follows the choice.
+  const kit = useActiveBrand()?.kit ?? null;
   if (!(onAddComposition && tool.group === "Layouts" && !editing)) {
     return {
       addFrame: null,
@@ -93,6 +95,7 @@ export const useLayoutFrame = ({
       const pictureUrl = await lastingPicture(picture.hosted, picture.local);
       const composition = await layoutFrame({
         ctx,
+        logoKit: kit ? { id: kit.id, logos: kit.resolvedDoc.logos } : null,
         pictureUrl,
         swatches,
         title: `${label ?? tool.name} ${ctx.width}×${ctx.height}`,

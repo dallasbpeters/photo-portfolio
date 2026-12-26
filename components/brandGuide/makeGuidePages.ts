@@ -112,6 +112,7 @@ export const framesFromLayouts = async (
     const pictureUrl = job.tool.brandImage?.(values, brand) ?? null;
     const made = await layoutFrame({
       ctx: { brand, height: job.h, image: null, palette, width: job.w },
+      logoKit: { id: kit.id, logos: kit.resolvedDoc.logos },
       pictureUrl,
       swatches: paletteSwatches(kit.resolvedDoc.palette, `${kit.id}-`) ?? [],
       title: `${kit.name} · ${job.label}`,

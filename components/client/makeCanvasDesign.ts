@@ -71,6 +71,8 @@ export const makeCanvasDesign = async (
     const ctx = contextFor(side, brand, image, placed);
     const made = await layoutFrame({
       ctx,
+      // The card's logo follows the brand's chosen light or dark logo.
+      logoKit: { id: kit.id, logos: kit.resolvedDoc.logos },
       pictureUrl: logo,
       swatches,
       title: `${name} · ${SIDES[side]?.label ?? side}`,

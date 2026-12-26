@@ -152,16 +152,72 @@ export const kitLogoLinkOf = (config: unknown): KitLogoLink | null => {
     : null;
 };
 
-/** The link a logo placed from the kit gets: its chosen ground, or none. */
-export const linkForLogo = (
-  kitId: string,
-  logo: LogoEntry
-): KitLogoLink | null => {
-  if (!logo.chosenFor) {
+/**
+ * The ground whose logo this picture is, or null. Light first: a dark ground
+ * with no logo of its own shows the light one, and that copy is light's.
+ */
+export const groundOfLogo = (
+  logos: readonly LogoEntry[],
+  url: string | null | undefined
+): Ground | null => {
+  if (!url) {
     return null;
   }
-  return { ground: logo.chosenFor === "dark" ? "dark" : "light", kitId };
+  if (url === logoUrlFor(logos, "light")) {
+    return "light";
+  }
+  return url === logoUrlFor(logos, "dark") ? "dark" : null;
 };
+
+interface Linkable {
+  config?: Record<string, unknown> | null;
+  imageUrl?: string | null;
+}
+
+/** The item linked to a ground of this kit: its picture and its link. */
+export const linkedTo = <T extends Linkable>(
+  item: T,
+  kitId: string,
+  logos: readonly LogoEntry[],
+  ground: Ground
+): T => {
+  const url = logoUrlFor(logos, ground) ?? item.imageUrl ?? null;
+  return {
+    ...item,
+    config: { ...(item.config ?? {}), kitLogo: { ground, kitId } },
+    imageUrl: url,
+    thumbUrl: url,
+  };
+};
+
+/** The item as a plain picture again: the link gone, the picture kept. */
+export const unlinked = <T extends Linkable>(item: T): T => {
+  const { kitLogo: _gone, ...rest } = item.config ?? {};
+  return { ...item, config: Object.keys(rest).length > 0 ? rest : null };
+};
+
+/**
+ * Every picture that shows the kit's light or dark logo, and is not linked
+ * yet, linked to that ground: a layout made into layers, a card or a
+ * letterhead starts with its logo following the brand's choice.
+ */
+export const linkKitLogos = <T extends Linkable>(
+  items: readonly T[],
+  kitId: string,
+  logos: readonly LogoEntry[]
+): T[] =>
+  items.map((item) => {
+    if (kitLogoLinkOf(item.config)) {
+      return item;
+    }
+    const ground = groundOfLogo(logos, item.imageUrl);
+    return ground
+      ? {
+          ...item,
+          config: { ...(item.config ?? {}), kitLogo: { ground, kitId } },
+        }
+      : item;
+  });
 
 export interface ChosenChange {
   ground: Ground;

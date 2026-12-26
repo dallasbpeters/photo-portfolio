@@ -1,6 +1,8 @@
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
+import type { LogoEntry } from "../../../config/brandKit";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../config/canvas";
 import { isFontRef } from "../../../config/fontRef";
+import { linkKitLogos } from "../../../config/logoSet";
 import { newStack } from "../../../config/stackLayout";
 import { findFont } from "../../../config/theme";
 import type { BoardItem } from "../../../types";
@@ -213,10 +215,13 @@ export const photoUrlsOf = (values: StudioValues): string[] =>
 
 /**
  * The layout as a designed frame's layers. `pictureUrl` is the chosen
- * picture at an address that lasts; `upload` hosts the SVG pieces.
+ * picture at an address that lasts; `upload` hosts the SVG pieces. With
+ * `logoKit`, a picture of the kit's light or dark logo is a linked copy: it
+ * follows the brand's choice (config/logoSet.ts).
  */
 export const layoutFrame = async ({
   ctx,
+  logoKit,
   pictureUrl,
   swatches = [],
   title,
@@ -225,6 +230,8 @@ export const layoutFrame = async ({
   values,
 }: {
   ctx: RenderContext;
+  /** The brand the layout is for: its chosen logos are linked. */
+  logoKit?: { id: string; logos: readonly LogoEntry[] } | null;
   /** The brand's colors with their tokens: a color of theirs is linked. */
   swatches?: { color: string; token?: string }[];
   pictureUrl: string | null;
@@ -295,10 +302,13 @@ export const layoutFrame = async ({
   flush();
   const made = (await Promise.all(runs)).filter((i) => i.kind);
   // Each text labelled with its job; each brand color linked (frameTags.ts).
-  const items = withPaletteLinks(
+  const colored = withPaletteLinks(
     withCopyRoles(made, tool.shownWords?.(values, ctx.brand ?? null) ?? {}),
     swatches
   );
+  const items = logoKit
+    ? linkKitLogos(colored, logoKit.id, logoKit.logos)
+    : colored;
   return {
     height: ctx.height,
     items: items.map((item, z) => ({ ...item, z })),
