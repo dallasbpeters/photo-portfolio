@@ -1,5 +1,6 @@
 import type { BrandKitDoc } from "../../config/brandKit";
 import "./BrandKitsPanel.css";
+import { logoUrlFor } from "../../config/logoSet";
 
 /**
  * What a kit produces, as opposed to what it states.
@@ -86,7 +87,7 @@ export function FormatPreviews({
   name: string;
 }) {
   const { accent, ground, ink } = previewColors(doc);
-  const wordmark = doc.logos[0]?.url ?? null;
+  const wordmark = logoUrlFor(doc.logos, "light");
   const face = doc.typefaces[0]?.name;
   return (
     <div className="brand-kit__previews">

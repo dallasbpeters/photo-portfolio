@@ -5,6 +5,7 @@ import {
   paperAndInk,
 } from "../../components/brandGuide/guideModel";
 import type { BrandKitDoc } from "../../config/brandKit";
+import { logoUrlFor } from "../../config/logoSet";
 import type { BoardItem } from "../../types";
 import { currentImageUrl } from "../itemOutput";
 import { BENTO_BUILDERS, BENTO_LAYOUTS } from "./bento";
@@ -56,7 +57,7 @@ export const brandFor = (doc: BrandKitDoc | null, roles: Roles): Brand => {
     ink: paperAndInk(doc?.palette ?? []).ink ?? "#0b0f1a",
     logo:
       (roles.logo ? currentImageUrl(roles.logo) : null) ??
-      doc?.logos[0]?.url ??
+      (doc ? logoUrlFor(doc.logos, "light") : null) ??
       null,
     paper: paperAndInk(doc?.palette ?? []).paper ?? "#ffffff",
   };

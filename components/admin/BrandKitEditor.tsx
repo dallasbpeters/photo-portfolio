@@ -18,6 +18,7 @@ import { BrandLogoSelectionAdmin } from "../client/BrandLogoSelection";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { BrandKitCanvasComponents } from "./BrandKitCanvasComponents";
+import { chooseFromPick } from "./BrandKitChosenLogo";
 import { BrandKitClients } from "./BrandKitClients";
 import { BrandKitComponents } from "./BrandKitComponents";
 import { BrandKitDecks } from "./BrandKitDecks";
@@ -300,7 +301,11 @@ export function KitEditor({
         {block(
           "logoSelection",
           "Logo selection",
-          <BrandLogoSelectionAdmin kitId={kit.id} logos={effective.logos} />
+          <BrandLogoSelectionAdmin
+            kitId={kit.id}
+            logos={effective.logos}
+            onUse={(url, ground) => setDoc(chooseFromPick(doc, url, ground))}
+          />
         )}
         {block(
           "decks",

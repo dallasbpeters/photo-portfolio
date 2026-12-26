@@ -8,9 +8,11 @@ import {
   type LogoEntry,
   MAX_LOGOS,
 } from "../../config/brandKit";
+import { toggleChosen } from "../../config/logoSet";
 import { portfolioService } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { ChooseGround, ChosenLogos } from "./BrandKitChosenLogo";
 import { LogoSvgEdit } from "./BrandKitLogoSvgEdit";
 import "./BrandKitsPanel.css";
 
@@ -88,6 +90,7 @@ export function LogoEditor({
 
   return (
     <div className="stack stack--tight">
+      {doc.logos.length > 0 ? <ChosenLogos logos={doc.logos} /> : null}
       {doc.logos.length > 0 ? (
         <ul className="brand-kit__logos">
           {doc.logos.map((logo, index) => (
@@ -204,6 +207,15 @@ export function LogoEditor({
                   away actually falls. Only once the kit exists: a sheet is
                   named after the version it was made against. */}
               <div className="brand-kit__logo-actions">
+                <ChooseGround
+                  logo={logo}
+                  onToggle={(ground) =>
+                    onChange({
+                      ...doc,
+                      logos: toggleChosen(doc.logos, index, ground),
+                    })
+                  }
+                />
                 {/* Opens the mark in the SVG editor; saving replaces this row's
                   file. Not for a logo drawn from a canvas component, which is
                   drawn again from the component whenever that is saved. */}

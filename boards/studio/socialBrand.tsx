@@ -4,6 +4,7 @@ import { cleanSocialBrand, type SocialBrand } from "../../config/socialPreview";
 
 export type { SocialBrand } from "../../config/socialPreview";
 
+import { chosenLogo } from "../../config/logoSet";
 import type { BrandKit } from "../../services/brandKitService";
 import { useActiveBrand } from "../brand/ActiveBrand";
 
@@ -46,6 +47,10 @@ const siteOf = (websites: string[]): string | null => {
 
 /** The kit's logo that reads best small on white. */
 export const avatarLogo = (logos: LogoEntry[]): string | null => {
+  const chosen = chosenLogo(logos, "light");
+  if (chosen) {
+    return chosen.url;
+  }
   const onLight = logos.filter((logo) => !ON_DARK.test(logo.label));
   const pick =
     onLight.find((logo) => MARK.test(logo.label)) ??

@@ -57,6 +57,7 @@ import posthog from "../../lib/posthog";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { useGuideKit } from "./useGuideKit";
 import "../../components/brandGuide/BrandGuide.css";
+import { logoFor } from "../../config/logoSet";
 
 /**
  * A brand kit as a guide: one page with Foundation, Color, Type, Logo,
@@ -66,7 +67,6 @@ import "../../components/brandGuide/BrandGuide.css";
  */
 
 /** The logo variant made for a light ground, shown in the bar. */
-const LIGHT_LOGO = /light/i;
 
 /** The page in three parts, each listing its sections in reading order. */
 const guideParts = (
@@ -280,8 +280,7 @@ export function BrandGuidePage() {
     }
   );
   const guideFor = guideForOf(authed, client);
-  const lightLogo =
-    doc.logos.find((l) => LIGHT_LOGO.test(l.label)) ?? doc.logos[0];
+  const lightLogo = logoFor(doc.logos, "light");
 
   return (
     <GuideCommentsProvider kitId={authed ? kit.id : ""}>

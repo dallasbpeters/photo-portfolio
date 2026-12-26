@@ -1,4 +1,5 @@
 import type { BrandKitDoc } from "./brandKit.ts";
+import { chosenLogo } from "./logoSet.ts";
 
 /**
  * A brand's email signature, as HTML an email client keeps.
@@ -117,7 +118,9 @@ export const SIGNATURE_LOGO_PX = 96;
 
 /** The logo a signature uses: one made for a light ground, else the first. */
 export const signatureLogoUrl = (doc: BrandKitDoc): string | null => {
-  const light = doc.logos.find((l) => LIGHT_LOGO.test(l.label));
+  const light =
+    chosenLogo(doc.logos, "light") ??
+    doc.logos.find((l) => LIGHT_LOGO.test(l.label));
   const notReversed = doc.logos.find((l) => !REVERSED_LOGO.test(l.label));
   return (light ?? notReversed ?? doc.logos[0])?.url ?? null;
 };

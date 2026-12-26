@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { MARKED } from "../../../config/brandMarks";
+import { logoFor } from "../../../config/logoSet";
 import type { BrandKit } from "../../../services/brandKitService";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { avatarLogo } from "../socialBrand";
@@ -86,7 +87,6 @@ const SENTENCE = /(?<=[.!?])\s+|\n+/;
 const MARKED_LINE =
   /^\s*(?:HEADLINE|TAGLINE|CTA|BODY|BIO|NAME|TITLE|COMPANY|EMAIL|PHONE|ADDRESS)\s*:/i;
 const PHOTO = /\.(?:jpe?g|png|webp|avif)(?:$|[?#])/i;
-const ON_DARK = /on[ -]?dark|white|reverse|knock/i;
 const HEAD_ROLE = /title|headline|heading|display/i;
 const BODY_ROLE = /body|text|paragraph/i;
 /** Adobe Fonts faces can't be outlined (their licence forbids reading them). */
@@ -239,7 +239,7 @@ export const brandCopyOf = (kit: BrandKit): BrandCopy => {
     headUpper: headStyle?.case === "uppercase",
     headWeight: headStyle?.weight ?? null,
     ink: namedColor(doc.palette, INK_WORDS),
-    logoOnDark: doc.logos.find((l) => ON_DARK.test(l.label))?.url ?? null,
+    logoOnDark: logoFor(doc.logos, "dark")?.url ?? null,
     logoUrl: avatarLogo(doc.logos),
     name: kit.name,
     photoUrl: doc.onBrand.find((url) => PHOTO.test(url)) ?? null,

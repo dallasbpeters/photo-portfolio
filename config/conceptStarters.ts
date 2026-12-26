@@ -2,6 +2,7 @@ import type { BrandKitDoc } from "./brandKit.ts";
 import { PANEL_CHEVRON } from "./conceptIcon.ts";
 import { columnStyleOf } from "./conceptStyle.ts";
 import { type ConceptTable, DEFAULT_TABLE } from "./conceptTable.ts";
+import { logoUrlFor } from "./logoSet.ts";
 import { paintFallback, paletteIds, paletteToken } from "./paletteBinding.ts";
 import type {
   ReviewConceptElement,
@@ -232,7 +233,9 @@ export const logoLook = (
 ): Partial<ReviewConceptElement> => ({
   background: "transparent",
   logoHeight: 32,
-  ...(brandDoc?.logos[0]?.url ? { logoUrl: brandDoc.logos[0].url } : {}),
+  ...(brandDoc && logoUrlFor(brandDoc.logos, "light")
+    ? { logoUrl: logoUrlFor(brandDoc.logos, "light") as string }
+    : {}),
   paddingX: 0,
   paddingY: 0,
   radius: 0,

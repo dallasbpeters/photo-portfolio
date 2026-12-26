@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { brandKitsApi } from "../../../services/brandKitService";
 import { getAuthToken } from "../../../services/portfolioService";
+import { EVERY_MS, pacer, quietly } from "./pace";
 import { runDeliverablesSync } from "./runDeliverablesSync";
 import { folderOf, runKitSync } from "./runKitSync";
 import { PartSyncError, reasonOf } from "./runPart";
@@ -14,12 +15,12 @@ import { syncsKit } from "./useKitSyncSettings";
  * open, someone is signed in, and they have turned sync on (the settings
  * on Brand kits, KitSyncSettingsPanel), for the kits they chose. Draws nothing; says what it changed.
  *
- * It syncs every kit when it starts, again every minute (an edit made on the
- * web or on another machine), and a kit at once when a file in its folder
- * changes. One pass at a time; a change during a pass runs another after it.
+ * It syncs every kit when it starts, again every five minutes (an edit made
+ * on the web or on another machine), and a kit when a file in its folder
+ * changes and the folder goes quiet. Its own writes don't start another
+ * pass (pace.ts). One pass at a time; a change during a pass runs another
+ * after it.
  */
-
-const EVERY_MS = 60_000;
 
 type Sync = Parameters<typeof runKitSync>[0];
 type Kit = Parameters<typeof runKitSync>[1];
@@ -121,6 +122,7 @@ export function KitSync() {
     let running = false;
     let again: string | null | undefined;
     let stopped = false;
+    const pace = pacer();
 
     /** `only`: one kit's folder; null: every kit. */
     const pass = async (only: string | null) => {
@@ -132,12 +134,14 @@ export function KitSync() {
         return;
       }
       running = true;
+      pace.started();
       try {
         await syncKits(sync, only, () => stopped);
       } catch (e) {
         console.warn("Kit sync couldn't list the kits:", e);
       } finally {
         running = false;
+        pace.ended(Date.now());
         if (again !== undefined && !stopped) {
           const next = again;
           again = undefined;
@@ -150,8 +154,13 @@ export function KitSync() {
     const timer = window.setInterval(() => {
       pass(null).catch(() => undefined);
     }, EVERY_MS);
-    const off = sync.onChange(({ kit }) => {
+    const changed = quietly<string>((kit) => {
       pass(kit).catch(() => undefined);
+    });
+    const off = sync.onChange(({ kit }) => {
+      if (pace.wants(Date.now())) {
+        changed.call(kit);
+      }
     });
     // Turned on, a new folder, other kits: a full pass at once.
     const offSettings = sync.onSettings?.(() => {
@@ -160,6 +169,7 @@ export function KitSync() {
     return () => {
       stopped = true;
       window.clearInterval(timer);
+      changed.stop();
       off();
       offSettings?.();
     };

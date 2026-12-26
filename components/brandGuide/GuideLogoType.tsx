@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { rationaleCovers, rationaleFor } from "../../config/brandGuidelines";
 import type { BrandKitDoc, LogoEntry } from "../../config/brandKit";
 import { parseFontRef } from "../../config/fontRef";
+import { chosenLogo } from "../../config/logoSet";
 import { styleCss } from "../../config/typeScale";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
@@ -144,6 +145,7 @@ export function LogoHub({ doc }: { doc: BrandKitDoc }) {
   };
   const isIcon = (logo: LogoEntry) => ICON_WORD.test(logo.label);
   const primary =
+    chosenLogo(doc.logos, "light") ??
     doc.logos.find((l) => !isIcon(l) && l.clearSpace > 0) ??
     doc.logos.find((l) => !isIcon(l)) ??
     doc.logos[0];

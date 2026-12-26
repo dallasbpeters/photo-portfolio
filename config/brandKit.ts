@@ -35,6 +35,7 @@ import { cleanKitMotion, type KitMotion } from "./kitMotion.ts";
 import { cleanKitShaders, type KitShader } from "./kitShaders.ts";
 import { type KitShadows, sanitizeKitShadows } from "./kitShadows.ts";
 import { cleanKitSounds, type KitSound } from "./kitSound.ts";
+import { cleanChosenFor, oneChoiceEach } from "./logoSet.ts";
 import { cleanNodeStyle, type NodeStyle } from "./nodeStyle.ts";
 import { PALETTE_ID } from "./paletteBinding.ts";
 import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.ts";
@@ -126,6 +127,11 @@ export interface TypefaceEntry {
 }
 
 export interface LogoEntry {
+  /**
+   * The ground this is the brand's chosen logo for (config/logoSet.ts). At
+   * most one logo per ground; every placement of the kit's logo reads it.
+   */
+  chosenFor?: "light" | "dark" | "both";
   /** Minimum clear space as a fraction of the logo's own width. */
   clearSpace: number;
   /**
@@ -417,25 +423,29 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
       UUID.test(raw.libraryCollectionId)
         ? raw.libraryCollectionId.toLowerCase()
         : null,
-    logos: asArray(raw.logos)
-      .map((entry) => {
-        const e = (entry ?? {}) as Record<string, unknown>;
-        return {
-          /* A fraction of the logo's own width, so it means the same at any
+    logos: oneChoiceEach(
+      asArray(raw.logos)
+        .map((entry): LogoEntry => {
+          const e = (entry ?? {}) as Record<string, unknown>;
+          const chosenFor = cleanChosenFor(e.chosenFor);
+          return {
+            ...(chosenFor ? { chosenFor } : {}),
+            /* A fraction of the logo's own width, so it means the same at any
              size. Bounded at 4 because eight logo-widths of air is not clear
              space, it is a mistake. */
-          clearSpace: Math.min(Math.max(Number(e.clearSpace) || 0, 0), 4),
-          ...(typeof e.componentId === "string" && UUID.test(e.componentId)
-            ? { componentId: e.componentId.toLowerCase() }
-            : {}),
-          label: clampText(e.label, MAX_KIT_NAME),
-          minWidth: Math.min(Math.max(Number(e.minWidth) || 0, 0), 4096),
-          rules: clampText(e.rules, MAX_RULE_TEXT),
-          url: typeof e.url === "string" ? e.url : "",
-        };
-      })
-      .filter((entry) => entry.url !== "")
-      .slice(0, MAX_LOGOS),
+            clearSpace: Math.min(Math.max(Number(e.clearSpace) || 0, 0), 4),
+            ...(typeof e.componentId === "string" && UUID.test(e.componentId)
+              ? { componentId: e.componentId.toLowerCase() }
+              : {}),
+            label: clampText(e.label, MAX_KIT_NAME),
+            minWidth: Math.min(Math.max(Number(e.minWidth) || 0, 0), 4096),
+            rules: clampText(e.rules, MAX_RULE_TEXT),
+            url: typeof e.url === "string" ? e.url : "",
+          };
+        })
+        .filter((entry) => entry.url !== "")
+        .slice(0, MAX_LOGOS)
+    ),
     look: (() => {
       const look = (raw.look ?? null) as Record<string, unknown> | null;
       const id = typeof look?.id === "string" ? look.id.trim() : "";

@@ -7,11 +7,13 @@ import {
   type BrandLogoOption,
   logoGround,
 } from "../../config/brandLogoSelection";
+import type { Ground } from "../../config/logoSet";
 import { brandKitsApi } from "../../services/brandKitService";
 import {
   brandSharingApi,
   clientBrandsApi,
 } from "../../services/clientBrandsApi";
+import { ChooseGround } from "../admin/BrandKitChosenLogo";
 import { Button } from "../ui/button";
 import { PageLoader } from "../ui/PageLoader";
 import { CommentBody } from "./CommentBody";
@@ -19,15 +21,39 @@ import { CommentEditor } from "./CommentEditor";
 import { LogoReviewDialog } from "./LogoReviewDialog";
 import "./BrandLogoSelection.css";
 
-type Logo = Pick<LogoEntry, "label" | "url">;
+type Logo = Pick<LogoEntry, "chosenFor" | "label" | "url">;
+
+/** Light and Dark toggles on a pick, when the studio can choose. */
+function PickUse({
+  logo,
+  onUse,
+}: {
+  logo: Logo;
+  onUse?: (url: string, ground: Ground) => void;
+}) {
+  if (!onUse) {
+    return null;
+  }
+  return (
+    <div className="logo-selection-admin__use">
+      <ChooseGround
+        logo={logo as LogoEntry}
+        onToggle={(ground) => onUse(logo.url, ground)}
+      />
+    </div>
+  );
+}
 
 /** The studio curates which saved kit logos clients can review. */
 export function BrandLogoSelectionAdmin({
   kitId,
   logos,
+  onUse,
 }: {
   kitId: string;
   logos: readonly Logo[];
+  /** Makes a pick the brand's logo on a ground, everywhere it is placed. */
+  onUse?: (url: string, ground: Ground) => void;
 }) {
   const { data, error, mutate } = useSWR(["brand-logo-options", kitId], () =>
     brandSharingApi.logoOptions(kitId)
@@ -157,6 +183,7 @@ export function BrandLogoSelectionAdmin({
                       : ` · average ${option.ratingAverage}/5`}
                   </p>
                 ) : null}
+                <PickUse logo={logo} onUse={onUse} />
                 {comments?.map((comment) => (
                   <blockquote
                     className="logo-selection-admin__comment"

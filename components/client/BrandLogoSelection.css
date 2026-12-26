@@ -518,3 +518,9 @@
   gap: calc(var(--spacing) * 2);
   justify-items: start;
 }
+
+.logo-selection-admin__use {
+  display: flex;
+  gap: var(--space-1, 0.25rem);
+  justify-content: flex-end;
+}
