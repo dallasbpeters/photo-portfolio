@@ -177,6 +177,12 @@ export const groundOfLogo = (
   return url === logoUrlFor(logos, "dark") ? "dark" : null;
 };
 
+/** True when the picture is one of the kit's logos, chosen or not. */
+export const isKitLogo = (
+  logos: readonly LogoEntry[],
+  url: string | null | undefined
+): boolean => Boolean(url) && logos.some((logo) => logo.url === url);
+
 interface Linkable {
   config?: Record<string, unknown> | null;
   imageUrl?: string | null;

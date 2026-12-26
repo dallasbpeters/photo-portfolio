@@ -8,6 +8,11 @@ import { EMPTY_KIT, type LogoEntry } from "../../../config/brandKit";
 import type { BrandKit } from "../../../services/brandKitService";
 import type { BoardItem } from "../../../types";
 
+const listed = vi.hoisted(() => ({ kits: [] as unknown[] }));
+vi.mock("../../../hooks/useBrandKits", () => ({
+  useBrandKits: () => ({ kits: listed.kits }),
+}));
+
 const logo = (label: string, extra: Partial<LogoEntry> = {}): LogoEntry => ({
   clearSpace: 0.5,
   label,
@@ -56,21 +61,26 @@ afterEach(() => {
   host = null;
 });
 
-const show = (item: BoardItem, groundBehind: "light" | "dark" = "light") => {
+const show = (
+  item: BoardItem,
+  groundBehind: "light" | "dark" = "light",
+  active: BrandKit | null = kit
+) => {
   const onPatch = vi.fn();
   host = document.createElement("div");
   document.body.append(host);
   const made = createRoot(host);
   root = made;
+  const control = (
+    <LogoLinkControl
+      groundBehind={groundBehind}
+      item={item}
+      onPatch={onPatch}
+    />
+  );
   act(() =>
     made.render(
-      <FixedBrand kit={kit}>
-        <LogoLinkControl
-          groundBehind={groundBehind}
-          item={item}
-          onPatch={onPatch}
-        />
-      </FixedBrand>
+      active ? <FixedBrand kit={active}>{control}</FixedBrand> : control
     )
   );
   return onPatch;
@@ -155,8 +165,30 @@ describe("a logo layer's link to the brand's logo", () => {
     );
   });
 
+  it("links another version of the logo as Auto", () => {
+    const onPatch = show(picture("https://x/alt.svg"), "dark");
+    press("Link");
+    expect(onPatch).toHaveBeenCalledWith({
+      config: { kitLogo: { auto: true, ground: "dark", kitId: "k1" } },
+      imageUrl: "https://x/mark-white.svg",
+      thumbUrl: "https://x/mark-white.svg",
+    });
+  });
+
+  it("finds the brand from the picture when none is picked", () => {
+    listed.kits = [kit];
+    const onPatch = show(picture("https://x/mark.svg"), "light", null);
+    press("Link");
+    expect(onPatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        config: { kitLogo: { ground: "light", kitId: "k1" } },
+      })
+    );
+    listed.kits = [];
+  });
+
   it("shows nothing for a picture that is not the brand's logo", () => {
-    show(picture("https://x/alt.svg"));
+    show(picture("https://x/photo.jpg"));
     expect(host?.textContent).toBe("");
   });
 });

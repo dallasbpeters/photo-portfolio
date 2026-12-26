@@ -1,10 +1,14 @@
+import type { LogoEntry } from "../../config/brandKit";
 import {
   type Ground,
   groundOfLogo,
+  isKitLogo,
   kitLogoLinkOf,
   linkedTo,
   unlinked,
 } from "../../config/logoSet";
+import { useBrandKits } from "../../hooks/useBrandKits";
+import type { BrandKit } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 
@@ -13,8 +17,13 @@ import { useActiveBrand } from "../brand/ActiveBrand";
  *
  * Linked: Auto shows the logo for the colour behind the layer and follows
  * it (groundBehind.ts), Light or Dark fixes one of the brand's two logos,
- * and Unlink makes it a plain picture again. A plain copy of the brand's light
- * or dark logo offers Link. Any other picture shows nothing here.
+ * and Unlink makes it a plain picture again. Any logo of a brand kit offers
+ * Link: the chosen light or dark logo keeps its ground, any other version
+ * becomes the chosen logo for the colour behind it (Auto). Any other picture
+ * shows nothing here.
+ *
+ * The brand is the board's active one, else the kit the picture belongs to:
+ * a canvas with no brand picked still offers Link on a kit's logo.
  */
 
 const GROUNDS: { ground: Ground; label: string; title: string }[] = [
@@ -37,6 +46,24 @@ const patchOf = (item: BoardItem): Partial<BoardItem> => ({
   thumbUrl: item.thumbUrl,
 });
 
+/** A kit's logos; a kit still loading has no doc yet. */
+const logosOf = (kit: BrandKit | null): readonly LogoEntry[] =>
+  (kit?.resolvedDoc as BrandKit["resolvedDoc"] | null | undefined)?.logos ?? [];
+
+/** The kit this layer belongs to: by its link, else by its picture. */
+const kitOf = (
+  item: BoardItem,
+  active: BrandKit | null,
+  kits: readonly BrandKit[]
+): BrandKit | null => {
+  const link = kitLogoLinkOf(item.config);
+  const all = active ? [active, ...kits] : kits;
+  if (link) {
+    return all.find((kit) => kit.id === link.kitId) ?? null;
+  }
+  return all.find((kit) => isKitLogo(logosOf(kit), item.imageUrl)) ?? null;
+};
+
 export function LogoLinkControl({
   groundBehind,
   item,
@@ -47,50 +74,51 @@ export function LogoLinkControl({
   item: BoardItem;
   onPatch: (patch: Partial<BoardItem>) => void;
 }) {
-  const kit = useActiveBrand()?.kit ?? null;
+  const active = useActiveBrand()?.kit ?? null;
   const link = kitLogoLinkOf(item.config);
-  const logos = kit?.resolvedDoc.logos ?? [];
-  const copyOf = link ? null : groundOfLogo(logos, item.imageUrl);
-  if (!(link || (kit && copyOf))) {
+  // The list only when the board's brand cannot place this layer.
+  const activeKnows =
+    active !== null &&
+    (link
+      ? link.kitId === active.id
+      : isKitLogo(logosOf(active), item.imageUrl));
+  const { kits } = useBrandKits(!activeKnows);
+  const kit = kitOf(item, active, kits);
+  if (!(link || kit)) {
     return null;
   }
-  // Linked to another brand's logo: it can only be unlinked from here.
-  const ours = kit && link?.kitId === kit.id ? kit : null;
+  const logos = logosOf(kit);
+  const linkTo = (ground: Ground, auto: boolean) =>
+    kit ? onPatch(patchOf(linkedTo(item, kit.id, logos, ground, auto))) : null;
   return (
     <span className="creative__field">
       <span>Brand logo</span>
       <span className="creative-fit">
-        {ours && link ? (
-          <button
-            aria-pressed={link.auto === true}
-            className="creative-fit__option"
-            onClick={() =>
-              onPatch(
-                patchOf(linkedTo(item, ours.id, logos, groundBehind, true))
-              )
-            }
-            title="Show the logo made for the colour behind it, and change with that colour"
-            type="button"
-          >
-            Auto
-          </button>
-        ) : null}
-        {ours && link
-          ? GROUNDS.map(({ ground, label, title }) => (
+        {kit && link ? (
+          <>
+            <button
+              aria-pressed={link.auto === true}
+              className="creative-fit__option"
+              onClick={() => linkTo(groundBehind, true)}
+              title="Show the logo made for the colour behind it, and change with that colour"
+              type="button"
+            >
+              Auto
+            </button>
+            {GROUNDS.map(({ ground, label, title }) => (
               <button
                 aria-pressed={!link.auto && link.ground === ground}
                 className="creative-fit__option"
                 key={ground}
-                onClick={() =>
-                  onPatch(patchOf(linkedTo(item, ours.id, logos, ground)))
-                }
+                onClick={() => linkTo(ground, false)}
                 title={title}
                 type="button"
               >
                 {label}
               </button>
-            ))
-          : null}
+            ))}
+          </>
+        ) : null}
         {link ? (
           <button
             className="creative-fit__option"
@@ -101,13 +129,14 @@ export function LogoLinkControl({
             Unlink
           </button>
         ) : null}
-        {kit && copyOf ? (
+        {kit && !link ? (
           <button
             className="creative-fit__option"
-            onClick={() =>
-              onPatch(patchOf(linkedTo(item, kit.id, logos, copyOf)))
-            }
-            title="Follow the brand's chosen logo: pick a new one and this changes too"
+            onClick={() => {
+              const exact = groundOfLogo(logos, item.imageUrl);
+              linkTo(exact ?? groundBehind, exact === null);
+            }}
+            title={`Follow ${kit.name}'s chosen logo: pick a new one in the kit and this changes too`}
             type="button"
           >
             Link
