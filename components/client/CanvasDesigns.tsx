@@ -12,6 +12,7 @@ import { clientBrandsApi } from "../../services/clientBrandsApi";
 import type { BoardItem } from "../../types";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
+import { ButtonGroup } from "../ui/button-group";
 import { OptionSelect } from "../ui/option-select";
 import { Tooltip } from "../ui/tooltip";
 import { withWords } from "./deckWords";
@@ -381,7 +382,7 @@ function DesignTile({
         }}
       />
       <div className="deck-fill__tile-actions">
-        <div className="button-group">
+        <ButtonGroup fullWidth variant="ghost">
           {canDesign ? (
             <Tooltip content="Edit here" side="bottom">
               <Button
@@ -432,7 +433,7 @@ function DesignTile({
               <HugeiconsIcon color="red" icon={Trash} size={14} />
             </Button>
           ) : null}
-        </div>
+        </ButtonGroup>
         {designer &&
         deck.kind === "card" &&
         onPairCard &&

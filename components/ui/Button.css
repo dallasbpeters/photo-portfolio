@@ -1,103 +1,78 @@
 /* ==========================================================================
-   Base Button
+   Button (button.tsx)
+
+   One flex row: icons and words sit in the order they are written, `gap`
+   spaces them, and nothing else adds space. An icon-only size has no gap and
+   no padding, so its icon is dead centre. Stacked turns the row into a
+   column. Sizes and variants only set the custom properties below.
    ========================================================================== */
 [data-slot="button"] {
-  display: inline-grid;
+  --btn-h: var(--control-md);
+  --btn-px: 0.875rem;
+  --btn-gap: 0.5rem;
+  --btn-icon: 1rem;
+  --btn-bg: transparent;
+  --btn-color: var(--btn-fg, var(--foreground));
+  --btn-line: transparent;
 
-  /* Keep your existing base styles below */
+  position: relative;
+  display: inline-flex;
   flex-shrink: 0;
-  grid-template-areas: "icon-start label icon-end";
-  grid-template-columns: auto auto auto;
-  grid-auto-flow: column;
+  gap: var(--btn-gap);
   align-items: center;
   justify-content: center;
-  padding-inline: 1rem;
+  min-width: 0;
+  block-size: var(--btn-h);
+  padding-block: 0;
+  padding-inline: var(--btn-px);
+  font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--foreground);
+  line-height: 1;
+  color: var(--btn-color);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  background-color: var(--btn-bg);
   background-clip: padding-box;
-  border: 1px solid transparent;
+  border: 1px solid var(--btn-line);
   border-radius: var(--radius-control, 0.375rem);
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
   transition-property:
-    color, background-color, border-color, opacity, transform;
+    color, background-color, border-color, outline-color, opacity, scale;
 }
 
-/* ==========================================================================
-   Grid Area Slot Assignments
-   ========================================================================== */
-
-/* Text / label slot (spans or loose text fallback) */
-[data-slot="button"] > * {
-  grid-area: label;
+[data-slot="button"] svg {
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
-/* First child SVG automatically takes the leading icon slot */
-[data-slot="button"]:not([data-size="icon"]) > svg:first-child,
-[data-slot="button"]:not([data-size="icon-sm"]) > svg:first-child {
-  grid-area: icon-start;
-  margin-inline-end: 0.5rem;
+[data-slot="button"] svg:not([class*="size-"]) {
+  inline-size: var(--btn-icon);
+  block-size: var(--btn-icon);
 }
 
-/* Last child SVG (when preceded by text/elements) takes the trailing slot */
-[data-slot="button"]:not([data-size="icon"]) > svg:last-child:not(:first-child),
-[data-slot="button"]:not([data-size="icon-sm"])
-  > svg:last-child:not(:first-child) {
-  grid-area: icon-end;
-  margin-inline-start: 0.5rem;
-}
-
-/* Explicit overrides if you ever have 2 icons or custom wrappers */
+/* An icon placed out of writing order. */
 [data-slot="button"] [data-icon="start"] {
-  grid-area: icon-start;
+  order: -1;
 }
 
 [data-slot="button"] [data-icon="end"] {
-  grid-area: icon-end;
+  order: 1;
 }
 
 /* ==========================================================================
-   Layout Modifiers (Adapted for Grid)
+   States
    ========================================================================== */
-[data-slot="button"][data-full-width="true"] {
-  width: 100%;
-}
-
-/* Keeps icon pinned left and label next to it, or use `1fr` on label to push trailing icons right */
-[data-slot="button"][data-full-width-left="true"] {
-  grid-template-columns: auto 1fr auto;
-  justify-items: start;
-  width: 100%;
-}
-
-/* Stacked layout flips the template areas vertically */
-[data-slot="button"][data-stacked="true"] {
-  grid-template-areas:
-    "icon-start"
-    "label"
-    "icon-end";
-  grid-template-columns: 1fr;
-  grid-auto-flow: row;
-  place-content: center;
-  width: 100%;
-  font-size: var(--text-xs);
-}
-
 [data-slot="button"]:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+  z-index: 2;
+  outline-color: var(--ring);
 }
 
-[data-slot="button"][aria-current] {
-  background-color: color-mix(in srgb, var(--accent) 50%, transparent);
-}
-
-/* Suppress press scale on menu triggers where a popup opens against it */
 [data-slot="button"]:active:not([aria-haspopup]) {
-  transform: scale(0.96);
+  scale: 0.97;
 }
 
 [data-slot="button"]:disabled,
@@ -107,223 +82,369 @@
 }
 
 [data-slot="button"][aria-invalid="true"] {
-  border-color: var(--destructive);
+  --btn-line: var(--destructive);
 }
 
-/* Default icon sizing unless an explicit size class is present */
-[data-slot="button"] svg {
-  flex-shrink: 0;
-  pointer-events: none;
-  path {
-    stroke-color: inherit;
-  }
-}
-
-[data-slot="button"] svg:not([class*="size-"]) {
-  width: 1rem;
-  block-size: 1rem;
+[data-slot="button"][aria-current] {
+  --btn-bg: var(--btn-selected-bg);
+  --btn-color: var(--btn-fg-strong, var(--foreground));
 }
 
 /* ==========================================================================
-   Variants
+   Sizes: heights from the control scale in index.css, so a button lines up
+   with an input or a select of the same size. Small ones keep a 44px touch
+   target through an invisible ::after.
    ========================================================================== */
-[data-slot="button"][data-variant="outline"] {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ring) 50%, transparent);
-}
-[data-slot="button"][data-variant="outline"]:hover {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+[data-slot="button"][data-size="lg"] {
+  --btn-h: var(--control-lg);
+  --btn-px: 1.25rem;
 }
 
-[data-slot="button"][data-variant="ghost"],
-[data-slot="button"][data-variant="noborder"] {
-  color: var(--btn-fg);
+[data-slot="button"][data-size="sm"] {
+  --btn-h: var(--control-sm);
+  --btn-px: 0.625rem;
+  --btn-gap: 0.375rem;
+  --btn-icon: 0.875rem;
+
+  font-size: var(--text-xs);
+}
+
+[data-slot="button"][data-size="xs"] {
+  --btn-h: var(--control-sm);
+  --btn-px: 0.5rem;
+  --btn-gap: 0.25rem;
+  --btn-icon: 0.875rem;
+
+  font-size: var(--text-xs);
+}
+
+[data-slot="button"][data-size="header"] {
+  --btn-h: 2.25rem;
+}
+
+[data-slot="button"][data-size="icon-lg"] {
+  --btn-h: var(--control-lg);
+  --btn-icon: 1.125rem;
+}
+
+[data-slot="button"][data-size="icon-sm"] {
+  --btn-h: var(--control-sm);
+  --btn-icon: 0.875rem;
+}
+
+[data-slot="button"][data-size="icon-xs"] {
+  --btn-h: 1.5rem;
+  --btn-icon: 0.75rem;
+}
+
+/* Square, with nothing beside the icon to make room for. */
+[data-slot="button"][data-size="header"],
+[data-slot="button"][data-size^="icon"] {
+  --btn-px: 0;
+  --btn-gap: 0;
+
+  inline-size: var(--btn-h);
+}
+
+[data-slot="button"][data-size^="icon"]::after,
+[data-slot="button"][data-size="sm"]::after,
+[data-slot="button"][data-size="xs"]::after {
+  position: absolute;
+  inset-block: min(0px, calc((var(--control-lg) - 100%) / -2));
+  inset-inline: 0;
+  content: "";
+}
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
+[data-slot="button"][data-full-width="true"] {
+  inline-size: 100%;
+}
+
+/* Icon and words at the start; a last icon after words goes to the end. */
+[data-slot="button"][data-full-width-left="true"] {
+  justify-content: flex-start;
+  inline-size: 100%;
+}
+
+[data-slot="button"][data-full-width-left="true"]
+  > svg:last-child:not(:first-child),
+[data-slot="button"][data-full-width-left="true"] > [data-icon="end"] {
+  margin-inline-start: auto;
+}
+
+/* Icon over words, as in a tool rail. Its height is its content's. */
+[data-slot="button"][data-stacked="true"] {
+  --btn-gap: 0.25rem;
+
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: var(--btn-h);
+  padding-block: 0.375rem;
+  font-size: var(--text-xs);
+}
+
+[data-slot="button"][data-stacked="true"][data-size^="icon"] {
+  aspect-ratio: 1;
+  padding-block: 0;
+}
+
+/* ==========================================================================
+   Variants: each sets the colours; hover lifts the ground.
+   ========================================================================== */
+[data-slot="button"][data-variant="outline"] {
+  --btn-line: var(--btn-border, var(--border));
+}
+
+[data-slot="button"][data-variant="outline"]:hover,
+[data-slot="button"][data-variant="outline"][aria-expanded="true"] {
+  --btn-bg: var(--btn-ghost-hover-bg);
+  --btn-color: var(--btn-fg-strong, var(--foreground));
+  --btn-line: var(--btn-selected-border, var(--ring));
 }
 
 [data-slot="button"][data-variant="ghost"]:hover,
 [data-slot="button"][data-variant="ghost"][aria-expanded="true"],
 [data-slot="button"][data-variant="noborder"]:hover,
 [data-slot="button"][data-variant="noborder"][aria-expanded="true"] {
-  color: var(--btn-fg-strong);
-  background-color: var(--btn-ghost-hover-bg);
+  --btn-bg: var(--btn-ghost-hover-bg);
+  --btn-color: var(--btn-fg-strong, var(--foreground));
 }
 
-[data-slot="button"][data-variant="header"] {
-  color: color-mix(in srgb, var(--board-ink) 70%, transparent);
+/* The one filled action on a page. */
+[data-slot="button"][data-variant="default"] {
+  --btn-bg: var(--btn-solid-bg);
+  --btn-color: var(--btn-solid-fg);
 }
 
-[data-slot="button"][data-variant="header"]:hover {
-  color: var(--board-ink);
+[data-slot="button"][data-variant="default"]:hover {
+  --btn-bg: var(--btn-solid-hover-bg, var(--btn-solid-bg));
 }
 
-[data-slot="button"][data-variant="header"][aria-pressed="true"] {
-  color: var(--board-ink);
-  background-color: color-mix(in srgb, var(--board-ink) 10%, transparent);
+[data-slot="button"][data-variant="selected"],
+[data-slot="button"][aria-pressed="true"]:not([data-variant="header"]) {
+  --btn-bg: var(--btn-selected-bg);
+  --btn-color: var(--btn-fg-strong, var(--foreground));
+  --btn-line: var(--btn-selected-border);
+}
+
+[data-slot="button"][data-variant="selected"]:hover {
+  --btn-bg: var(--btn-hover-bg);
+  --btn-color: var(--btn-hover-fg);
 }
 
 [data-slot="button"][data-variant="link"] {
-  color: var(--btn-fg);
+  --btn-px: 0;
+
   text-underline-offset: 4px;
 }
 
 [data-slot="button"][data-variant="link"]:hover {
-  color: var(--btn-fg-strong);
+  --btn-color: var(--btn-fg-strong, var(--foreground));
+
   text-decoration: underline;
 }
 
-[data-slot="button"][data-variant="selected"] {
-  color: var(--btn-fg-strong);
-  background-color: var(--btn-selected-bg);
-  border-color: var(--btn-selected-border);
+[data-slot="button"][data-variant="header"] {
+  --btn-color: color-mix(in srgb, var(--board-ink) 70%, transparent);
 }
 
-[data-slot="button"][data-variant="selected"]:hover {
-  color: var(--btn-hover-fg);
-  background-color: var(--btn-hover-bg);
+[data-slot="button"][data-variant="header"]:hover {
+  --btn-color: var(--board-ink);
 }
 
-/* ==========================================================================
-   Sizes
-   ========================================================================== */
-/*
- * Sizes read the control heights in index.css, so a button lines up with a
- * select or an input of the same size: sm and xs 28px, default 32px, lg 44px.
- * Small sizes keep a 44px touch target through an invisible ::after.
- */
-[data-slot="button"][data-size="default"] {
-  position: relative;
-  min-width: 0;
-  block-size: var(--control-md);
-  font-size: var(--text-sm);
-}
-
-[data-slot="button"][data-size="header"] {
-  position: relative;
-  width: 2.25rem;
-  min-width: 0;
-  block-size: 2.25rem;
-}
-
-[data-slot="button"][data-size="icon"] {
-  position: relative;
-  width: var(--control-md);
-  block-size: var(--control-md);
-}
-
-[data-slot="button"][data-size="icon-lg"] {
-  width: var(--control-lg);
-  block-size: var(--control-lg);
-}
-
-[data-slot="button"][data-size="icon-sm"] {
-  position: relative;
-  width: var(--control-sm);
-  block-size: var(--control-sm);
-}
-
-[data-slot="button"][data-size="icon-xs"] {
-  position: relative;
-  width: 1.5rem;
-  block-size: 1.5rem;
-}
-
-[data-slot="button"][data-size="icon-xs"] svg:not([class*="size-"]) {
-  width: 0.75rem;
-  block-size: 0.75rem;
-}
-
-[data-slot="button"][data-size="lg"] {
-  block-size: var(--control-lg);
-  padding-inline: 1.5rem;
-  font-size: var(--text-sm);
-}
-
-[data-slot="button"][data-size="sm"] {
-  position: relative;
-  block-size: var(--control-sm);
-  padding-inline: 0.75rem;
-  font-size: var(--text-xs);
-}
-
-[data-slot="button"][data-size="xs"] {
-  position: relative;
-  block-size: var(--control-sm);
-  padding-inline: 0.5rem;
-  font-size: var(--text-xs);
-}
-
-/* The touch target of the small sizes: 44px tall, invisible. */
-[data-slot="button"][data-size="icon"]::after,
-[data-slot="button"][data-size="icon-sm"]::after,
-[data-slot="button"][data-size="icon-xs"]::after,
-[data-slot="button"][data-size="sm"]::after,
-[data-slot="button"][data-size="xs"]::after {
-  position: absolute;
-  inset-block: calc((var(--control-lg) - 100%) / -2);
-  inset-inline: 0;
-  content: "";
+[data-slot="button"][data-variant="header"][aria-pressed="true"] {
+  --btn-bg: color-mix(in srgb, var(--board-ink) 10%, transparent);
+  --btn-color: var(--board-ink);
 }
 
 /* ==========================================================================
-   Tones & Compound Variants
+   Tones
    ========================================================================== */
 [data-slot="button"][data-tone="accent"][aria-pressed="true"] {
-  color: var(--btn-accent-fg);
+  --btn-color: var(--btn-accent-fg);
 }
 
 [data-slot="button"][data-tone="live"] {
-  color: #10b981;
+  --btn-color: #10b981;
 }
 
 [data-slot="button"][data-tone="live"]:hover {
-  color: #34d399;
+  --btn-color: #34d399;
 }
 
-/* Danger + Outline */
+/* Danger reads as danger before the pointer gets there. */
+[data-slot="button"][data-tone="danger"] {
+  --btn-color: var(--btn-danger-fg);
+}
+
 [data-slot="button"][data-tone="danger"][data-variant="outline"] {
-  color: var(--btn-danger-fg);
-  border-color: var(--btn-danger-border);
+  --btn-line: var(--btn-danger-border);
+}
+
+[data-slot="button"][data-tone="danger"]:hover {
+  --btn-bg: var(--btn-danger-hover-bg);
+  --btn-color: var(--btn-danger-hover-fg);
 }
 
 [data-slot="button"][data-tone="danger"][data-variant="outline"]:hover {
-  color: var(--btn-danger-hover-fg);
-  background-color: var(--btn-danger-hover-bg);
-  border-color: var(--btn-danger-hover-border);
+  --btn-line: var(--btn-danger-hover-border);
 }
 
-/* Danger + Ghost */
-[data-slot="button"][data-tone="danger"][data-variant="ghost"]:hover {
-  color: var(--btn-danger-fg);
-  background-color: var(--btn-danger-hover-bg);
-}
-
-/* Danger + Default */
 [data-slot="button"][data-tone="danger"][data-variant="default"] {
-  --site-button-secondary-color: var(--btn-danger-solid-f);
-  color: var(--btn-danger-solid-fg);
-  background-color: var(--btn-danger-solid-bg);
+  --btn-bg: var(--btn-danger-solid-bg);
+  --btn-color: var(--btn-danger-solid-fg);
 }
 
 [data-slot="button"][data-tone="danger"][data-variant="default"]:hover {
-  background-color: var(--btn-danger-solid-hover-bg);
+  --btn-bg: var(--btn-danger-solid-hover-bg);
+  --btn-color: var(--btn-danger-solid-fg);
 }
 
 /* ==========================================================================
-   Layout Modifiers
+   Button group (button-group.tsx, or a .button-group): buttons joined into
+   one control. Inner corners are square, neighbours share one border, and
+   nothing sits between them. The one hovered, focused or chosen comes to the
+   front, so its whole border shows.
    ========================================================================== */
-[data-slot="button"][data-full-width="true"] {
-  width: 100%;
+[data-slot="button-group"],
+.button-group {
+  display: inline-flex;
+  align-items: stretch;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  isolation: isolate;
 }
 
-[data-slot="button"][data-full-width-left="true"] {
-  flex-grow: 1;
-  justify-content: flex-start;
-  width: 100%;
+[data-slot="button-group"] > [data-slot="button"],
+.button-group > [data-slot="button"] {
+  border-radius: 0;
 }
 
-[data-slot="button"][data-stacked="true"] {
+[data-slot="button-group"] > [data-slot="button"]:active,
+.button-group > [data-slot="button"]:active {
+  scale: none;
+}
+
+[data-slot="button-group"] > [data-slot="button"]:hover,
+[data-slot="button-group"] > [data-slot="button"][data-variant="selected"],
+[data-slot="button-group"] > [data-slot="button"][aria-pressed="true"],
+.button-group > [data-slot="button"]:hover,
+.button-group > [data-slot="button"][data-variant="selected"],
+.button-group > [data-slot="button"][aria-pressed="true"] {
+  z-index: 1;
+}
+
+/* Across */
+[data-slot="button-group"]:not([data-orientation="vertical"])
+  > [data-slot="button"]
+  + [data-slot="button"],
+.button-group:not([data-orientation="vertical"])
+  > [data-slot="button"]
+  + [data-slot="button"] {
+  margin-inline-start: -1px;
+}
+
+[data-slot="button-group"]:not([data-orientation="vertical"])
+  > [data-slot="button"]:first-child,
+.button-group:not([data-orientation="vertical"])
+  > [data-slot="button"]:first-child {
+  border-start-start-radius: var(--radius-control, 0.375rem);
+  border-end-start-radius: var(--radius-control, 0.375rem);
+}
+
+[data-slot="button-group"]:not([data-orientation="vertical"])
+  > [data-slot="button"]:last-child,
+.button-group:not([data-orientation="vertical"])
+  > [data-slot="button"]:last-child {
+  border-start-end-radius: var(--radius-control, 0.375rem);
+  border-end-end-radius: var(--radius-control, 0.375rem);
+}
+
+/* Down */
+[data-slot="button-group"][data-orientation="vertical"],
+.button-group[data-orientation="vertical"] {
   flex-direction: column;
-  gap: 0.375rem;
-  justify-content: center;
-  width: 100%;
-  font-size: var(--text-xs);
+}
+
+[data-slot="button-group"][data-orientation="vertical"]
+  > [data-slot="button"]
+  + [data-slot="button"],
+.button-group[data-orientation="vertical"]
+  > [data-slot="button"]
+  + [data-slot="button"] {
+  margin-block-start: -1px;
+}
+
+[data-slot="button-group"][data-orientation="vertical"]
+  > [data-slot="button"]:first-child,
+.button-group[data-orientation="vertical"] > [data-slot="button"]:first-child {
+  border-start-start-radius: var(--radius-control, 0.375rem);
+  border-start-end-radius: var(--radius-control, 0.375rem);
+}
+
+[data-slot="button-group"][data-orientation="vertical"]
+  > [data-slot="button"]:last-child,
+.button-group[data-orientation="vertical"] > [data-slot="button"]:last-child {
+  border-end-start-radius: var(--radius-control, 0.375rem);
+  border-end-end-radius: var(--radius-control, 0.375rem);
+}
+
+/* Borderless buttons share the group's one outline, with a line between. */
+[data-slot="button-group"][data-variant="ghost"],
+.button-group[data-variant="ghost"] {
+  overflow: hidden;
+  border: 1px solid var(--btn-border, var(--border));
+  border-radius: var(--radius-control, 0.375rem);
+}
+
+[data-slot="button-group"][data-variant="ghost"] > [data-slot="button"],
+.button-group[data-variant="ghost"] > [data-slot="button"] {
+  margin: 0;
+  border-width: 0;
+  border-radius: 0;
+}
+
+[data-slot="button-group"][data-variant="ghost"]:not(
+    [data-orientation="vertical"]
+  )
+  > [data-slot="button"]
+  + [data-slot="button"],
+.button-group[data-variant="ghost"]:not([data-orientation="vertical"])
+  > [data-slot="button"]
+  + [data-slot="button"] {
+  border-inline-start: 1px solid var(--btn-border, var(--border));
+}
+
+[data-slot="button-group"][data-variant="ghost"][data-orientation="vertical"]
+  > [data-slot="button"]
+  + [data-slot="button"],
+.button-group[data-variant="ghost"][data-orientation="vertical"]
+  > [data-slot="button"]
+  + [data-slot="button"] {
+  border-block-start: 1px solid var(--btn-border, var(--border));
+}
+
+/* A group that fills its row shares the width out evenly. */
+[data-slot="button-group"][data-full-width="true"],
+.button-group[data-full-width="true"] {
+  display: flex;
+  inline-size: 100%;
+}
+
+[data-slot="button-group"][data-full-width="true"] > [data-slot="button"],
+.button-group[data-full-width="true"] > [data-slot="button"] {
+  flex: 1 1 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"] {
+    transition-duration: 0ms;
+  }
+
+  [data-slot="button"]:active:not([aria-haspopup]) {
+    scale: none;
+  }
 }

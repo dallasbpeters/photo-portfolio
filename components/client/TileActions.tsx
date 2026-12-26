@@ -2,17 +2,20 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Loading03Icon } from "@hugeicons-pro/core-stroke-sharp";
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
+import { ButtonGroup } from "../ui/button-group";
 import { Tooltip } from "../ui/tooltip";
 import "./DeckFill.css";
 
 /**
- * A design tile's actions, in one row of icon buttons (.button-group): the
+ * A design tile's actions, in one row of icon buttons (ButtonGroup): the
  * same on every tile in the client area, whatever it holds.
  */
 export function TileActions({ children }: { children: ReactNode }) {
   return (
     <div className="deck-fill__tile-actions">
-      <div className="button-group">{children}</div>
+      <ButtonGroup fullWidth variant="ghost">
+        {children}
+      </ButtonGroup>
     </div>
   );
 }
@@ -47,7 +50,7 @@ export function TileAction({
         aria-label={label}
         disabled={disabled || busy}
         onClick={onClick}
-        size="sm"
+        size="icon"
         tone={danger ? "danger" : "default"}
         type={download ? undefined : "button"}
         variant="ghost"

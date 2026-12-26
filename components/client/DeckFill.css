@@ -73,18 +73,13 @@
   place-content: start stretch;
 }
 
-.deck-fill__tile-actions .button-group {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  place-content: center;
-  width: 100%;
+/* The row's own ground; its layout is the ButtonGroup's (Button.css). */
+.deck-fill__tile-actions [data-slot="button-group"] {
   background-image: linear-gradient(
     to top,
     color-mix(in oklch, var(--border) 50%, transparent),
     var(--background, oklch(0% 0 0 / 0.907))
   );
-  border: solid 1px color-mix(in oklch, var(--border) 50%, transparent);
 }
 
 .deck-fill__tile-actions .client-portal__note button {

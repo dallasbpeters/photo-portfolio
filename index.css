@@ -181,7 +181,7 @@
   --btn-border: rgb(255 255 255 / 0.2);
   --btn-hover-bg: rgb(255 255 255);
   --btn-hover-fg: rgb(0 0 0);
-  --btn-ghost-hover-bg: rgba(27, 3, 211, 0.734);
+  --btn-ghost-hover-bg: color-mix(in oklch, currentcolor 10%, transparent);
   --btn-solid-bg: oklch(57% 0.236 265);
   --btn-solid-fg: rgb(255 255 255);
   --btn-solid-hover-bg: oklch(57% 0.236 265);
