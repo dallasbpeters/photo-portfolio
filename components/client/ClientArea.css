@@ -97,6 +97,7 @@
   }
 
   .client-area .client-area__nav {
+    --admin-bar-height: calc(var(--spacing) * 20);
     position: sticky;
     top: var(--admin-bar-height, 5rem);
     align-self: start;
