@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { bleedBox } from "../../../boards/creative/exportPng";
 import {
   exportPrintPdf,
+  ownIds,
   printSpecFor,
 } from "../../../boards/creative/exportPrint";
 import { cropMarksSvg, printHtml } from "../../../boards/creative/printHtml";
@@ -220,5 +221,15 @@ describe("printing away from the editor", () => {
     } finally {
       fetchSpy.mockRestore();
     }
+  });
+});
+
+describe("ownIds", () => {
+  it("keeps one page's patterns and gradients its own", () => {
+    const svg =
+      '<svg><defs><pattern id="g"/></defs><rect fill="url(#g)"/><use href="#g"/></svg>';
+    expect(ownIds(svg, "p1-")).toBe(
+      '<svg><defs><pattern id="p1-g"/></defs><rect fill="url(#p1-g)"/><use href="#p1-g"/></svg>'
+    );
   });
 });

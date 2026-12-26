@@ -314,6 +314,23 @@ export const sidePng = async (svg: string, side: string): Promise<Blob> => {
   return await svgToPngBlob(svg, w, h);
 };
 
+/**
+ * The sides as one vector PDF, through the print server (admin only: the
+ * Mac sync). The sides share one size, so they share one sheet.
+ */
+export const sidesVectorPdf = async (
+  sides: { side: string; svg: string }[]
+): Promise<Blob> => {
+  const { h, w } = SIDES[sides[0]?.side ?? ""] ?? { h: 600, w: 1050 };
+  const { exportSvgPagesPdf } = await import(
+    "../../boards/creative/exportPrint"
+  );
+  return await exportSvgPagesPdf(
+    sides.map(({ svg }) => svg),
+    { heightIn: h / DPI, widthIn: w / DPI }
+  );
+};
+
 /** The sides as one PDF, a page each, at the size they print. */
 export const sidesPdf = async (
   sides: { side: string; svg: string }[]

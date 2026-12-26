@@ -213,3 +213,22 @@ it("prints a card again when it was printed before the printer was fixed", async
   expect(state.printed).toBe(1);
   expect(written).toEqual([name]);
 });
+
+it("gives a second frame of the same name its own file", async () => {
+  const { uniqueName } = await import(
+    "../../../../boards/brand/kitSync/runDeliverablesSync"
+  );
+  const record = {
+    exports: { "Card-Front.pdf": { design: "d", sha: "s", source: "b:one" } },
+    imports: {},
+  } as never;
+  expect(uniqueName("Card-Front", "pdf", "b:one", "one", record)).toBe(
+    "Card-Front.pdf"
+  );
+  expect(uniqueName("Card-Front", "pdf", "b:two", "abcdef123456", record)).toBe(
+    "Card-Front-abcdef12.pdf"
+  );
+  expect(uniqueName("Card-Back", "pdf", "b:two", "two", record)).toBe(
+    "Card-Back.pdf"
+  );
+});

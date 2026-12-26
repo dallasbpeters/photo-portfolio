@@ -1,6 +1,9 @@
-import { guidePdf, layersFor } from "../../../components/brandGuide/guidePages";
+import { layersFor } from "../../../components/brandGuide/guidePages";
 import { makePdfDesign } from "../../../components/client/makeCanvasDesign";
-import { sideSvg, sidesPdf } from "../../../components/client/stationeryModel";
+import {
+  sideSvg,
+  sidesVectorPdf,
+} from "../../../components/client/stationeryModel";
 import {
   type BrandDeck,
   STATIONERY_SIDES,
@@ -24,9 +27,12 @@ import { PartSyncError, reasonOf } from "./runPart";
 
 const PART: KitSyncPart = "Deliverables";
 const PDF = /\.pdf$/i;
-const PRINTABLE = /business\s*card|letterhead|stationery/i;
+/** Cut pieces: printed with bleed and crop marks. Other frames, flat. */
+const PRINTABLE =
+  /business\s*card|letterhead|stationery|flyer|envelope|poster|postcard|compliment/i;
+const PRINT_SIZE = /^Print · /;
 
-interface DeliverableRecord {
+export interface DeliverableRecord {
   canvasBoardId?: string;
   /**
    * `design` fingerprints what the file was made from, so an unchanged
@@ -156,18 +162,17 @@ const exportItem = async (
   if (item.kind === "frame") {
     const frame = { ...item, body: `${label} · ${item.body ?? "Canvas"}` };
     const layers = layersFor({ frame: item, items: board.items ?? [] });
-    if (PRINTABLE.test(label)) {
-      const { blob } = await exportPrintPdf(frame, layers, null, {
-        bleed: true,
-        cmyk: true,
-        marks: true,
-      });
-      return { blob, extension: "pdf" };
-    }
-    return {
-      blob: await guidePdf([{ frame: item, items: layers }]),
-      extension: "pdf",
-    };
+    // Every frame goes through the print server, so pictures, SVGs and
+    // shapes stay vector (guidePdf drew the whole page as one JPEG). Left
+    // in RGB: Ghostscript's CMYK pass turns every gradient into a picture,
+    // and print services take RGB and convert it themselves.
+    const cut = PRINTABLE.test(label) || PRINT_SIZE.test(item.body ?? "");
+    const { blob } = await exportPrintPdf(frame, layers, null, {
+      bleed: cut,
+      cmyk: false,
+      marks: cut,
+    });
+    return { blob, extension: "pdf" };
   }
   const url = imageOf(item);
   if (!url) {
@@ -287,6 +292,26 @@ const itemsFor = (source: LocalDeliverable, board: Board): BoardItem[] => {
   return found ? [found] : [];
 };
 
+/**
+ * The file a frame is written to. Two frames with one name (a card's two
+ * drafts, both "Business Card 3 Front") wrote over each other on every
+ * pass, so the one a name already belongs to keeps it and the other gets
+ * its id added.
+ */
+export const uniqueName = (
+  base: string,
+  extension: string,
+  source: string,
+  itemId: string,
+  record: DeliverableRecord
+): string => {
+  const name = `${base}.${extension}`;
+  const owner = record.exports[name]?.source;
+  return owner && owner !== source
+    ? `${base}-${itemId.slice(0, 8)}.${extension}`
+    : name;
+};
+
 const exportOne = async (
   sync: KitSyncBridge,
   folder: string,
@@ -312,7 +337,13 @@ const exportOne = async (
       return {};
     }
     const { blob, extension } = await exportItem(item, board, source.label);
-    const name = `${safeName(source.label)}-${safeName(item.body || item.id).slice(0, 48)}.${extension}`;
+    const name = uniqueName(
+      `${safeName(source.label)}-${safeName(item.body || item.id).slice(0, 48)}`,
+      extension,
+      exportSource,
+      item.id,
+      record
+    );
     const nextSha = await shaOf(blob);
     const previous =
       record.exports[name] ??
@@ -369,7 +400,7 @@ const exportStationery = async (
           svg: await sideSvg(kit, side, item.sides[side] ?? {}),
         }))
       );
-      const blob = await sidesPdf(sides);
+      const blob = await sidesVectorPdf(sides);
       const name = `${safeName(item.kind)}-${safeName(item.name)}.pdf`;
       const nextSha = await shaOf(blob);
       const exportSource = `stationery:${item.id}`;

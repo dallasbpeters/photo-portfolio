@@ -33,7 +33,8 @@ export interface PrintSpec {
 const US_BLEED = 0.125;
 const ISO_BLEED = 3 / 25.4;
 const MARKS_IN = 0.25;
-const ISO_SIZE = /\bA\d\b/;
+/** A sizes, DL, and anything sized in millimetres (config/adLayout.ts). */
+const ISO_SIZE = /\bA\d\b|\bDL\b|\d\s*mm\b/;
 /** The trim size in inches, read from the frame's print size (300 dpi). */
 /**
  * Trim sizes in inches a print frame is cut to. A frame with no size in its
@@ -137,4 +138,65 @@ export const exportPrintPdf = async (
   const pdf = await pdfFrom(res);
   const { outlinePdf } = await import("../io/outlinePdf");
   return { blob: await outlinePdf(pdf, options.cmyk), spec };
+};
+
+/**
+ * Ids in one page's SVG, made its own, so a back's pattern or gradient
+ * doesn't paint with the front's when both sit in one sheet.
+ */
+export const ownIds = (svg: string, prefix: string): string =>
+  svg
+    .replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`)
+    .replace(/href="#([^"]+)"/g, `href="#${prefix}$1"`);
+
+/**
+ * Studio pages already drawn as SVG (a card's sides, a letterhead), one
+ * PDF page each, printed by the server so they stay vector (the old way
+ * drew each page as a JPEG). The SVGs hold their text as outlines and
+ * their pictures as data, so the server needs nothing else. All pages are
+ * one size; no bleed, since an SVG stops at its edge.
+ */
+export const exportSvgPagesPdf = async (
+  pages: string[],
+  size: { heightIn: number; widthIn: number },
+  cmyk = false
+): Promise<Blob> => {
+  const w = Math.round(size.widthIn * 1000) / 1000;
+  const h = Math.round(size.heightIn * 1000) / 1000;
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@page{size:${w}in ${h}in;margin:0}
+html,body{margin:0;padding:0;background:#fff}
+.page{position:relative;width:${w}in;height:${h}in;overflow:hidden;break-after:page}
+.page:last-child{break-after:auto}
+.page>svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+${pages.map((svg, i) => `<div class="page">${ownIds(svg, `p${i}-`)}</div>`).join("\n")}
+</body>
+</html>
+`;
+  const res = await fetch(`${apiBase()}/api/boards/print-pdf`, {
+    body: JSON.stringify({
+      bleedIn: 0,
+      heightIn: size.heightIn,
+      marksIn: 0,
+      widthIn: size.widthIn,
+      ...(await sheetPayload(html)),
+      origin: window.location.origin,
+    }),
+    headers: jsonHeaders(),
+    method: "POST",
+  });
+  if (!res.ok) {
+    throw new Error(await readPageError(res, "Could not make the print PDF"));
+  }
+  const pdf = await pdfFrom(res);
+  const { outlinePdf } = await import("../io/outlinePdf");
+  return await outlinePdf(pdf, cmyk);
 };
