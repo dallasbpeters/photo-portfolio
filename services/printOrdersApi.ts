@@ -1,5 +1,7 @@
 import type {
+  CatalogSearch,
   PrinterProduct,
+  PrinterService,
   PrintFile,
   PrintOrder,
   PrintProduct,
@@ -17,7 +19,7 @@ import { sessionProblem, uploadFailure } from "./uploadSession";
 
 /**
  * Print files, products and orders (api/_lib/printOrders.ts): the client
- * orders the studio's print designs and pays Prodigi's price by card.
+ * orders the studio's print designs and pays the printer's price by card.
  */
 
 const call = async <T>(
@@ -42,6 +44,7 @@ export interface ProductDraft {
   attributes: Record<string, string>;
   id?: string;
   label: string;
+  service: PrinterService;
   sku: string;
 }
 
@@ -55,6 +58,19 @@ export interface CheckoutRequest {
 }
 
 export const printOrdersApi = {
+  /** One Gelato catalog's products with the chosen options. */
+  catalog: (kitId: string, catalog: string, chosen: Record<string, string>) =>
+    call<CatalogSearch>(kitId, "printCatalog", "Could not load the products", {
+      catalog,
+      chosen,
+    }),
+  /** Gelato's catalogs to pick from (the studio's product picker). */
+  catalogs: (kitId: string) =>
+    call<{ catalogs: { title: string; uid: string }[] }>(
+      kitId,
+      "printCatalog",
+      "Could not load Gelato's catalogs"
+    ),
   checkout: (kitId: string, request: CheckoutRequest) =>
     call<{ url: string | null }>(
       kitId,
@@ -68,12 +84,12 @@ export const printOrdersApi = {
     }),
   files: (kitId: string) =>
     call<PrintFile[]>(kitId, "printFiles", "Could not load the print files"),
-  lookup: (kitId: string, sku: string) =>
+  lookup: (kitId: string, sku: string, service: PrinterService) =>
     call<PrinterProduct>(
       kitId,
       "printProductLookup",
       "Could not find the product",
-      { sku }
+      { service, sku }
     ),
   orders: (kitId: string) =>
     call<PrintOrder[]>(kitId, "printOrders", "Could not load the orders"),

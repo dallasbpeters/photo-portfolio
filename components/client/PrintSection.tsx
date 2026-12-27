@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import {
   type Money,
+  PRINTERS,
   type PrinterProduct,
+  type PrinterService,
   type PrintFile,
   type PrintOrder,
   type PrintProduct,
@@ -21,12 +23,14 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { OptionSelect } from "../ui/option-select";
+import { GelatoPicker } from "./GelatoPicker";
 import "./PrintSection.css";
 
 /**
- * Print: the client orders the studio's print designs and pays Prodigi's own
- * price by card (docs/plans/print-orders.md). The studio sets up what can be
- * ordered; Prodigi prints and ships it from the studio's account.
+ * Print: the client orders the studio's print designs and pays the printer's
+ * own price by card (docs/plans/print-orders.md). The studio sets up what can
+ * be ordered, from Prodigi or Gelato; the printer prints and ships it from
+ * the studio's account.
  */
 
 const errorOf = (err: unknown, fallback: string): string =>
@@ -146,8 +150,8 @@ export function PrintSection({ kitId }: { kitId: string }) {
         <div>
           <h2 className="client-area__title">Print</h2>
           <p className="client-portal__note">
-            Order your print designs. You pay the printer's price by card;
-            Prodigi prints them and sends them to you.
+            Order your print designs. You pay the printer's price by card. The
+            printer prints them and sends them to you.
           </p>
         </div>
       </header>
@@ -252,10 +256,17 @@ interface Draft {
   chosen: Record<string, string>;
   id?: string;
   label: string;
+  service: PrinterService;
   sku: string;
 }
 
-const NO_DRAFT: Draft = { attributes: {}, chosen: {}, label: "", sku: "" };
+const NO_DRAFT: Draft = {
+  attributes: {},
+  chosen: {},
+  label: "",
+  service: "gelato",
+  sku: "",
+};
 
 /** The studio's side: what the client can order, from which files. */
 function ProductSetup({
@@ -286,7 +297,11 @@ function ProductSetup({
 
   const find = (start: Draft) =>
     run("find", async () => {
-      const product = await printOrdersApi.lookup(kitId, start.sku.trim());
+      const product = await printOrdersApi.lookup(
+        kitId,
+        start.sku.trim(),
+        start.service
+      );
       setFound(product);
       setDraft({
         ...start,
@@ -316,6 +331,7 @@ function ProductSetup({
         attributes: draft.attributes,
         id: draft.id,
         label: draft.label.trim(),
+        service: draft.service,
         sku: found?.sku ?? draft.sku.trim(),
       });
       onChange(next);
@@ -333,6 +349,7 @@ function ProductSetup({
       ),
       id: product.id,
       label: product.label,
+      service: product.service,
       sku: product.sku,
     });
 
@@ -352,14 +369,16 @@ function ProductSetup({
     >
       <h3 className="print-section__title">Print products (studio only)</h3>
       <p className="client-portal__note">
-        Choose a Prodigi product and the file for each printed side. The client
-        sees the name and pays Prodigi's price.{" "}
+        Choose a printer, a product and the file for each printed side. The
+        client sees the name and pays the printer's price. Gelato makes business
+        cards, letterheads, envelopes and flyers. Prodigi makes art prints and
+        wall art.{" "}
         <a
-          href="https://dashboard.prodigi.com/products"
+          href={PRINTERS.find((p) => p.service === draft.service)?.productsHelp}
           rel="noreferrer"
           target="_blank"
         >
-          Find product codes
+          See {printerLabel(draft.service)}'s products
         </a>
       </p>
       {products.length ? (
@@ -368,7 +387,9 @@ function ProductSetup({
             <li className="print-section__row" key={product.id}>
               <span>
                 <span className="print-section__name">{product.label}</span>
-                <span className="client-portal__note">{product.sku}</span>
+                <span className="client-portal__note">
+                  {printerLabel(product.service)} · {product.sku}
+                </span>
               </span>
               <span className="print-section__actions">
                 <Button
@@ -392,6 +413,25 @@ function ProductSetup({
       ) : null}
       <div className="print-section__fields">
         <div className="stack stack--tight">
+          <Label htmlFor="print-printer">Printer</Label>
+          <OptionSelect
+            id="print-printer"
+            onValueChange={(value) => {
+              setFound(null);
+              setDraft((now) => ({
+                ...now,
+                service: value as PrinterService,
+                sku: "",
+              }));
+            }}
+            options={PRINTERS.map((p) => ({
+              label: p.label,
+              value: p.service,
+            }))}
+            value={draft.service}
+          />
+        </div>
+        <div className="stack stack--tight">
           <Label htmlFor="print-label">Name the client sees</Label>
           <Input
             id="print-label"
@@ -403,7 +443,9 @@ function ProductSetup({
           />
         </div>
         <div className="stack stack--tight">
-          <Label htmlFor="print-sku">Prodigi product code</Label>
+          <Label htmlFor="print-sku">
+            {printerLabel(draft.service)} product code
+          </Label>
           <Input
             id="print-sku"
             onChange={(e) =>
@@ -419,6 +461,12 @@ function ProductSetup({
         >
           {busy === "find" ? "Finding…" : "Find product"}
         </Button>
+        {draft.service === "gelato" && !found ? (
+          <GelatoPicker
+            kitId={kitId}
+            onPick={(sku) => void find({ ...draft, sku })}
+          />
+        ) : null}
       </div>
       {found ? (
         <>
@@ -491,7 +539,7 @@ function ProductSetup({
   );
 }
 
-/** The client's side: choose, get Prodigi's price, pay on Stripe. */
+/** The client's side: choose, get the printer's price, pay on Stripe. */
 export function OrderPrints({
   files,
   kitId,
@@ -630,7 +678,7 @@ export function OrderPrints({
           <legend className="sr-only">Shipping</legend>
           {quotes.length === 0 ? (
             <p className="client-portal__note print-section__row">
-              Prodigi does not send this there. Try another country.
+              The printer does not send this there. Try another country.
             </p>
           ) : null}
           {quotes.map((q) => (
@@ -679,14 +727,15 @@ export function OrderPrints({
           </Button>
         ) : (
           <Button disabled={busy !== null || !chosen} type="submit">
-            {busy === "quote" ? "Asking Prodigi…" : "Get prices"}
+            {busy === "quote" ? "Asking the printer…" : "Get prices"}
           </Button>
         )}
       </div>
       {picked ? (
         <p className="client-portal__note">
-          You enter your delivery address and card on Stripe's page. Prodigi
-          gets the order when the payment goes through.
+          You enter your delivery address and card on Stripe's page.{" "}
+          {printerLabel(chosen?.service ?? "")} gets the order when the payment
+          goes through.
         </p>
       ) : null}
     </form>

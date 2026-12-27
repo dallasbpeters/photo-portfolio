@@ -14,7 +14,7 @@ export interface Session {
 
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const SKU = /^[\w.-]{2,80}$/;
+export const SKU = /^[\w.-]{2,160}$/;
 export const COUNTRY = /^[A-Z]{2}$/;
 export const AREA = /^[\w-]{1,40}$/;
 const MAX_COPIES = 10_000;

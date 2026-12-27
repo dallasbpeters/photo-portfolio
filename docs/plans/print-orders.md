@@ -91,3 +91,24 @@ no longer used.)
 - The Mac kit sync sends only its own changes up. When the file online
   already has the design's fingerprint, the sync downloads it to the
   Deliverables folder and does not print it again.
+
+## Gelato (second printer)
+
+Prodigi makes art prints and wall art, not stationery. Gelato
+(`api/_lib/gelato.ts`, key `GELATO_API_KEY`) makes business cards,
+letterheads, envelopes, flyers, folded cards, brochures, folders and
+notebooks. Each product and order names its printer in `service`;
+`api/_lib/printers.ts` picks the code for it.
+
+- The studio picks a Gelato product in the client area's Print section with
+  a catalog picker (`portal.printCatalog`): choose a kind, narrow it by
+  paper, size and finish, then "Use this". No product codes to look up.
+- Two-sided colour (4-4) gets an optional back print file.
+- Gelato names delivery per country; the client sees Standard (cheapest
+  non-express) and Express (cheapest express).
+- Prices are estimated with a sample postcode for the country, in USD
+  (`GELATO_CURRENCY` to change). Before the paid order is sent it is priced
+  again for the real address; a dearer price holds it for the studio.
+- US paper (sold in lb) ships to North America only; the picker says
+  "ships to …" for such products. Use gsm paper for UK and EU clients.
+- `GELATO_SANDBOX=true` makes orders drafts, which Gelato does not print.
