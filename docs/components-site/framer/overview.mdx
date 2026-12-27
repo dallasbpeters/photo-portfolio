@@ -1,13 +1,25 @@
 ---
 title: "Framer components"
 sidebarTitle: "Overview"
-description: "The custom code components and overrides in the viaskai Framer project, with what each one does and its settings."
-keywords: ["framer", "code components", "overrides", "viaskai", "pretext"]
+description: "The viaskai Framer project's components as plain React: the same look and motion, with nothing from Framer in the code."
+keywords: ["framer", "react", "code components", "overrides", "viaskai", "pretext"]
 ---
 
 The viaskai Framer project holds three kinds of code. This section covers the custom pieces: the components and overrides written by hand for the site. Each page says what the piece does, how to set it up, and every setting in its panel with its default.
 
 You find all of them in the project under **Assets > Code**. A component goes on the canvas like any other. An override goes on a layer from the layer's **Code Overrides** setting.
+
+## Use them in React
+
+The code on these pages is plain React, made from the Framer project each night. The borders, corners, colors, type, hover looks and breakpoints are in the files, and Framer's settings are ordinary props with the same defaults.
+
+1. Open a component's page and press **Download all**, or **Copy** when it is one file.
+2. Put the files in one folder of your project. They import each other by name.
+3. Import the component as its page shows. If the page names a package, install it first.
+
+Components drawn on Framer's canvas come with a stylesheet of their own, and `tokens.css` holds what they share: the viaskai colors, light and dark, the fonts and the text styles. A list that Framer fills from the CMS is an `items` prop, with today's first rows as its default.
+
+A few larger layouts, such as Hero 1 and Value Features 4, the parts inside them, BYQ Motion and the pieces adapted from BYQ Supply list their settings only, with no code to copy.
 
 ## Components
 
@@ -66,7 +78,7 @@ The other 81 files in the `Pretext` folder, such as `ButtonPrimary.tsx`, `BadgeA
 
 ## Added by the nightly sync
 
-These files showed up in the Framer project after the pages above were written. Each page has the code, ready to copy.
+These files showed up in the Framer project after the pages above were written. Each page has the React code, ready to copy.
 
 | Component | File | What it does |
 | --- | --- | --- |

@@ -10,29 +10,79 @@ keywords: ["framer","card","looks"]
 
 ## Code
 
-The whole file, `CardLooks.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+{/* react-sync:start */}
+`CardLooks.tsx` is plain React, with nothing from Framer in it. **Copy** puts it on your clipboard, **Download** saves it, and **View code** shows it here.
 
-To use it in another Framer project, add a new code file there with the same name and paste the code in.
+```tsx
+import { T } from "./CardLooks";
+
+<T />
+```
+
+{/* react-sync:end */}
 
 <ComponentCode />
 
 export const ComponentCode = () => {
-  const files = [{"name":"CardLooks.tsx","src":"// @ts-nocheck\n\n/** Brand colors from the project's color styles, with a fallback for each. */\nexport const T = {\n    primary: \"var(--token-433c589b-9a73-444f-9939-c004c58abcc4, rgb(13, 35, 189))\",\n    ink: \"var(--token-95d777ca-e102-4dba-93ef-ab1ce90d37ca, rgb(0, 0, 0))\",\n    mutedInk: \"var(--token-8b21ac0e-5d4d-4249-8724-105c52bf3cb0, rgb(99, 104, 97))\",\n    white: \"var(--token-5cbaba32-89df-4df0-b096-a5d0022d1b78, rgb(250, 249, 245))\",\n    surface: \"var(--token-ba2c5bac-566f-4188-be9f-c11644de84da, rgb(241, 238, 231))\",\n    border: \"var(--token-6f4c567d-25ee-4ec9-bb2d-e9982cb08efa, rgb(215, 212, 205))\",\n    mint: \"var(--token-83ac6499-12b2-44f8-a43c-f6b498af2aca, rgb(0, 171, 140))\",\n    yellow: \"var(--token-b212fda5-25a7-4974-9ff6-1d0134debad4, rgb(227, 197, 31))\",\n    lightYellow: \"var(--token-e87d277a-d797-45d6-a7dc-32c9b0e446c1, rgb(221, 250, 35))\",\n    purple: \"var(--token-b3522fde-94e4-4bfe-9ff8-9182f7d1519a, rgb(132, 137, 255))\",\n}\n\n/** Each look sets every color on the card, so a card only needs one pick. */\nexport const LOOKS: Record<string, any> = {\n    light: { background: T.surface, text: T.ink, accent: T.mint, icon: T.mint, button: T.primary, buttonText: T.white, chip: T.ink, chipText: T.white, rule: T.border, border: 1, tint: T.primary },\n    blue: { background: T.primary, text: T.white, accent: T.lightYellow, icon: T.lightYellow, button: T.white, buttonText: T.ink, chip: T.lightYellow, chipText: T.ink, rule: \"rgba(250, 249, 245, 0.35)\", border: 0, tint: T.primary },\n    yellow: { background: T.yellow, text: T.ink, accent: T.primary, icon: T.primary, button: T.primary, buttonText: T.white, chip: T.ink, chipText: T.white, rule: \"rgba(0, 0, 0, 0.2)\", border: 0, tint: T.yellow },\n    mint: { background: T.mint, text: T.ink, accent: T.primary, icon: T.ink, button: T.ink, buttonText: T.white, chip: T.ink, chipText: T.white, rule: \"rgba(0, 0, 0, 0.2)\", border: 0, tint: T.mint },\n    purple: { background: T.purple, text: T.ink, accent: T.lightYellow, icon: T.primary, button: T.primary, buttonText: T.white, chip: T.ink, chipText: T.white, rule: \"rgba(0, 0, 0, 0.2)\", border: 0, tint: T.purple },\n}\nexport const LOOK_NAMES = [\"light\", \"blue\", \"yellow\", \"mint\", \"purple\"]\nexport const LOOK_TITLES = [\"Light\", \"Blue\", \"Yellow\", \"Mint\", \"Purple\"]\n\nexport const HEADING_STACK = '\"Literata\", Georgia, serif'\nexport const BODY_STACK = '\"Geist\", \"Supreme\", \"Inter\", sans-serif'\n\n/**\n * A picked font with a size of its own for each text. The picked family,\n * weight and style win; the size and spacing come from the text that uses it.\n */\nexport const fontFor = (picked: any, fallbackFamily: string, size: number, lineHeight: string, letterSpacing = \"0em\", weight?: number) => {\n    const { fontSize, lineHeight: lh, letterSpacing: ls, textAlign, ...rest } = picked || {}\n    return {\n        fontFamily: fallbackFamily,\n        ...(weight ? { fontWeight: weight } : {}),\n        ...rest,\n        fontSize: size + \"px\",\n        lineHeight,\n        letterSpacing,\n    }\n}\n"}];
+  const files = [{"name":"CardLooks.tsx","src":"// @ts-nocheck\n\"use client\";\n\nimport * as React from \"react\";\n/** Brand colors from the project's color styles, with a fallback for each. */\nexport const T = {\n  primary: \"var(--viaskai-primary)\",\n  ink: \"var(--viaskai-ink)\",\n  mutedInk: \"var(--viaskai-muted-ink-2)\",\n  white: \"var(--viaskai-white)\",\n  surface: \"var(--viaskai-surface)\",\n  border: \"var(--viaskai-border)\",\n  mint: \"var(--viaskai-mint)\",\n  yellow: \"var(--viaskai-yellow)\",\n  lightYellow: \"var(--viaskai-light-yellow)\",\n  purple: \"var(--viaskai-purple)\",\n};\n\n/** Each look sets every color on the card, so a card only needs one pick. */\nexport const LOOKS: Record<string, any> = {\n  light: {\n    background: T.surface,\n    text: T.ink,\n    accent: T.mint,\n    icon: T.mint,\n    button: T.primary,\n    buttonText: T.white,\n    chip: T.ink,\n    chipText: T.white,\n    rule: T.border,\n    border: 1,\n    tint: T.primary,\n  },\n  blue: {\n    background: T.primary,\n    text: T.white,\n    accent: T.lightYellow,\n    icon: T.lightYellow,\n    button: T.white,\n    buttonText: T.ink,\n    chip: T.lightYellow,\n    chipText: T.ink,\n    rule: \"rgba(250, 249, 245, 0.35)\",\n    border: 0,\n    tint: T.primary,\n  },\n  yellow: {\n    background: T.yellow,\n    text: T.ink,\n    accent: T.primary,\n    icon: T.primary,\n    button: T.primary,\n    buttonText: T.white,\n    chip: T.ink,\n    chipText: T.white,\n    rule: \"rgba(0, 0, 0, 0.2)\",\n    border: 0,\n    tint: T.yellow,\n  },\n  mint: {\n    background: T.mint,\n    text: T.ink,\n    accent: T.primary,\n    icon: T.ink,\n    button: T.ink,\n    buttonText: T.white,\n    chip: T.ink,\n    chipText: T.white,\n    rule: \"rgba(0, 0, 0, 0.2)\",\n    border: 0,\n    tint: T.mint,\n  },\n  purple: {\n    background: T.purple,\n    text: T.ink,\n    accent: T.lightYellow,\n    icon: T.primary,\n    button: T.primary,\n    buttonText: T.white,\n    chip: T.ink,\n    chipText: T.white,\n    rule: \"rgba(0, 0, 0, 0.2)\",\n    border: 0,\n    tint: T.purple,\n  },\n};\nexport const LOOK_NAMES = [\"light\", \"blue\", \"yellow\", \"mint\", \"purple\"];\nexport const LOOK_TITLES = [\"Light\", \"Blue\", \"Yellow\", \"Mint\", \"Purple\"];\nexport const HEADING_STACK = '\"Literata\", Georgia, serif';\nexport const BODY_STACK = '\"Geist\", \"Supreme\", \"Inter\", sans-serif';\n\n/**\n * A picked font with a size of its own for each text. The picked family,\n * weight and style win; the size and spacing come from the text that uses it.\n */\nexport const fontFor = (\n  picked: any,\n  fallbackFamily: string,\n  size: number,\n  lineHeight: string,\n  letterSpacing = \"0em\",\n  weight?: number,\n) => {\n  const {\n    fontSize,\n    lineHeight: lh,\n    letterSpacing: ls,\n    textAlign,\n    ...rest\n  } = picked || {};\n  return {\n    fontFamily: fallbackFamily,\n    ...(weight\n      ? {\n          fontWeight: weight,\n        }\n      : {}),\n    ...rest,\n    fontSize: size + \"px\",\n    lineHeight,\n    letterSpacing,\n  };\n};\n"}];
   const [index, setIndex] = React.useState(0);
   const [open, setOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const file = files[index];
   const lines = file.src.split("\n").length;
-  const download = () => {
-    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  const pick = (next) => {
+    setIndex(next);
+    setCopied(false);
+  };
+  const save = (name, parts, type) => {
+    const url = URL.createObjectURL(new Blob(parts, { type }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = file.name;
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
+  const downloadAll = () => {
+    // A zip with nothing compressed: each file, then the list of them.
+    const bytes = (values) => {
+      const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
+      let at = 0;
+      for (const [size, value] of values) {
+        view[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+        at += size;
+      }
+      return new Uint8Array(view.buffer);
+    };
+    const checksum = (data) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return ~crc >>> 0;
+    };
+    const parts = [];
+    const list = [];
+    let offset = 0;
+    let listSize = 0;
+    for (const { name, src } of files) {
+      const path = new TextEncoder().encode(name);
+      const data = new TextEncoder().encode(src);
+      const about = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 23585], [4, checksum(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const head = bytes([[4, 0x04034b50], ...about]);
+      const entry = bytes([[4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+      parts.push(head, path, data);
+      list.push(entry, path);
+      offset += head.length + path.length + data.length;
+      listSize += entry.length + path.length;
+    }
+    const end = bytes([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]]);
+    save(files[0].name.replace(/\.\w+$/, ".zip"), [...parts, ...list, end], "application/zip");
   };
   const copy = () => {
     navigator.clipboard.writeText(file.src).then(() => {
@@ -44,10 +94,16 @@ export const ComponentCode = () => {
   return (
     <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
-        {files.length > 1 ? (
-          <div className="flex gap-1 mr-auto">
+        {files.length > 4 ? (
+          <select value={index} onChange={(event) => pick(Number(event.target.value))} aria-label="File" className="mr-auto rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm font-mono text-zinc-900 dark:text-zinc-100">
             {files.map((f, i) => (
-              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+              <option key={f.name} value={i}>{f.name}</option>
+            ))}
+          </select>
+        ) : files.length > 1 ? (
+          <div className="flex flex-wrap gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => pick(i)} aria-pressed={i === index} className={"rounded-md px-2.5 py-1 text-sm font-mono cursor-pointer " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
             ))}
           </div>
         ) : (
@@ -56,6 +112,9 @@ export const ComponentCode = () => {
         <span className="text-xs text-zinc-500">{lines} lines</span>
         <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
         <button type="button" className={button} onClick={download}>Download</button>
+        {files.length > 1 ? (
+          <button type="button" className={button} onClick={downloadAll}>{"Download all " + files.length}</button>
+        ) : null}
         <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
       </div>
       {open ? (

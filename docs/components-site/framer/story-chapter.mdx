@@ -51,29 +51,100 @@ One chapter of a [Story Particles](/framer/story-particles) field, made to be fi
 
 ## Code
 
-The whole file, `StoryChapter.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+{/* react-sync:start */}
+`StoryChapter.tsx` is plain React, with nothing from Framer in it. **Copy** puts it on your clipboard, **Download** saves it, and **View code** shows it here.
 
-To use it in another Framer project, add a new code file there with the same name and paste the code in.
+```tsx
+import StoryChapter from "./StoryChapter";
+
+<StoryChapter />
+```
+
+### Props
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `shape` | `string` | `"scatter"` |  |
+| `word` | `string` | `""` | The word the particles spell, when the shape is Word. |
+| `height` | `number` | `100` | How tall the chapter is, in % of the window. Taller holds its shape longer. |
+| `eyebrow` | `string` | `""` | The small line above the heading. |
+| `heading` | `string` | `"Chapter heading"` | The chapter's heading. |
+| `body` | `string` | `"The words of this chapter."` | The chapter's words. |
+| `link` | `string` | `""` | Where the chapter's link goes. |
+| `linkLabel` | `string` | `""` | The words of the link. With no label, no link is shown. |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | Where the words sit across the page. |
+| `verticalAlign` | `"start" \| "center" \| "end"` | `"center"` | Where the words sit down the chapter. |
+| `width` | `number` | `50` | How wide the words are, in % of the page. |
+| `padding` | `string \| number` | `"64px"` | The room around the words. |
+| `color` | `string` | `"#f4f6ff"` | The color of the words. |
+| `eyebrowColor` | `string` | `""` | The eyebrow's color. With none, it has the text color. |
+| `headingFont` | `React.CSSProperties` |  | The heading's font, size and spacing. |
+| `bodyFont` | `React.CSSProperties` |  | The font of the body, the eyebrow and the link. |
+
+{/* react-sync:end */}
 
 <ComponentCode />
 
 export const ComponentCode = () => {
-  const files = [{"name": "StoryChapter.tsx", "src": "// @ts-nocheck\nimport * as React from \"react\"\nimport { addPropertyControls, ControlType, RenderTarget } from \"framer\"\n\n/**\n * StoryChapter\n * One chapter of a StoryParticles field, made to be filled from the CMS.\n * Put it in each item of a Collection List, set its props from the item's\n * fields (shape, word, heading, body), and put that list in StoryParticles'\n * CMS Chapters. StoryParticles reads each chapter's shape and word from it.\n *\n */\n\nconst SHAPES = [\"scatter\", \"threads\", \"stream\", \"knot\", \"word\", \"logo\"]\nconst ALIGN = { start: \"flex-start\", center: \"center\", end: \"flex-end\" }\nconst TEXT_ALIGN = { start: \"left\", center: \"center\", end: \"right\" }\n\nconst STYLES = {\n    copy: {\n        display: \"flex\",\n        flexDirection: \"column\",\n        gap: 16,\n        boxSizing: \"border-box\",\n    } satisfies React.CSSProperties,\n    eyebrow: {\n        margin: 0,\n        fontSize: 13,\n        fontWeight: 600,\n        letterSpacing: \"0.08em\",\n        textTransform: \"uppercase\",\n    } satisfies React.CSSProperties,\n    heading: {\n        margin: 0,\n        fontSize: 56,\n        fontWeight: 600,\n        lineHeight: 1.05,\n    } satisfies React.CSSProperties,\n    body: {\n        margin: 0,\n        fontSize: 18,\n        lineHeight: 1.5,\n        whiteSpace: \"pre-line\",\n    } satisfies React.CSSProperties,\n    link: {\n        fontSize: 16,\n        fontWeight: 600,\n        textDecoration: \"underline\",\n        textUnderlineOffset: 4,\n    } satisfies React.CSSProperties,\n} as const\n\n/** A CMS option can arrive as its name (\"Knot\"); the field wants \"knot\". */\nfunction shapeOf(value) {\n    const name = String(value || \"\").toLowerCase()\n    return SHAPES.includes(name) ? name : \"scatter\"\n}\n\nfunction sideOf(value) {\n    const name = String(value || \"\").toLowerCase()\n    return ALIGN[name] ? name : \"start\"\n}\n\n/**\n * @framerIntrinsicWidth 1200\n * @framerIntrinsicHeight 600\n * @framerSupportedLayoutWidth any\n * @framerSupportedLayoutHeight auto\n */\nexport default function StoryChapter(props) {\n    const {\n        shape,\n        word,\n        height,\n        eyebrow,\n        heading,\n        body,\n        link,\n        linkLabel,\n        align,\n        verticalAlign,\n        width,\n        padding,\n        color,\n        eyebrowColor,\n        headingFont,\n        bodyFont,\n        style,\n    } = props\n    const onCanvas = RenderTarget.current() === RenderTarget.canvas\n    const side = sideOf(align)\n    const chapterStyle: React.CSSProperties = {\n        display: \"flex\",\n        boxSizing: \"border-box\",\n        width: \"100%\",\n        // On the canvas a window height has no meaning: a set height to design by.\n        minHeight: onCanvas ? 480 : `${height || 100}vh`,\n        justifyContent: ALIGN[side],\n        alignItems: ALIGN[sideOf(verticalAlign)],\n        padding,\n        color,\n        ...style,\n        height: \"auto\",\n    }\n    const copyStyle: React.CSSProperties = {\n        ...STYLES.copy,\n        width: `${Math.min(100, Math.max(10, width || 100))}%`,\n        alignItems: ALIGN[side],\n        textAlign: TEXT_ALIGN[side],\n    }\n    return (\n        <div\n            data-story-chapter\n            data-shape={shapeOf(shape)}\n            data-word={word || \"\"}\n            style={chapterStyle}\n        >\n            <div style={copyStyle}>\n                {eyebrow ? (\n                    <p\n                        style={{\n                            ...STYLES.eyebrow,\n                            ...bodyFont,\n                            fontSize: 13,\n                            color: eyebrowColor || color,\n                        }}\n                    >\n                        {eyebrow}\n                    </p>\n                ) : null}\n                {heading ? (\n                    <h2 style={{ ...STYLES.heading, ...headingFont }}>\n                        {heading}\n                    </h2>\n                ) : null}\n                {body ? (\n                    <p style={{ ...STYLES.body, ...bodyFont }}>{body}</p>\n                ) : null}\n                {link && linkLabel ? (\n                    <a\n                        href={link}\n                        style={{ ...STYLES.link, ...bodyFont, color }}\n                    >\n                        {linkLabel}\n                    </a>\n                ) : null}\n            </div>\n        </div>\n    )\n}\n\nStoryChapter.defaultProps = {\n    shape: \"scatter\",\n    word: \"\",\n    height: 100,\n    eyebrow: \"\",\n    heading: \"Chapter heading\",\n    body: \"The words of this chapter.\",\n    link: \"\",\n    linkLabel: \"\",\n    align: \"start\",\n    verticalAlign: \"center\",\n    width: 50,\n    padding: \"64px\",\n    color: \"#f4f6ff\",\n    eyebrowColor: \"\",\n}\n\naddPropertyControls(StoryChapter, {\n    shape: {\n        type: ControlType.Enum,\n        title: \"Shape\",\n        options: SHAPES,\n        optionTitles: [\"Scatter\", \"Threads\", \"Stream\", \"Knot\", \"Word\", \"Logo\"],\n        defaultValue: \"scatter\",\n        description:\n            \"The shape the particles gather into in this chapter. Set it from the CMS item's Formation.\",\n    },\n    word: {\n        type: ControlType.String,\n        title: \"Word\",\n        defaultValue: \"\",\n        description: \"The word the particles spell, when the shape is Word.\",\n    },\n    height: {\n        type: ControlType.Number,\n        title: \"Height\",\n        defaultValue: 100,\n        min: 20,\n        max: 400,\n        step: 5,\n        unit: \"vh\",\n        description:\n            \"How tall the chapter is, in % of the window. Taller holds its shape longer.\",\n    },\n    eyebrow: {\n        type: ControlType.String,\n        title: \"Eyebrow\",\n        defaultValue: \"\",\n        description: \"The small line above the heading.\",\n    },\n    heading: {\n        type: ControlType.String,\n        title: \"Heading\",\n        defaultValue: \"Chapter heading\",\n        description: \"The chapter's heading.\",\n    },\n    body: {\n        type: ControlType.String,\n        title: \"Body\",\n        defaultValue: \"The words of this chapter.\",\n        displayTextArea: true,\n        description: \"The chapter's words.\",\n    },\n    link: {\n        type: ControlType.Link,\n        title: \"Link\",\n        description: \"Where the chapter's link goes.\",\n    },\n    linkLabel: {\n        type: ControlType.String,\n        title: \"Link Label\",\n        defaultValue: \"\",\n        description: \"The words of the link. With no label, no link is shown.\",\n    },\n    align: {\n        type: ControlType.Enum,\n        title: \"Align\",\n        options: [\"start\", \"center\", \"end\"],\n        optionTitles: [\"Left\", \"Center\", \"Right\"],\n        defaultValue: \"start\",\n        displaySegmentedControl: true,\n        description: \"Where the words sit across the page.\",\n    },\n    verticalAlign: {\n        type: ControlType.Enum,\n        title: \"Vertical\",\n        options: [\"start\", \"center\", \"end\"],\n        optionTitles: [\"Top\", \"Middle\", \"Bottom\"],\n        defaultValue: \"center\",\n        displaySegmentedControl: true,\n        description: \"Where the words sit down the chapter.\",\n    },\n    width: {\n        type: ControlType.Number,\n        title: \"Width\",\n        defaultValue: 50,\n        min: 10,\n        max: 100,\n        step: 1,\n        unit: \"%\",\n        description: \"How wide the words are, in % of the page.\",\n    },\n    padding: {\n        type: ControlType.Padding,\n        title: \"Padding\",\n        defaultValue: \"64px\",\n        description: \"The room around the words.\",\n    },\n    color: {\n        type: ControlType.Color,\n        title: \"Text Color\",\n        defaultValue: \"#f4f6ff\",\n        description: \"The color of the words.\",\n    },\n    eyebrowColor: {\n        type: ControlType.Color,\n        title: \"Eyebrow Color\",\n        optional: true,\n        description: \"The eyebrow's color. With none, it has the text color.\",\n    },\n    headingFont: {\n        type: ControlType.Font,\n        title: \"Heading Font\",\n        controls: \"extended\",\n        defaultFontType: \"sans-serif\",\n        defaultValue: { fontSize: 56, lineHeight: 1.05 },\n        description: \"The heading's font, size and spacing.\",\n    },\n    bodyFont: {\n        type: ControlType.Font,\n        title: \"Body Font\",\n        controls: \"extended\",\n        defaultFontType: \"sans-serif\",\n        defaultValue: { fontSize: 18, lineHeight: 1.5 },\n        description: \"The font of the body, the eyebrow and the link.\",\n    },\n})\n"}];
+  const files = [{"name":"StoryChapter.tsx","src":"// @ts-nocheck\n\"use client\";\n\nimport * as React from \"react\";\n/**\n * StoryChapter\n * One chapter of a StoryParticles field, made to be filled from the CMS.\n * Put it in each item of a Collection List, set its props from the item's\n * fields (shape, word, heading, body), and put that list in StoryParticles'\n * CMS Chapters. StoryParticles reads each chapter's shape and word from it.\n */\n\nconst SHAPES = [\"scatter\", \"threads\", \"stream\", \"knot\", \"word\", \"logo\"];\nconst ALIGN = {\n  start: \"flex-start\",\n  center: \"center\",\n  end: \"flex-end\",\n};\nconst TEXT_ALIGN = {\n  start: \"left\",\n  center: \"center\",\n  end: \"right\",\n};\nconst STYLES = {\n  copy: {\n    display: \"flex\",\n    flexDirection: \"column\",\n    gap: 16,\n    boxSizing: \"border-box\",\n  } satisfies React.CSSProperties,\n  eyebrow: {\n    margin: 0,\n    fontSize: 13,\n    fontWeight: 600,\n    letterSpacing: \"0.08em\",\n    textTransform: \"uppercase\",\n  } satisfies React.CSSProperties,\n  heading: {\n    margin: 0,\n    fontSize: 56,\n    fontWeight: 600,\n    lineHeight: 1.05,\n  } satisfies React.CSSProperties,\n  body: {\n    margin: 0,\n    fontSize: 18,\n    lineHeight: 1.5,\n    whiteSpace: \"pre-line\",\n  } satisfies React.CSSProperties,\n  link: {\n    fontSize: 16,\n    fontWeight: 600,\n    textDecoration: \"underline\",\n    textUnderlineOffset: 4,\n  } satisfies React.CSSProperties,\n} as const;\n\n/** A CMS option can arrive as its name (\"Knot\"); the field wants \"knot\". */\nfunction shapeOf(value) {\n  const name = String(value || \"\").toLowerCase();\n  return SHAPES.includes(name) ? name : \"scatter\";\n}\nfunction sideOf(value) {\n  const name = String(value || \"\").toLowerCase();\n  return ALIGN[name] ? name : \"start\";\n}\nexport interface StoryChapterProps {\n  shape?: string;\n  /** The word the particles spell, when the shape is Word. */\n  word?: string;\n  /** How tall the chapter is, in % of the window. Taller holds its shape longer. */\n  height?: number;\n  /** The small line above the heading. */\n  eyebrow?: string;\n  /** The chapter's heading. */\n  heading?: string;\n  /** The chapter's words. */\n  body?: string;\n  /** Where the chapter's link goes. */\n  link?: string;\n  /** The words of the link. With no label, no link is shown. */\n  linkLabel?: string;\n  /** Where the words sit across the page. */\n  align?: \"start\" | \"center\" | \"end\";\n  /** Where the words sit down the chapter. */\n  verticalAlign?: \"start\" | \"center\" | \"end\";\n  /** How wide the words are, in % of the page. */\n  width?: number;\n  /** The room around the words. */\n  padding?: string | number;\n  /** The color of the words. */\n  color?: string;\n  /** The eyebrow's color. With none, it has the text color. */\n  eyebrowColor?: string;\n  /** The heading's font, size and spacing. */\n  headingFont?: React.CSSProperties;\n  /** The font of the body, the eyebrow and the link. */\n  bodyFont?: React.CSSProperties;\n  className?: string;\n  style?: React.CSSProperties;\n}\nconst storyChapterDefaults: StoryChapterProps = {\n  link: \"\",\n  eyebrowColor: \"\",\n  shape: \"scatter\",\n  word: \"\",\n  height: 100,\n  eyebrow: \"\",\n  heading: \"Chapter heading\",\n  body: \"The words of this chapter.\",\n  linkLabel: \"\",\n  align: \"start\",\n  verticalAlign: \"center\",\n  width: 50,\n  padding: \"64px\",\n  color: \"#f4f6ff\",\n  headingFont: {\n    fontFamily: '\"Inter\", sans-serif',\n    fontSize: 56,\n    lineHeight: 1.05,\n  },\n  bodyFont: {\n    fontFamily: '\"Inter\", sans-serif',\n    fontSize: 18,\n    lineHeight: 1.5,\n  },\n};\nexport default function StoryChapter(given: StoryChapterProps) {\n  const props = {\n    ...storyChapterDefaults,\n    ...given,\n  } as any;\n  const {\n    shape,\n    word,\n    height,\n    eyebrow,\n    heading,\n    body,\n    link,\n    linkLabel,\n    align,\n    verticalAlign,\n    width,\n    padding,\n    color,\n    eyebrowColor,\n    headingFont,\n    bodyFont,\n    style,\n  } = props;\n  const side = sideOf(align);\n  const chapterStyle: React.CSSProperties = {\n    display: \"flex\",\n    boxSizing: \"border-box\",\n    width: \"100%\",\n    // On the canvas a window height has no meaning: a set height to design by.\n    minHeight: `${height || 100}vh`,\n    justifyContent: ALIGN[side],\n    alignItems: ALIGN[sideOf(verticalAlign)],\n    padding,\n    color,\n    ...style,\n    height: \"auto\",\n  };\n  const copyStyle: React.CSSProperties = {\n    ...STYLES.copy,\n    width: `${Math.min(100, Math.max(10, width || 100))}%`,\n    alignItems: ALIGN[side],\n    textAlign: TEXT_ALIGN[side],\n  };\n  return (\n    <div\n      data-story-chapter\n      data-shape={shapeOf(shape)}\n      data-word={word || \"\"}\n      style={chapterStyle}\n    >\n      <div style={copyStyle}>\n        {eyebrow ? (\n          <p\n            style={{\n              ...STYLES.eyebrow,\n              ...bodyFont,\n              fontSize: 13,\n              color: eyebrowColor || color,\n            }}\n          >\n            {eyebrow}\n          </p>\n        ) : null}\n        {heading ? (\n          <h2\n            style={{\n              ...STYLES.heading,\n              ...headingFont,\n            }}\n          >\n            {heading}\n          </h2>\n        ) : null}\n        {body ? (\n          <p\n            style={{\n              ...STYLES.body,\n              ...bodyFont,\n            }}\n          >\n            {body}\n          </p>\n        ) : null}\n        {link && linkLabel ? (\n          <a\n            href={link}\n            style={{\n              ...STYLES.link,\n              ...bodyFont,\n              color,\n            }}\n          >\n            {linkLabel}\n          </a>\n        ) : null}\n      </div>\n    </div>\n  );\n}\n"}];
   const [index, setIndex] = React.useState(0);
   const [open, setOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const file = files[index];
   const lines = file.src.split("\n").length;
-  const download = () => {
-    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  const pick = (next) => {
+    setIndex(next);
+    setCopied(false);
+  };
+  const save = (name, parts, type) => {
+    const url = URL.createObjectURL(new Blob(parts, { type }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = file.name;
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
+  const downloadAll = () => {
+    // A zip with nothing compressed: each file, then the list of them.
+    const bytes = (values) => {
+      const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
+      let at = 0;
+      for (const [size, value] of values) {
+        view[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+        at += size;
+      }
+      return new Uint8Array(view.buffer);
+    };
+    const checksum = (data) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return ~crc >>> 0;
+    };
+    const parts = [];
+    const list = [];
+    let offset = 0;
+    let listSize = 0;
+    for (const { name, src } of files) {
+      const path = new TextEncoder().encode(name);
+      const data = new TextEncoder().encode(src);
+      const about = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 23585], [4, checksum(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const head = bytes([[4, 0x04034b50], ...about]);
+      const entry = bytes([[4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+      parts.push(head, path, data);
+      list.push(entry, path);
+      offset += head.length + path.length + data.length;
+      listSize += entry.length + path.length;
+    }
+    const end = bytes([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]]);
+    save(files[0].name.replace(/\.\w+$/, ".zip"), [...parts, ...list, end], "application/zip");
   };
   const copy = () => {
     navigator.clipboard.writeText(file.src).then(() => {
@@ -85,10 +156,16 @@ export const ComponentCode = () => {
   return (
     <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
-        {files.length > 1 ? (
-          <div className="flex gap-1 mr-auto">
+        {files.length > 4 ? (
+          <select value={index} onChange={(event) => pick(Number(event.target.value))} aria-label="File" className="mr-auto rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm font-mono text-zinc-900 dark:text-zinc-100">
             {files.map((f, i) => (
-              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+              <option key={f.name} value={i}>{f.name}</option>
+            ))}
+          </select>
+        ) : files.length > 1 ? (
+          <div className="flex flex-wrap gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => pick(i)} aria-pressed={i === index} className={"rounded-md px-2.5 py-1 text-sm font-mono cursor-pointer " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
             ))}
           </div>
         ) : (
@@ -97,6 +174,9 @@ export const ComponentCode = () => {
         <span className="text-xs text-zinc-500">{lines} lines</span>
         <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
         <button type="button" className={button} onClick={download}>Download</button>
+        {files.length > 1 ? (
+          <button type="button" className={button} onClick={downloadAll}>{"Download all " + files.length}</button>
+        ) : null}
         <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
       </div>
       {open ? (
