@@ -55,5 +55,8 @@ export const OWN_TRACKS_FOLDER = "remotion-tracks/";
 /** A track someone added from their computer. */
 export interface OwnTrack {
   name: string;
+  /** Where it is in the app's file storage. */
+  pathname: string;
+  /** A link that plays it for a day. */
   url: string;
 }

@@ -13,18 +13,27 @@ import {
 const TRACKS_API = "/api/remotion/tracks";
 const OWN = "own:";
 
-const addTrack = async (file: File): Promise<OwnTrack> => {
-  const { url } = await upload(
+const loadTracks = async (): Promise<OwnTrack[]> => {
+  const response = await fetch(TRACKS_API, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error("Could not load your tracks");
+  }
+  return ((await response.json()) as { tracks: OwnTrack[] }).tracks;
+};
+
+/** Stores a file and answers where it went. */
+const addTrack = async (file: File): Promise<string> => {
+  const { pathname } = await upload(
     `${OWN_TRACKS_FOLDER}${crypto.randomUUID()}/${file.name}`,
     file,
     {
-      access: "public",
+      access: "private",
       contentType: file.type || "audio/mpeg",
       handleUploadUrl: TRACKS_API,
       multipart: true,
     }
   );
-  return { name: file.name, url };
+  return pathname;
 };
 
 export function AudioPicker({
@@ -40,16 +49,10 @@ export function AudioPicker({
 
   useEffect(() => {
     let live = true;
-    fetch(TRACKS_API, { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error("Could not load your tracks");
-        }
-        return (await response.json()) as { tracks: OwnTrack[] };
-      })
-      .then((body) => {
+    loadTracks()
+      .then((loaded) => {
         if (live) {
-          setTracks(body.tracks);
+          setTracks(loaded);
         }
       })
       .catch((error: Error) => {
@@ -80,9 +83,13 @@ export function AudioPicker({
     try {
       for (const file of files) {
         setStatus(`Adding ${file.name}…`);
-        const track = await addTrack(file);
-        setTracks((current) => [track, ...current]);
-        onChange({ ...value, file: track.url });
+        const pathname = await addTrack(file);
+        const loaded = await loadTracks();
+        setTracks(loaded);
+        const added = loaded.find((track) => track.pathname === pathname);
+        if (added) {
+          onChange({ ...value, file: added.url });
+        }
       }
       setStatus("");
     } catch (error) {
@@ -111,8 +118,8 @@ export function AudioPicker({
           </optgroup>
           {tracks.length > 0 ? (
             <optgroup label="Your tracks">
-              {tracks.map(({ name, url }) => (
-                <option key={url} value={`${OWN}${url}`}>
+              {tracks.map(({ name, pathname, url }) => (
+                <option key={pathname} value={`${OWN}${url}`}>
                   {name}
                 </option>
               ))}

@@ -16,7 +16,7 @@ export const AudienceMusic: FC<{ audio?: AudioChoice }> = ({
   audio = DEFAULT_AUDIO,
 }) => {
   const { durationInFrames } = useVideoConfig();
-  const own = audio.file.startsWith("https://");
+  const own = /^https?:\/\//.test(audio.file);
   const track: Track = own ? { gain: OWN_TRACK_GAIN } : TRACKS[audio.track];
   const src = own ? audio.file : track.file && staticFile(track.file);
   if (!src) {
