@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Printer } from "lucide-react";
+import { ArrowLeft, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
@@ -16,10 +16,9 @@ import type { BoardItem } from "../../types";
 import { layersFor } from "../brandGuide/guidePages";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
-import { firstCopies, PrintOrderPanel } from "./print/PrintOrderPanel";
-import { PrintPicture } from "./print/PrintViews";
+import { PrintOrderPanel } from "./print/PrintOrderPanel";
+import { PrintPicture, useFromPrice } from "./print/PrintViews";
 import { mockupKindFor } from "./print/printMockup";
-import { homeCountry, priceOf } from "./print/printWords";
 import { usePictureMockup } from "./print/usePrintMockup";
 import "./PrintSheet.css";
 
@@ -75,6 +74,45 @@ const frontPicture = (side: BoardItem, items: readonly BoardItem[]) => () => {
   );
 };
 
+/** One product, as Canva shows it: the mockup, with its lowest price on it. */
+function SheetCard({
+  active,
+  file,
+  kitId,
+  onPick,
+  picture,
+  pictureKey,
+  product,
+}: {
+  active: boolean;
+  file: PrintFile | undefined;
+  kitId: string;
+  onPick: () => void;
+  picture: (() => Promise<Blob>) | null;
+  pictureKey: string | null;
+  product: PrintProduct;
+}) {
+  const kind = mockupKindFor(product, file);
+  const mockup = usePictureMockup(pictureKey, picture, kind);
+  const from = useFromPrice(kitId, product, kind);
+  return (
+    <button
+      aria-pressed={active}
+      className="print-sheet__card"
+      onClick={onPick}
+      type="button"
+    >
+      <span className="print-tile__media">
+        <PrintPicture alt={`${product.label}, mockup`} shown={mockup} />
+        {from ? (
+          <span className="print-tile__from">From {from.price}</span>
+        ) : null}
+      </span>
+      <span className="print-sheet__card-name">{product.label}</span>
+    </button>
+  );
+}
+
 export function PrintSheet({
   beforePrint,
   boardId,
@@ -96,9 +134,10 @@ export function PrintSheet({
     products.data ?? [],
     mine.map(({ file }) => file)
   );
-  const [cheapest] = offered;
+  const [chosenId, setChosenId] = useState("");
+  const chosen = offered.find((p) => p.id === chosenId) ?? offered[0];
   const [front] = sides;
-  const kind = cheapest ? mockupKindFor(cheapest, mine[0]?.file) : "poster";
+  const kind = chosen ? mockupKindFor(chosen, mine[0]?.file) : "poster";
   // Keyed on the design as it is, so a change draws a new mockup.
   const [drawnDesign, setDrawnDesign] = useState("");
   useEffect(() => {
@@ -113,28 +152,6 @@ export function PrintSheet({
       live = false;
     };
   }, [front, items, open]);
-  const mockup = usePictureMockup(
-    open && front && drawnDesign
-      ? `${boardId}:${front.id}:${drawnDesign}`
-      : null,
-    front ? frontPicture(front, items) : null,
-    kind
-  );
-  const from = useSWR(
-    open && cheapest
-      ? ["print-from", kitId, cheapest.id, firstCopies(kind)]
-      : null,
-    async () => {
-      const quotes = await printOrdersApi.quote(kitId, {
-        copies: firstCopies(kind),
-        countryCode: homeCountry(),
-        productId: cheapest?.id ?? "",
-      });
-      const totals = quotes.flatMap((q) => (q.total ? [q.total] : []));
-      return totals.sort((a, b) => Number(a.amount) - Number(b.amount))[0];
-    }
-  );
-
   // Nothing to print: the studio has set up no product for this design.
   if (!(mine.length && offered.length)) {
     return null;
@@ -218,33 +235,48 @@ export function PrintSheet({
         Print
       </button>
       <Dialog onOpenChange={(next) => !next && close()} open={open}>
-        <DialogContent layout="form" size="lg">
+        <DialogContent layout="sheet" size="md">
           {step === "look" ? (
             <div className="print-sheet">
-              <DialogTitle>Print</DialogTitle>
-              <span className="print-sheet__media">
-                <PrintPicture alt="Your design, printed" shown={mockup} wide />
-                {from.data ? (
-                  <span className="print-tile__from">
-                    From {priceOf(from.data)}
-                  </span>
-                ) : null}
-              </span>
-              <p className="print-sheet__name">{cheapest?.label}</p>
+              <DialogTitle className="sr-only">Print</DialogTitle>
+              <div className="print-sheet__cards">
+                {offered.map((product) => (
+                  <SheetCard
+                    active={product.id === chosen?.id}
+                    file={mine[0]?.file}
+                    key={product.id}
+                    kitId={kitId}
+                    onPick={() => setChosenId(product.id)}
+                    picture={front ? frontPicture(front, items) : null}
+                    pictureKey={
+                      front && drawnDesign
+                        ? `${boardId}:${front.id}:${drawnDesign}`
+                        : null
+                    }
+                    product={product}
+                  />
+                ))}
+              </div>
               <div className="print-sheet__actions">
                 <Button
                   disabled={busy !== null}
-                  onClick={() => void download()}
-                  variant="outline"
+                  fullWidth
+                  onClick={() => void print()}
+                  size="lg"
+                  variant="default"
                 >
-                  <Download />
-                  {busy === "download" ? "Making the PDF…" : "Download PDF"}
-                </Button>
-                <Button disabled={busy !== null} onClick={() => void print()}>
-                  <Printer />
                   {busy === "print"
                     ? "Getting it ready…"
-                    : `Print with ${printerLabel(cheapest?.service ?? "prodigi")}`}
+                    : `Print with ${printerLabel(chosen?.service ?? "prodigi")}`}
+                </Button>
+                <Button
+                  disabled={busy !== null}
+                  fullWidth
+                  onClick={() => void download()}
+                  size="lg"
+                  variant="outline"
+                >
+                  {busy === "download" ? "Making the PDF…" : "Download"}
                 </Button>
               </div>
             </div>
@@ -261,8 +293,8 @@ export function PrintSheet({
                 </Button>
                 <DialogTitle>Order prints</DialogTitle>
               </div>
-              {cheapest ? (
-                <PrintOrderPanel kind={kind} kitId={kitId} product={cheapest} />
+              {chosen ? (
+                <PrintOrderPanel kind={kind} kitId={kitId} product={chosen} />
               ) : null}
             </div>
           )}

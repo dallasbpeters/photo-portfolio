@@ -63,21 +63,35 @@ export const mainFileOf = (
   return files.find((f) => f.id === front?.fileId);
 };
 
-/** A product's mockup, from its print file. */
+/** The file a product prints on its back, when it has one. */
+const backFileOf = (
+  product: PrintProduct,
+  files: readonly PrintFile[]
+): PrintFile | undefined => {
+  const back = product.assets.find((a) => a.printArea === "back");
+  return back ? files.find((f) => f.id === back.fileId) : undefined;
+};
+
+/** A product's mockup, from its print files. */
 export const useProductMockup = (
   product: PrintProduct | undefined,
   files: readonly PrintFile[]
 ): MockupState & { kind: PrintMockupKind } => {
   const file = product ? mainFileOf(product, files) : undefined;
+  const back = product ? backFileOf(product, files) : undefined;
   const kind = product ? mockupKindFor(product, file) : "poster";
+  const key = file
+    ? `${file.url}|${file.updatedAt}|${back ? `${back.url}|${back.updatedAt}` : ""}`
+    : null;
   const shown = useBlobUrl(
-    file ? `${file.url}|${file.updatedAt}|${kind}` : null,
-    file
+    key ? `${key}|${kind}` : null,
+    file && key
       ? () =>
           printMockupOf(
-            `${file.url}|${file.updatedAt}`,
+            key,
             () => printPictureOf(file),
-            kind
+            kind,
+            back ? () => printPictureOf(back) : null
           )
       : null
   );

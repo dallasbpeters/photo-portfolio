@@ -56,7 +56,7 @@ export function PrintPicture({
 }
 
 /** The lowest price for the usual number of copies, sent home. */
-const useFromPrice = (
+export const useFromPrice = (
   kitId: string,
   product: PrintProduct,
   kind: PrintMockupKind
@@ -91,7 +91,7 @@ function ProductTile({
 }) {
   const mockup = useProductMockup(product, files);
   const from = useFromPrice(kitId, product, mockup.kind);
-  const size = sizeOf(mainFileOf(product, files));
+  const main = mainFileOf(product, files);
   return (
     <li className="print-tile">
       <span className="print-tile__media">
@@ -100,21 +100,29 @@ function ProductTile({
           <span className="print-tile__from">From {from.price}</span>
         ) : null}
       </span>
-      <span className="print-tile__text">
-        <span className="print-tile__name">{product.label}</span>
-        <span className="client-portal__note">
-          {[size, from ? `${from.copies} copies` : ""]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
-      </span>
+      <span className="print-tile__name">{product.label}</span>
       <Button
+        fullWidth
         nativeButton={false}
         render={<Link href={{ query: { item: product.id } }} scroll={false} />}
+        size="lg"
         variant="default"
       >
         Print
       </Button>
+      {main ? (
+        <Button
+          fullWidth
+          nativeButton={false}
+          render={
+            <a download href={main.url} rel="noreferrer" target="_blank" />
+          }
+          size="lg"
+          variant="outline"
+        >
+          Download
+        </Button>
+      ) : null}
     </li>
   );
 }

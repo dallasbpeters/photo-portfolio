@@ -101,14 +101,14 @@
   place-items: center;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: var(--muted);
-  border-radius: var(--radius-lg);
+  background: var(--color-neutral-200);
+  border-radius: var(--radius-xl);
 }
 
 .print-picture__img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   animation: print-picture-in 300ms ease-out;
 }
 
@@ -168,14 +168,9 @@
   font-size: var(--text-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--background);
-  background: color-mix(in oklch, var(--foreground) 80%, transparent);
-  border-radius: var(--radius-md);
-}
-
-.print-tile__text {
-  display: grid;
-  gap: calc(var(--spacing) * 1);
+  color: var(--color-white);
+  background: color-mix(in oklch, var(--color-neutral-800) 85%, transparent);
+  border-radius: 999px;
 }
 
 .print-tile__name {

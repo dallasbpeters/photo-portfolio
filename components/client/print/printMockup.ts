@@ -1,15 +1,12 @@
-import {
-  MOCKUP_DEFAULTS,
-  type MockupKind,
-  type MockupSettings,
-  withKind,
-} from "../../../boards/studio/mockup/settings";
+import { renderTemplate } from "../../../boards/canvas/mockupTemplate";
+import type { MockupKind } from "../../../boards/studio/mockup/settings";
 import type { PrintFile, PrintProduct } from "../../../config/printers";
 
 /**
- * The print product shown as the real thing: the design on a 3D business
- * card, letterhead, card, poster or framed print, drawn by the Mockup
- * Studio's stage (boards/studio/mockup) on a canvas nobody sees.
+ * The print product shown as the real thing: the design baked into a
+ * photographed mockup (public/mockups/print-*, made from the Envato PSDs in
+ * templates/ by scripts/bake-mockup.py) — a stack of business cards, a sheet
+ * of letterhead, a card front and back, a hanging poster.
  */
 
 export type PrintMockupKind = Extract<
@@ -44,67 +41,110 @@ export const mockupKindFor = (
   return long <= 8.5 ? "card" : "poster";
 };
 
-/** How each object sits: cards and paper flat on the table, prints up. */
-const POSES: Record<PrintMockupKind, Partial<MockupSettings>> = {
-  card: { lift: 0.04, rotX: 18, rotY: 0, rotZ: -10 },
-  cards: { lift: 0.04, rotX: 22, rotY: 0, rotZ: -8 },
-  framed: { lift: 0.35, rotX: 4, rotY: -18, rotZ: 0 },
-  letterhead: { lift: 0.04, rotX: 24, rotY: 0, rotZ: -6 },
-  poster: { lift: 0.35, rotX: 4, rotY: -18, rotZ: 0 },
+/** Which baked photograph shows each kind. */
+const TEMPLATES: Record<PrintMockupKind, string> = {
+  card: "/mockups/print-card",
+  cards: "/mockups/print-cards",
+  framed: "/mockups/print-poster",
+  letterhead: "/mockups/print-letterhead",
+  poster: "/mockups/print-poster",
 };
 
-export const settingsFor = (kind: PrintMockupKind): MockupSettings => ({
-  ...withKind(MOCKUP_DEFAULTS, kind),
-  ...POSES[kind],
-  surface: kind === "cards" || kind === "card" ? "linen" : "paper",
-});
+/** Width of a mockup picture; the photograph sets the height (3:2). */
+export const MOCKUP_WIDTH = 1200;
 
-/** Width and height of a mockup picture: 4:3, like the product tiles. */
-export const MOCKUP_SIZE = { height: 900, width: 1200 } as const;
-
-type Stage = import("../../../boards/studio/mockup/mockupScene").MockupStage;
-
-let stage: Promise<Stage> | null = null;
-/** One drawing at a time: the stage holds one picture. */
-let queue: Promise<unknown> = Promise.resolve();
 const made = new Map<string, Promise<Blob>>();
 
-const stageNow = (): Promise<Stage> => {
-  stage ??= import("../../../boards/studio/mockup/mockupScene").then(
-    ({ MockupStage }) => new MockupStage(document.createElement("canvas"))
-  );
-  return stage;
-};
+const imageOf = (src: string): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Could not read the design"));
+    image.src = src;
+  });
 
-const draw = async (picture: Blob, kind: PrintMockupKind): Promise<Blob> => {
-  const s = await stageNow();
+/**
+ * The picture as an image, turned a quarter when it lies the other way from
+ * the object in the photograph: a portrait business card on a landscape
+ * stack reads sideways rather than shrunk inside a band of color.
+ */
+const uprightFor = async (
+  picture: Blob,
+  landscape: boolean
+): Promise<HTMLImageElement> => {
   const url = URL.createObjectURL(picture);
   try {
-    await s.setPicture(url);
-    s.apply(settingsFor(kind));
-    return await s.snapshot(MOCKUP_SIZE.width, MOCKUP_SIZE.height);
+    const image = await imageOf(url);
+    const wide = image.naturalWidth >= image.naturalHeight;
+    if (wide === landscape) {
+      return image;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalHeight;
+    canvas.height = image.naturalWidth;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("This browser cannot draw the mockup.");
+    }
+    ctx.translate(canvas.width, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(image, 0, 0);
+    return await imageOf(canvas.toDataURL("image/png"));
   } finally {
-    await s.setPicture(null);
     URL.revokeObjectURL(url);
   }
 };
 
+const draw = async (
+  kind: PrintMockupKind,
+  front: Blob,
+  back: Blob | null
+): Promise<Blob> => {
+  const base = TEMPLATES[kind];
+  const res = await fetch(`${base}/template.json`);
+  if (!res.ok) {
+    throw new Error(`Mockup template missing: ${base}`);
+  }
+  const { coverAspect } = (await res.json()) as { coverAspect: number };
+  const landscape = coverAspect >= 1;
+  const cover = await uprightFor(front, landscape);
+  // With no back of its own, the back shows the front again: two stacks of
+  // the same card, not one card and a blank.
+  const other = back ? await uprightFor(back, landscape) : cover;
+  const canvas = await renderTemplate(base, cover, {
+    back: { image: other, window: [0, 0, 1, 1] },
+    outputWidth: MOCKUP_WIDTH,
+    spine: "#ffffff",
+  });
+  return await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (blob) =>
+        blob ? resolve(blob) : reject(new Error("Could not save the mockup")),
+      "image/jpeg",
+      0.9
+    )
+  );
+};
+
 /**
- * The mockup of a picture as `kind`, as a PNG. `key` names the picture, so
- * the same design is drawn once however many tiles show it.
+ * The mockup of a design as `kind`, as a JPEG. `key` names the design, so the
+ * same design is drawn once however many tiles show it. `back` is the other
+ * side, for the objects that show both.
  */
 export const printMockupOf = (
   key: string,
   picture: () => Promise<Blob>,
-  kind: PrintMockupKind
+  kind: PrintMockupKind,
+  back?: (() => Promise<Blob>) | null
 ): Promise<Blob> => {
   const id = `${key}|${kind}`;
   const known = made.get(id);
   if (known) {
     return known;
   }
-  const next = queue.then(async () => draw(await picture(), kind));
-  queue = next.catch(() => undefined);
+  const next = Promise.all([picture(), back ? back() : null]).then(
+    ([front, other]) => draw(kind, front, other)
+  );
   made.set(id, next);
   next.catch(() => made.delete(id));
   return next;
