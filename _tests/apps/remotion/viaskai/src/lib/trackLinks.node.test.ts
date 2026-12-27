@@ -31,7 +31,13 @@ it("refuses a link changed to another file or a later date", () => {
   }
 });
 
-it("refuses anything outside the tracks folder", () => {
+it("opens a finished video too", () => {
+  const video = "renders/some-id/MainFilm16x9.mp4";
+  const download = trackLink("https://studio.example", video, SECRET, NOW);
+  expect(trackFromLink(download, SECRET, NOW)).toBe(video);
+});
+
+it("refuses anything outside the tracks and videos", () => {
   const other = trackLink("https://studio.example", "snapshot-cache/a.json", SECRET, NOW);
   expect(trackFromLink(other, SECRET, NOW)).toBeNull();
 });
