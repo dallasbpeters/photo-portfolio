@@ -38,6 +38,7 @@ import { type CollectionItemRow, rowToItemDto } from "./collections.js";
 import type { getSql } from "./db.js";
 import { copiesOf, deleteCopy, saveCopy } from "./deckCopies.js";
 import { sanitizeText } from "./httpUrl.js";
+import { airtableAction, isAirtableAction } from "./kitAirtable.js";
 import {
   addLogoComment,
   listLogoSelection,
@@ -697,6 +698,13 @@ export const clientBrandRequest = async (
   try {
     // Print files and orders (printOrders.ts).
     const body = req.method === "POST" ? parseJsonBody(req.body) : null;
+    // A brand's Airtable table (kitAirtable.ts).
+    if (body && isAirtableAction(body)) {
+      const db = getDb();
+      return await airtableAction(sqlOf, user, body, (kitId) =>
+        mayOpen(db, user, kitId)
+      );
+    }
     if (body && isPrintAction(body)) {
       const db = getDb();
       return await printAction(
