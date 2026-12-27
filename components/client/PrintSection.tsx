@@ -41,7 +41,7 @@ const sizeOf = (file: PrintFile): string => {
   return `${mm(file.widthIn)} × ${mm(file.heightIn)} mm (${file.widthIn.toFixed(2)} × ${file.heightIn.toFixed(2)} in)`;
 };
 
-const priceOf = (money: Money | null): string => {
+export const priceOf = (money: Money | null): string => {
   if (!money) {
     return "No price";
   }
@@ -93,7 +93,7 @@ const COUNTRY_OPTIONS = COUNTRIES.map((code) => ({
 }));
 
 /** The visitor's own country, when the browser says it and we ship there. */
-const homeCountry = (): string => {
+export const homeCountry = (): string => {
   const region =
     typeof navigator === "undefined"
       ? ""
@@ -492,7 +492,7 @@ function ProductSetup({
 }
 
 /** The client's side: choose, get Prodigi's price, pay on Stripe. */
-function OrderPrints({
+export function OrderPrints({
   files,
   kitId,
   products,

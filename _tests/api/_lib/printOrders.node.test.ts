@@ -150,9 +150,8 @@ describe("print actions", () => {
     expect(queries).toHaveLength(0);
   });
 
-  it("lets only the studio save print files and products", async () => {
+  it("lets only the studio save products and send held orders", async () => {
     for (const action of [
-      "portal.printFileSave",
       "portal.printProductSave",
       "portal.printOrderRelease",
     ]) {
@@ -167,10 +166,50 @@ describe("print actions", () => {
       action: "portal.printFileSave",
       name: "card.pdf",
       source: "board:frame",
-      url: "https://blob.example/card.pdf",
+      url: `https://x.public.blob.vercel-storage.com/print-files/${KIT}/card.pdf`,
     });
     expect(saved.status).toBe(200);
     expect(queries[0]?.text).toContain("INSERT INTO print_files");
+  });
+
+  it("keeps only a print file in the kit's own Blob folder", async () => {
+    for (const url of [
+      "https://blob.example/card.pdf",
+      "https://x.public.blob.vercel-storage.com/print-files/other-kit/card.pdf",
+    ]) {
+      const { queries, sql } = fakeSql();
+      // biome-ignore lint/performance/noAwaitInLoops: one address at a time, each with its own database
+      const refused = await act(sql, admin, {
+        action: "portal.printFileSave",
+        name: "card.pdf",
+        source: "board:frame",
+        url,
+      });
+      expect(refused.status).toBe(400);
+      expect(queries).toHaveLength(0);
+    }
+  });
+
+  it("lets a client keep a print file only for a board they edit", async () => {
+    const BOARD = "44444444-5555-6666-7777-888888888888";
+    const file = {
+      action: "portal.printFileSave",
+      name: "card.pdf",
+      source: `${BOARD}:frame-1`,
+      url: `https://x.public.blob.vercel-storage.com/print-files/${KIT}/card-x.pdf`,
+    };
+    const viewer = fakeSql([[{ role: "viewer" }]]);
+    expect((await act(viewer.sql, client, file)).status).toBe(403);
+    expect(viewer.queries).toHaveLength(1);
+    const stationery = fakeSql();
+    expect(
+      (await act(stationery.sql, client, { ...file, source: "stationery:s1" }))
+        .status
+    ).toBe(403);
+    expect(stationery.queries).toHaveLength(0);
+    const editor = fakeSql([[{ role: "editor" }]]);
+    expect((await act(editor.sql, client, file)).status).toBe(200);
+    expect(editor.queries[1]?.text).toContain("INSERT INTO print_files");
   });
 
   it("charges the client Prodigi's own price on Stripe", async () => {

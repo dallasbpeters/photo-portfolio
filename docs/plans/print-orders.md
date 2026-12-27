@@ -69,3 +69,25 @@ no longer used.)
 - Gelato, or another printer: `service` is kept on products and orders.
 - Refunds for a held order the studio cancels: done in Stripe by hand.
 - Prodigi's status callback (webhook). The list checks status instead.
+
+## Print from the design screen (the site is the truth)
+
+- The design screen's top bar has a **Print** button when a studio product
+  prints one of the design's files (`components/client/PrintSheet.tsx`).
+- The sheet shows the card's sides, the lowest price ("From £X": one copy,
+  the client's country, the cheapest shipping), **Download PDF** and
+  **Print with Prodigi**. Print opens the order form (`OrderPrints`).
+- Before either, the design is saved, and each side's print file is made
+  again if the design changed since it was made. A file's `design` is a
+  fingerprint (`boards/creative/printDesign.ts`); both the client area and
+  the Mac sync use it, and both make the PDF with
+  `boards/creative/printFile.ts`.
+- A client may keep a print file only for a canvas design on a board they
+  edit, and only at their kit's `print-files/<kitId>/` Blob folder
+  (`saveFile` in `api/_lib/printOrders.ts`).
+- The print server takes clients' prints too. Their sheets load only this
+  site, Blob storage and font and picture hosts (`mayLoad` in
+  `api/_lib/printSheet.ts`); everything else is blocked.
+- The Mac kit sync sends only its own changes up. When the file online
+  already has the design's fingerprint, the sync downloads it to the
+  Deliverables folder and does not print it again.

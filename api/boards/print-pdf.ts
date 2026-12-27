@@ -1,6 +1,6 @@
 import { del, put } from "@vercel/blob";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getBearerUser } from "../_lib/auth.js";
+import { getSessionUser } from "../_lib/auth.js";
 import { handleCors } from "../_lib/cors.js";
 import { allowedPageOrigin } from "../_lib/pageOrigin.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
@@ -11,7 +11,10 @@ import { renderSheetPdf, sheetSpecFrom } from "../_lib/printSheet.js";
  * HTML and its size, and gets back the PDF a print shop takes, with the trim
  * and bleed marked in it. See printSheet.ts.
  *
- * Admin only: it drives a browser over HTML the caller wrote.
+ * It drives a browser over HTML the caller wrote. The admin's prints load
+ * what they like; a client's (a member, printing their own design from the
+ * client area) load only this site, Blob storage and the font and picture
+ * hosts in printSheet.ts's OPEN_HOSTS.
  *
  * A sheet or PDF past Vercel's 4.5 MB limit goes through Blob storage: the
  * HTML arrives as the address of an uploaded copy, and the PDF goes back as
@@ -71,9 +74,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (!getBearerUser(req.headers.authorization)) {
+  const session = getSessionUser(req.headers.authorization);
+  if (!session) {
     return res.status(401).json({ error: "Unauthorized" });
   }
+  const lockNetwork = session.role !== "admin";
   const body = parseJsonBody(req.body);
   if (body.done !== undefined) {
     // The browser has its PDF: the copy left in Blob goes.
@@ -97,7 +102,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .json({ error: "The design didn't arrive, or is too large to print" });
   }
   try {
-    const pdf = await renderSheetPdf(html, origin, spec);
+    const pdf = await renderSheetPdf(html, origin, spec, { lockNetwork });
     if (pdf.byteLength > MAX_INLINE_PDF) {
       const stored = await put("print-jobs/print.pdf", Buffer.from(pdf), {
         access: "public",

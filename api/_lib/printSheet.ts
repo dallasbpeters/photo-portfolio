@@ -88,11 +88,55 @@ export const setPrintBoxes = async (
  * services that only serve a site's own pages, Adobe Fonts among them,
  * serve this one too.
  */
+/**
+ * Where a client's print may load from: this site, Blob storage and the font
+ * and picture hosts a design uses. Nothing else, so a sheet a client wrote
+ * cannot make the server's browser reach anything private.
+ */
+const OPEN_HOSTS = [
+  ".public.blob.vercel-storage.com",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com",
+  "use.typekit.net",
+  "p.typekit.net",
+  "cdn.sanity.io",
+  "images.unsplash.com",
+];
+
+export const mayLoad = (address: string, origin: string): boolean => {
+  if (address.startsWith("data:") || address.startsWith("blob:")) {
+    return true;
+  }
+  try {
+    const url = new URL(address);
+    if (url.origin === origin) {
+      return true;
+    }
+    return (
+      url.protocol === "https:" &&
+      OPEN_HOSTS.some((host) =>
+        host.startsWith(".")
+          ? url.hostname.endsWith(host)
+          : url.hostname === host
+      )
+    );
+  } catch {
+    return false;
+  }
+};
+
+export interface SheetOptions {
+  /** A client's print: only the hosts in OPEN_HOSTS load. */
+  lockNetwork?: boolean;
+}
+
 export const renderSheetPdf = (
   html: string,
   origin: string,
-  spec: SheetSpec
-): Promise<Uint8Array> => oneAtATime(() => printSheet(html, origin, spec));
+  spec: SheetSpec,
+  options: SheetOptions = {}
+): Promise<Uint8Array> =>
+  oneAtATime(() => printSheet(html, origin, spec, options));
 
 /**
  * One instance answers several requests at once, and each Chromium needs
@@ -132,7 +176,8 @@ const dropBrowser = async () => {
 const printSheet = async (
   html: string,
   origin: string,
-  spec: SheetSpec
+  spec: SheetSpec,
+  { lockNetwork = false }: SheetOptions
 ): Promise<Uint8Array> => {
   const sheet = sheetSize(spec);
   const browser = await printBrowser();
@@ -143,6 +188,14 @@ const printSheet = async (
     },
   });
   try {
+    if (lockNetwork) {
+      // The sheet itself is answered by the page route below, which wins.
+      await context.route("**/*", (route) =>
+        mayLoad(route.request().url(), origin)
+          ? route.continue()
+          : route.abort("blockedbyclient")
+      );
+    }
     const page = await context.newPage();
     const address = `${origin}/__print-sheet`;
     await page.route(address, (route) =>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { FixedBrand } from "../../boards/brand/ActiveBrand";
@@ -15,6 +15,7 @@ import { Button } from "../ui/button";
 import { ButtonGroup } from "../ui/button-group";
 import "../../boards/components/ComponentEditorHost.css";
 import "./FrameDesignScreen.css";
+import { PrintSheet } from "./PrintSheet";
 
 /**
  * A deliverable's design, edited where it is listed: the canvas's frame
@@ -217,6 +218,16 @@ function Screen({
 
   const open = frameToOpen(items, picked ?? frameId, kind);
   const sides = cardSidesOf(items, open);
+  // A card prints both sides; any other design, its one frame. Kept while
+  // the design is unchanged, so the print sheet draws its mockup once.
+  const printSides = useMemo(() => {
+    const both = cardSidesOf(items, open);
+    if (both.length) {
+      return both;
+    }
+    const one = items.find((item) => item.id === open);
+    return one ? [one] : [];
+  }, [items, open]);
   // The design's frame was deleted from its canvas, and no other frame
   // there is its shape: said, never swapped for another design.
   const lost = Boolean(board) && !open;
@@ -242,6 +253,20 @@ function Screen({
     <FixedBrand kit={kit}>
       <div className="component-screen" data-surface="board">
         <CreativeEditor
+          actions={
+            <PrintSheet
+              beforePrint={() => {
+                if (timer.current) {
+                  clearTimeout(timer.current);
+                }
+                return save();
+              }}
+              boardId={boardId}
+              items={items}
+              kitId={kit.id}
+              sides={printSides}
+            />
+          }
           frameId={open}
           items={items}
           key={open}

@@ -46,6 +46,8 @@ import "./CreativeEditor.css";
  */
 
 export interface CreativeEditorProps {
+  /** More buttons for the top bar, before Export (FrameDesignScreen's Print). */
+  actions?: ReactNode;
   /**
    * The copy this editor opens for editing, as a component's own screen
    * (ComponentEditorHost): it opens the copy at once and closes when the
@@ -141,6 +143,7 @@ export function CreativeEditor({
   onDesignPage,
   ownsItems = false,
   sides,
+  actions,
 }: CreativeEditorProps) {
   const selection = useLayerSelection();
   // Each side at most a quarter of the window, so a laptop keeps the artboard.
@@ -355,6 +358,7 @@ export function CreativeEditor({
           >
             <CommandIcon size={15} />
           </button>
+          {actions}
           <ExportMenu
             frame={frame}
             items={items}

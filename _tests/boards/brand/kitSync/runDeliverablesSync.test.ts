@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   deliverables: [] as { boardId: string; itemId: string; label: string }[],
   frameBody: "Front",
   imported: [] as (string | undefined)[],
+  online: [] as { design: string; source: string; url: string }[],
   printed: 0,
   published: [] as string[],
   publishFails: false,
@@ -63,6 +64,7 @@ vi.mock("../../../../boards/creative/exportPrint", () => ({
   },
 }));
 vi.mock("../../../../services/printOrdersApi", () => ({
+  printOrdersApi: { files: () => Promise.resolve(state.online) },
   publishPrintFile: (_kitId: string, file: { name: string }) => {
     if (state.publishFails) {
       return Promise.reject(new Error("offline"));
@@ -78,6 +80,9 @@ vi.mock("../../../../services/clientBrandsApi", () => ({
 
 const { runDeliverablesSync } = await import(
   "../../../../boards/brand/kitSync/runDeliverablesSync"
+);
+const { printDesignOf } = await import(
+  "../../../../boards/creative/printDesign"
 );
 
 const kit = { id: "k1", name: "Acme" } as BrandKit;
@@ -108,6 +113,7 @@ beforeEach(() => {
   state.frameBody = "Front";
   state.printed = 0;
   state.imported = [];
+  state.online = [];
   state.published = [];
   state.publishFails = false;
 });
@@ -317,4 +323,39 @@ it("never writes over a PDF the client dropped in the folder", async () => {
   expect(uniqueName("Card-Front", "pdf", "b:one", "abcdef123456", record)).toBe(
     "Card-Front-abcdef12.pdf"
   );
+});
+
+it("brings a client's print file down instead of printing it again", async () => {
+  state.deliverables = [
+    { boardId: "cards", itemId: "f1", label: "Business card" },
+  ];
+  const frame = { body: "Front", id: "f1", kind: "frame" } as BoardItem;
+  state.online = [
+    {
+      design: await printDesignOf(frame, [frame]),
+      source: "cards:f1",
+      url: "https://blob.example/print-files/k1/card.pdf",
+    },
+  ];
+  const fetched: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string) => {
+      fetched.push(url);
+      return Promise.resolve(new Response("%PDF from the client area"));
+    })
+  );
+  try {
+    const sync = livingFolder();
+    const lines = await runDeliverablesSync(sync, kit);
+    // The site is the truth: its file is written to the Mac as it is.
+    expect(fetched).toEqual(["https://blob.example/print-files/k1/card.pdf"]);
+    expect(state.printed).toBe(0);
+    expect(state.published).toEqual([]);
+    expect(lines.join("\n")).toContain("down from the site");
+    await runDeliverablesSync(sync, kit);
+    expect(fetched).toHaveLength(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

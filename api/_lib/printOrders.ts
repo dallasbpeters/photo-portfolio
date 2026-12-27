@@ -3,6 +3,7 @@ import {
   type PrintOrder,
   type PrintProduct,
 } from "../../config/printers.js";
+import { boardRoleFor } from "./boardAccess.js";
 import type { Answer } from "./clientPortal.js";
 import {
   productQuotes,
@@ -34,7 +35,8 @@ import { orderStage, PrinterError, product, studioKey } from "./prodigi.js";
  * card (printCheckout.ts); the studio's Prodigi account prints it.
  *
  *   portal.printFiles          the kit's print files
- *   portal.printFileSave       the studio saves one (admin only)
+ *   portal.printFileSave       the studio (the Mac sync) saves one, or a
+ *                              client, for a design on a board they edit
  *   portal.printProducts       what the client can order
  *   portal.printProductLookup  { sku } Prodigi's product (admin only)
  *   portal.printProductSave    { id?, label, sku, attributes, assets } (admin)
@@ -49,6 +51,41 @@ import { orderStage, PrinterError, product, studioKey } from "./prodigi.js";
  */
 
 const SOURCE = /^[\w:-]{1,120}$/;
+/** A canvas design's source: "<boardId>:<frameId>". */
+const FRAME_SOURCE =
+  /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):[\w-]{1,80}$/i;
+
+/** A file in this kit's print-files folder in Blob storage, and nowhere else. */
+const isKitPrintFile = (url: string, kitId: string): boolean => {
+  try {
+    const u = new URL(url);
+    return (
+      u.protocol === "https:" &&
+      u.hostname.endsWith(".public.blob.vercel-storage.com") &&
+      u.pathname.startsWith(`/print-files/${kitId}/`)
+    );
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Who may keep a print file. The studio (the Mac sync); and a client, for a
+ * canvas design on a board they may edit, printed from the client area.
+ */
+const mayKeep = async (
+  sql: Sql,
+  user: Session,
+  source: string
+): Promise<boolean> => {
+  if (user.role === "admin") {
+    return true;
+  }
+  const boardId = FRAME_SOURCE.exec(source)?.[1];
+  return boardId
+    ? (await boardRoleFor(sql, user.userId, boardId)) === "editor"
+    : false;
+};
 /** How many open orders are checked with the printer on one listing. */
 const CHECK_AT_ONCE = 5;
 const MAX_PRODUCTS = 40;
@@ -60,14 +97,18 @@ const finite = (value: unknown): number | null =>
 
 const saveFile = async (
   sql: Sql,
+  user: Session,
   kitId: string,
   body: Record<string, unknown>
 ): Promise<Answer> => {
   const source = text(body.source, 120);
   const name = text(body.name, 200);
   const url = text(body.url, 2000);
-  if (!(SOURCE.test(source) && name && url.startsWith("https://"))) {
+  if (!(SOURCE.test(source) && name && isKitPrintFile(url, kitId))) {
     return refuse(400, "A print file needs a source, a name and its address");
+  }
+  if (!(await mayKeep(sql, user, source))) {
+    return refuse(403, "You can't print that design");
   }
   await sql`
     INSERT INTO print_files
@@ -276,8 +317,6 @@ const studioAnswer = async (
   body: Record<string, unknown>
 ): Promise<Answer | null> => {
   switch (body.action) {
-    case "portal.printFileSave":
-      return await saveFile(sql, kitId, body);
     case "portal.printProductLookup": {
       const sku = text(body.sku, 80);
       return SKU.test(sku)
@@ -300,7 +339,6 @@ const studioAnswer = async (
 };
 
 const STUDIO_ONLY = new Set([
-  "portal.printFileSave",
   "portal.printProductLookup",
   "portal.printProductSave",
   "portal.printProductDelete",
@@ -323,6 +361,8 @@ const answer = async (
   switch (body.action) {
     case "portal.printFiles":
       return ok(await listFiles(sql, kitId));
+    case "portal.printFileSave":
+      return await saveFile(sql, user, kitId, body);
     case "portal.printProducts":
       return ok(await listProducts(sql, kitId));
     case "portal.printQuote":

@@ -59,23 +59,28 @@ export const listFiles = async (
   kitId: string
 ): Promise<PrintFile[]> => {
   const rows = (await sql`
-    SELECT id, name, url, width_in, height_in, bleed_in, pages, updated_at
+    SELECT id, source, design, name, url, width_in, height_in, bleed_in, pages,
+      updated_at
     FROM print_files WHERE kit_id = ${kitId} ORDER BY name`) as {
     bleed_in: number;
+    design: string;
     height_in: number | null;
     id: string;
     name: string;
     pages: number;
+    source: string;
     updated_at: string;
     url: string;
     width_in: number | null;
   }[];
   return rows.map((r) => ({
     bleedIn: r.bleed_in,
+    design: r.design,
     heightIn: r.height_in,
     id: r.id,
     name: r.name,
     pages: r.pages,
+    source: r.source,
     updatedAt: new Date(r.updated_at).toISOString(),
     url: r.url,
     widthIn: r.width_in,

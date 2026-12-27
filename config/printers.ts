@@ -43,10 +43,14 @@ export const isShippingMethod = (value: unknown): value is ShippingMethod =>
 /** A print-ready PDF the studio made for one deliverable. */
 export interface PrintFile {
   bleedIn: number;
+  /** A fingerprint of the design it was made from (printDesign.ts). */
+  design: string;
   heightIn: number | null;
   id: string;
   name: string;
   pages: number;
+  /** "<boardId>:<frameId>", or "stationery:<id>": one file per design. */
+  source: string;
   updatedAt: string;
   url: string;
   widthIn: number | null;
