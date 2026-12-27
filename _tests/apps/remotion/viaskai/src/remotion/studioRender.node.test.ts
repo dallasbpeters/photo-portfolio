@@ -35,3 +35,11 @@ it("loads fonts as style rules, so words in drawings keep them", () => {
       .map(({ name }) => name)
   ).toEqual([]);
 });
+
+it("writes the color HD players expect, in the app and on a computer", () => {
+  const app = "apps/remotion/viaskai";
+  const route = readFileSync(`${app}/src/app/api/render/route.ts`, "utf8");
+  const config = readFileSync(`${app}/remotion.config.ts`, "utf8");
+  expect(route).toContain('colorSpace: "bt709"');
+  expect(config).toContain('Config.setColorSpace("bt709")');
+});

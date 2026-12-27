@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { layIn } from "../../../../../../apps/remotion/viaskai/src/remotion/MyComp/film/src/audienceArt";
 import { CARDS } from "../../../../../../apps/remotion/viaskai/src/remotion/MyComp/film/src/audienceCards";
 import {
   fitSize,
@@ -22,6 +23,14 @@ describe("the audience videos", () => {
     expect(looks).toHaveLength(4);
     expect(new Set(looks.map((look) => look.color)).size).toBe(4);
     expect(new Set(looks.map((look) => look.art)).size).toBe(4);
+  });
+
+  it("keeps the dots inside the margins of the words, in straight rows", () => {
+    const lay = layIn("dots", { from: 540, pad: 96, to: 1080, width: 1920 });
+    expect(lay.room).toEqual({ height: 444, width: 1728 });
+    expect(lay.transform).toBe("translate(96 540)");
+    const flow = layIn("flow", { from: 540, pad: 96, to: 1080, width: 1920 });
+    expect(flow.transform).toContain("rotate(-28)");
   });
 
   it("only says that sections link to tables", () => {

@@ -75,6 +75,9 @@ export async function POST(req: Request) {
       }
 
       const { sandboxFilePath, contentType } = await renderMediaOnVercel({
+        // HD players read a video as BT.709. The default writes the older
+        // BT.601, which shifts every color (mint played as teal).
+        colorSpace: "bt709",
         compositionId: body.id,
         inputProps: body.inputProps,
         onProgress: async (update) => {

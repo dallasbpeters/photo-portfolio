@@ -16,7 +16,7 @@ import {
 } from "../../../../../types/audiences";
 import type { StudioText } from "../../../../../types/copy";
 import type { AudioChoice } from "../../../../../types/tracks";
-import { Art, FILLS } from "./audienceArt";
+import { Art, FILLS, layIn, standAt } from "./audienceArt";
 import { CARDS, type CardLook, wordsOn } from "./audienceCards";
 import { Icon } from "./audienceIcons";
 import { type Face, fitSize, HEAD_CUT, setLines } from "./audienceText";
@@ -135,13 +135,13 @@ const Card: FC<{
     from: Math.max(height * plan.fillFrom, clear),
     to: height,
   };
-  // A drawing that fills its block is as wide as the card, tilted as on the site.
-  const scale = fills ? (width * 1.24) / 100 : plan.figure.scale;
-  const x = fills ? width / 2 : plan.figure.x;
-  const lowest = plan.stacked
+  const { scale, x } = plan.figure;
+  const y = plan.stacked
     ? Math.max(plan.figure.y, clear + scale * 50)
     : plan.figure.y;
-  const y = fills ? (block.from + block.to) / 2 : lowest;
+  const lay = fills
+    ? layIn(look.art, { ...block, pad: plan.pad, width })
+    : standAt(x, y, scale);
 
   return (
     <g>
@@ -156,14 +156,13 @@ const Card: FC<{
       </defs>
       <rect fill={look.color} height={height} width={width} />
       <g clipPath={`url(#${id}-block)`}>
-        <g
-          transform={`translate(${x} ${y}) scale(${scale}) rotate(${fills ? -28 : 0}) translate(-50 -50)`}
-        >
+        <g transform={lay.transform}>
           <Art
             at={at}
             ink={words}
             name={look.art}
-            weight={plan.weight / scale}
+            room={lay.room}
+            weight={plan.weight / lay.scale}
           />
         </g>
       </g>
@@ -303,10 +302,9 @@ const Closing: FC<{
   const y = height * (tall ? 0.15 : 0.24);
   const from = height * (tall ? 0.52 : 0.68);
   const bar = 22;
-  const art = fills ? (width * 1.24) / 100 : 10.4;
-  const artX = fills || tall ? width / 2 : width * 0.79;
-  const alone = height * (tall ? 0.73 : 0.52);
-  const artY = fills ? (from + height) / 2 : alone;
+  const lay = fills
+    ? layIn(look.art, { from, pad: x, to: height, width })
+    : standAt(width * (tall ? 0.5 : 0.79), height * (tall ? 0.73 : 0.52), 10.4);
   return (
     <>
       <svg height={height} viewBox={`0 0 ${width} ${height}`} width={width}>
@@ -316,10 +314,14 @@ const Closing: FC<{
         </clipPath>
         {/* The opening card's drawing, already settled. */}
         <g clipPath="url(#closing-block)">
-          <g
-            transform={`translate(${artX} ${artY}) scale(${art}) rotate(${fills ? -28 : 0}) translate(-50 -50)`}
-          >
-            <Art at={6 + at} ink={look.color} name={look.art} weight={5 / art} />
+          <g transform={lay.transform}>
+            <Art
+              at={6 + at}
+              ink={look.color}
+              name={look.art}
+              room={lay.room}
+              weight={5 / lay.scale}
+            />
           </g>
         </g>
         <Words

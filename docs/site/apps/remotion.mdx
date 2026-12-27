@@ -52,6 +52,8 @@ The words on screen are the words in `public/main-film/voice.mp3`. Both follow t
 
 Choose the composition and click **Render video**. The app renders on Vercel and shows progress while it works. When the render finishes, use **Download** to save the result.
 
+The app and the `remotion render` command both write BT.709 color, the standard HD players expect. Without it every color shifts: mint plays as teal. A video rendered before this was set has to be rendered again.
+
 Each finished video is kept in the app's private Vercel Blob store, under `renders/`. The **Download** link lasts a day; the file stays until you delete it.
 
 ### Audience videos on the website
