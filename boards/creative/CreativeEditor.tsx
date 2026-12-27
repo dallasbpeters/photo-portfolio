@@ -14,15 +14,16 @@ import { StackPanelFor } from "../stack/StackPanel";
 import type { StudioComposition } from "../studio/composition";
 import { openSvgEditor } from "../svgEditor/svgEditorEvents";
 import { imageOf } from "../tools/itemContext";
-import { type AirtablePlace, AirtableSection } from "./AirtableSection";
+import { AirtableButton } from "./AirtablePanel";
 import { Artboard } from "./Artboard";
 import { ArtboardSize } from "./ArtboardSize";
+import { aspectOf, placeAirtableCell } from "./airtablePlace";
 import { BrandPanel } from "./BrandPanel";
 import { ContextBar } from "./ContextBar";
 import { CreativeRail } from "./CreativeRail";
 import { useComponentScreen } from "./components/componentScreen";
 import { useComponents } from "./components/useComponents";
-import { layersOf, newImage, newText } from "./creativeModel";
+import { layersOf, newImage } from "./creativeModel";
 import { EditorOverlays } from "./EditorOverlays";
 import { ExportMenu } from "./ExportMenu";
 import { backgroundColorOf, withBackground } from "./frameBackground";
@@ -35,6 +36,7 @@ import { PageBuilderButton } from "./PageBuilderButton";
 import { PanelEdge } from "./PanelEdge";
 import { PanelToggles } from "./PanelToggles";
 import { useLayerSelection } from "./selection";
+import { useAirtable } from "./useAirtable";
 import { useEditorCommands } from "./useEditorCommands";
 import { usePanelWidths } from "./usePanelWidths";
 import "./CreativeEditor.css";
@@ -73,14 +75,6 @@ export interface CreativeEditorProps {
    */
   sides?: ReactNode;
 }
-
-const aspectOf = (url: string): Promise<number> =>
-  new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img.naturalWidth / img.naturalHeight || 1);
-    img.onerror = () => resolve(1);
-    img.src = url;
-  });
 
 /**
  * An SVG edited in a component's own editor, saved to storage for the layer
@@ -206,6 +200,8 @@ export function CreativeEditor({
     },
   });
   const { chosen, patch, patchMany } = cmd;
+  // Linked layers update from Airtable even with its panel closed.
+  const air = useAirtable({ items, layers, onChange });
   /** A brand picture or logo onto the artboard, at its own shape. */
   const placeImage = (image: BrandDockInsert) => {
     if (!frame) {
@@ -222,44 +218,6 @@ export function CreativeEditor({
    * A cell from the brand's Airtable table, linked: it fills the selected
    * layer of its kind, or comes in as a new one (AirtableSection.tsx).
    */
-  const placeAirtable = (place: AirtablePlace) => {
-    if (!frame) {
-      return;
-    }
-    const linked = (config: BoardItem["config"]) => ({
-      ...(config ?? {}),
-      airtable: place.link,
-    });
-    if (place.kind === "text") {
-      if (selected?.kind === "text") {
-        patch(selected.id, {
-          body: place.text,
-          config: linked(selected.config),
-        });
-        return;
-      }
-      cmd.add({
-        ...newText(frame, items, "body", kitDoc),
-        body: place.text,
-        config: linked(null),
-      });
-      return;
-    }
-    if (selected?.kind === "reference") {
-      patch(selected.id, {
-        config: linked(selected.config),
-        imageUrl: place.url,
-        thumbUrl: place.url,
-      });
-      return;
-    }
-    void aspectOf(place.url).then((aspect) =>
-      cmd.add({
-        ...newImage(frame, items, place.url, aspect),
-        config: linked(null),
-      })
-    );
-  };
   const layerMenu = useLayerMenu({
     layers,
     onSelect: selection.setIds,
@@ -401,6 +359,22 @@ export function CreativeEditor({
           >
             <CommandIcon size={15} />
           </button>
+          <AirtableButton
+            air={air}
+            items={items}
+            onChange={onChange}
+            onPlace={(place) =>
+              placeAirtableCell(place, {
+                add: cmd.add,
+                frame,
+                items,
+                kitDoc,
+                patch,
+                selected,
+              })
+            }
+            selected={selected}
+          />
           {actions}
           <ExportMenu
             frame={frame}
@@ -436,13 +410,6 @@ export function CreativeEditor({
         brandPanel={
           <>
             <LogoSection onPlace={placeImage} />
-            <AirtableSection
-              items={items}
-              layers={layers}
-              onChange={onChange}
-              onPlace={placeAirtable}
-              selected={selected}
-            />
             <BrandPanel
               frame={frame}
               items={items}

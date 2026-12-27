@@ -1,0 +1,258 @@
+.airtable-panel {
+  position: fixed;
+  top: calc(var(--spacing) * 16);
+  right: calc(var(--spacing) * 6);
+  z-index: var(--z-board-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--color-board-ink);
+  background: color-mix(in oklch, var(--color-board-panel) 97%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 15%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  backdrop-filter: blur(var(--blur-sm));
+}
+
+/* A moved panel is placed by its left and top (useDraggablePanel.ts). */
+.airtable-panel[style*="left"] {
+  right: auto;
+}
+
+.airtable-panel--dragging {
+  user-select: none;
+}
+
+.airtable-panel__head {
+  display: flex;
+  flex-shrink: 0;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  border-bottom: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+}
+
+.airtable-panel--dragging .airtable-panel__head {
+  cursor: grabbing;
+}
+
+.airtable-panel__grip {
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.airtable-panel__title {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+}
+
+.airtable-panel__table {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+.airtable-panel__spacer {
+  flex: 1;
+}
+
+.airtable-panel__body {
+  flex: 1;
+  min-height: 0;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.airtable-panel__hint {
+  font-size: var(--text-xs);
+  opacity: 0.6;
+}
+
+.airtable-panel__link {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  max-width: 24rem;
+  padding: calc(var(--spacing) * 3);
+}
+
+.airtable-panel__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Rows beside fields; stacked when the panel is narrow (below). */
+.airtable-panel__split {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+  height: 100%;
+}
+
+.airtable-panel__rows {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+}
+
+.airtable-panel__search {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  padding: calc(var(--spacing) * 2);
+  border-bottom: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+  opacity: 0.85;
+}
+
+.airtable-panel__search input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: inherit;
+  outline: none;
+  background: transparent;
+}
+
+.airtable-panel__row-list {
+  flex: 1;
+  min-height: 0;
+  padding: var(--spacing);
+  overflow-y: auto;
+}
+
+.airtable-panel__row {
+  width: 100%;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-sm);
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  border-radius: var(--radius-md);
+}
+
+.airtable-panel__row:hover {
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+}
+
+.airtable-panel__row[aria-pressed="true"] {
+  background: color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+
+.airtable-panel__fields {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  min-height: 0;
+  padding: calc(var(--spacing) * 3);
+  overflow-y: auto;
+}
+
+.airtable-panel__linked {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  font-size: var(--text-xs);
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.airtable-panel__field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: calc(var(--spacing) * 2);
+  align-items: start;
+}
+
+.airtable-panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+  align-items: stretch;
+  min-width: 0;
+  padding: calc(var(--spacing) * 2);
+  color: inherit;
+  text-align: left;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+  border-radius: var(--radius-md);
+  transition: background 120ms ease;
+}
+
+.airtable-panel__field:hover {
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+}
+
+.airtable-panel__field:disabled {
+  opacity: 0.6;
+}
+
+.airtable-panel__field-name {
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+.airtable-panel__field-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 4;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.airtable-panel__field-picture {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.airtable-panel__corner {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 0.875rem;
+  height: 0.875rem;
+  touch-action: none;
+  cursor: nwse-resize;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    color-mix(in oklch, var(--color-board-ink) 35%, transparent) 50%,
+    color-mix(in oklch, var(--color-board-ink) 35%, transparent) 60%,
+    transparent 60%,
+    transparent 75%,
+    color-mix(in oklch, var(--color-board-ink) 35%, transparent) 75%,
+    color-mix(in oklch, var(--color-board-ink) 35%, transparent) 85%,
+    transparent 85%
+  );
+}
+
+@container (width < 34rem) {
+  .airtable-panel__split {
+    grid-template-rows: minmax(6rem, 35%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .airtable-panel__rows {
+    border-right: none;
+    border-bottom: var(--border-hairline) solid
+      color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+  }
+}
