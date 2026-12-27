@@ -41,12 +41,14 @@ const PRETEXT_LOGO = givenPretext
   : staticFile("pretext/logo-on-light.svg");
 
 import type { StudioText } from "../../../../../types/copy";
+import type { AudioChoice } from "../../../../../types/tracks";
 import {
   StudioCompositionProvider,
   useStudioText,
 } from "../../../../../types/copy-context";
 import { PretextScreens } from "./PretextScreens";
 import { C, F } from "./theme";
+import { Soundtrack } from "./Soundtrack";
 
 /**
  * The landing page film: who viaskai is, and what Pretext does. About 45
@@ -328,7 +330,7 @@ const SCENES: [number, number, React.FC][] = [
   [SCREENS_TO, BARS, Close],
 ];
 
-const LandingContent: React.FC = () => {
+const LandingContent: React.FC<{ audio?: AudioChoice }> = ({ audio }) => {
   const f = useCurrentFrame();
   const fadeIn = 1 - io(f, 0, 20);
   const fadeOut = io(f, LANDING_TOTAL - 30, LANDING_TOTAL);
@@ -351,22 +353,26 @@ const LandingContent: React.FC = () => {
       <AbsoluteFill
         style={{ background: "#000", opacity: Math.max(fadeIn, fadeOut) }}
       />
-      <Audio
-        src={staticFile("discovery.wav")}
-        volume={(frame) => 1 - io(frame, LANDING_TOTAL - 60, LANDING_TOTAL)}
-      />
+      <Soundtrack audio={audio}>
+        <Audio
+          src={staticFile("discovery.wav")}
+          volume={(frame) => 1 - io(frame, LANDING_TOTAL - 60, LANDING_TOTAL)}
+        />
+      </Soundtrack>
     </AbsoluteFill>
   );
 };
 
 export const Landing: React.FC<{
+  audio?: AudioChoice;
   logo?: { id: string; svg: string };
   text: StudioText;
 }> = ({
+  audio,
   logo,
   text,
 }) => (
   <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
-    <LandingContent />
+    <LandingContent audio={audio} />
   </StudioCompositionProvider>
 );
