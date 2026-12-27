@@ -1,7 +1,7 @@
+import { Audio } from "@remotion/media";
 import type React from "react";
 import {
   AbsoluteFill,
-  Audio,
   Easing,
   Img,
   interpolate,
