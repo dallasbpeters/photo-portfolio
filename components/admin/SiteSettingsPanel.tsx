@@ -109,15 +109,9 @@ export function SiteSettingsPanel() {
   live.current = settings;
   const { displayFont, sansFont, serifFont } = draft.theme;
   useEffect(() => {
-    previewThemeFonts(
-      { displayFont, sansFont, serifFont },
-      live.current.typography
-    );
+    previewThemeFonts({ displayFont, sansFont, serifFont });
   }, [displayFont, sansFont, serifFont]);
-  useEffect(
-    () => () => previewThemeFonts(live.current.theme, live.current.typography),
-    []
-  );
+  useEffect(() => () => previewThemeFonts(live.current.theme), []);
 
   const setField = (key: TextFieldKey, value: string) =>
     setDraft((d) => ({ ...d, [key]: value }));
