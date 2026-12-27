@@ -59,6 +59,14 @@ describe("rangeProducts", () => {
     expect(card.id).toMatch(RANGE_ID);
   });
 
+  it("never puts a wide back on a tall card", () => {
+    const [card] = rangeProducts([
+      file("Business card-Print.pdf", 2.17, 3.35),
+      file("Business card Back-Print.pdf", 3.35, 2.17),
+    ]);
+    expect(card.assets).toHaveLength(1);
+  });
+
   it("prints one side when the design has no back", () => {
     const [card] = rangeProducts([file("Business card-Print.pdf", 2.17, 3.35)]);
     expect(card.sku).toBe("cards_pf_bd_pt_300-gsm-coated-silk_cl_4-0_ver");
@@ -90,12 +98,13 @@ describe("rangeProducts", () => {
     expect(rangeProducts([file("Envelope-Print.pdf", 7.02, 3.31)])).toEqual([]);
   });
 
-  it("keeps the newest file of a design printed more than once", () => {
-    const old = file("Poster-Print.pdf", 16, 20);
-    const fresh = file("Poster-Print.pdf", 16, 20);
-    const products = rangeProducts([fresh, old]);
-    expect(products).toHaveLength(1);
-    expect(products[0].assets[0].fileId).toBe(fresh.id);
+  it("shows every design, numbering ones with the same name", () => {
+    const labels = rangeProducts([
+      file("Poster-Print.pdf", 16, 20),
+      file("Poster-Print.pdf", 16, 20),
+      file("Poster-Print.pdf", 16, 20),
+    ]).map((p) => p.label);
+    expect(labels).toEqual(["Posters 1", "Posters 2", "Posters 3"]);
   });
 
   it("names two designs of one product apart", () => {
@@ -104,7 +113,7 @@ describe("rangeProducts", () => {
       file("Jo Smith-Print.pdf", 3.35, 2.17),
     ]).map((p) => p.label);
     expect(labels.toSorted()).toEqual([
-      "Business cards · 85 × 55 mm",
+      "Business cards",
       "Business cards · Jo Smith",
     ]);
   });

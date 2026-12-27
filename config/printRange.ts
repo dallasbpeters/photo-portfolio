@@ -310,10 +310,15 @@ const sidesMm = (file: PrintFile): [number, number] | null => {
 const near = (a: number, b: number): boolean =>
   Math.abs(a - b) <= Math.max(2, b * 0.015);
 
+const isWide = (f: PrintFile): boolean => (f.widthIn ?? 0) >= (f.heightIn ?? 0);
+
+/** The same size and the same way up: a tall card never takes a wide back. */
 const sameSize = (a: PrintFile, b: PrintFile): boolean => {
   const x = sidesMm(a);
   const y = sidesMm(b);
-  return Boolean(x && y && near(x[0], y[0]) && near(x[1], y[1]));
+  return Boolean(
+    x && y && near(x[0], y[0]) && near(x[1], y[1]) && isWide(a) === isWide(b)
+  );
 };
 
 /** The item a design is printed as: by size, and by name where sizes meet. */
@@ -346,48 +351,62 @@ const backFor = (
       sameSize(f, front)
   );
   const own = `${designName(front)} back`.toLowerCase();
-  return (
-    backs.find((f) => designName(f).toLowerCase() === own) ?? backs[0] ?? null
-  );
+  const named = backs.find((f) => designName(f).toLowerCase() === own);
+  if (named) {
+    return named;
+  }
+  // Otherwise only one back design on the board can be meant: the newest
+  // copy of it. Two different backs and no name to choose by: none.
+  const names = new Set(backs.map((f) => designName(f).toLowerCase()));
+  return names.size === 1
+    ? backs.reduce((a, b) => (a.updatedAt >= b.updatedAt ? a : b))
+    : null;
 };
 
 export const RANGE_ID = /^range-[a-z0-9-]+~[0-9a-f-]{36}$/i;
 
 /**
- * The range products a kit can order now: one per design that fits an item,
- * the newest file where a design was printed more than once.
+ * The range products a kit can order now: one per design (one print file
+ * per board frame) that fits an item.
  */
 export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
-  const newest = new Map<string, { file: PrintFile; item: RangeItem }>();
-  for (const file of files) {
+  const found = files.flatMap((file) => {
     const item = BACK.test(designName(file)) ? null : rangeItemFor(file);
-    if (!item) {
-      continue;
+    return item ? [{ file, item }] : [];
+  });
+  // One tile per design. A name said more than once gets a number, and
+  // designs named only for what they are say their size where sizes differ.
+  const siblings = (label: string) =>
+    found.filter((f) => f.item.label === label);
+  const baseOf = ({ file, item }: (typeof found)[number]): string => {
+    const all = siblings(item.label);
+    if (all.length === 1) {
+      return item.label;
     }
-    const key = `${item.label}|${designName(file).toLowerCase()}`;
-    const was = newest.get(key);
-    if (!was || was.file.updatedAt < file.updatedAt) {
-      newest.set(key, { file, item });
+    const name = designName(file);
+    if (!isPlainName(name, item)) {
+      return `${item.label} · ${name}`;
     }
-  }
-  const found = [...newest.values()];
-  const count = new Map<string, number>();
-  for (const { item } of found) {
-    count.set(item.label, (count.get(item.label) ?? 0) + 1);
-  }
+    const sizes = new Set(all.map((f) => f.item.key));
+    return sizes.size > 1 ? `${item.label} · ${sizeWords(item)}` : item.label;
+  };
+  const bases = found.map(baseOf);
+  const seen = new Map<string, number>();
+  const labels = bases.map((base) => {
+    const total = bases.filter((b) => b === base).length;
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return total > 1 ? `${base} ${n}` : base;
+  });
   return found
-    .map(({ file, item }) => {
+    .map(({ file, item }, i) => {
       const back = file.pages > 1 ? null : backFor(file, files);
       const both = file.pages > 1 || back !== null;
       const code = (both ? item.two : item.one) ?? item.two ?? item.one ?? "";
       const w = file.widthIn ?? 0;
       const h = file.heightIn ?? 0;
       const sku = code.replace("{o}", w >= h ? "hor" : "ver");
-      const name = designName(file);
-      const label =
-        (count.get(item.label) ?? 0) > 1
-          ? `${item.label} · ${isPlainName(name, item) ? sizeWords(item) : name}`
-          : item.label;
+      const label = labels[i] ?? item.label;
       return {
         assets: [
           { fileId: file.id, printArea: "default" },
@@ -406,6 +425,6 @@ export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
       (a, b) =>
         RANGE_GROUPS.findIndex((g) => g.group === a.group) -
           RANGE_GROUPS.findIndex((g) => g.group === b.group) ||
-        a.label.localeCompare(b.label)
+        a.label.localeCompare(b.label, undefined, { numeric: true })
     );
 };
