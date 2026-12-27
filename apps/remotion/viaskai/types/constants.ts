@@ -9,6 +9,18 @@ export const COMPOSITION_IDS = [
   "Approach9x16",
   "Reel16x9",
   "Reel9x16",
+  "MedicalWriting16x9",
+  "MedicalWriting9x16",
+  "CommunicationsAgencies16x9",
+  "CommunicationsAgencies9x16",
+  "AcademicResearchers16x9",
+  "AcademicResearchers9x16",
+  "Biostatisticians16x9",
+  "Biostatisticians9x16",
+  "ClinicalSponsors16x9",
+  "ClinicalSponsors9x16",
+  "RegulatoryTeams16x9",
+  "RegulatoryTeams9x16",
 ] as const;
 
 export type CompositionId = (typeof COMPOSITION_IDS)[number];

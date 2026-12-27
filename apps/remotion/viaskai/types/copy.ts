@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AudiencesSchema, DEFAULT_AUDIENCES } from "./audiences";
 
 const strings = (values: string[]) => z.array(z.string()).default(values);
 
@@ -65,6 +66,7 @@ export const StudioTextSchema = z.object({
       "Regulatory and publication teams",
     ]),
   }),
+  audiences: AudiencesSchema.optional(),
   film: z.object({
     alphabetLower: z.string().default("abcdefghijklmnopqrstuvwxyz 0123456789"),
     alphabetSample: z.string().default("Aa"),
@@ -255,6 +257,7 @@ export const DEFAULT_STUDIO_TEXT: StudioText = {
       "Regulatory and publication teams",
     ],
   },
+  audiences: DEFAULT_AUDIENCES,
   film: {
     alphabetLower: "abcdefghijklmnopqrstuvwxyz 0123456789",
     alphabetSample: "Aa",
