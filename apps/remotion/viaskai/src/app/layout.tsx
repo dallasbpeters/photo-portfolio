@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import Script from 'next/script'
+import Script from "next/script";
+import { FEEDBACK_KEY, FEEDBACK_SCRIPT } from "../../feedback.mjs";
 import "../../styles/global.css";
 
 export const metadata: Metadata = {
@@ -22,12 +23,11 @@ export default function RootLayout({
     <html lang="en">
       <body className="bg-background">
       {children}
-      <Script 
-        src="https://www.dallaspeters.com/modules/feedback/feedback.js" 
-        data-key="fb_0j6creh80qd6i13skmvjrvik" 
-        strategy="beforeInteractive"
-        async></Script>
-      
+        <Script
+          data-key={FEEDBACK_KEY}
+          src={FEEDBACK_SCRIPT}
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
