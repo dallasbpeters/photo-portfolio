@@ -1,16 +1,14 @@
+import { Audio } from "@remotion/media";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AbsoluteFill,
-  Audio,
-  cancelRender,
-  continueRender,
-  delayRender,
   getInputProps,
   Img,
   Sequence,
   staticFile,
   useCurrentFrame,
+  useDelayRender,
 } from "remotion";
 import type { StudioText } from "../../../../../types/copy";
 import type { AudioChoice } from "../../../../../types/tracks";
@@ -202,6 +200,7 @@ interface Given {
 
 /** The logo picked for this film, public/approach/logo.svg, or else the one the app's Render button sends. */
 const useLogo = () => {
+  const { cancelRender, continueRender, delayRender } = useDelayRender();
   const [logo, setLogo] = useState<Given | null>(null);
   const [handle] = useState(() => delayRender("Reading the logo"));
   useEffect(() => {
@@ -242,7 +241,7 @@ const useLogo = () => {
       });
       continueRender(handle);
     })().catch(cancelRender);
-  }, [handle]);
+  }, [cancelRender, continueRender, handle]);
   return logo;
 };
 

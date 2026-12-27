@@ -1,6 +1,6 @@
+import { Audio } from "@remotion/media";
 import type { FC, ReactNode } from "react";
 import {
-  Audio,
   interpolate,
   Sequence,
   staticFile,
