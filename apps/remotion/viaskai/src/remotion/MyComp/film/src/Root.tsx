@@ -1,9 +1,18 @@
 import { Composition } from "remotion";
-import { CompositionProps } from "../../../../../types/constants";
+import {
+  CompositionProps,
+  defaultMyCompProps,
+} from "../../../../../types/constants";
 import { APPROACH_TOTAL, Approach } from "./Approach";
+import { AUDIENCE_TOTAL, AUDIENCE_VIDEOS } from "./Audience";
 import { FILM_TOTAL, Film } from "./Film";
 import { LANDING_TOTAL, Landing } from "./Landing";
 import { Reel, TOTAL } from "./Reel";
+
+const SIZES = [
+  { height: 1080, name: "16x9", width: 1920 },
+  { height: 1920, name: "9x16", width: 1080 },
+];
 
 export const Root = () => (
   <>
@@ -1447,5 +1456,21 @@ export const Root = () => (
       schema={CompositionProps}
       width={1080}
     />
+    {/* Their words are in types/audiences.ts. */}
+    {Object.entries(AUDIENCE_VIDEOS).flatMap(([audience, video]) =>
+      SIZES.map(({ height, name, width }) => (
+        <Composition
+          component={video}
+          defaultProps={defaultMyCompProps}
+          durationInFrames={AUDIENCE_TOTAL}
+          fps={30}
+          height={height}
+          id={`${audience}${name}`}
+          key={`${audience}${name}`}
+          schema={CompositionProps}
+          width={width}
+        />
+      ))
+    )}
   </>
 );
