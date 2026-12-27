@@ -5,7 +5,7 @@
  * is paid. Shared by the client area and the server.
  */
 
-export type PrinterService = "prodigi";
+export type PrinterService = "gelato" | "prodigi";
 
 export interface PrinterInfo {
   label: string;
@@ -19,6 +19,11 @@ export const PRINTERS: readonly PrinterInfo[] = [
     label: "Prodigi",
     productsHelp: "https://dashboard.prodigi.com/products",
     service: "prodigi",
+  },
+  {
+    label: "Gelato",
+    productsHelp: "https://dashboard.gelato.com/catalog",
+    service: "gelato",
   },
 ];
 
@@ -64,6 +69,16 @@ export interface PrinterProduct {
   printAreas: { name: string; required: boolean }[];
   size: { height: number; units: string; width: number } | null;
   sku: string;
+}
+
+/** A printer catalog's products, and the options left to narrow them by. */
+export interface CatalogSearch {
+  attributes: {
+    name: string;
+    title: string;
+    values: { count: number; title: string; value: string }[];
+  }[];
+  products: PrinterProduct[];
 }
 
 /** What the studio set up for the client to order. */

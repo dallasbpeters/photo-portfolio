@@ -19,13 +19,8 @@ import {
   text,
   UUID,
 } from "./printCommon.js";
-import {
-  createOrder,
-  PrinterError,
-  type PrinterKey,
-  quote,
-  studioKey,
-} from "./prodigi.js";
+import { printerFor } from "./printers.js";
+import { PrinterError } from "./prodigi.js";
 import {
   createCheckoutSession,
   minorUnits,
@@ -34,13 +29,14 @@ import {
 } from "./stripe.js";
 
 /**
- * Paying for prints (docs/plans/print-orders.md). The client pays Prodigi's
+ * Paying for prints (docs/plans/print-orders.md). The client pays the printer's
  * own price, no more, through Stripe Checkout; Stripe asks for the delivery
  * address. When Stripe says it is paid (api/webhooks/stripe.ts), the order
- * goes to Prodigi on the studio's account. If Prodigi's price went up in the
- * meantime, or Prodigi refuses it, the order is held for the studio.
+ * goes to the printer (Prodigi or Gelato, printers.ts) on the studio's
+ * account. If its price went up in the meantime, or it refuses the order,
+ * the order is held for the studio.
  *
- *   AwaitingPayment → Placing → InProgress (Prodigi's stages after that)
+ *   AwaitingPayment → Placing → InProgress (the printer's stages after that)
  *                            ↘ OnHold → (studio sends it) → InProgress
  *   AwaitingPayment → Expired (the client did not pay)
  */
@@ -78,15 +74,15 @@ const quoteFor = (
 ): PrintQuote | null =>
   quotes.find((q) => q.method.toLowerCase() === method.toLowerCase()) ?? null;
 
-/** Prodigi's price for a product, for every shipping method. */
+/** The printer's price for a product, for every shipping method. */
 export const productQuotes = (
-  key: PrinterKey,
   product: ProductRow,
   copies: number,
   countryCode: string
-): Promise<PrintQuote[]> =>
-  quote(
-    key,
+): Promise<PrintQuote[]> => {
+  const printer = printerFor(product.service);
+  return printer.quote(
+    printer.key(),
     {
       attributes: product.attributes,
       copies,
@@ -95,6 +91,7 @@ export const productQuotes = (
     },
     countryCode
   );
+};
 
 const paymentFailure = (err: unknown): Answer | null => {
   if (err instanceof StripeNotConfiguredError) {
@@ -108,7 +105,7 @@ const paymentFailure = (err: unknown): Answer | null => {
 };
 
 /**
- * Opens a Stripe Checkout page at Prodigi's price for this product, copies,
+ * Opens a Stripe Checkout page at the printer's price for this product, copies,
  * country and shipping. The order is kept, waiting for payment.
  */
 export const startCheckout = async (
@@ -141,14 +138,15 @@ export const startCheckout = async (
   if (assets.length === 0 || assets.some((a) => a === null)) {
     return refuse(409, "A print file of this product is missing. Ask us.");
   }
-  const key = studioKey();
+  const printer = printerFor(product.service);
+  const key = printer.key();
   const price = quoteFor(
-    await productQuotes(key, product, copies, countryCode),
+    await productQuotes(product, copies, countryCode),
     method
   )?.total;
   const amount = price ? minorUnits(price.amount, price.currency) : null;
   if (!(price && amount)) {
-    return refuse(502, "Prodigi gave no price for that shipping.");
+    return refuse(502, `${printer.label} gave no price for that shipping.`);
   }
   const id = randomUUID();
   await sql`
@@ -169,7 +167,7 @@ export const startCheckout = async (
       countries: [countryCode],
       currency: price.currency,
       customerEmail: user.email || undefined,
-      description: `${copies} copies, ${method} shipping. Printed and sent by Prodigi.`,
+      description: `${copies} copies, ${method} shipping. Printed and sent by ${printer.label}.`,
       expiresAt: Math.floor(Date.now() / 1000) + CHECKOUT_SECONDS,
       metadata: { kit_id: kitId, print_order_id: id },
       name: product.label,
@@ -224,7 +222,7 @@ export interface CheckoutSessionObject {
   shipping_details?: ShippingDetails | null;
 }
 
-/** The delivery address Stripe asked for, as Prodigi wants it. */
+/** The delivery address Stripe asked for, as the printers want it. */
 export const recipientOf = (
   session: CheckoutSessionObject
 ): PrintRecipient | null => {
@@ -270,6 +268,7 @@ interface OrderRow {
   label: string;
   paid: Money | null;
   recipient: PrintRecipient | null;
+  service: string;
   shipping_method: string | null;
   sku: string;
 }
@@ -292,9 +291,9 @@ const hold = async (sql: Sql, order: OrderRow, problem: string) => {
 };
 
 /**
- * Sends a paid order to Prodigi. Held, not sent, when Prodigi now costs more
+ * Sends a paid order to its printer. Held, not sent, when it now costs more
  * than the client paid (unless the studio says to send it anyway), or when
- * Prodigi refuses it.
+ * the printer refuses it.
  */
 const place = async (
   sql: Sql,
@@ -309,15 +308,16 @@ const place = async (
     await hold(sql, order, "Stripe gave no delivery address or payment.");
     return "held";
   }
+  const printer = printerFor(order.service);
   try {
-    const key = studioKey();
+    const key = printer.key();
     const item = {
       attributes: order.attributes,
       copies: order.copies,
       sku: order.sku,
     };
     const now = quoteFor(
-      await quote(
+      await printer.quote(
         key,
         { ...item, printAreas: order.assets.map((a) => a.printArea) },
         recipient.address.countryCode
@@ -325,7 +325,11 @@ const place = async (
       method
     )?.total;
     if (!now) {
-      await hold(sql, order, "Prodigi gave no price for this order now.");
+      await hold(
+        sql,
+        order,
+        `${printer.label} gave no price for this order now.`
+      );
       return "held";
     }
     const dearer =
@@ -336,11 +340,11 @@ const place = async (
       await hold(
         sql,
         order,
-        `Prodigi's price went up from ${money(paid)} to ${money(now)}.`
+        `${printer.label}'s price went up from ${money(paid)} to ${money(now)}.`
       );
       return "held";
     }
-    const placed = await createOrder(key, {
+    const placed = await printer.createOrder(key, {
       idempotencyKey: order.id,
       item: {
         ...item,
@@ -354,7 +358,7 @@ const place = async (
       stage = ${placed.stage}, cost = ${JSON.stringify(now)}::jsonb,
       problem = NULL, updated_at = now() WHERE id = ${order.id}`;
     await notify(sql, {
-      body: `${recipient.name} paid ${money(paid)} for ${order.copies} copies. Prodigi order ${placed.id}.`,
+      body: `${recipient.name} paid ${money(paid)} for ${order.copies} copies. ${printer.label} order ${placed.id}.`,
       dedupeKey: `print-paid:${order.id}`,
       email: true,
       kind: "print.paid",
@@ -407,13 +411,13 @@ export const settleCheckout = async (
       updated_at = now()
     WHERE id = ${orderId} AND stripe_session_id = ${session.id}
       AND stage = 'AwaitingPayment'
-    RETURNING id, kit_id, label, sku, copies, attributes, assets,
+    RETURNING id, kit_id, label, service, sku, copies, attributes, assets,
       shipping_method, paid, recipient`) as OrderRow[];
   const [order] = rows;
   return order ? await place(sql, order) : "ignored";
 };
 
-/** The studio sends a held order to Prodigi, whatever Prodigi now charges. */
+/** The studio sends a held order to its printer, whatever it now charges. */
 export const releaseOrder = async (
   sql: Sql,
   kitId: string,
@@ -426,7 +430,7 @@ export const releaseOrder = async (
     UPDATE print_orders SET stage = 'Placing', updated_at = now()
     WHERE id = ${orderId} AND kit_id = ${kitId}
       AND stage IN ('OnHold', 'Placing') AND paid IS NOT NULL
-    RETURNING id, kit_id, label, sku, copies, attributes, assets,
+    RETURNING id, kit_id, label, service, sku, copies, attributes, assets,
       shipping_method, paid, recipient`) as OrderRow[];
   const [order] = rows;
   if (!order) {

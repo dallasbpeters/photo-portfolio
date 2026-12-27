@@ -1,10 +1,12 @@
 import {
   isPrinterService,
+  type PrinterService,
   type PrintOrder,
   type PrintProduct,
 } from "../../config/printers.js";
 import { boardRoleFor } from "./boardAccess.js";
 import type { Answer } from "./clientPortal.js";
+import { GELATO_CATALOGS, gelatoKey, searchCatalog } from "./gelato.js";
 import {
   productQuotes,
   productRow,
@@ -25,21 +27,25 @@ import {
   text,
   UUID,
 } from "./printCommon.js";
-import { orderStage, PrinterError, product, studioKey } from "./prodigi.js";
+import { printerFor } from "./printers.js";
+import { PrinterError } from "./prodigi.js";
 
 /**
  * Printing from the client area (docs/plans/print-orders.md,
  * db/patches/082_print_orders.sql, 083_print_checkout.sql). The studio keeps
  * each deliverable's print-ready PDF here (the Mac kit sync) and sets up
- * products from them. The client orders one and pays Prodigi's own price by
- * card (printCheckout.ts); the studio's Prodigi account prints it.
+ * products from them. The client orders one and pays the printer's own price
+ * by card (printCheckout.ts); the studio's Prodigi or Gelato account prints
+ * it (printers.ts).
  *
  *   portal.printFiles          the kit's print files
  *   portal.printFileSave       the studio (the Mac sync) saves one, or a
  *                              client, for a design on a board they edit
  *   portal.printProducts       what the client can order
- *   portal.printProductLookup  { sku } Prodigi's product (admin only)
- *   portal.printProductSave    { id?, label, sku, attributes, assets } (admin)
+ *   portal.printProductLookup  { service, sku } the printer's product (admin)
+ *   portal.printCatalog        { catalog?, chosen } Gelato's catalog (admin)
+ *   portal.printProductSave    { id?, service, label, sku, attributes,
+ *                                assets } (admin only)
  *   portal.printProductDelete  { id } (admin only)
  *   portal.printQuote          { productId, copies, countryCode }
  *   portal.printCheckout       { productId, copies, countryCode,
@@ -89,6 +95,9 @@ const mayKeep = async (
 /** How many open orders are checked with the printer on one listing. */
 const CHECK_AT_ONCE = 5;
 const MAX_PRODUCTS = 40;
+
+const serviceOf = (value: unknown): PrinterService =>
+  isPrinterService(value) ? value : "prodigi";
 
 const finite = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) && value > 0
@@ -160,9 +169,13 @@ const saveProduct = async (
   body: Record<string, unknown>
 ): Promise<Answer> => {
   const label = text(body.label, 120);
-  const sku = text(body.sku, 80);
+  const sku = text(body.sku, 160);
+  const service: PrinterService = serviceOf(body.service);
   if (!(label && SKU.test(sku))) {
-    return refuse(400, "Give the product a name and Prodigi's product code");
+    return refuse(
+      400,
+      "Give the product a name and the printer's product code"
+    );
   }
   const id = body.id === undefined ? null : body.id;
   if (id !== null && !(typeof id === "string" && UUID.test(id))) {
@@ -176,7 +189,8 @@ const saveProduct = async (
     const file = files.find((f) => f.id === a.fileId);
     return file && AREA.test(printArea) ? [{ fileId: file.id, printArea }] : [];
   });
-  const found = await product(studioKey(), sku);
+  const printer = printerFor(service);
+  const found = await printer.product(printer.key(), sku);
   const missing = found.printAreas.find(
     (area) => area.required && !assets.some((a) => a.printArea === area.name)
   );
@@ -192,7 +206,8 @@ const saveProduct = async (
   };
   if (id) {
     const rows = (await sql`
-      UPDATE print_products SET label = ${label}, sku = ${found.sku},
+      UPDATE print_products SET label = ${label}, service = ${service},
+        sku = ${found.sku},
         attributes = ${values.attributes}::jsonb,
         assets = ${values.assets}::jsonb, updated_at = now()
       WHERE id = ${id} AND kit_id = ${kitId} RETURNING id`) as {
@@ -210,7 +225,7 @@ const saveProduct = async (
     }
     await sql`
       INSERT INTO print_products (kit_id, label, service, sku, attributes, assets)
-      VALUES (${kitId}, ${label}, 'prodigi', ${found.sku},
+      VALUES (${kitId}, ${label}, ${service}, ${found.sku},
         ${values.attributes}::jsonb, ${values.assets}::jsonb)`;
   }
   return ok(await listProducts(sql, kitId));
@@ -242,12 +257,12 @@ const refreshStages = async (sql: Sql, rows: OrderRow[]): Promise<void> => {
   if (open.length === 0) {
     return;
   }
-  const key = studioKey();
   await Promise.all(
     open.map(async (row) => {
-      const stage = await orderStage(key, row.external_id ?? "").catch(
-        () => null
-      );
+      const printer = printerFor(row.service);
+      const stage = await Promise.resolve()
+        .then(() => printer.orderStage(printer.key(), row.external_id ?? ""))
+        .catch(() => null);
       if (stage && stage !== row.stage) {
         row.stage = stage;
         await sql`UPDATE print_orders SET stage = ${stage}, updated_at = now()
@@ -307,7 +322,7 @@ const quoteProduct = async (
   if (!(copies && countryCode)) {
     return refuse(400, "Enter the copies and the country it goes to");
   }
-  return ok(await productQuotes(studioKey(), found, copies, countryCode));
+  return ok(await productQuotes(found, copies, countryCode));
 };
 
 /** Actions only the studio may take. */
@@ -318,10 +333,20 @@ const studioAnswer = async (
 ): Promise<Answer | null> => {
   switch (body.action) {
     case "portal.printProductLookup": {
-      const sku = text(body.sku, 80);
+      const sku = text(body.sku, 160);
+      const printer = printerFor(serviceOf(body.service));
       return SKU.test(sku)
-        ? ok(await product(studioKey(), sku))
-        : refuse(400, "Enter Prodigi's product code");
+        ? ok(await printer.product(printer.key(), sku))
+        : refuse(400, "Enter the printer's product code");
+    }
+    case "portal.printCatalog": {
+      const catalog = text(body.catalog, 60);
+      if (!catalog) {
+        return ok({ catalogs: GELATO_CATALOGS });
+      }
+      return ok(
+        await searchCatalog(gelatoKey(), catalog, attributesOf(body.chosen))
+      );
     }
     case "portal.printProductSave":
       return await saveProduct(sql, kitId, body);
@@ -339,6 +364,7 @@ const studioAnswer = async (
 };
 
 const STUDIO_ONLY = new Set([
+  "portal.printCatalog",
   "portal.printProductLookup",
   "portal.printProductSave",
   "portal.printProductDelete",
