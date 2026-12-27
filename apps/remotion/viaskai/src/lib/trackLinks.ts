@@ -6,6 +6,8 @@ export const TRACK_FILE_API = "/api/remotion/tracks/file";
 
 const DAY = 24 * 60 * 60 * 1000;
 
+const bytes = (text: string) => new TextEncoder().encode(text);
+
 const sign = (pathname: string, expires: string, secret: string): string =>
   createHmac("sha256", secret).update(`${expires}:${pathname}`).digest("hex");
 
@@ -36,8 +38,8 @@ export const trackFromLink = (
   const { searchParams } = new URL(link);
   const pathname = searchParams.get("pathname") ?? "";
   const expires = searchParams.get("expires") ?? "";
-  const given = Buffer.from(searchParams.get("signature") ?? "");
-  const wanted = Buffer.from(sign(pathname, expires, secret));
+  const given = bytes(searchParams.get("signature") ?? "");
+  const wanted = bytes(sign(pathname, expires, secret));
   if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) {
     return null;
   }
