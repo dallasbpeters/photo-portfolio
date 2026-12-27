@@ -4,13 +4,16 @@ import { allRenders } from "../../lib/renders";
 
 export const dynamic = "force-dynamic";
 
+/** The list is public, so a page on any site may read it in the browser. */
+const ANY_SITE = { "Access-Control-Allow-Origin": "*" };
+
 /** Lists the public video addresses, and which have a render behind them. */
 export async function GET(request: Request) {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
     return NextResponse.json(
       { error: "File storage isn’t connected" },
-      { status: 503 }
+      { headers: ANY_SITE, status: 503 }
     );
   }
   try {
@@ -22,12 +25,12 @@ export async function GET(request: Request) {
     }));
     return NextResponse.json(
       { missing: videos.filter(({ rendered }) => !rendered).length, videos },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers: { ...ANY_SITE, "Cache-Control": "no-store" } }
     );
   } catch {
     return NextResponse.json(
       { error: "Could not load the videos" },
-      { status: 502 }
+      { headers: ANY_SITE, status: 502 }
     );
   }
 }
