@@ -9,6 +9,7 @@ import {
   TRACK_NAMES,
   type TrackName,
 } from "../../types/tracks";
+import { SoundList } from "./SoundList";
 
 const TRACKS_API = "/api/remotion/tracks";
 const OWN = "own:";
@@ -21,9 +22,9 @@ const loadTracks = async (): Promise<OwnTrack[]> => {
   return ((await response.json()) as { tracks: OwnTrack[] }).tracks;
 };
 
-/** Stores a file and answers where it went. */
-const addTrack = async (file: File): Promise<string> => {
-  const { pathname } = await upload(
+/** Stores a file in the app's file storage. */
+const addTrack = (file: File) =>
+  upload(
     `${OWN_TRACKS_FOLDER}${crypto.randomUUID()}/${file.name}`,
     file,
     {
@@ -33,8 +34,6 @@ const addTrack = async (file: File): Promise<string> => {
       multipart: true,
     }
   );
-  return pathname;
-};
 
 export function AudioPicker({
   onChange,
@@ -70,7 +69,7 @@ export function AudioPicker({
       onChange({ ...value, file: choice.slice(OWN.length) });
       return;
     }
-    onChange({ file: "", track: choice as TrackName });
+    onChange({ ...value, file: "", track: choice as TrackName });
   };
 
   const add = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -83,17 +82,19 @@ export function AudioPicker({
     try {
       for (const file of files) {
         setStatus(`Adding ${file.name}…`);
-        const pathname = await addTrack(file);
-        const loaded = await loadTracks();
-        setTracks(loaded);
-        const added = loaded.find((track) => track.pathname === pathname);
-        if (added) {
-          onChange({ ...value, file: added.url });
-        }
+        await addTrack(file);
       }
-      setStatus("");
+      // Links are made anew with each load, so the picked ones stay listed.
+      const loaded = await loadTracks();
+      setTracks((current) => [
+        ...loaded.filter(
+          ({ pathname }) => !current.some((track) => track.pathname === pathname)
+        ),
+        ...current,
+      ]);
+      setStatus("Added. Pick it as the track, or as a sound.");
     } catch (error) {
-      setStatus(`That track wasn’t added. ${(error as Error).message}`);
+      setStatus(`That file wasn’t added. ${(error as Error).message}`);
     } finally {
       input.value = "";
       setAdding(false);
@@ -101,7 +102,7 @@ export function AudioPicker({
   };
 
   return (
-    <div className="flex max-w-sm flex-col gap-3 text-foreground text-sm">
+    <div className="flex max-w-xl flex-col gap-5 text-foreground text-sm">
       <label className="flex flex-col gap-2 font-medium">
         Audio track
         <select
@@ -117,7 +118,7 @@ export function AudioPicker({
             ))}
           </optgroup>
           {tracks.length > 0 ? (
-            <optgroup label="Your tracks">
+            <optgroup label="Your files">
               {tracks.map(({ name, pathname, url }) => (
                 <option key={pathname} value={`${OWN}${url}`}>
                   {name}
@@ -127,8 +128,29 @@ export function AudioPicker({
           ) : null}
         </select>
       </label>
+      {value.file || value.track !== "Video default" ? (
+        <label className="flex flex-col gap-2 font-medium">
+          Track volume
+          <input
+            className="w-56"
+            max={1}
+            min={0}
+            onChange={({ currentTarget }) =>
+              onChange({ ...value, volume: Number(currentTarget.value) })
+            }
+            step={0.05}
+            type="range"
+            value={value.volume}
+          />
+        </label>
+      ) : null}
+      <SoundList
+        onChange={(sounds) => onChange({ ...value, sounds })}
+        sounds={value.sounds}
+        tracks={tracks}
+      />
       <label className="flex flex-col gap-2 font-medium">
-        Add tracks from your computer
+        Add tracks or sounds from your computer
         <input
           accept="audio/*"
           className="font-normal"

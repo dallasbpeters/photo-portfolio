@@ -13,6 +13,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import type { StudioText } from "../../../../../types/copy";
+import type { AudioChoice } from "../../../../../types/tracks";
 import {
   StudioCompositionProvider,
   useStudioText,
@@ -45,6 +46,7 @@ import {
   Vignette,
 } from "./Film";
 import { C, F } from "./theme";
+import { Soundtrack } from "./Soundtrack";
 
 /**
  * The thinking, the approach and the audience: the third film, beside Film and
@@ -288,7 +290,7 @@ const Marks: React.FC<{
   );
 };
 
-const ApproachContent: React.FC = () => {
+const ApproachContent: React.FC<{ audio?: AudioChoice }> = ({ audio }) => {
   const text = useStudioText().approach;
   const f = useCurrentFrame();
   const { u, width, height, vertical } = useLayout();
@@ -443,24 +445,31 @@ const ApproachContent: React.FC = () => {
           </Sequence>
         ) : null;
       })}
-      {AUDIO.music ? (
-        <Audio
-          src={staticFile(AUDIO.music)}
-          volume={(frame) => musicLevel(frame / FPS, T, AUDIO.seconds)}
-        />
-      ) : null}
+      <Soundtrack
+        audio={audio}
+        level={(frame) => musicLevel(frame / FPS, T, AUDIO.seconds)}
+      >
+        {AUDIO.music ? (
+          <Audio
+            src={staticFile(AUDIO.music)}
+            volume={(frame) => musicLevel(frame / FPS, T, AUDIO.seconds)}
+          />
+        ) : null}
+      </Soundtrack>
     </AbsoluteFill>
   );
 };
 
 export const Approach: React.FC<{
+  audio?: AudioChoice;
   logo?: { id: string; svg: string };
   text: StudioText;
 }> = ({
+  audio,
   logo,
   text,
 }) => (
   <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
-    <ApproachContent />
+    <ApproachContent audio={audio} />
   </StudioCompositionProvider>
 );

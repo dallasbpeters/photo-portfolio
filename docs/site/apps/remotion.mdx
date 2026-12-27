@@ -13,6 +13,7 @@ The app offers ten compositions in landscape and portrait formats:
 
 | Composition | What it contains |
 | --- | --- |
+| **MainFilm** | The film for the website: 45 seconds, with a voice. |
 | **Film** | The main Viaskai brand film. |
 | **Approach** | The Viaskai approach sequence. |
 | **Landing** | The landing-page film. |
@@ -31,8 +32,21 @@ Choose a composition from the **Composition** menu. The player loops the preview
 The six audience videos share one template, `Audience.tsx`. Each one opens with the audience's headline, shows three points as cards, puts the four cards side by side and closes on the viaskai logo.
 
 - **Words**: edit them under **Audiences** in the text editor, or change the defaults in `types/audiences.ts`.
-- **Audio track**: pick one under **Audio track** in the app, or add your own files there. The preview and the render both play it, and an added track stays in the list. Added tracks are kept in the app's private file storage and play through links that last a day, so reload the page if one stops playing. In Remotion Studio, the track is in the props panel under `audio`. To put a track in both lists for good, add its file to `public/tracks/` and a line to `types/tracks.ts`.
 - **Colors, drawings and icons**: change them in `audienceCards.ts`. No color or drawing repeats within an audience.
+
+### Track and sounds
+
+Every video has the same audio settings. In the app they're under the logo; in Remotion Studio they're in the props panel under `audio`.
+
+- **Audio track**: *Video default* is the music the video was cut to. Pick another track, one of your own files or no music, and set its volume. In videos with a voice, the music goes down while it speaks.
+- **Sounds**: add as many as you like, and set the second each one starts at and its volume.
+- **Your own files**: add them from your computer in the app. They stay in the list and are kept in the app's private file storage. Their links last a day, so reload the page if one stops playing.
+- **Web addresses**: in Studio, `file` takes a web address, or a path in `public/`.
+- **Licensed music**: add it in the app, not in `public/`. This repository is public, so a file in `public/` can be downloaded by anyone.
+
+### Main film
+
+The words on screen are the words in `public/main-film/voice.mp3`. Both follow the times in `mainFilmTiming.ts`, so a new take needs new times there.
 
 ## Render a video
 

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { AudienceProps, CompositionId } from "../../types/constants";
+import type { CompositionProps, CompositionId } from "../../types/constants";
 import { useRendering } from "../helpers/use-rendering";
 import { AlignEnd } from "./AlignEnd";
 import { Button } from "./Button";
@@ -11,7 +11,7 @@ import { Spacing } from "./Spacing";
 
 export const RenderControls: React.FC<{
   compositionId: CompositionId;
-  inputProps: z.infer<typeof AudienceProps>;
+  inputProps: z.infer<typeof CompositionProps>;
 }> = ({ compositionId, inputProps }) => {
   const { renderMedia, state, undo } = useRendering(compositionId, inputProps);
 

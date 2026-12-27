@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import {
   COMPOSITION_IDS,
   type CompositionId,
-  defaultAudienceProps,
+  defaultMyCompProps,
 } from "../../types/constants";
 import { AudioPicker } from "../components/AudioPicker";
 import { RenderControls } from "../components/RenderControls";
@@ -20,6 +20,8 @@ import {
 } from "../remotion/MyComp/film/src/Audience";
 import { FILM_TOTAL, Film } from "../remotion/MyComp/film/src/Film";
 import { LANDING_TOTAL, Landing } from "../remotion/MyComp/film/src/Landing";
+import { MainFilm } from "../remotion/MyComp/film/src/MainFilm";
+import { MAIN_FILM_TOTAL } from "../remotion/MyComp/film/src/mainFilmTiming";
 import { Reel, TOTAL } from "../remotion/MyComp/film/src/Reel";
 
 const WIDE = { height: 1080, width: 1920 };
@@ -33,10 +35,6 @@ const audience = (
   durationInFrames: AUDIENCE_TOTAL,
   ...size,
 });
-
-const ASPECT = /\d+x\d+$/;
-const picksAudio = (id: CompositionId) =>
-  id.replace(ASPECT, "") in AUDIENCE_VIDEOS;
 
 const COMPOSITIONS = {
   AcademicResearchers9x16: audience("AcademicResearchers", TALL),
@@ -83,6 +81,18 @@ const COMPOSITIONS = {
     height: 1080,
     width: 1920,
   },
+  MainFilm9x16: {
+    component: MainFilm,
+    durationInFrames: MAIN_FILM_TOTAL,
+    height: 1920,
+    width: 1080,
+  },
+  MainFilm16x9: {
+    component: MainFilm,
+    durationInFrames: MAIN_FILM_TOTAL,
+    height: 1080,
+    width: 1920,
+  },
   MedicalWriting9x16: audience("MedicalWriting", TALL),
   MedicalWriting16x9: audience("MedicalWriting", WIDE),
   Reel9x16: {
@@ -102,7 +112,7 @@ const COMPOSITIONS = {
 } satisfies Record<
   CompositionId,
   {
-    component: typeof Film;
+    component: typeof Film | typeof MainFilm;
     durationInFrames: number;
     height: number;
     width: number;
@@ -111,7 +121,7 @@ const COMPOSITIONS = {
 
 const Home: NextPage = () => {
   const [compositionId, setCompositionId] = useState<CompositionId>("Film16x9");
-  const [inputProps, setInputProps] = useState(defaultAudienceProps);
+  const [inputProps, setInputProps] = useState(defaultMyCompProps);
   const [logoOptions, setLogoOptions] = useState<
     { chosen: boolean; id: string; label: string; svg: string }[]
   >([]);
@@ -151,7 +161,7 @@ const Home: NextPage = () => {
     const selected = logoOptions.find((option) => option.id === id);
     setInputProps((current) => ({
       ...current,
-      logo: selected ? { id: selected.id, svg: selected.svg } : defaultAudienceProps.logo,
+      logo: selected ? { id: selected.id, svg: selected.svg } : defaultMyCompProps.logo,
     }));
   };
 
@@ -196,14 +206,12 @@ const Home: NextPage = () => {
               ))}
             </select>
           </label>
-          {picksAudio(compositionId) ? (
-            <AudioPicker
-              onChange={(audio) =>
-                setInputProps((current) => ({ ...current, audio }))
-              }
-              value={inputProps.audio}
-            />
-          ) : null}
+          <AudioPicker
+            onChange={(audio) =>
+              setInputProps((current) => ({ ...current, audio }))
+            }
+            value={inputProps.audio}
+          />
           <div className="overflow-hidden rounded-geist">
             <Player
               autoPlay

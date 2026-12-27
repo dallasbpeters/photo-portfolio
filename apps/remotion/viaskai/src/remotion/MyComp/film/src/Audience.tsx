@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import {
   AbsoluteFill,
+  Audio,
   Easing,
   Img,
   interpolate,
@@ -15,11 +16,11 @@ import {
 } from "../../../../../types/audiences";
 import type { StudioText } from "../../../../../types/copy";
 import type { AudioChoice } from "../../../../../types/tracks";
-import { AudienceMusic } from "./AudienceMusic";
 import { Art, FILLS } from "./audienceArt";
 import { CARDS, type CardLook, wordsOn } from "./audienceCards";
 import { Icon } from "./audienceIcons";
 import { type Face, fitSize, HEAD_CUT, setLines } from "./audienceText";
+import { Soundtrack } from "./Soundtrack";
 import { F } from "./theme";
 
 /**
@@ -471,7 +472,9 @@ const videoFor =
         audience={audience}
         words={(text.audiences ?? DEFAULT_AUDIENCES)[audience]}
       />
-      <AudienceMusic audio={audio} />
+      <Soundtrack audio={audio}>
+        <Audio src={staticFile("audience/ambient-bright.mp3")} />
+      </Soundtrack>
     </AbsoluteFill>
   );
 

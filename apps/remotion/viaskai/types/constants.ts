@@ -3,6 +3,8 @@ import { DEFAULT_STUDIO_TEXT, StudioTextSchema } from "./copy";
 import { AudioSchema, DEFAULT_AUDIO } from "./tracks";
 
 export const COMPOSITION_IDS = [
+  "MainFilm16x9",
+  "MainFilm9x16",
   "Film16x9",
   "Film9x16",
   "Landing16x9",
@@ -35,24 +37,19 @@ export const StudioLogoSchema = z.object({
 });
 
 export const CompositionProps = z.object({
+  audio: AudioSchema.default(DEFAULT_AUDIO),
   logo: StudioLogoSchema.default({ id: "default", svg: "" }),
   text: StudioTextSchema,
 });
 
 export const defaultMyCompProps: z.infer<typeof CompositionProps> = {
+  audio: DEFAULT_AUDIO,
   logo: { id: "default", svg: "" },
   text: DEFAULT_STUDIO_TEXT,
 };
 
-/** The audience videos also take a track. The other films keep their own. */
-export const AudienceProps = CompositionProps.extend({
-  audio: AudioSchema.default(DEFAULT_AUDIO),
-});
-
-export const defaultAudienceProps: z.infer<typeof AudienceProps> = {
-  ...defaultMyCompProps,
-  audio: DEFAULT_AUDIO,
-};
+/** The main film's words follow its voice, so only its sound can change. */
+export const MainFilmProps = CompositionProps.pick({ audio: true });
 
 export const DURATION_IN_FRAMES = 1840;
 export const VIDEO_WIDTH = 1280;

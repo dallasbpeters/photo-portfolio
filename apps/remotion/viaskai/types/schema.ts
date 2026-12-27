@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { AudienceProps, COMPOSITION_IDS } from "./constants";
+import { CompositionProps, COMPOSITION_IDS } from "./constants";
 
 export const RenderRequest = z.object({
   id: z.enum(COMPOSITION_IDS),
-  inputProps: AudienceProps,
+  inputProps: CompositionProps,
 });
 
 export type RenderResponse =
