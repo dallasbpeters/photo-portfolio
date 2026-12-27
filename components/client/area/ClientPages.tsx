@@ -283,13 +283,19 @@ export function DeliverableKindPage({ kind }: { kind: string }) {
         }
         return (
           <div className="client-area__section">
-            <nav aria-label="Breadcrumb" className="client-area__crumbs">
-              <Link
-                href={clientHref({ brand: brand.id, section: "deliverables" })}
-              >
-                Deliverables
-              </Link>
-            </nav>
+            {/* Print carries its own breadcrumb, which goes deeper. */}
+            {kind === "print" ? null : (
+              <nav aria-label="Breadcrumb" className="client-area__crumbs">
+                <Link
+                  href={clientHref({
+                    brand: brand.id,
+                    section: "deliverables",
+                  })}
+                >
+                  Deliverables
+                </Link>
+              </nav>
+            )}
             {/* The other kinds carry their own heading. */}
             {kind === "made" ? (
               <PageHead note={found.note} title={found.label} />
@@ -311,7 +317,14 @@ export function DeliverableKindPage({ kind }: { kind: string }) {
               <MadeSection key={kit.id} kit={kit} own={own} />
             ) : null}
             {kind === "print" ? (
-              <PrintSection key={brand.id} kitId={brand.id} />
+              <PrintSection
+                deliverablesHref={clientHref({
+                  brand: brand.id,
+                  section: "deliverables",
+                })}
+                key={brand.id}
+                kitId={brand.id}
+              />
             ) : null}
             {kind === "stationery" ? (
               <StationerySection

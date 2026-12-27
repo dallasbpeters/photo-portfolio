@@ -10,47 +10,19 @@
   align-items: center;
 }
 
-/* The sides laid on a table, a little turned, as a printed card would be. */
-.print-sheet__table {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  padding: calc(var(--spacing) * 8);
-  overflow: hidden;
-  background: var(--muted);
-  border-radius: var(--radius-lg);
-}
-
-.print-sheet__side {
-  width: auto;
-  max-width: 55%;
-  height: auto;
-  max-height: 70%;
-  object-fit: contain;
-  box-shadow: 0 12px 28px rgb(0 0 0 / 0.18);
-  rotate: -6deg;
-}
-
-.print-sheet__side + .print-sheet__side {
-  margin-top: 14%;
-  margin-left: -12%;
-  rotate: 5deg;
-}
-
-.print-sheet__wait {
-  font-size: var(--text-sm);
-  color: var(--muted-foreground);
-}
-
-.print-sheet__from {
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-
 .print-sheet__actions {
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 2);
   justify-content: flex-end;
+}
+
+.print-sheet__media {
+  position: relative;
+  display: block;
+}
+
+.print-sheet__name {
+  font-size: var(--text-base);
+  font-weight: 600;
 }

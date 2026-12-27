@@ -532,6 +532,9 @@
 }
 
 .client-area__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
   margin-block-end: calc(var(--spacing) * 2);
   font-size: var(--text-sm);
 }

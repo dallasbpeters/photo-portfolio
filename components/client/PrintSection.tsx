@@ -1,22 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import {
-  type Money,
   PRINTERS,
   type PrinterProduct,
   type PrinterService,
   type PrintFile,
   type PrintOrder,
   type PrintProduct,
-  type PrintQuote,
   printerLabel,
-  SHIPPING_METHODS,
-  type ShippingMethod,
 } from "../../config/printers";
+import { useSearchParams } from "../../lib/nextRouterCompat";
 import { printOrdersApi } from "../../services/printOrdersApi";
 import { sharingApi } from "../../services/sharingService";
 import { Button } from "../ui/button";
@@ -24,96 +22,26 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { OptionSelect } from "../ui/option-select";
 import { GelatoPicker } from "./GelatoPicker";
+import { PrintPicture, ProductGallery, ProductPage } from "./print/PrintViews";
+import { errorOf, priceOf, sizeOf } from "./print/printWords";
+import { useFilePicture } from "./print/usePrintMockup";
 import "./PrintSection.css";
 
 /**
  * Print: the client orders the studio's print designs and pays the printer's
- * own price by card (docs/plans/print-orders.md). The studio sets up what can
- * be ordered, from Prodigi or Gelato; the printer prints and ships it from
- * the studio's account.
+ * own price by card (docs/plans/print-orders.md). Three pages, by address:
+ * every product as a mockup (the start), one product with its order
+ * (?item=<id>), and the studio's setup (?view=setup). The breadcrumb leads
+ * back up, so the browser's Back button works too.
  */
 
-const errorOf = (err: unknown, fallback: string): string =>
-  err instanceof Error ? err.message : fallback;
-
-const MM = 25.4;
-const sizeOf = (file: PrintFile): string => {
-  if (!(file.widthIn && file.heightIn)) {
-    return "";
-  }
-  const mm = (inches: number) => Math.round(inches * MM);
-  return `${mm(file.widthIn)} × ${mm(file.heightIn)} mm (${file.widthIn.toFixed(2)} × ${file.heightIn.toFixed(2)} in)`;
-};
-
-export const priceOf = (money: Money | null): string => {
-  if (!money) {
-    return "No price";
-  }
-  try {
-    return new Intl.NumberFormat(undefined, {
-      currency: money.currency,
-      style: "currency",
-    }).format(Number(money.amount));
-  } catch {
-    return `${money.amount} ${money.currency}`;
-  }
-};
-
-/** Where prints can be sent, by country code. */
-const COUNTRIES = [
-  "GB",
-  "IE",
-  "US",
-  "CA",
-  "AU",
-  "NZ",
-  "DE",
-  "FR",
-  "NL",
-  "BE",
-  "ES",
-  "IT",
-  "PT",
-  "AT",
-  "CH",
-  "DK",
-  "SE",
-  "NO",
-  "FI",
-  "PL",
-] as const;
-
-const countryNames = (() => {
-  try {
-    return new Intl.DisplayNames(undefined, { type: "region" });
-  } catch {
-    return null;
-  }
-})();
-
-const COUNTRY_OPTIONS = COUNTRIES.map((code) => ({
-  label: countryNames?.of(code) ?? code,
-  value: code,
-}));
-
-/** The visitor's own country, when the browser says it and we ship there. */
-export const homeCountry = (): string => {
-  const region =
-    typeof navigator === "undefined"
-      ? ""
-      : (navigator.language.split("-")[1] ?? "").toUpperCase();
-  return COUNTRIES.find((c) => c === region) ?? "GB";
-};
-
-const SHIPPING_WORDS: Record<string, string> = {
-  Budget: "Budget",
-  Express: "Express",
-  Overnight: "Overnight",
-  Standard: "Standard",
-  StandardPlus: "Standard plus",
-};
-
-export function PrintSection({ kitId }: { kitId: string }) {
+export function PrintSection({
+  deliverablesHref,
+  kitId,
+}: {
+  deliverablesHref: string;
+  kitId: string;
+}) {
   const me = useSWR("print-me", () => sharingApi.me());
   const files = useSWR(["print-files", kitId], () =>
     printOrdersApi.files(kitId)
@@ -124,6 +52,7 @@ export function PrintSection({ kitId }: { kitId: string }) {
   const orders = useSWR(["print-orders", kitId], () =>
     printOrdersApi.orders(kitId)
   );
+  const [params] = useSearchParams();
   const studio = me.data?.role === "admin";
   const refreshOrders = orders.mutate;
 
@@ -144,66 +73,153 @@ export function PrintSection({ kitId }: { kitId: string }) {
     window.history.replaceState(window.history.state, "", url.toString());
   }, [refreshOrders]);
 
+  const item = params.get("item");
+  const chosen = item ? products.data?.find((p) => p.id === item) : undefined;
+  const setup = studio && params.get("view") === "setup";
+  const here = chosen?.label ?? (setup ? "Set up products" : null);
+
   return (
     <section className="client-area__section">
-      <header className="client-area__head">
-        <div>
-          <h2 className="client-area__title">Print</h2>
-          <p className="client-portal__note">
-            Order your print designs. You pay the printer's price by card. The
-            printer prints them and sends them to you.
-          </p>
-        </div>
-      </header>
-      <PrintFiles files={files.data} loading={files.isLoading} />
-      {studio && files.data?.length ? (
-        <ProductSetup
+      <nav aria-label="Breadcrumb" className="client-area__crumbs">
+        <Link href={deliverablesHref}>Deliverables</Link>
+        {here ? (
+          <>
+            <Link href={{ query: {} }} scroll={false}>
+              Print
+            </Link>
+            <span aria-current="page">{here}</span>
+          </>
+        ) : null}
+      </nav>
+      {chosen ? (
+        <ProductPage files={files.data ?? []} kitId={kitId} product={chosen} />
+      ) : null}
+      {setup ? (
+        <PrintSetup
           files={files.data}
+          filesLoading={files.isLoading}
           kitId={kitId}
           onChange={(next) => void products.mutate(next, false)}
           products={products.data ?? []}
         />
       ) : null}
-      {products.data?.length ? (
-        <OrderPrints
+      {chosen || setup ? null : (
+        <PrintStart
           files={files.data ?? []}
+          gone={Boolean(item && products.data && !chosen)}
           kitId={kitId}
+          onOrdersChange={() => void refreshOrders()}
+          orders={orders.data}
           products={products.data}
+          studio={studio}
         />
-      ) : null}
-      {products.data && products.data.length === 0 && !studio ? (
-        <p className="client-portal__note">
-          Nothing is ready to order yet. We will set up your prints here.
-        </p>
-      ) : null}
-      <PrintOrders
-        kitId={kitId}
-        onChange={() => void refreshOrders()}
-        orders={orders.data}
-        studio={studio}
-      />
+      )}
     </section>
   );
 }
 
-/** The PDF's first page, drawn by the browser's own PDF viewer. */
-function PrintPreview({ file }: { file: PrintFile }) {
-  const width = (file.widthIn ?? 0) + file.bleedIn * 2;
-  const height = (file.heightIn ?? 0) + file.bleedIn * 2;
-  const ratio = width > 0 && height > 0 ? `${width} / ${height}` : undefined;
+/** The studio's page: the products to offer, and the files they print. */
+function PrintSetup({
+  files,
+  filesLoading,
+  kitId,
+  onChange,
+  products,
+}: {
+  files: PrintFile[] | undefined;
+  filesLoading: boolean;
+  kitId: string;
+  onChange: (products: PrintProduct[]) => void;
+  products: PrintProduct[];
+}) {
   return (
-    <span className="print-section__preview" style={{ aspectRatio: ratio }}>
-      <iframe
-        className="print-section__frame"
-        loading="lazy"
-        src={`${file.url}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
-        tabIndex={-1}
-        title={`Preview of ${file.name}`}
+    <>
+      <header className="client-area__head">
+        <h1 className="client-area__title">Set up products</h1>
+      </header>
+      <ProductSetup
+        files={files ?? []}
+        kitId={kitId}
+        onChange={onChange}
+        products={products}
       />
-    </span>
+      <PrintFiles files={files} loading={filesLoading} />
+    </>
   );
 }
 
+/** The start: every product as a mockup, then the orders. */
+function PrintStart({
+  files,
+  gone,
+  kitId,
+  onOrdersChange,
+  orders,
+  products,
+  studio,
+}: {
+  files: PrintFile[];
+  gone: boolean;
+  kitId: string;
+  onOrdersChange: () => void;
+  orders: PrintOrder[] | undefined;
+  products: PrintProduct[] | undefined;
+  studio: boolean;
+}) {
+  return (
+    <>
+      <header className="client-area__head">
+        <div>
+          <h1 className="client-area__title">Print</h1>
+          <p className="client-portal__note">
+            Choose a design to print. You pay the printer's price by card, and
+            they send it to you.
+          </p>
+        </div>
+        {studio ? (
+          <Button
+            nativeButton={false}
+            render={<Link href={{ query: { view: "setup" } }} scroll={false} />}
+          >
+            Set up products
+          </Button>
+        ) : null}
+      </header>
+      {gone ? (
+        <p className="client-portal__note">
+          That print is no longer offered. Choose another below.
+        </p>
+      ) : null}
+      {products?.length ? (
+        <ProductGallery files={files} kitId={kitId} products={products} />
+      ) : null}
+      {products?.length === 0 ? (
+        <p className="client-portal__note">
+          {studio
+            ? "Nothing is set up to print yet. Choose Set up products."
+            : "Nothing is ready to print yet. We will set up your prints here."}
+        </p>
+      ) : null}
+      <PrintOrders
+        kitId={kitId}
+        onChange={onOrdersChange}
+        orders={orders}
+        studio={studio}
+      />
+    </>
+  );
+}
+
+function FileThumb({ file }: { file: PrintFile }) {
+  return (
+    <PrintPicture
+      alt={`Preview of ${file.name}`}
+      shown={useFilePicture(file)}
+    />
+  );
+}
+
+/** The studio's view of the print files the products are made from. */
 function PrintFiles({
   files,
   loading,
@@ -213,18 +229,18 @@ function PrintFiles({
 }) {
   return (
     <div className="print-section__block">
-      <h3 className="print-section__title">Print files</h3>
+      <h2 className="print-section__title">Print files</h2>
       {loading || files?.length ? null : (
         <p className="client-portal__note">
-          There are no print files yet. We make them from your cards,
-          letterheads and other print designs.
+          There are no print files yet. Make them from the cards, letterheads
+          and other print designs.
         </p>
       )}
       {files?.length ? (
         <ul className="print-section__files">
           {files.map((file) => (
             <li className="print-section__file" key={file.id}>
-              <PrintPreview file={file} />
+              <FileThumb file={file} />
               <span className="print-section__name">{file.name}</span>
               <span className="client-portal__note">
                 {[
@@ -364,10 +380,10 @@ function ProductSetup({
   return (
     <form
       aria-label="Set up print products"
-      className="print-section__block print-section__studio"
+      className="print-section__block"
       onSubmit={(e) => void save(e)}
     >
-      <h3 className="print-section__title">Print products (studio only)</h3>
+      <h2 className="print-section__title">Products the client can order</h2>
       <p className="client-portal__note">
         Choose a printer, a product and the file for each printed side. The
         client sees the name and pays the printer's price. Gelato makes business
@@ -539,209 +555,6 @@ function ProductSetup({
   );
 }
 
-/** The client's side: choose, get the printer's price, pay on Stripe. */
-export function OrderPrints({
-  files,
-  kitId,
-  products,
-}: {
-  files: PrintFile[];
-  kitId: string;
-  products: PrintProduct[];
-}) {
-  const [productId, setProductId] = useState(products[0]?.id ?? "");
-  const [copies, setCopies] = useState(100);
-  const [country, setCountry] = useState(homeCountry);
-  const [quotes, setQuotes] = useState<PrintQuote[] | null>(null);
-  const [method, setMethod] = useState<ShippingMethod | null>(null);
-  const [busy, setBusy] = useState<"pay" | "quote" | null>(null);
-  const chosen = products.find((p) => p.id === productId) ?? products[0];
-
-  // A new choice needs a new price.
-  const reset = () => {
-    setQuotes(null);
-    setMethod(null);
-  };
-
-  const getPrices = (e: FormEvent) => {
-    e.preventDefault();
-    if (!chosen) {
-      return;
-    }
-    setBusy("quote");
-    printOrdersApi
-      .quote(kitId, { copies, countryCode: country, productId: chosen.id })
-      .then((found) => {
-        const offered = found.filter((q) =>
-          SHIPPING_METHODS.some(
-            (m) => m.toLowerCase() === q.method.toLowerCase()
-          )
-        );
-        setQuotes(offered);
-        const first = offered[0]?.method;
-        setMethod(
-          SHIPPING_METHODS.find(
-            (m) => m.toLowerCase() === first?.toLowerCase()
-          ) ?? null
-        );
-      })
-      .catch((err) => toast.error(errorOf(err, "Could not get a price")))
-      .finally(() => setBusy(null));
-  };
-
-  const pay = async () => {
-    if (!(chosen && method)) {
-      return;
-    }
-    setBusy("pay");
-    try {
-      const { url } = await printOrdersApi.checkout(kitId, {
-        copies,
-        countryCode: country,
-        productId: chosen.id,
-        returnPath: window.location.pathname,
-        shippingMethod: method,
-      });
-      if (!url) {
-        throw new Error("Stripe gave no payment page");
-      }
-      window.location.assign(url);
-    } catch (err) {
-      toast.error(errorOf(err, "Could not open the payment page"));
-      setBusy(null);
-    }
-  };
-
-  const picked = quotes?.find(
-    (q) => q.method.toLowerCase() === method?.toLowerCase()
-  );
-
-  return (
-    <form
-      aria-label="Order prints"
-      className="print-section__block"
-      onSubmit={getPrices}
-    >
-      <h3 className="print-section__title">Order prints</h3>
-      <fieldset className="print-section__choices">
-        <legend className="sr-only">What to print</legend>
-        {products.map((product) => {
-          const file = files.find((f) => f.id === product.assets[0]?.fileId);
-          return (
-            <label className="print-section__choice" key={product.id}>
-              <input
-                checked={product.id === chosen?.id}
-                className="print-section__radio"
-                name="print-product"
-                onChange={() => {
-                  setProductId(product.id);
-                  reset();
-                }}
-                type="radio"
-              />
-              {file ? <PrintPreview file={file} /> : null}
-              <span className="print-section__name">{product.label}</span>
-            </label>
-          );
-        })}
-      </fieldset>
-      <div className="print-section__fields">
-        <div className="stack stack--tight">
-          <Label htmlFor="print-copies">Copies</Label>
-          <Input
-            id="print-copies"
-            max={10_000}
-            min={1}
-            onChange={(e) => {
-              setCopies(Math.max(1, Math.round(Number(e.target.value) || 1)));
-              reset();
-            }}
-            type="number"
-            value={copies}
-          />
-        </div>
-        <div className="stack stack--tight">
-          <Label htmlFor="print-country">Send to</Label>
-          <OptionSelect
-            id="print-country"
-            onValueChange={(value) => {
-              setCountry(value);
-              reset();
-            }}
-            options={COUNTRY_OPTIONS}
-            value={country}
-          />
-        </div>
-      </div>
-      {quotes ? (
-        <fieldset className="print-section__list">
-          <legend className="sr-only">Shipping</legend>
-          {quotes.length === 0 ? (
-            <p className="client-portal__note print-section__row">
-              The printer does not send this there. Try another country.
-            </p>
-          ) : null}
-          {quotes.map((q) => (
-            <label className="print-section__row" key={q.method}>
-              <span className="print-section__ship">
-                <input
-                  checked={q.method.toLowerCase() === method?.toLowerCase()}
-                  className="print-section__radio"
-                  name="print-shipping"
-                  onChange={() =>
-                    setMethod(
-                      SHIPPING_METHODS.find(
-                        (m) => m.toLowerCase() === q.method.toLowerCase()
-                      ) ?? null
-                    )
-                  }
-                  type="radio"
-                />
-                <span>
-                  <span className="print-section__name">
-                    {SHIPPING_WORDS[q.method] ?? q.method} shipping
-                  </span>
-                  <span className="client-portal__note">
-                    Printing {priceOf(q.items)} · shipping {priceOf(q.shipping)}
-                    {q.tax && Number(q.tax.amount) > 0
-                      ? ` · tax ${priceOf(q.tax)}`
-                      : ""}
-                  </span>
-                </span>
-              </span>
-              <span className="print-section__price">{priceOf(q.total)}</span>
-            </label>
-          ))}
-        </fieldset>
-      ) : null}
-      <div className="client-area__actions">
-        {picked ? (
-          <Button
-            disabled={busy !== null}
-            onClick={() => void pay()}
-            type="button"
-          >
-            {busy === "pay"
-              ? "Opening the payment page…"
-              : `Pay ${priceOf(picked.total)}`}
-          </Button>
-        ) : (
-          <Button disabled={busy !== null || !chosen} type="submit">
-            {busy === "quote" ? "Asking the printer…" : "Get prices"}
-          </Button>
-        )}
-      </div>
-      {picked ? (
-        <p className="client-portal__note">
-          You enter your delivery address and card on Stripe's page.{" "}
-          {printerLabel(chosen?.service ?? "")} gets the order when the payment
-          goes through.
-        </p>
-      ) : null}
-    </form>
-  );
-}
-
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
 const STAGE_WORDS: Record<string, string> = {
@@ -787,7 +600,7 @@ function PrintOrders({
   };
   return (
     <div className="print-section__block">
-      <h3 className="print-section__title">Orders</h3>
+      <h2 className="print-section__title">Your orders</h2>
       <ul className="print-section__list">
         {orders.map((o) => (
           <li className="print-section__row" key={o.id}>

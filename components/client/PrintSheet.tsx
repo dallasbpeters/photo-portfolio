@@ -16,12 +16,16 @@ import type { BoardItem } from "../../types";
 import { layersFor } from "../brandGuide/guidePages";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
-import { homeCountry, OrderPrints, priceOf } from "./PrintSection";
+import { firstCopies, PrintOrderPanel } from "./print/PrintOrderPanel";
+import { PrintPicture } from "./print/PrintViews";
+import { mockupKindFor } from "./print/printMockup";
+import { homeCountry, priceOf } from "./print/printWords";
+import { usePictureMockup } from "./print/usePrintMockup";
 import "./PrintSheet.css";
 
 /**
- * Print, from the design screen, as Canva does it: the card's sides on a
- * table, the lowest price, then the order. The print file is made again
+ * Print, from the design screen, as Canva does it: the design as the real
+ * thing (a 3D mockup), the lowest price, then the order. The print file is made again
  * from the design as it is now when it changed since the last one: the
  * site is the truth, and the Mac kit sync brings the new file down
  * (docs/plans/print-orders.md).
@@ -37,7 +41,7 @@ interface PrintSheetProps {
   sides: BoardItem[];
 }
 
-const MOCKUP_WIDTH = 640;
+const PICTURE_WIDTH = 1600;
 const PDF_EXTENSION = /\.pdf$/i;
 
 const errorOf = (err: unknown, fallback: string): string =>
@@ -63,41 +67,13 @@ const productsFor = (
   return products.filter((p) => p.assets.some((a) => ids.has(a.fileId)));
 };
 
-/** A picture of each side, for the mockup. */
-function useSidePictures(
-  sides: readonly BoardItem[],
-  items: readonly BoardItem[],
-  open: boolean
-): string[] {
-  const [urls, setUrls] = useState<string[]>([]);
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    let live = true;
-    const made: string[] = [];
-    (async () => {
-      for (const side of sides) {
-        const layers = layersFor({ frame: side, items: [...items] });
-        // biome-ignore lint/performance/noAwaitInLoops: one full-size canvas at a time, for memory.
-        const png = await withTextGhosts(layers, (ghostFor) =>
-          renderCreative(side, layers, MOCKUP_WIDTH, ghostFor)
-        );
-        made.push(URL.createObjectURL(png));
-      }
-      if (live) {
-        setUrls(made);
-      }
-    })().catch(() => undefined);
-    return () => {
-      live = false;
-      for (const url of made) {
-        URL.revokeObjectURL(url);
-      }
-    };
-  }, [items, open, sides]);
-  return urls;
-}
+/** The front as it is now, drawn for the mockup. */
+const frontPicture = (side: BoardItem, items: readonly BoardItem[]) => () => {
+  const layers = layersFor({ frame: side, items: [...items] });
+  return withTextGhosts(layers, (ghostFor) =>
+    renderCreative(side, layers, PICTURE_WIDTH, ghostFor)
+  );
+};
 
 export function PrintSheet({
   beforePrint,
@@ -120,13 +96,37 @@ export function PrintSheet({
     products.data ?? [],
     mine.map(({ file }) => file)
   );
-  const pictures = useSidePictures(sides, items, open);
   const [cheapest] = offered;
+  const [front] = sides;
+  const kind = cheapest ? mockupKindFor(cheapest, mine[0]?.file) : "poster";
+  // Keyed on the design as it is, so a change draws a new mockup.
+  const [drawnDesign, setDrawnDesign] = useState("");
+  useEffect(() => {
+    if (!(open && front)) {
+      return;
+    }
+    let live = true;
+    printDesignOf(front, items)
+      .then((next) => live && setDrawnDesign(next))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [front, items, open]);
+  const mockup = usePictureMockup(
+    open && front && drawnDesign
+      ? `${boardId}:${front.id}:${drawnDesign}`
+      : null,
+    front ? frontPicture(front, items) : null,
+    kind
+  );
   const from = useSWR(
-    open && cheapest ? ["print-from", kitId, cheapest.id] : null,
+    open && cheapest
+      ? ["print-from", kitId, cheapest.id, firstCopies(kind)]
+      : null,
     async () => {
       const quotes = await printOrdersApi.quote(kitId, {
-        copies: 1,
+        copies: firstCopies(kind),
         countryCode: homeCountry(),
         productId: cheapest?.id ?? "",
       });
@@ -222,27 +222,15 @@ export function PrintSheet({
           {step === "look" ? (
             <div className="print-sheet">
               <DialogTitle>Print</DialogTitle>
-              <div className="print-sheet__table">
-                {pictures.length ? (
-                  pictures.map((url, at) => (
-                    <img
-                      alt={sides[at]?.body ?? "Design"}
-                      className="print-sheet__side"
-                      height={sides[at]?.height}
-                      key={url}
-                      src={url}
-                      width={sides[at]?.width}
-                    />
-                  ))
-                ) : (
-                  <span className="print-sheet__wait" role="status">
-                    Drawing your design…
+              <span className="print-sheet__media">
+                <PrintPicture alt="Your design, printed" shown={mockup} wide />
+                {from.data ? (
+                  <span className="print-tile__from">
+                    From {priceOf(from.data)}
                   </span>
-                )}
-              </div>
-              <p className="print-sheet__from">
-                {from.data ? `From ${priceOf(from.data)}` : cheapest?.label}
-              </p>
+                ) : null}
+              </span>
+              <p className="print-sheet__name">{cheapest?.label}</p>
               <div className="print-sheet__actions">
                 <Button
                   disabled={busy !== null}
@@ -273,11 +261,9 @@ export function PrintSheet({
                 </Button>
                 <DialogTitle>Order prints</DialogTitle>
               </div>
-              <OrderPrints
-                files={files.data ?? []}
-                kitId={kitId}
-                products={offered}
-              />
+              {cheapest ? (
+                <PrintOrderPanel kind={kind} kitId={kitId} product={cheapest} />
+              ) : null}
             </div>
           )}
         </DialogContent>
