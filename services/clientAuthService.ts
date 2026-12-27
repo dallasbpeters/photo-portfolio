@@ -41,11 +41,14 @@ const post = async (
 };
 
 export const clientAuthApi = {
-  /** Emails a one-time sign-in link, if the address has an account. */
-  emailLink: async (email: string): Promise<void> => {
+  /**
+   * Emails a one-time sign-in link, if the address has an account. The link
+   * lands on the clients' page, or on `returnTo` (this site's own address).
+   */
+  emailLink: async (email: string, returnTo?: string): Promise<void> => {
     const res = await fetch(route("sign-in/magic-link"), {
       body: JSON.stringify({
-        callbackURL: sharedPage(),
+        callbackURL: returnTo ?? sharedPage(),
         email: email.trim().toLowerCase(),
       }),
       credentials: "include",
@@ -98,11 +101,17 @@ export const clientAuthApi = {
     return typeof data.hasPassword === "boolean" ? data.hasPassword : null;
   },
 
-  /** Emails a link to choose a new password, if the address has an account. */
-  requestReset: (email: string): Promise<void> =>
+  /**
+   * Emails a link to choose a new password, if the address has an account.
+   * The link lands on the clients' page with ?token=, or on `returnTo`.
+   */
+  requestReset: (email: string, returnTo?: string): Promise<void> =>
     post(
       "request-password-reset",
-      { email: email.trim().toLowerCase(), redirectTo: sharedPage() },
+      {
+        email: email.trim().toLowerCase(),
+        redirectTo: returnTo ?? sharedPage(),
+      },
       "Couldn't send the email"
     ),
 

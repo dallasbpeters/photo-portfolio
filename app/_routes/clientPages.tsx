@@ -61,6 +61,14 @@ export const DesktopSignIn = dynamic(
   { loading: Loading, ssr: false }
 );
 
+export const FeedbackSignIn = dynamic(
+  () =>
+    import("@/components/feedback/FeedbackSignIn").then(
+      (m) => m.FeedbackSignIn
+    ),
+  { loading: Loading, ssr: false }
+);
+
 export const Gallery = dynamic(
   () => import("@/app/spa-pages/GalleryPage").then((m) => m.GalleryPage),
   { loading: Loading, ssr: false }

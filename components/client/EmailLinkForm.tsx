@@ -9,7 +9,7 @@ import { Label } from "../ui/label";
  * Asks for a sign-in link by email (api/_lib/clientAuth.ts). Only an address
  * the work was shared with gets one, so the answer reads the same either way.
  */
-export function EmailLinkForm() {
+export function EmailLinkForm({ returnTo }: { returnTo?: string } = {}) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -17,7 +17,7 @@ export function EmailLinkForm() {
   const send = async () => {
     setBusy(true);
     try {
-      await clientAuthApi.emailLink(email);
+      await clientAuthApi.emailLink(email, returnTo);
       setSentTo(email.trim());
     } catch (err) {
       toast.error(

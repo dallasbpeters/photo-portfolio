@@ -18,8 +18,11 @@ type Mode = "password" | "link" | "forgot";
 
 export function ClientPasswordSignIn({
   onSignedIn,
+  returnTo,
 }: {
   onSignedIn: () => void;
+  /** Where the emailed links land (this site's own address); the clients' page by default. */
+  returnTo?: string;
 }) {
   const [mode, setMode] = useState<Mode>("password");
   const [email, setEmail] = useState("");
@@ -48,7 +51,7 @@ export function ClientPasswordSignIn({
   const askReset = async () => {
     setBusy(true);
     try {
-      await clientAuthApi.requestReset(email);
+      await clientAuthApi.requestReset(email, returnTo);
       setResetSentTo(email.trim());
     } catch (err) {
       toast.error(
@@ -80,7 +83,7 @@ export function ClientPasswordSignIn({
           First time here, or haven't chosen a password yet? We'll email you a
           link that signs you in. After that, you'll choose a password.
         </p>
-        <EmailLinkForm />
+        <EmailLinkForm returnTo={returnTo} />
         {back}
       </div>
     );

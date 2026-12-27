@@ -149,17 +149,17 @@ interface Accounts {
 }
 
 /**
- * Whether an address belongs to a client: one with a sign-in account, or a
- * collection shared with it from before accounts were made on sharing (that
- * account is made now, so their first link works).
+ * Whether an address belongs to a client: one with a sign-in account, or any
+ * client on the site's list without one yet (shared a collection or a brand
+ * before accounts were made on sharing, or added on the People page). That
+ * account is made now, so their first link works.
  */
 const isClient = async (accounts: Accounts, email: string) => {
   if (await accounts.findUserByEmail(email)) {
     return true;
   }
   const shared = (await getSql()`
-    SELECT 1 FROM users u JOIN collection_members m ON m.user_id = u.id
-    WHERE u.email = ${email} AND u.role = 'member' LIMIT 1
+    SELECT 1 FROM users WHERE email = ${email} AND role = 'member' LIMIT 1
   `) as unknown[];
   if (shared.length === 0) {
     return false;
@@ -353,6 +353,33 @@ export const originOf = (req: VercelRequest): string => {
 };
 
 /**
+ * "Forgot your password?" from a client with no sign-in account yet (one
+ * only on the site's list): their account is made first, so Better Auth
+ * has someone to send the email to. Anyone else still gets nothing.
+ */
+const readyForReset = async (
+  origin: string,
+  path: string,
+  body: string | undefined
+) => {
+  if (path !== "request-password-reset" || !body) {
+    return;
+  }
+  let parsed: { email?: unknown };
+  try {
+    parsed = JSON.parse(body) as { email?: unknown };
+  } catch {
+    return;
+  }
+  const { email } = parsed;
+  if (typeof email !== "string" || !email.includes("@")) {
+    return;
+  }
+  const ctx = await clientAuth(origin).$context;
+  await isClient(ctx.internalAdapter, email.trim().toLowerCase());
+};
+
+/**
  * One Better Auth request (/api/client-auth/<path>), from Vercel's request
  * to Better Auth's fetch handler and its answer back, cookies and all.
  */
@@ -386,6 +413,7 @@ export const serveClientAuth = async (
   if (hasBody) {
     body = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
   }
+  await readyForReset(origin, path, body);
   const answer = await clientAuth(origin).handler(
     new Request(url, {
       body,

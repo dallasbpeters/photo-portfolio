@@ -44,6 +44,11 @@ import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
 import { passOf } from "../_lib/reviewAccess.js";
+import { feedbackRequest, isFeedbackRequest } from "../_lib/webFeedback.js";
+import {
+  feedbackAdminRequest,
+  isFeedbackAdminRequest,
+} from "../_lib/webFeedbackAdmin.js";
 
 /**
  * The collections, and making one.
@@ -66,6 +71,9 @@ import { passOf } from "../_lib/reviewAccess.js";
  *        → a signed-in client's portal (_lib/clientPortal.ts)
  *   GET  ?skills=1, POST { action: "skills.*" | "agents.*" } → skills and
  *        agents; GET ?cron=agents → the due agents (_lib/assetSkills.ts)
+ *   ?feedback=<op>&key=  → the feedback widget on clients' websites
+ *        (_lib/webFeedback.ts); ?feedback=admin → its projects and inbox
+ *        (_lib/webFeedbackAdmin.ts)
  */
 
 /** A client's gallery link: answered before the sign-in check. */
@@ -215,8 +223,15 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
 }
 
 async function serve(req: VercelRequest, res: VercelResponse) {
+  // The feedback widget, from clients' own websites: its CORS is per project.
+  if (isFeedbackRequest(req)) {
+    return await feedbackRequest(req, res);
+  }
   if (handleCors(req, res)) {
     return;
+  }
+  if (isFeedbackAdminRequest(req)) {
+    return await feedbackAdminRequest(req, res);
   }
   if (req.query.gallery !== undefined) {
     return await serveGallery(req, res);
