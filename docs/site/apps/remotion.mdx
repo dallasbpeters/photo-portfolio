@@ -13,6 +13,7 @@ The app offers ten compositions in landscape and portrait formats:
 
 | Composition | What it contains |
 | --- | --- |
+| **MainFilm** | The film for the website: 45 seconds, with a voice. |
 | **Film** | The main Viaskai brand film. |
 | **Approach** | The Viaskai approach sequence. |
 | **Landing** | The landing-page film. |
@@ -32,6 +33,20 @@ The six audience videos share one template, `Audience.tsx`. Each one opens with 
 
 - **Words**: edit them under **Audiences** in the text editor, or change the defaults in `types/audiences.ts`.
 - **Colors, drawings and icons**: change them in `audienceCards.ts`. No color or drawing repeats within an audience.
+
+### Track and sounds
+
+Every video has the same audio settings. In the app they're under the logo; in Remotion Studio they're in the props panel under `audio`.
+
+- **Audio track**: *Video default* is the music the video was cut to. Pick another track, one of your own files or no music, and set its volume. In videos with a voice, the music goes down while it speaks.
+- **Sounds**: add as many as you like, and set the second each one starts at and its volume.
+- **Your own files**: add them from your computer in the app. They stay in the list and are kept in the app's private file storage. Their links last a day, so reload the page if one stops playing.
+- **Web addresses**: in Studio, `file` takes a web address, or a path in `public/`.
+- **Licensed music**: add it in the app, not in `public/`. This repository is public, so a file in `public/` can be downloaded by anyone.
+
+### Main film
+
+The words on screen are the words in `public/main-film/voice.mp3`. Both follow the times in `mainFilmTiming.ts`, so a new take needs new times there.
 
 ## Render a video
 

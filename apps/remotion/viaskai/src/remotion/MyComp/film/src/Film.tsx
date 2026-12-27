@@ -11,6 +11,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import type { StudioText } from "../../../../../types/copy";
+import type { AudioChoice } from "../../../../../types/tracks";
 import {
   StudioCompositionProvider,
   useStudioText,
@@ -27,6 +28,7 @@ import {
   VIA,
 } from "./logoData";
 import { C, F } from "./theme";
+import { Soundtrack } from "./Soundtrack";
 
 /** 90 BPM at 30 fps: a beat is 20 frames, a bar is 80. */
 export const BAR = 80;
@@ -1472,7 +1474,7 @@ export const Cut: React.FC<{ at: number }> = ({ at }) => {
   );
 };
 
-const FilmContent: React.FC = () => {
+const FilmContent: React.FC<{ audio?: AudioChoice }> = ({ audio }) => {
   const f = useCurrentFrame();
   const fadeIn = 1 - io(f, 0, 20);
   const fadeOut = io(f, FILM_TOTAL - 30, FILM_TOTAL);
@@ -1491,19 +1493,23 @@ const FilmContent: React.FC = () => {
       <AbsoluteFill
         style={{ background: "#000", opacity: Math.max(fadeIn, fadeOut) }}
       />
-      <Audio src={staticFile("film-score.wav")} />
+      <Soundtrack audio={audio}>
+        <Audio src={staticFile("film-score.wav")} />
+      </Soundtrack>
     </AbsoluteFill>
   );
 };
 
 export const Film: React.FC<{
+  audio?: AudioChoice;
   logo?: { id: string; svg: string };
   text: StudioText;
 }> = ({
+  audio,
   logo,
   text,
 }) => (
   <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
-    <FilmContent />
+    <FilmContent audio={audio} />
   </StudioCompositionProvider>
 );

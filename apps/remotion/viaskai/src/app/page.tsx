@@ -8,6 +8,7 @@ import {
   type CompositionId,
   defaultMyCompProps,
 } from "../../types/constants";
+import { AudioPicker } from "../components/AudioPicker";
 import { RenderControls } from "../components/RenderControls";
 import { RemotionAuthGate } from "../components/RemotionAuthGate";
 import { TextEditor } from "../components/TextEditor";
@@ -19,6 +20,8 @@ import {
 } from "../remotion/MyComp/film/src/Audience";
 import { FILM_TOTAL, Film } from "../remotion/MyComp/film/src/Film";
 import { LANDING_TOTAL, Landing } from "../remotion/MyComp/film/src/Landing";
+import { MainFilm } from "../remotion/MyComp/film/src/MainFilm";
+import { MAIN_FILM_TOTAL } from "../remotion/MyComp/film/src/mainFilmTiming";
 import { Reel, TOTAL } from "../remotion/MyComp/film/src/Reel";
 
 const WIDE = { height: 1080, width: 1920 };
@@ -78,6 +81,18 @@ const COMPOSITIONS = {
     height: 1080,
     width: 1920,
   },
+  MainFilm9x16: {
+    component: MainFilm,
+    durationInFrames: MAIN_FILM_TOTAL,
+    height: 1920,
+    width: 1080,
+  },
+  MainFilm16x9: {
+    component: MainFilm,
+    durationInFrames: MAIN_FILM_TOTAL,
+    height: 1080,
+    width: 1920,
+  },
   MedicalWriting9x16: audience("MedicalWriting", TALL),
   MedicalWriting16x9: audience("MedicalWriting", WIDE),
   Reel9x16: {
@@ -97,7 +112,7 @@ const COMPOSITIONS = {
 } satisfies Record<
   CompositionId,
   {
-    component: typeof Film;
+    component: typeof Film | typeof MainFilm;
     durationInFrames: number;
     height: number;
     width: number;
@@ -191,6 +206,12 @@ const Home: NextPage = () => {
               ))}
             </select>
           </label>
+          <AudioPicker
+            onChange={(audio) =>
+              setInputProps((current) => ({ ...current, audio }))
+            }
+            value={inputProps.audio}
+          />
           <div className="overflow-hidden rounded-geist">
             <Player
               autoPlay
