@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { z } from "zod";
-import type { CompositionProps } from "../../types/constants";
+import type { AudienceProps } from "../../types/constants";
 import type { SSEMessage } from "../../types/schema";
 
 export type State =
@@ -25,7 +25,7 @@ export type State =
 
 export const useRendering = (
   id: string,
-  inputProps: z.infer<typeof CompositionProps>
+  inputProps: z.infer<typeof AudienceProps>
 ) => {
   const [state, setState] = useState<State>({
     status: "init",

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_STUDIO_TEXT, StudioTextSchema } from "./copy";
+import { AudioSchema, DEFAULT_AUDIO } from "./tracks";
+
 export const COMPOSITION_IDS = [
   "Film16x9",
   "Film9x16",
@@ -40,6 +42,16 @@ export const CompositionProps = z.object({
 export const defaultMyCompProps: z.infer<typeof CompositionProps> = {
   logo: { id: "default", svg: "" },
   text: DEFAULT_STUDIO_TEXT,
+};
+
+/** The audience videos also take a track. The other films keep their own. */
+export const AudienceProps = CompositionProps.extend({
+  audio: AudioSchema.default(DEFAULT_AUDIO),
+});
+
+export const defaultAudienceProps: z.infer<typeof AudienceProps> = {
+  ...defaultMyCompProps,
+  audio: DEFAULT_AUDIO,
 };
 
 export const DURATION_IN_FRAMES = 1840;

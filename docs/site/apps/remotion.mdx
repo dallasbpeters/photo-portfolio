@@ -31,6 +31,7 @@ Choose a composition from the **Composition** menu. The player loops the preview
 The six audience videos share one template, `Audience.tsx`. Each one opens with the audience's headline, shows three points as cards, puts the four cards side by side and closes on the viaskai logo.
 
 - **Words**: edit them under **Audiences** in the text editor, or change the defaults in `types/audiences.ts`.
+- **Audio track**: pick one under **Audio track** in the app, or add your own files there. The preview and the render both play it, and an added track stays in the list. In Remotion Studio, the track is in the props panel under `audio`. To put a track in both lists for good, add its file to `public/tracks/` and a line to `types/tracks.ts`.
 - **Colors, drawings and icons**: change them in `audienceCards.ts`. No color or drawing repeats within an audience.
 
 ## Render a video

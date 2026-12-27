@@ -1,7 +1,6 @@
 import type { FC } from "react";
 import {
   AbsoluteFill,
-  Audio,
   Easing,
   Img,
   interpolate,
@@ -15,6 +14,8 @@ import {
   DEFAULT_AUDIENCES,
 } from "../../../../../types/audiences";
 import type { StudioText } from "../../../../../types/copy";
+import type { AudioChoice } from "../../../../../types/tracks";
+import { AudienceMusic } from "./AudienceMusic";
 import { Art, FILLS } from "./audienceArt";
 import { CARDS, type CardLook, wordsOn } from "./audienceCards";
 import { Icon } from "./audienceIcons";
@@ -24,7 +25,8 @@ import { F } from "./theme";
 /**
  * One short video for each audience, built from the site's Data Cards: a solid
  * color, a mono label, a Literata headline and one line drawing. The words stand still and the drawings do the moving.
- * Every cut lands on a beat of the music (76 beats a minute).
+ * Every cut lands on a beat of Ambient Bright (76 beats a minute), the track
+ * they play unless another is picked.
  */
 
 const FPS = 30;
@@ -456,19 +458,20 @@ const AudienceContent: FC<{ audience: AudienceKey; words: AudienceText }> = ({
 };
 
 type AudienceVideo = FC<{
+  audio?: AudioChoice;
   logo?: { id: string; svg: string };
   text: StudioText;
 }>;
 
 const videoFor =
   (audience: AudienceKey): AudienceVideo =>
-  ({ text }) => (
+  ({ audio, text }) => (
     <AbsoluteFill style={{ backgroundColor: NIGHT }}>
       <AudienceContent
         audience={audience}
         words={(text.audiences ?? DEFAULT_AUDIENCES)[audience]}
       />
-      <Audio src={staticFile("audience/ambient-bright.mp3")} />
+      <AudienceMusic audio={audio} />
     </AbsoluteFill>
   );
 

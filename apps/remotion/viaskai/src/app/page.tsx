@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import {
   COMPOSITION_IDS,
   type CompositionId,
-  defaultMyCompProps,
+  defaultAudienceProps,
 } from "../../types/constants";
+import { AudioPicker } from "../components/AudioPicker";
 import { RenderControls } from "../components/RenderControls";
 import { RemotionAuthGate } from "../components/RemotionAuthGate";
 import { TextEditor } from "../components/TextEditor";
@@ -32,6 +33,10 @@ const audience = (
   durationInFrames: AUDIENCE_TOTAL,
   ...size,
 });
+
+const ASPECT = /\d+x\d+$/;
+const picksAudio = (id: CompositionId) =>
+  id.replace(ASPECT, "") in AUDIENCE_VIDEOS;
 
 const COMPOSITIONS = {
   AcademicResearchers9x16: audience("AcademicResearchers", TALL),
@@ -106,7 +111,7 @@ const COMPOSITIONS = {
 
 const Home: NextPage = () => {
   const [compositionId, setCompositionId] = useState<CompositionId>("Film16x9");
-  const [inputProps, setInputProps] = useState(defaultMyCompProps);
+  const [inputProps, setInputProps] = useState(defaultAudienceProps);
   const [logoOptions, setLogoOptions] = useState<
     { chosen: boolean; id: string; label: string; svg: string }[]
   >([]);
@@ -146,7 +151,7 @@ const Home: NextPage = () => {
     const selected = logoOptions.find((option) => option.id === id);
     setInputProps((current) => ({
       ...current,
-      logo: selected ? { id: selected.id, svg: selected.svg } : defaultMyCompProps.logo,
+      logo: selected ? { id: selected.id, svg: selected.svg } : defaultAudienceProps.logo,
     }));
   };
 
@@ -191,6 +196,14 @@ const Home: NextPage = () => {
               ))}
             </select>
           </label>
+          {picksAudio(compositionId) ? (
+            <AudioPicker
+              onChange={(audio) =>
+                setInputProps((current) => ({ ...current, audio }))
+              }
+              value={inputProps.audio}
+            />
+          ) : null}
           <div className="overflow-hidden rounded-geist">
             <Player
               autoPlay

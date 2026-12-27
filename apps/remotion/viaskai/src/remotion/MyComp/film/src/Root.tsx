@@ -1,7 +1,8 @@
 import { Composition } from "remotion";
 import {
+  AudienceProps,
   CompositionProps,
-  defaultMyCompProps,
+  defaultAudienceProps,
 } from "../../../../../types/constants";
 import { APPROACH_TOTAL, Approach } from "./Approach";
 import { AUDIENCE_TOTAL, AUDIENCE_VIDEOS } from "./Audience";
@@ -1456,18 +1457,18 @@ export const Root = () => (
       schema={CompositionProps}
       width={1080}
     />
-    {/* Their words are in types/audiences.ts. */}
+    {/* Their words are in types/audiences.ts, their tracks in types/tracks.ts. */}
     {Object.entries(AUDIENCE_VIDEOS).flatMap(([audience, video]) =>
       SIZES.map(({ height, name, width }) => (
         <Composition
           component={video}
-          defaultProps={defaultMyCompProps}
+          defaultProps={defaultAudienceProps}
           durationInFrames={AUDIENCE_TOTAL}
           fps={30}
           height={height}
           id={`${audience}${name}`}
           key={`${audience}${name}`}
-          schema={CompositionProps}
+          schema={AudienceProps}
           width={width}
         />
       ))
