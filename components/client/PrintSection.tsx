@@ -208,6 +208,24 @@ function PrinterConnect({
   );
 }
 
+/** The PDF's first page, drawn by the browser's own PDF viewer. */
+function PrintPreview({ file }: { file: PrintFile }) {
+  const width = (file.widthIn ?? 0) + file.bleedIn * 2;
+  const height = (file.heightIn ?? 0) + file.bleedIn * 2;
+  const ratio = width > 0 && height > 0 ? `${width} / ${height}` : undefined;
+  return (
+    <span className="print-section__preview" style={{ aspectRatio: ratio }}>
+      <iframe
+        className="print-section__frame"
+        loading="lazy"
+        src={`${file.url}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
+        tabIndex={-1}
+        title={`Preview of ${file.name}`}
+      />
+    </span>
+  );
+}
+
 function PrintFiles({
   files,
   loading,
@@ -225,20 +243,19 @@ function PrintFiles({
         </p>
       )}
       {files?.length ? (
-        <ul className="print-section__list">
+        <ul className="print-section__files">
           {files.map((file) => (
-            <li className="print-section__row" key={file.id}>
-              <span>
-                <span className="print-section__name">{file.name}</span>
-                <span className="client-portal__note">
-                  {[
-                    sizeOf(file),
-                    file.pages > 1 ? `${file.pages} pages` : "",
-                    file.bleedIn > 0 ? "with bleed" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
+            <li className="print-section__file" key={file.id}>
+              <PrintPreview file={file} />
+              <span className="print-section__name">{file.name}</span>
+              <span className="client-portal__note">
+                {[
+                  sizeOf(file),
+                  file.pages > 1 ? `${file.pages} pages` : "",
+                  file.bleedIn > 0 ? "with bleed" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
               <a
                 className="print-section__open"

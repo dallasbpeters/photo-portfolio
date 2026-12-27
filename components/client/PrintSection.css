@@ -61,6 +61,45 @@
   gap: calc(var(--spacing) * 1);
 }
 
+.print-section__files {
+  display: grid;
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(calc(var(--spacing) * 56), 1fr)
+    );
+  gap: calc(var(--spacing) * 6);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.print-section__file {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  align-content: start;
+  min-width: 0;
+}
+
+.print-section__preview {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  margin-bottom: calc(var(--spacing) * 2);
+  overflow: hidden;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.print-section__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border: 0;
+}
+
 .print-section__name {
   font-weight: 500;
 }
