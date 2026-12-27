@@ -22,9 +22,8 @@ import { type Face, fitSize, HEAD_CUT, setLines } from "./audienceText";
 import { F } from "./theme";
 
 /**
- * One short video for each audience, built from the site's Data Cards: a flat
- * color that fades to cream in an arc, a mono label, a Literata headline and
- * one line drawing. The words stand still and the drawings do the moving.
+ * One short video for each audience, built from the site's Data Cards: a solid
+ * color, a mono label, a Literata headline and one line drawing. The words stand still and the drawings do the moving.
  * Every cut lands on a beat of the music (76 beats a minute).
  */
 
@@ -112,12 +111,6 @@ const Card: FC<{
 }> = ({ at, body, box, headline, id, label, look, plan }) => {
   const { height, width } = box;
   const words = wordsOn(look.color);
-  const dark = words === CREAM;
-  // The arc comes up as the card arrives, then breathes.
-  const swell =
-    0.55 + 0.2 * ramp(at * FPS, 0, 34) + 0.012 * Math.sin(at * 1.3);
-  const arc = `translate(${width / 2} ${height * 1.15}) scale(${width * 1.3} ${height * swell})`;
-
   const fills = FILLS.has(look.art);
   const room = fills ? plan.wordsWidth.above : plan.wordsWidth.beside;
   const most = fills ? plan.headlineLines.above : plan.headlineLines.beside;
@@ -150,60 +143,6 @@ const Card: FC<{
   return (
     <g>
       <defs>
-        <radialGradient
-          cx={0}
-          cy={0}
-          gradientTransform={arc}
-          gradientUnits="userSpaceOnUse"
-          id={`${id}-ground`}
-          r={1}
-        >
-          <stop offset={0.42} stopColor={CREAM} />
-          <stop offset={0.66} stopColor={look.color} />
-        </radialGradient>
-        {/* Cream lines turn dark where the card itself turns cream. */}
-        <mask
-          height={height}
-          id={`${id}-sky`}
-          maskUnits="userSpaceOnUse"
-          width={width}
-          x={0}
-          y={0}
-        >
-          <radialGradient
-            cx={0}
-            cy={0}
-            gradientTransform={arc}
-            gradientUnits="userSpaceOnUse"
-            id={`${id}-sky-fade`}
-            r={1}
-          >
-            <stop offset={0.52} stopColor="#000" />
-            <stop offset={0.57} stopColor="#fff" />
-          </radialGradient>
-          <rect fill={`url(#${id}-sky-fade)`} height={height} width={width} />
-        </mask>
-        <mask
-          height={height}
-          id={`${id}-arc`}
-          maskUnits="userSpaceOnUse"
-          width={width}
-          x={0}
-          y={0}
-        >
-          <radialGradient
-            cx={0}
-            cy={0}
-            gradientTransform={arc}
-            gradientUnits="userSpaceOnUse"
-            id={`${id}-arc-fade`}
-            r={1}
-          >
-            <stop offset={0.52} stopColor="#fff" />
-            <stop offset={0.57} stopColor="#000" />
-          </radialGradient>
-          <rect fill={`url(#${id}-arc-fade)`} height={height} width={width} />
-        </mask>
         <clipPath id={`${id}-block`}>
           <rect
             height={fills ? block.to - block.from : height}
@@ -212,25 +151,18 @@ const Card: FC<{
           />
         </clipPath>
       </defs>
-      <rect fill={`url(#${id}-ground)`} height={height} width={width} />
+      <rect fill={look.color} height={height} width={width} />
       <g clipPath={`url(#${id}-block)`}>
-        {(dark ? ["sky", "arc"] : ["all"]).map((part) => (
-          <g
-            key={part}
-            mask={part === "all" ? undefined : `url(#${id}-${part})`}
-          >
-            <g
-              transform={`translate(${x} ${y}) scale(${scale}) rotate(${fills ? -28 : 0}) translate(-50 -50)`}
-            >
-              <Art
-                at={at}
-                ink={part === "sky" ? CREAM : "#000000"}
-                name={look.art}
-                weight={plan.weight / scale}
-              />
-            </g>
-          </g>
-        ))}
+        <g
+          transform={`translate(${x} ${y}) scale(${scale}) rotate(${fills ? -28 : 0}) translate(-50 -50)`}
+        >
+          <Art
+            at={at}
+            ink={words}
+            name={look.art}
+            weight={plan.weight / scale}
+          />
+        </g>
       </g>
       <Icon
         color={words}
