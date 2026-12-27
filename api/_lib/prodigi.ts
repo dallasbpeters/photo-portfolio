@@ -8,8 +8,9 @@ import type {
 
 /**
  * Prodigi's print API, v4 (https://www.prodigi.com/print-api/docs/v4/),
- * called with the client's own API key. Sandbox keys go to the sandbox,
- * where orders are neither printed nor charged.
+ * called with the studio's own key (PRODIGI_API_KEY). With PRODIGI_SANDBOX
+ * set to "true" it goes to the sandbox, where orders are neither printed nor
+ * charged.
  */
 
 const LIVE = "https://api.prodigi.com/v4.0";
@@ -31,6 +32,15 @@ export interface PrinterKey {
   key: string;
   sandbox: boolean;
 }
+
+/** The studio's Prodigi key, from the environment. */
+export const studioKey = (): PrinterKey => {
+  const key = process.env.PRODIGI_API_KEY?.trim();
+  if (!key) {
+    throw new PrinterError("Printing is not set up yet.", { status: 503 });
+  }
+  return { key, sandbox: process.env.PRODIGI_SANDBOX?.trim() === "true" };
+};
 
 const call = async <T>(
   { key, sandbox }: PrinterKey,
@@ -58,11 +68,11 @@ const call = async <T>(
     );
   }
   if (res.status === 401 || res.status === 403) {
+    // The studio's key, not the client's: said as a fault, not a wrong entry.
     throw new PrinterError(
       sandbox
-        ? "Prodigi refused the key. Is it a sandbox key?"
-        : "Prodigi refused the key. Is it a live key?",
-      { status: 400 }
+        ? "Prodigi refused the studio's key. Is it a sandbox key?"
+        : "Prodigi refused the studio's key. Is it a live key?"
     );
   }
   const data = (await res.json().catch(() => null)) as Record<
@@ -95,11 +105,6 @@ const failureOf = (data: Record<string, unknown> | null): string | null => {
   }
   const outcome = data?.outcome;
   return typeof outcome === "string" ? `Prodigi: ${outcome}.` : null;
-};
-
-/** Whether the key opens the account: one order listed, or none. */
-export const checkKey = async (key: PrinterKey): Promise<void> => {
-  await call(key, "/orders?top=1");
 };
 
 interface RawProduct {

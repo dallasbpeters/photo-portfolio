@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { getSql } from "../../../api/_lib/db.js";
+import { settleCheckout } from "../../../api/_lib/printCheckout.js";
 import { isPrintAction, printAction } from "../../../api/_lib/printOrders.js";
-import { unseal } from "../../../api/_lib/sealed.js";
+
+vi.mock("../../../api/_lib/notify.js", () => ({
+  notify: vi.fn(() => Promise.resolve(null)),
+}));
 
 const KIT = "11111111-2222-3333-4444-555555555555";
+const PRODUCT = "22222222-3333-4444-5555-666666666666";
+const ORDER = "33333333-4444-5555-6666-777777777777";
+const ORIGIN = "https://studio.example";
 const client = { email: "client@example.com", role: "member", userId: "u1" };
 const admin = { email: "studio@example.com", role: "admin", userId: "a1" };
 
@@ -27,9 +34,98 @@ const fakeSql = (answers: unknown[][] = []) => {
 
 const allowed = () => Promise.resolve(true);
 
+const act = (
+  sql: ReturnType<typeof getSql>,
+  user: typeof client,
+  body: Record<string, unknown>
+) => printAction(sql, user, { kitId: KIT, ...body }, allowed, ORIGIN);
+
+const productRow = {
+  assets: [{ fileId: "file-1", printArea: "default" }],
+  attributes: { finish: "matte" },
+  id: PRODUCT,
+  label: "Business cards",
+  service: "prodigi",
+  sku: "GLOBAL-BUS-CARD",
+};
+
+const fileRow = {
+  bleed_in: 0.125,
+  height_in: 2.17,
+  id: "file-1",
+  name: "card.pdf",
+  pages: 1,
+  updated_at: "2026-12-26T00:00:00Z",
+  url: "https://blob.example/card.pdf",
+  width_in: 3.35,
+};
+
+const quotes = (total: string) =>
+  Response.json({
+    quotes: [
+      {
+        costSummary: {
+          items: { amount: "10.00", currency: "GBP" },
+          shipping: { amount: "2.34", currency: "GBP" },
+          totalCost: { amount: total, currency: "GBP" },
+          totalTax: { amount: "0.00", currency: "GBP" },
+        },
+        shipmentMethod: "Standard",
+      },
+    ],
+  });
+
+const paidOrderRow = {
+  assets: [{ name: "card.pdf", printArea: "default", url: fileRow.url }],
+  attributes: { finish: "matte" },
+  copies: 250,
+  id: ORDER,
+  kit_id: KIT,
+  label: "Business cards",
+  paid: { amount: "12.34", currency: "GBP" },
+  recipient: {
+    address: {
+      countryCode: "GB",
+      line1: "1 High Street",
+      postalOrZipCode: "SW1A 1AA",
+      townOrCity: "London",
+    },
+    name: "A Client",
+  },
+  shipping_method: "Standard",
+  sku: "GLOBAL-BUS-CARD",
+};
+
+const paidSession = {
+  amount_total: 1234,
+  currency: "gbp",
+  customer_details: { email: "client@example.com", phone: "+44 1" },
+  id: "cs_1",
+  metadata: { print_order_id: ORDER },
+  payment_status: "paid",
+  shipping_details: {
+    address: {
+      city: "London",
+      country: "GB",
+      line1: "1 High Street",
+      postal_code: "SW1A 1AA",
+    },
+    name: "A Client",
+  },
+};
+
+const sentTo = (fetchMock: ReturnType<typeof vi.fn>, i: number) => {
+  const [url, init] = fetchMock.mock.calls[i] as unknown as [
+    string,
+    RequestInit,
+  ];
+  return { body: String(init.body ?? ""), url };
+};
+
 describe("print actions", () => {
   beforeEach(() => {
-    vi.stubEnv("JWT_SECRET", "test-secret-for-sealing");
+    vi.stubEnv("PRODIGI_API_KEY", "studio-key");
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_1");
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -37,8 +133,7 @@ describe("print actions", () => {
   });
 
   it("knows its own actions and no others", () => {
-    expect(isPrintAction({ action: "portal.printOrder" })).toBe(true);
-    expect(isPrintAction({ action: "portal.printerConnect" })).toBe(true);
+    expect(isPrintAction({ action: "portal.printCheckout" })).toBe(true);
     expect(isPrintAction({ action: "portal.stationerySave" })).toBe(false);
   });
 
@@ -48,171 +143,170 @@ describe("print actions", () => {
       sql,
       client,
       { action: "portal.printFiles", kitId: KIT },
-      () => Promise.resolve(false)
+      () => Promise.resolve(false),
+      ORIGIN
     );
     expect(answer.status).toBe(403);
     expect(queries).toHaveLength(0);
   });
 
-  it("lets only the studio save a print file", async () => {
-    const body = {
+  it("lets only the studio save print files and products", async () => {
+    for (const action of [
+      "portal.printFileSave",
+      "portal.printProductSave",
+      "portal.printOrderRelease",
+    ]) {
+      const { queries, sql } = fakeSql();
+      // biome-ignore lint/performance/noAwaitInLoops: one action at a time, each with its own database
+      const refused = await act(sql, client, { action });
+      expect(refused.status).toBe(403);
+      expect(queries).toHaveLength(0);
+    }
+    const { queries, sql } = fakeSql();
+    const saved = await act(sql, admin, {
       action: "portal.printFileSave",
-      kitId: KIT,
       name: "card.pdf",
       source: "board:frame",
       url: "https://blob.example/card.pdf",
-    };
-    const refused = await printAction(fakeSql().sql, client, body, allowed);
-    expect(refused.status).toBe(403);
-    const { queries, sql } = fakeSql();
-    const saved = await printAction(sql, admin, body, allowed);
+    });
     expect(saved.status).toBe(200);
     expect(queries[0]?.text).toContain("INSERT INTO print_files");
   });
 
-  it("checks a key with the printer, then keeps it sealed", async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve(Response.json({ orders: [] }))
-    );
+  it("charges the client Prodigi's own price on Stripe", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(quotes("12.34"))
+      .mockResolvedValueOnce(
+        Response.json({ id: "cs_1", url: "https://checkout.stripe.com/c/1" })
+      );
     vi.stubGlobal("fetch", fetchMock);
-    const { queries, sql } = fakeSql();
-    const answer = await printAction(
-      sql,
-      client,
-      {
-        action: "portal.printerConnect",
-        apiKey: "sandbox-key-1234",
-        kitId: KIT,
-        sandbox: true,
-        service: "prodigi",
-      },
-      allowed
-    );
-    expect(answer.status).toBe(200);
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ];
-    expect(url).toContain("api.sandbox.prodigi.com");
-    expect((init.headers as Record<string, string>)["X-API-Key"]).toBe(
-      "sandbox-key-1234"
-    );
-    const [insert] = queries;
-    expect(insert?.text).toContain("INSERT INTO printer_accounts");
-    // Never the key itself: its seal, and its last four characters.
-    expect(insert?.values).not.toContain("sandbox-key-1234");
-    expect(unseal<string>(insert?.values[2])).toBe("sandbox-key-1234");
-    expect(insert?.values[3]).toBe("1234");
-  });
-
-  it("says a refused key plainly and keeps nothing", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.resolve(new Response("{}", { status: 401 })))
-    );
-    const { queries, sql } = fakeSql();
-    const answer = await printAction(
-      sql,
-      client,
-      {
-        action: "portal.printerConnect",
-        apiKey: "wrong-key-0000",
-        kitId: KIT,
-        service: "prodigi",
-      },
-      allowed
-    );
-    expect(answer.status).toBe(400);
-    expect(answer.body).toEqual({
-      error: "Prodigi refused the key. Is it a live key?",
+    const { queries, sql } = fakeSql([[productRow], [fileRow]]);
+    const answer = await act(sql, client, {
+      action: "portal.printCheckout",
+      copies: 250,
+      countryCode: "gb",
+      productId: PRODUCT,
+      returnPath: "/shared/acme/deliverables/print",
+      shippingMethod: "Standard",
     });
-    expect(queries).toHaveLength(0);
+    expect(answer).toEqual({
+      body: { url: "https://checkout.stripe.com/c/1" },
+      status: 200,
+    });
+    expect(sentTo(fetchMock, 0).url).toContain("api.prodigi.com/v4.0/quotes");
+    const stripe = sentTo(fetchMock, 1);
+    expect(stripe.url).toBe("https://api.stripe.com/v1/checkout/sessions");
+    const form = new URLSearchParams(stripe.body);
+    // Prodigi's total, no more: 12.34 GBP is 1234 pence.
+    expect(form.get("line_items[0][price_data][unit_amount]")).toBe("1234");
+    expect(form.get("line_items[0][price_data][currency]")).toBe("gbp");
+    expect(form.get("shipping_address_collection[allowed_countries][0]")).toBe(
+      "GB"
+    );
+    expect(form.get("success_url")).toBe(
+      `${ORIGIN}/shared/acme/deliverables/print?print=paid`
+    );
+    const insert = queries.find((q) =>
+      q.text.includes("INSERT INTO print_orders")
+    );
+    expect(insert?.text).toContain("'AwaitingPayment'");
+    expect(form.get("metadata[print_order_id]")).toBe(insert?.values[0]);
+    expect(queries.at(-1)?.text).toContain("stripe_session_id");
   });
 
-  it("orders only the brand's own print files", async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve(
+  it("will not open a payment for someone else's product", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const { sql } = fakeSql([[]]);
+    const answer = await act(sql, client, {
+      action: "portal.printCheckout",
+      copies: 10,
+      countryCode: "GB",
+      productId: PRODUCT,
+      returnPath: "/shared/acme",
+      shippingMethod: "Standard",
+    });
+    expect(answer.status).toBe(404);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("a paid checkout", () => {
+  beforeEach(() => {
+    vi.stubEnv("PRODIGI_API_KEY", "studio-key");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("sends the order to Prodigi at Stripe's delivery address", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(quotes("12.34"))
+      .mockResolvedValueOnce(
         Response.json({
           order: { id: "ord_1", status: { stage: "InProgress" } },
           outcome: "Created",
         })
-      )
-    );
+      );
     vi.stubGlobal("fetch", fetchMock);
-    const { seal } = await import("../../../api/_lib/sealed.js");
-    const { queries, sql } = fakeSql([
-      [{ sandbox: true, sealed_key: seal("key-9999") }],
-      [
-        {
-          bleed_in: 0.125,
-          height_in: 2.29,
-          id: "file-1",
-          name: "card.pdf",
-          pages: 2,
-          updated_at: "2026-12-26T00:00:00Z",
-          url: "https://blob.example/card.pdf",
-          width_in: 3.62,
-        },
-      ],
-    ]);
-    const answer = await printAction(
+    const { queries, sql } = fakeSql([[paidOrderRow]]);
+    const settled = await settleCheckout(
       sql,
-      client,
-      {
-        action: "portal.printOrder",
-        assets: [
-          { fileId: "file-1", printArea: "default" },
-          { fileId: "someone-elses", printArea: "back" },
-        ],
-        copies: 250,
-        kitId: KIT,
-        recipient: {
-          address: {
-            countryCode: "gb",
-            line1: "1 High Street",
-            postalOrZipCode: "SW1A 1AA",
-            townOrCity: "London",
-          },
-          name: "A Client",
-        },
-        service: "prodigi",
-        shippingMethod: "Standard",
-        sku: "GLOBAL-BUS-CARD",
-      },
-      allowed
+      "checkout.session.completed",
+      paidSession
     );
-    expect(answer.status).toBe(200);
-    const [, init] = fetchMock.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ];
-    const sent = JSON.parse(String(init.body));
-    expect(sent.items[0].assets).toEqual([
-      { printArea: "default", url: "https://blob.example/card.pdf" },
+    expect(settled).toBe("placed");
+    const [claim] = queries;
+    expect(claim?.text).toContain("stage = 'AwaitingPayment'");
+    expect(JSON.parse(String(claim?.values[1]))).toMatchObject({
+      address: { countryCode: "GB", line1: "1 High Street" },
+      name: "A Client",
+    });
+    const order = JSON.parse(sentTo(fetchMock, 1).body);
+    expect(order.idempotencyKey).toBe(ORDER);
+    expect(order.items[0].assets).toEqual([
+      { printArea: "default", url: fileRow.url },
     ]);
-    expect(sent.recipient.address.countryCode).toBe("GB");
-    expect(sent.idempotencyKey).toBe(sent.merchantReference);
-    expect(queries.at(-1)?.text).toContain("INSERT INTO print_orders");
+    expect(queries.at(-1)?.values).toContain("ord_1");
   });
 
-  it("asks for a whole address before ordering", async () => {
-    const { seal } = await import("../../../api/_lib/sealed.js");
-    const { sql } = fakeSql([[{ sandbox: false, sealed_key: seal("k-1234") }]]);
-    const answer = await printAction(
+  it("holds the order when Prodigi's price went up", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(quotes("15.00"));
+    vi.stubGlobal("fetch", fetchMock);
+    const { queries, sql } = fakeSql([[paidOrderRow]]);
+    const settled = await settleCheckout(
       sql,
-      client,
-      {
-        action: "portal.printOrder",
-        assets: [{ fileId: "file-1", printArea: "default" }],
-        copies: 10,
-        kitId: KIT,
-        recipient: { address: { line1: "1 High Street" }, name: "A" },
-        service: "prodigi",
-        shippingMethod: "Standard",
-        sku: "GLOBAL-BUS-CARD",
-      },
-      allowed
+      "checkout.session.completed",
+      paidSession
     );
-    expect(answer.status).toBe(400);
+    expect(settled).toBe("held");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(queries.at(-1)?.text).toContain("stage = 'OnHold'");
+    expect(queries.at(-1)?.values[0]).toContain("12.34 GBP to 15.00 GBP");
+  });
+
+  it("sends an order once, however often Stripe tells", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    // The order already left AwaitingPayment: the claim moves nothing.
+    const { sql } = fakeSql([[]]);
+    const settled = await settleCheckout(
+      sql,
+      "checkout.session.completed",
+      paidSession
+    );
+    expect(settled).toBe("ignored");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("marks an unpaid checkout as expired", async () => {
+    const { queries, sql } = fakeSql([[{ id: ORDER }]]);
+    const settled = await settleCheckout(sql, "checkout.session.expired", {
+      ...paidSession,
+      payment_status: "unpaid",
+    });
+    expect(settled).toBe("expired");
+    expect(queries[0]?.text).toContain("stage = 'Expired'");
   });
 });

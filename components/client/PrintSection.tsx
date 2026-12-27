@@ -1,20 +1,22 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import {
-  PRINTERS,
-  type PrinterAccount,
+  type Money,
   type PrinterProduct,
-  type PrinterService,
   type PrintFile,
+  type PrintOrder,
+  type PrintProduct,
   type PrintQuote,
+  printerLabel,
   SHIPPING_METHODS,
   type ShippingMethod,
 } from "../../config/printers";
 import { printOrdersApi } from "../../services/printOrdersApi";
+import { sharingApi } from "../../services/sharingService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -22,9 +24,9 @@ import { OptionSelect } from "../ui/option-select";
 import "./PrintSection.css";
 
 /**
- * Print: the client sends the studio's print files to their own printer
- * account (docs/plans/print-orders.md). The studio provides the files; the
- * printer prints, ships and bills the client.
+ * Print: the client orders the studio's print designs and pays Prodigi's own
+ * price by card (docs/plans/print-orders.md). The studio sets up what can be
+ * ordered; Prodigi prints and ships it from the studio's account.
  */
 
 const errorOf = (err: unknown, fallback: string): string =>
@@ -39,172 +41,144 @@ const sizeOf = (file: PrintFile): string => {
   return `${mm(file.widthIn)} × ${mm(file.heightIn)} mm (${file.widthIn.toFixed(2)} × ${file.heightIn.toFixed(2)} in)`;
 };
 
-const printerLabel = (service: PrinterService): string =>
-  PRINTERS.find((p) => p.service === service)?.label ?? service;
+const priceOf = (money: Money | null): string => {
+  if (!money) {
+    return "No price";
+  }
+  try {
+    return new Intl.NumberFormat(undefined, {
+      currency: money.currency,
+      style: "currency",
+    }).format(Number(money.amount));
+  } catch {
+    return `${money.amount} ${money.currency}`;
+  }
+};
+
+/** Where prints can be sent, by country code. */
+const COUNTRIES = [
+  "GB",
+  "IE",
+  "US",
+  "CA",
+  "AU",
+  "NZ",
+  "DE",
+  "FR",
+  "NL",
+  "BE",
+  "ES",
+  "IT",
+  "PT",
+  "AT",
+  "CH",
+  "DK",
+  "SE",
+  "NO",
+  "FI",
+  "PL",
+] as const;
+
+const countryNames = (() => {
+  try {
+    return new Intl.DisplayNames(undefined, { type: "region" });
+  } catch {
+    return null;
+  }
+})();
+
+const COUNTRY_OPTIONS = COUNTRIES.map((code) => ({
+  label: countryNames?.of(code) ?? code,
+  value: code,
+}));
+
+/** The visitor's own country, when the browser says it and we ship there. */
+const homeCountry = (): string => {
+  const region =
+    typeof navigator === "undefined"
+      ? ""
+      : (navigator.language.split("-")[1] ?? "").toUpperCase();
+  return COUNTRIES.find((c) => c === region) ?? "GB";
+};
+
+const SHIPPING_WORDS: Record<string, string> = {
+  Budget: "Budget",
+  Express: "Express",
+  Overnight: "Overnight",
+  Standard: "Standard",
+  StandardPlus: "Standard plus",
+};
 
 export function PrintSection({ kitId }: { kitId: string }) {
-  const accounts = useSWR(["print-accounts", kitId], () =>
-    printOrdersApi.accounts(kitId)
-  );
+  const me = useSWR("print-me", () => sharingApi.me());
   const files = useSWR(["print-files", kitId], () =>
     printOrdersApi.files(kitId)
+  );
+  const products = useSWR(["print-products", kitId], () =>
+    printOrdersApi.products(kitId)
   );
   const orders = useSWR(["print-orders", kitId], () =>
     printOrdersApi.orders(kitId)
   );
-  const account = accounts.data?.[0];
+  const studio = me.data?.role === "admin";
+  const refreshOrders = orders.mutate;
+
+  // Back from Stripe: say what happened, once, and drop it from the address.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const outcome = url.searchParams.get("print");
+    if (!outcome) {
+      return;
+    }
+    if (outcome === "paid") {
+      toast.success("Paid. Your order is on its way to the printer.");
+      void refreshOrders();
+    } else if (outcome === "cancelled") {
+      toast("Payment cancelled. Nothing was ordered.");
+    }
+    url.searchParams.delete("print");
+    window.history.replaceState(window.history.state, "", url.toString());
+  }, [refreshOrders]);
+
   return (
     <section className="client-area__section">
       <header className="client-area__head">
         <div>
           <h2 className="client-area__title">Print</h2>
           <p className="client-portal__note">
-            Send your print files to your own printer account. The printer
-            prints, ships and bills you.
+            Order your print designs. You pay the printer's price by card;
+            Prodigi prints them and sends them to you.
           </p>
         </div>
       </header>
-      <PrinterConnect
-        accounts={accounts.data}
-        kitId={kitId}
-        onChange={(next) => void accounts.mutate(next, false)}
-      />
       <PrintFiles files={files.data} loading={files.isLoading} />
-      {account && files.data?.length ? (
-        <PrintOrderForm
-          account={account}
+      {studio && files.data?.length ? (
+        <ProductSetup
           files={files.data}
           kitId={kitId}
-          onPlaced={() => void orders.mutate()}
+          onChange={(next) => void products.mutate(next, false)}
+          products={products.data ?? []}
         />
       ) : null}
-      <PrintOrders orders={orders.data} />
-    </section>
-  );
-}
-
-function PrinterConnect({
-  accounts,
-  kitId,
-  onChange,
-}: {
-  accounts: PrinterAccount[] | undefined;
-  kitId: string;
-  onChange: (accounts: PrinterAccount[]) => void;
-}) {
-  const [service, setService] = useState<PrinterService>("prodigi");
-  const [apiKey, setApiKey] = useState("");
-  const [sandbox, setSandbox] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const info = PRINTERS.find((p) => p.service === service);
-
-  const connect = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      onChange(await printOrdersApi.connect(kitId, service, apiKey, sandbox));
-      setApiKey("");
-      toast.success(`${info?.label ?? "Printer"} connected`);
-    } catch (err) {
-      toast.error(errorOf(err, "Could not connect the printer"));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const disconnect = async (account: PrinterAccount) => {
-    try {
-      onChange(await printOrdersApi.disconnect(kitId, account.service));
-    } catch (err) {
-      toast.error(errorOf(err, "Could not disconnect it"));
-    }
-  };
-
-  if (accounts === undefined) {
-    return null;
-  }
-  if (accounts.length > 0) {
-    return (
-      <div className="print-section__block">
-        <h3 className="print-section__title">Printer account</h3>
-        <ul className="print-section__list">
-          {accounts.map((account) => (
-            <li className="print-section__row" key={account.service}>
-              <span>
-                {printerLabel(account.service)}, key ending {account.keyHint}
-                {account.sandbox ? " (test mode: nothing is printed)" : ""}
-              </span>
-              <Button
-                onClick={() => void disconnect(account)}
-                size="sm"
-                variant="outline"
-              >
-                Disconnect
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-  return (
-    <form
-      aria-label="Connect a printer"
-      className="print-section__block"
-      onSubmit={(e) => void connect(e)}
-    >
-      <h3 className="print-section__title">Connect your printer account</h3>
-      <p className="client-portal__note">
-        Make an API key in your printer account and paste it here. It is kept
-        locked on the server; nobody can read it back.
-        {info ? (
-          <>
-            {" "}
-            <a href={info.keyHelp} rel="noreferrer" target="_blank">
-              Where to find the key
-            </a>
-          </>
-        ) : null}
-      </p>
-      <div className="print-section__fields">
-        <div className="stack stack--tight">
-          <Label htmlFor="print-service">Printer</Label>
-          <OptionSelect
-            id="print-service"
-            onValueChange={(value) => setService(value as PrinterService)}
-            options={PRINTERS.map((p) => ({
-              label: p.label,
-              value: p.service,
-            }))}
-            value={service}
-          />
-        </div>
-        <div className="stack stack--tight print-section__wide">
-          <Label htmlFor="print-key">API key</Label>
-          <Input
-            autoComplete="off"
-            id="print-key"
-            onChange={(e) => setApiKey(e.target.value)}
-            required
-            type="password"
-            value={apiKey}
-          />
-        </div>
-      </div>
-      <label className="print-section__check">
-        <input
-          checked={sandbox}
-          onChange={(e) => setSandbox(e.target.checked)}
-          type="checkbox"
+      {products.data?.length ? (
+        <OrderPrints
+          files={files.data ?? []}
+          kitId={kitId}
+          products={products.data}
         />
-        Test mode: a sandbox key, so orders are not printed or charged
-      </label>
-      <div className="client-area__actions">
-        <Button disabled={busy || !apiKey} type="submit" variant="outline">
-          {busy ? "Checking the key…" : "Connect"}
-        </Button>
-      </div>
-    </form>
+      ) : null}
+      {products.data && products.data.length === 0 && !studio ? (
+        <p className="client-portal__note">
+          Nothing is ready to order yet. We will set up your prints here.
+        </p>
+      ) : null}
+      <PrintOrders
+        kitId={kitId}
+        onChange={() => void refreshOrders()}
+        orders={orders.data}
+        studio={studio}
+      />
+    </section>
   );
 }
 
@@ -238,7 +212,7 @@ function PrintFiles({
       <h3 className="print-section__title">Print files</h3>
       {loading || files?.length ? null : (
         <p className="client-portal__note">
-          There are no print files yet. The studio makes them from your cards,
+          There are no print files yet. We make them from your cards,
           letterheads and other print designs.
         </p>
       )}
@@ -273,98 +247,33 @@ function PrintFiles({
   );
 }
 
-interface Address {
-  countryCode: string;
-  email: string;
-  line1: string;
-  line2: string;
-  name: string;
-  postalOrZipCode: string;
-  stateOrCounty: string;
-  townOrCity: string;
+interface Draft {
+  attributes: Record<string, string>;
+  chosen: Record<string, string>;
+  id?: string;
+  label: string;
+  sku: string;
 }
 
-const NO_ADDRESS: Address = {
-  countryCode: "",
-  email: "",
-  line1: "",
-  line2: "",
-  name: "",
-  postalOrZipCode: "",
-  stateOrCounty: "",
-  townOrCity: "",
-};
+const NO_DRAFT: Draft = { attributes: {}, chosen: {}, label: "", sku: "" };
 
-const ADDRESS_FIELDS: {
-  autoComplete: string;
-  key: keyof Address;
-  label: string;
-  required?: boolean;
-}[] = [
-  { autoComplete: "name", key: "name", label: "Name", required: true },
-  { autoComplete: "email", key: "email", label: "Email" },
-  {
-    autoComplete: "address-line1",
-    key: "line1",
-    label: "Address",
-    required: true,
-  },
-  { autoComplete: "address-line2", key: "line2", label: "Address line 2" },
-  {
-    autoComplete: "address-level2",
-    key: "townOrCity",
-    label: "Town or city",
-    required: true,
-  },
-  {
-    autoComplete: "address-level1",
-    key: "stateOrCounty",
-    label: "County or state",
-  },
-  {
-    autoComplete: "postal-code",
-    key: "postalOrZipCode",
-    label: "Postcode or ZIP",
-    required: true,
-  },
-  {
-    autoComplete: "country",
-    key: "countryCode",
-    label: "Country code (GB, US)",
-    required: true,
-  },
-];
-
-const priceOf = (quote: PrintQuote): string =>
-  quote.total ? `${quote.total.amount} ${quote.total.currency}` : "No price";
-
-function PrintOrderForm({
-  account,
+/** The studio's side: what the client can order, from which files. */
+function ProductSetup({
   files,
   kitId,
-  onPlaced,
+  onChange,
+  products,
 }: {
-  account: PrinterAccount;
   files: PrintFile[];
   kitId: string;
-  onPlaced: () => void;
+  onChange: (products: PrintProduct[]) => void;
+  products: PrintProduct[];
 }) {
-  const { service } = account;
-  const info = PRINTERS.find((p) => p.service === service);
-  const [sku, setSku] = useState("");
-  const [product, setProduct] = useState<PrinterProduct | null>(null);
-  const [chosen, setChosen] = useState<Record<string, string>>({});
-  const [attributes, setAttributes] = useState<Record<string, string>>({});
-  const [copies, setCopies] = useState(100);
-  const [address, setAddress] = useState<Address>(NO_ADDRESS);
-  const [shipping, setShipping] = useState<ShippingMethod>("Standard");
-  const [quotes, setQuotes] = useState<PrintQuote[] | null>(null);
-  const [busy, setBusy] = useState<"find" | "order" | "quote" | null>(null);
+  const [draft, setDraft] = useState<Draft>(NO_DRAFT);
+  const [found, setFound] = useState<PrinterProduct | null>(null);
+  const [busy, setBusy] = useState<"find" | "save" | null>(null);
 
-  const run = async (
-    step: "find" | "order" | "quote",
-    act: () => Promise<void>
-  ) => {
+  const run = async (step: "find" | "save", act: () => Promise<void>) => {
     setBusy(step);
     try {
       await act();
@@ -375,122 +284,152 @@ function PrintOrderForm({
     }
   };
 
-  const find = () =>
+  const find = (start: Draft) =>
     run("find", async () => {
-      const found = await printOrdersApi.product(kitId, service, sku.trim());
-      setProduct(found);
-      setQuotes(null);
-      setAttributes(
-        Object.fromEntries(
-          Object.entries(found.attributes).map(([name, values]) => [
+      const product = await printOrdersApi.lookup(kitId, start.sku.trim());
+      setFound(product);
+      setDraft({
+        ...start,
+        attributes: Object.fromEntries(
+          Object.entries(product.attributes).map(([name, values]) => [
             name,
-            values[0] ?? "",
+            start.attributes[name] ?? values[0] ?? "",
           ])
-        )
-      );
-      setChosen(
-        Object.fromEntries(
-          found.printAreas.map((area, i) => [
+        ),
+        chosen: Object.fromEntries(
+          product.printAreas.map((area, i) => [
             area.name,
-            area.required ? (files[i]?.id ?? files[0]?.id ?? "") : "",
+            start.chosen[area.name] ??
+              (area.required ? (files[i]?.id ?? files[0]?.id ?? "") : ""),
           ])
-        )
-      );
-    });
-
-  const assets = Object.entries(chosen)
-    .filter(([, fileId]) => fileId)
-    .map(([printArea, fileId]) => ({ fileId, printArea }));
-
-  const quote = () =>
-    run("quote", async () => {
-      setQuotes(
-        await printOrdersApi.quote(kitId, {
-          attributes,
-          copies,
-          countryCode: address.countryCode.trim().toUpperCase(),
-          printAreas: assets.map((a) => a.printArea),
-          service,
-          sku: product?.sku ?? sku,
-        })
-      );
-    });
-
-  const order = (e: FormEvent) => {
-    e.preventDefault();
-    return run("order", async () => {
-      const { countryCode, email, name, ...rest } = address;
-      const placed = await printOrdersApi.order(kitId, {
-        assets,
-        attributes,
-        copies,
-        recipient: {
-          address: { ...rest, countryCode: countryCode.trim().toUpperCase() },
-          email: email || undefined,
-          name,
-        },
-        service,
-        shippingMethod: shipping,
-        sku: product?.sku ?? sku,
+        ),
       });
-      toast.success(
-        `Order placed with ${printerLabel(service)}: ${placed.externalId}`
-      );
-      setQuotes(null);
-      onPlaced();
+    });
+
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    return run("save", async () => {
+      const next = await printOrdersApi.saveProduct(kitId, {
+        assets: Object.entries(draft.chosen)
+          .filter(([, fileId]) => fileId)
+          .map(([printArea, fileId]) => ({ fileId, printArea })),
+        attributes: draft.attributes,
+        id: draft.id,
+        label: draft.label.trim(),
+        sku: found?.sku ?? draft.sku.trim(),
+      });
+      onChange(next);
+      setDraft(NO_DRAFT);
+      setFound(null);
+      toast.success("Saved. The client can order it now.");
     });
   };
 
-  const chosenQuote = quotes?.find(
-    (q) => q.method.toLowerCase() === shipping.toLowerCase()
-  );
+  const edit = (product: PrintProduct) =>
+    void find({
+      attributes: product.attributes,
+      chosen: Object.fromEntries(
+        product.assets.map((a) => [a.printArea, a.fileId])
+      ),
+      id: product.id,
+      label: product.label,
+      sku: product.sku,
+    });
+
+  const remove = async (product: PrintProduct) => {
+    try {
+      onChange(await printOrdersApi.deleteProduct(kitId, product.id));
+    } catch (err) {
+      toast.error(errorOf(err, "Could not remove it"));
+    }
+  };
 
   return (
     <form
-      aria-label="Order prints"
-      className="print-section__block"
-      onSubmit={(e) => void order(e)}
+      aria-label="Set up print products"
+      className="print-section__block print-section__studio"
+      onSubmit={(e) => void save(e)}
     >
-      <h3 className="print-section__title">Order prints</h3>
+      <h3 className="print-section__title">Print products (studio only)</h3>
       <p className="client-portal__note">
-        Enter the product code from your {printerLabel(service)} account, such
-        as a business card or flyer.
-        {info ? (
-          <>
-            {" "}
-            <a href={info.productsHelp} rel="noreferrer" target="_blank">
-              See their products
-            </a>
-          </>
-        ) : null}
+        Choose a Prodigi product and the file for each printed side. The client
+        sees the name and pays Prodigi's price.{" "}
+        <a
+          href="https://dashboard.prodigi.com/products"
+          rel="noreferrer"
+          target="_blank"
+        >
+          Find product codes
+        </a>
       </p>
+      {products.length ? (
+        <ul className="print-section__list">
+          {products.map((product) => (
+            <li className="print-section__row" key={product.id}>
+              <span>
+                <span className="print-section__name">{product.label}</span>
+                <span className="client-portal__note">{product.sku}</span>
+              </span>
+              <span className="print-section__actions">
+                <Button
+                  onClick={() => edit(product)}
+                  size="sm"
+                  variant="outline"
+                >
+                  Edit
+                </Button>
+                <Button
+                  onClick={() => void remove(product)}
+                  size="sm"
+                  variant="outline"
+                >
+                  Remove
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className="print-section__fields">
-        <div className="stack stack--tight print-section__wide">
-          <Label htmlFor="print-sku">Product code</Label>
+        <div className="stack stack--tight">
+          <Label htmlFor="print-label">Name the client sees</Label>
+          <Input
+            id="print-label"
+            onChange={(e) =>
+              setDraft((now) => ({ ...now, label: e.target.value }))
+            }
+            placeholder="Business cards"
+            value={draft.label}
+          />
+        </div>
+        <div className="stack stack--tight">
+          <Label htmlFor="print-sku">Prodigi product code</Label>
           <Input
             id="print-sku"
-            onChange={(e) => setSku(e.target.value)}
-            value={sku}
+            onChange={(e) =>
+              setDraft((now) => ({ ...now, sku: e.target.value }))
+            }
+            value={draft.sku}
           />
         </div>
         <Button
-          disabled={!sku.trim() || busy !== null}
-          onClick={() => void find()}
+          disabled={!draft.sku.trim() || busy !== null}
+          onClick={() => void find(draft)}
           variant="outline"
         >
           {busy === "find" ? "Finding…" : "Find product"}
         </Button>
       </div>
-      {product ? (
+      {found ? (
         <>
           <p className="print-section__name">
-            {product.description || product.sku}
-            {product.size
-              ? ` · ${product.size.width} × ${product.size.height} ${product.size.units}`
+            {found.description || found.sku}
+            {found.size
+              ? ` · ${found.size.width} × ${found.size.height} ${found.size.units}`
               : ""}
           </p>
           <div className="print-section__fields">
-            {product.printAreas.map((area) => (
+            {found.printAreas.map((area) => (
               <div className="stack stack--tight" key={area.name}>
                 <Label htmlFor={`print-area-${area.name}`}>
                   {area.name === "default" ? "Print file" : `${area.name} side`}
@@ -499,106 +438,256 @@ function PrintOrderForm({
                 <OptionSelect
                   id={`print-area-${area.name}`}
                   onValueChange={(value) =>
-                    setChosen((now) => ({ ...now, [area.name]: value }))
+                    setDraft((now) => ({
+                      ...now,
+                      chosen: { ...now.chosen, [area.name]: value },
+                    }))
                   }
                   options={[
                     ...(area.required ? [] : [{ label: "None", value: "" }]),
                     ...files.map((f) => ({ label: f.name, value: f.id })),
                   ]}
-                  value={chosen[area.name] ?? ""}
+                  value={draft.chosen[area.name] ?? ""}
                 />
               </div>
             ))}
-            {Object.entries(product.attributes).map(([name, values]) => (
+            {Object.entries(found.attributes).map(([name, values]) => (
               <div className="stack stack--tight" key={name}>
                 <Label htmlFor={`print-attr-${name}`}>{name}</Label>
                 <OptionSelect
                   id={`print-attr-${name}`}
                   onValueChange={(value) =>
-                    setAttributes((now) => ({ ...now, [name]: value }))
-                  }
-                  options={values.map((v) => ({ label: v, value: v }))}
-                  value={attributes[name] ?? ""}
-                />
-              </div>
-            ))}
-            <div className="stack stack--tight">
-              <Label htmlFor="print-copies">Copies</Label>
-              <Input
-                id="print-copies"
-                min={1}
-                onChange={(e) => setCopies(Number(e.target.value) || 1)}
-                type="number"
-                value={copies}
-              />
-            </div>
-            <div className="stack stack--tight">
-              <Label htmlFor="print-shipping">Shipping</Label>
-              <OptionSelect
-                id="print-shipping"
-                onValueChange={(value) => setShipping(value as ShippingMethod)}
-                options={SHIPPING_METHODS.map((m) => ({ label: m, value: m }))}
-                value={shipping}
-              />
-            </div>
-          </div>
-          <fieldset className="print-section__fields">
-            <legend className="print-section__title">Deliver to</legend>
-            {ADDRESS_FIELDS.map((field) => (
-              <div className="stack stack--tight" key={field.key}>
-                <Label htmlFor={`print-${field.key}`}>{field.label}</Label>
-                <Input
-                  autoComplete={field.autoComplete}
-                  id={`print-${field.key}`}
-                  onChange={(e) =>
-                    setAddress((now) => ({
+                    setDraft((now) => ({
                       ...now,
-                      [field.key]: e.target.value,
+                      attributes: { ...now.attributes, [name]: value },
                     }))
                   }
-                  required={field.required}
-                  value={address[field.key]}
+                  options={values.map((v) => ({ label: v, value: v }))}
+                  value={draft.attributes[name] ?? ""}
                 />
               </div>
             ))}
-          </fieldset>
-          {quotes ? (
-            <ul className="print-section__list">
-              {quotes.map((q) => (
-                <li className="print-section__row" key={q.method}>
-                  <span>{q.method}</span>
-                  <span>{priceOf(q)}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          </div>
           <div className="client-area__actions">
             <Button
-              disabled={
-                busy !== null || address.countryCode.trim().length !== 2
-              }
-              onClick={() => void quote()}
+              onClick={() => {
+                setDraft(NO_DRAFT);
+                setFound(null);
+              }}
               variant="outline"
             >
-              {busy === "quote" ? "Asking…" : "Get price"}
+              Cancel
             </Button>
             <Button
-              disabled={busy !== null || assets.length === 0 || !chosenQuote}
+              disabled={busy !== null || !draft.label.trim()}
               type="submit"
-              variant="default"
             >
-              {busy === "order"
-                ? "Placing the order…"
-                : `Place order${chosenQuote ? ` (${priceOf(chosenQuote)})` : ""}`}
+              {busy === "save" ? "Saving…" : "Save product"}
             </Button>
           </div>
-          {account.sandbox ? (
-            <p className="client-portal__note">
-              Test mode: the order goes to {printerLabel(service)}'s sandbox. It
-              is not printed or charged.
+        </>
+      ) : null}
+    </form>
+  );
+}
+
+/** The client's side: choose, get Prodigi's price, pay on Stripe. */
+function OrderPrints({
+  files,
+  kitId,
+  products,
+}: {
+  files: PrintFile[];
+  kitId: string;
+  products: PrintProduct[];
+}) {
+  const [productId, setProductId] = useState(products[0]?.id ?? "");
+  const [copies, setCopies] = useState(100);
+  const [country, setCountry] = useState(homeCountry);
+  const [quotes, setQuotes] = useState<PrintQuote[] | null>(null);
+  const [method, setMethod] = useState<ShippingMethod | null>(null);
+  const [busy, setBusy] = useState<"pay" | "quote" | null>(null);
+  const chosen = products.find((p) => p.id === productId) ?? products[0];
+
+  // A new choice needs a new price.
+  const reset = () => {
+    setQuotes(null);
+    setMethod(null);
+  };
+
+  const getPrices = (e: FormEvent) => {
+    e.preventDefault();
+    if (!chosen) {
+      return;
+    }
+    setBusy("quote");
+    printOrdersApi
+      .quote(kitId, { copies, countryCode: country, productId: chosen.id })
+      .then((found) => {
+        const offered = found.filter((q) =>
+          SHIPPING_METHODS.some(
+            (m) => m.toLowerCase() === q.method.toLowerCase()
+          )
+        );
+        setQuotes(offered);
+        const first = offered[0]?.method;
+        setMethod(
+          SHIPPING_METHODS.find(
+            (m) => m.toLowerCase() === first?.toLowerCase()
+          ) ?? null
+        );
+      })
+      .catch((err) => toast.error(errorOf(err, "Could not get a price")))
+      .finally(() => setBusy(null));
+  };
+
+  const pay = async () => {
+    if (!(chosen && method)) {
+      return;
+    }
+    setBusy("pay");
+    try {
+      const { url } = await printOrdersApi.checkout(kitId, {
+        copies,
+        countryCode: country,
+        productId: chosen.id,
+        returnPath: window.location.pathname,
+        shippingMethod: method,
+      });
+      if (!url) {
+        throw new Error("Stripe gave no payment page");
+      }
+      window.location.assign(url);
+    } catch (err) {
+      toast.error(errorOf(err, "Could not open the payment page"));
+      setBusy(null);
+    }
+  };
+
+  const picked = quotes?.find(
+    (q) => q.method.toLowerCase() === method?.toLowerCase()
+  );
+
+  return (
+    <form
+      aria-label="Order prints"
+      className="print-section__block"
+      onSubmit={getPrices}
+    >
+      <h3 className="print-section__title">Order prints</h3>
+      <fieldset className="print-section__choices">
+        <legend className="sr-only">What to print</legend>
+        {products.map((product) => {
+          const file = files.find((f) => f.id === product.assets[0]?.fileId);
+          return (
+            <label className="print-section__choice" key={product.id}>
+              <input
+                checked={product.id === chosen?.id}
+                className="print-section__radio"
+                name="print-product"
+                onChange={() => {
+                  setProductId(product.id);
+                  reset();
+                }}
+                type="radio"
+              />
+              {file ? <PrintPreview file={file} /> : null}
+              <span className="print-section__name">{product.label}</span>
+            </label>
+          );
+        })}
+      </fieldset>
+      <div className="print-section__fields">
+        <div className="stack stack--tight">
+          <Label htmlFor="print-copies">Copies</Label>
+          <Input
+            id="print-copies"
+            max={10_000}
+            min={1}
+            onChange={(e) => {
+              setCopies(Math.max(1, Math.round(Number(e.target.value) || 1)));
+              reset();
+            }}
+            type="number"
+            value={copies}
+          />
+        </div>
+        <div className="stack stack--tight">
+          <Label htmlFor="print-country">Send to</Label>
+          <OptionSelect
+            id="print-country"
+            onValueChange={(value) => {
+              setCountry(value);
+              reset();
+            }}
+            options={COUNTRY_OPTIONS}
+            value={country}
+          />
+        </div>
+      </div>
+      {quotes ? (
+        <fieldset className="print-section__list">
+          <legend className="sr-only">Shipping</legend>
+          {quotes.length === 0 ? (
+            <p className="client-portal__note print-section__row">
+              Prodigi does not send this there. Try another country.
             </p>
           ) : null}
-        </>
+          {quotes.map((q) => (
+            <label className="print-section__row" key={q.method}>
+              <span className="print-section__ship">
+                <input
+                  checked={q.method.toLowerCase() === method?.toLowerCase()}
+                  className="print-section__radio"
+                  name="print-shipping"
+                  onChange={() =>
+                    setMethod(
+                      SHIPPING_METHODS.find(
+                        (m) => m.toLowerCase() === q.method.toLowerCase()
+                      ) ?? null
+                    )
+                  }
+                  type="radio"
+                />
+                <span>
+                  <span className="print-section__name">
+                    {SHIPPING_WORDS[q.method] ?? q.method} shipping
+                  </span>
+                  <span className="client-portal__note">
+                    Printing {priceOf(q.items)} · shipping {priceOf(q.shipping)}
+                    {q.tax && Number(q.tax.amount) > 0
+                      ? ` · tax ${priceOf(q.tax)}`
+                      : ""}
+                  </span>
+                </span>
+              </span>
+              <span className="print-section__price">{priceOf(q.total)}</span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      <div className="client-area__actions">
+        {picked ? (
+          <Button
+            disabled={busy !== null}
+            onClick={() => void pay()}
+            type="button"
+          >
+            {busy === "pay"
+              ? "Opening the payment page…"
+              : `Pay ${priceOf(picked.total)}`}
+          </Button>
+        ) : (
+          <Button disabled={busy !== null || !chosen} type="submit">
+            {busy === "quote" ? "Asking Prodigi…" : "Get prices"}
+          </Button>
+        )}
+      </div>
+      {picked ? (
+        <p className="client-portal__note">
+          You enter your delivery address and card on Stripe's page. Prodigi
+          gets the order when the payment goes through.
+        </p>
       ) : null}
     </form>
   );
@@ -606,14 +695,47 @@ function PrintOrderForm({
 
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
+const STAGE_WORDS: Record<string, string> = {
+  AwaitingPayment: "Waiting for payment",
+  Cancelled: "Cancelled",
+  Complete: "Sent",
+  Expired: "Not paid",
+  InProgress: "Printing",
+  OnHold: "Paid: we are checking it",
+  Placing: "Paid: sending to the printer",
+};
+
 function PrintOrders({
+  kitId,
+  onChange,
   orders,
+  studio,
 }: {
-  orders: Awaited<ReturnType<typeof printOrdersApi.orders>> | undefined;
+  kitId: string;
+  onChange: () => void;
+  orders: PrintOrder[] | undefined;
+  studio: boolean;
 }) {
+  const [sending, setSending] = useState<string | null>(null);
   if (!orders?.length) {
     return null;
   }
+  const release = async (order: PrintOrder) => {
+    setSending(order.id);
+    try {
+      const { result } = await printOrdersApi.release(kitId, order.id);
+      if (result === "placed") {
+        toast.success("Sent to the printer");
+      } else {
+        toast.error("The printer refused it again. See the reason.");
+      }
+      onChange();
+    } catch (err) {
+      toast.error(errorOf(err, "Could not send the order"));
+    } finally {
+      setSending(null);
+    }
+  };
   return (
     <div className="print-section__block">
       <h3 className="print-section__title">Orders</h3>
@@ -622,15 +744,37 @@ function PrintOrders({
           <li className="print-section__row" key={o.id}>
             <span>
               <span className="print-section__name">
-                {o.copies} × {o.sku}
+                {o.copies} × {o.label || o.sku}
               </span>
               <span className="client-portal__note">
-                {DATE.format(new Date(o.createdAt))} · {printerLabel(o.service)}{" "}
-                {o.externalId}
-                {o.sandbox ? " · test" : ""}
+                {[
+                  DATE.format(new Date(o.createdAt)),
+                  o.paid ? `paid ${priceOf(o.paid)}` : "",
+                  o.externalId
+                    ? `${printerLabel(o.service)} ${o.externalId}`
+                    : "",
+                  o.sandbox ? "test" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
+              {studio && o.problem ? (
+                <span className="client-portal__note">{o.problem}</span>
+              ) : null}
             </span>
-            <span>{o.stage === "InProgress" ? "In progress" : o.stage}</span>
+            <span className="print-section__actions">
+              <span>{STAGE_WORDS[o.stage] ?? o.stage}</span>
+              {studio && o.stage === "OnHold" ? (
+                <Button
+                  disabled={sending !== null}
+                  onClick={() => void release(o)}
+                  size="sm"
+                  variant="outline"
+                >
+                  {sending === o.id ? "Sending…" : "Send anyway"}
+                </Button>
+              ) : null}
+            </span>
           </li>
         ))}
       </ul>

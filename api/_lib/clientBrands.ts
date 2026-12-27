@@ -26,6 +26,7 @@ import {
   brandStationery,
 } from "../../db/clientBrandsSchema.js";
 import { recipeMembers } from "../../db/clientRecipesSchema.js";
+import { originOf } from "./boardAccess.js";
 import { addMadePicture, filesOf, moveFiles } from "./brandBoard.js";
 import { kitCommentAction, listKitComments } from "./brandKitComments.js";
 import { loadKit } from "./brandKitStore.js";
@@ -698,8 +699,12 @@ export const clientBrandRequest = async (
     const body = req.method === "POST" ? parseJsonBody(req.body) : null;
     if (body && isPrintAction(body)) {
       const db = getDb();
-      return await printAction(sqlOf, user, body, (kitId) =>
-        mayOpen(db, user, kitId)
+      return await printAction(
+        sqlOf,
+        user,
+        body,
+        (kitId) => mayOpen(db, user, kitId),
+        originOf(req)
       );
     }
     return await answerFor(sqlOf, user, req);

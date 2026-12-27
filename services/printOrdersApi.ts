@@ -1,11 +1,9 @@
 import type {
-  PrinterAccount,
   PrinterProduct,
-  PrinterService,
   PrintFile,
   PrintOrder,
+  PrintProduct,
   PrintQuote,
-  PrintRecipient,
   ShippingMethod,
 } from "../config/printers";
 import {
@@ -18,8 +16,8 @@ import {
 import { sessionProblem, uploadFailure } from "./uploadSession";
 
 /**
- * Print files and orders (api/_lib/printOrders.ts): the client sends the
- * studio's print-ready PDFs to their own printer account.
+ * Print files, products and orders (api/_lib/printOrders.ts): the client
+ * orders the studio's print designs and pays Prodigi's price by card.
  */
 
 const call = async <T>(
@@ -39,72 +37,73 @@ const call = async <T>(
   return (await res.json()) as T;
 };
 
-export interface OrderRequest {
+export interface ProductDraft {
   assets: { fileId: string; printArea: string }[];
   attributes: Record<string, string>;
-  copies: number;
-  recipient: PrintRecipient;
-  service: PrinterService;
-  shippingMethod: ShippingMethod;
+  id?: string;
+  label: string;
   sku: string;
 }
 
+export interface CheckoutRequest {
+  copies: number;
+  countryCode: string;
+  productId: string;
+  /** Where Stripe sends the client back: this page. */
+  returnPath: string;
+  shippingMethod: ShippingMethod;
+}
+
 export const printOrdersApi = {
-  accounts: (kitId: string) =>
-    call<PrinterAccount[]>(
+  checkout: (kitId: string, request: CheckoutRequest) =>
+    call<{ url: string | null }>(
       kitId,
-      "printerAccounts",
-      "Could not load the printers"
+      "printCheckout",
+      "Could not open the payment page",
+      { ...request }
     ),
-  connect: (
-    kitId: string,
-    service: PrinterService,
-    apiKey: string,
-    sandbox: boolean
-  ) =>
-    call<PrinterAccount[]>(
-      kitId,
-      "printerConnect",
-      "Could not connect the printer",
-      { apiKey, sandbox, service }
-    ),
-  disconnect: (kitId: string, service: PrinterService) =>
-    call<PrinterAccount[]>(
-      kitId,
-      "printerDisconnect",
-      "Could not disconnect it",
-      { service }
-    ),
+  deleteProduct: (kitId: string, id: string) =>
+    call<PrintProduct[]>(kitId, "printProductDelete", "Could not remove it", {
+      id,
+    }),
   files: (kitId: string) =>
     call<PrintFile[]>(kitId, "printFiles", "Could not load the print files"),
-  order: (kitId: string, order: OrderRequest) =>
-    call<{ externalId: string; id: string; stage: string }>(
+  lookup: (kitId: string, sku: string) =>
+    call<PrinterProduct>(
       kitId,
-      "printOrder",
-      "Could not place the order",
-      { ...order }
+      "printProductLookup",
+      "Could not find the product",
+      { sku }
     ),
   orders: (kitId: string) =>
     call<PrintOrder[]>(kitId, "printOrders", "Could not load the orders"),
-  product: (kitId: string, service: PrinterService, sku: string) =>
-    call<PrinterProduct>(kitId, "printProduct", "Could not find the product", {
-      service,
-      sku,
-    }),
+  products: (kitId: string) =>
+    call<PrintProduct[]>(
+      kitId,
+      "printProducts",
+      "Could not load the print products"
+    ),
   quote: (
     kitId: string,
-    request: {
-      attributes: Record<string, string>;
-      copies: number;
-      countryCode: string;
-      printAreas: string[];
-      service: PrinterService;
-      sku: string;
-    }
+    request: { copies: number; countryCode: string; productId: string }
   ) =>
     call<PrintQuote[]>(kitId, "printQuote", "Could not get a price", {
       ...request,
     }),
+  release: (kitId: string, orderId: string) =>
+    call<{ result: "held" | "placed" }>(
+      kitId,
+      "printOrderRelease",
+      "Could not send the order",
+      { orderId }
+    ),
+  saveProduct: (kitId: string, draft: ProductDraft) =>
+    call<PrintProduct[]>(
+      kitId,
+      "printProductSave",
+      "Could not save the product",
+      { ...draft }
+    ),
 };
 
 export interface PrintFileUpload {

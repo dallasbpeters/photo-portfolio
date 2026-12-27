@@ -3,6 +3,10 @@ import { getSql } from "../_lib/db.js";
 import { formatMoney } from "../_lib/invoices.js";
 import { type ActivityKind, notify } from "../_lib/notify.js";
 import {
+  type CheckoutSessionObject,
+  settleCheckout,
+} from "../_lib/printCheckout.js";
+import {
   headerValue,
   readRawBody,
   verifyStripe,
@@ -17,11 +21,24 @@ import {
  * dashboard by hand have neither and are ignored. Each event is recorded
  * once, keyed on Stripe's event id.
  *
+ * Print orders paid by card come here too (api/_lib/printCheckout.ts): a
+ * Checkout Session event with `print_order_id` metadata sends the order to
+ * the printer.
+ *
  * Set up in Stripe: Developers → Webhooks → add
  * https://<domain>/api/webhooks/stripe with invoice.paid,
- * invoice.payment_failed, invoice.voided and invoice.marked_uncollectible,
- * and put its signing secret in STRIPE_WEBHOOK_SECRET.
+ * invoice.payment_failed, invoice.voided, invoice.marked_uncollectible,
+ * checkout.session.completed, checkout.session.async_payment_succeeded and
+ * checkout.session.expired, and put its signing secret in
+ * STRIPE_WEBHOOK_SECRET.
  */
+
+/** The Checkout Session events a print order listens for. */
+const CHECKOUT = new Set([
+  "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
+  "checkout.session.expired",
+]);
 
 export const config = { api: { bodyParser: false } };
 
@@ -40,7 +57,7 @@ interface StripeInvoiceObject {
 }
 
 interface StripeEvent {
-  data?: { object?: StripeInvoiceObject };
+  data?: { object?: StripeInvoiceObject & CheckoutSessionObject };
   id?: string;
   type?: string;
 }
@@ -163,6 +180,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const event = parse(body);
   if (!event) {
     return res.status(400).json({ error: "Body is not JSON" });
+  }
+  if (event.type && CHECKOUT.has(event.type) && event.data?.object) {
+    try {
+      const settled = await settleCheckout(
+        getSql(),
+        event.type,
+        event.data.object
+      );
+      return res.status(200).json({ settled });
+    } catch (e) {
+      console.error("[webhook stripe checkout]", e);
+      return res.status(500).json({ error: "Could not record the event" });
+    }
   }
   const handled = event.type ? HANDLED[event.type] : undefined;
   const invoice = event.data?.object;

@@ -1,23 +1,21 @@
 /**
- * Online printers a client can send their print files to, with their own
- * account (docs/plans/print-orders.md). The studio provides the files; the
- * printer bills the client. Shared by the client area and the server.
+ * Printing from the client area (docs/plans/print-orders.md). The studio
+ * orders from its own printer account; the client pays the printer's own
+ * price by card (Stripe Checkout), and the order goes to the printer once it
+ * is paid. Shared by the client area and the server.
  */
 
 export type PrinterService = "prodigi";
 
 export interface PrinterInfo {
-  /** Where the client makes an API key. */
-  keyHelp: string;
   label: string;
-  /** Where the client finds the product codes their account offers. */
+  /** Where the studio finds the product codes it can order. */
   productsHelp: string;
   service: PrinterService;
 }
 
 export const PRINTERS: readonly PrinterInfo[] = [
   {
-    keyHelp: "https://dashboard.prodigi.com/settings/integrations",
     label: "Prodigi",
     productsHelp: "https://dashboard.prodigi.com/products",
     service: "prodigi",
@@ -27,6 +25,9 @@ export const PRINTERS: readonly PrinterInfo[] = [
 export const isPrinterService = (value: unknown): value is PrinterService =>
   PRINTERS.some((p) => p.service === value);
 
+export const printerLabel = (service: string): string =>
+  PRINTERS.find((p) => p.service === service)?.label ?? service;
+
 export const SHIPPING_METHODS = [
   "Budget",
   "Standard",
@@ -35,6 +36,9 @@ export const SHIPPING_METHODS = [
   "Overnight",
 ] as const;
 export type ShippingMethod = (typeof SHIPPING_METHODS)[number];
+
+export const isShippingMethod = (value: unknown): value is ShippingMethod =>
+  SHIPPING_METHODS.some((m) => m === value);
 
 /** A print-ready PDF the studio made for one deliverable. */
 export interface PrintFile {
@@ -48,14 +52,6 @@ export interface PrintFile {
   widthIn: number | null;
 }
 
-/** A connected printer account: never the key, only its last characters. */
-export interface PrinterAccount {
-  connectedAt: string;
-  keyHint: string;
-  sandbox: boolean;
-  service: PrinterService;
-}
-
 /** A printer's product, as its API describes it. */
 export interface PrinterProduct {
   attributes: Record<string, string[]>;
@@ -63,6 +59,17 @@ export interface PrinterProduct {
   /** The parts printed, each needing a file: "default", or front and back. */
   printAreas: { name: string; required: boolean }[];
   size: { height: number; units: string; width: number } | null;
+  sku: string;
+}
+
+/** What the studio set up for the client to order. */
+export interface PrintProduct {
+  /** The print file on each printed side. */
+  assets: { fileId: string; printArea: string }[];
+  attributes: Record<string, string>;
+  id: string;
+  label: string;
+  service: PrinterService;
   sku: string;
 }
 
@@ -95,13 +102,22 @@ export interface PrintRecipient {
 
 export interface PrintOrder {
   copies: number;
+  /** The printer's price when the client paid. */
   cost: Money | null;
   createdAt: string;
-  externalId: string;
-  files: { name: string; printArea: string }[];
+  externalId: string | null;
   id: string;
+  label: string;
+  paid: Money | null;
+  /** Why it is on hold: shown to the studio only. */
+  problem: string | null;
   sandbox: boolean;
   service: PrinterService;
+  shippingMethod: string | null;
   sku: string;
+  /**
+   * AwaitingPayment, Expired or OnHold (ours), then Prodigi's own stage:
+   * InProgress, Complete or Cancelled.
+   */
   stage: string;
 }

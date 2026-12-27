@@ -40,7 +40,9 @@ export type ActivityKind =
   | "gallery.viewed"
   | "gallery.submitted"
   | "review.feedback"
-  | "brand.comment";
+  | "brand.comment"
+  | "print.paid"
+  | "print.held";
 
 export interface Notice {
   body?: string;
