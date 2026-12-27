@@ -86,8 +86,12 @@ export interface PrintProduct {
   /** The print file on each printed side. */
   assets: { fileId: string; printArea: string }[];
   attributes: Record<string, string>;
+  /** Where a built-in range product is listed (config/printRange.ts). */
+  group?: "stationery" | "marketing" | "office";
   id: string;
   label: string;
+  /** The photograph a built-in range product is shown in. */
+  mockup?: "card" | "cards" | "framed" | "letterhead" | "poster";
   service: PrinterService;
   sku: string;
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 import type { PrintFile, PrintProduct } from "../../../config/printers";
+import { RANGE_GROUPS } from "../../../config/printRange";
 import { printOrdersApi } from "../../../services/printOrdersApi";
 import { Button } from "../../ui/button";
 import { firstCopies, PrintOrderPanel } from "./PrintOrderPanel";
@@ -136,18 +137,29 @@ export function ProductGallery({
   kitId: string;
   products: PrintProduct[];
 }) {
-  return (
-    <ul className="print-gallery">
-      {products.map((product) => (
-        <ProductTile
-          files={files}
-          key={product.id}
-          kitId={kitId}
-          product={product}
-        />
-      ))}
-    </ul>
-  );
+  // The built-in range by group, then the studio's own products.
+  const groups = [
+    ...RANGE_GROUPS.map(({ group, title }) => ({
+      shown: products.filter((p) => p.group === group),
+      title,
+    })),
+    { shown: products.filter((p) => !p.group), title: "More prints" },
+  ].filter((g) => g.shown.length > 0);
+  return groups.map(({ shown, title }) => (
+    <section className="print-section__block" key={title}>
+      <h2 className="print-section__title">{title}</h2>
+      <ul className="print-gallery">
+        {shown.map((product) => (
+          <ProductTile
+            files={files}
+            key={product.id}
+            kitId={kitId}
+            product={product}
+          />
+        ))}
+      </ul>
+    </section>
+  ));
 }
 
 /** A side as printed, small, to switch the big picture to. */

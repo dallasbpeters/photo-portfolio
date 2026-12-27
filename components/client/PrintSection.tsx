@@ -76,7 +76,7 @@ export function PrintSection({
   const item = params.get("item");
   const chosen = item ? products.data?.find((p) => p.id === item) : undefined;
   const setup = studio && params.get("view") === "setup";
-  const here = chosen?.label ?? (setup ? "Set up products" : null);
+  const here = chosen?.label ?? (setup ? "Custom products" : null);
 
   return (
     <section className="client-area__section">
@@ -135,7 +135,7 @@ function PrintSetup({
   return (
     <>
       <header className="client-area__head">
-        <h1 className="client-area__title">Set up products</h1>
+        <h1 className="client-area__title">Custom products</h1>
       </header>
       <ProductSetup
         files={files ?? []}
@@ -180,8 +180,9 @@ function PrintStart({
           <Button
             nativeButton={false}
             render={<Link href={{ query: { view: "setup" } }} scroll={false} />}
+            variant="outline"
           >
-            Set up products
+            Custom products
           </Button>
         ) : null}
       </header>
@@ -196,8 +197,8 @@ function PrintStart({
       {products?.length === 0 ? (
         <p className="client-portal__note">
           {studio
-            ? "Nothing is set up to print yet. Choose Set up products."
-            : "Nothing is ready to print yet. We will set up your prints here."}
+            ? "No print design fits a product yet. Make a business card, letterhead, flyer or poster on a board, then sync the kit."
+            : "Nothing is ready to print yet. Your prints show here when their designs are done."}
         </p>
       ) : null}
       <PrintOrders

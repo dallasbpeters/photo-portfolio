@@ -1,0 +1,119 @@
+import { describe, expect, it } from "vitest";
+import type { PrintFile } from "../../config/printers";
+import {
+  designName,
+  RANGE_ID,
+  rangeProducts,
+  rangeSkus,
+} from "../../config/printRange";
+
+const BOARD = "dabdd412-eccc-4d44-925d-4f8c1e344048";
+let n = 0;
+
+const file = (
+  name: string,
+  widthIn: number,
+  heightIn: number,
+  extra: Partial<PrintFile> = {}
+): PrintFile => {
+  n += 1;
+  return {
+    bleedIn: 0.125,
+    design: "d",
+    heightIn,
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    name,
+    pages: 1,
+    source: `${BOARD}:frame-${n}`,
+    updatedAt: `2026-12-${String(n).padStart(2, "0")}T00:00:00.000Z`,
+    url: "https://x.public.blob.vercel-storage.com/print-files/k/a.pdf",
+    widthIn,
+    ...extra,
+  };
+};
+
+describe("designName", () => {
+  it("drops the print size and the stationery kind", () => {
+    expect(designName(file("Business card-Print 3.35 2.17 in.pdf", 1, 1))).toBe(
+      "Business card"
+    );
+    expect(
+      designName(
+        file("card-Business card.pdf", 1, 1, { source: "stationery:abc" })
+      )
+    ).toBe("Business card");
+  });
+});
+
+describe("rangeProducts", () => {
+  it("prints a business card with its own back, two-sided", () => {
+    const front = file("Business card-Print.pdf", 3.35, 2.17);
+    const back = file("Business card Back-Print.pdf", 3.35, 2.17);
+    const [card] = rangeProducts([front, back]);
+    expect(card.label).toBe("Business cards");
+    expect(card.sku).toBe("cards_pf_bd_pt_350-gsm-coated-silk_cl_4-4_hor");
+    expect(card.assets).toEqual([
+      { fileId: front.id, printArea: "default" },
+      { fileId: back.id, printArea: "back" },
+    ]);
+    expect(card.id).toMatch(RANGE_ID);
+  });
+
+  it("prints one side when the design has no back", () => {
+    const [card] = rangeProducts([file("Business card-Print.pdf", 2.17, 3.35)]);
+    expect(card.sku).toBe("cards_pf_bd_pt_300-gsm-coated-silk_cl_4-0_ver");
+  });
+
+  it("prints both pages of a two-page file on one two-sided product", () => {
+    const [card] = rangeProducts([
+      file("card-Business card.pdf", 3.5, 2, {
+        pages: 2,
+        source: "stationery:a",
+      }),
+    ]);
+    expect(card.sku).toBe("cards_pf_bx_pt_350-gsm-coated-silk_cl_4-4_hor");
+    expect(card.assets).toHaveLength(1);
+  });
+
+  it("tells a letterhead from an A4 flyer by its name", () => {
+    const products = rangeProducts([
+      file("Letterhead-Print.pdf", 8.27, 11.69),
+      file("Spring sale-Print.pdf", 8.27, 11.69),
+    ]);
+    expect(products.map((p) => [p.group, p.label])).toEqual([
+      ["stationery", "Letterhead"],
+      ["marketing", "Flyers"],
+    ]);
+  });
+
+  it("shows only designs that fit a product", () => {
+    expect(rangeProducts([file("Envelope-Print.pdf", 7.02, 3.31)])).toEqual([]);
+  });
+
+  it("keeps the newest file of a design printed more than once", () => {
+    const old = file("Poster-Print.pdf", 16, 20);
+    const fresh = file("Poster-Print.pdf", 16, 20);
+    const products = rangeProducts([fresh, old]);
+    expect(products).toHaveLength(1);
+    expect(products[0].assets[0].fileId).toBe(fresh.id);
+  });
+
+  it("names two designs of one product apart", () => {
+    const labels = rangeProducts([
+      file("Business card-Print.pdf", 3.35, 2.17),
+      file("Jo Smith-Print.pdf", 3.35, 2.17),
+    ]).map((p) => p.label);
+    expect(labels.toSorted()).toEqual([
+      "Business cards · 85 × 55 mm",
+      "Business cards · Jo Smith",
+    ]);
+  });
+});
+
+describe("rangeSkus", () => {
+  it("lists every code with its orientation filled in", () => {
+    const skus = rangeSkus();
+    expect(skus.length).toBeGreaterThan(50);
+    expect(skus.every((s) => !s.includes("{o}"))).toBe(true);
+  });
+});

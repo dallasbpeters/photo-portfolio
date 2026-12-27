@@ -6,6 +6,7 @@ import {
   type PrintRecipient,
   type ShippingMethod,
 } from "../../config/printers.js";
+import { RANGE_ID, rangeProducts } from "../../config/printRange.js";
 import type { Answer } from "./clientPortal.js";
 import { notify } from "./notify.js";
 import {
@@ -58,6 +59,22 @@ export const productRow = async (
   kitId: string,
   id: unknown
 ): Promise<ProductRow | null> => {
+  if (typeof id === "string" && RANGE_ID.test(id)) {
+    // A built-in range product: made again from the kit's own print files.
+    const found = rangeProducts(await listFiles(sql, kitId)).find(
+      (p) => p.id === id
+    );
+    return found
+      ? {
+          assets: found.assets,
+          attributes: found.attributes,
+          id: found.id,
+          label: found.label,
+          service: found.service,
+          sku: found.sku,
+        }
+      : null;
+  }
   if (!(typeof id === "string" && UUID.test(id))) {
     return null;
   }
@@ -157,7 +174,7 @@ export const startCheckout = async (
       ${copies},
       ${JSON.stringify(assets.map((a) => ({ name: a?.name, printArea: a?.printArea })))}::jsonb,
       'AwaitingPayment', ${JSON.stringify(price)}::jsonb, ${user.email},
-      ${product.id}, ${product.label}, ${JSON.stringify(product.attributes)}::jsonb,
+      ${UUID.test(product.id) ? product.id : null}, ${product.label}, ${JSON.stringify(product.attributes)}::jsonb,
       ${JSON.stringify(assets)}::jsonb, ${method}, ${countryCode})`;
   const back = `${origin}${returnPath}`;
   const join = back.includes("?") ? "&" : "?";

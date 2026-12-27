@@ -4,6 +4,7 @@ import {
   type PrintOrder,
   type PrintProduct,
 } from "../../config/printers.js";
+import { rangeProducts } from "../../config/printRange.js";
 import { boardRoleFor } from "./boardAccess.js";
 import type { Answer } from "./clientPortal.js";
 import { GELATO_CATALOGS, gelatoKey, searchCatalog } from "./gelato.js";
@@ -143,7 +144,7 @@ const listProducts = async (
     PrintProduct,
     "service"
   > & { service: string })[];
-  return rows.flatMap((r) =>
+  const own = rows.flatMap((r) =>
     isPrinterService(r.service)
       ? [
           {
@@ -157,6 +158,8 @@ const listProducts = async (
         ]
       : []
   );
+  // The built-in range (config/printRange.ts): each designed print, no setup.
+  return [...rangeProducts(await listFiles(sql, kitId)), ...own];
 };
 
 /**

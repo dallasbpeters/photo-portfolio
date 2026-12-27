@@ -18,9 +18,12 @@ const FRAMED = /fra(me|med)?(-|_|$)/i;
 
 /** Which object shows a product, from the printed size and the product code. */
 export const mockupKindFor = (
-  product: Pick<PrintProduct, "sku">,
+  product: Pick<PrintProduct, "mockup" | "sku">,
   file: Pick<PrintFile, "heightIn" | "widthIn"> | undefined
 ): PrintMockupKind => {
+  if (product.mockup) {
+    return product.mockup;
+  }
   if (FRAMED.test(product.sku)) {
     return "framed";
   }
