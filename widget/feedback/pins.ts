@@ -1,4 +1,4 @@
-import type { PinKind } from "../../config/review";
+import type { PinKind } from "../../config/pinKinds";
 import type { FeedbackConfig, FeedbackThread } from "../../config/webFeedback";
 import { findBySelector, placeSpot } from "./anchor";
 import { h, inkOn } from "./dom";

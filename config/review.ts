@@ -11,6 +11,7 @@
 import { type BrandMerge, cleanBrandMerge } from "./brandMerge.ts";
 import { cleanPageDesign, type PageDesign } from "./pageDesign.ts";
 import { cleanPageStyles, type PageStyles } from "./pageStyles.ts";
+import { PIN_KINDS, type PinKind } from "./pinKinds.ts";
 import {
   type EditorDoc,
   isEditorDoc,
@@ -36,21 +37,6 @@ export type { RichText } from "./proposal.ts";
 export const MAX_REVIEW_TITLE = MAX_PROPOSAL_TITLE;
 
 export type ReviewStatus = "draft" | "published";
-
-/** What a note is: how its pin is drawn and how the list reads. */
-export type PinKind =
-  | "issue"
-  | "recommendation"
-  | "suggestion"
-  | "praise"
-  | "accessibility";
-export const PIN_KINDS: PinKind[] = [
-  "issue",
-  "recommendation",
-  "suggestion",
-  "praise",
-  "accessibility",
-];
 
 /** How each kind is named wherever a note is listed. */
 export const PIN_LABELS: Record<PinKind, string> = {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { PIN_KINDS } from "../../config/pinKinds.js";
 import {
   cleanMark,
-  PIN_KINDS,
   PIN_LABELS,
   sanitizeReviewDoc,
 } from "../../config/review.js";

@@ -1,5 +1,6 @@
+import type { PinKind } from "./pinKinds";
 import { isRichTextEmpty, richTextPlainText } from "./proposal";
-import { numberPins, type PinKind, type ReviewDoc } from "./review";
+import { numberPins, type ReviewDoc } from "./review";
 
 const COLON_SUFFIX = /:$/;
 const TITLE_END = /[.\s]+$/;

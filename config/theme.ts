@@ -11,7 +11,7 @@ import type { FontId } from "./fontId.ts";
 // A cycle (fontRef reads FONT_CHOICES), safe because neither module uses the
 // other until a function is called.
 import { isFontRef } from "./fontRef.ts";
-import { PIN_KINDS, type PinKind } from "./review.ts";
+import { PIN_KINDS, type PinKind } from "./pinKinds.ts";
 import { STATIC_FONTS } from "./staticFonts.ts";
 
 export type { FontId } from "./fontId.ts";

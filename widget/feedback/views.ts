@@ -1,4 +1,4 @@
-import type { PinKind } from "../../config/review";
+import type { PinKind } from "../../config/pinKinds";
 import type {
   FeedbackComment,
   FeedbackConfig,

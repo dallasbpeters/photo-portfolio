@@ -1,4 +1,3 @@
-import { rememberComponents } from "../boards/components/store";
 import type { Board } from "../types";
 
 /**
@@ -24,8 +23,17 @@ export const readBoardSave = async (
   return (await res.json()) as Board;
 };
 
-/** A loaded board, its components remembered so its instances can be drawn. */
-export const withComponents = (board: Board): Board => {
+/**
+ * A loaded board, its components remembered so its instances can be drawn.
+ *
+ * The store is imported here, on first board load, not at the top of the
+ * file: portfolioService imports this module, every public page imports
+ * portfolioService, and the store's imports reach the whole board editor
+ * (node types, the fal model catalogue, the cover and halftone shaders).
+ * A static import put ~150 kB of that on the home page before the photos.
+ */
+export const withComponents = async (board: Board): Promise<Board> => {
+  const { rememberComponents } = await import("../boards/components/store");
   rememberComponents(board.components);
   return board;
 };

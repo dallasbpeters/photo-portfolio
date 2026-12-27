@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
-import type { PinKind, ReviewDoc, ReviewPin } from "../../config/review";
+import type { PinKind } from "../../config/pinKinds";
+import type { ReviewDoc, ReviewPin } from "../../config/review";
 import {
   MAX_REVIEW_FIXES,
   type PrioritizedFix,
