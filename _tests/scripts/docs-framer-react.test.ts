@@ -3,6 +3,8 @@ import {
   joinReact,
   pageFiles,
   reactBlock,
+  reactSection,
+  withoutCode,
   withReact,
 } from "../../scripts/docs-framer-react.mjs";
 import {
@@ -80,6 +82,26 @@ describe("withReact", () => {
     expect(next).toContain("Words by hand.");
     expect(next).toContain("More words.");
     expect(next).not.toContain("npm install");
+  });
+});
+
+describe("withoutCode", () => {
+  const words = "---\ntitle: Card\n---\n\n## Settings\n\nWritten by hand.\n";
+
+  it("takes the code out and keeps the words", () => {
+    const page = withReact(words, card);
+    expect(pageFiles(page)).not.toBeNull();
+    expect(withoutCode(page)).toBe(words);
+  });
+
+  it("keeps a section that comes after the code", () => {
+    const [section, code] = reactSection(card).split("\n\nexport const ");
+    const page = `${words}\n${section}\n\n## Notes\n\nMore.\n\nexport const ${code}\n`;
+    expect(withoutCode(page)).toBe(`${words}\n## Notes\n\nMore.\n`);
+  });
+
+  it("leaves a page with no code as it is", () => {
+    expect(withoutCode(words)).toBe(words);
   });
 });
 

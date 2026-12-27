@@ -48,6 +48,12 @@
     "step-progress": ["StepProgress.tsx"],
     "aisol-compare-grid": ["AisolCompareGrid.tsx"]
   },
+  "codeHold": {
+    "byq-motion": "BYQ Motion",
+    "flip-card": "Flip Card",
+    "liquid-carousel": "Liquid Carousel",
+    "prompt-composer": "Prompt Composer"
+  },
   "canvas": {
     "banner": "iaH7mE7WZ",
     "belief-card": "akoNLu6wK",
@@ -122,6 +128,7 @@
     "cg6FVK2xd": "Hero 3",
     "fOHI1t6Nq": "Hero 2",
     "gAgD0taqI": "Breadcrumbs, in Value Features 5",
+    "gFObhETPI": "Hero 5",
     "ibLfHCAHM": "Hero 1",
     "ilToYPZ5j": "Value Features 4",
     "s2HvbG4tG": "Tab Pill, in Hero 1 and Hero 4",

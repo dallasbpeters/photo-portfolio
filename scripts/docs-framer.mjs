@@ -31,6 +31,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { planCanvas } from "./docs-framer-canvas.mjs";
 import {
+  manifestText,
   orphanFiles,
   planSync,
   withNavPages,
@@ -227,32 +228,8 @@ if (created.length > 0) {
   );
 }
 
-/** `["a", "b"]` as the formatter writes it, with a space after each comma. */
-const quoted = (paths) => paths.map((p) => JSON.stringify(p)).join(", ");
-
-/** `{ "a": "b" }` as the formatter writes an object nested one level in. */
-const nested = (object) => {
-  const entries = Object.entries(object);
-  if (entries.length === 0) {
-    return "{}";
-  }
-  const lines = entries
-    .map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`)
-    .join(",\n");
-  return `{\n${lines}\n  }`;
-};
-
 if (created.length > 0 || plan.moved.length > 0) {
-  const pagesJson = Object.entries(finalManifest.pages)
-    .map(([slug, paths]) => `    ${JSON.stringify(slug)}: [${quoted(paths)}]`)
-    .join(",\n");
-  const ignoreJson = finalManifest.ignore
-    .map((pattern) => `    ${JSON.stringify(pattern)}`)
-    .join(",\n");
-  writeFileSync(
-    MANIFEST,
-    `{\n  "project": ${JSON.stringify(finalManifest.project)},\n  "ignore": [\n${ignoreJson}\n  ],\n  "pages": {\n${pagesJson}\n  },\n  "canvas": ${nested(finalManifest.canvas)},\n  "canvasSkip": ${nested(finalManifest.canvasSkip)}\n}\n`
-  );
+  writeFileSync(MANIFEST, manifestText(finalManifest));
 }
 
 for (const { id, slug } of canvasPlan.missing) {

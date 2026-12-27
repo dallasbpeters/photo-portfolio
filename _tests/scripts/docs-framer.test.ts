@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   followMoves,
   isIgnored,
+  manifestText,
   newPage,
   orphanFiles,
   planSync,
@@ -229,6 +230,46 @@ describe("planSync", () => {
     expect(plan.moved).toEqual([]);
     expect(plan.missing).toEqual(["Slider.tsx"]);
     expect(plan.created.map((c) => c.slug)).toEqual(["slider-2", "slider-3"]);
+  });
+});
+
+describe("held code", () => {
+  const held = {
+    canvas: { "hero-1": "abc" },
+    canvasHold: { abc: "Hero 1" },
+    canvasSkip: {},
+    codeHold: { tilt: "Tilt" },
+    ignore: ["^Kit/"],
+    pages: { tilt: ["Overrides/Tilt.tsx"] },
+    project: "https://framer.com/projects/x",
+  };
+
+  it("stays in the manifest when the sync writes it", () => {
+    expect(JSON.parse(manifestText(held))).toEqual(held);
+  });
+
+  it("keeps the code off its page and the settings on it", () => {
+    const tilt = { content: "", path: "Overrides/Tilt.tsx" };
+    const made = {
+      files: [{ name: "Tilt.tsx", src: "export const tilt = 1;" }],
+      isDefault: false,
+      name: "tilt",
+      notes: [],
+      overrides: ["tilt"],
+      packages: [],
+      props: [],
+    };
+    const shown = newPage(tilt, made);
+    expect(pageFiles(shown)).not.toBeNull();
+    const plan = planSync({
+      codeFiles: [tilt],
+      manifest: held,
+      pages: { tilt: shown },
+      react: new Map([[tilt.path, made]]),
+    });
+    expect(pageFiles(plan.updated.tilt)).toBeNull();
+    expect(plan.updated.tilt).toContain("**File:** `Tilt.tsx`");
+    expect(plan.unconverted).toEqual([]);
   });
 });
 

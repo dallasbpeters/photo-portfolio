@@ -13,6 +13,7 @@ import {
   joinReact,
   pageFiles,
   reactSection,
+  withoutCode,
   withReact,
 } from "./docs-framer-react.mjs";
 
@@ -183,7 +184,9 @@ export const orphanFiles = ({ codeFiles, manifest: given, pages }) => {
  * React version. Returns the pages to rewrite, the new pages, the manifest
  * with them added, the documented files that moved, the ones that are gone,
  * and the ones with no React version: their pages stay as they were, and a
- * new file gets no page until it has one.
+ * new file gets no page until it has one. The manifest's `codeHold` names the
+ * pages that keep their settings but show no code, because the component
+ * started as someone else's.
  */
 export const planSync = ({ codeFiles, manifest: given, pages, react }) => {
   const { manifest, moved } = followMoves({ codeFiles, manifest: given });
@@ -202,6 +205,13 @@ export const planSync = ({ codeFiles, manifest: given, pages, react }) => {
       continue;
     }
     missing.push(...paths.filter((p) => !present.has(p)));
+    if (manifest.codeHold?.[slug] !== undefined) {
+      const next = withoutCode(page);
+      if (next !== page) {
+        updated[slug] = next;
+      }
+      continue;
+    }
     const failed = paths.filter((p) => !react.has(p));
     if (failed.length > 0) {
       unconverted.push(...failed.filter((p) => present.has(p)));
@@ -247,6 +257,39 @@ export const planSync = ({ codeFiles, manifest: given, pages, react }) => {
     unconverted,
     updated,
   };
+};
+
+/** `["a", "b"]` as the formatter writes it, with a space after each comma. */
+const quoted = (paths) => paths.map((p) => JSON.stringify(p)).join(", ");
+
+/** `{ "a": "b" }` as the formatter writes an object nested one level in. */
+const nested = (object) => {
+  const entries = Object.entries(object);
+  if (entries.length === 0) {
+    return "{}";
+  }
+  const lines = entries
+    .map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`)
+    .join(",\n");
+  return `{\n${lines}\n  }`;
+};
+
+/**
+ * docs-framer.json's text, with every list it keeps: one left out here would
+ * be lost the next time a component is added, and held code published.
+ */
+export const manifestText = (manifest) => {
+  const pages = Object.entries(manifest.pages)
+    .map(([slug, paths]) => `    ${JSON.stringify(slug)}: [${quoted(paths)}]`)
+    .join(",\n");
+  const ignore = manifest.ignore
+    .map((pattern) => `    ${JSON.stringify(pattern)}`)
+    .join(",\n");
+  const lists = ["codeHold", "canvas", "canvasHold", "canvasSkip"]
+    .filter((name) => manifest[name] !== undefined)
+    .map((name) => `  ${JSON.stringify(name)}: ${nested(manifest[name])}`)
+    .join(",\n");
+  return `{\n  "project": ${JSON.stringify(manifest.project)},\n  "ignore": [\n${ignore}\n  ],\n  "pages": {\n${pages}\n  },\n${lists}\n}\n`;
 };
 
 /** The overview with a row for each new page, in its own table at the end. */

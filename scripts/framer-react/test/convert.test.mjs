@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkFiles } from "../check.mjs";
 import { parseCss } from "../css.mjs";
-import { convertAll } from "../index.mjs";
+import { convertAll, withoutFormAddress } from "../index.mjs";
 
 /**
  * The converter on two small pieces: `cross.txt` is Framer's own compiled code
@@ -161,6 +161,18 @@ test("a component used in another file gets no border it didn't ask for", async 
   });
   const [pair] = result.made.get("Cards/Pair.tsx").files;
   assert.match(pair.src, /<Tag text="One" border=\{undefined\} \/>/);
+});
+
+test("a copy never sends its form to the site's own address", () => {
+  const src = '<Form url="https://formspree.io/f/abc123" />';
+  const plain = { files: [{ name: "A.tsx", src: "a" }], notes: [] };
+  const { files, notes } = withoutFormAddress({
+    files: [{ name: "Banner.tsx", src }],
+    notes: ["the search button"],
+  });
+  assert.equal(files[0].src, '<Form url="" />');
+  assert.equal(notes.length, 2);
+  assert.deepEqual(withoutFormAddress(plain), plain);
 });
 
 test("a rule inside a media query keeps the query", () => {

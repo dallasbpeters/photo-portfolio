@@ -83,6 +83,21 @@ const convertCodeFiles = async (codeFiles, tokens, failed) => {
   return { code, sources };
 };
 
+/** The viaskai site's own form service, which a copy mustn't send to. */
+const FORM_ADDRESS = /https:\/\/formspree\.io\/f\/\w+/g;
+const FORM_NOTE =
+  "the address its form sends to; put your own form service's in `url`";
+
+/** A canvas component's files and notes, with no form address in them. */
+export const withoutFormAddress = ({ files, notes }) => {
+  const next = files.map(({ name, src }) => ({
+    name,
+    src: src.replace(FORM_ADDRESS, ""),
+  }));
+  const hadOne = next.some(({ src }, index) => src !== files[index].src);
+  return { files: next, notes: hadOne ? [...notes, FORM_NOTE] : notes };
+};
+
 /**
  * `codeFiles` are `{ content, path }`, `canvas` maps a component's id to
  * `{ name, slug, source }`, and the rest is what docs-framer-read.mjs reads.
@@ -112,16 +127,17 @@ export const convertAll = async ({ canvas, check, codeFiles, ...data }) => {
   for (const id of canvas.keys()) {
     try {
       const made = await project.prepare(id);
+      const { files, notes } = withoutFormAddress(made);
       units.set(made.file, {
         deps: made.deps.map(({ file }) => file),
-        files: made.files.map(({ name, src }) => ({
+        files: files.map(({ name, src }) => ({
           name,
           src: name.endsWith(".tsx") ? withClient(src) : src,
         })),
         isDefault: false,
         key: id,
         main: made.name,
-        notes: made.notes,
+        notes,
         overrides: [],
       });
     } catch (error) {

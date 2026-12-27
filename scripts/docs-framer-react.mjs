@@ -246,12 +246,7 @@ export const reactBlock = (made) => {
     );
   }
   if (notes.length > 0) {
-    lines.push(
-      "Left out, because it isn't ours to publish or only works in Framer:",
-      "",
-      ...notes.map((note) => `- ${note}`),
-      ""
-    );
+    lines.push("Left out:", "", ...notes.map((note) => `- ${note}`), "");
   }
   if (props.length > 0) {
     lines.push(...propsTable(props));
@@ -295,6 +290,20 @@ export const withReact = (page, made) => {
       );
   return worded.replace(WIDGET_CODE, () => widget(made.files));
 };
+
+const CODE_SECTION = /\n*## Code\n\n(?:(?!\n## )[\s\S])*?<ComponentCode \/>\n*/;
+
+/**
+ * The page with its code section taken out and its settings kept, for a
+ * component whose code isn't ours to publish.
+ */
+export const withoutCode = (page) =>
+  WIDGET_CODE.test(page)
+    ? `${page
+        .replace(CODE_SECTION, "\n\n")
+        .replace(WIDGET_CODE, "")
+        .trimEnd()}\n`
+    : page;
 
 /** One version for a page that covers several files, each with its own words. */
 export const joinReact = (versions) => {
