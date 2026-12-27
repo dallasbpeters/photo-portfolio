@@ -3,12 +3,21 @@
  * the disk, so they can be tested: which code files are documented, what a new
  * file's page looks like, and how a page takes newer code.
  *
- * A page's code lives in its `ComponentCode` widget as a `files` array of
- * `{ name, src }`; the sync rewrites only that array, so the words, pictures
- * and links written by hand stay as they are.
+ * A page shows its component as plain React, converted by
+ * scripts/framer-react; docs-framer-react.mjs writes that part, and the
+ * words, pictures and links written by hand stay as they are.
  */
 
-const FILES = /^ {2}const files = (\[.*\]);$/m;
+import {
+  hasReact,
+  joinReact,
+  pageFiles,
+  reactSection,
+  withReact,
+} from "./docs-framer-react.mjs";
+
+/** Marketplace files that forbid making them your own aren't ours to publish. */
+const NOT_OURS = /@framerDisableUnlink/;
 const EXTENSION = /\.[jt]sx?$/;
 const SEPARATORS = /[_\s]+/g;
 const LOWER_UPPER = /([a-z0-9])([A-Z])/g;
@@ -44,22 +53,8 @@ export const titleFor = (filePath) =>
  */
 export const isIgnored = (filePath, ignore, content = "") =>
   ignore.some((pattern) => new RegExp(pattern).test(filePath)) ||
+  NOT_OURS.test(content) ||
   DO_NOT_EDIT.test(content.split("\n").slice(0, 15).join("\n"));
-
-/** The `files` array a page's widget holds now, or null if it has none. */
-export const pageFiles = (page) => {
-  const match = page.match(FILES);
-  return match ? JSON.parse(match[1]) : null;
-};
-
-/** The page with its widget holding `files`, or the page as it was. */
-export const withFiles = (page, files) => {
-  if (!FILES.test(page)) {
-    return page;
-  }
-  const json = JSON.stringify(files);
-  return page.replace(FILES, () => `  const files = ${json};`);
-};
 
 const exportLine = (exports, filePath) => {
   // A default export is named after its file in Framer's panel.
@@ -98,10 +93,11 @@ const kindOf = (exports) => {
  */
 
 /**
- * The page for a file that has none yet: its code, ready to copy.
+ * The page for a file that has none yet, with its React version.
  * @param {CodeFile} file
+ * @param {import("./docs-framer-react.mjs").ReactVersion} made
  */
-export const newPage = ({ path: filePath, content, exports = [] }) => {
+export const newPage = ({ path: filePath, exports = [] }, made) => {
   const name = baseName(filePath);
   const title = titleFor(filePath);
   const kind = kindOf(exports);
@@ -114,27 +110,13 @@ export const newPage = ({ path: filePath, content, exports = [] }) => {
     "",
     `**File:** \`${name}\`${exportLine(exports, filePath)}`,
     "",
-    "<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the code but no picture or write-up yet.</Note>",
+    "<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the component but no picture or write-up yet.</Note>",
     "",
-    "## Code",
+    reactSection(made),
     "",
-    `The whole file, \`${name}\`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.`,
-    "",
-    "To use it in another Framer project, add a new code file there with the same name and paste the code in.",
-    "",
-    "<ComponentCode />",
-    "",
-    WIDGET.replace("__FILES__", () => JSON.stringify([{ name, src: content }])),
   ].join("\n");
 };
 
-/**
- * Works out what the sync writes. `codeFiles` are the project's files
- * (`{ path, content, exports }`), `manifest` is docs-framer.json, and `pages` maps a
- * page's slug to its text. Returns the pages to rewrite, the new pages, the
- * manifest with them added, the documented files that moved, and the ones
- * that are gone.
- */
 /**
  * A documented file that was moved into a folder in Framer keeps its page.
  * When a documented path is gone and exactly one new, undocumented file has
@@ -173,33 +155,61 @@ export const followMoves = ({ codeFiles, manifest }) => {
   return { manifest: { ...manifest, pages: movedPages }, moved };
 };
 
-export const planSync = ({ codeFiles, manifest: given, pages }) => {
+/**
+ * Files that are gone from Framer but still have a page with their Framer
+ * code on it, taken from that page, so they can become plain React too.
+ */
+export const orphanFiles = ({ codeFiles, manifest: given, pages }) => {
+  const { manifest } = followMoves({ codeFiles, manifest: given });
+  const present = new Set(codeFiles.map((file) => file.path));
+  return Object.entries(manifest.pages)
+    .filter(([slug]) => pages[slug] && !hasReact(pages[slug]))
+    .flatMap(([slug, paths]) =>
+      paths
+        .filter((filePath) => !present.has(filePath))
+        .flatMap((filePath) => {
+          const kept = pageFiles(pages[slug])?.find(
+            ({ name }) => name === baseName(filePath)
+          );
+          return kept ? [{ content: kept.src, path: filePath }] : [];
+        })
+    );
+};
+
+/**
+ * Works out what the sync writes. `codeFiles` are the project's files
+ * (`{ path, content, exports }`), `manifest` is docs-framer.json, `pages`
+ * maps a page's slug to its text, and `react` maps a file's path to its
+ * React version. Returns the pages to rewrite, the new pages, the manifest
+ * with them added, the documented files that moved, the ones that are gone,
+ * and the ones with no React version: their pages stay as they were, and a
+ * new file gets no page until it has one.
+ */
+export const planSync = ({ codeFiles, manifest: given, pages, react }) => {
   const { manifest, moved } = followMoves({ codeFiles, manifest: given });
-  const byPath = new Map(codeFiles.map((file) => [file.path, file]));
+  const present = new Set(codeFiles.map((file) => file.path));
   const documented = new Set(Object.values(manifest.pages).flat());
   /** @type {Record<string, string>} */
   const updated = {};
   /** @type {string[]} */
   const missing = [];
+  /** @type {string[]} */
+  const unconverted = [];
 
   for (const [slug, paths] of Object.entries(manifest.pages)) {
     const page = pages[slug];
     if (page === undefined) {
       continue;
     }
-    const gone = paths.filter((p) => !byPath.has(p));
-    if (gone.length > 0) {
-      missing.push(...gone);
+    missing.push(...paths.filter((p) => !present.has(p)));
+    const failed = paths.filter((p) => !react.has(p));
+    if (failed.length > 0) {
+      unconverted.push(...failed.filter((p) => present.has(p)));
       continue;
     }
-    const files = paths.map((p) => ({
-      name: baseName(p),
-      src: byPath.get(p).content,
-    }));
-    // Compare the code, not the text: the first pages were written with
-    // non-ASCII characters escaped, and the same code can read differently.
-    if (JSON.stringify(pageFiles(page)) !== JSON.stringify(files)) {
-      updated[slug] = withFiles(page, files);
+    const next = withReact(page, joinReact(paths.map((p) => react.get(p))));
+    if (next !== page) {
+      updated[slug] = next;
     }
   }
 
@@ -215,13 +225,18 @@ export const planSync = ({ codeFiles, manifest: given, pages }) => {
     ) {
       continue;
     }
+    const made = react.get(file.path);
+    if (!made) {
+      unconverted.push(file.path);
+      continue;
+    }
     let slug = slugFor(file.path);
     for (let n = 2; taken.has(slug) || slug === "overview"; n += 1) {
       slug = `${slugFor(file.path)}-${n}`;
     }
     taken.add(slug);
     added[slug] = [file.path];
-    created.push({ content: newPage(file), path: file.path, slug });
+    created.push({ content: newPage(file, made), path: file.path, slug });
   }
 
   return {
@@ -229,6 +244,7 @@ export const planSync = ({ codeFiles, manifest: given, pages }) => {
     manifest: { ...manifest, pages: { ...manifest.pages, ...added } },
     missing,
     moved,
+    unconverted,
     updated,
   };
 };
@@ -251,7 +267,7 @@ export const withOverviewRows = (overview, created) => {
     "",
     heading,
     "",
-    "These files and canvas components showed up in the Framer project after the pages above were written. A code page has the code, ready to copy; a canvas page lists the variants and properties.",
+    "These files and canvas components showed up in the Framer project after the pages above were written. Each page has the component as plain React, ready to copy.",
     "",
     "| Component | File | What it does |",
     "| --- | --- | --- |",
@@ -311,52 +327,3 @@ export const withNavPages = (config, slugs) => {
   }
   return config;
 };
-
-const WIDGET = String.raw`export const ComponentCode = () => {
-  const files = __FILES__;
-  const [index, setIndex] = React.useState(0);
-  const [open, setOpen] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
-  const file = files[index];
-  const lines = file.src.split("\n").length;
-  const download = () => {
-    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-  const copy = () => {
-    navigator.clipboard.writeText(file.src).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    });
-  };
-  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
-  return (
-    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
-        {files.length > 1 ? (
-          <div className="flex gap-1 mr-auto">
-            {files.map((f, i) => (
-              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
-            ))}
-          </div>
-        ) : (
-          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
-        )}
-        <span className="text-xs text-zinc-500">{lines} lines</span>
-        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
-        <button type="button" className={button} onClick={download}>Download</button>
-        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
-      </div>
-      {open ? (
-        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
-      ) : null}
-    </div>
-  );
-};`;

@@ -10,29 +10,94 @@ keywords: ["framer","animated","gradient"]
 
 ## Code
 
-The whole file, `AnimatedGradient.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+{/* react-sync:start */}
+`AnimatedGradient.tsx` is plain React, with nothing from Framer in it. **Copy** puts it on your clipboard, **Download** saves it, and **View code** shows it here.
 
-To use it in another Framer project, add a new code file there with the same name and paste the code in.
+```tsx
+import AnimatedGradientRect from "./AnimatedGradient";
+
+<AnimatedGradientRect />
+```
+
+It also needs `framer-motion`: `npm install framer-motion`.
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `color1` | `string` | `"rgb(255, 86, 59)"` |
+| `color2` | `string` | `"rgb(21, 85, 255)"` |
+| `color3` | `string` | `"rgb(255, 86, 59)"` |
+| `angle` | `number` | `0` |
+| `duration` | `number` | `8` |
+| `borderRadius` | `number` | `0` |
+| `isStroke` | `boolean` | `false` |
+| `strokeWidth` | `number` | `2` |
+
+{/* react-sync:end */}
 
 <ComponentCode />
 
 export const ComponentCode = () => {
-  const files = [{"name":"AnimatedGradient.tsx","src":"import { useId } from \"react\"\nimport { motion } from \"framer-motion\"\nimport { addPropertyControls, ControlType, useIsStaticRenderer } from \"framer\"\n\nexport default function AnimatedGradientRect(props) {\n    const {\n        color1,\n        color2,\n        color3,\n        angle,\n        duration,\n        borderRadius,\n        isStroke,\n        strokeWidth,\n    } = props\n\n    const gradientId = useId()\n    const isStaticRenderer = useIsStaticRenderer()\n\n    return (\n        <svg\n            width=\"100%\"\n            height=\"100%\"\n            fill=\"none\"\n            xmlns=\"http://w3.org\"\n            style={{ overflow: \"visible\" }}\n        >\n            <defs>\n                <linearGradient\n                    id={gradientId}\n                    x1=\"0%\"\n                    y1=\"5%\"\n                    x2=\"100%\"\n                    y2=\"0%\"\n                    gradientTransform={`rotate(${angle}, 0.5, 0.5)`}\n                >\n                    {isStaticRenderer ? (\n                        <>\n                            <stop offset=\"0%\" stopColor={color1} />\n                            <stop offset=\"50%\" stopColor={color2} />\n                            <stop offset=\"100%\" stopColor={color3} />\n                        </>\n                    ) : (\n                        <>\n                            <motion.stop\n                                animate={{\n                                    offset: [\"0%\", \"20%\", \"0%\"],\n                                    stopColor: [color1, color2, color1],\n                                }}\n                                transition={{\n                                    duration,\n                                    repeat: Infinity,\n                                    ease: \"linear\",\n                                }}\n                            />\n                            <motion.stop\n                                animate={{\n                                    offset: [\"40%\", \"100%\", \"40%\"],\n                                    stopColor: [color2, color3, color2],\n                                }}\n                                transition={{\n                                    duration,\n                                    repeat: Infinity,\n                                    ease: \"linear\",\n                                }}\n                            />\n                        </>\n                    )}\n                </linearGradient>\n            </defs>\n\n            <rect\n                x={isStroke ? strokeWidth / 2 : 0}\n                y={isStroke ? strokeWidth / 2 : 0}\n                width={isStroke ? `calc(100% - ${strokeWidth}px)` : \"100%\"}\n                height={isStroke ? `calc(100% - ${strokeWidth}px)` : \"100%\"}\n                rx={borderRadius}\n                ry={borderRadius}\n                fill={isStroke ? \"none\" : `url(#${gradientId})`}\n                stroke={isStroke ? `url(#${gradientId})` : \"none\"}\n                strokeWidth={isStroke ? strokeWidth : 0}\n            />\n        </svg>\n    )\n}\n\naddPropertyControls(AnimatedGradientRect, {\n    color1: {\n        type: ControlType.Color,\n        title: \"Color 1\",\n        defaultValue: \"rgb(255, 86, 59)\",\n    },\n    color2: {\n        type: ControlType.Color,\n        title: \"Color 2\",\n        defaultValue: \"rgb(21, 85, 255)\",\n    },\n    color3: {\n        type: ControlType.Color,\n        title: \"Color 3\",\n        defaultValue: \"rgb(255, 86, 59)\",\n    },\n    angle: {\n        type: ControlType.Number,\n        title: \"Angle\",\n        defaultValue: 0,\n        min: 0,\n        max: 360,\n        unit: \"°\",\n    },\n    duration: {\n        type: ControlType.Number,\n        title: \"Duration\",\n        defaultValue: 8,\n        min: 0.5,\n        max: 20,\n        step: 0.5,\n        unit: \"s\",\n    },\n    borderRadius: {\n        type: ControlType.Number,\n        title: \"Radius\",\n        defaultValue: 0,\n        min: 0,\n        max: 200,\n    },\n    isStroke: {\n        type: ControlType.Boolean,\n        title: \"Mode\",\n        enabledTitle: \"Border\",\n        disabledTitle: \"Fill\",\n        defaultValue: false,\n    },\n    strokeWidth: {\n        type: ControlType.Number,\n        title: \"Border Width\",\n        defaultValue: 2,\n        min: 1,\n        max: 40,\n        hidden: (props) => !props.isStroke,\n    },\n})\n"}];
+  const files = [{"name":"AnimatedGradient.tsx","src":"\"use client\";\n\nimport * as React from \"react\";\nimport { useId } from \"react\";\nimport { motion } from \"framer-motion\";\nexport interface AnimatedGradientRectProps {\n  color1?: string;\n  color2?: string;\n  color3?: string;\n  angle?: number;\n  duration?: number;\n  borderRadius?: number;\n  isStroke?: boolean;\n  strokeWidth?: number;\n  className?: string;\n  style?: React.CSSProperties;\n}\nconst animatedGradientRectDefaults: AnimatedGradientRectProps = {\n  color1: \"rgb(255, 86, 59)\",\n  color2: \"rgb(21, 85, 255)\",\n  color3: \"rgb(255, 86, 59)\",\n  angle: 0,\n  duration: 8,\n  borderRadius: 0,\n  isStroke: false,\n  strokeWidth: 2,\n};\nexport default function AnimatedGradientRect(given: AnimatedGradientRectProps) {\n  const props = {\n    ...animatedGradientRectDefaults,\n    ...given,\n  } as any;\n  const {\n    color1,\n    color2,\n    color3,\n    angle,\n    duration,\n    borderRadius,\n    isStroke,\n    strokeWidth,\n  } = props;\n  const gradientId = useId();\n  return (\n    <svg\n      width=\"100%\"\n      height=\"100%\"\n      fill=\"none\"\n      xmlns=\"http://w3.org\"\n      style={{\n        overflow: \"visible\",\n      }}\n    >\n      <defs>\n        <linearGradient\n          id={gradientId}\n          x1=\"0%\"\n          y1=\"5%\"\n          x2=\"100%\"\n          y2=\"0%\"\n          gradientTransform={`rotate(${angle}, 0.5, 0.5)`}\n        >\n          {\n            <>\n              <motion.stop\n                animate={{\n                  offset: [\"0%\", \"20%\", \"0%\"],\n                  stopColor: [color1, color2, color1],\n                }}\n                transition={{\n                  duration,\n                  repeat: Infinity,\n                  ease: \"linear\",\n                }}\n              />\n              <motion.stop\n                animate={{\n                  offset: [\"60%\", \"100%\", \"60%\"],\n                  stopColor: [color3, color3, color3],\n                }}\n                transition={{\n                  duration,\n                  repeat: Infinity,\n                  ease: \"linear\",\n                }}\n              />\n            </>\n          }\n        </linearGradient>\n      </defs>\n\n      <rect\n        x={isStroke ? strokeWidth / 2 : 0}\n        y={isStroke ? strokeWidth / 2 : 0}\n        width={isStroke ? `calc(100% - ${strokeWidth}px)` : \"100%\"}\n        height={isStroke ? `calc(100% - ${strokeWidth}px)` : \"100%\"}\n        rx={borderRadius}\n        ry={borderRadius}\n        fill={isStroke ? \"none\" : `url(#${gradientId})`}\n        stroke={isStroke ? `url(#${gradientId})` : \"none\"}\n        strokeWidth={isStroke ? strokeWidth : 0}\n      />\n    </svg>\n  );\n}\n"}];
   const [index, setIndex] = React.useState(0);
   const [open, setOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const file = files[index];
   const lines = file.src.split("\n").length;
-  const download = () => {
-    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  const pick = (next) => {
+    setIndex(next);
+    setCopied(false);
+  };
+  const save = (name, parts, type) => {
+    const url = URL.createObjectURL(new Blob(parts, { type }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = file.name;
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
+  const downloadAll = () => {
+    // A zip with nothing compressed: each file, then the list of them.
+    const bytes = (values) => {
+      const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
+      let at = 0;
+      for (const [size, value] of values) {
+        view[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+        at += size;
+      }
+      return new Uint8Array(view.buffer);
+    };
+    const checksum = (data) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return ~crc >>> 0;
+    };
+    const parts = [];
+    const list = [];
+    let offset = 0;
+    let listSize = 0;
+    for (const { name, src } of files) {
+      const path = new TextEncoder().encode(name);
+      const data = new TextEncoder().encode(src);
+      const about = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 23585], [4, checksum(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const head = bytes([[4, 0x04034b50], ...about]);
+      const entry = bytes([[4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+      parts.push(head, path, data);
+      list.push(entry, path);
+      offset += head.length + path.length + data.length;
+      listSize += entry.length + path.length;
+    }
+    const end = bytes([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]]);
+    save(files[0].name.replace(/\.\w+$/, ".zip"), [...parts, ...list, end], "application/zip");
   };
   const copy = () => {
     navigator.clipboard.writeText(file.src).then(() => {
@@ -44,10 +109,16 @@ export const ComponentCode = () => {
   return (
     <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
-        {files.length > 1 ? (
-          <div className="flex gap-1 mr-auto">
+        {files.length > 4 ? (
+          <select value={index} onChange={(event) => pick(Number(event.target.value))} aria-label="File" className="mr-auto rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm font-mono text-zinc-900 dark:text-zinc-100">
             {files.map((f, i) => (
-              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+              <option key={f.name} value={i}>{f.name}</option>
+            ))}
+          </select>
+        ) : files.length > 1 ? (
+          <div className="flex flex-wrap gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => pick(i)} aria-pressed={i === index} className={"rounded-md px-2.5 py-1 text-sm font-mono cursor-pointer " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
             ))}
           </div>
         ) : (
@@ -56,6 +127,9 @@ export const ComponentCode = () => {
         <span className="text-xs text-zinc-500">{lines} lines</span>
         <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
         <button type="button" className={button} onClick={download}>Download</button>
+        {files.length > 1 ? (
+          <button type="button" className={button} onClick={downloadAll}>{"Download all " + files.length}</button>
+        ) : null}
         <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
       </div>
       {open ? (

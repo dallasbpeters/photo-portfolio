@@ -47,29 +47,99 @@ It loads the Shaders library (`shaders@5.0.1`) from jsDelivr. Every code file th
 
 ## Code
 
-The whole file, `CloudShader.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+{/* react-sync:start */}
+`CloudShader.tsx` is plain React, with nothing from Framer in it. **Copy** puts it on your clipboard, **Download** saves it, and **View code** shows it here.
 
-To use it in another Framer project, add a new code file there with the same name and paste the code in. It loads its shader library from a public CDN when the page runs, so it needs nothing else.
+```tsx
+import CloudShader from "./CloudShader";
+
+<CloudShader />
+```
+
+It also needs `shaders`: `npm install shaders`.
+
+### Props
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `image` | `string` |  | The picture the dots are drawn from. With none, the cloud picture is used. |
+| `fit` | `"cover" \| "contain" \| "fill" \| "scale-down"` | `"cover"` |  |
+| `darkColor` | `string` | `"#1535b2"` | The color of the dark dots. |
+| `lightColor` | `string` | `"#ffffff"` | The color of the light dots. |
+| `pattern` | `"bayer2" \| "bayer4" \| …5 more` | `"bayer4"` | How the dots are arranged. |
+| `pixelSize` | `number` | `2` | The size of one dot. |
+| `threshold` | `number` | `0.16` | How light a part must be to get a light dot. Lower gives more light dots. |
+| `spread` | `number` | `1` | How much of the picture is dithered. Lower gives more solid areas. |
+| `flowColor` | `string` | `"#faf8f5"` | The color the pointer's flow paints, before it is turned into dots. |
+| `flowDownColor` | `string` | `"#ff0000"` | The flow's color when the pointer moves down. A darker color gives fewer light dots there. |
+| `radius` | `number` | `3.4` | How wide the flow is. |
+| `intensity` | `number` | `1.2` | How strong the flow is. |
+| `momentum` | `number` | `30` | How long the flow keeps moving after the pointer. |
+
+{/* react-sync:end */}
 
 <ComponentCode />
 
 export const ComponentCode = () => {
-  const files = [{"name": "CloudShader.tsx", "src": "// @ts-nocheck\nimport { useEffect, useRef, useState } from \"react\"\nimport { addPropertyControls, ControlType, RenderTarget } from \"framer\"\n// The React build of Shaders, as one file. Framer supplies React itself.\n// Every code file that uses Shaders must import this exact address: a\n// second address loads a second copy of the engine.\nimport {\n    Shader,\n    ChromaFlow,\n    Dither,\n    ImageTexture,\n} from \"https://cdn.jsdelivr.net/npm/shaders@5.0.1/dist/react/bundle.js\"\n\n/**\n * Cloud Shader\n * A picture drawn as dither dots in two colors. A soft flow follows the\n * pointer and wipes the dots where it passes. It needs WebGPU: in a browser\n * without it, the layer stays clear.\n *\n * The shader draws on the graphics card all the time, so it runs only where\n * someone can see it: on the live page, while the layer is on screen. On the\n * Framer canvas, and while the layer is off screen, a still stand-in in the\n * dark color takes its place.\n */\n\nconst FALLBACK_IMAGE =\n    \"https://ftxhendy6jwk0sx5.public.blob.vercel-storage.com/boards/tools/rotate-left-pARF4f27Swb0zCcWcipdigVW4oSe7i.png\"\n\nconst VAR_FALLBACK = /^var\\(\\s*--[^,]+,\\s*(.+)\\)$/\nconst RGB = /rgba?\\(([^)]+)\\)/\n\n/** The plain color inside a Framer color variable, or the value as given. */\nconst plainOf = (value) => {\n    const found = VAR_FALLBACK.exec(String(value || \"\").trim())\n    return found ? found[1].trim() : value\n}\n\n/** \"rgb(0, 16, 186)\" as \"#0010ba\". The shader reads hex colors. */\nconst hexOf = (color) => {\n    const found = RGB.exec(String(color || \"\"))\n    if (!found) return color\n    const [red, green, blue] = found[1]\n        .split(/[\\s,/]+/)\n        .filter(Boolean)\n        .map(Number)\n    return `#${[red, green, blue]\n        .map((part) => Math.round(part).toString(16).padStart(2, \"0\"))\n        .join(\"\")}`\n}\n\n/**\n * Colors the shader can read. A Framer color variable arrives as\n * \"var(--token, rgb(\u2026))\", and the shader cannot read that. The browser works\n * each one out inside the layer, so the page's theme applies, and again when\n * the theme changes.\n */\nfunction useShaderColors(box, values, live) {\n    const key = values.join(\"|\")\n    const [colors, setColors] = useState(() =>\n        values.map((value) => hexOf(plainOf(value)))\n    )\n    useEffect(() => {\n        const read = () => {\n            const holder = box.current\n            if (!holder) return\n            const probe = document.createElement(\"span\")\n            probe.style.display = \"none\"\n            holder.appendChild(probe)\n            const next = values.map((value) => {\n                probe.style.color = \"\"\n                probe.style.color = value\n                const shown = probe.style.color\n                    ? getComputedStyle(probe).color\n                    : \"\"\n                return hexOf(shown || plainOf(value))\n            })\n            holder.removeChild(probe)\n            setColors((before) =>\n                before.join(\"|\") === next.join(\"|\") ? before : next\n            )\n        }\n        read()\n        const watch = new MutationObserver(read)\n        const options = { attributes: true }\n        watch.observe(document.documentElement, options)\n        watch.observe(document.body, options)\n        const scheme = window.matchMedia(\"(prefers-color-scheme: dark)\")\n        scheme.addEventListener(\"change\", read)\n        return () => {\n            watch.disconnect()\n            scheme.removeEventListener(\"change\", read)\n        }\n    }, [key, live])\n    return colors\n}\n\n/**\n * @framerIntrinsicWidth 1280\n * @framerIntrinsicHeight 720\n * @framerSupportedLayoutWidth any-prefer-fixed\n * @framerSupportedLayoutHeight any-prefer-fixed\n */\nexport default function CloudShader(props) {\n    const {\n        image,\n        fit,\n        darkColor,\n        lightColor,\n        pattern,\n        pixelSize,\n        threshold,\n        spread,\n        flowColor,\n        flowDownColor,\n        radius,\n        intensity,\n        momentum,\n        style,\n    } = props\n    const onCanvas = RenderTarget.current() === RenderTarget.canvas\n    const box = useRef(null)\n    const [seen, setSeen] = useState(false)\n    useEffect(() => {\n        if (\n            onCanvas ||\n            !box.current ||\n            typeof IntersectionObserver === \"undefined\"\n        )\n            return\n        const watch = new IntersectionObserver(\n            (entries) => setSeen(entries.some((entry) => entry.isIntersecting)),\n            { rootMargin: \"200px\" }\n        )\n        watch.observe(box.current)\n        return () => watch.disconnect()\n    }, [onCanvas])\n    const [dark, light, flow, flowDown] = useShaderColors(\n        box,\n        [darkColor, lightColor, flowColor, flowDownColor],\n        seen\n    )\n    if (onCanvas || !seen) {\n        return (\n            <div\n                ref={box}\n                style={{\n                    width: \"100%\",\n                    height: \"100%\",\n                    ...style,\n                    backgroundColor: darkColor,\n                    backgroundImage: onCanvas\n                        ? `url(\"${image || FALLBACK_IMAGE}\")`\n                        : undefined,\n                    backgroundSize: fit === \"contain\" ? \"contain\" : \"cover\",\n                    backgroundPosition: \"center\",\n                    backgroundRepeat: \"no-repeat\",\n                    backgroundBlendMode: \"screen\",\n                }}\n            />\n        )\n    }\n    return (\n        <div ref={box} style={{ width: \"100%\", height: \"100%\", ...style }}>\n            <Shader style={{ width: \"100%\", height: \"100%\" }}>\n                <Dither\n                    colorA={dark}\n                    colorB={light}\n                    pattern={pattern}\n                    pixelSize={pixelSize}\n                    threshold={threshold}\n                    spread={spread}\n                >\n                    <ImageTexture\n                        url={image || FALLBACK_IMAGE}\n                        objectFit={fit}\n                    />\n                    <ChromaFlow\n                        baseColor={flow}\n                        upColor={flow}\n                        leftColor={flow}\n                        rightColor={flow}\n                        downColor={flowDown}\n                        radius={radius}\n                        intensity={intensity}\n                        momentum={momentum}\n                    />\n                </Dither>\n            </Shader>\n        </div>\n    )\n}\n\nCloudShader.defaultProps = {\n    fit: \"cover\",\n    darkColor: \"#1535b2\",\n    lightColor: \"#ffffff\",\n    pattern: \"bayer4\",\n    pixelSize: 2,\n    threshold: 0.16,\n    spread: 1,\n    flowColor: \"#faf8f5\",\n    flowDownColor: \"#ff0000\",\n    radius: 3.4,\n    intensity: 1.2,\n    momentum: 30,\n}\n\naddPropertyControls(CloudShader, {\n    image: {\n        type: ControlType.Image,\n        title: \"Image\",\n        description:\n            \"The picture the dots are drawn from. With none, the cloud picture is used.\",\n    },\n    fit: {\n        type: ControlType.Enum,\n        title: \"Fit\",\n        options: [\"cover\", \"contain\", \"fill\", \"scale-down\"],\n        optionTitles: [\"Cover\", \"Contain\", \"Fill\", \"Scale Down\"],\n        defaultValue: \"cover\",\n        description: \"How the picture fills the layer.\",\n    },\n    darkColor: {\n        type: ControlType.Color,\n        title: \"Dark Color\",\n        defaultValue: \"#1535b2\",\n        description: \"The color of the dark dots.\",\n    },\n    lightColor: {\n        type: ControlType.Color,\n        title: \"Light Color\",\n        defaultValue: \"#ffffff\",\n        description: \"The color of the light dots.\",\n    },\n    pattern: {\n        type: ControlType.Enum,\n        title: \"Pattern\",\n        options: [\n            \"bayer2\",\n            \"bayer4\",\n            \"bayer8\",\n            \"clusteredDot\",\n            \"blueNoise\",\n            \"whiteNoise\",\n            \"floydSteinberg\",\n        ],\n        optionTitles: [\n            \"Bayer 2x2\",\n            \"Bayer 4x4\",\n            \"Bayer 8x8\",\n            \"Clustered Dot\",\n            \"Blue Noise\",\n            \"White Noise\",\n            \"Floyd-Steinberg\",\n        ],\n        defaultValue: \"bayer4\",\n        description: \"How the dots are arranged.\",\n    },\n    pixelSize: {\n        type: ControlType.Number,\n        title: \"Dot Size\",\n        defaultValue: 2,\n        min: 1,\n        max: 20,\n        step: 1,\n        displayStepper: true,\n        description: \"The size of one dot.\",\n    },\n    threshold: {\n        type: ControlType.Number,\n        title: \"Threshold\",\n        defaultValue: 0.16,\n        min: 0,\n        max: 1,\n        step: 0.01,\n        description:\n            \"How light a part must be to get a light dot. Lower gives more light dots.\",\n    },\n    spread: {\n        type: ControlType.Number,\n        title: \"Spread\",\n        defaultValue: 1,\n        min: 0,\n        max: 1,\n        step: 0.01,\n        description:\n            \"How much of the picture is dithered. Lower gives more solid areas.\",\n    },\n    flowColor: {\n        type: ControlType.Color,\n        title: \"Flow Color\",\n        defaultValue: \"#faf8f5\",\n        description:\n            \"The color the pointer's flow paints, before it is turned into dots.\",\n    },\n    flowDownColor: {\n        type: ControlType.Color,\n        title: \"Flow Down\",\n        defaultValue: \"#ff0000\",\n        description:\n            \"The flow's color when the pointer moves down. A darker color gives fewer light dots there.\",\n    },\n    radius: {\n        type: ControlType.Number,\n        title: \"Flow Radius\",\n        defaultValue: 3.4,\n        min: 0,\n        max: 5,\n        step: 0.1,\n        description: \"How wide the flow is.\",\n    },\n    intensity: {\n        type: ControlType.Number,\n        title: \"Flow Strength\",\n        defaultValue: 1.2,\n        min: 0.5,\n        max: 1.5,\n        step: 0.1,\n        description: \"How strong the flow is.\",\n    },\n    momentum: {\n        type: ControlType.Number,\n        title: \"Flow Momentum\",\n        defaultValue: 30,\n        min: 10,\n        max: 60,\n        step: 1,\n        description: \"How long the flow keeps moving after the pointer.\",\n    },\n})\n"}];
+  const files = [{"name":"CloudShader.tsx","src":"// @ts-nocheck\n\"use client\";\n\nimport * as React from \"react\";\nimport { useEffect, useRef, useState } from \"react\";\nimport { Shader, ChromaFlow, Dither, ImageTexture } from \"shaders/react\";\nconst FALLBACK_IMAGE =\n  \"https://ftxhendy6jwk0sx5.public.blob.vercel-storage.com/boards/tools/rotate-left-pARF4f27Swb0zCcWcipdigVW4oSe7i.png\";\nconst VAR_FALLBACK = /^var\\(\\s*--[^,]+,\\s*(.+)\\)$/;\nconst RGB = /rgba?\\(([^)]+)\\)/;\nconst plainOf = (value) => {\n  const found = VAR_FALLBACK.exec(String(value || \"\").trim());\n  return found ? found[1].trim() : value;\n};\n\n/** \"rgb(0, 16, 186)\" as \"#0010ba\". The shader reads hex colors. */\nconst hexOf = (color) => {\n  const found = RGB.exec(String(color || \"\"));\n  if (!found) return color;\n  const [red, green, blue] = found[1]\n    .split(/[\\s,/]+/)\n    .filter(Boolean)\n    .map(Number);\n  return `#${[red, green, blue].map((part) => Math.round(part).toString(16).padStart(2, \"0\")).join(\"\")}`;\n};\nfunction useShaderColors(box, values, live) {\n  const key = values.join(\"|\");\n  const [colors, setColors] = useState(() =>\n    values.map((value) => hexOf(plainOf(value))),\n  );\n  useEffect(() => {\n    const read = () => {\n      const holder = box.current;\n      if (!holder) return;\n      const probe = document.createElement(\"span\");\n      probe.style.display = \"none\";\n      holder.appendChild(probe);\n      const next = values.map((value) => {\n        probe.style.color = \"\";\n        probe.style.color = value;\n        const shown = probe.style.color ? getComputedStyle(probe).color : \"\";\n        return hexOf(shown || plainOf(value));\n      });\n      holder.removeChild(probe);\n      setColors((before) =>\n        before.join(\"|\") === next.join(\"|\") ? before : next,\n      );\n    };\n    read();\n    const watch = new MutationObserver(read);\n    const options = {\n      attributes: true,\n    };\n    watch.observe(document.documentElement, options);\n    watch.observe(document.body, options);\n    const scheme = window.matchMedia(\"(prefers-color-scheme: dark)\");\n    scheme.addEventListener(\"change\", read);\n    return () => {\n      watch.disconnect();\n      scheme.removeEventListener(\"change\", read);\n    };\n  }, [key, live]);\n  return colors;\n}\nexport interface CloudShaderProps {\n  /** The picture the dots are drawn from. With none, the cloud picture is used. */\n  image?: string;\n  fit?: \"cover\" | \"contain\" | \"fill\" | \"scale-down\";\n  /** The color of the dark dots. */\n  darkColor?: string;\n  /** The color of the light dots. */\n  lightColor?: string;\n  /** How the dots are arranged. */\n  pattern?:\n    | \"bayer2\"\n    | \"bayer4\"\n    | \"bayer8\"\n    | \"clusteredDot\"\n    | \"blueNoise\"\n    | \"whiteNoise\"\n    | \"floydSteinberg\";\n  /** The size of one dot. */\n  pixelSize?: number;\n  /** How light a part must be to get a light dot. Lower gives more light dots. */\n  threshold?: number;\n  /** How much of the picture is dithered. Lower gives more solid areas. */\n  spread?: number;\n  /** The color the pointer's flow paints, before it is turned into dots. */\n  flowColor?: string;\n  /** The flow's color when the pointer moves down. A darker color gives fewer light dots there. */\n  flowDownColor?: string;\n  /** How wide the flow is. */\n  radius?: number;\n  /** How strong the flow is. */\n  intensity?: number;\n  /** How long the flow keeps moving after the pointer. */\n  momentum?: number;\n  className?: string;\n  style?: React.CSSProperties;\n}\nconst cloudShaderDefaults: CloudShaderProps = {\n  fit: \"cover\",\n  darkColor: \"#1535b2\",\n  lightColor: \"#ffffff\",\n  pattern: \"bayer4\",\n  pixelSize: 2,\n  threshold: 0.16,\n  spread: 1,\n  flowColor: \"#faf8f5\",\n  flowDownColor: \"#ff0000\",\n  radius: 3.4,\n  intensity: 1.2,\n  momentum: 30,\n};\nexport default function CloudShader(given: CloudShaderProps) {\n  const props = {\n    ...cloudShaderDefaults,\n    ...given,\n  } as any;\n  const {\n    image,\n    fit,\n    darkColor,\n    lightColor,\n    pattern,\n    pixelSize,\n    threshold,\n    spread,\n    flowColor,\n    flowDownColor,\n    radius,\n    intensity,\n    momentum,\n    style,\n  } = props;\n  const box = useRef(null);\n  const [seen, setSeen] = useState(false);\n  useEffect(() => {\n    if (!box.current || typeof IntersectionObserver === \"undefined\") return;\n    const watch = new IntersectionObserver(\n      (entries) => setSeen(entries.some((entry) => entry.isIntersecting)),\n      {\n        rootMargin: \"200px\",\n      },\n    );\n    watch.observe(box.current);\n    return () => watch.disconnect();\n  }, [false]);\n  const [dark, light, flow, flowDown] = useShaderColors(\n    box,\n    [darkColor, lightColor, flowColor, flowDownColor],\n    seen,\n  );\n  if (!seen) {\n    return (\n      <div\n        ref={box}\n        style={{\n          width: \"100%\",\n          height: \"100%\",\n          ...style,\n          backgroundColor: darkColor,\n          backgroundImage: undefined,\n          backgroundSize: fit === \"contain\" ? \"contain\" : \"cover\",\n          backgroundPosition: \"center\",\n          backgroundRepeat: \"no-repeat\",\n          backgroundBlendMode: \"screen\",\n        }}\n      />\n    );\n  }\n  return (\n    <div\n      ref={box}\n      style={{\n        width: \"100%\",\n        height: \"100%\",\n        ...style,\n      }}\n    >\n      <Shader\n        style={{\n          width: \"100%\",\n          height: \"100%\",\n        }}\n      >\n        <Dither\n          colorA={dark}\n          colorB={light}\n          pattern={pattern}\n          pixelSize={pixelSize}\n          threshold={threshold}\n          spread={spread}\n        >\n          <ImageTexture url={image || FALLBACK_IMAGE} objectFit={fit} />\n          <ChromaFlow\n            baseColor={flow}\n            upColor={flow}\n            leftColor={flow}\n            rightColor={flow}\n            downColor={flowDown}\n            radius={radius}\n            intensity={intensity}\n            momentum={momentum}\n          />\n        </Dither>\n      </Shader>\n    </div>\n  );\n}\n"}];
   const [index, setIndex] = React.useState(0);
   const [open, setOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const file = files[index];
   const lines = file.src.split("\n").length;
-  const download = () => {
-    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  const pick = (next) => {
+    setIndex(next);
+    setCopied(false);
+  };
+  const save = (name, parts, type) => {
+    const url = URL.createObjectURL(new Blob(parts, { type }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = file.name;
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
+  const downloadAll = () => {
+    // A zip with nothing compressed: each file, then the list of them.
+    const bytes = (values) => {
+      const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
+      let at = 0;
+      for (const [size, value] of values) {
+        view[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+        at += size;
+      }
+      return new Uint8Array(view.buffer);
+    };
+    const checksum = (data) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return ~crc >>> 0;
+    };
+    const parts = [];
+    const list = [];
+    let offset = 0;
+    let listSize = 0;
+    for (const { name, src } of files) {
+      const path = new TextEncoder().encode(name);
+      const data = new TextEncoder().encode(src);
+      const about = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 23585], [4, checksum(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const head = bytes([[4, 0x04034b50], ...about]);
+      const entry = bytes([[4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+      parts.push(head, path, data);
+      list.push(entry, path);
+      offset += head.length + path.length + data.length;
+      listSize += entry.length + path.length;
+    }
+    const end = bytes([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]]);
+    save(files[0].name.replace(/\.\w+$/, ".zip"), [...parts, ...list, end], "application/zip");
   };
   const copy = () => {
     navigator.clipboard.writeText(file.src).then(() => {
@@ -81,10 +151,16 @@ export const ComponentCode = () => {
   return (
     <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
-        {files.length > 1 ? (
-          <div className="flex gap-1 mr-auto">
+        {files.length > 4 ? (
+          <select value={index} onChange={(event) => pick(Number(event.target.value))} aria-label="File" className="mr-auto rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm font-mono text-zinc-900 dark:text-zinc-100">
             {files.map((f, i) => (
-              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+              <option key={f.name} value={i}>{f.name}</option>
+            ))}
+          </select>
+        ) : files.length > 1 ? (
+          <div className="flex flex-wrap gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => pick(i)} aria-pressed={i === index} className={"rounded-md px-2.5 py-1 text-sm font-mono cursor-pointer " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
             ))}
           </div>
         ) : (
@@ -93,6 +169,9 @@ export const ComponentCode = () => {
         <span className="text-xs text-zinc-500">{lines} lines</span>
         <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
         <button type="button" className={button} onClick={download}>Download</button>
+        {files.length > 1 ? (
+          <button type="button" className={button} onClick={downloadAll}>{"Download all " + files.length}</button>
+        ) : null}
         <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
       </div>
       {open ? (

@@ -1,19 +1,23 @@
 /**
  * Keeps the components site's Framer pages (docs/components-site/framer) in
  * step with the viaskai Framer project. Reads every code file through
- * Framer's Server API, puts newer code into the pages that document it, and
- * gives a new file a page of its own with its code, so a component added in
- * Framer shows up in the docs the next morning. Brand kit files and files
- * built from the Pretext app are left out (docs-framer.json's `ignore`).
+ * Framer's Server API and turns it into plain React (scripts/framer-react),
+ * with no Framer props or imports and every style kept. Newer components go
+ * into the pages that document them, and a new one gets a page of its own, so
+ * a component added in Framer shows up in the docs the next morning. Brand
+ * kit files and files built from the Pretext app are left out
+ * (docs-framer.json's `ignore`).
  *
  * The words, pictures and links on a page are written by hand, and the sync
- * never touches them; it rewrites only the code in each page's widget. A
- * documented file that is moved into a folder in Framer keeps its page; one
- * that is gone from Framer is reported, and its page stays.
+ * never touches them; it rewrites only the code section. A documented file
+ * that is moved into a folder in Framer keeps its page; one that is gone from
+ * Framer is reported, and its page stays.
  *
- * Canvas components (drawn in Framer, not code) get a page too, with their
- * variants and properties: see docs-framer-canvas.mjs. Reading the canvas is
- * kept apart, so if Framer won't list it the code pages still sync.
+ * Canvas components (drawn in Framer, not code) get a page too: see
+ * docs-framer-canvas.mjs. Reading the canvas is kept apart, so if Framer
+ * won't list it the code pages still sync. A component is published only
+ * when its React version passes a type check and renders outside Framer;
+ * until then its page stays as it was, and the run says why.
  *
  * Needs FRAMER_API_KEY, the project's Server API key (Site Settings >
  * General in Framer). The nightly workflow (.github/workflows/docs-framer.yml)
@@ -27,11 +31,20 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { planCanvas } from "./docs-framer-canvas.mjs";
 import {
+  orphanFiles,
   planSync,
   withNavPages,
   withNavPagesText,
   withOverviewRows,
 } from "./docs-framer-pages.mjs";
+import {
+  readModules,
+  readProject,
+  withCompiledIds,
+  withUsedColors,
+} from "./docs-framer-read.mjs";
+import { checkFiles } from "./framer-react/check.mjs";
+import { convertAll } from "./framer-react/index.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SITE = path.join(ROOT, "docs", "components-site");
@@ -81,6 +94,7 @@ const readCanvas = async () => {
           .catch(() => null);
         return {
           id: node.id,
+          insertURL: node.insertURL,
           name: node.name ?? node.componentName ?? node.id,
           variables,
           variants,
@@ -97,6 +111,7 @@ const readCanvas = async () => {
 
 let codeFiles;
 let components;
+let project;
 try {
   codeFiles = (await framer.getCodeFiles()).map((file) => ({
     content: file.content,
@@ -104,6 +119,7 @@ try {
     path: file.path,
   }));
   components = await readCanvas();
+  project = await readProject(framer);
 } finally {
   await framer.disconnect();
 }
@@ -116,7 +132,42 @@ for (const slug of Object.keys(manifest.pages)) {
   }
 }
 
-const plan = planSync({ codeFiles, manifest, pages });
+/** Every component's React version, by its code file's path or canvas id. */
+const makeReact = async () => {
+  const { canvas, failed, modules } = await readModules(components ?? []);
+  const slugs = new Map(
+    Object.entries(manifest.canvas ?? {}).map(([slug, id]) => [id, slug])
+  );
+  for (const [id, component] of canvas) {
+    component.slug = slugs.get(id);
+  }
+  const sources = [...canvas.values()].map(({ source }) => source);
+  const compiled = new Map(
+    Object.entries(modules).map(([url, source]) => [
+      path.basename(url, ".js"),
+      source,
+    ])
+  );
+  const made = await convertAll({
+    canvas,
+    check: checkFiles,
+    codeFiles: [...codeFiles, ...orphanFiles({ codeFiles, manifest, pages })],
+    collections: project.collections.map((collection) =>
+      withCompiledIds(collection, compiled.get(collection.id) ?? "")
+    ),
+    modules,
+    pages: project.pages,
+    textNames: project.textNames,
+    tokens: withUsedColors(project.tokens, [
+      ...sources,
+      ...Object.values(modules),
+    ]),
+  });
+  return { failed: new Map([...failed, ...made.failed]), react: made.made };
+};
+const { failed, react } = await makeReact();
+
+const plan = planSync({ codeFiles, manifest, pages, react });
 
 const canvasPages = {};
 for (const slug of Object.keys(manifest.canvas ?? {})) {
@@ -126,11 +177,17 @@ for (const slug of Object.keys(manifest.canvas ?? {})) {
   }
 }
 const canvasPlan = components
-  ? planCanvas({ components, manifest: plan.manifest, pages: canvasPages })
+  ? planCanvas({
+      components,
+      manifest: plan.manifest,
+      pages: canvasPages,
+      react,
+    })
   : {
       created: [],
       manifest: { canvas: {}, canvasSkip: {}, ...plan.manifest },
       missing: [],
+      unconverted: [],
       updated: {},
     };
 const finalManifest = canvasPlan.manifest;
@@ -138,12 +195,12 @@ const created = [...plan.created, ...canvasPlan.created];
 
 for (const [slug, page] of Object.entries(plan.updated)) {
   writeFileSync(path.join(DIR, `${slug}.mdx`), page);
-  console.log(`Updated the code on framer/${slug}.`);
+  console.log(`Updated framer/${slug}.`);
 }
 
 for (const [slug, page] of Object.entries(canvasPlan.updated)) {
   writeFileSync(path.join(DIR, `${slug}.mdx`), page);
-  console.log(`Updated the variants and properties on framer/${slug}.`);
+  console.log(`Updated framer/${slug}.`);
 }
 
 for (const { from, slug, to } of plan.moved) {
@@ -207,6 +264,13 @@ for (const { id, slug } of canvasPlan.missing) {
 for (const filePath of plan.missing) {
   console.warn(
     `${filePath} is no longer in the Framer project; its page was left as it is.`
+  );
+}
+
+for (const source of [...plan.unconverted, ...canvasPlan.unconverted]) {
+  const title = components?.find((component) => component.id === source)?.name;
+  console.warn(
+    `${title ?? source} has no React version: ${failed.get(source) ?? "Framer has no code for it"}.`
   );
 }
 

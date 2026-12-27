@@ -162,7 +162,8 @@
           "framer/video-player",
           "framer/video-section",
           "framer/step-progress",
-          "framer/hero-4"
+          "framer/hero-4",
+          "framer/feature-hover"
         ]
       }
     ]

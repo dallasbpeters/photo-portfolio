@@ -3,7 +3,7 @@ import {
   followMoves,
   isIgnored,
   newPage,
-  pageFiles,
+  orphanFiles,
   planSync,
   slugFor,
   titleFor,
@@ -11,11 +11,12 @@ import {
   withNavPagesText,
   withOverviewRows,
 } from "../../scripts/docs-framer-pages.mjs";
+import { hasReact, pageFiles } from "../../scripts/docs-framer-react.mjs";
 
 /**
  * The nightly sync keeps the components site's Framer pages in step with the
- * viaskai Framer project: newer code goes into the pages, and a new file gets
- * a page of its own, while the hand-written words stay as they are.
+ * viaskai Framer project: each page holds the plain React version of its files,
+ * and a new file gets a page of its own, while the hand-written words stay.
  */
 
 const page = (files: { name: string; src: string }[]) =>
@@ -49,6 +50,32 @@ const file = (
   content: string,
   exports: { name: string; type: string }[] = []
 ) => ({ content, exports, path });
+
+/** What the converter made of each file: here, its code as it is. */
+const react = (codeFiles: { content: string; path: string }[]) =>
+  new Map(
+    codeFiles.map(({ content, path }) => {
+      const name = path.split("/").at(-1) ?? path;
+      return [
+        path,
+        {
+          files: [{ name, src: content }],
+          isDefault: true,
+          name: name.replace(".tsx", ""),
+          notes: [],
+          overrides: [],
+          packages: [],
+          props: [],
+        },
+      ];
+    })
+  );
+
+const sync = (
+  codeFiles: ReturnType<typeof file>[],
+  pages: Record<string, string>,
+  made = react(codeFiles)
+) => planSync({ codeFiles, manifest, pages, react: made });
 
 describe("names", () => {
   it("turns a file name into a page slug and title", () => {
@@ -90,32 +117,29 @@ describe("planSync", () => {
     slider: page([{ name: "Slider.tsx", src: "old" }]),
   };
 
-  it("changes nothing when the code matches", () => {
-    const plan = planSync({
-      codeFiles: [
-        file("Pretext/Contrast.tsx", "a"),
-        file("Pretext/ColorContrast.tsx", "b"),
-        file("Slider.tsx", "old"),
-      ],
-      manifest,
-      pages,
-    });
+  it("changes nothing when the pages hold the same React version", () => {
+    const codeFiles = [
+      file("Pretext/Contrast.tsx", "a"),
+      file("Pretext/ColorContrast.tsx", "b"),
+      file("Slider.tsx", "old"),
+    ];
+    const filled = { ...pages, ...sync(codeFiles, pages).updated };
+    const plan = sync(codeFiles, filled);
     expect(plan.updated).toEqual({});
     expect(plan.created).toEqual([]);
     expect(plan.missing).toEqual([]);
   });
 
   it("puts newer code into the page and keeps its words", () => {
-    const plan = planSync({
-      codeFiles: [
+    const plan = sync(
+      [
         file("Pretext/Contrast.tsx", "a"),
         file("Pretext/ColorContrast.tsx", "b"),
         file("Slider.tsx", "new"),
       ],
-      manifest,
-      pages,
-    });
-    expect(Object.keys(plan.updated)).toEqual(["slider"]);
+      pages
+    );
+    expect(hasReact(plan.updated.slider)).toBe(true);
     expect(pageFiles(plan.updated.slider)).toEqual([
       { name: "Slider.tsx", src: "new" },
     ]);
@@ -123,8 +147,8 @@ describe("planSync", () => {
   });
 
   it("gives a new file a page and skips brand kit files", () => {
-    const plan = planSync({
-      codeFiles: [
+    const plan = sync(
+      [
         file("Pretext/Contrast.tsx", "a"),
         file("Pretext/ColorContrast.tsx", "b"),
         file("Slider.tsx", "old"),
@@ -133,9 +157,8 @@ describe("planSync", () => {
           { name: "default", type: "component" },
         ]),
       ],
-      manifest,
-      pages,
-    });
+      pages
+    );
     expect(plan.created.map((c) => c.slug)).toEqual(["glow"]);
     expect(plan.manifest.pages.glow).toEqual(["Glow.tsx"]);
     expect(pageFiles(plan.created[0].content)).toEqual([
@@ -145,28 +168,43 @@ describe("planSync", () => {
   });
 
   it("reports a documented file that is gone and leaves its page", () => {
-    const plan = planSync({
-      codeFiles: [
+    const plan = sync(
+      [
         file("Pretext/Contrast.tsx", "a"),
         file("Pretext/ColorContrast.tsx", "b"),
       ],
-      manifest,
-      pages,
-    });
+      pages
+    );
     expect(plan.missing).toEqual(["Slider.tsx"]);
-    expect(plan.updated).toEqual({});
+    expect(plan.updated.slider).toBeUndefined();
+  });
+
+  it("leaves a page alone when one of its files has no React version", () => {
+    const codeFiles = [
+      file("Pretext/Contrast.tsx", "a"),
+      file("Pretext/ColorContrast.tsx", "b"),
+      file("Slider.tsx", "new"),
+      file("Glow.tsx", "export default function Glow() {}"),
+    ];
+    const plan = sync(
+      codeFiles,
+      pages,
+      react(codeFiles.filter(({ path }) => path.startsWith("Pretext/")))
+    );
+    expect(plan.updated.slider).toBeUndefined();
+    expect(plan.created).toEqual([]);
+    expect(plan.unconverted).toEqual(["Slider.tsx", "Glow.tsx"]);
   });
 
   it("keeps a page on a file that moved into a folder, with no second page", () => {
-    const plan = planSync({
-      codeFiles: [
+    const plan = sync(
+      [
         file("Pretext/Contrast.tsx", "a"),
         file("Pretext/ColorContrast.tsx", "b"),
         file("Sliders/Slider.tsx", "new"),
       ],
-      manifest,
-      pages,
-    });
+      pages
+    );
     expect(plan.created).toEqual([]);
     expect(plan.missing).toEqual([]);
     expect(plan.moved).toEqual([
@@ -179,19 +217,31 @@ describe("planSync", () => {
   });
 
   it("makes a new page when a moved name could be more than one file", () => {
-    const plan = planSync({
-      codeFiles: [
+    const plan = sync(
+      [
         file("Pretext/Contrast.tsx", "a"),
         file("Pretext/ColorContrast.tsx", "b"),
         file("Sliders/Slider.tsx", "one"),
         file("Hero/Slider.tsx", "two"),
       ],
-      manifest,
-      pages,
-    });
+      pages
+    );
     expect(plan.moved).toEqual([]);
     expect(plan.missing).toEqual(["Slider.tsx"]);
     expect(plan.created.map((c) => c.slug)).toEqual(["slider-2", "slider-3"]);
+  });
+});
+
+describe("orphanFiles", () => {
+  it("takes a file that left Framer from its page, until it is React", () => {
+    const slider = page([{ name: "Slider.tsx", src: "old" }]);
+    const left = { codeFiles: [], manifest };
+    expect(orphanFiles({ ...left, pages: { slider } })).toEqual([
+      { content: "old", path: "Slider.tsx" },
+    ]);
+    const codeFiles = [file("Slider.tsx", "old")];
+    const done = sync(codeFiles, { slider }).updated.slider;
+    expect(orphanFiles({ ...left, pages: { slider: done } })).toEqual([]);
   });
 });
 
@@ -247,11 +297,13 @@ describe("new pages in the menu and the overview", () => {
   });
 
   it("writes a new page that has the code widget", () => {
-    const text = newPage(
-      file("Overrides/Tilt.tsx", "export function withTilt(C) { return C }", [
-        { name: "withTilt", type: "override" },
-      ])
+    const tilt = file(
+      "Overrides/Tilt.tsx",
+      "export function withTilt(C) { return C }",
+      [{ name: "withTilt", type: "override" }]
     );
+    const [made] = react([tilt]).values();
+    const text = newPage(tilt, { ...made, overrides: ["withTilt"] });
     expect(text).toContain('title: "Tilt"');
     expect(text).toContain("**Override:** `withTilt`");
     expect(text).toContain("<ComponentCode />");

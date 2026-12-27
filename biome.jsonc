@@ -76,6 +76,22 @@
       // A Chrome extension: `chrome` is the extension API, a global there.
       "includes": ["chrome-extension/**"],
       "javascript": { "globals": ["chrome"] }
+    },
+    {
+      // The Framer docs sync and its React converter are mostly patterns and syntax-tree
+      // walks: a pattern reads best next to the one place that uses it, a
+      // walk is one long choice, and components convert one after another
+      // because a later one is built from the earlier ones.
+      "includes": ["scripts/framer-react/**", "scripts/docs-framer*.mjs"],
+      "linter": {
+        "rules": {
+          "complexity": { "noExcessiveCognitiveComplexity": "off" },
+          "performance": {
+            "noAwaitInLoops": "off",
+            "useTopLevelRegex": "off"
+          }
+        }
+      }
     }
   ]
 }
