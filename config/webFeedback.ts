@@ -1,4 +1,5 @@
-import { PIN_KINDS, PIN_LABELS, type PinKind } from "./review.ts";
+import { PIN_KINDS, type PinKind } from "./pinKinds.ts";
+import { PIN_LABELS } from "./review.ts";
 
 /**
  * Client feedback from other websites: what the widget sends, what it gets

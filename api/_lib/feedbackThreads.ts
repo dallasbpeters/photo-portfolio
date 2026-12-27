@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
-import type { PinKind } from "../../config/review.js";
+import type { PinKind } from "../../config/pinKinds.js";
 import {
   cleanView,
   FEEDBACK_KINDS,

@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { SITE_COMPONENT_ROLES } from "../config/siteComponents";
+import { SITE_COMPONENT_ROLES } from "../config/siteComponentRoles";
 import {
   defaultSiteSettings,
   type ResolvedSiteSettings,

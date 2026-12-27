@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { PIN_KINDS, PIN_LABELS, type PinKind } from "../../config/review";
+import { PIN_KINDS, type PinKind } from "../../config/pinKinds";
+import { PIN_LABELS } from "../../config/review";
 import { inkOn } from "../../config/theme";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";

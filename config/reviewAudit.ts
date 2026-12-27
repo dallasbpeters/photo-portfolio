@@ -12,14 +12,13 @@
  */
 
 import { plainAuditText } from "./auditWording.ts";
+import { PIN_KINDS, type PinKind } from "./pinKinds.ts";
 import { type EditorDoc, isEditorDoc, newItemId } from "./proposal.ts";
-import {
-  PIN_KINDS,
-  type PinKind,
-  type ReviewDoc,
-  type ReviewPin,
-  type ReviewSection,
-  type RichText,
+import type {
+  ReviewDoc,
+  ReviewPin,
+  ReviewSection,
+  RichText,
 } from "./review.ts";
 import { type BriefCoverage, cleanCoverage } from "./reviewBrief.ts";
 import {
