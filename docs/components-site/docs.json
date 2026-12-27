@@ -39,18 +39,26 @@
     }
   },
   "navigation": {
-    "groups": [
+    "pages": [
       {
         "group": "Overview",
-        "pages": ["components/index"]
+        "pages": [
+          "components/index"
+        ]
       },
       {
         "group": "Brands",
-        "pages": ["components/pretext", "components/viaskai"]
+        "pages": [
+          "components/pretext",
+          "components/viaskai"
+        ]
       },
       {
         "group": "Logos",
-        "pages": ["components/pretext-logo", "components/viaskai-logo"]
+        "pages": [
+          "components/pretext-logo",
+          "components/viaskai-logo"
+        ]
       },
       {
         "group": "Code components",
@@ -102,7 +110,6 @@
           "framer/faq-section",
           "framer/pretext-stages",
           "framer/section-header",
-          "framer/logo-switcher",
           "framer/logo-switcher-overrides",
           "framer/smarttoggle-switch",
           "framer/compare-groups",
@@ -168,7 +175,8 @@
           "framer/feature-hover",
           "framer/hero-5"
         ]
-      }
+      },
+      "llms"
     ]
   },
   "contextual": {
