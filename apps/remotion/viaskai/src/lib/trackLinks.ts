@@ -1,7 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { OWN_TRACKS_FOLDER } from "../../types/tracks";
 
-/** The route that plays an added track. */
+/** Where finished videos are kept. */
+export const RENDERS_FOLDER = "renders/";
+
+/** The route that hands out an added track or a finished video. */
 export const TRACK_FILE_API = "/api/remotion/tracks/file";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -13,7 +16,8 @@ const sign = (pathname: string, expires: string, secret: string): string =>
 
 /**
  * The app's file storage is private, and the machine that renders a video has
- * no sign-in, so each track gets a link that works by itself for a day.
+ * no sign-in, so each track gets a link that works by itself for a day. So
+ * does each finished video, to download it.
  */
 export const trackLink = (
   origin: string,
@@ -29,7 +33,7 @@ export const trackLink = (
   return url.toString();
 };
 
-/** The track a link is for, or null when the link is altered or too old. */
+/** The file a link is for, or null when the link is altered or too old. */
 export const trackFromLink = (
   link: string,
   secret: string,
@@ -43,8 +47,8 @@ export const trackFromLink = (
   if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) {
     return null;
   }
-  if (!pathname.startsWith(OWN_TRACKS_FOLDER) || Number(expires) < now) {
-    return null;
-  }
-  return pathname;
+  const shared = [OWN_TRACKS_FOLDER, RENDERS_FOLDER].some((folder) =>
+    pathname.startsWith(folder)
+  );
+  return shared && Number(expires) >= now ? pathname : null;
 };
