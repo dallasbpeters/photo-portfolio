@@ -5,6 +5,7 @@ import {
   PINTEREST_CLIENT_SECRET,
   PINTEREST_REDIRECT_URI,
   PINTEREST_SCOPES,
+  PINTEREST_STUDIO_TOKEN,
 } from "../../config/pinterest.js";
 import type { getSql } from "./db.js";
 import type { PinResult } from "./pinterest.js";
@@ -81,6 +82,14 @@ const pinterestGet = async <T>(token: string, path: string): Promise<T> => {
   return json;
 };
 
+/** The account name a token belongs to, or null. */
+export const accountName = async (token: string): Promise<string | null> =>
+  (
+    await pinterestGet<{ username?: string }>(token, "/user_account").catch(
+      () => ({ username: undefined })
+    )
+  ).username ?? null;
+
 export const saveTokens = async (
   sql: Sql,
   userId: string,
@@ -113,7 +122,11 @@ export const clearTokens = async (sql: Sql, userId: string): Promise<void> => {
 export const usableToken = async (
   sql: Sql,
   userId: string
-): Promise<{ token: string; username: string | null } | null> => {
+): Promise<{
+  studio: boolean;
+  token: string;
+  username: string | null;
+} | null> => {
   const [row] = (await sql`
     SELECT access_token, refresh_token, expires_at, username
     FROM pinterest_tokens WHERE user_id = ${userId}`) as {
@@ -123,11 +136,14 @@ export const usableToken = async (
     username: string | null;
   }[];
   if (!row) {
-    return null;
+    // Not signed in: the studio's own token, when there is one.
+    return PINTEREST_STUDIO_TOKEN
+      ? { studio: true, token: PINTEREST_STUDIO_TOKEN, username: null }
+      : null;
   }
   // A day early: the token lasts 30 days, so there is no need to cut it fine.
   if (Date.parse(row.expires_at) - Date.now() > 86_400_000) {
-    return { token: row.access_token, username: row.username };
+    return { studio: false, token: row.access_token, username: row.username };
   }
   const fresh = await tokenRequest(
     new URLSearchParams({
@@ -136,7 +152,7 @@ export const usableToken = async (
     })
   );
   await saveTokens(sql, userId, fresh);
-  return { token: fresh.accessToken, username: row.username };
+  return { studio: false, token: fresh.accessToken, username: row.username };
 };
 
 export interface PinterestBoard {

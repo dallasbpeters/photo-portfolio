@@ -260,13 +260,15 @@ export function PinterestAccount({
           {status.data.username ? `@${status.data.username}` : "Connected"}
           {boards.data ? ` · ${boards.data.length} boards` : ""}
         </span>
-        <button
-          className="shrink-0 uppercase tracking-micro hover:text-board-ink"
-          onClick={() => void disconnect()}
-          type="button"
-        >
-          Disconnect
-        </button>
+        {status.data.studio ? null : (
+          <button
+            className="shrink-0 uppercase tracking-micro hover:text-board-ink"
+            onClick={() => void disconnect()}
+            type="button"
+          >
+            Disconnect
+          </button>
+        )}
       </div>
       {open ? (
         <BoardPins board={open} onAdd={onAdd} onBack={() => setOpen(null)} />

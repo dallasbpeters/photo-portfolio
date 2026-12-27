@@ -1,10 +1,14 @@
 import { randomBytes } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { isPinterestConfigured } from "../../config/pinterest.js";
+import {
+  canConnectPinterest,
+  isPinterestConfigured,
+} from "../../config/pinterest.js";
 import { getBearerUser } from "../_lib/auth.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
 import {
+  accountName,
   authorizeUrl,
   boardPins,
   clearTokens,
@@ -46,6 +50,16 @@ const pinsPage = (token: string, query: VercelRequest["query"]) => {
   return boardPins(token, board, bookmark || null);
 };
 
+/** What is missing for this action, or null when it can go ahead. */
+const missingSetup = (action: string): string | null => {
+  if (action === "connect" && !canConnectPinterest()) {
+    return "Pinterest sign-in is not set up — add PINTEREST_CLIENT_ID and PINTEREST_CLIENT_SECRET.";
+  }
+  return isPinterestConfigured()
+    ? null
+    : "Pinterest is not set up — add PINTEREST_API_TOKEN, or the app's id and secret.";
+};
+
 const errorOf = (err: unknown) =>
   err instanceof Error ? err.message : "Pinterest did not answer";
 
@@ -68,13 +82,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   const configured = isPinterestConfigured();
   const action = String(req.query.action ?? "status");
-  if (!configured) {
+  const missing = missingSetup(action);
+  if (missing) {
     return action === "status"
-      ? res.status(200).json({ configured, connected: false, username: null })
-      : res.status(503).json({
-          error:
-            "Pinterest is not set up — add PINTEREST_CLIENT_ID and PINTEREST_CLIENT_SECRET.",
-        });
+      ? res
+          .status(200)
+          .json({ configured, connected: false, studio: false, username: null })
+      : res.status(503).json({ error: missing });
   }
   if (action === "connect") {
     return res
@@ -87,7 +101,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({
         configured,
         connected: account !== null,
-        username: account?.username ?? null,
+        studio: account?.studio ?? false,
+        username:
+          account?.username ??
+          (account ? await accountName(account.token) : null),
       });
     }
     if (!account) {

@@ -1404,6 +1404,8 @@ export interface PinterestBoard {
 export interface PinterestStatus {
   configured: boolean;
   connected: boolean;
+  /** Reading through the studio's own token, not a sign-in. */
+  studio: boolean;
   username: string | null;
 }
 

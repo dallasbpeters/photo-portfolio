@@ -20,6 +20,13 @@ export const PINTEREST_REDIRECT_URI =
   process.env.PINTEREST_REDIRECT_URI?.trim() ||
   "https://www.dallaspeters.com/api/pinterest/callback";
 
+/**
+ * The studio's own token, made on the app's page at developers.pinterest.com.
+ * It reads the studio's boards with no sign-in, before the app is reviewed.
+ */
+export const PINTEREST_STUDIO_TOKEN =
+  process.env.PINTEREST_API_TOKEN?.trim() ?? "";
+
 export const PINTEREST_AUTHORIZE_URL = "https://www.pinterest.com/oauth/";
 export const PINTEREST_API = "https://api.pinterest.com/v5";
 
@@ -32,5 +39,9 @@ export const PINTEREST_SCOPES = [
   "user_accounts:read",
 ].join(",");
 
-export const isPinterestConfigured = (): boolean =>
+/** Whether an admin can sign in with their own account. */
+export const canConnectPinterest = (): boolean =>
   Boolean(PINTEREST_CLIENT_ID && PINTEREST_CLIENT_SECRET);
+
+export const isPinterestConfigured = (): boolean =>
+  canConnectPinterest() || Boolean(PINTEREST_STUDIO_TOKEN);
