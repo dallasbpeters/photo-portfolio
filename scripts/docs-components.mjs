@@ -351,7 +351,7 @@ const OWN_GROUPS = new Set(["Overview", "Brands", "Logos", "Code components"]);
 
 const keptGroups = (groups) =>
   (groups ?? []).filter(
-    (group) => typeof group === "object" && !OWN_GROUPS.has(group.group)
+    (group) => typeof group === "string" || !OWN_GROUPS.has(group.group)
   );
 
 const componentGroups = (kits, target) => {
@@ -389,10 +389,12 @@ const setNavigation = (kits, target) => {
     }
     config.navigation.tabs = tabs;
   } else {
+    // Mintlify's own editor saves the same list under "pages".
+    const key = config.navigation.pages ? "pages" : "groups";
     config.navigation = {
-      groups: [
+      [key]: [
         ...componentGroups(kits, target),
-        ...keptGroups(config.navigation.groups),
+        ...keptGroups(config.navigation[key]),
       ],
     };
   }

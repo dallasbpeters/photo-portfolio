@@ -68,6 +68,12 @@
         ]
       },
       {
+        "group": "Videos",
+        "pages": [
+          "audience-videos"
+        ]
+      },
+      {
         "group": "Framer components",
         "pages": [
           "framer/overview",
