@@ -7,13 +7,13 @@ import {
   defaultSiteSettings,
   type ResolvedSiteSettings,
 } from "../../config/siteSettings";
-import { contrastRatio } from "../../config/theme";
+import { contrastRatio, TEXT_SCALE } from "../../config/theme";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import posthog from "../../lib/posthog";
 import { authStorage, settingsApi } from "../../services/portfolioService";
 import { siteConfig } from "../../site";
 import { useSiteSettings } from "../../theme/SiteSettingsProvider";
-import { previewThemeFonts } from "../../theme/themeFonts";
+import { applyTextScale, previewThemeFonts } from "../../theme/themeFonts";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Checkbox } from "../ui/checkbox";
@@ -111,7 +111,18 @@ export function SiteSettingsPanel() {
   useEffect(() => {
     previewThemeFonts({ displayFont, sansFont, serifFont });
   }, [displayFont, sansFont, serifFont]);
-  useEffect(() => () => previewThemeFonts(live.current.theme), []);
+  // The text size too: every size moves as the slider does.
+  const { textScale } = draft.theme;
+  useEffect(() => {
+    applyTextScale({ textScale });
+  }, [textScale]);
+  useEffect(
+    () => () => {
+      previewThemeFonts(live.current.theme);
+      applyTextScale(live.current.theme);
+    },
+    []
+  );
 
   const setField = (key: TextFieldKey, value: string) =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -306,8 +317,8 @@ export function SiteSettingsPanel() {
             <h3 className={labelClass}>Fonts</h3>
             {settings.typography ? (
               <p className="text-sm text-white/80">
-                The site's brand kit sets its headline and body faces, so they
-                show over Sans and Display where the kit has them.
+                The site's brand kit sets the type sizes. The fonts are the ones
+                picked here.
               </p>
             ) : null}
             <div className="grid gap-4 sm:grid-cols-3">
@@ -333,6 +344,51 @@ export function SiteSettingsPanel() {
                   />
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <h3 className={labelClass}>Text size</h3>
+            <p className="text-sm text-white/80">
+              Scales every text size in the app and on the site together.
+            </p>
+            <div className="flex items-center gap-4">
+              <input
+                aria-label="Text size"
+                className="w-full max-w-sm accent-white"
+                id="setting-textScale"
+                max={TEXT_SCALE.max}
+                min={TEXT_SCALE.min}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    theme: { ...d.theme, textScale: Number(e.target.value) },
+                  }))
+                }
+                step={1}
+                type="range"
+                value={draft.theme.textScale}
+              />
+              <output
+                className="w-14 text-right text-sm tabular-nums"
+                htmlFor="setting-textScale"
+              >
+                {draft.theme.textScale}%
+              </output>
+              <Button
+                disabled={draft.theme.textScale === TEXT_SCALE.default}
+                onClick={() =>
+                  setDraft((d) => ({
+                    ...d,
+                    theme: { ...d.theme, textScale: TEXT_SCALE.default },
+                  }))
+                }
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                Reset
+              </Button>
             </div>
           </div>
 

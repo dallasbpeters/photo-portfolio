@@ -1,5 +1,10 @@
 import { parseFontRef } from "../config/fontRef";
-import { type FontId, findFont, type SiteTheme } from "../config/theme";
+import {
+  type FontId,
+  findFont,
+  type SiteTheme,
+  textRootOf,
+} from "../config/theme";
 import { loadFont } from "./fonts";
 import { loadFontRef } from "./remoteFonts";
 
@@ -92,4 +97,15 @@ export const previewThemeFonts = (
   theme: Pick<SiteTheme, "displayFont" | "sansFont" | "serifFont">
 ): void => {
   applyThemeFonts(theme);
+};
+
+/**
+ * Site settings' Text size: --text-root on <html>, which every --text-*
+ * step in index.css is a multiple of, so all the sizes scale together.
+ */
+export const applyTextScale = (theme: Pick<SiteTheme, "textScale">): void => {
+  document.documentElement.style.setProperty(
+    "--text-root",
+    textRootOf(theme.textScale)
+  );
 };

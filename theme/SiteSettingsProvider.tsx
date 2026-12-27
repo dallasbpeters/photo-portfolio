@@ -15,7 +15,7 @@ import {
 import { typographyVars } from "../config/siteType";
 import { settingsApi } from "../services/portfolioService";
 import { siteConfig } from "../site";
-import { applyThemeFonts } from "./themeFonts";
+import { applyTextScale, applyThemeFonts } from "./themeFonts";
 
 interface SiteSettingsContextValue {
   /** True until the first fetch settles; the built-in defaults render meanwhile. */
@@ -126,6 +126,7 @@ const applyTheme = (settings: ResolvedSiteSettings): void => {
   }
 
   applyThemeFonts(theme);
+  applyTextScale(theme);
 
   applyTypography(settings);
   applyComponents(settings);

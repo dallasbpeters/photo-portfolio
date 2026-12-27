@@ -31,7 +31,7 @@ describe("a brand kit's typography on the site", () => {
 
   it("still sets the kit's type scale", () => {
     const vars = typographyVars(typography as never);
-    expect(vars["--type-h1-size"]).toBe("3rem");
+    expect(vars["--type-h1-size"]).toBe("calc(var(--text-root) * 3)");
     expect(vars["--type-h1-weight"]).toBe("700");
   });
 });

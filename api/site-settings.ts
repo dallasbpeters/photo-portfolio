@@ -4,7 +4,13 @@ import {
   defaultSiteSettings,
   resolveSiteSettings,
 } from "../config/siteSettings.js";
-import { isHexColor, normalizeTheme, themeFontOf } from "../config/theme.js";
+import {
+  isHexColor,
+  normalizeTheme,
+  TEXT_SCALE,
+  textScaleOf,
+  themeFontOf,
+} from "../config/theme.js";
 import { getBearerUser } from "./_lib/auth.js";
 import { handleCors } from "./_lib/cors.js";
 import { cachePublicRead } from "./_lib/edgeCache.js";
@@ -68,6 +74,10 @@ const themeError = (themeInput: Record<string, unknown>): string | null => {
     if (value !== undefined && value !== null && !themeFontOf(value)) {
       return `Unknown font: ${String(value)}`;
     }
+  }
+  const scale = themeInput.textScale;
+  if (scale !== undefined && scale !== null && textScaleOf(scale) === null) {
+    return `textScale must be a number from ${TEXT_SCALE.min} to ${TEXT_SCALE.max}`;
   }
   return null;
 };

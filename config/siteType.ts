@@ -42,7 +42,8 @@ export const typographyVars = (
   const vars: Record<string, string> = {};
   for (const s of typography.styles) {
     const key = `--type-${s.name}`;
-    vars[`${key}-size`] = `${s.size / 16}rem`;
+    // On the text scale too, so Text size in settings scales the kit's.
+    vars[`${key}-size`] = `calc(var(--text-root) * ${s.size / 16})`;
     vars[`${key}-weight`] = String(s.weight);
     vars[`${key}-leading`] = String(s.lineHeight);
     vars[`${key}-tracking`] = `${s.tracking}em`;
