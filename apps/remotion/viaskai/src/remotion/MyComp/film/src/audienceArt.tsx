@@ -9,7 +9,7 @@ import { Easing, interpolate } from "remotion";
  *  sunburst  every ray runs back to one place, the table a section came from
  *  target    rings close in on the one number being checked
  *  layers    drafts laid on a pile one at a time, waiting for a decision
- *  dots      the study's data, filled in piece by piece
+ *  dots      the study's data, filled in dot by dot until it takes its shape
  *  grid      a table, ruled line by line and left as it is
  *  network   sources that find their links to each other
  *  bubbles   the people on a study coming together
@@ -29,6 +29,8 @@ export interface ArtProps {
   at: number;
   /** The paint for lines and filled shapes. */
   ink: string;
+  /** The open space a drawing may set itself out in, for one that can. */
+  room?: { height: number; width: number };
   /** Line width, in the drawing's own units. */
   weight: number;
 }
@@ -172,26 +174,47 @@ const Layers = ({ at, ink, weight }: ArtProps) => {
   );
 };
 
-const DOT_SIDE = 9;
-const Dots = ({ at, ink, weight }: ArtProps) => {
-  const step = 100 / DOT_SIDE;
-  return (
-    <g>
-      {Array.from({ length: DOT_SIDE * DOT_SIDE }, (_, i) => {
-        const column = i % DOT_SIDE;
-        const row = Math.floor(i / DOT_SIDE);
-        const x = step / 2 + column * step;
-        const y = step / 2 + row * step;
-        const full = grow(at, 0.3 + (column * 0.75 + row) * 0.16, 0.35);
-        return (
-          <g key={`${row}-${column}`}>
-            <circle cx={x} cy={y} r={step * 0.3} {...line(ink, weight)} />
-            <circle cx={x} cy={y} fill={ink} r={step * 0.3 * full} />
-          </g>
-        );
-      })}
-    </g>
-  );
+/** How high the dots are filled: one hill and its shoulder. */
+const hill = (along: number, at: number) => {
+  const top = 0.4 + Math.sin(at * 0.7) * 0.025;
+  const main = Math.exp(-(((along - top) / 0.2) ** 2) / 2);
+  const shoulder = Math.exp(-(((along - 0.84) / 0.1) ** 2) / 2);
+  return 0.1 + main * 0.86 + shoulder * (0.24 + Math.sin(at * 0.9) * 0.03);
+};
+
+const Dots = ({
+  at,
+  ink,
+  room = { height: 100, width: 100 },
+  weight,
+}: ArtProps) => {
+  const random = randomOf(7);
+  const full = weight * 4;
+  const columns = Math.round(room.width / (weight * 11)) + 1;
+  const step = (room.width - full * 2) / (columns - 1);
+  const rows = Math.floor((room.height - full * 2) / step) + 1;
+  const dots: ReactElement[] = [];
+  for (let column = 0; column < columns; column += 1) {
+    const along = column / (columns - 1);
+    for (let row = 0; row < rows; row += 1) {
+      const up = (row + 0.5) / rows;
+      // The dots along the hill's edge are smaller the higher they are.
+      const over = (hill(along, at) - up) / 0.24 + 0.5;
+      const size = Math.min(1, Math.max(0, over));
+      const start = 0.15 + along * 1.1 + up * 0.7 + random() * 0.3;
+      const filled = size * grow(at, start, 0.45);
+      dots.push(
+        <circle
+          cx={full + column * step}
+          cy={room.height - full - row * step}
+          fill={ink}
+          key={`${column}-${row}`}
+          r={full * (0.22 + 0.78 * filled)}
+        />
+      );
+    }
+  }
+  return <g>{dots}</g>;
 };
 
 const RULES = 9;
@@ -306,8 +329,38 @@ const DRAWINGS: Record<ArtName, (props: ArtProps) => ReactElement> = {
   target: Target,
 };
 
-/** Drawings that fill their block from edge to edge; the rest stand alone. */
+/** Drawings that fill the block under the words; the rest stand alone. */
 export const FILLS: ReadonlySet<ArtName> = new Set(["dots", "flow", "grid"]);
+
+/** Where a drawing that stands alone goes, by its middle. */
+export const standAt = (x: number, y: number, scale: number) => ({
+  room: undefined,
+  scale,
+  transform: `translate(${x} ${y}) scale(${scale}) translate(-50 -50)`,
+});
+
+/** Where a drawing that fills its block goes. */
+export const layIn = (
+  name: ArtName,
+  block: { from: number; pad: number; to: number; width: number }
+) => {
+  const { from, pad, to, width } = block;
+  // The dots stand in straight rows and keep the margins of the words.
+  if (name === "dots") {
+    return {
+      room: { height: to - from - pad, width: width - pad * 2 },
+      scale: 1,
+      transform: `translate(${pad} ${from})`,
+    };
+  }
+  // The others are as wide as the card, tilted as on the site.
+  const scale = (width * 1.24) / 100;
+  return {
+    room: undefined,
+    scale,
+    transform: `translate(${width / 2} ${(from + to) / 2}) scale(${scale}) rotate(-28) translate(-50 -50)`,
+  };
+};
 
 export const Art = ({ name, ...props }: ArtProps & { name: ArtName }) => {
   const Drawing = DRAWINGS[name];
