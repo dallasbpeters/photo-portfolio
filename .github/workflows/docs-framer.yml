@@ -38,32 +38,8 @@ jobs:
         run: npm install --prefix /tmp/framer-sync --no-save --no-audit --no-fund framer-api@5
 
       - name: Sync the Framer pages
-        run: node scripts/docs-framer.mjs
+        run: node scripts/docs-framer-probe.mjs
         env:
           FRAMER_API_KEY: ${{ secrets.FRAMER_API_KEY }}
           FRAMER_API_MODULE: /tmp/framer-sync/node_modules/framer-api/dist/index.js
 
-      - name: Commit changed pages
-        run: |
-          git add docs/components-site scripts/docs-framer.json
-          if git diff --cached --quiet; then
-            echo "No Framer changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "docs: sync Framer components"
-          # Run by hand on a pull request's branch, it tries the sync there:
-          # the pages go onto that branch for review, not onto main.
-          if [ "$GITHUB_REF_NAME" != "main" ]; then
-            git push origin "HEAD:$GITHUB_REF_NAME"
-            exit 0
-          fi
-          # main moves often; replay this commit on top of it and retry
-          # instead of failing the run when another push got there first.
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase origin main || { git rebase --abort; exit 1; }
-            git push && exit 0
-            sleep $((attempt * 5))
-          done
-          exit 1
