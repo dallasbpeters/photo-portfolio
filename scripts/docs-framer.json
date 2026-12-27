@@ -45,7 +45,8 @@
     "tab": ["Pretext/Tab.tsx"],
     "simple-video": ["Video_Content/SimpleVideo.tsx"],
     "simple-video-overrides": ["Video_Content/SimpleVideoOverrides.tsx"],
-    "step-progress": ["StepProgress.tsx"]
+    "step-progress": ["StepProgress.tsx"],
+    "aisol-compare-grid": ["AisolCompareGrid.tsx"]
   },
   "canvas": {
     "banner": "iaH7mE7WZ",
@@ -106,7 +107,10 @@
     "hbo-max-video-player": "zzCDvmp5V",
     "video-player": "uiuOkgKiz",
     "video-section": "t1XMI8dQT",
-    "hero-4": "HHfSsEuot"
+    "hero-4": "HHfSsEuot",
+    "003-browser": "US5fiDvyA",
+    "feature-hover": "wiqF0I77f",
+    "hero-5": "gFObhETPI"
   },
   "canvasSkip": {
     "WTZsjXgkP": "Features",

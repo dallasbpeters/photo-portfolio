@@ -162,7 +162,11 @@
           "framer/video-player",
           "framer/video-section",
           "framer/step-progress",
-          "framer/hero-4"
+          "framer/hero-4",
+          "framer/aisol-compare-grid",
+          "framer/003-browser",
+          "framer/feature-hover",
+          "framer/hero-5"
         ]
       }
     ]
