@@ -13,8 +13,9 @@ import type { BoardItem } from "../../types";
  * file holds: every file made by an older one is printed again, even if its
  * design has not changed. 2: the text a printed card lost (daddad5, 775fc5b).
  * 3: fingerprints read the same in the client area and the Mac sync.
+ * 4: pictures lost to an empty colour profile (io/outlinePdfArgs.ts).
  */
-export const PRINTED_WITH = 3;
+export const PRINTED_WITH = 4;
 
 /**
  * The value with its keys in order and its empty fields left out. Postgres

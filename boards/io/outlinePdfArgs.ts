@@ -1,4 +1,11 @@
-/** Outline the final, shaped glyphs. CMYK conversion shares the same pass. */
+/**
+ * Outline the final, shaped glyphs. CMYK conversion shares the same pass.
+ *
+ * RGB, not LeaveColorUnchanged: left unchanged, Ghostscript wrote each
+ * picture's colour profile (Chromium tags every PNG and JPEG with one) as
+ * an empty stream, and Preview and print shops drew nothing there. Pictures
+ * stay lossless (Flate): by default they were re-saved as JPEG.
+ */
 export const outlinePdfArgs = (cmyk: boolean): string[] => [
   "-q",
   "-dNOPAUSE",
@@ -11,7 +18,11 @@ export const outlinePdfArgs = (cmyk: boolean): string[] => [
         "-sColorConversionStrategy=CMYK",
         "-sProcessColorModel=DeviceCMYK",
       ]
-    : ["-sColorConversionStrategy=LeaveColorUnchanged"]),
+    : ["-sColorConversionStrategy=RGB"]),
+  "-dAutoFilterColorImages=false",
+  "-sColorImageFilter=FlateEncode",
+  "-dAutoFilterGrayImages=false",
+  "-sGrayImageFilter=FlateEncode",
   "-dNoOutputFonts",
   "-dAutoRotatePages=/None",
   "-sOutputFile=out.pdf",
