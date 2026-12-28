@@ -1,0 +1,33 @@
+{
+  "targets": {
+    "animated-gradient": { "node": "yBVQurvUS" },
+    "bio-card": { "skip": "only on a review page, with real people on it" },
+    "byq-motion": { "node": "MtWQTvR38" },
+    "cloud-shader": { "node": "OKKNr65rp" },
+    "contrast": { "node": "RSgcz0DVP" },
+    "custom-cursor": { "node": "YNAK_vctG" },
+    "data-card": { "node": "Mt_QLAeaI" },
+    "faq-item": { "node": "VsrirT_cD" },
+    "feature-screens": { "node": "MrR2lztiw" },
+    "feature-tabs": { "node": "N9UYg8AiP" },
+    "inline-images": { "node": "mpyInLoV4" },
+    "liquid-carousel": { "node": "HN4bgy4S7" },
+    "logo-switcher-overrides": { "component": "RrMglD_rE" },
+    "nav-scroll": { "component": "GRI9AYonE" },
+    "pixel-icon": { "node": "ADmaeJLyZ" },
+    "plus-pattern": { "node": "tbztmRpKz" },
+    "pricing-card": { "node": "bAal6KvOg" },
+    "prompt-contact-form": { "node": "CKkX83FrJ" },
+    "scroll-progress-bar": { "node": "Yq13MMlqS", "around": 90 },
+    "simple-video": { "node": "zXUYPWk2O" },
+    "sky": { "node": "ieW8wFhJl" },
+    "stage-cards": { "node": "erB62Ftia" },
+    "step-progress": { "node": "s4uwQc61s" },
+    "tab": { "node": "bETL25JhB" },
+    "tab-video": { "node": "ip5oiSCAf" },
+    "theme-toggle-button": { "node": "LStStZdQv" },
+    "typewriter-text": { "node": "f8VMfdaOc" },
+    "wheel-slider": { "node": "kTEXmonSx" }
+  },
+  "taken": {}
+}
