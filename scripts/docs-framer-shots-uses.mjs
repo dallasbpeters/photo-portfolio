@@ -59,5 +59,8 @@ export const usesOf = (uses, ids) =>
     )
     .slice(0, TRIED);
 
-/** Whether a place is on a page of the site, where it has its real words. */
-export const isOnPage = ({ rank }) => rank === PAGE || rank === DETAIL;
+/**
+ * Whether a place is on a page of the site, where it has its real words. A
+ * collection's detail page doesn't count: Framer pictures it with no item.
+ */
+export const isOnPage = ({ rank }) => rank === PAGE;

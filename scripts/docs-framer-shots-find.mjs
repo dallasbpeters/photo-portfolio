@@ -6,56 +6,70 @@
  */
 
 const MENU = 170;
-const RUN = 48;
-const STEP = 16;
-const ROWS = 7;
-const ENOUGH = 4;
-const CLOSE = 14;
+const WIDE = 48;
+const TALL = 8;
+const STEP = 12;
+const BANDS = 8;
+const CLOSE = 12;
+const BUSY = 60;
+const SURE = 0.6;
 
-const spread = (data, start, length) => {
-  let sum = 0;
-  let squares = 0;
-  for (let i = start; i < start + length; i += 1) {
-    sum += data[i];
-    squares += data[i] * data[i];
+/** How much a patch changes from left to right and from top to bottom. */
+const busyness = ({ data, width }, x, y, wide, tall) => {
+  let across = 0;
+  let down = 0;
+  for (let row = y; row < y + tall; row += 1) {
+    for (let i = row * width + x + 1; i < row * width + x + wide; i += 1) {
+      across += Math.abs(data[i] - data[i - 1]);
+      if (row > y) {
+        down += Math.abs(data[i] - data[i - width]);
+      }
+    }
   }
-  return squares / length - (sum / length) ** 2;
+  return Math.min(across, down) / tall;
 };
 
-/** The busiest short run of pixels in each of a few bands of the part. */
-const marksOf = ({ data, height, width }) => {
-  const run = Math.min(RUN, width);
-  const top = height > MENU + ROWS ? MENU : 0;
-  const band = (height - top) / ROWS;
-  const marks = [];
-  for (let row = 0; row < ROWS; row += 1) {
-    let best = { busy: 0 };
-    const end = Math.min(height, Math.floor(top + band * (row + 1)));
-    for (let y = Math.floor(top + band * row); y < end; y += 1) {
-      for (let x = 0; x + run <= width; x += STEP) {
-        const busy = spread(data, y * width + x, run);
+/**
+ * The busiest patch in each of a few bands of the part. A patch has to change
+ * both ways: a line across the page looks the same all along it.
+ */
+const patchesOf = (part) => {
+  const wide = Math.min(WIDE, part.width);
+  const tall = Math.min(TALL, part.height);
+  const top = part.height > MENU + TALL * 2 ? MENU : 0;
+  const band = (part.height - top) / BANDS;
+  const patches = [];
+  for (let i = 0; i < BANDS; i += 1) {
+    let best = { busy: BUSY };
+    const end = Math.min(part.height - tall, top + band * (i + 1));
+    for (let y = Math.floor(top + band * i); y <= end; y += tall / 2) {
+      for (let x = 0; x + wide <= part.width; x += STEP) {
+        const busy = busyness(part, x, y, wide, tall);
         if (busy > best.busy) {
           best = { busy, x, y };
         }
       }
     }
-    if (best.busy > 20) {
-      marks.push(best);
+    if (best.x !== undefined) {
+      patches.push(best);
     }
   }
-  return { marks: marks.sort((a, b) => b.busy - a.busy), run };
+  return { patches: patches.sort((a, b) => b.busy - a.busy), tall, wide };
 };
 
-const differs = (page, at, part, from, run) => {
-  const limit = CLOSE * run;
+const differs = (page, at, part, from, { tall, wide }) => {
   let total = 0;
-  for (let i = 0; i < run; i += 1) {
-    total += Math.abs(page[at + i] - part[from + i]);
-    if (total > limit) {
+  for (let row = 0; row < tall; row += 1) {
+    const start = at + row * page.width;
+    const own = from + row * part.width;
+    for (let i = 0; i < wide; i += 1) {
+      total += Math.abs(page.data[start + i] - part.data[own + i]);
+    }
+    if (total > CLOSE * wide * (row + 1) * 2) {
       return true;
     }
   }
-  return false;
+  return total > CLOSE * wide * tall;
 };
 
 /**
@@ -63,36 +77,41 @@ const differs = (page, at, part, from, run) => {
  * @typedef {{ data: Uint8Array, height: number, width: number }} Gray
  * @param {Gray} page
  * @param {Gray} part
- * @returns {{ x: number, y: number } | null} where the part starts
+ * @returns {{ x: number, y: number } | null} where the part starts, or null
+ * when too little of it shows anywhere on the page
  */
 export const findPart = (page, part) => {
-  const { marks, run } = marksOf(part);
-  const needed = Math.min(ENOUGH, marks.length);
-  const farthest = Math.max(0, page.width - part.width);
-  const matches = (mark, x, y) => {
-    const row = y + mark.y;
-    return (
-      row < page.height &&
-      !differs(
-        page.data,
-        row * page.width + x + mark.x,
-        part.data,
-        mark.y * part.width + mark.x,
-        run
-      )
+  const { patches, tall, wide } = patchesOf(part);
+  const size = { tall, wide };
+  const matches = (patch, x, y) =>
+    y + patch.y + tall <= page.height &&
+    !differs(
+      page,
+      (y + patch.y) * page.width + x + patch.x,
+      part,
+      patch.y * part.width + patch.x,
+      size
     );
-  };
-  for (const first of marks) {
-    for (let y = 0; y + first.y < page.height; y += 1) {
+  const farthest = Math.max(0, page.width - part.width);
+  let best = { count: 0, x: 0, y: 0 };
+  for (const [i, first] of patches.entries()) {
+    if (best.count >= patches.length - i) {
+      break;
+    }
+    for (let y = 0; y + first.y + tall <= page.height; y += 1) {
       for (let x = 0; x <= farthest; x += 1) {
-        if (
-          matches(first, x, y) &&
-          marks.filter((mark) => matches(mark, x, y)).length >= needed
-        ) {
-          return { x, y };
+        if (matches(first, x, y)) {
+          const { length: count } = patches.filter((patch) =>
+            matches(patch, x, y)
+          );
+          if (count > best.count) {
+            best = { count, x, y };
+          }
         }
       }
     }
   }
-  return null;
+  return best.count > 0 && best.count >= patches.length * SURE
+    ? { x: best.x, y: best.y }
+    : null;
 };

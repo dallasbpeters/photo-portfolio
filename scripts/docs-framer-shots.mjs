@@ -8,8 +8,9 @@
  * words, or else in its first variant. A code file that nothing uses has
  * nothing to picture, and the run says so. In docs-framer-shots.json,
  * `targets` picks another place for a page (`node`), another component
- * (`component`), its first variant (`alone`), or no picture (`skip`, with the
- * reason).
+ * (`component`), its first variant (`alone`), how much of a tall one to show
+ * (`tallest`) or how much of the page under it (`around`), or no picture
+ * (`skip`, with the reason).
  *
  * To keep a picture of your own on a page, replace the image in the Mintlify
  * editor: the sync leaves a page alone once it stops showing the sync's file.
@@ -77,15 +78,13 @@ const codeFiles = new Map(
 );
 const uses = await readUses(framer);
 
-/** A picture, asked for again in a smaller size if Framer runs out of time. */
-const picture = async (id, options) => {
+/** A picture, asked for once more in the plain size if Framer fails. */
+const picture = async (id, { clip, scale }) => {
   try {
-    return (await framer.screenshot(id, { format: "png", ...options })).data;
-  } catch (error) {
-    if (options.scale === 1) {
-      throw error;
-    }
-    return await picture(id, { ...options, scale: 1 });
+    return (await framer.screenshot(id, { clip, format: "png", scale })).data;
+  } catch {
+    return (await framer.screenshot(id, { clip, format: "png", scale: 1 }))
+      .data;
   }
 };
 
@@ -112,12 +111,13 @@ const pageOf = (host) => {
  * The picture of a part. One inside a component is drawn as it is; one on a
  * page is cut out of the page, where the menu isn't over it.
  */
-const shoot = async ({ around, host, node }) => {
+const shoot = async ({ around, host, node, tallest }) => {
   if (!host.isBreakpoint) {
     const single = await picture(node.id, { scale: 1 });
-    const { width } = await sharp(single).metadata();
-    const data = width < SMALL ? await picture(node.id, { scale: 2 }) : single;
-    return { cssWidth: width, data };
+    const { height, width } = await sharp(single).metadata();
+    const clip = { height: Math.min(height, tallest), width, x: 0, y: 0 };
+    const scale = width < SMALL ? 2 : 1;
+    return { cssWidth: width, data: await picture(node.id, { clip, scale }) };
   }
   const [page, part] = await Promise.all([
     pageOf(host),
@@ -131,7 +131,7 @@ const shoot = async ({ around, host, node }) => {
   const x = Math.max(0, at.x - edge);
   const y = Math.max(0, at.y - edge);
   const clip = {
-    height: Math.min(part.height + 2 * edge + around, page.height - y, TALLEST),
+    height: Math.min(part.height + 2 * edge + around, page.height - y, tallest),
     width: Math.min(part.width + 2 * edge, page.width - x),
     x,
     y,
@@ -198,6 +198,7 @@ const targetFor = async (slug) => {
       target
     ),
     places,
+    tallest: target.tallest ?? TALLEST,
   };
 };
 
@@ -220,14 +221,14 @@ const take = async (slug) => {
     const why = shots.targets[slug]?.skip ?? "nothing in the project uses it";
     return `no picture, ${why}`;
   }
-  const { around, mark, places } = target;
+  const { mark, places, ...how } = target;
   const hasFile = existsSync(image);
   const taken = shots.taken[slug];
   if (!(asked.has(slug) || needsShot({ hasFile, mark, page, slug, taken }))) {
     return;
   }
   for (const { host, node } of places) {
-    const shot = await shoot({ around, host, node });
+    const shot = await shoot({ ...how, host, node }).catch(() => null);
     const made = shot && (await framed(sharp, shot.data, shot.cssWidth));
     if (made) {
       writeFileSync(image, made);
