@@ -23,6 +23,7 @@ import { Label } from "../ui/label";
 import { OptionSelect } from "../ui/option-select";
 import { useClientWorkspace } from "./area/ClientWorkspace";
 import { GelatoPicker } from "./GelatoPicker";
+import { PrintTabs, printTabOf } from "./print/PrintTabs";
 import { PrintPicture, ProductGallery, ProductPage } from "./print/PrintViews";
 import { errorOf, priceOf, sizeOf } from "./print/printWords";
 import { useFilePicture } from "./print/usePrintMockup";
@@ -30,11 +31,14 @@ import "./PrintSection.css";
 
 /**
  * Print: the client orders the studio's print designs and pays the printer's
- * own price by card (docs/plans/print-orders.md). Three pages, by address:
- * every product as a mockup (the start), one product with its order
- * (?item=<id>), and the studio's setup (?view=setup). The breadcrumb leads
- * back up, so the browser's Back button works too.
+ * own price by card (docs/plans/print-orders.md). The top level is tabs:
+ * Products (the start), Orders, and the studio's Setup (?tab=). One product
+ * with its order is a page below them (?item=<id>), with the breadcrumb
+ * leading back up, so the browser's Back button works too.
  */
+
+/** Orders the printer still has, counted on the Orders tab. */
+const ON_THE_WAY = new Set(["InProgress", "OnHold", "Placing"]);
 
 export function PrintSection({
   deliverablesHref,
@@ -77,23 +81,18 @@ export function PrintSection({
 
   const item = params.get("item");
   const chosen = item ? products.data?.find((p) => p.id === item) : undefined;
-  const setup = studio && params.get("view") === "setup";
-  const here = chosen?.label ?? (setup ? "Custom products" : null);
+  const tab = printTabOf(params, studio);
 
-  return (
-    <section className="client-area__section">
-      <nav aria-label="Breadcrumb" className="client-area__crumbs">
-        <Link href={deliverablesHref}>Deliverables</Link>
-        {here ? (
-          <>
-            <Link href={{ query: {} }} scroll={false}>
-              Print
-            </Link>
-            <span aria-current="page">{here}</span>
-          </>
-        ) : null}
-      </nav>
-      {chosen ? (
+  if (chosen) {
+    return (
+      <section className="client-area__section print-section">
+        <nav aria-label="Breadcrumb" className="client-area__crumbs">
+          <Link href={deliverablesHref}>Deliverables</Link>
+          <Link href={{ query: {} }} scroll={false}>
+            Print
+          </Link>
+          <span aria-current="page">{chosen.label}</span>
+        </nav>
         <ProductPage
           files={files.data ?? []}
           kit={kit}
@@ -101,8 +100,47 @@ export function PrintSection({
           onFilesChange={() => files.mutate()}
           product={chosen}
         />
+      </section>
+    );
+  }
+
+  return (
+    <section className="client-area__section print-section print-section--tabs">
+      <nav aria-label="Breadcrumb" className="client-area__crumbs">
+        <Link href={deliverablesHref}>Deliverables</Link>
+      </nav>
+      <header className="client-area__head">
+        <div>
+          <h1 className="client-area__title">Print</h1>
+          <p className="client-portal__note">
+            Choose a design to print. You pay the printer's price by card, and
+            they send it to you.
+          </p>
+        </div>
+      </header>
+      <PrintTabs
+        active={orders.data?.filter((o) => ON_THE_WAY.has(o.stage)).length ?? 0}
+        current={tab}
+        studio={studio}
+      />
+      {tab === "products" ? (
+        <PrintStart
+          files={files.data ?? []}
+          gone={Boolean(item && products.data && !chosen)}
+          kitId={kitId}
+          products={products.data}
+          studio={studio}
+        />
       ) : null}
-      {setup ? (
+      {tab === "orders" ? (
+        <PrintOrders
+          kitId={kitId}
+          onChange={() => void refreshOrders()}
+          orders={orders.data}
+          studio={studio}
+        />
+      ) : null}
+      {tab === "setup" ? (
         <PrintSetup
           files={files.data}
           filesLoading={files.isLoading}
@@ -111,22 +149,11 @@ export function PrintSection({
           products={products.data ?? []}
         />
       ) : null}
-      {chosen || setup ? null : (
-        <PrintStart
-          files={files.data ?? []}
-          gone={Boolean(item && products.data && !chosen)}
-          kitId={kitId}
-          onOrdersChange={() => void refreshOrders()}
-          orders={orders.data}
-          products={products.data}
-          studio={studio}
-        />
-      )}
     </section>
   );
 }
 
-/** The studio's page: the products to offer, and the files they print. */
+/** The studio's tab: the products to offer, and the files they print. */
 function PrintSetup({
   files,
   filesLoading,
@@ -142,9 +169,6 @@ function PrintSetup({
 }) {
   return (
     <>
-      <header className="client-area__head">
-        <h1 className="client-area__title">Custom products</h1>
-      </header>
       <ProductSetup
         files={files ?? []}
         kitId={kitId}
@@ -156,44 +180,22 @@ function PrintSetup({
   );
 }
 
-/** The start: every product as a mockup, then the orders. */
+/** The start: every product as a mockup, by kind. */
 function PrintStart({
   files,
   gone,
   kitId,
-  onOrdersChange,
-  orders,
   products,
   studio,
 }: {
   files: PrintFile[];
   gone: boolean;
   kitId: string;
-  onOrdersChange: () => void;
-  orders: PrintOrder[] | undefined;
   products: PrintProduct[] | undefined;
   studio: boolean;
 }) {
   return (
     <>
-      <header className="client-area__head">
-        <div>
-          <h1 className="client-area__title">Print</h1>
-          <p className="client-portal__note">
-            Choose a design to print. You pay the printer's price by card, and
-            they send it to you.
-          </p>
-        </div>
-        {studio ? (
-          <Button
-            nativeButton={false}
-            render={<Link href={{ query: { view: "setup" } }} scroll={false} />}
-            variant="outline"
-          >
-            Custom products
-          </Button>
-        ) : null}
-      </header>
       {gone ? (
         <p className="client-portal__note">
           That print is no longer offered. Choose another below.
@@ -202,6 +204,11 @@ function PrintStart({
       {products?.length ? (
         <ProductGallery files={files} kitId={kitId} products={products} />
       ) : null}
+      {products ? null : (
+        <p className="client-portal__note" role="status">
+          Getting your prints…
+        </p>
+      )}
       {products?.length === 0 ? (
         <p className="client-portal__note">
           {studio
@@ -209,12 +216,6 @@ function PrintStart({
             : "Nothing is ready to print yet. Your prints show here when their designs are done."}
         </p>
       ) : null}
-      <PrintOrders
-        kitId={kitId}
-        onChange={onOrdersChange}
-        orders={orders}
-        studio={studio}
-      />
     </>
   );
 }
@@ -588,8 +589,28 @@ function PrintOrders({
   studio: boolean;
 }) {
   const [sending, setSending] = useState<string | null>(null);
-  if (!orders?.length) {
-    return null;
+  if (!orders) {
+    return (
+      <p className="client-portal__note" role="status">
+        Getting your orders…
+      </p>
+    );
+  }
+  if (orders.length === 0) {
+    return (
+      <div className="print-section__empty">
+        <p className="client-portal__note">
+          No orders yet. Your prints show here once you pay for them.
+        </p>
+        <Button
+          nativeButton={false}
+          render={<Link href={{ query: {} }} scroll={false} />}
+          variant="outline"
+        >
+          Choose a product
+        </Button>
+      </div>
+    );
   }
   const release = async (order: PrintOrder) => {
     setSending(order.id);
@@ -609,7 +630,7 @@ function PrintOrders({
   };
   return (
     <div className="print-section__block">
-      <h2 className="print-section__title">Your orders</h2>
+      <h2 className="sr-only">Your orders</h2>
       <ul className="print-section__list">
         {orders.map((o) => (
           <li className="print-section__row" key={o.id}>

@@ -96,41 +96,25 @@ function ProductTile({
 }) {
   const mockup = useProductMockup(product, files);
   const from = useFromPrice(kitId, product, mockup.kind);
-  const main = mainFileOf(product, files);
   return (
     <li className="print-tile">
-      <span className="print-tile__media">
-        <PrintPicture alt={`${product.label}, mockup`} shown={mockup} />
-        {from ? (
-          <span className="print-tile__from">From {from.price}</span>
-        ) : null}
-      </span>
-      <span className="print-tile__name">{product.label}</span>
-      <Button
-        fullWidth
-        nativeButton={false}
-        render={<Link href={{ query: { item: product.id } }} scroll={false} />}
-        size="lg"
-        variant="default"
+      <Link
+        className="print-tile__link"
+        href={{ query: { item: product.id } }}
+        scroll={false}
       >
-        Print
-      </Button>
-      {main ? (
-        <Button
-          fullWidth
-          nativeButton={false}
-          render={
-            <a download href={main.url} rel="noreferrer" target="_blank" />
-          }
-          size="lg"
-          variant="outline"
-        >
-          Download
-        </Button>
-      ) : null}
+        <PrintPicture alt="" shown={mockup} />
+        <span className="print-tile__name">{product.label}</span>
+        <span className="print-tile__from">
+          {from ? `From ${from.price}` : "\u00a0"}
+        </span>
+      </Link>
     </li>
   );
 }
+
+const ALL = "all";
+const MORE = "more";
 
 export function ProductGallery({
   files,
@@ -141,29 +125,52 @@ export function ProductGallery({
   kitId: string;
   products: PrintProduct[];
 }) {
+  const [picked, setPicked] = useState<string>(ALL);
   // The built-in range by group, then the studio's own products.
   const groups = [
     ...RANGE_GROUPS.map(({ group, title }) => ({
+      id: group as string,
       shown: products.filter((p) => p.group === group),
       title,
     })),
-    { shown: products.filter((p) => !p.group), title: "More prints" },
+    { id: MORE, shown: products.filter((p) => !p.group), title: "More prints" },
   ].filter((g) => g.shown.length > 0);
-  return groups.map(({ shown, title }) => (
-    <section className="print-section__block" key={title}>
-      <h2 className="print-section__title">{title}</h2>
-      <ul className="print-gallery">
-        {shown.map((product) => (
-          <ProductTile
-            files={files}
-            key={product.id}
-            kitId={kitId}
-            product={product}
-          />
-        ))}
-      </ul>
-    </section>
-  ));
+  const showing = groups.filter((g) => picked === ALL || g.id === picked);
+  return (
+    <>
+      {groups.length > 1 ? (
+        <fieldset className="print-filter">
+          <legend className="sr-only">Show</legend>
+          {[{ id: ALL, title: "All" }, ...groups].map((g) => (
+            <Button
+              aria-pressed={picked === g.id}
+              key={g.id}
+              onClick={() => setPicked(g.id)}
+              size="sm"
+              variant={picked === g.id ? "selected" : "outline"}
+            >
+              {g.title}
+            </Button>
+          ))}
+        </fieldset>
+      ) : null}
+      {showing.map(({ id, shown, title }) => (
+        <section className="print-section__block" key={id}>
+          <h2 className="print-section__title">{title}</h2>
+          <ul className="print-gallery">
+            {shown.map((product) => (
+              <ProductTile
+                files={files}
+                key={product.id}
+                kitId={kitId}
+                product={product}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
 }
 
 /** A side as printed, small, to switch the big picture to. */
@@ -213,7 +220,7 @@ const useEditDesign = (
   onFilesChange: () => Promise<unknown>
 ) => {
   const [making, setMaking] = useState(false);
-  const changed = useRef(false);
+  const changed = useRef<boolean>(false);
   const design = useDesignScreen(
     kit,
     () => {
@@ -315,21 +322,43 @@ export function ProductPage({
               .join(" · ")}
           </p>
         </header>
-        {edit.open ? (
-          <div className="print-product__edit">
-            <p className="client-portal__note">
-              Change the words first, like your phone number or the letter's
-              text. Your version is saved and printed.
-            </p>
-            <Button
-              disabled={edit.making}
-              onClick={edit.open}
-              variant="outline"
-            >
-              {edit.making ? "Updating the print…" : "Edit design"}
-            </Button>
+        <div className="print-product__design">
+          <p className="client-portal__note">
+            {edit.open
+              ? "Check the words first, like your phone number or the letter's text. Your version is saved and printed."
+              : "This is the design that prints."}
+          </p>
+          <div className="print-product__design-actions">
+            {edit.open ? (
+              <Button
+                disabled={edit.making}
+                onClick={edit.open}
+                size="sm"
+                variant="outline"
+              >
+                {edit.making ? "Updating the print…" : "Edit design"}
+              </Button>
+            ) : null}
+            {sides.map((side) => (
+              <Button
+                key={side.file.id}
+                nativeButton={false}
+                render={
+                  <a
+                    download
+                    href={side.file.url}
+                    rel="noreferrer"
+                    target="_blank"
+                  />
+                }
+                size="sm"
+                variant="outline"
+              >
+                {sides.length > 1 ? `${side.label} PDF` : "Download PDF"}
+              </Button>
+            ))}
           </div>
-        ) : null}
+        </div>
         {edit.making ? (
           <p className="client-portal__note" role="status">
             Making the print file from your changes…
@@ -338,21 +367,6 @@ export function ProductPage({
           <PrintOrderPanel kind={kind} kitId={kitId} product={product} />
         )}
         {edit.screen}
-        {sides.length ? (
-          <p className="print-product__files">
-            {sides.map((side) => (
-              <a
-                className="print-product__file"
-                href={side.file.url}
-                key={side.file.id}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {sides.length > 1 ? `${side.label} PDF` : "Print file (PDF)"}
-              </a>
-            ))}
-          </p>
-        ) : null}
       </div>
     </div>
   );

@@ -53,6 +53,24 @@
   outline-offset: 2px;
 }
 
+.print-sheet__card-media {
+  position: relative;
+  display: block;
+}
+
+.print-sheet__card-from {
+  position: absolute;
+  right: calc(var(--spacing) * 3);
+  bottom: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-white);
+  background: color-mix(in oklch, var(--color-neutral-800) 85%, transparent);
+  border-radius: 999px;
+}
+
 .print-sheet__card-name {
   font-size: var(--text-sm);
   color: var(--muted-foreground);

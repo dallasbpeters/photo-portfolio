@@ -99,10 +99,10 @@ function SheetCard({
       onClick={onPick}
       type="button"
     >
-      <span className="print-tile__media">
+      <span className="print-sheet__card-media">
         <PrintPicture alt={`${product.label}, mockup`} shown={mockup} />
         {from ? (
-          <span className="print-tile__from">From {from.price}</span>
+          <span className="print-sheet__card-from">From {from.price}</span>
         ) : null}
       </span>
       <span className="print-sheet__card-name">{product.label}</span>
