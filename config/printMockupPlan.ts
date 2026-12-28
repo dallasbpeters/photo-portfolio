@@ -18,7 +18,7 @@ export type PrintMockupKind =
   | "poster";
 
 /** Raise to draw every mockup again (a template or the drawing changed). */
-export const MOCKUP_VERSION = 4;
+export const MOCKUP_VERSION = 5;
 
 /** Width of a finished mockup, in pixels; the photograph sets the height. */
 export const MOCKUP_WIDTH = 1200;
