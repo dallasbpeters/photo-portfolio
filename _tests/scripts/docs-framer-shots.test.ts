@@ -102,10 +102,9 @@ describe("usesOf", () => {
       scope,
     });
     const uses = [use("page", 0), use("abc", 3), use("other", 3)];
-    expect(usesOf(uses, ["abc"]).map(({ scope }) => scope)).toEqual([
-      "page",
-      "other",
-    ]);
+    expect(
+      usesOf(uses, ["abc"]).map(({ scope }: { scope: string }) => scope)
+    ).toEqual(["page", "other"]);
     expect(uses.filter(isOnPage)).toHaveLength(1);
   });
 });
