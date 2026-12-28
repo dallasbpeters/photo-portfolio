@@ -48,8 +48,15 @@ const syncCanvasDeck = async (
   const existing = current.decks.find(
     (deck) => deck.boardId === boardId && deck.frameId === frameId
   );
+  // A slide joins its canvas's one deck: the whole board, never this frame.
   if (label && isFrame && isSlideDeliverable({ label })) {
-    await brandSharingApi.addDeck(kitId, boardId, label, "slides", frameId);
+    const hasDeck = current.decks.some(
+      (deck) =>
+        deck.boardId === boardId && deck.kind === "slides" && !deck.frameId
+    );
+    if (!hasDeck) {
+      await brandSharingApi.addDeck(kitId, boardId, undefined, "slides");
+    }
     return;
   }
   const kind = stationeryKind(label);

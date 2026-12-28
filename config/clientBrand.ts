@@ -315,3 +315,33 @@ export const withContent = (
     })
   );
 };
+
+/**
+ * The slide decks, one per canvas with all its slides. A slide shared on
+ * its own ("Presentation slide", one frame) is part of its canvas's deck,
+ * never a deck of its own. The whole-canvas deck wins; else the first one,
+ * opened as the whole canvas.
+ */
+export const slideDecksOf = <
+  T extends {
+    boardId?: string;
+    frameId?: string | null;
+    id: string;
+    kind: string;
+  },
+>(
+  decks: readonly T[]
+): T[] => {
+  const byBoard = new Map<string, T>();
+  for (const deck of decks) {
+    if (deck.kind !== "slides") {
+      continue;
+    }
+    const key = deck.boardId ?? deck.id;
+    const known = byBoard.get(key);
+    if (!known || (known.frameId && !deck.frameId)) {
+      byBoard.set(key, deck);
+    }
+  }
+  return [...byBoard.values()].map((deck) => ({ ...deck, frameId: null }));
+};

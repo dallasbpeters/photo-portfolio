@@ -445,8 +445,37 @@ const ensureDeliverableDeck = async (
   }
   let kind: DeckKind = "deliverable";
   if (isSlideDeliverable(deliverable)) {
-    kind = "slides";
-  } else if (isStationeryDeliverable(deliverable)) {
+    // A slide is part of its canvas's one deck: never a deck of its own.
+    const [deck] = await db
+      .select({ id: brandDecks.id })
+      .from(brandDecks)
+      .where(
+        and(
+          eq(brandDecks.kitId, kitId),
+          eq(brandDecks.boardId, boardId),
+          eq(brandDecks.kind, "slides"),
+          sql`${brandDecks.frameId} IS NULL`
+        )
+      )
+      .limit(1);
+    if (deck) {
+      return { body: { frameId: frame.id, id: deck.id }, status: 200 };
+    }
+    const [made] = await db
+      .insert(brandDecks)
+      .values({
+        boardId,
+        frameId: null,
+        kind: "slides",
+        kitId,
+        name: board?.title?.trim() || "Presentation",
+      })
+      .returning({ id: brandDecks.id });
+    return made
+      ? { body: { frameId: frame.id, id: made.id }, status: 201 }
+      : refuse(500, "That deliverable couldn't be opened");
+  }
+  if (isStationeryDeliverable(deliverable)) {
     kind = stationeryKindOf(deliverable.label);
   }
   const [existing] = await db
