@@ -72,6 +72,7 @@ export const makeCardFiles = async (
   const itemsOf = (deckId: string) =>
     clientBrandsApi.deck(deckId).then((board) => board.items ?? []);
   let made = 0;
+  let failed: unknown = null;
   for (const one of sources) {
     // biome-ignore lint/performance/noAwaitInLoops: one print at a time; the print server takes one job at once.
     const items = await itemsOf(one.deckId);
@@ -85,8 +86,18 @@ export const makeCardFiles = async (
       name: cardFileName(one, frame),
       source: one.source,
     };
-    const { blob } = await refreshPrintFile(kitId, file, frame, items);
-    made += blob ? 1 : 0;
+    // One side that fails (the print server busy) is tried once more, and
+    // never stops the other sides.
+    const once = () => refreshPrintFile(kitId, file, frame, items);
+    try {
+      const { blob } = await once().catch(once);
+      made += blob ? 1 : 0;
+    } catch (e) {
+      failed = e;
+    }
+  }
+  if (failed && made === 0) {
+    throw failed;
   }
   return made;
 };

@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const made: { name: string; source: string; had: boolean }[] = [];
+const fail = { source: "" };
 vi.mock("../../../../components/client/print/refreshPrintFiles", () => ({
   refreshPrintFile: (
     _kitId: string,
     file: { design?: string; name: string; source: string }
   ) => {
+    if (file.source === fail.source) {
+      return Promise.reject(new Error("busy"));
+    }
     made.push({
       had: Boolean(file.design),
       name: file.name,
@@ -61,6 +65,7 @@ const decks = [
 
 beforeEach(() => {
   made.length = 0;
+  fail.source = "";
 });
 
 describe("cardPrintFiles", () => {
@@ -96,5 +101,16 @@ describe("cardPrintFiles", () => {
         source: "b:frame-back-22",
       },
     ]);
+  });
+
+  it("still makes the other side when one fails", async () => {
+    fail.source = "b:frame-front-1";
+    const count = await makeCardFiles(
+      "kit",
+      pairSources(decks, "front", "back"),
+      []
+    );
+    expect(count).toBe(1);
+    expect(made.map((one) => one.source)).toEqual(["b:frame-back-22"]);
   });
 });
