@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getBearerUser } from "../../_lib/auth.js";
+import { getBearerUser, getSessionUser } from "../../_lib/auth.js";
+import { boardRoleFor } from "../../_lib/boardAccess.js";
 import { updateBoardResult } from "../../_lib/boardResult.js";
 import { handleCors } from "../../_lib/cors.js";
 import { getSql } from "../../_lib/db.js";
@@ -146,12 +147,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (!getBearerUser(req.headers.authorization)) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-
   const raw = req.query.id;
   const boardId = Array.isArray(raw) ? raw[0] : raw;
+  // The admin, or a client the board is shared with to edit: the same people
+  // who may save the board (api/boards/[id].ts readOrSave). The client
+  // area's design editor recolors an SVG through here.
+  if (!getBearerUser(req.headers.authorization)) {
+    const session = getSessionUser(req.headers.authorization);
+    const role =
+      session && boardId
+        ? await boardRoleFor(getSql(), session.userId, boardId)
+        : null;
+    if (!session) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (role !== "editor") {
+      return res
+        .status(403)
+        .json({ error: "Only someone who can edit this board can do that" });
+    }
+  }
   const body = parseJsonBody(req.body) as {
     itemId?: unknown;
     svg?: unknown;

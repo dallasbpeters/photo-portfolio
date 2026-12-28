@@ -228,7 +228,7 @@ describe("FrameDesignScreen", () => {
     expect(document.querySelector('[aria-label="Card side"]')).toBeNull();
   });
 
-  it("opens the SVG editor on a drawing and saves the edit onto its layer", async () => {
+  it("opens the SVG editor on a drawing and writes the edit back to the board", async () => {
     const mark: BoardItem = {
       ...base,
       height: 60,
@@ -250,6 +250,11 @@ describe("FrameDesignScreen", () => {
     vi.spyOn(portfolioService, "uploadImageFile").mockResolvedValue({
       url: "https://example.com/mark-edited.svg",
     } as never);
+    // The board save keeps a layer's source, so the new picture goes
+    // through the SVG write-back, as it does on the canvas.
+    const writeback = vi
+      .spyOn(boardsApi, "writebackSvgAt")
+      .mockResolvedValue({ imageUrl: "https://example.com/mark-edited.svg" });
     const host = document.createElement("div");
     document.body.append(host);
     root = createRoot(host);
@@ -273,9 +278,14 @@ describe("FrameDesignScreen", () => {
     await vi.waitFor(() =>
       expect(document.querySelector(".svg-editor")).not.toBeNull()
     );
-    // Its save lands on the layer and goes back to the board.
+    // Its save is written back to the board, then lands on the layer.
     await act(() =>
       saveSvgEdit("mark", "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    );
+    expect(writeback).toHaveBeenCalledWith(
+      board.id,
+      "mark",
+      "https://example.com/mark-edited.svg"
     );
     await vi.waitFor(() => expect(update).toHaveBeenCalled(), {
       timeout: 3000,

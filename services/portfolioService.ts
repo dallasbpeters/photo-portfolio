@@ -1181,6 +1181,15 @@ export const boardsApi = {
   ): Promise<AffinityWriteback> => {
     // Stored first, so a drawing of any size can be saved (svgUpload.ts).
     const url = await uploadSvgText(svg, getAuthToken(), uploadPath());
+    return await boardsApi.writebackSvgAt(boardId, itemId, url);
+  },
+
+  /** An edited SVG already stored at `url`, put on the item. */
+  writebackSvgAt: async (
+    boardId: string,
+    itemId: string,
+    url: string
+  ): Promise<AffinityWriteback> => {
     const res = await fetch(`${apiBase()}/api/boards/${boardId}/svg`, {
       body: JSON.stringify({ itemId, url }),
       headers: jsonHeaders(),

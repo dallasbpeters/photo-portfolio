@@ -267,6 +267,7 @@ function Screen({
               sides={printSides}
             />
           }
+          boardId={board.id}
           frameId={open}
           items={items}
           key={open}

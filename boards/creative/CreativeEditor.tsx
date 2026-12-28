@@ -2,11 +2,12 @@ import { Command as CommandIcon, Redo2, Undo2, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { sizeFromTitle } from "../../config/adLayout";
 import { isVisitorText, withVisitorText } from "../../config/visitorText";
-import { portfolioService } from "../../services/portfolioService";
+import { boardsApi, portfolioService } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { requestHistory } from "../hooks/historyRequest";
 import { isSvgUrl } from "../io/affinity";
+import { applySvgWriteback } from "../io/applySvgWriteback";
 import { onSvgEdit } from "../io/svgEditEvents";
 import { BrandDock, type BrandDockInsert } from "../panels/BrandDock";
 import { useShortcuts } from "../shortcuts/useShortcuts";
@@ -51,6 +52,13 @@ import "./CreativeEditor.css";
 export interface CreativeEditorProps {
   /** More buttons for the top bar, before Export (FrameDesignScreen's Print). */
   actions?: ReactNode;
+  /**
+   * The board these items are saved to, when this editor saves them itself
+   * (ownsItems: the client area). A recolored or edited SVG then goes to the
+   * server's SVG write-back: the board save keeps a layer's source as it
+   * was, so a new picture sent that way would be dropped.
+   */
+  boardId?: string;
   /**
    * The copy this editor opens for editing, as a component's own screen
    * (ComponentEditorHost): it opens the copy at once and closes when the
@@ -128,6 +136,7 @@ const svgEditorFor = (layer: BoardItem): (() => void) | undefined => {
 };
 
 export function CreativeEditor({
+  boardId,
   componentScreen,
   frameId,
   items,
@@ -259,6 +268,21 @@ export function CreativeEditor({
       onSvgEdit(
         async (itemId, svg) => {
           const url = await uploadEditedSvg(itemId, svg);
+          if (boardId && !componentScreen) {
+            const writeback = await boardsApi.writebackSvgAt(
+              boardId,
+              itemId,
+              url
+            );
+            onChange(
+              latestItems.current.map((item) =>
+                item.id === itemId
+                  ? applySvgWriteback(boardId, item, writeback)
+                  : item
+              )
+            );
+            return;
+          }
           onChange(
             latestItems.current.map((item) =>
               item.id === itemId
@@ -271,7 +295,7 @@ export function CreativeEditor({
           (ownsItems || Boolean(componentScreen)) &&
           latestItems.current.some((item) => item.id === itemId)
       ),
-    [componentScreen, onChange, ownsItems]
+    [boardId, componentScreen, onChange, ownsItems]
   );
 
   // Keys, caught before the board's own so a Delete here never reaches the

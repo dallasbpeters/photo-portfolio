@@ -5,6 +5,7 @@ import { useBoardImageEditor } from "../../../boards/hooks/useBoardImageEditor";
 import { editorLabel } from "../../../boards/hooks/useVectorEditorName";
 import type { AffinityWriteback } from "../../../boards/io/affinity";
 import { bridgeAppName, isSvgUrl } from "../../../boards/io/affinity";
+import { applySvgWriteback } from "../../../boards/io/applySvgWriteback";
 import { withFrameRenders } from "../../../boards/io/frameRender";
 import { currentFrameRender } from "../../../boards/io/frameRenderKey";
 import { measureRaster } from "../../../boards/io/measureRaster";
@@ -15,7 +16,6 @@ import {
   onUnclaimedSvgEdit,
 } from "../../../boards/io/svgEditEvents";
 import { outputImageOf } from "../../../boards/itemOutput";
-import { withNewResult } from "../../../boards/run/runStore";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
 import {
   DEFAULT_NODE_HEIGHT,
@@ -25,7 +25,7 @@ import {
 } from "../../../config/canvas";
 import { OUTPUT_PORT_KEY } from "../../../config/ports";
 import { boardsApi } from "../../../services/portfolioService";
-import type { BoardItem, BoardItemResult, BoardWire } from "../../../types";
+import type { BoardItem, BoardWire } from "../../../types";
 import { BLANK_ITEM, PORT_SPAWN_GAP } from "./placement";
 
 /**
@@ -87,26 +87,11 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
   const applyEditedSvg = useCallback(
     (itemId: string, writeback: AffinityWriteback) => {
       setItems((current) =>
-        current.map((item) => {
-          if (item.id !== itemId) {
-            return item;
-          }
-          if (writeback.result) {
-            return withNewResult(
-              boardId,
-              item,
-              writeback.result as BoardItemResult
-            );
-          }
-          if (writeback.imageUrl) {
-            return {
-              ...item,
-              imageUrl: writeback.imageUrl,
-              thumbUrl: writeback.imageUrl,
-            };
-          }
-          return item;
-        })
+        current.map((item) =>
+          item.id === itemId
+            ? applySvgWriteback(boardId, item, writeback)
+            : item
+        )
       );
       setIsDirty(true);
     },
