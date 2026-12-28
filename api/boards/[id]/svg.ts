@@ -116,7 +116,11 @@ const writeVersionEdit = (
       ...stored,
       history: [...history, edited].slice(-MAX_HISTORY),
       kind: "image",
-      url: stored?.url ?? url,
+      // The edit is what the item now shows. A placed picture draws
+      // result.url (itemOutput.ts currentImageUrl); keeping the old one here
+      // saved the edit into the history and left the canvas unchanged.
+      url,
+      variations: [edited],
     };
   });
 };
