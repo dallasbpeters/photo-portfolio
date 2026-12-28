@@ -72,6 +72,38 @@ describe("rangeProducts", () => {
     expect(card.sku).toBe("cards_pf_bd_pt_300-gsm-coated-silk_cl_4-0_ver");
   });
 
+  it("makes two cards with one name on one board one two-sided card", () => {
+    const a = file("Business card-Print.pdf", 2.17, 3.35);
+    const b = file("Business card-Print.pdf", 2.17, 3.35);
+    const products = rangeProducts([a, b]);
+    expect(products).toHaveLength(1);
+    expect(products[0]?.sku).toBe(
+      "cards_pf_bd_pt_350-gsm-coated-silk_cl_4-4_ver"
+    );
+    expect(products[0]?.assets).toEqual([
+      { fileId: a.id, printArea: "default" },
+      { fileId: b.id, printArea: "back" },
+    ]);
+  });
+
+  it("leaves three cards with one name as three cards", () => {
+    const products = rangeProducts([
+      file("Business card-Print.pdf", 2.17, 3.35),
+      file("Business card-Print.pdf", 2.17, 3.35),
+      file("Business card-Print.pdf", 2.17, 3.35),
+    ]);
+    expect(products.map((p) => p.assets.length)).toEqual([1, 1, 1]);
+  });
+
+  it("never pairs two flyers with one name", () => {
+    expect(
+      rangeProducts([
+        file("Spring sale-Print.pdf", 8.27, 11.69),
+        file("Spring sale-Print.pdf", 8.27, 11.69),
+      ])
+    ).toHaveLength(2);
+  });
+
   it("prints both pages of a two-page file on one two-sided product", () => {
     const [card] = rangeProducts([
       file("card-Business card.pdf", 3.5, 2, {

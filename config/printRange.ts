@@ -363,6 +363,43 @@ const backFor = (
     : null;
 };
 
+/**
+ * The other side of a one-sided design that has a twin: one other file on
+ * the same board with the same name and size, and no "back" in either
+ * name. A card drawn as two frames, both called "Business card", is one
+ * card with two sides. The first by source is the front. Three or more
+ * copies say nothing about which goes with which: no twin.
+ */
+const twinsOf = (
+  found: readonly { file: PrintFile }[]
+): Map<string, PrintFile> => {
+  const twins = new Map<string, PrintFile>();
+  for (const { file } of found) {
+    if (file.pages > 1) {
+      continue;
+    }
+    const same = found
+      .map((f) => f.file)
+      .filter(
+        (f) =>
+          f.pages <= 1 &&
+          boardOf(f) === boardOf(file) &&
+          designName(f).toLowerCase() === designName(file).toLowerCase() &&
+          sameSize(f, file)
+      );
+    if (same.length !== 2) {
+      continue;
+    }
+    const [front, back] = [...same].sort((a, b) =>
+      a.source.localeCompare(b.source)
+    );
+    if (front && back) {
+      twins.set(front.id, back);
+    }
+  }
+  return twins;
+};
+
 export const RANGE_ID = /^range-[a-z0-9-]+~[0-9a-f-]{36}$/i;
 
 /**
@@ -370,10 +407,20 @@ export const RANGE_ID = /^range-[a-z0-9-]+~[0-9a-f-]{36}$/i;
  * per board frame) that fits an item.
  */
 export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
-  const found = files.flatMap((file) => {
+  const candidates = files.flatMap((file) => {
     const item = BACK.test(designName(file)) ? null : rangeItemFor(file);
     return item ? [{ file, item }] : [];
   });
+  // Business card twins are one card: the back is not a tile. (Two flyers
+  // with one name are more often two versions than two sides.)
+  const twins = twinsOf(
+    candidates.filter(
+      ({ file, item }) =>
+        item.two && item.mockup === "cards" && !backFor(file, files)
+    )
+  );
+  const twinBacks = new Set([...twins.values()].map((f) => f.id));
+  const found = candidates.filter(({ file }) => !twinBacks.has(file.id));
   // One tile per design. A name said more than once gets a number, and
   // designs named only for what they are say their size where sizes differ.
   const siblings = (label: string) =>
@@ -400,7 +447,10 @@ export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
   });
   return found
     .map(({ file, item }, i) => {
-      const back = file.pages > 1 ? null : backFor(file, files);
+      const back =
+        file.pages > 1
+          ? null
+          : (backFor(file, files) ?? twins.get(file.id) ?? null);
       const both = file.pages > 1 || back !== null;
       const code = (both ? item.two : item.one) ?? item.two ?? item.one ?? "";
       const w = file.widthIn ?? 0;
