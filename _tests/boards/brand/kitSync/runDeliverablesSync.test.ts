@@ -12,7 +12,12 @@ const state = vi.hoisted(() => ({
   deliverables: [] as { boardId: string; itemId: string; label: string }[],
   frameBody: "Front",
   imported: [] as (string | undefined)[],
-  online: [] as { design: string; source: string; url: string }[],
+  online: [] as {
+    design: string;
+    name?: string;
+    source: string;
+    url: string;
+  }[],
   printed: 0,
   published: [] as string[],
   publishFails: false,
@@ -78,7 +83,12 @@ vi.mock("../../../../services/printOrdersApi", () => ({
       ...state.online.filter(
         (one: { source: string }) => one.source !== file.source
       ),
-      { design: `kept:${file.name}`, source: file.source, url: "" },
+      {
+        design: `kept:${file.name}`,
+        name: file.name,
+        source: file.source,
+        url: "",
+      },
     ];
     return Promise.resolve();
   },
@@ -143,6 +153,16 @@ it("starts a new canvas when the folder's canvas was deleted", async () => {
     canvasBoardId: "new-canvas",
     imports: { "New.pdf": { boardId: "new-canvas", sha: "abc" } },
   });
+});
+
+it("never imports one of the kit's own print files as a new design", async () => {
+  state.online = [
+    { design: "d", name: "New-1a2b3c4d.pdf", source: "b:f", url: "" },
+  ];
+  const { sync } = folderWith({ exports: {}, imports: {} });
+  const lines = await runDeliverablesSync(sync, kit);
+  expect(state.imported).toEqual([]);
+  expect(lines).toEqual([]);
 });
 
 it("keeps adding to the folder's canvas while it is there", async () => {

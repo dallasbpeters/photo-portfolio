@@ -188,6 +188,22 @@ const exportItem = async (
   return { blob: await response.blob(), extension };
 };
 
+/** The short id a copy of a print file is named with: "…-d9f34c5a.pdf". */
+const COPY_ID = /-[\da-f]{8}(?=\.pdf$)/i;
+const printKey = (name: string) => name.replace(COPY_ID, "").toLowerCase();
+
+/**
+ * The kit's own print files, by name. A PDF of that name in the folder is
+ * one this app made, put there by an older pass or by hand: never a new
+ * design. Imported, it came back as a copy with its crop marks.
+ */
+const printNamesOf = async (kitId: string): Promise<Set<string>> => {
+  const files = await printOrdersApi.files(kitId).catch(() => []);
+  return new Set(
+    files.flatMap((file) => (file.name ? [printKey(file.name)] : []))
+  );
+};
+
 const importLocalPdfs = async (
   sync: KitSyncBridge,
   kit: BrandKit,
@@ -195,6 +211,7 @@ const importLocalPdfs = async (
   files: KitSyncFile[],
   record: DeliverableRecord
 ): Promise<{ failed: string[]; lines: string[] }> => {
+  const printNames = await printNamesOf(kit.id);
   const lines: string[] = [];
   const failed: string[] = [];
   const { parts } = sync;
@@ -215,6 +232,9 @@ const importLocalPdfs = async (
     // export writes it fresh.
     if (record.exports[file.name]) {
       delete record.imports[file.name];
+      continue;
+    }
+    if (printNames.has(printKey(file.name))) {
       continue;
     }
     const imported = record.imports[file.name];
@@ -636,21 +656,16 @@ export const runDeliverablesSync = async (
   const local = await sync.parts.list(folder, PART);
   const record = recordOf(local.manifest);
   const localByName = new Map(local.files.map((file) => [file.name, file]));
-  const imported = await importLocalPdfs(
-    sync,
-    kit,
-    folder,
-    local.files,
-    record
-  );
-  const exported = await exportDeliverables(
-    sync,
-    kit,
-    folder,
-    localByName,
-    record
-  );
-  await sync.parts.saveManifest(folder, PART, record);
+  let imported: { failed: string[]; lines: string[] };
+  let exported: { failed: string[]; lines: string[] };
+  try {
+    imported = await importLocalPdfs(sync, kit, folder, local.files, record);
+    exported = await exportDeliverables(sync, kit, folder, localByName, record);
+  } finally {
+    // Saved even when a pass breaks: a file it wrote and did not record
+    // would be read as a new PDF next time, and imported as a copy.
+    await sync.parts.saveManifest(folder, PART, record);
+  }
   const lines = [...imported.lines, ...exported.lines];
   const failed = [...imported.failed, ...exported.failed];
   if (failed.length) {
