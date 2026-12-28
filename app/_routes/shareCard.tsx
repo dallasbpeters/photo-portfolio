@@ -55,8 +55,12 @@ export const shareMetadata = async (path: string): Promise<Metadata> => {
   if (!found) {
     return {};
   }
-  const { card } = found;
+  const { card, siteKey } = found;
   const images = card.image ? [card.image] : undefined;
+  // The home card carries the newest photograph, which would make it an
+  // "article". A portfolio home is a website. dallas-images only: the other two
+  // sites keep their current output.
+  const isDallasHome = siteKey === "dallas-images" && path === "/";
   return {
     alternates: card.canonical ? { canonical: card.canonical } : undefined,
     description: card.description,
@@ -64,7 +68,7 @@ export const shareMetadata = async (path: string): Promise<Metadata> => {
       description: card.description,
       images,
       title: card.title,
-      type: card.image ? "article" : "website",
+      type: card.image && !isDallasHome ? "article" : "website",
       url: card.url,
     },
     title: { absolute: card.title },
