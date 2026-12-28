@@ -11,6 +11,7 @@ const TALL = 8;
 const STEP = 12;
 const BANDS = 8;
 const CLOSE = 12;
+const FAR = 70;
 const BUSY = 60;
 const SURE = 0.6;
 
@@ -58,6 +59,14 @@ const patchesOf = (part) => {
 };
 
 const differs = (page, at, part, from, { tall, wide }) => {
+  // Most spots are wrong, and a few pixels on the way down show it.
+  for (let i = 0; i < tall; i += 1) {
+    const across = Math.floor((i * (wide - 1)) / tall);
+    const there = page.data[at + i * page.width + across];
+    if (Math.abs(there - part.data[from + i * part.width + across]) > FAR) {
+      return true;
+    }
+  }
   let total = 0;
   for (let row = 0; row < tall; row += 1) {
     const start = at + row * page.width;

@@ -92,10 +92,6 @@
       "mark": "0b8b2543cdc90a79",
       "node": "N_ldo7iC1"
     },
-    "feature-hover": {
-      "mark": "a4bc51f57cf29a28",
-      "node": "RZyBdYznf"
-    },
     "feature-screens": {
       "mark": "d677b7808aa4f472",
       "node": "g2KF9NZAP"
@@ -123,10 +119,6 @@
     "hero-1": {
       "mark": "c8eea1f9ab589070",
       "node": "M2EJxN0N7"
-    },
-    "hero-3": {
-      "mark": "1d41e426dfea5fd9",
-      "node": "tRbFr1Maj"
     },
     "hero-4": {
       "mark": "fa506ddaea5d4c59",
@@ -252,10 +244,6 @@
       "mark": "c0df4f0bd1edb776",
       "node": "erB62Ftia"
     },
-    "step-progress": {
-      "mark": "55691ee57b507fbc",
-      "node": "s4uwQc61s"
-    },
     "tab": {
       "mark": "53ce88634cc877dc",
       "node": "bETL25JhB"
@@ -359,6 +347,9 @@
     "feature": {
       "node": "N_ldo7iC1"
     },
+    "feature-hover": {
+      "skip": "its words are white, with nothing behind them in Framer"
+    },
     "feature-tabs": {
       "node": "N9UYg8AiP"
     },
@@ -370,6 +361,10 @@
     },
     "hero-2": {
       "skip": "pictured by hand, because Framer leaves out this page's words"
+    },
+    "hero-3": {
+      "node": "tRbFr1Maj",
+      "tallest": 620
     },
     "hero-5": {
       "skip": "pictured by hand, because Framer leaves out this page's words"
@@ -426,8 +421,11 @@
       "node": "m4maXmhXX"
     },
     "sky": {
-      "node": "ieW8wFhJl",
+      "node": "WQLkyLRf1",
       "tallest": 700
+    },
+    "step-progress": {
+      "node": "o5ZpIAZrI"
     },
     "tab": {
       "node": "bETL25JhB"

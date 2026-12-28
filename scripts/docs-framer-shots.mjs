@@ -123,7 +123,7 @@ const shoot = async ({ around, host, node, tallest }) => {
     pageOf(host),
     picture(node.id, { scale: 1 }).then(gray),
   ]);
-  const at = findPart(page, part);
+  const at = node.id === host.id ? { x: 0, y: 0 } : findPart(page, part);
   if (!at) {
     return null;
   }
