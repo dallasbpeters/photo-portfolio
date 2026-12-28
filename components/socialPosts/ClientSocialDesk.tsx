@@ -5,6 +5,7 @@ import {
   clientSocialApi,
   setSocialClient,
 } from "../../services/socialPostService";
+import { useLivePosts } from "../brandGuide/GuideSocialPosts";
 import { SocialAccounts } from "./SocialAccounts";
 import { SocialPostsList } from "./SocialPostsList";
 import { SocialPostsTabs } from "./SocialPostsTabs";
@@ -39,7 +40,8 @@ export function ClientSocialDesk({
     return () => setSocialClient(null);
   }, [token]);
 
-  const posts = kit.doc.socialPosts;
+  // A post whose frame was deleted on its canvas is not shown.
+  const posts = useLivePosts(kit.doc.socialPosts);
   const save = async (post: GuidePost, next: GuidePost) => {
     // null takes a track or a date off: undefined would leave it as it was.
     const saved = await clientSocialApi.savePost(token, post, {
