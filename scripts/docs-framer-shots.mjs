@@ -21,6 +21,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { eachOf } from "./docs-framer-read.mjs";
 import { framed } from "./docs-framer-shots-frame.mjs";
 import {
   IMAGE_DIR,
@@ -35,6 +36,7 @@ const SITE = path.join(ROOT, "docs", "components-site");
 const PAGES = path.join(SITE, "framer");
 const IMAGES = path.join(SITE, IMAGE_DIR);
 const SHOTS = path.join(ROOT, "scripts", "docs-framer-shots.json");
+const LIMIT = 90_000;
 const MODULE = /https:\/\/framerusercontent\.com\/modules\/[\w./-]+/;
 
 const key = process.env.FRAMER_API_KEY;
@@ -157,54 +159,69 @@ const slugs = [
   ...Object.keys(manifest.canvas ?? {}),
 ];
 let count = 0;
-try {
-  for (const slug of slugs) {
-    const file = path.join(PAGES, `${slug}.mdx`);
-    if (!existsSync(file) || (asked.size > 0 && !asked.has(slug))) {
-      continue;
-    }
-    const image = path.join(IMAGES, `${slug}.webp`);
-    const page = readFileSync(file, "utf8");
-    try {
-      const target = await targetFor(slug);
-      if (!target) {
-        console.warn(
-          `${slug}: ${shots.targets[slug]?.skip ?? "nothing in the project uses it"}.`
-        );
-        continue;
-      }
-      const { mark } = target;
-      if (
-        !(
-          asked.has(slug) ||
-          needsShot({
-            hasFile: existsSync(image),
-            mark,
-            page,
-            slug,
-            taken: shots.taken,
-          })
-        )
-      ) {
-        continue;
-      }
-      const { cssWidth, data } = await shoot(target);
-      const picture = await framed(sharp, data, cssWidth);
-      if (!picture) {
-        console.warn(`${slug}: its picture came out empty.`);
-        continue;
-      }
-      writeFileSync(image, picture);
-      if (shots.taken[slug] === undefined) {
-        writeFileSync(file, withShot(page, slug));
-      }
-      shots.taken[slug] = mark;
-      count += 1;
-      console.log(`${slug}: ${Math.round(cssWidth)} px wide.`);
-    } catch (error) {
-      console.warn(`${slug}: no new picture, ${error.message}`);
-    }
+
+/** Takes one page's picture if it needs one, and says what it did. */
+const take = async (slug) => {
+  const file = path.join(PAGES, `${slug}.mdx`);
+  if (!existsSync(file)) {
+    return;
   }
+  const image = path.join(IMAGES, `${slug}.webp`);
+  const page = readFileSync(file, "utf8");
+  const target = await targetFor(slug);
+  if (!target) {
+    const why = shots.targets[slug]?.skip ?? "nothing in the project uses it";
+    return `no picture, ${why}`;
+  }
+  const { mark } = target;
+  const hasFile = existsSync(image);
+  if (
+    !(
+      asked.has(slug) ||
+      needsShot({ hasFile, mark, page, slug, taken: shots.taken })
+    )
+  ) {
+    return;
+  }
+  const { cssWidth, data } = await shoot(target);
+  const picture = await framed(sharp, data, cssWidth);
+  if (!picture) {
+    return "no picture, it came out empty";
+  }
+  writeFileSync(image, picture);
+  if (shots.taken[slug] === undefined) {
+    writeFileSync(file, withShot(page, slug));
+  }
+  shots.taken[slug] = mark;
+  count += 1;
+  return `${Math.round(cssWidth)} px wide`;
+};
+
+/** `work`, or an error once it has taken too long. */
+const inTime = async (work) => {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Framer took too long")), LIMIT);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+try {
+  await eachOf(
+    slugs.filter((slug) => asked.size === 0 || asked.has(slug)),
+    async (slug) => {
+      const result = await inTime(take(slug)).catch(
+        (error) => `no new picture, ${error.message}`
+      );
+      if (result) {
+        console.log(`${slug}: ${result}.`);
+      }
+    }
+  );
 } finally {
   await framer.disconnect();
 }
@@ -213,3 +230,5 @@ writeFileSync(SHOTS, shotsText(shots));
 console.log(
   count === 0 ? "Every picture is up to date." : `Took ${count} pictures.`
 );
+// A picture Framer never sent would keep the run open.
+process.exit(0);

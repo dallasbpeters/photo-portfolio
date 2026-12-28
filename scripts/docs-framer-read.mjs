@@ -10,7 +10,7 @@ const MODULE = /https:\/\/framerusercontent\.com\/modules\/[\w./-]+/g;
 const PARALLEL = 8;
 
 /** Runs `work` on every entry, a few at a time. */
-const eachOf = async (list, work) => {
+export const eachOf = async (list, work) => {
   const queue = [...list];
   const run = async () => {
     for (
