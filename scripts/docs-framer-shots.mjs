@@ -124,34 +124,53 @@ const breakpointOf = async (node) => {
   return current ?? null;
 };
 
+/** A picture, asked for again in a smaller size if Framer runs out of time. */
+const picture = async (id, options) => {
+  try {
+    return (await framer.screenshot(id, { format: "png", ...options })).data;
+  } catch (error) {
+    if (options.scale === 1) {
+      throw error;
+    }
+    return await picture(id, { ...options, scale: 1 });
+  }
+};
+
+const opened = new Map();
+
+/** Framer only measures a page it has open, and picturing a bit opens it. */
+const open = (page) => {
+  if (!opened.has(page.id)) {
+    const clip = { height: 10, width: 10, x: 0, y: 0 };
+    opened.set(page.id, picture(page.id, { clip, scale: 1 }));
+  }
+  return opened.get(page.id);
+};
+
 /**
  * A node on a page is cut out of a picture of the whole page. On its own,
  * Framer pictures it with the site's fixed menu over it.
  */
 const shoot = async ({ around = 0, node }) => {
-  const rect = await node.getRect();
   const page = await breakpointOf(node);
-  const scale = rect && rect.width >= 800 ? 1 : 2;
-  if (page && rect) {
-    const outer = await page.getRect();
-    const top = Math.max(0, rect.y - outer.y);
-    const left = Math.max(0, rect.x - outer.x);
-    const clip = {
-      height: Math.min(rect.height + around, outer.height - top, 2000),
-      width: Math.min(rect.width, outer.width - left),
-      x: left,
-      y: top,
-    };
-    const { data } = await framer.screenshot(page.id, {
-      clip,
-      format: "png",
-      scale,
-    });
-    return { cssWidth: clip.width, data };
+  if (!page) {
+    const rect = await node.getRect();
+    const cssWidth = rect?.width || 800;
+    const scale = cssWidth >= 800 ? 1 : 2;
+    return { cssWidth, data: await picture(node.id, { scale }) };
   }
-  const { data } = await framer.screenshot(node.id, { format: "png", scale });
-  const { width } = await sharp(data).metadata();
-  return { cssWidth: width / scale, data };
+  await open(page);
+  const [rect, outer] = await Promise.all([node.getRect(), page.getRect()]);
+  const y = Math.max(0, rect.y - outer.y);
+  const x = Math.max(0, rect.x - outer.x);
+  const clip = {
+    height: Math.min(rect.height + around, outer.height - y, 2000),
+    width: Math.min(rect.width, outer.width - x),
+    x,
+    y,
+  };
+  const data = await picture(page.id, { clip, scale: 1 });
+  return { cssWidth: clip.width, data };
 };
 
 const slugs = [
@@ -184,11 +203,11 @@ const take = async (slug) => {
     return;
   }
   const { cssWidth, data } = await shoot(target);
-  const picture = await framed(sharp, data, cssWidth);
-  if (!picture) {
+  const made = await framed(sharp, data, cssWidth);
+  if (!made) {
     return "no picture, it came out empty";
   }
-  writeFileSync(image, picture);
+  writeFileSync(image, made);
   if (shots.taken[slug] === undefined) {
     writeFileSync(file, withShot(page, slug));
   }
