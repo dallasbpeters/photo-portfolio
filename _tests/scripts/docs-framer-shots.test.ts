@@ -8,6 +8,8 @@ import {
 } from "../../scripts/docs-framer-shots-pages.mjs";
 import { bestUse } from "../../scripts/docs-framer-shots-uses.mjs";
 
+const PLACED = /^## See it\n\n<Frame [^\n]+\n.+\n<\/Frame>\n\nWords\.\n$/;
+
 const PAGE = `---
 title: "Button"
 ---
@@ -35,6 +37,14 @@ describe("withShot", () => {
       page.replace("data:image/jpeg;base64,AAAA", shotSrc("sky"))
     );
   });
+});
+
+it("puts a picture where a note said there was none", () => {
+  const page =
+    "## See it\n\n<Note>\n  This component isn't placed anywhere in the project yet.\n</Note>\n\nWords.\n";
+  const next = withShot(page, "sky");
+  expect(next).not.toContain("<Note>");
+  expect(next).toMatch(PLACED);
 });
 
 describe("needsShot", () => {

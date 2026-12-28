@@ -14,6 +14,8 @@ export const IMAGE_DIR = "images/framer";
 
 const TITLE = /^title:\s*"([^"]*)"/m;
 const SEE_IT = /^## See it$/m;
+const UNPLACED =
+  /<Note>\s*This component isn't placed anywhere[\s\S]*?<\/Note>/;
 const HEADING = /^## /m;
 const WIDGET = /^<ComponentCode \/>$/m;
 const EMBEDDED = /src=(["'])data:image\/[^"']*\1/;
@@ -30,19 +32,16 @@ export const showsShot = (page, slug) => page.includes(shotSrc(slug));
 const frame = (page, slug) => {
   const title = titleOf(page, slug);
   return [
-    "## See it",
-    "",
     `<Frame caption=${JSON.stringify(`${title} in the viaskai Framer project.`)}>`,
     `  <img src="${shotSrc(slug)}" alt=${JSON.stringify(title)} />`,
     "</Frame>",
-    "",
-    "",
   ].join("\n");
 };
 
 /**
  * The page with its picture on it: in place of a picture that was pasted into
- * the page, or in a section of its own over the first heading.
+ * the page or of the note that said there was none, or in a section of its own
+ * over the first heading.
  */
 export const withShot = (page, slug) => {
   if (showsShot(page, slug)) {
@@ -52,13 +51,17 @@ export const withShot = (page, slug) => {
   if (EMBEDDED.test(worded)) {
     return worded.replace(EMBEDDED, () => `src="${shotSrc(slug)}"`);
   }
+  const shot = frame(worded, slug);
+  if (UNPLACED.test(worded)) {
+    return worded.replace(UNPLACED, () => shot);
+  }
   if (SEE_IT.test(worded)) {
-    return page;
+    return worded.replace(SEE_IT, () => `## See it\n\n${shot}`);
   }
   const at = worded.match(HEADING)?.index ?? worded.match(WIDGET)?.index;
   return at === undefined
-    ? `${worded.trimEnd()}\n\n${frame(worded, slug).trimEnd()}\n`
-    : `${worded.slice(0, at)}${frame(worded, slug)}${worded.slice(at)}`;
+    ? `${worded.trimEnd()}\n\n## See it\n\n${shot}\n`
+    : `${worded.slice(0, at)}## See it\n\n${shot}\n\n${worded.slice(at)}`;
 };
 
 /** A short mark that changes when what the picture is made from does. */
