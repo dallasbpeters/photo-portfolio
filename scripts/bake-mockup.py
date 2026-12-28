@@ -414,6 +414,9 @@ def main():
     ap.add_argument("--layer", default=None, help="Name of the Smart Object to replace, if not the first visible one")
     ap.add_argument("--back", default=None, help="Name of the Smart Object that is the back, when its name does not say so")
     ap.add_argument("--check", action="store_true", help="Also write a render with the PSD's own sample design, for comparing against Photoshop")
+    ap.add_argument("--hide", action="append", default=[], help="Name of a layer to turn off, such as a sample foil stamp over the cover; repeat for more")
+    ap.add_argument("--keep", action="append", default=[], help="Name of a Smart Object to leave as it is, such as a background photo; repeat for more")
+    ap.add_argument("--solid", action="append", default=[], help="NAME=#rrggbb: fill that layer (a color fill or a Smart Object) with one flat color, such as a background photo swapped for plain paper white; repeat for more")
     args = ap.parse_args()
 
     psd = PSDImage.open(args.psd)
@@ -422,7 +425,39 @@ def main():
     W, H = psd.size
     viewport = (0, 0, W, H)
 
-    sos = [l for l in psd.descendants() if l.kind == "smartobject" and l.visible and l.opacity > 0]
+    # Layers the mockup ships with a sample design in, drawn over the cover
+    # (a foil stamp, a printed logo), would show over every design.
+    if args.hide:
+        hide = {n.strip() for n in args.hide}
+        for l in psd.descendants():
+            if l.name.strip() in hide:
+                l.visible = False
+
+    # is_visible, not visible: a Smart Object inside a hidden group is hidden.
+    sos = [l for l in psd.descendants() if l.kind == "smartobject" and l.is_visible() and l.opacity > 0]
+    # A background Smart Object filled with one flat color: the photograph's
+    # own shadows and light still fall on it, over plain paper.
+    solid_colors = {}
+    for spec in args.solid:
+        name, _, hexcode = spec.rpartition("=")
+        hexcode = hexcode.lstrip("#")
+        solid_colors[name.strip()] = np.array(
+            [int(hexcode[i : i + 2], 16) / 255 for i in (0, 2, 4)], np.float32
+        )
+    solids = {}
+    for l in psd.descendants():
+        if l.is_group() or not l.is_visible():
+            continue
+        color = solid_colors.get(l.name.strip())
+        if color is not None:
+            a = raster(l, viewport)[..., 3]
+            if a.max() < 0.02:
+                a = np.ones_like(a)
+            solids[l] = (color, a)
+    if solid_colors and not solids:
+        sys.exit(f"No visible layer named {', '.join(solid_colors)}")
+    keep = {n.strip() for n in args.keep} | set(solid_colors)
+    sos = [l for l in sos if l.name.strip() not in keep]
     if args.layer:
         sos = [l for l in sos if l.name == args.layer]
 
@@ -469,10 +504,12 @@ def main():
         print(f"  {roles[l]:5s} {l.name!r} bbox={l.bbox}")
 
     def fills(cover, spine, back):
-        return {
+        out = {
             l: ({"cover": cover, "spine": spine, "back": back}[roles[l]], alphas[l])
             for l in sos
         }
+        out.update(solids)
+        return out
 
     print("Rendering: everything black…")
     base = render(list(psd), viewport, fills(0.0, 0.0, 0.0))

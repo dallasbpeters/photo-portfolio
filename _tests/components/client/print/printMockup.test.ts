@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { mockupKindFor } from "../../../../components/client/print/printMockup";
+import {
+  closestTemplate,
+  mockupKindFor,
+} from "../../../../components/client/print/printMockup";
 import { trimRect } from "../../../../components/client/print/printPicture";
 
 describe("trimRect", () => {
@@ -63,5 +66,29 @@ describe("mockupKindFor", () => {
         { heightIn: 20, widthIn: 16 }
       )
     ).toBe("framed");
+  });
+});
+
+describe("closestTemplate", () => {
+  // The business-card photos: a 3.5 × 2 in stack and an 85 × 55 mm one.
+  const cards = [1.7986, 1.5446];
+
+  it("puts an 85 × 55 mm card on the 85 × 55 photo, either way up", () => {
+    expect(closestTemplate(cards, 850, 550)).toBe(1);
+    expect(closestTemplate(cards, 550, 850)).toBe(1);
+  });
+
+  it("puts a 3.5 × 2 in card on the 3.5 × 2 photo", () => {
+    expect(closestTemplate(cards, 1050, 600)).toBe(0);
+  });
+
+  it("puts US Letter on the Letter sheet and A4 on the A4 one", () => {
+    const sheets = [210 / 297, 8.5 / 11];
+    expect(closestTemplate(sheets, 2550, 3300)).toBe(1);
+    expect(closestTemplate(sheets, 2480, 3508)).toBe(0);
+  });
+
+  it("falls back to the first photo for a picture with no size", () => {
+    expect(closestTemplate(cards, 0, 0)).toBe(0);
   });
 });

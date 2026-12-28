@@ -44,13 +44,76 @@ export const mockupKindFor = (
   return long <= 8.5 ? "card" : "poster";
 };
 
-/** Which baked photograph shows each kind. */
-const TEMPLATES: Record<PrintMockupKind, string> = {
-  card: "/mockups/print-card",
-  cards: "/mockups/print-cards",
-  framed: "/mockups/print-poster",
-  letterhead: "/mockups/print-letterhead",
-  poster: "/mockups/print-poster",
+/**
+ * The baked photographs that can show each kind. Each holds the printed
+ * object at one shape (template.json's coverAspect); the one closest to the
+ * design's own shape is used, so an 85 × 55 mm card is not squeezed onto a
+ * 3.5 × 2 in stack with bands at its ends.
+ */
+const TEMPLATES: Record<PrintMockupKind, readonly string[]> = {
+  card: ["/mockups/print-card"],
+  cards: ["/mockups/print-cards", "/mockups/print-cards-eu"],
+  framed: ["/mockups/print-poster", "/mockups/print-poster-us"],
+  letterhead: ["/mockups/print-letterhead", "/mockups/print-letterhead-us"],
+  poster: ["/mockups/print-poster", "/mockups/print-poster-us"],
+};
+
+/** Long side over short side: the shape, whichever way it is turned. */
+const shapeOf = (aspect: number): number => (aspect >= 1 ? aspect : 1 / aspect);
+
+/**
+ * Of `candidates` (each a template's coverAspect), the index of the one
+ * nearest in shape to a picture `width` × `height`, turned either way.
+ */
+export const closestTemplate = (
+  candidates: readonly number[],
+  width: number,
+  height: number
+): number => {
+  if (!(width > 0 && height > 0)) {
+    return 0;
+  }
+  const own = Math.log(shapeOf(width / height));
+  let best = 0;
+  let bestGap = Number.POSITIVE_INFINITY;
+  candidates.forEach((aspect, i) => {
+    const gap = Math.abs(Math.log(shapeOf(aspect)) - own);
+    if (gap < bestGap) {
+      best = i;
+      bestGap = gap;
+    }
+  });
+  return best;
+};
+
+const manifests = new Map<string, Promise<number>>();
+
+/** A template's coverAspect, read once. */
+const coverAspectOf = (base: string): Promise<number> => {
+  const known = manifests.get(base);
+  if (known) {
+    return known;
+  }
+  const next = fetch(`${base}/template.json`).then(async (res) => {
+    if (!res.ok) {
+      throw new Error(`Mockup template missing: ${base}`);
+    }
+    const { coverAspect } = (await res.json()) as { coverAspect: number };
+    return coverAspect;
+  });
+  manifests.set(base, next);
+  next.catch(() => manifests.delete(base));
+  return next;
+};
+
+/** The size of a picture, read from the picture itself. */
+const sizeOf = async (
+  picture: Blob
+): Promise<{ height: number; width: number }> => {
+  const bitmap = await createImageBitmap(picture);
+  const size = { height: bitmap.height, width: bitmap.width };
+  bitmap.close();
+  return size;
 };
 
 /** Width of a mockup picture; the photograph sets the height (3:2). */
@@ -103,12 +166,14 @@ const draw = async (
   front: Blob,
   back: Blob | null
 ): Promise<Blob> => {
-  const base = TEMPLATES[kind];
-  const res = await fetch(`${base}/template.json`);
-  if (!res.ok) {
-    throw new Error(`Mockup template missing: ${base}`);
-  }
-  const { coverAspect } = (await res.json()) as { coverAspect: number };
+  const bases = TEMPLATES[kind];
+  const [aspects, size] = await Promise.all([
+    Promise.all(bases.map(coverAspectOf)),
+    sizeOf(front),
+  ]);
+  const pick = closestTemplate(aspects, size.width, size.height);
+  const base = bases[pick] ?? bases[0];
+  const coverAspect = aspects[pick] ?? aspects[0] ?? 1;
   const landscape = coverAspect >= 1;
   const cover = await uprightFor(front, landscape);
   // With no back of its own, the back shows the front again: two stacks of
