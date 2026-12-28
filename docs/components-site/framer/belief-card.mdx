@@ -61,7 +61,6 @@ export const ComponentCode = () => {
   };
   const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
   const downloadAll = () => {
-    // A zip with nothing compressed: each file, then the list of them.
     const bytes = (values) => {
       const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
       let at = 0;

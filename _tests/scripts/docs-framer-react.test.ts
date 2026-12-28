@@ -46,6 +46,9 @@ const tilt = {
   props: [],
 };
 
+const FILES_LINE = /^ {2}const files = .*$/m;
+const COMMENT = /^\s*\/\/|\/\*/m;
+
 describe("reactBlock", () => {
   it("says how to use the files, what they need and what is left out", () => {
     const block = reactBlock(card);
@@ -82,6 +85,15 @@ describe("withReact", () => {
     expect(next).toContain("Words by hand.");
     expect(next).toContain("More words.");
     expect(next).not.toContain("npm install");
+  });
+
+  it("has no comments of its own, which Mintlify would move and break the page", () => {
+    const page = withReact("Words by hand.\n", card);
+    const code = page
+      .slice(page.indexOf("export const ComponentCode"))
+      .replace(FILES_LINE, "");
+    expect(code).toContain("downloadAll");
+    expect(code).not.toMatch(COMMENT);
   });
 });
 
