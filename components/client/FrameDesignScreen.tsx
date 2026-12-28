@@ -4,7 +4,9 @@ import { toast } from "sonner";
 import { FixedBrand } from "../../boards/brand/ActiveBrand";
 import { rememberComponents } from "../../boards/components/store";
 import { CreativeEditor } from "../../boards/creative/CreativeEditor";
+import { isClientModel } from "../../boards/creative/generateModels";
 import { markDesigned } from "../../boards/geometry/frameLock";
+import { ModelsProvider } from "../../boards/ModelsContext";
 import { cardSideOf, deckFrames } from "../../boards/present/deckSlides";
 import { SvgEditorHost } from "../../boards/svgEditor/SvgEditorHost";
 import { holdLayers } from "../../config/frameMembership";
@@ -251,47 +253,49 @@ function Screen({
   }
   return (
     <FixedBrand kit={kit}>
-      <div className="component-screen" data-surface="board">
-        <CreativeEditor
-          actions={
-            <PrintSheet
-              beforePrint={() => {
-                if (timer.current) {
-                  clearTimeout(timer.current);
-                }
-                return save();
-              }}
-              boardId={boardId}
-              items={items}
-              kitId={kit.id}
-              sides={printSides}
-            />
-          }
-          boardId={board.id}
-          frameId={open}
-          items={items}
-          key={open}
-          onChange={(next) => {
-            // Any change makes it a designed frame, its layers held in it,
-            // the same as on the canvas (useFrameDesign.tsx).
-            const held = holdLayers(items, markDesigned(next, open), open);
-            setItems(held);
-            pending.current = held;
-            if (timer.current) {
-              clearTimeout(timer.current);
+      <ModelsProvider only={isClientModel}>
+        <div className="component-screen" data-surface="board">
+          <CreativeEditor
+            actions={
+              <PrintSheet
+                beforePrint={() => {
+                  if (timer.current) {
+                    clearTimeout(timer.current);
+                  }
+                  return save();
+                }}
+                boardId={boardId}
+                items={items}
+                kitId={kit.id}
+                sides={printSides}
+              />
             }
-            timer.current = setTimeout(() => void save(), SAVE_AFTER_MS);
-          }}
-          onClose={() => void close()}
-          ownsItems
-          sides={
-            <CardSideSwitch current={open} onPick={setPicked} sides={sides} />
-          }
-        />
-      </div>
-      {/* The SVG editor opens over this screen, as it does over the canvas;
+            boardId={board.id}
+            frameId={open}
+            items={items}
+            key={open}
+            onChange={(next) => {
+              // Any change makes it a designed frame, its layers held in it,
+              // the same as on the canvas (useFrameDesign.tsx).
+              const held = holdLayers(items, markDesigned(next, open), open);
+              setItems(held);
+              pending.current = held;
+              if (timer.current) {
+                clearTimeout(timer.current);
+              }
+              timer.current = setTimeout(() => void save(), SAVE_AFTER_MS);
+            }}
+            onClose={() => void close()}
+            ownsItems
+            sides={
+              <CardSideSwitch current={open} onPick={setPicked} sides={sides} />
+            }
+          />
+        </div>
+        {/* The SVG editor opens over this screen, as it does over the canvas;
           the saved drawing lands on the layer through onChange above. */}
-      <SvgEditorHost items={items} />
+        <SvgEditorHost items={items} />
+      </ModelsProvider>
     </FixedBrand>
   );
 }

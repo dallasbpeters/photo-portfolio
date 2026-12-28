@@ -88,7 +88,14 @@ async function fetchWithRetries(
  * model in the app appeared to have vanished, with nothing on screen saying a
  * request had failed, and the only cure was a reload nobody knew to perform.
  */
-export function ModelsProvider({ children }: { children: ReactNode }) {
+export function ModelsProvider({
+  children,
+  only,
+}: {
+  children: ReactNode;
+  /** Keeps only the models this screen may offer (the client area's). */
+  only?: (model: AiModel) => boolean;
+}) {
   const [state, setState] = useState<{
     failed: boolean;
     loading: boolean;
@@ -155,7 +162,7 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
       value={{
         failed: state.failed,
         loading: state.loading,
-        models: state.models,
+        models: only ? state.models.filter(only) : state.models,
         reload,
       }}
     >
