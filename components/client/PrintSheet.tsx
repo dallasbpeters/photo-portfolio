@@ -4,14 +4,10 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import { downloadBlob, renderCreative } from "../../boards/creative/exportPng";
 import { printDesignOf } from "../../boards/creative/printDesign";
-import { framePrintPdf, printLabelOf } from "../../boards/creative/printFile";
 import { withTextGhosts } from "../../boards/creative/textGhosts";
 import type { PrintFile, PrintProduct } from "../../config/printers";
 import { printerLabel } from "../../config/printers";
-import {
-  printOrdersApi,
-  publishPrintFile,
-} from "../../services/printOrdersApi";
+import { printOrdersApi } from "../../services/printOrdersApi";
 import type { BoardItem } from "../../types";
 import { layersFor } from "../brandGuide/guidePages";
 import { Button } from "../ui/button";
@@ -19,6 +15,7 @@ import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { PrintOrderPanel } from "./print/PrintOrderPanel";
 import { PrintPicture, useFromPrice } from "./print/PrintViews";
 import { mockupKindFor } from "./print/printMockup";
+import { type MadeFile, refreshPrintFile } from "./print/refreshPrintFiles";
 import { usePictureMockup } from "./print/usePrintMockup";
 import "./PrintSheet.css";
 
@@ -161,32 +158,12 @@ export function PrintSheet({
    * Each side's file made again where the design changed since it was
    * made. The upload replaces the file online; the Mac gets it next sync.
    */
-  const freshFiles = async (): Promise<
-    { blob: Blob | null; file: PrintFile }[]
-  > => {
+  const freshFiles = async (): Promise<MadeFile[]> => {
     await beforePrint();
-    const out: { blob: Blob | null; file: PrintFile }[] = [];
+    const out: MadeFile[] = [];
     for (const { file, side } of mine) {
       // biome-ignore lint/performance/noAwaitInLoops: one print at a time; the print server takes one job at once.
-      const design = await printDesignOf(side, items);
-      if (file.design === design) {
-        out.push({ blob: null, file });
-        continue;
-      }
-      const { blob, spec } = await framePrintPdf(side, items, {
-        cut: true,
-        label: printLabelOf(file.name, side),
-      });
-      await publishPrintFile(kitId, {
-        bleedIn: spec.bleedIn,
-        blob,
-        design,
-        heightIn: spec.heightIn,
-        name: file.name,
-        source: file.source,
-        widthIn: spec.widthIn,
-      });
-      out.push({ blob, file });
+      out.push(await refreshPrintFile(kitId, file, side, items));
     }
     await files.mutate();
     return out;

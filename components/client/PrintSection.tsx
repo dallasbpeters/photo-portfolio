@@ -21,6 +21,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { OptionSelect } from "../ui/option-select";
+import { useClientWorkspace } from "./area/ClientWorkspace";
 import { GelatoPicker } from "./GelatoPicker";
 import { PrintPicture, ProductGallery, ProductPage } from "./print/PrintViews";
 import { errorOf, priceOf, sizeOf } from "./print/printWords";
@@ -42,6 +43,7 @@ export function PrintSection({
   deliverablesHref: string;
   kitId: string;
 }) {
+  const { kit } = useClientWorkspace();
   const me = useSWR("print-me", () => sharingApi.me());
   const files = useSWR(["print-files", kitId], () =>
     printOrdersApi.files(kitId)
@@ -92,7 +94,13 @@ export function PrintSection({
         ) : null}
       </nav>
       {chosen ? (
-        <ProductPage files={files.data ?? []} kitId={kitId} product={chosen} />
+        <ProductPage
+          files={files.data ?? []}
+          kit={kit}
+          kitId={kitId}
+          onFilesChange={() => files.mutate()}
+          product={chosen}
+        />
       ) : null}
       {setup ? (
         <PrintSetup

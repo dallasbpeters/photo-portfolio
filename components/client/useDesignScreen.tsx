@@ -22,7 +22,9 @@ export interface DesignTarget {
  */
 export const useDesignScreen = (
   kit: BrandKit | undefined,
-  onSaved?: (target: DesignTarget) => void
+  onSaved?: (target: DesignTarget) => void,
+  /** After the screen closes, its last save landed. */
+  onClosed?: (target: DesignTarget) => void
 ): { open: (target: DesignTarget) => void; screen: ReactNode } => {
   const [target, setTarget] = useState<DesignTarget | null>(null);
   const { mutate } = useSWRConfig();
@@ -41,7 +43,10 @@ export const useDesignScreen = (
           frameId={target.frameId}
           kind={target.kind}
           kit={kit}
-          onClose={() => setTarget(null)}
+          onClose={() => {
+            setTarget(null);
+            onClosed?.(target);
+          }}
           onSaved={() => saved(target)}
         />
       </Suspense>
