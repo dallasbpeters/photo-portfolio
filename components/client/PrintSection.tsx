@@ -73,6 +73,8 @@ export function PrintSection({
 
   // A card side on the canvas with no print file yet is made here, once,
   // so every set prints both sides and its mockup shows its own back.
+  // Whoever opens Print: the studio, or a client who may edit the card
+  // (the server says; a client who may not is left quietly as before).
   const makeCardFiles = useCardPrintFiles(kitId);
   const tried = useRef<string>("");
   const missing = files.data
@@ -80,12 +82,12 @@ export function PrintSection({
     : [];
   const missingKey = missing.map((one) => one.source).join(",");
   useEffect(() => {
-    if (!(studio && missingKey) || tried.current === missingKey) {
+    if (!(me.data && missingKey) || tried.current === missingKey) {
       return;
     }
     tried.current = missingKey;
-    void makeCardFiles(missing);
-  }, [studio, missingKey, makeCardFiles, missing]);
+    void makeCardFiles(missing, !studio);
+  }, [me.data, studio, missingKey, makeCardFiles, missing]);
 
   // Back from Stripe: say what happened, once, and drop it from the address.
   useEffect(() => {

@@ -35,6 +35,11 @@ export const useCardPrintFiles = (kitId: string) => {
         }
         return made;
       } catch (e) {
+        if (quiet) {
+          // Not this viewer's to make (a client who may not edit it).
+          console.warn("Card print files not made", e);
+          return 0;
+        }
         toast.error(
           e instanceof Error ? e.message : "Could not make the print files",
           { id: wait }
