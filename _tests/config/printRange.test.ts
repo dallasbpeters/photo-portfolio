@@ -46,9 +46,42 @@ describe("designName", () => {
 });
 
 describe("rangeProducts", () => {
+  it("prints each card with the back it was paired with", () => {
+    const sky = file("Business Card 3 Back-Print.pdf", 3.35, 2.17);
+    const a = file("Business card-Print.pdf", 3.35, 2.17);
+    const b = file("Business card-Print.pdf", 3.35, 2.17);
+    const c = file("Business card-Print.pdf", 3.35, 2.17);
+    const gone = `${BOARD}:no-print-file-yet`;
+    const pairs = new Map([
+      [a.source, sky.source],
+      [b.source, c.source],
+      [`${BOARD}:other`, gone],
+    ]);
+    const cards = rangeProducts([sky, a, b, c], pairs);
+    const backOf = (front: PrintFile) =>
+      cards
+        .find((p) => p.assets[0]?.fileId === front.id)
+        ?.assets.find((x) => x.printArea === "back")?.fileId;
+    expect(cards).toHaveLength(2);
+    expect(backOf(a)).toBe(sky.id);
+    expect(backOf(b)).toBe(c.id);
+  });
+
+  it("prints a paired front one-sided while its back has no file", () => {
+    const sky = file("Business Card 3 Back-Print.pdf", 3.35, 2.17);
+    const a = file("Business card-Print.pdf", 3.35, 2.17);
+    const pairs = new Map([[a.source, `${BOARD}:no-file`]]);
+    const [card] = rangeProducts([sky, a], pairs);
+    expect(card.assets).toEqual([{ fileId: a.id, printArea: "default" }]);
+  });
+
   it("shows a DL envelope with its back, and no printer code", () => {
-    const front = file("Envelope-Print.pdf", 8.66, 4.33);
-    const back = file("Envelope-Print.pdf", 8.66, 4.33);
+    const front = file("Envelope-Print.pdf", 8.66, 4.33, {
+      source: `${BOARD}:envelope-a`,
+    });
+    const back = file("Envelope-Print.pdf", 8.66, 4.33, {
+      source: `${BOARD}:envelope-b`,
+    });
     const products = rangeProducts([front, back]);
     expect(products).toHaveLength(1);
     const [envelope] = products;

@@ -429,18 +429,43 @@ export const RANGE_ID = /^range-[a-z0-9-]+~[0-9a-f-]{36}$/i;
  * The range products a kit can order now: one per design (one print file
  * per board frame) that fits an item.
  */
-export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
+export const rangeProducts = (
+  files: readonly PrintFile[],
+  /** Card sets paired in the client area: front source → back source. */
+  pairs: ReadonlyMap<string, string> = new Map()
+): PrintProduct[] => {
+  const bySource = new Map(files.map((f) => [f.source, f]));
+  // A paired back is never a tile of its own, whatever it is named.
+  const pairedBacks = new Set(pairs.values());
   const candidates = files.flatMap((file) => {
-    const item = BACK.test(designName(file)) ? null : rangeItemFor(file);
+    const item =
+      BACK.test(designName(file)) || pairedBacks.has(file.source)
+        ? null
+        : rangeItemFor(file);
     return item ? [{ file, item }] : [];
   });
+  // The back a front was paired with wins. A paired front whose back has no
+  // print file yet prints one side: never another set's back.
+  const backOf = (file: PrintFile): PrintFile | null => {
+    const paired = pairs.get(file.source);
+    if (paired !== undefined) {
+      return bySource.get(paired) ?? null;
+    }
+    return (
+      backFor(
+        file,
+        files.filter((f) => !pairedBacks.has(f.source))
+      ) ?? null
+    );
+  };
   // Business card and envelope twins are one piece: the back is not a tile. (Two flyers
   // with one name are more often two versions than two sides.)
   const twins = twinsOf(
     candidates.filter(
       ({ file, item }) =>
         ((item.two && item.mockup === "cards") || item.mockup === "envelope") &&
-        !backFor(file, files)
+        !pairs.has(file.source) &&
+        !backOf(file)
     )
   );
   const twinBacks = new Set([...twins.values()].map((f) => f.id));
@@ -472,9 +497,7 @@ export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
   return found
     .map(({ file, item }, i) => {
       const back =
-        file.pages > 1
-          ? null
-          : (backFor(file, files) ?? twins.get(file.id) ?? null);
+        file.pages > 1 ? null : (backOf(file) ?? twins.get(file.id) ?? null);
       const both = file.pages > 1 || back !== null;
       const code = (both ? item.two : item.one) ?? item.two ?? item.one ?? "";
       const w = file.widthIn ?? 0;

@@ -12,6 +12,7 @@ import { notify } from "./notify.js";
 import {
   copiesOf,
   countryOf,
+  listCardPairs,
   listFiles,
   ok,
   refuse,
@@ -61,9 +62,10 @@ export const productRow = async (
 ): Promise<ProductRow | null> => {
   if (typeof id === "string" && RANGE_ID.test(id)) {
     // A built-in range product: made again from the kit's own print files.
-    const found = rangeProducts(await listFiles(sql, kitId)).find(
-      (p) => p.id === id
-    );
+    const found = rangeProducts(
+      await listFiles(sql, kitId),
+      await listCardPairs(sql, kitId)
+    ).find((p) => p.id === id);
     return found
       ? {
           assets: found.assets,

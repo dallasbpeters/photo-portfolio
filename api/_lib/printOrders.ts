@@ -21,6 +21,7 @@ import {
   attributesOf,
   copiesOf,
   countryOf,
+  listCardPairs,
   listFiles,
   ok,
   refuse,
@@ -164,9 +165,10 @@ const listProducts = async (
   );
   // The built-in range (config/printRange.ts): each designed print, no setup.
   const files = await listFiles(sql, kitId);
+  const pairs = await listCardPairs(sql, kitId);
   // Each with the address its mockup is kept at (printMockupRender.ts), so
   // the page shows it at once; one not drawn yet is drawn when asked.
-  return [...rangeProducts(files), ...own].map((product) => {
+  return [...rangeProducts(files, pairs), ...own].map((product) => {
     const plan = mockupPlanOf(kitId, product, files);
     return plan ? { ...product, mockupUrl: plan.url } : product;
   });
