@@ -110,8 +110,20 @@
   min-height: 0;
   padding: calc(var(--spacing) * 3);
   overflow-y: auto;
+  font-size: var(--text-xs);
   border-right: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+
+/*
+ * One type size for the rail's controls: menus, text boxes and fields take
+ * the rail's size, so no page or kit style can make one of them bigger than
+ * the labels beside it.
+ */
+.creative__rail [data-slot="select-trigger"],
+.creative__rail input,
+.creative__rail textarea {
+  font-size: var(--text-xs);
 }
 
 /* Every section keeps its height; the rail scrolls instead. */
@@ -121,14 +133,14 @@
 
 .creative__label {
   margin-top: calc(var(--spacing) * 2);
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   opacity: 0.55;
 }
 
 .creative__hint {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
   opacity: 0.55;
 }
@@ -144,7 +156,7 @@
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
   padding: calc(var(--spacing) * 2);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   text-align: left;
   background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
@@ -160,7 +172,7 @@
   display: flex;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .creative__layers {
@@ -177,7 +189,7 @@
   align-items: center;
   width: 100%;
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   text-align: left;
   border-radius: var(--radius-control);
@@ -226,7 +238,7 @@
   width: max-content;
   max-width: calc(100% - var(--spacing) * 6);
   padding: calc(var(--spacing) * 1.5);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   white-space: nowrap;
   background: var(--color-board-panel);
   border: var(--border-hairline) solid
@@ -283,7 +295,7 @@
 .creative__input {
   height: calc(var(--spacing) * 7);
   padding-inline: calc(var(--spacing) * 1.5);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
   border: var(--border-hairline) solid
@@ -316,7 +328,7 @@
   min-width: calc(var(--spacing) * 7);
   height: calc(var(--spacing) * 7);
   padding-inline: var(--spacing);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: inherit;
   border-radius: var(--radius-control);
 
@@ -612,12 +624,12 @@
   border-radius: var(--radius-inner);
 
   & strong {
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     font-weight: 500;
   }
 
   & span {
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
   }
 }
@@ -641,7 +653,7 @@ button.creative-export__item:hover:not(:disabled) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing) calc(var(--spacing) * 3);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 
   & label {
     display: flex;
@@ -655,7 +667,7 @@ button.creative-export__item:hover:not(:disabled) {
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 3);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 
   & button {
     padding: 0;
@@ -678,7 +690,7 @@ button.creative-export__item:hover:not(:disabled) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: calc(var(--spacing) * 2);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 
   & .creative-export__option {
     display: grid;
@@ -727,7 +739,7 @@ button.creative-export__item:hover:not(:disabled) {
 
   & button {
     padding: calc(var(--spacing) * 1.25);
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
     border-radius: var(--radius-inner);
   }
@@ -741,12 +753,12 @@ button.creative-export__item:hover:not(:disabled) {
 .creative-generate__model {
   display: grid;
   gap: calc(var(--spacing) * 0.75);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
 }
 
 .creative-generate__prompt {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
 
   & summary {
@@ -764,7 +776,7 @@ button.creative-export__item:hover:not(:disabled) {
   display: flex;
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .creative-generate__made {
@@ -950,7 +962,7 @@ button.creative-export__item:hover:not(:disabled) {
 
 .creative-fit__option {
   padding: 2px calc(var(--spacing) * 2);
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   color: inherit;
   border-radius: var(--radius-inner);
 
@@ -995,7 +1007,7 @@ button.creative-export__item:hover:not(:disabled) {
   gap: 2px;
   align-items: center;
   padding: 2px;
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   background: var(--color-board-panel);
   border: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 12%, transparent);
