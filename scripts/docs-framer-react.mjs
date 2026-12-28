@@ -9,6 +9,11 @@
  * The code widget on a Framer page: a component's files with Copy, Download,
  * Download all (one zip) and View code. It goes into the page's own MDX,
  * since Mintlify pages can't share a component that takes this much code.
+ *
+ * Write no comments in it. Mintlify rewrites a page when it deploys, and moves
+ * a comment out to the line above the export. That makes the code plain text,
+ * and the whole page shows "A parsing error occured". "Download all" makes a
+ * zip with nothing compressed: each file, then the list of them.
  */
 const WIDGET = String.raw`export const ComponentCode = () => {
   const files = __FILES__;
@@ -33,7 +38,6 @@ const WIDGET = String.raw`export const ComponentCode = () => {
   };
   const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
   const downloadAll = () => {
-    // A zip with nothing compressed: each file, then the list of them.
     const bytes = (values) => {
       const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
       let at = 0;
