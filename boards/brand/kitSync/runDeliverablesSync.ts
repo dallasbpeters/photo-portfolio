@@ -378,7 +378,8 @@ const exportOne = async (
   board: Board,
   localByName: Map<string, KitSyncFile>,
   record: DeliverableRecord,
-  online: ReadonlyMap<string, PrintFile>
+  /** The site's print files by source; null when they couldn't be read. */
+  online: ReadonlyMap<string, PrintFile> | null
 ): Promise<{ failed?: string; line?: string }> => {
   const { parts } = sync;
   if (!parts) {
@@ -392,12 +393,16 @@ const exportOne = async (
     const same = Object.entries(record.exports).find(
       ([, entry]) => entry.source === exportSource && entry.design === design
     );
-    const owed = isPrintable(item, source.label) && !same?.[1].printed;
+    // Owed: never printed, or printed once and its file is gone from the
+    // site since (deleted there). Only said when the site's list was read.
+    const gone = online !== null && !online.has(exportSource);
+    const owed =
+      isPrintable(item, source.label) && (!same?.[1].printed || gone);
     if (same && localByName.get(same[0])?.sha === same[1].sha && !owed) {
       return {};
     }
     const copy = isPrintable(item, source.label)
-      ? await onlineCopy(online, exportSource, design)
+      ? await onlineCopy(online ?? new Map(), exportSource, design)
       : null;
     const { blob, extension, print } = copy
       ? { blob: copy, extension: "pdf", print: undefined }
@@ -434,7 +439,7 @@ const exportOne = async (
     const onDisk = localByName.get(name)?.sha;
     if (previous?.sha === nextSha && onDisk === previous.sha) {
       if (record.exports[name] === previous) {
-        const printed = previous.printed || (await keep());
+        const printed = (previous.printed && !gone) || (await keep());
         record.exports[name] = { ...previous, design, printed };
       }
       return {};
@@ -548,10 +553,12 @@ const exportDeliverables = async (
     brandKitsApi.get(kit.id),
     brandSharingApi.load(kit.id),
     clientBrandsApi.stationery(kit.id),
-    // Not reachable: every print file is made here, as before.
-    printOrdersApi.files(kit.id).catch(() => []),
+    // Not reachable: null, and nothing is printed again for being missing.
+    printOrdersApi.files(kit.id).catch(() => null),
   ]);
-  const online = new Map(files.map((file) => [file.source, file]));
+  const online = files
+    ? new Map(files.map((file) => [file.source, file]))
+    : null;
   const importedBoards = new Set(
     Object.values(record.imports).map(({ boardId }) => boardId)
   );

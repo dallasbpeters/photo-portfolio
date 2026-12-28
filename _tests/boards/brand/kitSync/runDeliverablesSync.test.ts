@@ -65,11 +65,21 @@ vi.mock("../../../../boards/creative/exportPrint", () => ({
 }));
 vi.mock("../../../../services/printOrdersApi", () => ({
   printOrdersApi: { files: () => Promise.resolve(state.online) },
-  publishPrintFile: (_kitId: string, file: { name: string }) => {
+  publishPrintFile: (
+    _kitId: string,
+    file: { design?: string; name: string; source: string }
+  ) => {
     if (state.publishFails) {
       return Promise.reject(new Error("offline"));
     }
     state.published.push(file.name);
+    // The site now lists it, as the real one does.
+    state.online = [
+      ...state.online.filter(
+        (one: { source: string }) => one.source !== file.source
+      ),
+      { design: `kept:${file.name}`, source: file.source, url: "" },
+    ];
     return Promise.resolve();
   },
 }));
@@ -202,6 +212,20 @@ it("keeps the print file on a later pass when it could not the first time", asyn
   expect(state.published).toEqual(["Business card-Front.pdf"]);
   await runDeliverablesSync(sync, kit);
   expect(state.published).toHaveLength(1);
+});
+
+it("prints a card again when its print file was deleted on the site", async () => {
+  state.deliverables = [
+    { boardId: "cards", itemId: "f1", label: "Business card" },
+  ];
+  const sync = livingFolder();
+  await runDeliverablesSync(sync, kit);
+  expect(state.published).toHaveLength(1);
+  state.online = [];
+  await runDeliverablesSync(sync, kit);
+  expect(state.published).toHaveLength(2);
+  await runDeliverablesSync(sync, kit);
+  expect(state.published).toHaveLength(2);
 });
 
 it("prints a card again when it was printed before the printer was fixed", async () => {
