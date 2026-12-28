@@ -199,11 +199,25 @@ const coverOf = async (
   const height = Math.round(COVER_SIZE / coverAspect);
   const own = w0 / h0;
   const near = Math.abs(own - coverAspect) / coverAspect <= STRETCH_TOLERANCE;
-  const [r, g, b] = hexToRgb(PAPER);
+  if (near) {
+    return pixelsOf(upright.resize(width, height, { fit: "fill" }));
+  }
+  // Too far from the card's shape to stretch: shown whole, and the bands
+  // beside it carry on the design's own edge, so a card with a dark top
+  // reads as a dark top rather than a strip of grey paper.
+  const inside = await upright
+    .resize(width, height, { fit: "inside" })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  const padX = width - inside.info.width;
+  const padY = height - inside.info.height;
   return pixelsOf(
-    upright.resize(width, height, {
-      background: { alpha: 1, b, g, r },
-      fit: near ? "fill" : "contain",
+    sharp(inside.data).extend({
+      bottom: padY - Math.floor(padY / 2),
+      extendWith: "copy",
+      left: Math.floor(padX / 2),
+      right: padX - Math.floor(padX / 2),
+      top: Math.floor(padY / 2),
     })
   );
 };

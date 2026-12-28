@@ -17,7 +17,7 @@ export type PrintMockupKind =
   | "poster";
 
 /** Raise to draw every mockup again (a template or the drawing changed). */
-export const MOCKUP_VERSION = 1;
+export const MOCKUP_VERSION = 2;
 
 /** Width of a finished mockup, in pixels; the photograph sets the height. */
 export const MOCKUP_WIDTH = 1200;
@@ -29,7 +29,7 @@ export const MOCKUP_WIDTH = 1200;
  */
 export const MOCKUP_TEMPLATES: Record<PrintMockupKind, readonly string[]> = {
   card: ["print-card"],
-  cards: ["print-cards", "print-cards-eu"],
+  cards: ["print-cards", "print-cards-eu", "print-cards-tall"],
   framed: ["print-poster", "print-poster-us"],
   letterhead: ["print-letterhead", "print-letterhead-us"],
   poster: ["print-poster", "print-poster-us"],
@@ -70,7 +70,9 @@ const shapeOf = (aspect: number): number => (aspect >= 1 ? aspect : 1 / aspect);
 
 /**
  * Of `candidates` (each a template's coverAspect), the index of the one
- * nearest in shape to a picture `width` × `height`, turned either way.
+ * nearest in shape to a picture `width` × `height`. A photo that holds the
+ * design the same way up wins (a tall card on the tall cards); only when
+ * there is none is a design turned a quarter to fit.
  */
 export const closestTemplate = (
   candidates: readonly number[],
@@ -80,10 +82,15 @@ export const closestTemplate = (
   if (!(width > 0 && height > 0)) {
     return 0;
   }
+  const tall = height > width;
+  const sameWay = candidates.some((aspect) => aspect < 1 === tall);
   const own = Math.log(shapeOf(width / height));
   let best = 0;
   let bestGap = Number.POSITIVE_INFINITY;
   candidates.forEach((aspect, i) => {
+    if (sameWay && aspect < 1 !== tall) {
+      return;
+    }
     const gap = Math.abs(Math.log(shapeOf(aspect)) - own);
     if (gap < bestGap) {
       best = i;

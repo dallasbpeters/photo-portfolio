@@ -1,0 +1,16 @@
+{
+  "id": "print-cards-tall",
+  "label": "Business cards, tall",
+  "width": 2250,
+  "height": 1500,
+  "back": true,
+  "coverAspect": 0.5715902659875495,
+  "crop": {
+    "x": 161,
+    "y": 140,
+    "width": 1929,
+    "height": 1286
+  },
+  "spine": false,
+  "source": "print-cards-tall.psd"
+}

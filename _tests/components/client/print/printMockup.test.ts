@@ -88,6 +88,12 @@ describe("closestTemplate", () => {
     expect(closestTemplate(sheets, 2480, 3508)).toBe(0);
   });
 
+  it("puts a tall card on the tall photo, when there is one", () => {
+    const withTall = [...cards, 0.5716];
+    expect(closestTemplate(withTall, 550, 850)).toBe(2);
+    expect(closestTemplate(withTall, 850, 550)).toBe(1);
+  });
+
   it("falls back to the first photo for a picture with no size", () => {
     expect(closestTemplate(cards, 0, 0)).toBe(0);
   });
