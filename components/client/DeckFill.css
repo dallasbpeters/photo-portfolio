@@ -71,7 +71,8 @@
 .deck-fill__canvas {
   position: relative;
   grid-row: 2;
-  width: min(100%, calc(60vh * (var(--deck-ratio))));
+  /* Room around it on every side, as on a design tool's stage. */
+  width: min(80%, calc(56vh * (var(--deck-ratio))));
   aspect-ratio: var(--deck-ratio);
 }
 
@@ -247,6 +248,10 @@
 
   .deck-fill__stage {
     padding: calc(var(--spacing) * 4);
+  }
+
+  .deck-fill__canvas {
+    width: 100%;
   }
 }
 
