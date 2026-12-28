@@ -98,8 +98,18 @@ export const frameToOpen = (
  */
 export const cardSidesOf = (
   items: BoardItem[],
-  open: string | null
+  open: string | null,
+  pair?: readonly (string | null | undefined)[]
 ): BoardItem[] => {
+  // A front paired with its back in the client area (pairedDeckId): those
+  // two frames, whatever the canvas marks.
+  const paired = (pair ?? []).flatMap((id) => {
+    const frame = items.find((i) => i.id === id && i.kind === "frame");
+    return frame ? [frame] : [];
+  });
+  if (paired.length === 2 && paired.some((side) => side.id === open)) {
+    return paired;
+  }
   const sides = deckFrames(items);
   return sides.length === 2 &&
     sides.some((side) => cardSideOf(side) !== null) &&
@@ -138,6 +148,8 @@ function CardSideSwitch({
 }
 
 interface FrameDesignScreenProps {
+  /** The back paired with this front (a business card set), on the same board. */
+  backFrameId?: string | null;
   boardId: string;
   frameId?: string | null;
   /** The kind of design: a missing frame is never swapped for another kind. */
@@ -150,6 +162,7 @@ interface FrameDesignScreenProps {
 }
 
 function Screen({
+  backFrameId,
   boardId,
   frameId,
   kind,
@@ -227,17 +240,21 @@ function Screen({
   }, [failed, onClose]);
 
   const open = frameToOpen(items, picked ?? frameId, kind);
-  const sides = cardSidesOf(items, open);
+  const pair = useMemo(
+    () => (backFrameId ? [frameId, backFrameId] : undefined),
+    [frameId, backFrameId]
+  );
+  const sides = cardSidesOf(items, open, pair);
   // A card prints both sides; any other design, its one frame. Kept while
   // the design is unchanged, so the print sheet draws its mockup once.
   const printSides = useMemo(() => {
-    const both = cardSidesOf(items, open);
+    const both = cardSidesOf(items, open, pair);
     if (both.length) {
       return both;
     }
     const one = items.find((item) => item.id === open);
     return one ? [one] : [];
-  }, [items, open]);
+  }, [items, open, pair]);
   // The design's frame was deleted from its canvas, and no other frame
   // there is its shape: said, never swapped for another design.
   const lost = Boolean(board) && !open;

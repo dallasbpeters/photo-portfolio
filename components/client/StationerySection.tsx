@@ -42,6 +42,20 @@ import { useDesignScreen } from "./useDesignScreen";
 import { useSidePictures } from "./useSidePictures";
 import "./Stationery.css";
 
+/**
+ * The back paired with a card's front, when it is a frame on the same
+ * board: the design screen then switches between the two sides.
+ */
+export const backFrameOf = (
+  deck: ClientDeck,
+  decks: readonly ClientDeck[]
+): string | null => {
+  const back = deck.pairedDeckId
+    ? decks.find((candidate) => candidate.id === deck.pairedDeckId)
+    : undefined;
+  return back?.frameId && back.boardId === deck.boardId ? back.frameId : null;
+};
+
 /** A client's own copy of a design: its look, for their words. */
 const copyOf = ({ id, kind, name, sides }: Stationery): Draft => ({
   design: false,
@@ -328,6 +342,7 @@ export function StationerySection({
               ? (deck) =>
                   deck.boardId &&
                   design.open({
+                    backFrameId: backFrameOf(deck, decks),
                     boardId: deck.boardId,
                     frameId: deck.frameId,
                     kind:
