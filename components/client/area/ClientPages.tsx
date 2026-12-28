@@ -319,6 +319,7 @@ export function DeliverableKindPage({ kind }: { kind: string }) {
             ) : null}
             {kind === "print" ? (
               <PrintSection
+                decks={brand.decks}
                 deliverablesHref={clientHref({
                   brand: brand.id,
                   section: "deliverables",

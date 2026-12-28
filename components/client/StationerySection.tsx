@@ -28,6 +28,8 @@ import { DeckFill } from "./DeckFill";
 import { DeliverableComments } from "./DeliverableComments";
 import { MadeTiles } from "./MadeSection";
 import { makeCanvasDesign, makePdfDesign } from "./makeCanvasDesign";
+import { cardSourcesOf, pairSources } from "./print/cardPrintFiles";
+import { useCardPrintFiles } from "./print/useCardPrintFiles";
 import { renameDeliverable } from "./renameDeliverable";
 import { type Draft, StationeryEditor } from "./StationeryEditor";
 import {
@@ -88,6 +90,7 @@ export function StationerySection({
   const picker = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
 
+  const makeCardFiles = useCardPrintFiles(kit.id);
   const pairCard = async (frontId: string, backId: string | null) => {
     try {
       await brandSharingApi.pairCard(kit.id, frontId, backId);
@@ -95,13 +98,28 @@ export function StationerySection({
       toast.success(backId ? "Card back paired" : "Card back removed");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not pair the cards");
+      return;
     }
+    // Both sides need a print file before the set prints and its mockup
+    // shows the right back.
+    await makeCardFiles(pairSources(decks, frontId, backId));
   };
 
   // The studio edits a design here, in the frame editor (FrameDesignScreen).
-  const design = useDesignScreen(kit, () => {
-    void mutateCache(["client-home", kit.id]);
-  });
+  // On close, every card whose design changed gets its print file again.
+  const design = useDesignScreen(
+    kit,
+    () => {
+      void mutateCache(["client-home", kit.id]);
+    },
+    async (target) => {
+      const opened = [target.frameId, target.backFrameId];
+      await makeCardFiles(
+        cardSourcesOf(decks).filter((one) => opened.includes(one.frameId)),
+        true
+      );
+    }
+  );
 
   // The studio designs a new one on the canvas: every part a layer to move,
   // size, border and pad. It starts from the brand's own layout.

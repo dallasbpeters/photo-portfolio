@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import type { FormEvent } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import type { ClientDeck } from "../../config/clientBrand";
 import {
   PRINTERS,
   type PrinterProduct,
@@ -24,9 +25,11 @@ import { Label } from "../ui/label";
 import { OptionSelect } from "../ui/option-select";
 import { useClientWorkspace } from "./area/ClientWorkspace";
 import { GelatoPicker } from "./GelatoPicker";
+import { cardSourcesOf, missingCardSources } from "./print/cardPrintFiles";
 import { PrintTabs, printTabOf } from "./print/PrintTabs";
 import { PrintPicture, ProductGallery, ProductPage } from "./print/PrintViews";
 import { errorOf, priceOf, sizeOf } from "./print/printWords";
+import { useCardPrintFiles } from "./print/useCardPrintFiles";
 import { useFilePicture } from "./print/usePrintMockup";
 import "./PrintSection.css";
 
@@ -44,9 +47,12 @@ const ON_THE_WAY = new Set(["InProgress", "OnHold", "Placing"]);
 const RANGE_ID = "range-";
 
 export function PrintSection({
+  decks = [],
   deliverablesHref,
   kitId,
 }: {
+  /** The brand's canvas designs: each card side gets a print file. */
+  decks?: readonly ClientDeck[];
   deliverablesHref: string;
   kitId: string;
 }) {
@@ -64,6 +70,22 @@ export function PrintSection({
   const [params] = useSearchParams();
   const studio = me.data?.role === "admin";
   const refreshOrders = orders.mutate;
+
+  // A card side on the canvas with no print file yet is made here, once,
+  // so every set prints both sides and its mockup shows its own back.
+  const makeCardFiles = useCardPrintFiles(kitId);
+  const tried = useRef<string>("");
+  const missing = files.data
+    ? missingCardSources(cardSourcesOf(decks), files.data)
+    : [];
+  const missingKey = missing.map((one) => one.source).join(",");
+  useEffect(() => {
+    if (!(studio && missingKey) || tried.current === missingKey) {
+      return;
+    }
+    tried.current = missingKey;
+    void makeCardFiles(missing);
+  }, [studio, missingKey, makeCardFiles, missing]);
 
   // Back from Stripe: say what happened, once, and drop it from the address.
   useEffect(() => {

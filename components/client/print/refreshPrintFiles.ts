@@ -29,13 +29,21 @@ export interface MadeFile {
   file: PrintFile;
 }
 
-/** One file, made again from `items` when its design changed. */
-export const refreshPrintFile = async (
+/** A print file to make for a design that has none yet. */
+export type NewPrintFile = Pick<PrintFile, "name" | "source"> & {
+  design?: undefined;
+};
+
+/**
+ * One file, made again from `items` when its design changed, or made for
+ * the first time when the design has none (`NewPrintFile`).
+ */
+export const refreshPrintFile = async <F extends PrintFile | NewPrintFile>(
   kitId: string,
-  file: PrintFile,
+  file: F,
   frame: BoardItem,
   items: readonly BoardItem[]
-): Promise<MadeFile> => {
+): Promise<{ blob: Blob | null; file: F }> => {
   const design = await printDesignOf(frame, [...items]);
   if (file.design === design) {
     return { blob: null, file };

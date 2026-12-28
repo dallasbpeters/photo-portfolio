@@ -277,9 +277,18 @@ const useEditDesign = (
     }
   );
   const from = files[0] ? sourceOf(files[0]) : null;
+  // A card set opens with both sides: the back's frame, when on one board.
+  const back = files[1] ? sourceOf(files[1]) : null;
+  const backFrameId =
+    back && back.boardId === from?.boardId ? back.frameId : undefined;
   const open =
     kit && from
-      ? () => design.open({ boardId: from.boardId, frameId: from.frameId })
+      ? () =>
+          design.open({
+            backFrameId,
+            boardId: from.boardId,
+            frameId: from.frameId,
+          })
       : null;
   return { making, open, screen: design.screen };
 };
