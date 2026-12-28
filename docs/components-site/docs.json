@@ -21,7 +21,9 @@
   },
   "fonts": {
     "family": "Figtree",
-    "weight": 400
+    "weight": 500,
+    "source": "https://www.dallaspeters.com/fonts/open-sauce-sans-latin-500-normal.woff",
+    "format": "woff"
   },
   "styling": {
     "codeblocks": {
