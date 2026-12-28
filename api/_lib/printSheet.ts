@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib";
-import type { Browser } from "playwright-core";
+import type { Browser, BrowserContext, Page } from "playwright-core";
 import { launch } from "./screenshot.js";
 
 /**
@@ -126,6 +126,8 @@ export const mayLoad = (address: string, origin: string): boolean => {
 };
 
 export interface SheetOptions {
+  /** How long one print may take before it is given up on. */
+  deadlineMs?: number;
   /** A client's print: only the hosts in OPEN_HOSTS load. */
   lockNetwork?: boolean;
 }
@@ -154,77 +156,128 @@ export const oneAtATime = <T>(job: () => Promise<T>): Promise<T> => {
  * One browser per warm instance, shared by the prints that follow: starting
  * Chromium is most of a print's time. A browser that has crashed or closed
  * is started again for the next print.
+ *
+ * Its one context is shared too, and never closed. The serverless Chromium
+ * runs as a single process, and closing a context there kills the browser
+ * while it still says it is connected: with a context per print, every
+ * second print died on its first page ("Target page, context or browser has
+ * been closed"). Each print opens a page in the shared context and closes
+ * only that page.
  */
-let warm: Promise<Browser> | null = null;
-const printBrowser = async (): Promise<Browser> => {
+interface Press {
+  browser: Browser;
+  context: BrowserContext;
+}
+let warm: Promise<Press> | null = null;
+const startPress = async (): Promise<Press> => {
+  const browser = await launch({ graphics: false });
+  // No service workers: nothing one sheet starts outlives its page.
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  return { browser, context };
+};
+const printPress = async (): Promise<Press> => {
   if (warm) {
-    const browser = await warm.catch(() => null);
-    if (browser?.isConnected()) {
-      return browser;
+    const press = await warm.catch(() => null);
+    if (press?.browser.isConnected()) {
+      return press;
     }
   }
-  warm = launch({ graphics: false });
+  warm = startPress();
   return warm;
 };
-const dropBrowser = async () => {
+/** Not waited for: a browser that has hung may never finish closing. */
+const dropPress = () => {
   const was = warm;
   warm = null;
-  const browser = await was?.catch(() => null);
-  await browser?.close().catch(() => undefined);
+  was?.then((press) => press.browser.close()).catch(() => undefined);
+};
+
+/**
+ * Longer than any real sheet takes. Waiting on fonts, pictures and the PDF
+ * has no limit of its own, and a print that hangs holds up every print
+ * queued behind it until the function times out.
+ */
+const PRINT_DEADLINE_MS = 120_000;
+const withDeadline = <T>(work: Promise<T>, ms: number): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`The print took longer than ${ms / 1000}s`)),
+      ms
+    );
+  });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+};
+
+const printPage = async (
+  page: Page,
+  html: string,
+  origin: string,
+  spec: SheetSpec,
+  lockNetwork: boolean
+): Promise<Uint8Array> => {
+  const sheet = sheetSize(spec);
+  await page.setViewportSize({
+    height: Math.round(sheet.heightIn * 96),
+    width: Math.round(sheet.widthIn * 96),
+  });
+  if (lockNetwork) {
+    // On the page, not the shared context, so it ends with this print. The
+    // sheet itself is answered by the route below, which wins.
+    await page.route("**/*", (route) =>
+      mayLoad(route.request().url(), origin)
+        ? route.continue()
+        : route.abort("blockedbyclient")
+    );
+  }
+  const address = `${origin}/__print-sheet`;
+  await page.route(address, (route) =>
+    route.fulfill({ body: html, contentType: "text/html; charset=utf-8" })
+  );
+  await page.goto(address, {
+    timeout: NAV_TIMEOUT_MS,
+    waitUntil: "domcontentloaded",
+  });
+  await page
+    .waitForLoadState("networkidle", { timeout: LOAD_GRACE_MS })
+    .catch(() => undefined);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images].map((img) => img.decode().catch(() => undefined))
+    );
+  });
+  return page.pdf({
+    height: `${sheet.heightIn}in`,
+    printBackground: true,
+    width: `${sheet.widthIn}in`,
+  });
 };
 
 const printSheet = async (
   html: string,
   origin: string,
   spec: SheetSpec,
-  { lockNetwork = false }: SheetOptions
+  { deadlineMs = PRINT_DEADLINE_MS, lockNetwork = false }: SheetOptions
 ): Promise<Uint8Array> => {
-  const sheet = sheetSize(spec);
-  const browser = await printBrowser();
-  const context = await browser.newContext({
-    viewport: {
-      height: Math.round(sheet.heightIn * 96),
-      width: Math.round(sheet.widthIn * 96),
-    },
-  });
+  let page: Page | null = null;
   try {
-    if (lockNetwork) {
-      // The sheet itself is answered by the page route below, which wins.
-      await context.route("**/*", (route) =>
-        mayLoad(route.request().url(), origin)
-          ? route.continue()
-          : route.abort("blockedbyclient")
-      );
-    }
-    const page = await context.newPage();
-    const address = `${origin}/__print-sheet`;
-    await page.route(address, (route) =>
-      route.fulfill({ body: html, contentType: "text/html; charset=utf-8" })
+    const pdf = await withDeadline(
+      (async () => {
+        const { context } = await printPress();
+        // The context is shared: one print's cookies are not the next one's.
+        await context.clearCookies();
+        page = await context.newPage();
+        return printPage(page, html, origin, spec, lockNetwork);
+      })(),
+      deadlineMs
     );
-    await page.goto(address, {
-      timeout: NAV_TIMEOUT_MS,
-      waitUntil: "domcontentloaded",
-    });
-    await page
-      .waitForLoadState("networkidle", { timeout: LOAD_GRACE_MS })
-      .catch(() => undefined);
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all(
-        [...document.images].map((img) => img.decode().catch(() => undefined))
-      );
-    });
-    const pdf = await page.pdf({
-      height: `${sheet.heightIn}in`,
-      printBackground: true,
-      width: `${sheet.widthIn}in`,
-    });
+    await (page as Page | null)?.close().catch(() => undefined);
     return setPrintBoxes(pdf, spec);
   } catch (e) {
-    // A crash can leave the browser half alive: the next print starts fresh.
-    await dropBrowser();
+    // A crash or a hang can leave the browser half alive: the next print
+    // starts fresh.
+    dropPress();
     throw e;
-  } finally {
-    await context.close().catch(() => undefined);
   }
 };
