@@ -10,12 +10,12 @@ import {
   SHIPPING_METHODS,
   type ShippingMethod,
 } from "../../../config/printers";
+import type { PrintMockupKind } from "../../../config/printMockupPlan";
 import { printOrdersApi } from "../../../services/printOrdersApi";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
 import { OptionSelect } from "../../ui/option-select";
-import type { PrintMockupKind } from "./printMockup";
 import { COUNTRY_OPTIONS, errorOf, homeCountry, priceOf } from "./printWords";
 
 /**

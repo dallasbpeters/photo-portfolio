@@ -137,6 +137,10 @@ const mayOpen = async (
   return rows.length > 0;
 };
 
+/** Whether this kit is open to whoever is signed in (for other endpoints). */
+export const mayOpenKit = (user: Session, kitId: string): Promise<boolean> =>
+  mayOpen(getDb(), user, kitId);
+
 /** What is open to them. `kitId` is the one brand an admin looks at. */
 const homeFor = async (
   db: Db,

@@ -1,0 +1,165 @@
+/**
+ * The per-pixel half of a baked mockup (mockupTemplate.ts): the cover looked
+ * up through the UV map and lit by the template's shading. No DOM here, so
+ * the server draws print mockups with the very same math
+ * (api/_lib/printMockupRender.ts).
+ */
+
+/** RGBA pixels: an ImageData, or the same read by sharp. */
+export interface Pixels {
+  data: Uint8ClampedArray;
+  height: number;
+  width: number;
+}
+
+export const hexToRgb = (hex: string): [number, number, number] => {
+  const raw = hex.trim().replace("#", "");
+  const full =
+    raw.length === 3
+      ? raw
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : raw;
+  const channel = (at: number) => Number.parseInt(full.slice(at, at + 2), 16);
+  const rgb: [number, number, number] = [channel(0), channel(2), channel(4)];
+  return full.length === 6 && rgb.every(Number.isFinite) ? rgb : [41, 51, 65];
+};
+
+/** One bilinear sample from an ImageData at (u, v) in 0..1. */
+const sample = (
+  img: Pixels,
+  u: number,
+  v: number,
+  out: [number, number, number]
+): void => {
+  const sw = img.width;
+  const sh = img.height;
+  const S = img.data;
+  const x = u * (sw - 1);
+  const y = v * (sh - 1);
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const x1 = x0 + 1 < sw ? x0 + 1 : x0;
+  const y1 = y0 + 1 < sh ? y0 + 1 : y0;
+  const fx = x - x0;
+  const fy = y - y0;
+  const i00 = (y0 * sw + x0) * 4;
+  const i10 = (y0 * sw + x1) * 4;
+  const i01 = (y1 * sw + x0) * 4;
+  const i11 = (y1 * sw + x1) * 4;
+  const w00 = (1 - fx) * (1 - fy);
+  const w10 = fx * (1 - fy);
+  const w01 = (1 - fx) * fy;
+  const w11 = fx * fy;
+  out[0] = S[i00] * w00 + S[i10] * w10 + S[i01] * w01 + S[i11] * w11;
+  out[1] =
+    S[i00 + 1] * w00 + S[i10 + 1] * w10 + S[i01 + 1] * w01 + S[i11 + 1] * w11;
+  out[2] =
+    S[i00 + 2] * w00 + S[i10 + 2] * w10 + S[i01 + 2] * w01 + S[i11 + 2] * w11;
+};
+
+/** u and v out of the UV map's pixel at byte offset p, or null when outside. */
+const uvAt = (U: Uint8ClampedArray, p: number): [number, number] | null => {
+  const r = U[p];
+  const g = U[p + 1];
+  const b = U[p + 2];
+  if (r === 0 && g === 0 && b === 0) {
+    return null;
+  }
+  // Twelve bits an axis: the high eight in R (or G), the low four shared in B.
+  return [(r * 16 + Math.floor(b / 16)) / 4095, (g * 16 + (b % 16)) / 4095];
+};
+
+/** The three channels of one pixel, as a scratch value passed around. */
+export type Rgb = [number, number, number];
+
+/** What one render needs per pixel, gathered once so the loop stays flat. */
+export interface Shading {
+  /** The photograph with the covers black. */
+  a: Uint8ClampedArray;
+  /** How much of the cover's color reaches each pixel. */
+  b: Uint8ClampedArray;
+  /** The back cover's shading and map, where the template shows one. */
+  back: {
+    k: Uint8ClampedArray;
+    uvb: Uint8ClampedArray;
+    src: Pixels | null;
+  } | null;
+  /** Which book each pixel belongs to, for a template of several. */
+  books: Uint8ClampedArray | null;
+  /** The covers, in book order. */
+  covers: Pixels[];
+  /** The spine strip's shading, where the template has one. */
+  spine: Uint8ClampedArray | null;
+  spineColor: Rgb;
+  uv: Uint8ClampedArray;
+}
+
+/** Adds `shade · color / 255` for one pixel into `into`. */
+const addLit = (
+  into: Rgb,
+  lit: Uint8ClampedArray,
+  p: number,
+  color: Rgb
+): void => {
+  into[0] += (lit[p] * color[0]) / 255;
+  into[1] += (lit[p + 1] * color[1]) / 255;
+  into[2] += (lit[p + 2] * color[2]) / 255;
+};
+
+/** The cover's contribution to pixel p, if the pixel is on a cover. */
+const addCover = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
+  const uv = uvAt(s.uv, p);
+  if (!uv) {
+    return;
+  }
+  const which = s.books ? s.books[p] : 0;
+  const cover =
+    which > 1 ? s.covers[(which - 1) % s.covers.length] : s.covers[0];
+  sample(cover, uv[0], uv[1], px);
+  addLit(into, s.b, p, px);
+};
+
+/** The back cover's contribution: the wrap's back panel, or the spine color. */
+const addBack = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
+  if (!s.back) {
+    return;
+  }
+  const uvb = uvAt(s.back.uvb, p);
+  if (!uvb) {
+    return;
+  }
+  if (s.back.src) {
+    sample(s.back.src, uvb[0], uvb[1], px);
+    addLit(into, s.back.k, p, px);
+  } else {
+    addLit(into, s.back.k, p, s.spineColor);
+  }
+};
+
+/** Every pixel of the template, shaded, as the full-size picture. */
+export const shade = (
+  s: Shading,
+  width: number,
+  height: number
+): Uint8ClampedArray => {
+  const O = new Uint8ClampedArray(width * height * 4);
+  const px: Rgb = [0, 0, 0];
+  const into: Rgb = [0, 0, 0];
+  for (let p = 0; p < O.length; p += 4) {
+    into[0] = s.a[p];
+    into[1] = s.a[p + 1];
+    into[2] = s.a[p + 2];
+    if (s.spine) {
+      addLit(into, s.spine, p, s.spineColor);
+    }
+    addCover(into, s, p, px);
+    addBack(into, s, p, px);
+    O[p] = Math.min(255, into[0]);
+    O[p + 1] = Math.min(255, into[1]);
+    O[p + 2] = Math.min(255, into[2]);
+    O[p + 3] = 255;
+  }
+  return O;
+};

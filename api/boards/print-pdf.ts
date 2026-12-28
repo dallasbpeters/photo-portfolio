@@ -4,6 +4,7 @@ import { getSessionUser } from "../_lib/auth.js";
 import { handleCors } from "../_lib/cors.js";
 import { allowedPageOrigin } from "../_lib/pageOrigin.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
+import { printMockups } from "../_lib/printMockups.js";
 import { renderSheetPdf, sheetSpecFrom } from "../_lib/printSheet.js";
 
 /**
@@ -20,6 +21,10 @@ import { renderSheetPdf, sheetSpecFrom } from "../_lib/printSheet.js";
  * HTML arrives as the address of an uploaded copy, and the PDF goes back as
  * the address of one (boards/creative/printTransport.ts). Both are
  * deleted once read: the HTML here, the PDF when the browser says it's done.
+ *
+ * Also { action: "mockups", kitId, productIds? }: a brand's print mockups,
+ * drawn and kept where they are missing (api/_lib/printMockups.ts). Here
+ * because this is the print function, and the project is at its limit.
  */
 
 /**
@@ -80,6 +85,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   const lockNetwork = session.role !== "admin";
   const body = parseJsonBody(req.body);
+  if (body.action === "mockups") {
+    const out = await printMockups(session, body);
+    return res.status(out.status).json(out.body);
+  }
   if (body.done !== undefined) {
     // The browser has its PDF: the copy left in Blob goes.
     if (isPrintJob(body.done)) {

@@ -122,6 +122,44 @@ export const printOrdersApi = {
     ),
 };
 
+/**
+ * A brand's print mockups drawn on the server where missing
+ * (api/_lib/printMockups.ts): those products, or every one. Gives the
+ * address of each mockup that is there now.
+ */
+export const drawPrintMockups = async (
+  kitId: string,
+  productIds?: readonly string[]
+): Promise<Record<string, string>> => {
+  const res = await fetch(`${apiBase()}/api/boards/print-pdf`, {
+    body: JSON.stringify({ action: "mockups", kitId, productIds }),
+    headers: jsonHeaders(),
+    method: "POST",
+  });
+  if (!res.ok) {
+    throw new Error(await readPageError(res, "Could not draw the mockups"));
+  }
+  const body = (await res.json()) as { mockups?: Record<string, string> };
+  return body.mockups ?? {};
+};
+
+/** Waits for a quiet moment, so a sync of many files draws once. */
+const MOCKUP_DELAY_MS = 4000;
+const mockupTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+/** Every mockup of the brand drawn again soon, after its files changed. */
+const redrawMockupsSoon = (kitId: string): void => {
+  clearTimeout(mockupTimers.get(kitId));
+  mockupTimers.set(
+    kitId,
+    setTimeout(() => {
+      mockupTimers.delete(kitId);
+      // Only a head start: the print page draws what is still missing.
+      drawPrintMockups(kitId).catch(() => undefined);
+    }, MOCKUP_DELAY_MS)
+  );
+};
+
 export interface PrintFileUpload {
   bleedIn: number;
   blob: Blob;
@@ -169,4 +207,5 @@ export const publishPrintFile = async (
     url,
     widthIn: file.widthIn,
   });
+  redrawMockupsSoon(kitId);
 };

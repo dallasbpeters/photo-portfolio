@@ -1,9 +1,11 @@
 import {
   isPrinterService,
   type PrinterService,
+  type PrintFile,
   type PrintOrder,
   type PrintProduct,
 } from "../../config/printers.js";
+import { mockupPlanOf } from "../../config/printMockupPlan.js";
 import { rangeProducts } from "../../config/printRange.js";
 import { boardRoleFor } from "./boardAccess.js";
 import type { Answer } from "./clientPortal.js";
@@ -159,8 +161,23 @@ const listProducts = async (
       : []
   );
   // The built-in range (config/printRange.ts): each designed print, no setup.
-  return [...rangeProducts(await listFiles(sql, kitId)), ...own];
+  const files = await listFiles(sql, kitId);
+  // Each with the address its mockup is kept at (printMockupRender.ts), so
+  // the page shows it at once; one not drawn yet is drawn when asked.
+  return [...rangeProducts(files), ...own].map((product) => {
+    const plan = mockupPlanOf(kitId, product, files);
+    return plan ? { ...product, mockupUrl: plan.url } : product;
+  });
 };
+
+/** A kit's products and print files, for drawing their mockups. */
+export const kitPrintProducts = async (
+  sql: Sql,
+  kitId: string
+): Promise<{ files: PrintFile[]; products: PrintProduct[] }> => ({
+  files: await listFiles(sql, kitId),
+  products: await listProducts(sql, kitId),
+});
 
 /**
  * The studio sets up a product: checked with Prodigi, so its code is real

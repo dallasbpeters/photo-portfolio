@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   closestTemplate,
   mockupKindFor,
-} from "../../../../components/client/print/printMockup";
-import { trimRect } from "../../../../components/client/print/printPicture";
+} from "../../../../config/printMockupPlan";
+import { trimRect } from "../../../../config/printTrim";
 
 describe("trimRect", () => {
   it("cuts the bleed and crop marks off, leaving the trim in the middle", () => {
