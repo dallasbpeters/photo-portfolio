@@ -1,33 +1,179 @@
 {
-  "targets": {
-    "animated-gradient": { "node": "yBVQurvUS" },
-    "bio-card": { "skip": "only on a review page, with real people on it" },
-    "byq-motion": { "node": "MtWQTvR38" },
-    "cloud-shader": { "node": "OKKNr65rp" },
-    "contrast": { "node": "RSgcz0DVP" },
-    "custom-cursor": { "node": "YNAK_vctG" },
-    "data-card": { "node": "Mt_QLAeaI" },
-    "faq-item": { "node": "VsrirT_cD" },
-    "feature-screens": { "node": "MrR2lztiw" },
-    "feature-tabs": { "node": "N9UYg8AiP" },
-    "inline-images": { "node": "mpyInLoV4" },
-    "liquid-carousel": { "node": "HN4bgy4S7" },
-    "logo-switcher-overrides": { "component": "RrMglD_rE" },
-    "nav-scroll": { "component": "GRI9AYonE" },
-    "pixel-icon": { "node": "ADmaeJLyZ" },
-    "plus-pattern": { "node": "tbztmRpKz" },
-    "pricing-card": { "node": "bAal6KvOg" },
-    "prompt-contact-form": { "node": "CKkX83FrJ" },
-    "scroll-progress-bar": { "node": "Yq13MMlqS", "around": 90 },
-    "simple-video": { "node": "zXUYPWk2O" },
-    "sky": { "node": "ieW8wFhJl" },
-    "stage-cards": { "node": "erB62Ftia" },
-    "step-progress": { "node": "s4uwQc61s" },
-    "tab": { "node": "bETL25JhB" },
-    "tab-video": { "node": "ip5oiSCAf" },
-    "theme-toggle-button": { "node": "LStStZdQv" },
-    "typewriter-text": { "node": "f8VMfdaOc" },
-    "wheel-slider": { "node": "kTEXmonSx" }
+  "taken": {
+    "003-browser": "e773d3075384b4c4",
+    "aisol-compare-grid": "3af174f5e4d4831d",
+    "animated-gradient": "17d97a3754b453b6",
+    "animated-gradient-button": "0c75a5eaddf5742b",
+    "audience-grid": "cdcbcb49d6f4f72d",
+    "audience-list-(cms)": "c37844ed638c7c65",
+    "badge": "ad7eefc3cab15ba8",
+    "banner": "e4263d02defb832b",
+    "belief-card": "e6c2e1fb3db5e04e",
+    "breadcrumbs": "16709dd1ad186887",
+    "button": "3fbd54a2eb8d410b",
+    "byq-motion": "e553a085213d5c10",
+    "case-study-2": "612b5ec4ed3c016d",
+    "cloud-shader": "a918bce8d4cbb11b",
+    "cms-wheel-slider": "65ad28ecbc35f141",
+    "compare-groups": "d601ff76e9bcde38",
+    "contrast": "b35a8af7e6b97a60",
+    "corner-nav": "318ed139779971f2",
+    "cross": "34eb7a108b768c6b",
+    "cross-row": "4a414152132f0d79",
+    "cta-banner": "e7bc91456a7da4bb",
+    "custom-cursor": "705dcf1ca4dc0db8",
+    "data-card": "12cc9c2abdbcbe31",
+    "faq-item": "dcb011ea9ba8b215",
+    "faq-section": "b6f74dca95022bcc",
+    "feature": "b1b744ae2f55c49e",
+    "feature-hover": "fb6c17b005cb3893",
+    "feature-screens": "361f8b87a2c8481b",
+    "feature-tabs": "c6b6b8ee5d29af17",
+    "features-card": "631e9579c2184ba5",
+    "features-card-horizontal": "e26627f34400e4b8",
+    "footer": "a5dc2b898c216896",
+    "gradient": "27e37cb732e208be",
+    "hbo-max-video-player": "f5568b5a9d41ef33",
+    "hero-1": "31d99079036bdf25",
+    "hero-2": "35ee88b2ce695bb9",
+    "hero-3": "c89d78fef94dbcc8",
+    "hero-4": "a047ab70a4c06d9b",
+    "hero-5": "5e914d4e57d6617a",
+    "hero-text-with-inline-images": "43fc720b3c88b8ce",
+    "i-pad-pro-mockup": "0030bf8a3f9d13c5",
+    "icon-button": "f4bd94b34abd3888",
+    "inline-images": "102db81cb4acee76",
+    "intro-text-6": "2cbeb1055c19856f",
+    "ipad": "dcde3683312b07e9",
+    "key-image": "68d2134bfe66607e",
+    "link": "259f6407c5c3aea9",
+    "liquid-carousel": "97ef05e16dd4f971",
+    "list-title": "9a325a84e6609bcd",
+    "logo": "e161e599c0d8c695",
+    "logo-switcher-2": "86c2d9586a076476",
+    "logo-switcher-overrides": "86c2d9586a076476",
+    "main-items": "062b2c181369da77",
+    "nav-scroll": "318ed139779971f2",
+    "padding-global": "33f8ddf21446f921",
+    "pixel-icon": "9695e1681f2490c7",
+    "plus-pattern": "3c9fd29a7dccd920",
+    "pretext-stages": "295ec3038c7da820",
+    "pricing-table": "1b4df1f8f8a495ca",
+    "pricing-table-2": "35a4e554e93ec3f3",
+    "pricing-table-3": "c90eb67709353e0c",
+    "pricing-table-4": "a6f978051a1a2ffe",
+    "privacy-policy-two-column-layout": "65f6653bdae16e57",
+    "program-pane": "816eedfa14e8ad74",
+    "progress-line": "674a846bb0edbbf4",
+    "prompt-contact-form": "105a1267985cfdbe",
+    "scroll-progress-bar": "4601e168c78858ae",
+    "section-header": "9192edcc91786d5a",
+    "simple-video": "d90c492cb6b4ee05",
+    "sky": "fcc0c761639fd811",
+    "tab": "e977e0e6c6419532",
+    "tab-2": "b0a9fd6739c82110",
+    "tab-button": "d5112e0bffbd8172",
+    "tab-pill": "0799294ffc42486f",
+    "tab-video": "f03c7d8d8b9a4b5c",
+    "team-card": "22aa7aea19100998",
+    "text-link-+-icon": "e7e5840bfd7dc270",
+    "theme-toggle-button": "cb0fc5c4a629e5d3",
+    "toggle-button": "f8f25a05bfb048f7",
+    "typewriter-text": "4898cbb8098ad717",
+    "value": "2718d895b018546d",
+    "value-features-4": "ec8ea0c2f43d04b0",
+    "value-features-5---split-feature-with-accordion": "65ad8cf86f0d1b62",
+    "value-features-9": "b3395fcdac62ee3d",
+    "video-player": "a8fd3a90ddff67c0",
+    "video-player-2": "388d401b4687b513",
+    "video-section": "c5fb91681079af1e",
+    "wheel-slider": "66964bf9d7031bcf"
   },
-  "taken": {}
+  "targets": {
+    "animated-gradient": {
+      "node": "yBVQurvUS"
+    },
+    "bio-card": {
+      "skip": "only on a review page, with real people on it"
+    },
+    "byq-motion": {
+      "node": "MtWQTvR38"
+    },
+    "cloud-shader": {
+      "node": "OKKNr65rp"
+    },
+    "contrast": {
+      "node": "RSgcz0DVP"
+    },
+    "custom-cursor": {
+      "node": "YNAK_vctG"
+    },
+    "data-card": {
+      "node": "Mt_QLAeaI"
+    },
+    "faq-item": {
+      "node": "VsrirT_cD"
+    },
+    "feature-screens": {
+      "node": "MrR2lztiw"
+    },
+    "feature-tabs": {
+      "node": "N9UYg8AiP"
+    },
+    "inline-images": {
+      "node": "mpyInLoV4"
+    },
+    "liquid-carousel": {
+      "node": "HN4bgy4S7"
+    },
+    "logo-switcher-overrides": {
+      "component": "RrMglD_rE"
+    },
+    "nav-scroll": {
+      "component": "GRI9AYonE"
+    },
+    "pixel-icon": {
+      "node": "ADmaeJLyZ"
+    },
+    "plus-pattern": {
+      "node": "tbztmRpKz"
+    },
+    "pricing-card": {
+      "node": "bAal6KvOg"
+    },
+    "prompt-contact-form": {
+      "node": "CKkX83FrJ"
+    },
+    "scroll-progress-bar": {
+      "node": "Yq13MMlqS",
+      "around": 90
+    },
+    "simple-video": {
+      "node": "zXUYPWk2O"
+    },
+    "sky": {
+      "node": "ieW8wFhJl"
+    },
+    "stage-cards": {
+      "node": "erB62Ftia"
+    },
+    "step-progress": {
+      "node": "s4uwQc61s"
+    },
+    "tab": {
+      "node": "bETL25JhB"
+    },
+    "tab-video": {
+      "node": "ip5oiSCAf"
+    },
+    "theme-toggle-button": {
+      "node": "LStStZdQv"
+    },
+    "typewriter-text": {
+      "node": "f8VMfdaOc"
+    },
+    "wheel-slider": {
+      "node": "kTEXmonSx"
+    }
+  }
 }

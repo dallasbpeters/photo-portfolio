@@ -46,7 +46,8 @@
     "simple-video": ["Video_Content/SimpleVideo.tsx"],
     "simple-video-overrides": ["Video_Content/SimpleVideoOverrides.tsx"],
     "step-progress": ["StepProgress.tsx"],
-    "aisol-compare-grid": ["AisolCompareGrid.tsx"]
+    "aisol-compare-grid": ["AisolCompareGrid.tsx"],
+    "feedback-widget": ["FeedbackWidget.tsx"]
   },
   "codeHold": {
     "byq-motion": "BYQ Motion",
@@ -116,7 +117,8 @@
     "hero-4": "HHfSsEuot",
     "003-browser": "US5fiDvyA",
     "feature-hover": "wiqF0I77f",
-    "hero-5": "gFObhETPI"
+    "hero-5": "gFObhETPI",
+    "video-player-2": "MblUUW8C9"
   },
   "canvasHold": {
     "AK8v3cb1H": "Value Features 9",
