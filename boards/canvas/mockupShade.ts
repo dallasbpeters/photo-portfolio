@@ -90,26 +90,88 @@ export interface Shading {
   books: Uint8ClampedArray | null;
   /** The covers, in book order. */
   covers: Pixels[];
+  /**
+   * True colors: where the card is lit as it mostly is, the design shows
+   * its own colors. Without it the photo's light (about 85%) dims whites to
+   * grey and its haze lifts darks, so a print looks washed out. Shadows and
+   * glare are kept: only the card's usual light is taken out.
+   */
+  exact?: boolean;
   /** The spine strip's shading, where the template has one. */
   spine: Uint8ClampedArray | null;
   spineColor: Rgb;
   uv: Uint8ClampedArray;
 }
 
-/** Adds `shade · color / 255` for one pixel into `into`. */
+/** Adds `shade · color / white` for one pixel into `into`. */
 const addLit = (
   into: Rgb,
   lit: Uint8ClampedArray,
   p: number,
-  color: Rgb
+  color: Rgb,
+  white: Rgb = PLAIN_WHITE
 ): void => {
-  into[0] += (lit[p] * color[0]) / 255;
-  into[1] += (lit[p + 1] * color[1]) / 255;
-  into[2] += (lit[p + 2] * color[2]) / 255;
+  into[0] += (lit[p] * color[0]) / white[0];
+  into[1] += (lit[p + 1] * color[1]) / white[1];
+  into[2] += (lit[p + 2] * color[2]) / white[2];
+};
+
+const PLAIN_WHITE: Rgb = [255, 255, 255];
+const NO_HAZE: Rgb = [0, 0, 0];
+
+/**
+ * A card's usual light: the mean shading and the mean haze (the photograph
+ * where the card is black) over the pixels the card covers.
+ */
+interface Level {
+  haze: Rgb;
+  white: Rgb;
+}
+
+const PLAIN: Level = { haze: NO_HAZE, white: PLAIN_WHITE };
+
+const levelOf = (
+  map: Uint8ClampedArray,
+  lit: Uint8ClampedArray,
+  ambient: Uint8ClampedArray
+): Level => {
+  const white: Rgb = [0, 0, 0];
+  const haze: Rgb = [0, 0, 0];
+  let n = 0;
+  for (let p = 0; p < map.length; p += 4) {
+    if (map[p] || map[p + 1] || map[p + 2]) {
+      for (let c = 0; c < 3; c += 1) {
+        white[c] += lit[p + c];
+        haze[c] += ambient[p + c];
+      }
+      n += 1;
+    }
+  }
+  if (n === 0) {
+    return PLAIN;
+  }
+  return {
+    haze: haze.map((v) => v / n) as Rgb,
+    // A card so dark it reads as unlit keeps the plain math.
+    white: white.map((v) => Math.max(v / n, 32)) as Rgb,
+  };
+};
+
+/** Takes the card's usual haze off pixel p, keeping glare above it. */
+const dehaze = (into: Rgb, haze: Rgb): void => {
+  into[0] = Math.max(0, into[0] - haze[0]);
+  into[1] = Math.max(0, into[1] - haze[1]);
+  into[2] = Math.max(0, into[2] - haze[2]);
 };
 
 /** The cover's contribution to pixel p, if the pixel is on a cover. */
-const addCover = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
+const addCover = (
+  into: Rgb,
+  s: Shading,
+  p: number,
+  px: Rgb,
+  level: Level
+): void => {
   const uv = uvAt(s.uv, p);
   if (!uv) {
     return;
@@ -118,11 +180,18 @@ const addCover = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
   const cover =
     which > 1 ? s.covers[(which - 1) % s.covers.length] : s.covers[0];
   sample(cover, uv[0], uv[1], px);
-  addLit(into, s.b, p, px);
+  dehaze(into, level.haze);
+  addLit(into, s.b, p, px, level.white);
 };
 
 /** The back cover's contribution: the wrap's back panel, or the spine color. */
-const addBack = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
+const addBack = (
+  into: Rgb,
+  s: Shading,
+  p: number,
+  px: Rgb,
+  level: Level
+): void => {
   if (!s.back) {
     return;
   }
@@ -132,7 +201,8 @@ const addBack = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
   }
   if (s.back.src) {
     sample(s.back.src, uvb[0], uvb[1], px);
-    addLit(into, s.back.k, p, px);
+    dehaze(into, level.haze);
+    addLit(into, s.back.k, p, px, level.white);
   } else {
     addLit(into, s.back.k, p, s.spineColor);
   }
@@ -147,6 +217,9 @@ export const shade = (
   const O = new Uint8ClampedArray(width * height * 4);
   const px: Rgb = [0, 0, 0];
   const into: Rgb = [0, 0, 0];
+  const front = s.exact ? levelOf(s.uv, s.b, s.a) : PLAIN;
+  const back =
+    s.exact && s.back?.src ? levelOf(s.back.uvb, s.back.k, s.a) : PLAIN;
   for (let p = 0; p < O.length; p += 4) {
     into[0] = s.a[p];
     into[1] = s.a[p + 1];
@@ -154,8 +227,8 @@ export const shade = (
     if (s.spine) {
       addLit(into, s.spine, p, s.spineColor);
     }
-    addCover(into, s, p, px);
-    addBack(into, s, p, px);
+    addCover(into, s, p, px, front);
+    addBack(into, s, p, px, back);
     O[p] = Math.min(255, into[0]);
     O[p + 1] = Math.min(255, into[1]);
     O[p + 2] = Math.min(255, into[2]);

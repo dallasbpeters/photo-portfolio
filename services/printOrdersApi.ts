@@ -78,6 +78,14 @@ export const printOrdersApi = {
       "Could not open the payment page",
       { ...request }
     ),
+  /** Print files off the kit, with the products that print them (studio). */
+  deleteFiles: (kitId: string, ids: string[]) =>
+    call<{ files: PrintFile[]; products: PrintProduct[] }>(
+      kitId,
+      "printFileDelete",
+      "Could not delete it",
+      { ids }
+    ),
   deleteProduct: (kitId: string, id: string) =>
     call<PrintProduct[]>(kitId, "printProductDelete", "Could not remove it", {
       id,

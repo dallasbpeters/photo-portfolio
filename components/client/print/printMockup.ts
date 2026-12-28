@@ -109,6 +109,7 @@ const draw = async (
   const other = back ? await uprightFor(back, landscape) : cover;
   const canvas = await renderTemplate(base, cover, {
     back: { image: other, window: [0, 0, 1, 1] },
+    exact: true,
     outputWidth: MOCKUP_WIDTH,
     spine: "#ffffff",
   });

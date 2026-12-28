@@ -257,6 +257,8 @@ export const renderTemplate = async (
       image: HTMLImageElement;
       window: [number, number, number, number];
     } | null;
+    /** The design's own colors where the card is lit as usual (mockupShade.ts). */
+    exact?: boolean;
     outputWidth?: number;
     spine: string;
   }
@@ -289,6 +291,7 @@ export const renderTemplate = async (
         t.k && t.uvb ? { k: t.k.data, src: backSrc, uvb: t.uvb.data } : null,
       books: t.books?.data ?? null,
       covers: srcs,
+      exact: options.exact,
       spine: t.s?.data ?? null,
       spineColor: hexToRgb(options.spine),
       uv: t.uv.data,

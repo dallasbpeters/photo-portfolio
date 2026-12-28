@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -93,10 +94,12 @@ export const useFromPrice = (
 function ProductTile({
   files,
   kitId,
+  onRemove,
   product,
 }: {
   files: PrintFile[];
   kitId: string;
+  onRemove?: (product: PrintProduct) => void;
   product: PrintProduct;
 }) {
   const mockup = useProductMockup(product, files, kitId);
@@ -114,6 +117,18 @@ function ProductTile({
           {from ? `From ${from.price}` : "\u00a0"}
         </span>
       </Link>
+      {onRemove ? (
+        <Button
+          aria-label={`Delete ${product.label}`}
+          className="print-tile__remove"
+          onClick={() => onRemove(product)}
+          size="icon-sm"
+          title="Delete"
+          variant="outline"
+        >
+          <Trash2 />
+        </Button>
+      ) : null}
     </li>
   );
 }
@@ -124,10 +139,13 @@ const MORE = "more";
 export function ProductGallery({
   files,
   kitId,
+  onRemove,
   products,
 }: {
   files: PrintFile[];
   kitId: string;
+  /** The studio's delete. Clients get no delete. */
+  onRemove?: (product: PrintProduct) => void;
   products: PrintProduct[];
 }) {
   const [picked, setPicked] = useState<string>(ALL);
@@ -168,6 +186,7 @@ export function ProductGallery({
                 files={files}
                 key={product.id}
                 kitId={kitId}
+                onRemove={onRemove}
                 product={product}
               />
             ))}

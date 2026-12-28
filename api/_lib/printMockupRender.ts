@@ -249,6 +249,7 @@ export const drawMockup = async (plan: MockupPlan): Promise<Buffer> => {
       back: t.k && t.uvb ? { k: t.k.data, src: other, uvb: t.uvb.data } : null,
       books: null,
       covers: [cover],
+      exact: true,
       spine: null,
       spineColor: hexToRgb(PAPER),
       uv: t.uv.data,
