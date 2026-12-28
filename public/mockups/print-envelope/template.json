@@ -1,0 +1,16 @@
+{
+  "id": "print-envelope",
+  "label": "Envelopes",
+  "width": 2250,
+  "height": 1500,
+  "back": true,
+  "coverAspect": 2.121471343028229,
+  "crop": {
+    "x": 246,
+    "y": 219,
+    "width": 1754,
+    "height": 1169
+  },
+  "spine": false,
+  "source": "print-envelope.psd"
+}

@@ -97,6 +97,14 @@ export const productQuotes = (
   copies: number,
   countryCode: string
 ): Promise<PrintQuote[]> => {
+  if (!product.sku) {
+    return Promise.reject(
+      new PrinterError(
+        "The printer can't make this one yet. Download the PDF for a local printer.",
+        { status: 400 }
+      )
+    );
+  }
   const printer = printerFor(product.service);
   return printer.quote(
     printer.key(),

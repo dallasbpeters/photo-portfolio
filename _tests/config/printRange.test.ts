@@ -46,6 +46,21 @@ describe("designName", () => {
 });
 
 describe("rangeProducts", () => {
+  it("shows a DL envelope with its back, and no printer code", () => {
+    const front = file("Envelope-Print.pdf", 8.66, 4.33);
+    const back = file("Envelope-Print.pdf", 8.66, 4.33);
+    const products = rangeProducts([front, back]);
+    expect(products).toHaveLength(1);
+    const [envelope] = products;
+    expect(envelope.label).toBe("Envelopes");
+    expect(envelope.mockup).toBe("envelope");
+    expect(envelope.sku).toBe("");
+    expect(envelope.assets).toEqual([
+      { fileId: front.id, printArea: "default" },
+      { fileId: back.id, printArea: "back" },
+    ]);
+  });
+
   it("prints a business card with its own back, two-sided", () => {
     const front = file("Business card-Print.pdf", 3.35, 2.17);
     const back = file("Business card Back-Print.pdf", 3.35, 2.17);

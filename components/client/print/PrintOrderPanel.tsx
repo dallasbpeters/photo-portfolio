@@ -36,6 +36,7 @@ const SHIPPING_WORDS: Record<string, string> = {
 const PRESETS: Record<PrintMockupKind, number[]> = {
   card: [10, 25, 50, 100],
   cards: [50, 100, 250, 500],
+  envelope: [50, 100, 250, 500],
   framed: [1, 2, 3, 5],
   letterhead: [50, 100, 250, 500],
   poster: [1, 2, 5, 10],

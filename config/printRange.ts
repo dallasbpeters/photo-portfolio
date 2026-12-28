@@ -17,7 +17,13 @@ export const RANGE_GROUPS: readonly { group: RangeGroup; title: string }[] = [
 ];
 
 /** The photograph a product is shown in (components/client/print). */
-export type RangeMockup = "card" | "cards" | "framed" | "letterhead" | "poster";
+export type RangeMockup =
+  | "card"
+  | "cards"
+  | "envelope"
+  | "framed"
+  | "letterhead"
+  | "poster";
 
 interface RangeItem {
   group: RangeGroup;
@@ -26,7 +32,10 @@ interface RangeItem {
   /** Trim size in millimetres, short side first. */
   mm: readonly [number, number];
   mockup: RangeMockup;
-  /** Gelato's code for one printed side; `{o}` is hor or ver. */
+  /**
+   * Gelato's code for one printed side; `{o}` is hor or ver. An item with
+   * no code (envelopes) shows its mockup and PDF but can't be ordered.
+   */
   one?: string;
   /** Gelato's code for both sides printed. */
   two?: string;
@@ -35,6 +44,7 @@ interface RangeItem {
 }
 
 const LETTERHEAD = /letter ?head/i;
+const ENVELOPE = /envelope/i;
 const POSTER = /poster/i;
 const NOTECARD = /\b(post ?card|note ?card|card|invit\w*)\b/i;
 const FRAMED = /fram(e|ed)\b/i;
@@ -84,6 +94,16 @@ const notecard = (
   one: `cards_pf_${format}_pt_${paper}_cl_4-0_{o}`,
   two: `cards_pf_${format}_pt_${paper}_cl_4-4_{o}`,
   words: NOTECARD,
+});
+
+/** Gelato has no envelope to order yet: the design, its mockup and PDF. */
+const envelope = (key: string, mm: readonly [number, number]): RangeItem => ({
+  group: "stationery",
+  key,
+  label: "Envelopes",
+  mm,
+  mockup: "envelope",
+  words: ENVELOPE,
 });
 
 const ARCHIVAL_IN = "100-lb-cover-uncoated-offwhite-archival";
@@ -144,6 +164,9 @@ export const PRINT_RANGE: readonly RangeItem[] = [
     two: "flyers_pf_lt_pt_115-gsm-uncoated_cl_4-4_{o}",
     words: LETTERHEAD,
   },
+  envelope("envelope-dl", [110, 220]),
+  envelope("envelope-10", [4.125 * IN, 9.5 * IN]),
+  envelope("envelope-c5", [162, 229]),
   notecard("card-a6", "a6", "350-gsm-coated-silk", [105, 148]),
   notecard("card-a5", "a5", "350-gsm-coated-silk", [148, 210]),
   notecard("card-5x7", "5r", "130-lb-cover-coated-silk", [127, 177.8]),
@@ -411,12 +434,13 @@ export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
     const item = BACK.test(designName(file)) ? null : rangeItemFor(file);
     return item ? [{ file, item }] : [];
   });
-  // Business card twins are one card: the back is not a tile. (Two flyers
+  // Business card and envelope twins are one piece: the back is not a tile. (Two flyers
   // with one name are more often two versions than two sides.)
   const twins = twinsOf(
     candidates.filter(
       ({ file, item }) =>
-        item.two && item.mockup === "cards" && !backFor(file, files)
+        ((item.two && item.mockup === "cards") || item.mockup === "envelope") &&
+        !backFor(file, files)
     )
   );
   const twinBacks = new Set([...twins.values()].map((f) => f.id));

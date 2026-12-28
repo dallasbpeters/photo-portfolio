@@ -142,12 +142,28 @@ export const byType = (
 };
 
 const STATIONERY =
-  /\bbusiness ?cards?\b|\bletter ?heads?\b|\bstationery\b|^cards?(?:\b|[ :/(-])/i;
+  /\bbusiness ?cards?\b|\bletter ?heads?\b|\benvelopes?\b|\bstationery\b|^cards?(?:\b|[ :/(-])/i;
+const LETTERHEAD = /letter\s*head/i;
+const ENVELOPE = /\benvelopes?\b/i;
 const SLIDE = /\b(?:presentation|slides?)\b/i;
 
-/** A business card or letterhead: the client area shows it with the rest of the stationery, not with the flyers. */
+/** A business card, letterhead or envelope: the client area shows it with the rest of the stationery, not with the flyers. */
 export const isStationeryDeliverable = (d: Pick<KitDeliverable, "label">) =>
   STATIONERY.test(d.label);
+
+/** The stationery a label names: an envelope, a letterhead, else a card. */
+export const stationeryKindOf = (
+  label: string
+): "card" | "envelope" | "letterhead" => {
+  if (ENVELOPE.test(label)) {
+    return "envelope";
+  }
+  return LETTERHEAD.test(label) ? "letterhead" : "card";
+};
+
+/** A design made on the canvas that sits with the stationery. */
+export const isStationeryDeckKind = (kind: string): boolean =>
+  kind === "card" || kind === "letterhead" || kind === "envelope";
 
 /** A presentation slide belongs with decks, not the general deliverables. */
 export const isSlideDeliverable = (d: Pick<KitDeliverable, "label">) =>

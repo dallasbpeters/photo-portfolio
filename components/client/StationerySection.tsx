@@ -330,7 +330,10 @@ export function StationerySection({
                   design.open({
                     boardId: deck.boardId,
                     frameId: deck.frameId,
-                    kind: deck.kind === "letterhead" ? "letterhead" : "card",
+                    kind:
+                      deck.kind === "letterhead" || deck.kind === "envelope"
+                        ? deck.kind
+                        : "card",
                   })
               : undefined
           }

@@ -12,6 +12,7 @@ import type { PrintFile, PrintProduct } from "./printers";
 export type PrintMockupKind =
   | "card"
   | "cards"
+  | "envelope"
   | "framed"
   | "letterhead"
   | "poster";
@@ -30,6 +31,7 @@ export const MOCKUP_WIDTH = 1200;
 export const MOCKUP_TEMPLATES: Record<PrintMockupKind, readonly string[]> = {
   card: ["print-card"],
   cards: ["print-cards", "print-cards-eu", "print-cards-tall"],
+  envelope: ["print-envelope"],
   framed: ["print-poster", "print-poster-us"],
   letterhead: ["print-letterhead", "print-letterhead-us"],
   poster: ["print-poster", "print-poster-us"],

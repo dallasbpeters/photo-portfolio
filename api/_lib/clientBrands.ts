@@ -17,6 +17,7 @@ import { containedBy, withinFrame } from "../../config/graph.js";
 import {
   isSlideDeliverable,
   isStationeryDeliverable,
+  stationeryKindOf,
 } from "../../config/kitDeliverables.js";
 import { withAllTextOpen } from "../../config/visitorText.js";
 import {
@@ -86,7 +87,6 @@ const refuse = (status: number, error: string): Answer => ({
 });
 
 const NOT_SHARED = refuse(403, "That brand isn't shared with you");
-const LETTERHEAD = /letter\s*head/i;
 
 const text = (value: unknown): string =>
   typeof value === "string" ? value : "";
@@ -447,7 +447,7 @@ const ensureDeliverableDeck = async (
   if (isSlideDeliverable(deliverable)) {
     kind = "slides";
   } else if (isStationeryDeliverable(deliverable)) {
-    kind = LETTERHEAD.test(deliverable.label) ? "letterhead" : "card";
+    kind = stationeryKindOf(deliverable.label);
   }
   const [existing] = await db
     .select({ id: brandDecks.id })

@@ -19,6 +19,7 @@ import {
   deliverableKey,
   isSlideDeliverable,
   isStationeryDeliverable,
+  stationeryKindOf,
 } from "../../config/kitDeliverables";
 import { brandKitsApi } from "../../services/brandKitService";
 import { brandSharingApi } from "../../services/clientBrandsApi";
@@ -28,13 +29,12 @@ import { useActiveBrand } from "./ActiveBrand";
 
 const OTHER = "__other";
 const REMOVE = "__remove";
-const LETTERHEAD = /letter\s*head/i;
 
 const stationeryKind = (label: string | null): DeckKind | null => {
   if (!(label && isStationeryDeliverable({ label }))) {
     return null;
   }
-  return LETTERHEAD.test(label) ? "letterhead" : "card";
+  return stationeryKindOf(label);
 };
 
 const syncCanvasDeck = async (

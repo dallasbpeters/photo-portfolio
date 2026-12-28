@@ -37,6 +37,7 @@ export const DECK_KINDS = [
   "slides",
   "card",
   "letterhead",
+  "envelope",
   "deliverable",
 ] as const;
 export type DeckKind = (typeof DECK_KINDS)[number];

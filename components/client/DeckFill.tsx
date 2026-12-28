@@ -28,6 +28,7 @@ import "./DeckFill.css";
 const KIND_NAMES: Record<ClientDeck["kind"], string> = {
   card: "Business card",
   deliverable: "Deliverable",
+  envelope: "Envelope",
   letterhead: "Letterhead",
   slides: "Slides",
 };

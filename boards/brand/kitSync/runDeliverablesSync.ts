@@ -123,6 +123,7 @@ const allSources = (
       deck.kind !== "slides" &&
       deck.kind !== "card" &&
       deck.kind !== "letterhead" &&
+      deck.kind !== "envelope" &&
       deck.kind !== "deliverable"
     ) {
       continue;

@@ -34,13 +34,18 @@ import { PrintSheet } from "./PrintSheet";
 
 const SAVE_AFTER_MS = 1000;
 
-export type DesignKind = "card" | "letterhead";
+export type DesignKind = "card" | "envelope" | "letterhead";
 
 /** A page's long side over its short side, for each kind of design. */
-const SHAPE: Record<DesignKind, { max: number; min: number; tall?: true }> = {
+const SHAPE: Record<
+  DesignKind,
+  { max: number; min: number; tall?: true; wide?: true }
+> = {
   // US business card 1.61 (3.5 × 2.17 too), UK 85 × 55 mm 1.55. A 1920 ×
   // 1005 Facebook cover (1.91) is not a card.
   card: { max: 1.8, min: 1.45 },
+  // DL 2.0, #10 2.3: always wider than tall. (C5, 1.41, opens only by id.)
+  envelope: { max: 2.5, min: 1.85, wide: true },
   // US Letter 1.29, A4 1.41: always taller than wide.
   letterhead: { max: 1.5, min: 1.2, tall: true },
 };
@@ -54,7 +59,10 @@ export const fitsKind = (frame: BoardItem, kind: DesignKind): boolean => {
   const shape = SHAPE[kind];
   const ratio = Math.max(width, height) / Math.min(width, height);
   return (
-    ratio >= shape.min && ratio <= shape.max && (!shape.tall || height > width)
+    ratio >= shape.min &&
+    ratio <= shape.max &&
+    (!shape.tall || height > width) &&
+    (!shape.wide || width > height)
   );
 };
 
