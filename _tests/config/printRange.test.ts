@@ -5,6 +5,7 @@ import {
   RANGE_ID,
   rangeProducts,
   rangeSkus,
+  shownName,
 } from "../../config/printRange";
 
 const BOARD = "dabdd412-eccc-4d44-925d-4f8c1e344048";
@@ -196,6 +197,29 @@ describe("rangeProducts", () => {
       "Business cards",
       "Business cards · Jo Smith",
     ]);
+  });
+});
+
+describe("shownName", () => {
+  it("keeps only the frame's own name", () => {
+    const named = (name: string) => shownName(file(name, 1, 1));
+    expect(named("Business card-Business Card 2 Front-d9f34c5a.pdf")).toBe(
+      "Business Card 2"
+    );
+    expect(named("Business card-Business Card 1 - Front.pdf")).toBe(
+      "Business Card 1"
+    );
+    expect(named("Letterhead-Viaskai Letterhead 3-d45af7de.pdf")).toBe(
+      "Viaskai Letterhead 3"
+    );
+  });
+
+  it("names card tiles by their design, not twice", () => {
+    const labels = rangeProducts([
+      file("Business card-Business Card 2 Front-d9f34c5a.pdf", 3.35, 2.17),
+      file("Business card-Business Card 3 Front-ce122e86.pdf", 3.35, 2.17),
+    ]).map((p) => p.label);
+    expect(labels).toEqual(["Business card 2", "Business card 3"]);
   });
 });
 
