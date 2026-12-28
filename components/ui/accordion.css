@@ -1,6 +1,8 @@
 .ui-accordion {
   width: 100%;
   min-width: 0;
+  background-color: var(--color-board-panel);
+  border: solid 1px var(--border);
 }
 .ui-accordion__summary {
   display: grid;
