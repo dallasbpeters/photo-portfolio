@@ -439,7 +439,6 @@ export function DeckFill({
                     setWords((was) => ({ ...was, [key]: next }));
                     setDirty(true);
                   }}
-                  onDone={() => setSelected(null)}
                   value={words[key] ?? field.value}
                 />
               </div>
