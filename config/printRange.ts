@@ -308,6 +308,8 @@ const COPY_ID = /-[\da-f]{8}$/i;
 const PART_DASH = /(?<=\S)-(?=\S)/;
 /** The words a side or a page adds: " - Front", " Front", " Page 1". */
 const SIDE_WORDS = /(?:\s*-\s*|\s+)(?:front|page \d+)$/i;
+/** A size the design tool adds: " 18 24 in 5400 7200". */
+const SIZE_WORDS = /\s+\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\s+in(?:\s+\d+\s+\d+)?$/i;
 
 /**
  * A design's name as a person reads it: its frame's own name, without the
@@ -317,8 +319,8 @@ const SIDE_WORDS = /(?:\s*-\s*|\s+)(?:front|page \d+)$/i;
 export const shownName = (file: Pick<PrintFile, "name" | "source">): string => {
   const full = designName(file).replace(COPY_ID, "");
   let name = (full.split(PART_DASH).at(-1) ?? full).trim();
-  while (SIDE_WORDS.test(name)) {
-    name = name.replace(SIDE_WORDS, "").trim();
+  while (SIDE_WORDS.test(name) || SIZE_WORDS.test(name)) {
+    name = name.replace(SIDE_WORDS, "").replace(SIZE_WORDS, "").trim();
   }
   return name || designName(file);
 };

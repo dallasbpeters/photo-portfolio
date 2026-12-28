@@ -212,6 +212,9 @@ describe("shownName", () => {
     expect(named("Letterhead-Viaskai Letterhead 3-d45af7de.pdf")).toBe(
       "Viaskai Letterhead 3"
     );
+    expect(named("Poster-Manuscript 18 24 in 5400 7200.pdf")).toBe(
+      "Manuscript"
+    );
   });
 
   it("names card tiles by their design, not twice", () => {
