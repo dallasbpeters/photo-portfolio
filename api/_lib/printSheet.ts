@@ -130,13 +130,37 @@ export interface SheetOptions {
   lockNetwork?: boolean;
 }
 
+/** The longest the fonts and pictures are waited for before printing. */
+const READY_MS = 15_000;
+/** The longest one print may take: past it, it fails and the next one runs. */
+const PRINT_MS = 120_000;
+
+/** `job`, or a rejection after `ms`: a hung step never holds the queue. */
+const within = <T>(job: Promise<T>, ms: number, what: string): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} took too long`)), ms);
+  });
+  return Promise.race([job, late]).finally(() => clearTimeout(timer));
+};
+
 export const renderSheetPdf = (
   html: string,
   origin: string,
   spec: SheetSpec,
   options: SheetOptions = {}
 ): Promise<Uint8Array> =>
-  oneAtATime(() => printSheet(html, origin, spec, options));
+  oneAtATime(() =>
+    within(
+      printSheet(html, origin, spec, options),
+      PRINT_MS,
+      "The print"
+    ).catch(async (e) => {
+      // A print that hung may have left the browser stuck: start fresh.
+      await dropBrowser();
+      throw e;
+    })
+  );
 
 /**
  * One instance answers several requests at once, and each Chromium needs
@@ -208,12 +232,18 @@ const printSheet = async (
     await page
       .waitForLoadState("networkidle", { timeout: LOAD_GRACE_MS })
       .catch(() => undefined);
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all(
-        [...document.images].map((img) => img.decode().catch(() => undefined))
-      );
-    });
+    // A font or picture that never arrives (a client's print blocks other
+    // hosts) prints without it, never holding the print forever.
+    await within(
+      page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all(
+          [...document.images].map((img) => img.decode().catch(() => undefined))
+        );
+      }),
+      READY_MS,
+      "Loading the fonts and pictures"
+    ).catch(() => undefined);
     const pdf = await page.pdf({
       height: `${sheet.heightIn}in`,
       printBackground: true,
