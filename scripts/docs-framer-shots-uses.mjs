@@ -6,41 +6,11 @@
 
 import { eachOf } from "./docs-framer-read.mjs";
 
-const VIEWPORT = 1200;
-const MENU = 130;
-const CORNER = 80;
-const LEFT_CORNER = 340;
-const RIGHT_CORNER = 130;
-const TALLEST = 2000;
-const MEASURED = 12;
-
-/**
- * Whether the site's fixed parts cover some of the box in a picture of a
- * whole page: the menu on top, and the small buttons in the bottom corners of
- * the first screen.
- */
-export const isCovered = ({ height, width, x, y }, hostWidth) => {
-  const inCorners = y + height > VIEWPORT - CORNER && y < VIEWPORT;
-  return (
-    y < MENU ||
-    (inCorners && (x < LEFT_CORNER || x + width > hostWidth - RIGHT_CORNER))
-  );
-};
-
-/**
- * The best of the uses that were measured: one that nothing covers, on the
- * first kind of place that has one, and the largest of those.
- * @template {{ box: { height: number, width: number, x: number, y: number }, hostWidth: number, rank: number }} Use
- * @param {Use[]} uses
- */
-export const bestUse = (uses) => {
-  const cost = ({ box, hostWidth, rank }) =>
-    rank * 2 + (rank === 0 && isCovered(box, hostWidth) ? 1 : 0);
-  const area = ({ box }) => box.width * Math.min(box.height, TALLEST);
-  return uses
-    .filter(({ box }) => box.width > 1 && box.height > 1)
-    .sort((a, b) => cost(a) - cost(b) || area(b) - area(a))[0];
-};
+const TRIED = 4;
+const PAGE = 0;
+const LAYOUT = 1;
+const DETAIL = 2;
+const COMPONENT = 3;
 
 /** The breakpoint or variant that a page or component is drawn in first. */
 const firstFrame = async (scope) => {
@@ -56,9 +26,12 @@ export const readUses = async (framer) => {
     framer.getNodesWithType("ComponentNode"),
   ]);
   const scopes = [
-    ...pages.map((scope) => ({ rank: scope.collectionId ? 2 : 0, scope })),
-    ...layouts.map((scope) => ({ rank: 1, scope })),
-    ...components.map((scope) => ({ rank: 3, scope })),
+    ...pages.map((scope) => ({
+      rank: scope.collectionId ? DETAIL : PAGE,
+      scope,
+    })),
+    ...layouts.map((scope) => ({ rank: LAYOUT, scope })),
+    ...components.map((scope) => ({ rank: COMPONENT, scope })),
   ];
   const uses = [];
   await eachOf(scopes, async ({ rank, scope }) => {
@@ -76,17 +49,15 @@ export const readUses = async (framer) => {
   return uses.sort((a, b) => a.rank - b.rank || a.scope.localeCompare(b.scope));
 };
 
-/** The place that shows a component best, or undefined when nothing uses it. */
-export const findUse = async ({ ids, measure, uses }) => {
-  const matching = uses
+/** The first few places that use one of these code files or components. */
+export const usesOf = (uses, ids) =>
+  uses
     .filter(
       ({ node, scope }) =>
         !ids.includes(scope) &&
         ids.some((id) => node.componentIdentifier.includes(id))
     )
-    .slice(0, MEASURED);
-  const measured = await Promise.all(
-    matching.map(async (use) => ({ ...use, ...(await measure(use)) }))
-  );
-  return bestUse(measured);
-};
+    .slice(0, TRIED);
+
+/** Whether a place is on a page of the site, where it has its real words. */
+export const isOnPage = ({ rank }) => rank === PAGE || rank === DETAIL;

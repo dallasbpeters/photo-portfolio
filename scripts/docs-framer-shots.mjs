@@ -4,12 +4,12 @@
  * each component as it is now. Runs after docs-framer.mjs in the nightly
  * workflow, and takes a picture again only when its component changed.
  *
- * A component is pictured where the site uses it, with its real words. A
- * canvas component that nothing uses is pictured in its first variant; a code
- * file that nothing uses has nothing to picture, and the run says so. In
- * docs-framer-shots.json, `targets` picks another place for a page (`node`),
- * another component (`component`), the component by itself (`alone`), or no
- * picture (`skip`, with the reason).
+ * A component is pictured where a page of the site uses it, with its real
+ * words, or else in its first variant. A code file that nothing uses has
+ * nothing to picture, and the run says so. In docs-framer-shots.json,
+ * `targets` picks another place for a page (`node`), another component
+ * (`component`), its first variant (`alone`), or no picture (`skip`, with the
+ * reason).
  *
  * To keep a picture of your own on a page, replace the image in the Mintlify
  * editor: the sync leaves a page alone once it stops showing the sync's file.
@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { eachOf } from "./docs-framer-read.mjs";
+import { findPart } from "./docs-framer-shots-find.mjs";
 import { framed } from "./docs-framer-shots-frame.mjs";
 import {
   IMAGE_DIR,
@@ -31,7 +32,7 @@ import {
   shotsText,
   withShot,
 } from "./docs-framer-shots-pages.mjs";
-import { findUse, readUses } from "./docs-framer-shots-uses.mjs";
+import { isOnPage, readUses, usesOf } from "./docs-framer-shots-uses.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SITE = path.join(ROOT, "docs", "components-site");
@@ -42,6 +43,7 @@ const LIMIT = 120_000;
 const TALLEST = 2000;
 const EDGE = 12;
 const SMALL = 900;
+const PARALLEL = 3;
 const MODULE = /https:\/\/framerusercontent\.com\/modules\/[\w./-]+/;
 
 const key = process.env.FRAMER_API_KEY;
@@ -87,38 +89,56 @@ const picture = async (id, options) => {
   }
 };
 
-const opened = new Map();
-
-/** Framer only measures what it has open, and picturing a bit opens it. */
-const open = (host) => {
-  if (!opened.has(host.id)) {
-    const clip = { height: 10, width: 10, x: 0, y: 0 };
-    opened.set(host.id, picture(host.id, { clip, scale: 1 }));
-  }
-  return opened.get(host.id);
+const gray = async (png) => {
+  const { data, info } = await sharp(png)
+    .flatten({ background: "#ffffff" })
+    .grayscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return { data, height: info.height, width: info.width };
 };
 
-const NOWHERE = { height: 0, width: 0, x: 0, y: 0 };
+const pages = new Map();
 
-/** Where a node sits in the page or component it is drawn in. */
-const measure = async ({ host, node }) => {
-  await open(host);
-  const [rect, outer] = await Promise.all([node.getRect(), host.getRect()]);
-  if (!(rect && outer)) {
-    return { box: NOWHERE, hostHeight: 0, hostWidth: 0 };
+/** The whole page a part is on, drawn once for all the parts on it. */
+const pageOf = (host) => {
+  if (!pages.has(host.id)) {
+    pages.set(host.id, picture(host.id, { scale: 1 }).then(gray));
   }
-  const x = Math.max(0, rect.x - outer.x);
-  const y = Math.max(0, rect.y - outer.y);
-  return {
-    box: {
-      height: Math.min(rect.height, outer.height - y),
-      width: Math.min(rect.width, outer.width - x),
-      x,
-      y,
-    },
-    hostHeight: outer.height,
-    hostWidth: outer.width,
+  return pages.get(host.id);
+};
+
+/**
+ * The picture of a part. One inside a component is drawn as it is; one on a
+ * page is cut out of the page, where the menu isn't over it.
+ */
+const shoot = async ({ around, host, node }) => {
+  if (!host.isBreakpoint) {
+    const single = await picture(node.id, { scale: 1 });
+    const { width } = await sharp(single).metadata();
+    const data = width < SMALL ? await picture(node.id, { scale: 2 }) : single;
+    return { cssWidth: width, data };
+  }
+  const [page, part] = await Promise.all([
+    pageOf(host),
+    picture(node.id, { scale: 1 }).then(gray),
+  ]);
+  const at = findPart(page, part);
+  if (!at) {
+    return null;
+  }
+  const edge = part.width < SMALL ? EDGE : 0;
+  const x = Math.max(0, at.x - edge);
+  const y = Math.max(0, at.y - edge);
+  const clip = {
+    height: Math.min(part.height + 2 * edge + around, page.height - y, TALLEST),
+    width: Math.min(part.width + 2 * edge, page.width - x),
+    x,
+    y,
   };
+  const isBig = page.height > 4000 || clip.width >= SMALL;
+  const data = await picture(host.id, { clip, scale: isBig ? 1 : 2 });
+  return { cssWidth: clip.width, data };
 };
 
 /** The breakpoint or variant a node is drawn in. */
@@ -153,49 +173,32 @@ const targetFor = async (slug) => {
     .map((filePath) => codeFiles.get(filePath))
     .filter(Boolean);
   const kept = target.node ?? shots.taken[slug]?.node;
-  let use;
-  if (!target.alone) {
-    const node = kept ? await framer.getNode(kept) : null;
-    use = node
-      ? { host: await hostOf(node), node }
-      : await findUse({
-          ids: component ? [component.id] : files.map(({ id }) => id),
-          measure,
-          uses,
-        });
+  const node = kept ? await framer.getNode(kept) : null;
+  let places = [];
+  if (node) {
+    places = [{ host: await hostOf(node), node }];
+  } else if (component) {
+    const [variant] = await component.getChildren();
+    places = [
+      ...(target.alone ? [] : usesOf(uses.filter(isOnPage), [component.id])),
+      { host: variant, node: variant },
+    ];
+  } else {
+    places = usesOf(
+      uses,
+      files.map(({ id }) => id)
+    );
   }
-  if (!(use || component)) {
-    return null;
-  }
-  const [variant] = use ? [] : await component.getChildren();
   return {
-    ...(use ?? { host: variant, node: variant }),
     around: target.around ?? 0,
     mark: markOf(
       component
         ? await versionOf(component)
         : files.map(({ content }) => content),
-      use?.node.id ?? null,
-      use?.node.controls ?? null,
       target
     ),
+    places,
   };
-};
-
-const shoot = async ({ around, host, node }) => {
-  const { box, hostHeight, hostWidth } = await measure({ host, node });
-  const edge = box.width < SMALL ? EDGE : 0;
-  const x = Math.max(0, box.x - edge);
-  const y = Math.max(0, box.y - edge);
-  const clip = {
-    height: Math.min(box.height + 2 * edge + around, hostHeight - y, TALLEST),
-    width: Math.min(box.width + 2 * edge, hostWidth - x),
-    x,
-    y,
-  };
-  const isBig = hostHeight > 4000 || clip.width >= SMALL;
-  const data = await picture(host.id, { clip, scale: isBig ? 1 : 2 });
-  return { cssWidth: clip.width, data };
 };
 
 const slugs = [
@@ -213,28 +216,30 @@ const take = async (slug) => {
   const image = path.join(IMAGES, `${slug}.webp`);
   const page = readFileSync(file, "utf8");
   const target = await targetFor(slug);
-  if (!target) {
+  if (!target?.places.length) {
     const why = shots.targets[slug]?.skip ?? "nothing in the project uses it";
     return `no picture, ${why}`;
   }
-  const { mark, node } = target;
+  const { around, mark, places } = target;
   const hasFile = existsSync(image);
   const taken = shots.taken[slug];
   if (!(asked.has(slug) || needsShot({ hasFile, mark, page, slug, taken }))) {
     return;
   }
-  const { cssWidth, data } = await shoot(target);
-  const made = await framed(sharp, data, cssWidth);
-  if (!made) {
-    return "no picture, it came out empty";
+  for (const { host, node } of places) {
+    const shot = await shoot({ around, host, node });
+    const made = shot && (await framed(sharp, shot.data, shot.cssWidth));
+    if (made) {
+      writeFileSync(image, made);
+      if (taken === undefined) {
+        writeFileSync(file, withShot(page, slug));
+      }
+      shots.taken[slug] = { mark, node: node.id };
+      count += 1;
+      return `${Math.round(shot.cssWidth)} px wide, from ${node.id} in ${host.id}`;
+    }
   }
-  writeFileSync(image, made);
-  if (taken === undefined) {
-    writeFileSync(file, withShot(page, slug));
-  }
-  shots.taken[slug] = { mark, node: node.id };
-  count += 1;
-  return `${Math.round(cssWidth)} px wide, from ${node.id} in ${target.host.id}`;
+  return `no picture, it didn't show in ${places.map(({ node }) => node.id).join(", ")}`;
 };
 
 /** `work`, or an error once it has taken too long. */
@@ -260,7 +265,8 @@ try {
       if (result) {
         console.log(`${slug}: ${result}.`);
       }
-    }
+    },
+    PARALLEL
   );
 } finally {
   await framer.disconnect();

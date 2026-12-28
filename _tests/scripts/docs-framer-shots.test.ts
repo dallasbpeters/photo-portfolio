@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { findPart } from "../../scripts/docs-framer-shots-find.mjs";
 import { lookOf } from "../../scripts/docs-framer-shots-frame.mjs";
 import {
   needsShot,
@@ -6,7 +7,7 @@ import {
   shotsText,
   withShot,
 } from "../../scripts/docs-framer-shots-pages.mjs";
-import { bestUse } from "../../scripts/docs-framer-shots-uses.mjs";
+import { isOnPage, usesOf } from "../../scripts/docs-framer-shots-uses.mjs";
 
 const PLACED = /^## See it\n\n<Frame [^\n]+\n.+\n<\/Frame>\n\nWords\.\n$/;
 
@@ -64,23 +65,48 @@ describe("needsShot", () => {
   });
 });
 
-describe("bestUse", () => {
-  const box = { height: 100, width: 100, x: 400, y: 2000 };
-  const use = (rank: number, more = {}) => ({
-    box: { ...box, ...more },
-    hostWidth: 1600,
-    rank,
+describe("findPart", () => {
+  const page = { data: new Uint8Array(400 * 600), height: 600, width: 400 };
+  let seed = 1;
+  for (let i = 0; i < page.data.length; i += 1) {
+    seed = (seed * 48_271) % 2_147_483_647;
+    page.data[i] = seed % 256;
+  }
+  const cut = (x: number, y: number, width: number, height: number) => {
+    const data = new Uint8Array(width * height);
+    for (let row = 0; row < height; row += 1) {
+      const from = (y + row) * page.width + x;
+      data.set(page.data.subarray(from, from + width), row * width);
+    }
+    return { data, height, width };
+  };
+
+  it("finds a part under the menu drawn over its own picture", () => {
+    const part = cut(130, 210, 200, 300);
+    part.data.fill(255, 0, 150 * part.width);
+    expect(findPart(page, part)).toEqual({ x: 130, y: 210 });
   });
 
-  it("prefers a page, then the largest that nothing covers", () => {
-    const large = use(0, { width: 300 });
-    expect(
-      bestUse([use(3, { width: 900 }), use(0), large, use(0, { width: 0 })])
-    ).toBe(large);
-    const underMenu = use(0, { width: 900, y: 20 });
-    expect(bestUse([underMenu, large])).toBe(large);
-    expect(bestUse([underMenu, use(1)])).toBe(underMenu);
-    expect(bestUse([])).toBeUndefined();
+  it("says so when the part isn't on the page", () => {
+    const part = cut(130, 210, 200, 300);
+    part.data.reverse();
+    expect(findPart(page, part)).toBeNull();
+  });
+});
+
+describe("usesOf", () => {
+  it("leaves out the component's own drawing of itself", () => {
+    const use = (scope: string, rank: number) => ({
+      node: { componentIdentifier: "local-module:canvasComponent/abc:default" },
+      rank,
+      scope,
+    });
+    const uses = [use("page", 0), use("abc", 3), use("other", 3)];
+    expect(usesOf(uses, ["abc"]).map(({ scope }) => scope)).toEqual([
+      "page",
+      "other",
+    ]);
+    expect(uses.filter(isOnPage)).toHaveLength(1);
   });
 });
 

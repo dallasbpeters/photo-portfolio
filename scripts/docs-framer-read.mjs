@@ -10,7 +10,7 @@ const MODULE = /https:\/\/framerusercontent\.com\/modules\/[\w./-]+/g;
 const PARALLEL = 8;
 
 /** Runs `work` on every entry, a few at a time. */
-export const eachOf = async (list, work) => {
+export const eachOf = async (list, work, parallel = PARALLEL) => {
   const queue = [...list];
   const run = async () => {
     for (
@@ -21,7 +21,7 @@ export const eachOf = async (list, work) => {
       await work(entry);
     }
   };
-  await Promise.all(Array.from({ length: PARALLEL }, run));
+  await Promise.all(Array.from({ length: parallel }, run));
 };
 
 const fetchText = async (url) => {
