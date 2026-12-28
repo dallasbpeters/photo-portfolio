@@ -66,14 +66,15 @@ export const markOf = (...parts) =>
   createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 16);
 
 /**
- * Whether a page needs its picture taken: it has none yet, or it shows the
- * sync's picture and the component has changed since.
+ * Whether a page needs its picture taken: it has none yet (`taken` is what
+ * the last one was made from), or it shows the sync's picture and the
+ * component has changed since.
  */
 export const needsShot = ({ hasFile, mark, page, slug, taken }) => {
-  if (taken[slug] === undefined) {
+  if (taken === undefined) {
     return true;
   }
-  return showsShot(page, slug) && !(hasFile && taken[slug] === mark);
+  return showsShot(page, slug) && !(hasFile && taken.mark === mark);
 };
 
 /** Keys in order, so the file only changes where a picture did. */

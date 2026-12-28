@@ -6,6 +6,7 @@ import {
   shotsText,
   withShot,
 } from "../../scripts/docs-framer-shots-pages.mjs";
+import { bestUse } from "../../scripts/docs-framer-shots-uses.mjs";
 
 const PAGE = `---
 title: "Button"
@@ -41,15 +42,35 @@ describe("needsShot", () => {
   const base = { hasFile: true, mark: "b", page: shown, slug: "button" };
 
   it("takes a first picture, and another when the component changed", () => {
-    expect(needsShot({ ...base, page: PAGE, taken: {} })).toBe(true);
-    expect(needsShot({ ...base, taken: { button: "a" } })).toBe(true);
-    expect(needsShot({ ...base, taken: { button: "b" } })).toBe(false);
+    expect(needsShot({ ...base, page: PAGE, taken: undefined })).toBe(true);
+    expect(needsShot({ ...base, taken: { mark: "a", node: "n" } })).toBe(true);
+    expect(needsShot({ ...base, taken: { mark: "b", node: "n" } })).toBe(false);
   });
 
   it("leaves a page whose picture was swapped by hand", () => {
-    expect(needsShot({ ...base, page: PAGE, taken: { button: "a" } })).toBe(
-      false
-    );
+    expect(
+      needsShot({ ...base, page: PAGE, taken: { mark: "a", node: "n" } })
+    ).toBe(false);
+  });
+});
+
+describe("bestUse", () => {
+  const box = { height: 100, width: 100, x: 400, y: 2000 };
+  const use = (rank: number, more = {}) => ({
+    box: { ...box, ...more },
+    hostWidth: 1600,
+    rank,
+  });
+
+  it("prefers a page, then the largest that nothing covers", () => {
+    const large = use(0, { width: 300 });
+    expect(
+      bestUse([use(3, { width: 900 }), use(0), large, use(0, { width: 0 })])
+    ).toBe(large);
+    const underMenu = use(0, { width: 900, y: 20 });
+    expect(bestUse([underMenu, large])).toBe(large);
+    expect(bestUse([underMenu, use(1)])).toBe(underMenu);
+    expect(bestUse([])).toBeUndefined();
   });
 });
 
