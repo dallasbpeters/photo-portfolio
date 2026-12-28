@@ -40,8 +40,9 @@
   gap: var(--spacing);
   align-items: center;
   width: 100%;
-  max-width: 500px;
-  padding-bottom: calc(var(--spacing) * 1);
+  min-width: 0;
+  padding-bottom: var(--spacing);
+  overflow: hidden;
   pointer-events: auto;
   /* Counter-scaled from the bottom left, so the row is one size at every
      zoom and stays sitting on the frame's top edge. */
@@ -55,11 +56,10 @@
   padding-inline: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--text-sm);
-  font-weight: 300;
-  color: var(--color-board-ink);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: color-mix(in oklch, var(--color-board-ink) 75%, transparent);
   text-align: start;
-  letter-spacing: var(--tracking-micro-caps);
   white-space: nowrap;
   pointer-events: auto;
   outline: none;
@@ -244,13 +244,25 @@
   margin-left: auto;
   font-size: var(--text-2xs);
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-micro-caps);
   white-space: nowrap;
+  background-color: var(--color-board-panel);
   border: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 25%, transparent);
   border-radius: var(--radius-control);
   transition: color var(--default-transition-duration) var(--ease-in-out);
+}
+
+/* Only where the pointer is, so a board of frames reads as names, not as a
+   wall of buttons. A touch screen, with no hover, keeps it shown. */
+@media (hover: hover) {
+  .frame-body__link {
+    display: none;
+  }
+
+  .frame-body__row:hover .frame-body__link,
+  .frame-body__row:focus-within .frame-body__link {
+    display: inline-flex;
+  }
 }
 
 .frame-body__link:hover {
