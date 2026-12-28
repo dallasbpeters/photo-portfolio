@@ -13,3 +13,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The name while it is typed: the size of the name it replaces, so the
+   tile does not jump. Two classes, so no page or kit style aimed at inputs
+   makes it bigger. */
+.editable-name .editable-name__input {
+  font-size: inherit;
+  line-height: inherit;
+}
