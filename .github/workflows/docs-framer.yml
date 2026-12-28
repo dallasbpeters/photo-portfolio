@@ -39,50 +39,6 @@ jobs:
       - name: Install the Framer Server API client
         run: npm install --prefix /tmp/framer-sync --no-save --no-audit --no-fund framer-api@5 sharp@0.34
 
-      # The converter has a package of its own: it needs an older TypeScript
-      # than the app, and nothing else the app installs.
-      - name: Install the React converter
-        run: npm ci --prefix scripts/framer-react --no-audit --no-fund
-
-      - name: Test the React converter
-        run: npm test --prefix scripts/framer-react
-
-      - name: Sync the Framer pages
-        run: node scripts/docs-framer.mjs
+      - run: node scripts/probe.mjs
         env:
           FRAMER_API_KEY: ${{ secrets.FRAMER_API_KEY }}
-          FRAMER_API_MODULE: /tmp/framer-sync/node_modules/framer-api/dist/index.js
-
-      # A night when Framer won't take pictures still syncs the code.
-      - name: Take the pictures again where a component changed
-        continue-on-error: true
-        run: node scripts/docs-framer-shots.mjs
-        env:
-          FRAMER_API_KEY: ${{ secrets.FRAMER_API_KEY }}
-          FRAMER_API_MODULE: /tmp/framer-sync/node_modules/framer-api/dist/index.js
-          SHARP_MODULE: /tmp/framer-sync/node_modules/sharp/lib/index.js
-
-      - name: Commit changed pages
-        run: |
-          git add docs/components-site scripts/docs-framer.json scripts/docs-framer-shots.json
-          if git diff --cached --quiet; then
-            echo "No Framer changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "docs: sync Framer components"
-          # Run by hand on a pull request's branch, it tries the sync there:
-          # the pages go onto that branch for review, not onto main.
-          if [ "$GITHUB_REF_NAME" != "main" ]; then
-            git push origin "HEAD:$GITHUB_REF_NAME"
-            exit 0
-          fi
-          # main moves often; replay this commit on top of it and retry
-          # instead of failing the run when another push got there first.
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase origin main || { git rebase --abort; exit 1; }
-            git push && exit 0
-            sleep $((attempt * 5))
-          done
-          exit 1
