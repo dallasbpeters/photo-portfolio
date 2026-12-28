@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 /**
@@ -18,6 +19,21 @@ const ICON_MAP_IMPORTS = [
   ...readFileSync("cms/iconMap.ts", "utf8").matchAll(ICON_IMPORT),
   ...readFileSync("cms/filledIconMap.ts", "utf8").matchAll(ICON_IMPORT),
 ].map((match) => match[1] as string);
+
+/**
+ * A bare `.wasm` import is the file's address, as Next's asset rule makes it
+ * (next.config.ts). Vite would try to run it as a module instead, so the
+ * Ghostscript worker behind Convert to outlines never started in a test.
+ */
+const wasmAsUrl: Plugin = {
+  enforce: "pre",
+  name: "wasm-as-url",
+  resolveId(id, importer) {
+    return id.endsWith(".wasm")
+      ? this.resolve(`${id}?url`, importer, { skipSelf: true })
+      : null;
+  },
+};
 
 /*
  * Tests always run against React's development build.
@@ -123,7 +139,7 @@ export default defineConfig({
   // is asking about geometry, and without the utilities the control has no
   // size — the checkbox rendered 414x69 instead of 16x16 and every hit test
   // was meaningless.
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), wasmAsUrl],
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, ".") },
   },

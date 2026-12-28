@@ -1,8 +1,8 @@
 import { Blend } from "lucide-react";
 /**
- * Opacity for the frame editor's bars: a slider for feel and a percentage to
- * type an exact value. `value` is 0 to 1; null when the selected layers
- * differ, which shows an empty box until one is set for all of them.
+ * Opacity for the frame editor's bars: one slider. `value` is 0 to 1; null
+ * when the selected layers differ, which shows the slider at full until one
+ * is set for all of them.
  */
 export function OpacityField({
   onChange,
