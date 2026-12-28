@@ -145,6 +145,34 @@ describe("components", () => {
     expect(t?.fontSize).toBe(100);
   });
 
+  it("keeps the type its size and wraps it when pulled out of proportion", () => {
+    const inst = {
+      ...newInstance(component, { x: 0, y: 0 }, []),
+      height: 300,
+      width: 400,
+    };
+    const [b, t] = expandInstance(inst, component);
+    // A changed shape is a reflow, not a zoom: the shape stretches…
+    expect(b).toMatchObject({ height: 300, width: 400 });
+    expect(b?.config?.strokeWidth).toBeCloseTo((4 * 400) / 600);
+    // …and the text keeps its size in a narrower box.
+    expect(t?.fontSize).toBe(100);
+    expect(t?.width).toBeCloseTo((524 * 400) / 600);
+  });
+
+  it("grows a wrapped text box to the height its lines were measured at", () => {
+    const inst = {
+      ...newInstance(component, { x: 0, y: 0 }, []),
+      height: 300,
+      width: 400,
+    };
+    const [, plain] = expandInstance(inst, component);
+    const [, grown] = expandInstance(inst, component, {
+      [plain?.id ?? ""]: { height: 900 },
+    });
+    expect(grown?.height).toBe(900);
+  });
+
   it("leaves everything else, and unknown components, alone when expanding", () => {
     const inst = newInstance(component, { x: 0, y: 0 }, []);
     const other = item({ kind: "text" });

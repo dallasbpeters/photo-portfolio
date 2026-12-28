@@ -30,6 +30,7 @@ import {
   expandInstance,
   innerId,
   instanceOf,
+  reflows,
   scaleOf,
   type TextSize,
 } from "./model";
@@ -85,12 +86,9 @@ export function InstanceLayers({
     [component, item, measured]
   );
   const fields = useRef(new Map<string, HTMLElement>());
-  useMeasuredText(
-    component.layers.some((l) => l.config?.stack),
-    layers,
-    fields,
-    setMeasured
-  );
+  const stacked = component.layers.some((l) => l.config?.stack);
+  const flow = !stacked && reflows(item, component);
+  useMeasuredText(stacked || flow, layers, fields, setMeasured, flow);
   // Its transition between states, if it has one (instanceMotion.ts).
   const editing = useContext(PageLayersContext)?.editing;
   const motion = useMemo(
@@ -266,7 +264,9 @@ const useMeasuredText = (
   fields: RefObject<Map<string, HTMLElement>>,
   setMeasured: (
     fn: (was: Record<string, TextSize>) => Record<string, TextSize>
-  ) => void
+  ) => void,
+  /** A copy out of proportion: every text box takes the height its lines need. */
+  wrap = false
 ) => {
   useLayoutEffect(() => {
     if (!active) {
@@ -274,7 +274,8 @@ const useMeasuredText = (
     }
     let alive = true;
     for (const layer of layers) {
-      const fit = textFitOf(layer);
+      const own = textFitOf(layer);
+      const fit = wrap && own === "fixed" ? "height" : own;
       const el = fields.current.get(layer.id);
       if (fit === "fixed" || !(el instanceof HTMLTextAreaElement)) {
         continue;
@@ -296,5 +297,5 @@ const useMeasuredText = (
     return () => {
       alive = false;
     };
-  }, [active, fields, layers, setMeasured]);
+  }, [active, fields, layers, setMeasured, wrap]);
 };
