@@ -1,0 +1,130 @@
+---
+title: "Feedback Widget"
+description: "A code component in the viaskai Framer project."
+keywords: ["framer","feedback","widget"]
+---
+
+**File:** `FeedbackWidget.tsx`
+
+<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the component but no picture or write-up yet.</Note>
+
+## Code
+
+{/* react-sync:start */}
+`FeedbackWidget.tsx` is plain React, with nothing from Framer in it. **Copy** puts it on your clipboard, **Download** saves it, and **View code** shows it here.
+
+```tsx
+import ClientFeedback from "./FeedbackWidget";
+
+<ClientFeedback />
+```
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `projectKey` | `string` | `"fb_mjsxcmpvlmezmlbd77i6pbjg"` |
+
+{/* react-sync:end */}
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name":"FeedbackWidget.tsx","src":"\"use client\";\n\nimport * as React from \"react\";\nimport { useEffect } from \"react\";\nconst SCRIPT = \"https://www.dallaspeters.com/modules/feedback/feedback.js\";\n\n/**\n * Client feedback: the feedback button for this site. Put it on every page,\n * or on a shared component they all have. It adds this site's address to\n * the feedback project by itself the first time it loads.\n */\nexport interface ClientFeedbackProps {\n  projectKey?: string;\n  className?: string;\n  style?: React.CSSProperties;\n}\nconst clientFeedbackDefaults: ClientFeedbackProps = {\n  projectKey: \"fb_mjsxcmpvlmezmlbd77i6pbjg\",\n};\nexport default function ClientFeedback(given: ClientFeedbackProps) {\n  const props = {\n    ...clientFeedbackDefaults,\n    ...given,\n  } as any;\n  const { projectKey } = props;\n  useEffect(() => {\n    if (typeof window === \"undefined\" || !projectKey) return;\n    const w = window as any;\n    if (w.DPFeedback) {\n      w.DPFeedback.init({\n        key: projectKey,\n      });\n    } else if (!document.querySelector('script[src=\"' + SCRIPT + '\"]')) {\n      const script = document.createElement(\"script\");\n      script.src = SCRIPT;\n      script.async = true;\n      script.dataset.key = projectKey;\n      document.body.appendChild(script);\n    }\n    return () => w.DPFeedback?.destroy();\n  }, [projectKey, false]);\n  return null;\n  return (\n    <div\n      style={{\n        ...props.style,\n        display: \"flex\",\n        alignItems: \"center\",\n        justifyContent: \"center\",\n        padding: \"8px 14px\",\n        backgroundColor: \"rgba(0,0,0,1)\",\n        borderRadius: 999,\n        border: \"1px solid rgba(127,127,127,0.6)\",\n        font: \"600 13px/1 system-ui, sans-serif\",\n        color: \"rgba(127,127,127,1)\",\n        whiteSpace: \"nowrap\",\n      }}\n    >\n      Feedback\n    </div>\n  );\n}\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const pick = (next) => {
+    setIndex(next);
+    setCopied(false);
+  };
+  const save = (name, parts, type) => {
+    const url = URL.createObjectURL(new Blob(parts, { type }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
+  const downloadAll = () => {
+    const bytes = (values) => {
+      const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
+      let at = 0;
+      for (const [size, value] of values) {
+        view[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+        at += size;
+      }
+      return new Uint8Array(view.buffer);
+    };
+    const checksum = (data) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return ~crc >>> 0;
+    };
+    const parts = [];
+    const list = [];
+    let offset = 0;
+    let listSize = 0;
+    for (const { name, src } of files) {
+      const path = new TextEncoder().encode(name);
+      const data = new TextEncoder().encode(src);
+      const about = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 23585], [4, checksum(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const head = bytes([[4, 0x04034b50], ...about]);
+      const entry = bytes([[4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+      parts.push(head, path, data);
+      list.push(entry, path);
+      offset += head.length + path.length + data.length;
+      listSize += entry.length + path.length;
+    }
+    const end = bytes([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]]);
+    save(files[0].name.replace(/\.\w+$/, ".zip"), [...parts, ...list, end], "application/zip");
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 4 ? (
+          <select value={index} onChange={(event) => pick(Number(event.target.value))} aria-label="File" className="mr-auto rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm font-mono text-zinc-900 dark:text-zinc-100">
+            {files.map((f, i) => (
+              <option key={f.name} value={i}>{f.name}</option>
+            ))}
+          </select>
+        ) : files.length > 1 ? (
+          <div className="flex flex-wrap gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => pick(i)} aria-pressed={i === index} className={"rounded-md px-2.5 py-1 text-sm font-mono cursor-pointer " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        {files.length > 1 ? (
+          <button type="button" className={button} onClick={downloadAll}>{"Download all " + files.length}</button>
+        ) : null}
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};

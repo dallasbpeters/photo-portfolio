@@ -178,7 +178,9 @@
           "framer/aisol-compare-grid",
           "framer/003-browser",
           "framer/feature-hover",
-          "framer/hero-5"
+          "framer/hero-5",
+          "framer/feedback-widget",
+          "framer/video-player-2"
         ]
       },
       "llms"
