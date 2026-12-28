@@ -1,7 +1,7 @@
 import { safeName } from "../../../boards/brand/kitSync/plan";
 import type { ClientDeck } from "../../../config/clientBrand";
 import type { PrintFile } from "../../../config/printers";
-import { boardsApi } from "../../../services/portfolioService";
+import { clientBrandsApi } from "../../../services/clientBrandsApi";
 import type { BoardItem } from "../../../types";
 import { refreshPrintFile } from "./refreshPrintFiles";
 
@@ -67,19 +67,14 @@ export const makeCardFiles = async (
   files: readonly PrintFile[]
 ): Promise<number> => {
   const bySource = new Map(files.map((file) => [file.source, file]));
-  const boards = new Map<string, Promise<BoardItem[]>>();
-  const itemsOf = (boardId: string) => {
-    let known = boards.get(boardId);
-    if (!known) {
-      known = boardsApi.get(boardId).then((board) => board.items ?? []);
-      boards.set(boardId, known);
-    }
-    return known;
-  };
+  // Read through the design, as the client area reads it: the studio's
+  // board route turns a client away ("Board not found").
+  const itemsOf = (deckId: string) =>
+    clientBrandsApi.deck(deckId).then((board) => board.items ?? []);
   let made = 0;
   for (const one of sources) {
     // biome-ignore lint/performance/noAwaitInLoops: one print at a time; the print server takes one job at once.
-    const items = await itemsOf(one.boardId);
+    const items = await itemsOf(one.deckId);
     const frame = items.find(
       (item) => item.id === one.frameId && item.kind === "frame"
     );

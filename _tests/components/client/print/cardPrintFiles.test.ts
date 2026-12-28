@@ -18,9 +18,9 @@ vi.mock("../../../../components/client/print/refreshPrintFiles", () => ({
     });
   },
 }));
-vi.mock("../../../../services/portfolioService", () => ({
-  boardsApi: {
-    get: () =>
+vi.mock("../../../../services/clientBrandsApi", () => ({
+  clientBrandsApi: {
+    deck: () =>
       Promise.resolve({
         items: [
           { body: "Front", id: "frame-front-1", kind: "frame" },
