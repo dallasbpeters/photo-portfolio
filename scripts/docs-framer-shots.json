@@ -1,4 +1,246 @@
 {
+  "taken": {
+    "aisol-compare-grid": {
+      "mark": "3af174f5e4d4831d",
+      "node": "v5W2cFHWA"
+    },
+    "animated-gradient": {
+      "mark": "259637ae607c9444",
+      "node": "Ar8VxVHsZ"
+    },
+    "animated-gradient-button": {
+      "mark": "6f538c20e5db438e",
+      "node": "Ar8VxVHsZ"
+    },
+    "badge": {
+      "mark": "cdf04fe505213ee9",
+      "node": "KfaUf0TT2"
+    },
+    "banner": {
+      "mark": "87d242a512e9eeaf",
+      "node": "UiRCoULlF"
+    },
+    "belief-card": {
+      "mark": "f71299259aa1e881",
+      "node": "lTqadL6zq"
+    },
+    "breadcrumbs": {
+      "mark": "e87e4f230a3a4acc",
+      "node": "Ip1C4sBKF"
+    },
+    "button": {
+      "mark": "bebce88e5a927b54",
+      "node": "DRXV5t9Cp"
+    },
+    "byq-motion": {
+      "mark": "e553a085213d5c10",
+      "node": "MtWQTvR38"
+    },
+    "cloud-shader": {
+      "mark": "788d4f6428069c4b",
+      "node": "OKKNr65rp"
+    },
+    "cms-wheel-slider": {
+      "mark": "f292a32194576621",
+      "node": "Mqc1rCjUf"
+    },
+    "compare-groups": {
+      "mark": "ccff9d85a9aaac08",
+      "node": "DWAhrit5h"
+    },
+    "contrast": {
+      "mark": "b35a8af7e6b97a60",
+      "node": "RSgcz0DVP"
+    },
+    "corner-nav": {
+      "mark": "4da68b1da76c3869",
+      "node": "HoCv4VBd_"
+    },
+    "cross": {
+      "mark": "3de6ee44fdccae14",
+      "node": "lix_YSEXM"
+    },
+    "cross-row": {
+      "mark": "246853e129135fb8",
+      "node": "uTge5N2De"
+    },
+    "cta-banner": {
+      "mark": "d187188055d8f5c1",
+      "node": "vTW8YY4M3"
+    },
+    "data-card": {
+      "mark": "d63ab17223e5a4a5",
+      "node": "MgLDSApvv"
+    },
+    "faq-item": {
+      "mark": "cf77ffa6b425254c",
+      "node": "w1Cb1WLhY"
+    },
+    "faq-section": {
+      "mark": "78d58c396db4bdf9",
+      "node": "Ul89oH9Ud"
+    },
+    "feature": {
+      "mark": "08db396d8a90dcf9",
+      "node": "N_ldo7iC1"
+    },
+    "feature-screens": {
+      "mark": "882ca75281180d79",
+      "node": "M_SitSSul"
+    },
+    "feature-tabs": {
+      "mark": "c6b6b8ee5d29af17",
+      "node": "N9UYg8AiP"
+    },
+    "features-card": {
+      "mark": "d43845df3eda3e12",
+      "node": "qfnyL_W9H"
+    },
+    "features-card-horizontal": {
+      "mark": "6bbafa10a19fa54e",
+      "node": "XgWh945Ym"
+    },
+    "footer": {
+      "mark": "1fcaf377f790e09b",
+      "node": "JI8RwfXFA"
+    },
+    "gradient": {
+      "mark": "36a919138d1c1795",
+      "node": "atuhqYvMS"
+    },
+    "hero-1": {
+      "mark": "de94bb6b7e4ee5a0",
+      "node": "gLBawaJJQ"
+    },
+    "hero-2": {
+      "mark": "b0ac3b5340b39f93",
+      "node": "ncGV0WgZ9"
+    },
+    "hero-3": {
+      "mark": "0ce113f20d940b7b",
+      "node": "tRbFr1Maj"
+    },
+    "i-pad-pro-mockup": {
+      "mark": "6785b8939a7e57e7",
+      "node": "kp7Jrmrn8"
+    },
+    "inline-images": {
+      "mark": "1de62719f95a2a2e",
+      "node": "mpyInLoV4"
+    },
+    "intro-text-6": {
+      "mark": "0444adc4674fe10a",
+      "node": "yeMJF8zqn"
+    },
+    "key-image": {
+      "mark": "6c99adef29767cc6",
+      "node": "y308hR_Az"
+    },
+    "liquid-carousel": {
+      "mark": "9cdf32ec8241d2e7",
+      "node": "HN4bgy4S7"
+    },
+    "logo-switcher-2": {
+      "mark": "b861d1604877e44c",
+      "node": "PEsScCb9q"
+    },
+    "logo-switcher-overrides": {
+      "mark": "b21d7e620ceca657",
+      "node": "PEsScCb9q"
+    },
+    "nav-scroll": {
+      "mark": "bbd1b46c1d66b855",
+      "node": "HoCv4VBd_"
+    },
+    "pixel-icon": {
+      "mark": "69da042753ff3744",
+      "node": "MFXmwHznq"
+    },
+    "plus-pattern": {
+      "mark": "57206390db2d3a77",
+      "node": "tbztmRpKz"
+    },
+    "pretext-stages": {
+      "mark": "3551deed14424eb7",
+      "node": "Fbld3Alg9"
+    },
+    "pricing-card": {
+      "mark": "6026dc179bf7e688",
+      "node": "bAal6KvOg"
+    },
+    "pricing-table": {
+      "mark": "7124583084600d19",
+      "node": "htHG6bda2"
+    },
+    "pricing-table-2": {
+      "mark": "c51bd1e4f8082f81",
+      "node": "Ao66Ix7Oo"
+    },
+    "pricing-table-3": {
+      "mark": "388ca3406a8e5182",
+      "node": "l5prUuJ3B"
+    },
+    "pricing-table-4": {
+      "mark": "1985f3e34e59d2eb",
+      "node": "Dd2egQhQR"
+    },
+    "prompt-contact-form": {
+      "mark": "6decd1530787c315",
+      "node": "D9S_BApa5"
+    },
+    "scroll-progress-bar": {
+      "mark": "4601e168c78858ae",
+      "node": "Yq13MMlqS"
+    },
+    "section-header": {
+      "mark": "cb308b2db905431e",
+      "node": "sb1k1kzGQ"
+    },
+    "simple-video": {
+      "mark": "acd9957affda9b85",
+      "node": "DfcEWsx4J"
+    },
+    "sky": {
+      "mark": "abd230e36a643c89",
+      "node": "ieW8wFhJl"
+    },
+    "stage-cards": {
+      "mark": "b40c6d380c2c0970",
+      "node": "erB62Ftia"
+    },
+    "step-progress": {
+      "mark": "551e069a60d190bd",
+      "node": "s4uwQc61s"
+    },
+    "tab": {
+      "mark": "7827384a50e6b701",
+      "node": "aWCR9qZdY"
+    },
+    "tab-video": {
+      "mark": "e2c7c1880d456ede",
+      "node": "ip5oiSCAf"
+    },
+    "theme-toggle-button": {
+      "mark": "8897554de5080687",
+      "node": "LStStZdQv"
+    },
+    "toggle-button": {
+      "mark": "a3e2dc98a17b6dfa",
+      "node": "ObeyAi0Q3"
+    },
+    "typewriter-text": {
+      "mark": "d2525e1c3cb628cf",
+      "node": "f8VMfdaOc"
+    },
+    "value": {
+      "mark": "3aa63d7ee9eb1947",
+      "node": "imb9M2Mu9"
+    },
+    "wheel-slider": {
+      "mark": "f733b3fe36d0787c",
+      "node": "lmEH4iPjU"
+    }
+  },
   "targets": {
     "animated-gradient": {
       "component": "rusDUn7iQ"
@@ -37,6 +279,5 @@
     "theme-overrides": {
       "skip": "it has no look of its own"
     }
-  },
-  "taken": {}
+  }
 }
