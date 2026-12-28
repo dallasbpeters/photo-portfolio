@@ -292,10 +292,7 @@ export const expandInstance = (
       creditName: null,
       creditUrl: null,
       fontSize: layer.fontSize === null ? null : layer.fontSize * t,
-      // Wrapped onto more lines, a text box grows to show them all.
-      height: text
-        ? Math.max(layer.height * sy, measured?.[id]?.height ?? 0)
-        : layer.height * sy,
+      height: layer.height * sy,
       id,
       imageUrl: layer.imageUrl,
       kind: layer.kind,

@@ -160,19 +160,6 @@ describe("components", () => {
     expect(t?.width).toBeCloseTo((524 * 400) / 600);
   });
 
-  it("grows a wrapped text box to the height its lines were measured at", () => {
-    const inst = {
-      ...newInstance(component, { x: 0, y: 0 }, []),
-      height: 300,
-      width: 400,
-    };
-    const [, plain] = expandInstance(inst, component);
-    const [, grown] = expandInstance(inst, component, {
-      [plain?.id ?? ""]: { height: 900 },
-    });
-    expect(grown?.height).toBe(900);
-  });
-
   it("leaves everything else, and unknown components, alone when expanding", () => {
     const inst = newInstance(component, { x: 0, y: 0 }, []);
     const other = item({ kind: "text" });
