@@ -349,9 +349,17 @@ const handPages = (target) => {
  * regenerated navigation keeps it, after these. */
 const OWN_GROUPS = new Set(["Overview", "Brands", "Logos", "Code components"]);
 
+/** Written elsewhere (scripts/docs-content), and first in the menu. */
+const FIRST_GROUPS = new Set(["Start here", "Site content"]);
+
+const firstGroups = (groups) =>
+  (groups ?? []).filter((group) => FIRST_GROUPS.has(group.group));
+
 const keptGroups = (groups) =>
   (groups ?? []).filter(
-    (group) => typeof group === "string" || !OWN_GROUPS.has(group.group)
+    (group) =>
+      typeof group === "string" ||
+      !(OWN_GROUPS.has(group.group) || FIRST_GROUPS.has(group.group))
   );
 
 const componentGroups = (kits, target) => {
@@ -383,7 +391,11 @@ const setNavigation = (kits, target) => {
     const tabs = config.navigation.tabs.filter((t) => t.tab !== tab);
     if (kits.length > 0) {
       tabs.push({
-        groups: [...componentGroups(kits, target), ...keptGroups(old?.groups)],
+        groups: [
+          ...firstGroups(old?.groups),
+          ...componentGroups(kits, target),
+          ...keptGroups(old?.groups),
+        ],
         tab,
       });
     }
@@ -393,6 +405,7 @@ const setNavigation = (kits, target) => {
     const key = config.navigation.pages ? "pages" : "groups";
     config.navigation = {
       [key]: [
+        ...firstGroups(config.navigation[key]),
         ...componentGroups(kits, target),
         ...keptGroups(config.navigation[key]),
       ],
