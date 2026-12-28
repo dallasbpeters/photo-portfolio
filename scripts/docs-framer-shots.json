@@ -120,6 +120,10 @@
       "mark": "c8eea1f9ab589070",
       "node": "M2EJxN0N7"
     },
+    "hero-3": {
+      "mark": "1efb4d4df784a76c",
+      "node": "tRbFr1Maj"
+    },
     "hero-4": {
       "mark": "fa506ddaea5d4c59",
       "node": "y_lC23k28"
@@ -240,9 +244,17 @@
       "mark": "8c4bbdc742a64f5a",
       "node": "m4maXmhXX"
     },
+    "sky": {
+      "mark": "c57e00f8d6f45d7f",
+      "node": "WQLkyLRf1"
+    },
     "stage-cards": {
       "mark": "c0df4f0bd1edb776",
       "node": "erB62Ftia"
+    },
+    "step-progress": {
+      "mark": "ea7f9d84ae8767ea",
+      "node": "o5ZpIAZrI"
     },
     "tab": {
       "mark": "53ce88634cc877dc",
