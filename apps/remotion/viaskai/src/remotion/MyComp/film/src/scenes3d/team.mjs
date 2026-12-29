@@ -1,6 +1,7 @@
 // Scenes about the people on a project: roles, approvals, versions and comments.
 import * as K from "./kit.mjs";
 import {
+  CLOCK,
   settle,
   grow,
   mix,
@@ -18,26 +19,27 @@ import {
   thread,
   onPage,
 } from "./parts.mjs";
-/** Section by section the page is approved; only then does it leave the plate. */
+/** The page starts to leave and has to wait. One approval of the whole page, and it goes. */
 export const approval = (at, id = "ap", ink = "#000000", win) =>
   scene(id, at, ink, win, ({ put, gr }) => {
     gr(0, -40, 3.1, 0.42);
     put(K.plate(), 0, 0, 0);
-    const out = grow(at, 2.75, 1.1),
-      w = mix(-60, 150, out),
-      v = mix(0, -26, Math.sin(Math.PI * Math.min(1, out)));
+    const out = grow(at, 2.35, 1.2),
+      wait = Math.sin(Math.PI * grow(at, 0.45, 0.95, (x) => x)),
+      w = -60 + 34 * wait + 210 * out,
+      v = -26 * Math.sin(Math.PI * out);
     if (out > 0.05) gr(0, w, 1.8, 0.18, out);
     put(K.pageFull(), 0, v, w);
-    [-88, 22, 96, 170].forEach((y, i) =>
-      put(
-        K.chip("mint", K.CHECK.replaceAll(W, DARK)),
-        -214,
-        y + [-14, -36, -36, -36][i] + i * 0,
-        w + 18,
-        0.66 * pop(at, 0.45 + i * 0.45)
-      )
+    const land = grow(at, 1.5, 0.45);
+    put(
+      K.chip("coral", K.CHECK),
+      mix(330, 176, land),
+      v + mix(60, 196, land),
+      w + mix(330, 46, land),
+      mix(2.3, 1.55, land),
+      mix(24, -6, land),
+      Math.min(1, land * 4)
     );
-    put(K.chip("coral", K.CHECK), 182, 206, w + 50, 1.45 * pop(at, 2.3), -6);
   });
 /** One board: every project, its figure and how far along it is. */
 export const dashboard = (at, id = "da", ink = "#000000", win) =>
@@ -232,7 +234,7 @@ export const trail = (at, id = "tr", ink = "#faf9f5", win) =>
       const [x, y] = K.P(-196, -206, W0 + 12);
       xy(
         K.slab({ w: 62, h: 62, r: 16, d: 14, ...K.LOOK.forest }) +
-          `<g transform="scale(.64)">${K.CHECK}</g>`,
+          `<g transform="scale(.74)">${CLOCK}</g>`,
         x,
         y,
         pop(at, 0.95 + i * 0.62)

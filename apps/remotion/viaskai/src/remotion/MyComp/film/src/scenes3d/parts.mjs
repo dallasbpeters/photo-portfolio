@@ -117,6 +117,17 @@ export const EYE =
     W,
     6
   ) + dot(0, 0, 8, W);
+export const CLOCK =
+  `<path d="${K.RR(-27, -27, 54, 54, 27)}" fill="none" stroke="#ffffff" stroke-width="8"/>` +
+  K.pline(
+    [
+      [0, -14],
+      [0, 2],
+      [12, 10],
+    ],
+    W,
+    8
+  );
 export const rowsOf = (w, x, y, gap) =>
   w.map((l, i) => [x, y + i * gap, l]).filter((r) => r[2]);
 /** An article: a sheet of text in any of the kit's colors. */
