@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  alreadySent,
   fieldsFor,
   fileNameOf,
   type ImageFields,
+  planSend,
+  rowFinder,
   rowOf,
 } from "../../../api/_lib/imagesAirtable.js";
 import type { ApiImage } from "../../../api/_lib/imagesApi.js";
@@ -18,6 +19,7 @@ const table: AirtableTable = {
     { id: "fldUrl", name: "Link", type: "url" },
     { id: "fldDesc", name: "Description", type: "multilineText" },
     { id: "fldW", name: "Width", type: "number" },
+    { id: "fldId", name: "Image ID", type: "singleLineText" },
   ],
   id: "tblTTTTTTTTTTTTTT",
   name: "Images",
@@ -44,6 +46,7 @@ describe("fieldsFor", () => {
       colors: undefined,
       description: "fldDesc",
       height: undefined,
+      imageId: "fldId",
       name: "fldName",
       picture: "fldPic",
       url: "fldUrl",
@@ -62,6 +65,7 @@ describe("rowOf", () => {
     const fields = fieldsFor(table) as ImageFields;
     expect(rowOf(image, fields)).toEqual({
       fldDesc: "Blue hour",
+      fldId: image.id,
       fldName: "Dusk / roof",
       fldPic: [{ filename: fileNameOf(image), url: image.url }],
       fldUrl: image.url,
@@ -71,19 +75,73 @@ describe("rowOf", () => {
   });
 });
 
-describe("alreadySent", () => {
-  it("knows an image by its link or by its id in a file name", () => {
+describe("rowFinder", () => {
+  it("knows an image by its Image ID, its link, or its id in a file name", () => {
     const fields = fieldsFor(table) as ImageFields;
-    const byLink = alreadySent(
+    const byId = rowFinder(
+      [{ fields: { fldId: image.id, fldUrl: "old" }, id: "rec0" }],
+      fields
+    );
+    expect(byId(image)?.id).toBe("rec0");
+    const byLink = rowFinder(
       [{ fields: { fldUrl: image.url }, id: "rec1" }],
       fields
     );
-    expect(byLink(image)).toBe(true);
-    const byFile = alreadySent(
+    expect(byLink(image)?.id).toBe("rec1");
+    const byFile = rowFinder(
       [{ fields: { fldPic: [{ filename: fileNameOf(image) }] }, id: "rec2" }],
       { ...fields, url: undefined }
     );
-    expect(byFile(image)).toBe(true);
-    expect(alreadySent([], fields)(image)).toBe(false);
+    expect(byFile(image)?.id).toBe("rec2");
+    expect(rowFinder([], fields)(image)).toBeUndefined();
+  });
+});
+
+describe("planSend", () => {
+  const fields = fieldsFor(table) as ImageFields;
+  const other: ApiImage = {
+    ...image,
+    id: "99999999-2222-3333-4444-555555555555",
+    url: "https://x.public.blob.vercel-storage.com/other.webp",
+  };
+
+  it("adds new images and leaves up-to-date rows alone", () => {
+    const plan = planSend(
+      [image, other],
+      [{ fields: { fldId: image.id, fldUrl: image.url }, id: "rec1" }],
+      fields
+    );
+    expect(plan.create).toHaveLength(1);
+    expect(plan.create[0]?.fldId).toBe(other.id);
+    expect(plan.update).toEqual([]);
+    expect(plan.skipped).toBe(1);
+  });
+
+  it("swaps the picture of an edited image into its own row", () => {
+    const plan = planSend(
+      [image],
+      [{ fields: { fldId: image.id, fldUrl: "https://old.jpg" }, id: "rec1" }],
+      fields
+    );
+    expect(plan.create).toEqual([]);
+    expect(plan.update).toEqual([
+      {
+        fields: {
+          fldPic: [{ filename: fileNameOf(image), url: image.url }],
+          fldUrl: image.url,
+          fldW: 1200,
+        },
+        id: "rec1",
+      },
+    ]);
+  });
+
+  it("fills the Image ID of a row sent before the field existed", () => {
+    const plan = planSend(
+      [image],
+      [{ fields: { fldUrl: image.url }, id: "rec1" }],
+      fields
+    );
+    expect(plan.update).toEqual([{ fields: { fldId: image.id }, id: "rec1" }]);
   });
 });

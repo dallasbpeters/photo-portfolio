@@ -7,6 +7,7 @@ import {
   listRawRecords,
   listTables,
   type RawRecord,
+  updateRecords,
 } from "./airtable.js";
 import type { getSql } from "./db.js";
 import { type ApiImage, collectionImages } from "./imagesApi.js";
@@ -18,14 +19,19 @@ import { type ApiImage, collectionImages } from "./imagesApi.js";
  *   { action: "images.airtableBases" }                     the studio's bases
  *   { action: "images.airtableTables", baseId }            a base's tables
  *   { action: "images.airtable", collectionId, baseId, tableId }
- *       → { added, skipped }
+ *       → { added, updated, skipped }
  *
  * The table needs an Attachment field for the picture. Other cells fill
  * when the table has them: the primary field takes the title, a URL field
  * the image's address, and fields named Description, Colors, Alt text,
- * Width and Height take those. Sending again adds only the new images: an
- * image is already there when its address is in the URL field, or its id
- * is in an attachment's file name.
+ * Width and Height take those. A text field named "Image ID" takes the
+ * image's id, so a row stays that image's row.
+ *
+ * Sending again adds the new images and updates the changed ones. A row is
+ * an image's row when its Image ID matches, or (for rows sent before Image
+ * ID) when its address is in the URL field or its id is in an attachment's
+ * file name. When the address in the URL field is not the image's address,
+ * the picture was edited: the row gets the new picture, address and size.
  */
 
 type Sql = ReturnType<typeof getSql>;
@@ -42,6 +48,7 @@ export interface ImageFields {
   colors?: string;
   description?: string;
   height?: string;
+  imageId?: string;
   name?: string;
   picture: string;
   url?: string;
@@ -70,6 +77,7 @@ export const fieldsFor = (table: AirtableTable): ImageFields | string => {
     colors: named(table.fields, ["colors", "colours"], TEXT_TYPES),
     description: named(table.fields, ["description"], TEXT_TYPES),
     height: named(table.fields, ["height"], numbers),
+    imageId: named(table.fields, ["image id"], TEXT_TYPES),
     name: primary && TEXT_TYPES.has(primary.type) ? primary.id : undefined,
     picture: picture.id,
     url:
@@ -86,29 +94,6 @@ export const fileNameOf = (image: ApiImage): string => {
   return `${base.slice(0, 80) || "image"} ${image.id}.${ext}`;
 };
 
-/** The ids and addresses of the images a table already holds. */
-export const alreadySent = (rows: RawRecord[], fields: ImageFields) => {
-  const urls = new Set<string>();
-  const names: string[] = [];
-  for (const row of rows) {
-    const url = fields.url ? row.fields[fields.url] : undefined;
-    if (typeof url === "string") {
-      urls.add(url.trim());
-    }
-    const files = row.fields[fields.picture];
-    if (Array.isArray(files)) {
-      for (const file of files) {
-        const name = (file as { filename?: unknown }).filename;
-        if (typeof name === "string") {
-          names.push(name);
-        }
-      }
-    }
-  }
-  return (image: ApiImage) =>
-    urls.has(image.url) || names.some((name) => name.includes(image.id));
-};
-
 /** One image as a row's cells, by field id. */
 export const rowOf = (
   image: ApiImage,
@@ -122,6 +107,7 @@ export const rowOf = (
       row[id] = value;
     }
   };
+  put(fields.imageId, image.id);
   put(fields.name, image.title ?? fileNameOf(image));
   put(fields.url, image.url);
   put(fields.description, image.description);
@@ -130,6 +116,94 @@ export const rowOf = (
   put(fields.width, image.width);
   put(fields.height, image.height);
   return row;
+};
+
+const textOf = (value: unknown): string =>
+  typeof value === "string" ? value.trim() : "";
+
+const fileNames = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value
+        .map((file) => (file as { filename?: unknown }).filename)
+        .filter((name): name is string => typeof name === "string")
+    : [];
+
+/** Finds the row an image already has, if any. */
+export const rowFinder = (rows: RawRecord[], fields: ImageFields) => {
+  const byId = new Map<string, RawRecord>();
+  if (fields.imageId) {
+    for (const row of rows) {
+      const id = textOf(row.fields[fields.imageId]);
+      if (id) {
+        byId.set(id, row);
+      }
+    }
+  }
+  return (image: ApiImage): RawRecord | undefined =>
+    byId.get(image.id) ??
+    rows.find(
+      (row) =>
+        (fields.url && textOf(row.fields[fields.url]) === image.url) ||
+        fileNames(row.fields[fields.picture]).some((name) =>
+          name.includes(image.id)
+        )
+    );
+};
+
+/** The cells of an image's row that are out of date. Empty: nothing to do. */
+export const changesFor = (
+  image: ApiImage,
+  row: RawRecord,
+  fields: ImageFields
+): Record<string, unknown> => {
+  const changes: Record<string, unknown> = {};
+  if (fields.imageId && textOf(row.fields[fields.imageId]) !== image.id) {
+    changes[fields.imageId] = image.id;
+  }
+  if (fields.url && textOf(row.fields[fields.url]) !== image.url) {
+    const fresh = rowOf(image, fields);
+    for (const id of [
+      fields.picture,
+      fields.url,
+      fields.width,
+      fields.height,
+    ]) {
+      if (id && id in fresh) {
+        changes[id] = fresh[id];
+      }
+    }
+  }
+  return changes;
+};
+
+/** What one press does: rows to add, rows to change, and how many are fine. */
+export const planSend = (
+  images: ApiImage[],
+  rows: RawRecord[],
+  fields: ImageFields
+) => {
+  const find = rowFinder(rows, fields);
+  const create: Record<string, unknown>[] = [];
+  const update: RawRecord[] = [];
+  for (const image of images) {
+    if (create.length + update.length >= MAX_SEND) {
+      break;
+    }
+    const row = find(image);
+    if (!row) {
+      create.push(rowOf(image, fields));
+      continue;
+    }
+    const changes = changesFor(image, row, fields);
+    if (Object.keys(changes).length > 0) {
+      update.push({ fields: changes, id: row.id });
+    }
+  }
+  return {
+    create,
+    skipped: images.length - create.length - update.length,
+    update,
+  };
 };
 
 const idOf = (value: unknown, prefix: string): string => {
@@ -161,15 +235,11 @@ const send = async (sql: Sql, body: Record<string, unknown>) => {
   const images = (await collectionImages(sql, collectionId)).filter(
     (image) => image.kind === "image"
   );
-  const sent = alreadySent(await listRawRecords(baseId, tableId), fields);
-  const fresh = images.filter((image) => !sent(image)).slice(0, MAX_SEND);
-  const added = await createRecords(
-    baseId,
-    tableId,
-    fresh.map((image) => rowOf(image, fields))
-  );
+  const plan = planSend(images, await listRawRecords(baseId, tableId), fields);
+  const updated = await updateRecords(baseId, tableId, plan.update);
+  const added = await createRecords(baseId, tableId, plan.create);
   return {
-    body: { added, skipped: images.length - fresh.length },
+    body: { added, skipped: plan.skipped, updated },
     status: 200,
   };
 };

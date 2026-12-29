@@ -89,7 +89,7 @@ export const imagesAirtableApi = {
   bases: () =>
     imagesCall<AirtableBase[]>("airtableBases", "Could not load the bases"),
   send: (collectionId: string, baseId: string, tableId: string) =>
-    imagesCall<{ added: number; skipped: number }>(
+    imagesCall<{ added: number; skipped: number; updated: number }>(
       "airtable",
       "Could not send the images to Airtable",
       { baseId, collectionId, tableId }

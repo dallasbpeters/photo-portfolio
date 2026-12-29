@@ -251,29 +251,48 @@ const PAUSE_MS = 250;
  * Adds rows to a table, ten at a time. Each row is its cells by field id.
  * An attachment cell is `[{ url, filename }]`: Airtable fetches the file.
  */
-export const createRecords = async (
+const writeRecords = async (
   baseId: string,
   tableId: string,
-  rows: Record<string, unknown>[]
+  records: { fields: Record<string, unknown>; id?: string }[],
+  method: "PATCH" | "POST"
 ): Promise<number> => {
-  let made = 0;
-  for (let start = 0; start < rows.length; start += BATCH) {
+  let done = 0;
+  for (let start = 0; start < records.length; start += BATCH) {
     if (start > 0) {
       // biome-ignore lint/performance/noAwaitInLoops: Airtable's rate limit.
-      await new Promise((done) => setTimeout(done, PAUSE_MS));
+      await new Promise((wait) => setTimeout(wait, PAUSE_MS));
     }
-    const batch = rows.slice(start, start + BATCH);
-    const { records } = await get<{ records: RawRecord[] }>(
+    const { records: written } = await get<{ records: RawRecord[] }>(
       `/${baseId}/${tableId}`,
       {
         body: JSON.stringify({
-          records: batch.map((fields) => ({ fields })),
+          records: records.slice(start, start + BATCH),
           typecast: true,
         }),
-        method: "POST",
+        method,
       }
     );
-    made += records.length;
+    done += written.length;
   }
-  return made;
+  return done;
 };
+
+export const createRecords = (
+  baseId: string,
+  tableId: string,
+  rows: Record<string, unknown>[]
+): Promise<number> =>
+  writeRecords(
+    baseId,
+    tableId,
+    rows.map((fields) => ({ fields })),
+    "POST"
+  );
+
+/** Changes only the cells given; the row's other cells stay. */
+export const updateRecords = (
+  baseId: string,
+  tableId: string,
+  rows: RawRecord[]
+): Promise<number> => writeRecords(baseId, tableId, rows, "PATCH");

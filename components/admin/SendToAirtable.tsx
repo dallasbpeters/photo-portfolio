@@ -21,6 +21,27 @@ import "./SendToAirtable.css";
 
 const keyOf = (collectionId: string) => `send-to-airtable:${collectionId}`;
 
+const images = (n: number) => `${n} image${n === 1 ? "" : "s"}`;
+
+/** "Added 2 images and updated 3 images in Airtable." */
+export const sentMessage = ({
+  added,
+  updated,
+}: {
+  added: number;
+  updated: number;
+}): string => {
+  const done = [
+    added ? `added ${images(added)}` : "",
+    updated ? `updated ${images(updated)}` : "",
+  ].filter(Boolean);
+  if (done.length === 0) {
+    return "Airtable is already up to date.";
+  }
+  const text = `${done.join(" and ")} in Airtable.`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
 interface Target {
   baseId: string;
   tableId: string;
@@ -65,16 +86,12 @@ export function SendToAirtable({ collectionId }: { collectionId: string }) {
   const send = async () => {
     setSending(true);
     try {
-      const { added, skipped } = await imagesAirtableApi.send(
+      const result = await imagesAirtableApi.send(
         collectionId,
         target.baseId,
         target.tableId
       );
-      toast.success(
-        added
-          ? `Sent ${added} image${added === 1 ? "" : "s"} to Airtable${skipped ? `. ${skipped} were already there.` : "."}`
-          : "Airtable already has every image."
-      );
+      toast.success(sentMessage(result));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't send the images");
     } finally {
