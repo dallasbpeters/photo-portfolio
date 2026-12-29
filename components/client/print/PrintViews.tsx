@@ -1,22 +1,28 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import type { PrintFile, PrintProduct } from "../../../config/printers";
+import {
+  type MockupSide,
+  mainFileOf,
+  mockupKindFor,
+  type PrintMockupKind,
+  printSidesOf,
+} from "../../../config/printMockupPlan";
 import { RANGE_GROUPS } from "../../../config/printRange";
 import type { BrandKit } from "../../../services/brandKitService";
 import { printOrdersApi } from "../../../services/printOrdersApi";
 import { Button } from "../../ui/button";
 import { useDesignScreen } from "../useDesignScreen";
 import { firstCopies, PrintOrderPanel } from "./PrintOrderPanel";
-import { mockupKindFor, type PrintMockupKind } from "./printMockup";
 import { errorOf, homeCountry, priceOf, sizeOf } from "./printWords";
 import { refreshPrintFiles, sourceOf } from "./refreshPrintFiles";
 import {
   type MockupState,
-  mainFileOf,
   useFilePicture,
   useProductMockup,
 } from "./usePrintMockup";
@@ -88,13 +94,15 @@ export const useFromPrice = (
 function ProductTile({
   files,
   kitId,
+  onRemove,
   product,
 }: {
   files: PrintFile[];
   kitId: string;
+  onRemove?: (product: PrintProduct) => void;
   product: PrintProduct;
 }) {
-  const mockup = useProductMockup(product, files);
+  const mockup = useProductMockup(product, files, kitId);
   const from = useFromPrice(kitId, product, mockup.kind);
   return (
     <li className="print-tile">
@@ -109,6 +117,17 @@ function ProductTile({
           {from ? `From ${from.price}` : "\u00a0"}
         </span>
       </Link>
+      {onRemove ? (
+        <Button
+          aria-label={`Delete ${product.label}`}
+          onClick={() => onRemove(product)}
+          size="icon-sm"
+          title="Delete"
+          variant="outline"
+        >
+          <Trash2 />
+        </Button>
+      ) : null}
     </li>
   );
 }
@@ -119,10 +138,13 @@ const MORE = "more";
 export function ProductGallery({
   files,
   kitId,
+  onRemove,
   products,
 }: {
   files: PrintFile[];
   kitId: string;
+  /** The studio's delete. Clients get no delete. */
+  onRemove?: (product: PrintProduct) => void;
   products: PrintProduct[];
 }) {
   const [picked, setPicked] = useState<string>(ALL);
@@ -163,6 +185,7 @@ export function ProductGallery({
                 files={files}
                 key={product.id}
                 kitId={kitId}
+                onRemove={onRemove}
                 product={product}
               />
             ))}
@@ -176,16 +199,16 @@ export function ProductGallery({
 /** A side as printed, small, to switch the big picture to. */
 function SideThumb({
   active,
-  file,
   label,
   onPick,
+  side,
 }: {
   active: boolean;
-  file: PrintFile;
   label: string;
   onPick: () => void;
+  side: MockupSide;
 }) {
-  const shown = useFilePicture(file);
+  const shown = useFilePicture(side.file, side.page);
   return (
     <button
       aria-pressed={active}
@@ -199,14 +222,21 @@ function SideThumb({
   );
 }
 
-function SideView({ file, label }: { file: PrintFile; label: string }) {
-  return <PrintPicture alt={label} shown={useFilePicture(file)} />;
+function SideView({ label, side }: { label: string; side: MockupSide }) {
+  return (
+    <PrintPicture alt={label} shown={useFilePicture(side.file, side.page)} />
+  );
 }
 
-const sideLabel = (printArea: string): string =>
-  printArea === "default"
-    ? "Design"
-    : `${printArea[0]?.toUpperCase() ?? ""}${printArea.slice(1)}`;
+/** Front and Back where it has two sides; else just the design. */
+const sideLabel = (index: number, count: number): string => {
+  if (count < 2) {
+    return "Design";
+  }
+  return index === 0 ? "Front" : "Back";
+};
+
+const sideKey = (side: MockupSide): string => `${side.file.id}#${side.page}`;
 
 /**
  * Edit before printing: the design opens in the editor, and on close the
@@ -246,9 +276,18 @@ const useEditDesign = (
     }
   );
   const from = files[0] ? sourceOf(files[0]) : null;
+  // A card set opens with both sides: the back's frame, when on one board.
+  const back = files[1] ? sourceOf(files[1]) : null;
+  const backFrameId =
+    back && back.boardId === from?.boardId ? back.frameId : undefined;
   const open =
     kit && from
-      ? () => design.open({ boardId: from.boardId, frameId: from.frameId })
+      ? () =>
+          design.open({
+            backFrameId,
+            boardId: from.boardId,
+            frameId: from.frameId,
+          })
       : null;
   return { making, open, screen: design.screen };
 };
@@ -266,19 +305,24 @@ export function ProductPage({
   onFilesChange: () => Promise<unknown>;
   product: PrintProduct;
 }) {
-  const mockup = useProductMockup(product, files);
+  const mockup = useProductMockup(product, files, kitId);
   const [view, setView] = useState<string>("mockup");
-  const sides = product.assets.flatMap((a) => {
-    const file = files.find((f) => f.id === a.fileId);
-    return file ? [{ file, label: sideLabel(a.printArea) }] : [];
-  });
-  const shownSide = sides.find((s) => s.file.id === view);
+  // A two-page PDF is front and back in one file: two sides, one download.
+  const sides = printSidesOf(product, files).map((side, i, all) => ({
+    ...side,
+    key: sideKey(side),
+    label: sideLabel(i, all.length),
+  }));
+  const downloads = sides.filter(
+    (side, i) => sides.findIndex((s) => s.file.id === side.file.id) === i
+  );
+  const shownSide = sides.find((s) => s.key === view);
   const main = mainFileOf(product, files);
   const kind = mockupKindFor(product, main);
   const edit = useEditDesign(
     kit,
     kitId,
-    sides.map((side) => side.file),
+    downloads.map((side) => side.file),
     onFilesChange
   );
 
@@ -286,7 +330,7 @@ export function ProductPage({
     <div className="print-product">
       <div className="print-product__media">
         {shownSide ? (
-          <SideView file={shownSide.file} label={shownSide.label} />
+          <SideView label={shownSide.label} side={shownSide} />
         ) : (
           <PrintPicture alt={`${product.label}, mockup`} shown={mockup} wide />
         )}
@@ -303,11 +347,11 @@ export function ProductPage({
             </button>
             {sides.map((side) => (
               <SideThumb
-                active={view === side.file.id}
-                file={side.file}
-                key={side.file.id}
+                active={view === side.key}
+                key={side.key}
                 label={side.label}
-                onPick={() => setView(side.file.id)}
+                onPick={() => setView(side.key)}
+                side={side}
               />
             ))}
           </div>
@@ -339,7 +383,7 @@ export function ProductPage({
                 {edit.making ? "Updating the print…" : "Edit design"}
               </Button>
             ) : null}
-            {sides.map((side) => (
+            {downloads.map((side) => (
               <Button
                 key={side.file.id}
                 nativeButton={false}
@@ -354,7 +398,7 @@ export function ProductPage({
                 size="sm"
                 variant="outline"
               >
-                {sides.length > 1 ? `${side.label} PDF` : "Download PDF"}
+                {downloads.length > 1 ? `${side.label} PDF` : "Download PDF"}
               </Button>
             ))}
           </div>

@@ -91,7 +91,9 @@ export interface PrintProduct {
   id: string;
   label: string;
   /** The photograph a built-in range product is shown in. */
-  mockup?: "card" | "cards" | "framed" | "letterhead" | "poster";
+  mockup?: "card" | "cards" | "envelope" | "framed" | "letterhead" | "poster";
+  /** Where the server keeps its mockup (config/printMockupPlan.ts). */
+  mockupUrl?: string;
   service: PrinterService;
   sku: string;
 }

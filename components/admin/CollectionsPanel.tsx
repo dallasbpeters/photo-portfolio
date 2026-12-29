@@ -1,7 +1,8 @@
 import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-standard/Edit02Icon";
 import FolderLibraryIcon from "@hugeicons-pro/core-stroke-standard/FolderLibraryIcon";
-import { Plus, X } from "lucide-react";
+import { Plus, SlidersHorizontal, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +26,12 @@ import { CollectionToolbar } from "./CollectionUpload";
 import { useConfirm } from "./ConfirmProvider";
 import { GalleryLinks } from "./GalleryLinks";
 
+// The editor is large; it loads only when a picture is opened in it.
+const CollectionImageEditor = dynamic(
+  () => import("../CollectionImageEditor").then((m) => m.CollectionImageEditor),
+  { ssr: false }
+);
+
 const labelClass = "text-sm uppercase tracking-widest text-white/90";
 
 /**
@@ -44,18 +51,22 @@ const labelClass = "text-sm uppercase tracking-widest text-white/90";
 function AssetTile({
   item,
   marked,
+  onEdit,
   onRemove,
 }: {
   item: CollectionItem;
   /** One of a client's favorites, while their link's favorites are shown. */
   marked: boolean;
+  /** Opens a picture in the photo editor. Clips have none. */
+  onEdit: (() => void) | null;
   onRemove: () => void;
 }) {
+  const isVideo = isVideoUrl(item.url) || item.kind === "video";
   return (
     <div
       className={`group relative overflow-hidden rounded-control border ${marked ? "border-white ring-2 ring-white" : "border-white/10"}`}
     >
-      {isVideoUrl(item.url) || item.kind === "video" ? (
+      {isVideo ? (
         // Muted, and no autoplay: a grid of a dozen clips all playing at once
         // is unreadable, and the poster frame is enough to recognise one by.
         // `#t=0.1` is what makes that frame appear — asked for frame zero,
@@ -79,7 +90,18 @@ function AssetTile({
           width={200}
         />
       )}
-      <div className="absolute top-1 right-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+      <div className="absolute top-1 right-1 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        {onEdit && !isVideo ? (
+          <Button
+            aria-label="Edit in the photo editor"
+            onClick={onEdit}
+            size="icon-xs"
+            title="Edit in the photo editor"
+            variant="ghost"
+          >
+            <SlidersHorizontal aria-hidden size={12} />
+          </Button>
+        ) : null}
         <Button
           aria-label="Remove from collection"
           onClick={onRemove}
@@ -115,6 +137,7 @@ function CollectionRow({
   const [name, setName] = useState(collection.name);
   const [renaming, setRenaming] = useState(false);
   const [marked, setMarked] = useState<string[] | null>(null);
+  const [editing, setEditing] = useState<CollectionItem | null>(null);
 
   /**
    * Loaded when opened, not with the list.
@@ -269,10 +292,25 @@ function CollectionRow({
                   item={item}
                   key={item.id}
                   marked={marked?.includes(item.id) ?? false}
+                  onEdit={() => setEditing(item)}
                   onRemove={() => void removeItem(item)}
                 />
               ))}
             </div>
+          ) : null}
+          {editing ? (
+            <CollectionImageEditor
+              collectionId={collection.id}
+              item={editing}
+              onClose={() => setEditing(null)}
+              onSaved={(updated) =>
+                setItems(
+                  (current) =>
+                    current?.map((i) => (i.id === updated.id ? updated : i)) ??
+                    null
+                )
+              }
+            />
           ) : null}
         </div>
       ) : null}

@@ -5,6 +5,8 @@ import {
   cleanKitDeliverables,
   deliverableFor,
   deliverableName,
+  isStationeryDeliverable,
+  stationeryKindOf,
 } from "../../config/kitDeliverables";
 import {
   alignChecklist,
@@ -80,5 +82,14 @@ describe("a deliverable's own name", () => {
     ]);
     expect(deliverableName({ label: "Poster" })).toBe("Poster");
     expect(deliverableName({ label: "Poster", name: "Gala" })).toBe("Gala");
+  });
+});
+
+describe("envelopes", () => {
+  it("are stationery of their own kind", () => {
+    expect(isStationeryDeliverable({ label: "Envelope" })).toBe(true);
+    expect(stationeryKindOf("DL Envelopes")).toBe("envelope");
+    expect(stationeryKindOf("Letterhead")).toBe("letterhead");
+    expect(stationeryKindOf("Business card")).toBe("card");
   });
 });

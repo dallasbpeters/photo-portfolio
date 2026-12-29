@@ -28,8 +28,8 @@ export interface PrintPreset {
 }
 
 /**
- * Common photo and poster sizes, then UK paper, portrait; the panel swaps
- * for landscape.
+ * Common photo and poster sizes, then UK paper, then envelopes, portrait;
+ * the panel swaps for landscape.
  */
 export const PRINT_PRESETS: PrintPreset[] = [
   { h: 6, label: "4×6", w: 4 },
@@ -51,6 +51,10 @@ export const PRINT_PRESETS: PrintPreset[] = [
   { h: 8.27, label: "A5", w: 5.83 },
   { h: 11.69, label: "A4", w: 8.27 },
   { h: 16.54, label: "A3", w: 11.69 },
+  // Envelopes: DL (110 × 220 mm), US #10 (4⅛ × 9½ in) and C5 (162 × 229 mm).
+  { h: 8.66, label: "DL envelope", w: 4.33 },
+  { h: 9.5, label: "#10 envelope", w: 4.13 },
+  { h: 9.02, label: "C5 envelope", w: 6.38 },
 ];
 
 export const DPI_CHOICES = [300, 240, 150, 72] as const;

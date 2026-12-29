@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   closestTemplate,
   mockupKindFor,
-} from "../../../../components/client/print/printMockup";
-import { trimRect } from "../../../../components/client/print/printPicture";
+} from "../../../../config/printMockupPlan";
+import { trimRect } from "../../../../config/printTrim";
 
 describe("trimRect", () => {
   it("cuts the bleed and crop marks off, leaving the trim in the middle", () => {
@@ -86,6 +86,12 @@ describe("closestTemplate", () => {
     const sheets = [210 / 297, 8.5 / 11];
     expect(closestTemplate(sheets, 2550, 3300)).toBe(1);
     expect(closestTemplate(sheets, 2480, 3508)).toBe(0);
+  });
+
+  it("puts a tall card on the tall photo, when there is one", () => {
+    const withTall = [...cards, 0.5716];
+    expect(closestTemplate(withTall, 550, 850)).toBe(2);
+    expect(closestTemplate(withTall, 850, 550)).toBe(1);
   });
 
   it("falls back to the first photo for a picture with no size", () => {

@@ -10,12 +10,12 @@ import {
   SHIPPING_METHODS,
   type ShippingMethod,
 } from "../../../config/printers";
+import type { PrintMockupKind } from "../../../config/printMockupPlan";
 import { printOrdersApi } from "../../../services/printOrdersApi";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
 import { OptionSelect } from "../../ui/option-select";
-import type { PrintMockupKind } from "./printMockup";
 import { COUNTRY_OPTIONS, errorOf, homeCountry, priceOf } from "./printWords";
 
 /**
@@ -36,6 +36,7 @@ const SHIPPING_WORDS: Record<string, string> = {
 const PRESETS: Record<PrintMockupKind, number[]> = {
   card: [10, 25, 50, 100],
   cards: [50, 100, 250, 500],
+  envelope: [50, 100, 250, 500],
   framed: [1, 2, 3, 5],
   letterhead: [50, 100, 250, 500],
   poster: [1, 2, 5, 10],
@@ -131,7 +132,6 @@ export function PrintOrderPanel({
           ))}
           <Input
             aria-label="Other number of copies"
-            className="print-order__count"
             id="print-copies"
             max={10_000}
             min={1}

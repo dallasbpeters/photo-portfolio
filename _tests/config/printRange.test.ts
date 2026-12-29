@@ -5,6 +5,7 @@ import {
   RANGE_ID,
   rangeProducts,
   rangeSkus,
+  shownName,
 } from "../../config/printRange";
 
 const BOARD = "dabdd412-eccc-4d44-925d-4f8c1e344048";
@@ -46,6 +47,54 @@ describe("designName", () => {
 });
 
 describe("rangeProducts", () => {
+  it("prints each card with the back it was paired with", () => {
+    const sky = file("Business Card 3 Back-Print.pdf", 3.35, 2.17);
+    const a = file("Business card-Print.pdf", 3.35, 2.17);
+    const b = file("Business card-Print.pdf", 3.35, 2.17);
+    const c = file("Business card-Print.pdf", 3.35, 2.17);
+    const gone = `${BOARD}:no-print-file-yet`;
+    const pairs = new Map([
+      [a.source, sky.source],
+      [b.source, c.source],
+      [`${BOARD}:other`, gone],
+    ]);
+    const cards = rangeProducts([sky, a, b, c], pairs);
+    const backOf = (front: PrintFile) =>
+      cards
+        .find((p) => p.assets[0]?.fileId === front.id)
+        ?.assets.find((x) => x.printArea === "back")?.fileId;
+    expect(cards).toHaveLength(2);
+    expect(backOf(a)).toBe(sky.id);
+    expect(backOf(b)).toBe(c.id);
+  });
+
+  it("prints a paired front one-sided while its back has no file", () => {
+    const sky = file("Business Card 3 Back-Print.pdf", 3.35, 2.17);
+    const a = file("Business card-Print.pdf", 3.35, 2.17);
+    const pairs = new Map([[a.source, `${BOARD}:no-file`]]);
+    const [card] = rangeProducts([sky, a], pairs);
+    expect(card.assets).toEqual([{ fileId: a.id, printArea: "default" }]);
+  });
+
+  it("shows a DL envelope with its back, and no printer code", () => {
+    const front = file("Envelope-Print.pdf", 8.66, 4.33, {
+      source: `${BOARD}:envelope-a`,
+    });
+    const back = file("Envelope-Print.pdf", 8.66, 4.33, {
+      source: `${BOARD}:envelope-b`,
+    });
+    const products = rangeProducts([front, back]);
+    expect(products).toHaveLength(1);
+    const [envelope] = products;
+    expect(envelope.label).toBe("Envelopes");
+    expect(envelope.mockup).toBe("envelope");
+    expect(envelope.sku).toBe("");
+    expect(envelope.assets).toEqual([
+      { fileId: front.id, printArea: "default" },
+      { fileId: back.id, printArea: "back" },
+    ]);
+  });
+
   it("prints a business card with its own back, two-sided", () => {
     const front = file("Business card-Print.pdf", 3.35, 2.17);
     const back = file("Business card Back-Print.pdf", 3.35, 2.17);
@@ -70,6 +119,38 @@ describe("rangeProducts", () => {
   it("prints one side when the design has no back", () => {
     const [card] = rangeProducts([file("Business card-Print.pdf", 2.17, 3.35)]);
     expect(card.sku).toBe("cards_pf_bd_pt_300-gsm-coated-silk_cl_4-0_ver");
+  });
+
+  it("makes two cards with one name on one board one two-sided card", () => {
+    const a = file("Business card-Print.pdf", 2.17, 3.35);
+    const b = file("Business card-Print.pdf", 2.17, 3.35);
+    const products = rangeProducts([a, b]);
+    expect(products).toHaveLength(1);
+    expect(products[0]?.sku).toBe(
+      "cards_pf_bd_pt_350-gsm-coated-silk_cl_4-4_ver"
+    );
+    expect(products[0]?.assets).toEqual([
+      { fileId: a.id, printArea: "default" },
+      { fileId: b.id, printArea: "back" },
+    ]);
+  });
+
+  it("leaves three cards with one name as three cards", () => {
+    const products = rangeProducts([
+      file("Business card-Print.pdf", 2.17, 3.35),
+      file("Business card-Print.pdf", 2.17, 3.35),
+      file("Business card-Print.pdf", 2.17, 3.35),
+    ]);
+    expect(products.map((p) => p.assets.length)).toEqual([1, 1, 1]);
+  });
+
+  it("never pairs two flyers with one name", () => {
+    expect(
+      rangeProducts([
+        file("Spring sale-Print.pdf", 8.27, 11.69),
+        file("Spring sale-Print.pdf", 8.27, 11.69),
+      ])
+    ).toHaveLength(2);
   });
 
   it("prints both pages of a two-page file on one two-sided product", () => {
@@ -116,6 +197,32 @@ describe("rangeProducts", () => {
       "Business cards",
       "Business cards · Jo Smith",
     ]);
+  });
+});
+
+describe("shownName", () => {
+  it("keeps only the frame's own name", () => {
+    const named = (name: string) => shownName(file(name, 1, 1));
+    expect(named("Business card-Business Card 2 Front-d9f34c5a.pdf")).toBe(
+      "Business Card 2"
+    );
+    expect(named("Business card-Business Card 1 - Front.pdf")).toBe(
+      "Business Card 1"
+    );
+    expect(named("Letterhead-Viaskai Letterhead 3-d45af7de.pdf")).toBe(
+      "Viaskai Letterhead 3"
+    );
+    expect(named("Poster-Manuscript 18 24 in 5400 7200.pdf")).toBe(
+      "Manuscript"
+    );
+  });
+
+  it("names card tiles by their design, not twice", () => {
+    const labels = rangeProducts([
+      file("Business card-Business Card 2 Front-d9f34c5a.pdf", 3.35, 2.17),
+      file("Business card-Business Card 3 Front-ce122e86.pdf", 3.35, 2.17),
+    ]).map((p) => p.label);
+    expect(labels).toEqual(["Business card 2", "Business card 3"]);
   });
 });
 

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  fieldLabelOf,
   openCount,
   openToClients,
   withWords,
@@ -37,4 +38,14 @@ it("puts a copy's words only in the layers opened for them", () => {
   ];
   const drawn = withWords(items, { a: "Kim", b: "Hacked", c: "x" });
   expect(drawn.map((item) => item.body)).toEqual(["Kim", "Fixed", ""]);
+});
+
+it("names a field by what it holds when its name is a contact line", () => {
+  expect(fieldLabelOf("founder@viask.ai", "+44 456 986 0987")).toBe("Phone");
+  expect(fieldLabelOf("founder@viask.ai", "viask.ai")).toBe("Website");
+  expect(fieldLabelOf("founder@viask.ai", "<p>sam@x.io</p>")).toBe("Email");
+  expect(
+    fieldLabelOf("+44 456 986", "<p>a@b.co</p><p>+44 456 986 0987</p>")
+  ).toBe("Contact lines");
+  expect(fieldLabelOf("Founder", "Founder")).toBe("Founder");
 });

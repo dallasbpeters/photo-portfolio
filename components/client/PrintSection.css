@@ -149,7 +149,16 @@
 }
 
 .print-tile {
+  position: relative;
   min-width: 0;
+}
+
+/* The studio's delete, on the picture's corner. Always shown: a phone has no hover. */
+.print-tile > [data-slot="button"] {
+  position: absolute;
+  inset-block-start: calc(var(--spacing) * 2);
+  inset-inline-end: calc(var(--spacing) * 2);
+  background: var(--background);
 }
 
 /* The whole tile is one tap: picture, name and price. */
@@ -438,7 +447,7 @@
   gap: calc(var(--spacing) * 2);
 }
 
-.print-order__count {
+.print-order__copies > [data-slot="input"] {
   width: calc(var(--spacing) * 24);
 }
 

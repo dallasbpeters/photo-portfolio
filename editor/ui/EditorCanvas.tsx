@@ -15,6 +15,8 @@ interface EditorCanvasProps {
   loadError: string | null;
   onCompareChange: (showing: boolean) => void;
   onTransformChange: (next: CanvasTransform) => void;
+  /** Drawn over the picture, such as the eraser's brush. */
+  overlay?: React.ReactNode;
   showOriginal: boolean;
   title: string;
   transform: CanvasTransform;
@@ -33,6 +35,7 @@ export function EditorCanvas({
   isCropActive,
   transform,
   onTransformChange,
+  overlay = null,
 }: EditorCanvasProps) {
   const areaRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
@@ -143,6 +146,7 @@ export function EditorCanvas({
                 ) : null}
               </>
             ) : null}
+            {isReady && !isCropActive ? overlay : null}
             {isReady ? null : (
               <span className="absolute text-sm text-white/80 uppercase tracking-stamped">
                 Loading

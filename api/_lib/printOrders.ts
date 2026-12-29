@@ -1,9 +1,11 @@
 import {
   isPrinterService,
   type PrinterService,
+  type PrintFile,
   type PrintOrder,
   type PrintProduct,
 } from "../../config/printers.js";
+import { mockupPlanOf } from "../../config/printMockupPlan.js";
 import { rangeProducts } from "../../config/printRange.js";
 import { boardRoleFor } from "./boardAccess.js";
 import type { Answer } from "./clientPortal.js";
@@ -19,6 +21,7 @@ import {
   attributesOf,
   copiesOf,
   countryOf,
+  listCardPairs,
   listFiles,
   ok,
   refuse,
@@ -48,6 +51,8 @@ import { PrinterError } from "./prodigi.js";
  *   portal.printProductSave    { id?, service, label, sku, attributes,
  *                                assets } (admin only)
  *   portal.printProductDelete  { id } (admin only)
+ *   portal.printFileDelete     { ids } print files and the products
+ *                              that print them (admin only)
  *   portal.printQuote          { productId, copies, countryCode }
  *   portal.printCheckout       { productId, copies, countryCode,
  *                                shippingMethod, returnPath } → { url }
@@ -159,8 +164,24 @@ const listProducts = async (
       : []
   );
   // The built-in range (config/printRange.ts): each designed print, no setup.
-  return [...rangeProducts(await listFiles(sql, kitId)), ...own];
+  const files = await listFiles(sql, kitId);
+  const pairs = await listCardPairs(sql, kitId);
+  // Each with the address its mockup is kept at (printMockupRender.ts), so
+  // the page shows it at once; one not drawn yet is drawn when asked.
+  return [...rangeProducts(files, pairs), ...own].map((product) => {
+    const plan = mockupPlanOf(kitId, product, files);
+    return plan ? { ...product, mockupUrl: plan.url } : product;
+  });
 };
+
+/** A kit's products and print files, for drawing their mockups. */
+export const kitPrintProducts = async (
+  sql: Sql,
+  kitId: string
+): Promise<{ files: PrintFile[]; products: PrintProduct[] }> => ({
+  files: await listFiles(sql, kitId),
+  products: await listProducts(sql, kitId),
+});
 
 /**
  * The studio sets up a product: checked with Prodigi, so its code is real
@@ -232,6 +253,36 @@ const saveProduct = async (
         ${values.attributes}::jsonb, ${values.assets}::jsonb)`;
   }
   return ok(await listProducts(sql, kitId));
+};
+
+/**
+ * The studio takes print files off the kit, and the products set up to
+ * print them, which could not be ordered without them. The PDFs stay in
+ * Blob storage: an order already placed may still be reading one. A kit
+ * sync makes a file again while its design is still on a board.
+ */
+const deleteFiles = async (
+  sql: Sql,
+  kitId: string,
+  raw: unknown
+): Promise<Answer> => {
+  const ids = (Array.isArray(raw) ? raw.slice(0, 20) : []).filter(
+    (id): id is string => typeof id === "string" && UUID.test(id)
+  );
+  if (ids.length === 0) {
+    return refuse(400, "Choose a print file to delete");
+  }
+  for (const id of ids) {
+    // biome-ignore lint/performance/noAwaitInLoops: a few rows, one at a time.
+    await sql`DELETE FROM print_products
+      WHERE kit_id = ${kitId}
+        AND assets @> ${JSON.stringify([{ fileId: id }])}::jsonb`;
+    await sql`DELETE FROM print_files WHERE id = ${id} AND kit_id = ${kitId}`;
+  }
+  return ok({
+    files: await listFiles(sql, kitId),
+    products: await listProducts(sql, kitId),
+  });
 };
 
 interface OrderRow {
@@ -359,6 +410,8 @@ const studioAnswer = async (
           WHERE id = ${body.id} AND kit_id = ${kitId}`;
       }
       return ok(await listProducts(sql, kitId));
+    case "portal.printFileDelete":
+      return await deleteFiles(sql, kitId, body.ids);
     case "portal.printOrderRelease":
       return await releaseOrder(sql, kitId, body.orderId);
     default:
@@ -371,6 +424,7 @@ const STUDIO_ONLY = new Set([
   "portal.printProductLookup",
   "portal.printProductSave",
   "portal.printProductDelete",
+  "portal.printFileDelete",
   "portal.printOrderRelease",
 ]);
 

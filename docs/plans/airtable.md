@@ -22,6 +22,31 @@ The studio keeps client content in its own Airtable. One token reads it:
 - Clients see their own brand's table in the client area's design screen
   (the same editor). They cannot change which table it is.
 
+## Sending images to Airtable
+
+- A brand kit's image library has **Send to Airtable** under its pictures
+  (`components/admin/SendToAirtable.tsx`). Pick a base and a table, then
+  **Send**. Each image becomes one row. The table is remembered, and a
+  second send adds only new images.
+- The table needs an Attachment field. The primary field takes the title,
+  a URL field the image's address (this is how a second send skips what is
+  there), and fields named Description, Colors, Alt text, Width and Height
+  take those.
+- The token also needs the scope `data.records:write` for this.
+- Code: `api/_lib/imagesAirtable.ts` (`images.airtable*` actions).
+
+## The images API
+
+Other sites and apps read a collection's images from
+`/api/collections?images=…`, behind `IMAGES_API_KEY` (Doppler, synced to
+Vercel), sent in the `x-images-key` header (or `?key=`).
+
+- `?images=collections`: every collection, with its image count.
+- `?images=<collectionId>`: that collection's images.
+- `?images=kit:<kitId>`: a brand kit's image library.
+- Filters: `kind=image|video`, `limit` (1–500, default 100), `offset`.
+- Code: `api/_lib/imagesApi.ts`.
+
 ## Code
 
 - `api/_lib/airtable.ts`: the Airtable REST calls; fields keyed by id.

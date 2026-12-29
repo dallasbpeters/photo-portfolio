@@ -1,6 +1,10 @@
 import { renderTemplate } from "../../../boards/canvas/mockupTemplate";
-import type { MockupKind } from "../../../boards/studio/mockup/settings";
-import type { PrintFile, PrintProduct } from "../../../config/printers";
+import {
+  closestTemplate,
+  MOCKUP_TEMPLATES,
+  MOCKUP_WIDTH,
+  type PrintMockupKind,
+} from "../../../config/printMockupPlan";
 
 /**
  * The print product shown as the real thing: the design baked into a
@@ -9,82 +13,9 @@ import type { PrintFile, PrintProduct } from "../../../config/printers";
  * of letterhead, a card front and back, a hanging poster.
  */
 
-export type PrintMockupKind = Extract<
-  MockupKind,
-  "card" | "cards" | "framed" | "letterhead" | "poster"
->;
-
-const FRAMED = /fra(me|med)?(-|_|$)/i;
-
-/** Which object shows a product, from the printed size and the product code. */
-export const mockupKindFor = (
-  product: Pick<PrintProduct, "mockup" | "sku">,
-  file: Pick<PrintFile, "heightIn" | "widthIn"> | undefined
-): PrintMockupKind => {
-  if (product.mockup) {
-    return product.mockup;
-  }
-  if (FRAMED.test(product.sku)) {
-    return "framed";
-  }
-  const w = file?.widthIn ?? 0;
-  const h = file?.heightIn ?? 0;
-  const long = Math.max(w, h);
-  const short = Math.min(w, h);
-  if (!(long > 0)) {
-    return "poster";
-  }
-  if (long <= 4 && short <= 2.6) {
-    return "cards";
-  }
-  const pageShaped = short >= 7.5 && short <= 9 && long / short > 1.25;
-  if (pageShaped && long / short < 1.5) {
-    return "letterhead";
-  }
-  return long <= 8.5 ? "card" : "poster";
-};
-
-/**
- * The baked photographs that can show each kind. Each holds the printed
- * object at one shape (template.json's coverAspect); the one closest to the
- * design's own shape is used, so an 85 × 55 mm card is not squeezed onto a
- * 3.5 × 2 in stack with bands at its ends.
- */
-const TEMPLATES: Record<PrintMockupKind, readonly string[]> = {
-  card: ["/mockups/print-card"],
-  cards: ["/mockups/print-cards", "/mockups/print-cards-eu"],
-  framed: ["/mockups/print-poster", "/mockups/print-poster-us"],
-  letterhead: ["/mockups/print-letterhead", "/mockups/print-letterhead-us"],
-  poster: ["/mockups/print-poster", "/mockups/print-poster-us"],
-};
-
-/** Long side over short side: the shape, whichever way it is turned. */
-const shapeOf = (aspect: number): number => (aspect >= 1 ? aspect : 1 / aspect);
-
-/**
- * Of `candidates` (each a template's coverAspect), the index of the one
- * nearest in shape to a picture `width` × `height`, turned either way.
- */
-export const closestTemplate = (
-  candidates: readonly number[],
-  width: number,
-  height: number
-): number => {
-  if (!(width > 0 && height > 0)) {
-    return 0;
-  }
-  const own = Math.log(shapeOf(width / height));
-  let best = 0;
-  let bestGap = Number.POSITIVE_INFINITY;
-  candidates.forEach((aspect, i) => {
-    const gap = Math.abs(Math.log(shapeOf(aspect)) - own);
-    if (gap < bestGap) {
-      best = i;
-      bestGap = gap;
-    }
-  });
-  return best;
-};
+/** The template folders under public/ for a kind. */
+const basesFor = (kind: PrintMockupKind): string[] =>
+  MOCKUP_TEMPLATES[kind].map((id) => `/mockups/${id}`);
 
 const manifests = new Map<string, Promise<number>>();
 
@@ -115,9 +46,6 @@ const sizeOf = async (
   bitmap.close();
   return size;
 };
-
-/** Width of a mockup picture; the photograph sets the height (3:2). */
-export const MOCKUP_WIDTH = 1200;
 
 const made = new Map<string, Promise<Blob>>();
 
@@ -166,7 +94,7 @@ const draw = async (
   front: Blob,
   back: Blob | null
 ): Promise<Blob> => {
-  const bases = TEMPLATES[kind];
+  const bases = basesFor(kind);
   const [aspects, size] = await Promise.all([
     Promise.all(bases.map(coverAspectOf)),
     sizeOf(front),
@@ -181,6 +109,7 @@ const draw = async (
   const other = back ? await uprightFor(back, landscape) : cover;
   const canvas = await renderTemplate(base, cover, {
     back: { image: other, window: [0, 0, 1, 1] },
+    exact: true,
     outputWidth: MOCKUP_WIDTH,
     spine: "#ffffff",
   });

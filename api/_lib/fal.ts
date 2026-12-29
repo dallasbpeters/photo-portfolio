@@ -219,6 +219,52 @@ export const generateImage = async (
   };
 };
 
+/** Bria's eraser: takes out what a mask covers and fills in behind it. */
+const ERASER_ENDPOINT = "fal-ai/bria/eraser";
+
+/**
+ * The photo editor's magic eraser: the area the mask paints white is removed
+ * and the background drawn in where it was. No prompt: the model works out
+ * what belongs there from the rest of the picture.
+ */
+export const eraseImage = async (
+  imageUrl: string,
+  maskUrl: string
+): Promise<GeneratedImage> => {
+  const key = falKey();
+  if (!key) {
+    throw new Error("Image generation is not configured");
+  }
+  const res = await fetch(`https://fal.run/${ERASER_ENDPOINT}`, {
+    body: JSON.stringify({
+      image_url: imageUrl,
+      mask_type: "manual",
+      mask_url: maskUrl,
+      preserve_alpha: true,
+    }),
+    headers: {
+      Authorization: `Key ${key}`,
+      "Content-Type": "application/json",
+    },
+    method: "POST",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  const json = (await res.json().catch(() => ({}))) as FalResponse;
+  if (!res.ok) {
+    throw new Error(`The eraser failed (${falDetail(json, res.status)})`);
+  }
+  const image = json.image ?? json.images?.[0];
+  if (!image?.url) {
+    throw new Error("The eraser returned no image");
+  }
+  return {
+    description: null,
+    height: typeof image.height === "number" ? image.height : null,
+    url: await persistGenerated(image.url, "boards/ai", image.content_type),
+    width: typeof image.width === "number" ? image.width : null,
+  };
+};
+
 /** Vision model used to read a picture back as words. Cheap and fast. */
 const VISION_MODEL = "google/gemini-flash-1.5";
 

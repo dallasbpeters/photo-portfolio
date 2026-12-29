@@ -60,7 +60,6 @@
   width: 100%;
   /* Clears the notch when a phone is held in portrait. */
   padding-block-start: env(safe-area-inset-top, 0px);
-  background-color: color-mix(in oklch, var(--background) 80%, transparent);
   border-block-end-style: solid;
   /* Width and style as longhands so `.hairline`'s color survives: the
      `border-block-end` shorthand would reset the omitted color to

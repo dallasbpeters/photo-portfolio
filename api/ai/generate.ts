@@ -6,7 +6,7 @@ import {
 } from "../../config/falModels.js";
 import { getBearerUser } from "../_lib/auth.js";
 import { handleCors } from "../_lib/cors.js";
-import { generateImage, isFalConfigured } from "../_lib/fal.js";
+import { eraseImage, generateImage, isFalConfigured } from "../_lib/fal.js";
 import { parsePublicHttpUrl, sanitizeText } from "../_lib/httpUrl.js";
 import { loadModelDefs } from "../_lib/modelStore.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
@@ -64,6 +64,28 @@ function maskRefusal(
   return null;
 }
 
+/** The photo editor's magic eraser: a picture and a mask, no prompt. */
+const serveErase = async (
+  body: Record<string, unknown>,
+  res: VercelResponse
+) => {
+  const source = readRemoteUrl(body.sourceImageUrl);
+  const mask = readRemoteUrl(body.maskUrl);
+  if (!(source.url && mask.url)) {
+    return res
+      .status(400)
+      .json({ error: "The eraser needs a picture and a painted area" });
+  }
+  try {
+    return res.status(200).json(await eraseImage(source.url, mask.url));
+  } catch (e) {
+    console.error(e);
+    return res
+      .status(502)
+      .json({ error: e instanceof Error ? e.message : "Could not erase that" });
+  }
+};
+
 /**
  * Generates a board image, or a variation of an existing one.
  *
@@ -93,6 +115,9 @@ const serve = async (req: VercelRequest, res: VercelResponse) => {
   }
 
   const body = parseJsonBody(req.body);
+  if (body.erase === true) {
+    return await serveErase(body, res);
+  }
   const prompt =
     typeof body.prompt === "string"
       ? sanitizeText(body.prompt).slice(0, MAX_PROMPT)

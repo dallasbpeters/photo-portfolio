@@ -1,0 +1,82 @@
+info:
+  name: GET /api/proposals/{slug}/invoices
+  type: http
+  seq: 5
+  tags:
+    - proposals
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/proposals/:slug/invoices"
+  params:
+    - name: slug
+      value: ""
+      type: path
+
+settings:
+  encodeUrl: false
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/proposals/:slug/invoices"
+      method: GET
+      params:
+        - name: slug
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      body:
+        type: text
+        data: ""
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/proposals/:slug/invoices"
+      method: GET
+      params:
+        - name: slug
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/proposals/:slug/invoices"
+      method: GET
+      params:
+        - name: slug
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+
+docs: Not yet described in schemas/routes.ts — path and method were read from the handler.

@@ -90,6 +90,16 @@ const button = (text: string) =>
     b.textContent?.includes(text)
   ) as HTMLButtonElement | undefined;
 
+/** Opens the left side's Layers panel (CreativeRail.tsx), if not open. */
+const openLayers = () => {
+  const tab = document.querySelector<HTMLButtonElement>(
+    '.creative__tab[title="Layers"]'
+  );
+  if (tab?.getAttribute("aria-pressed") !== "true") {
+    act(() => tab?.click());
+  }
+};
+
 describe("auto layout in the frame editor", () => {
   it("right-click on one of two selected layers stacks both", () => {
     host = document.createElement("div");
@@ -250,6 +260,7 @@ describe("auto layout in the frame editor", () => {
       ).click()
     );
     expect(row("a").style.getPropertyValue("--layer-depth")).toBe("1");
+    openLayers();
     const grab = row("b").querySelector(
       ".creative__layer-row"
     ) as HTMLButtonElement;

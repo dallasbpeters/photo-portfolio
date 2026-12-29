@@ -1,4 +1,6 @@
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, SlidersHorizontal, Trash2, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { toast } from "sonner";
 import { mutate } from "swr";
 import {
@@ -21,6 +23,13 @@ import {
   SelectValue,
 } from "../ui/select";
 import { BrandImagesEditor } from "./BrandImagesEditor";
+import { SendToAirtable } from "./SendToAirtable";
+
+// The editor is large; it loads only when a picture is opened in it.
+const CollectionImageEditor = dynamic(
+  () => import("../CollectionImageEditor").then((m) => m.CollectionImageEditor),
+  { ssr: false }
+);
 
 /**
  * The two parts of a kit that are about *finding* rather than generating: the
@@ -85,7 +94,13 @@ export function LibraryPicker({
       {linked ? <LibraryImages collectionId={linked.id} /> : null}
       {/* Reference images live here too: picked from that library, the
           photo library, or uploaded. */}
-      <BrandImagesEditor doc={doc} onChange={onChange} />
+      <BrandImagesEditor
+        actions={
+          linked ? <SendToAirtable collectionId={linked.id} /> : undefined
+        }
+        doc={doc}
+        onChange={onChange}
+      />
     </div>
   );
 }
@@ -93,6 +108,7 @@ export function LibraryPicker({
 /** The linked collection's pictures, so the kit shows what it holds. */
 function LibraryImages({ collectionId }: { collectionId: string }) {
   const { images, isLoading } = useCollectionImages(collectionId);
+  const [editing, setEditing] = useState<(typeof images)[number] | null>(null);
   if (isLoading) {
     return <p className="brand-kit__hint">Loading the library…</p>;
   }
@@ -125,6 +141,15 @@ function LibraryImages({ collectionId }: { collectionId: string }) {
             width={96}
           />
           <button
+            aria-label="Edit in the photo editor"
+            className="brand-images__edit"
+            onClick={() => setEditing(item)}
+            title="Edit in the photo editor"
+            type="button"
+          >
+            <SlidersHorizontal size={12} />
+          </button>
+          <button
             aria-label="Remove from the library"
             className="brand-images__remove"
             onClick={() => void remove(item.id)}
@@ -135,6 +160,14 @@ function LibraryImages({ collectionId }: { collectionId: string }) {
           </button>
         </figure>
       ))}
+      {editing ? (
+        <CollectionImageEditor
+          collectionId={collectionId}
+          item={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => void mutate(["collection", collectionId])}
+        />
+      ) : null}
     </div>
   );
 }

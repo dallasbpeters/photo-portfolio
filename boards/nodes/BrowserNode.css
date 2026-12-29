@@ -254,7 +254,17 @@
 }
 
 .browser-node__note-body {
+  height: auto;
+  min-height: 3lh;
   resize: vertical;
+}
+
+/* A note grows with its words, and the node with it (useAutoHeight). */
+@supports (field-sizing: content) {
+  .browser-node__note-body {
+    field-sizing: content;
+    resize: none;
+  }
 }
 
 /* The live page in the desktop app (LiveBrowser.tsx): a real browser, which

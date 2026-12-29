@@ -1,16 +1,13 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { useNavigate } from "@/lib/nextRouterCompat";
-import { rememberComponents } from "../../boards/components/store";
 import { cardSideOf, deckSlides } from "../../boards/present/deckSlides";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import type { Slide } from "../../boards/present/slides";
-import { saveBlob } from "../../boards/studio/render";
 import type { ClientDeck, DeckCopy } from "../../config/clientBrand";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
-import type { BoardItem } from "../../types";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { ButtonGroup } from "../ui/button-group";
@@ -19,11 +16,11 @@ import { Tooltip } from "../ui/tooltip";
 import { withWords } from "./deckWords";
 import { EditableName } from "./EditableName";
 import { canvasLink } from "./makeCanvasDesign";
+import { PrintDeckButton } from "./PrintDeckButton";
 import "./Stationery.css";
 import {
   BrushIcon,
   CanvasIcon,
-  Pdf01Icon,
   TextColorIcon,
   Trash,
 } from "@hugeicons-pro/core-stroke-sharp";
@@ -164,114 +161,6 @@ const useFilledCopies = (kitId: string, decks: ClientDeck[]) => {
   };
   return { mine, remove };
 };
-
-const printFrameOf = (deck: ClientDeck, frame: BoardItem): BoardItem => {
-  const landscape = frame.width >= frame.height;
-  let dimensions: string;
-  if (deck.kind === "card") {
-    dimensions = landscape ? "1050×600" : "600×1050";
-  } else {
-    dimensions = landscape ? "3300×2550" : "2550×3300";
-  }
-  const title = deck.kind === "card" ? "Business card" : "Letterhead";
-  return { ...frame, body: `${title} · ${dimensions}` };
-};
-
-const printFramePdf = async (
-  frame: BoardItem,
-  layers: BoardItem[]
-): Promise<Blob> => {
-  const { exportPrintPdf } = await import("../../boards/creative/exportPrint");
-  const { blob } = await exportPrintPdf(frame, layers, null, {
-    bleed: true,
-    cmyk: true,
-    marks: true,
-  });
-  return blob;
-};
-
-/** A canvas stationery design as one CMYK, trimmed PDF, with a page per side. */
-const pressPdfOf = async (
-  deck: ClientDeck,
-  words: Record<string, string>
-): Promise<Blob> => {
-  const [board, paired] = await Promise.all([
-    clientBrandsApi.deck(deck.id),
-    deck.pairedDeckId ? clientBrandsApi.deck(deck.pairedDeckId) : null,
-  ]);
-  const components = [
-    ...(board.components ?? []),
-    ...(paired?.components ?? []),
-  ];
-  const design = withWords(
-    [...(board.items ?? []), ...(paired?.items ?? [])],
-    words,
-    components
-  );
-  rememberComponents(components);
-  const slides = deckSlides(design).filter((slide) => slide.kind === "frame");
-  if (slides.length === 0) {
-    throw new Error("This design has no printable sides");
-  }
-  const { PDFDocument } = await import("pdf-lib");
-  const result = await PDFDocument.create();
-  for (const slide of slides) {
-    if (slide.kind !== "frame") {
-      continue;
-    }
-    // biome-ignore lint/performance/noAwaitInLoops: Keep print requests and PDF memory bounded, in front-to-back order.
-    const blob = await printFramePdf(
-      printFrameOf(deck, slide.frame),
-      slide.layers
-    );
-    const source = await PDFDocument.load(await blob.arrayBuffer());
-    const pages = await result.copyPages(source, source.getPageIndices());
-    for (const page of pages) {
-      result.addPage(page);
-    }
-  }
-  const bytes = await result.save();
-  return new Blob([bytes.buffer as ArrayBuffer], { type: "application/pdf" });
-};
-
-function PrintDeckButton({
-  deck,
-  words,
-}: {
-  deck: ClientDeck;
-  words?: Record<string, string>;
-}) {
-  const [printing, setPrinting] = useState(false);
-  if (deck.kind !== "card" && deck.kind !== "letterhead") {
-    return null;
-  }
-  const print = async () => {
-    setPrinting(true);
-    try {
-      const file = await pressPdfOf(deck, words ?? {});
-      const name = deck.name.replace(/[^\w.-]+/g, "-");
-      saveBlob(file, `${name}-CMYK-press.pdf`);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not make the print PDF"
-      );
-    } finally {
-      setPrinting(false);
-    }
-  };
-  return (
-    <Button
-      disabled={printing}
-      onClick={() => void print()}
-      size="sm"
-      type="button"
-      variant="ghost"
-    >
-      <span>{printing ? "Making…" : "Print PDF"}</span>
-      <HugeiconsIcon icon={Pdf01Icon} />
-    </Button>
-  );
-}
 
 /** A copy a client filled in, as a tile. */
 function CopyTile({

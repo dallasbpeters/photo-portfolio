@@ -28,6 +28,7 @@ import {
 import { getBearerUser, getSessionUser } from "../_lib/auth.js";
 import { clientBrandRequest } from "../_lib/clientBrands.js";
 import { isPortalRequest, portalRequest } from "../_lib/clientPortal.js";
+import { replaceCollectionImage } from "../_lib/collectionImageLink.js";
 import {
   collectionSelection,
   MAX_COLLECTION_DESCRIPTION,
@@ -40,6 +41,11 @@ import { galleryRequest } from "../_lib/galleries.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { describePending, pendingCount } from "../_lib/imageDescribe.js";
 import { searchImages } from "../_lib/imageSearch.js";
+import {
+  imagesAirtableAction,
+  isImagesAirtableAction,
+} from "../_lib/imagesAirtable.js";
+import { imagesApiRequest, isImagesApiRequest } from "../_lib/imagesApi.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
@@ -71,6 +77,10 @@ import {
  *        → a signed-in client's portal (_lib/clientPortal.ts)
  *   GET  ?skills=1, POST { action: "skills.*" | "agents.*" } → skills and
  *        agents; GET ?cron=agents → the due agents (_lib/assetSkills.ts)
+ *   GET  ?images=collections | <collectionId> | kit:<kitId> → the images
+ *        API for other sites, behind IMAGES_API_KEY (_lib/imagesApi.ts)
+ *   POST { action: "images.airtable*" } → a collection's images sent to
+ *        an Airtable table (_lib/imagesAirtable.ts)
  *   ?feedback=<op>&key=  → the feedback widget on clients' websites
  *        (_lib/webFeedback.ts); ?feedback=admin → its projects and inbox
  *        (_lib/webFeedbackAdmin.ts)
@@ -227,6 +237,10 @@ async function serve(req: VercelRequest, res: VercelResponse) {
   if (isFeedbackRequest(req)) {
     return await feedbackRequest(req, res);
   }
+  // The images API, for other sites and apps: any origin, behind its key.
+  if (isImagesApiRequest(req)) {
+    return await imagesApiRequest(getSql(), req, res);
+  }
   if (handleCors(req, res)) {
     return;
   }
@@ -295,6 +309,18 @@ async function serveAdmin(req: VercelRequest, res: VercelResponse) {
     const body = parseJsonBody(req.body) as Record<string, unknown>;
     if (req.method === "POST" && body.action === "describe") {
       return res.status(200).json(await describePending());
+    }
+    // A canvas edit of a placed collection picture (_lib/collectionImageLink.ts).
+    if (req.method === "POST" && body.action === "replaceImage") {
+      return res
+        .status(200)
+        .json(
+          await replaceCollectionImage(getSql(), body.from, body.to, body, true)
+        );
+    }
+    if (req.method === "POST" && isImagesAirtableAction(body)) {
+      const answer = await imagesAirtableAction(getSql(), body);
+      return res.status(answer.status).json(answer.body);
     }
     if (req.method === "POST") {
       return await handlePost(user.userId, body, res);

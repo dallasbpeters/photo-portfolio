@@ -1,10 +1,9 @@
 import type { VercelRequest } from "@vercel/node";
-import { and, asc, desc, eq, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import {
   brandsInOrder,
   type ClientHome,
   cleanSides,
-  type DeckKind,
   deckKindOf,
   familyOf,
   isStationeryKind,
@@ -13,12 +12,6 @@ import {
   type StationeryKind,
   toolsFor,
 } from "../../config/clientBrand.js";
-import { containedBy, withinFrame } from "../../config/graph.js";
-import {
-  isSlideDeliverable,
-  isStationeryDeliverable,
-} from "../../config/kitDeliverables.js";
-import { withAllTextOpen } from "../../config/visitorText.js";
 import {
   brandClientTools,
   brandDecks,
@@ -30,12 +23,21 @@ import { originOf } from "./boardAccess.js";
 import { addMadePicture, filesOf, moveFiles } from "./brandBoard.js";
 import { kitCommentAction, listKitComments } from "./brandKitComments.js";
 import { loadKit } from "./brandKitStore.js";
+import {
+  mayOpen,
+  NOT_SHARED,
+  refuse,
+  type Session,
+  type Sql,
+  sharedWith,
+  text,
+} from "./clientBrandAccess.js";
+import { deckBoard, ensureDeliverableDeck } from "./clientBrandDecks.js";
 import type { Answer } from "./clientPortal.js";
 import { type Db, UUID } from "./clientRecipeStore.js";
 import { listBrandRecipes } from "./clientRecipes.js";
 import { sidesToSave } from "./clientStationery.js";
 import { type CollectionItemRow, rowToItemDto } from "./collections.js";
-import type { getSql } from "./db.js";
 import { copiesOf, deleteCopy, saveCopy } from "./deckCopies.js";
 import { sanitizeText } from "./httpUrl.js";
 import { airtableAction, isAirtableAction } from "./kitAirtable.js";
@@ -49,7 +51,6 @@ import { getDb, schema } from "./orm.js";
 import { parseJsonBody } from "./parseBody.js";
 import { isPrintAction, printAction } from "./printOrders.js";
 import { boardForKit, clientKitOf } from "./publicGuide.js";
-import { readBoard } from "./socialClient.js";
 import { packsOfBoards } from "./socialPacks.js";
 import { profileFor, zernioKey } from "./socialPosts.js";
 
@@ -72,25 +73,6 @@ import { profileFor, zernioKey } from "./socialPosts.js";
  *   POST { action: "portal.copySave" | "portal.copyDelete" }  (deckCopies.ts)
  */
 
-type Sql = ReturnType<typeof getSql>;
-
-interface Session {
-  email: string;
-  role: string;
-  userId: string;
-}
-
-const refuse = (status: number, error: string): Answer => ({
-  body: { error },
-  status,
-});
-
-const NOT_SHARED = refuse(403, "That brand isn't shared with you");
-const LETTERHEAD = /letter\s*head/i;
-
-const text = (value: unknown): string =>
-  typeof value === "string" ? value : "";
-
 const logoAction = async (
   sqlOf: Sql,
   db: Db,
@@ -106,36 +88,9 @@ const logoAction = async (
   return await act(sqlOf, kitId, user, body);
 };
 
-/** A share of the kit, or of the brand it is a sub-brand of. */
-const sharedWith = (userId: string) =>
-  and(
-    eq(brandMembers.userId, userId),
-    or(
-      eq(brandMembers.kitId, schema.brandKits.id),
-      eq(brandMembers.kitId, schema.brandKits.parentId)
-    )
-  );
-
-/** Whether this kit is open to whoever is signed in. */
-const mayOpen = async (
-  db: Db,
-  user: Session,
-  kitId: string
-): Promise<boolean> => {
-  if (!UUID.test(kitId)) {
-    return false;
-  }
-  if (user.role === "admin") {
-    return true;
-  }
-  const rows = await db
-    .select({ id: schema.brandKits.id })
-    .from(schema.brandKits)
-    .innerJoin(brandMembers, sharedWith(user.userId))
-    .where(eq(schema.brandKits.id, kitId))
-    .limit(1);
-  return rows.length > 0;
-};
+/** Whether this kit is open to whoever is signed in (for other endpoints). */
+export const mayOpenKit = (user: Session, kitId: string): Promise<boolean> =>
+  mayOpen(getDb(), user, kitId);
 
 /** What is open to them. `kitId` is the one brand an admin looks at. */
 const homeFor = async (
@@ -340,142 +295,6 @@ const brandPart = async (
       : refuse(404, "That isn't in this guide");
   }
   return { body: kit, status: 200 };
-};
-
-/**
- * A deck's board: its frames and what sits on them. Anything beside them on
- * the board is the studio's work in progress, and stays there.
- */
-const deckBoard = async (
-  sqlOf: Sql,
-  db: Db,
-  user: Session,
-  id: string
-): Promise<Answer> => {
-  const [deck] = UUID.test(id)
-    ? await db.select().from(brandDecks).where(eq(brandDecks.id, id)).limit(1)
-    : [];
-  if (!(deck && (await mayOpen(db, user, deck.kitId)))) {
-    return refuse(403, "That slide deck isn't shared with you");
-  }
-  const board = await readBoard(sqlOf, deck.boardId);
-  if (!board) {
-    return refuse(404, "That slide deck wasn't found");
-  }
-  // Every word in a canvas design is the client's to fill in: a slide, a
-  // card, a letterhead or any other frame. Only the words; the design stays
-  // the studio's.
-  const items = withAllTextOpen(board.items ?? []);
-  const frames = items.filter(
-    (item) =>
-      item.kind === "frame" && (!deck.frameId || item.id === deck.frameId)
-  );
-  const shown = new Set(
-    frames.flatMap((frame) => [
-      frame.id,
-      ...(deck.frameId
-        ? containedBy(frame, items)
-        : withinFrame(frame, items)
-      ).map((item) => item.id),
-    ])
-  );
-  const visibleItems = items.filter((item) => shown.has(item.id));
-  const componentIds = new Set(
-    visibleItems
-      .filter((item) => item.kind === "component")
-      .map((item) =>
-        item.config && typeof item.config === "object"
-          ? (item.config as Record<string, unknown>).component
-          : null
-      )
-      .filter(
-        (componentId): componentId is string => typeof componentId === "string"
-      )
-  );
-  return {
-    body: {
-      ...board,
-      components: board.components.filter((component) =>
-        componentIds.has(component.id)
-      ),
-      items: visibleItems,
-      title: deck.name,
-    },
-    status: 200,
-  };
-};
-
-/** A client can fill any saved canvas frame deliverable, including older ones. */
-const ensureDeliverableDeck = async (
-  sqlOf: Sql,
-  db: Db,
-  user: Session,
-  body: Record<string, unknown>
-): Promise<Answer> => {
-  const kitId = text(body.kitId);
-  const boardId = text(body.boardId);
-  const itemId = text(body.itemId);
-  if (!(await mayOpen(db, user, kitId))) {
-    return NOT_SHARED;
-  }
-  if (!(UUID.test(boardId) && UUID.test(itemId))) {
-    return refuse(400, "That deliverable couldn't be opened");
-  }
-  const kit = await loadKit(sqlOf, kitId);
-  const deliverable = (kit?.resolvedDoc.deliverables ?? []).find(
-    (one) => one.boardId === boardId && one.itemId === itemId
-  );
-  if (!deliverable) {
-    return refuse(404, "That deliverable isn't shared with you");
-  }
-  const board = await readBoard(sqlOf, boardId);
-  const items = board?.items ?? [];
-  const frame = items.find(
-    (item) =>
-      item.kind === "frame" &&
-      (item.id === itemId ||
-        withinFrame(item, items).some((one) => one.id === itemId))
-  );
-  if (!frame) {
-    return refuse(400, "Put this deliverable inside a canvas frame to edit it");
-  }
-  let kind: DeckKind = "deliverable";
-  if (isSlideDeliverable(deliverable)) {
-    kind = "slides";
-  } else if (isStationeryDeliverable(deliverable)) {
-    kind = LETTERHEAD.test(deliverable.label) ? "letterhead" : "card";
-  }
-  const [existing] = await db
-    .select({ id: brandDecks.id })
-    .from(brandDecks)
-    .where(
-      and(
-        eq(brandDecks.kitId, kitId),
-        eq(brandDecks.boardId, boardId),
-        eq(brandDecks.frameId, frame.id)
-      )
-    )
-    .limit(1);
-  if (existing) {
-    await db
-      .update(brandDecks)
-      .set({ kind, name: deliverable.label })
-      .where(eq(brandDecks.id, existing.id));
-    return { body: { frameId: frame.id, id: existing.id }, status: 200 };
-  }
-  const [created] = await db
-    .insert(brandDecks)
-    .values({
-      boardId,
-      frameId: frame.id,
-      kind,
-      kitId,
-      name: deliverable.label,
-    })
-    .returning({ id: brandDecks.id });
-  return created
-    ? { body: { frameId: frame.id, id: created.id }, status: 201 }
-    : refuse(500, "That deliverable couldn't be opened");
 };
 
 const saveStationery = async (

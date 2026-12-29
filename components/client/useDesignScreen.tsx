@@ -9,6 +9,8 @@ const FrameDesignScreen = lazy(() =>
 );
 
 export interface DesignTarget {
+  /** A card set's back, when the front opened is paired with one. */
+  backFrameId?: string | null;
   boardId: string;
   frameId?: string | null;
   /** A card or letterhead: a missing frame is never swapped for another kind. */
@@ -39,6 +41,7 @@ export const useDesignScreen = (
     target && kit ? (
       <Suspense fallback={null}>
         <FrameDesignScreen
+          backFrameId={target.backFrameId}
           boardId={target.boardId}
           frameId={target.frameId}
           kind={target.kind}

@@ -12,8 +12,24 @@
  * missing — every call fails and the error says how to start it.
  */
 
-const BRIDGE_ORIGIN =
-  process.env.NEXT_PUBLIC_AFFINITY_BRIDGE_ORIGIN ?? "http://localhost:4123";
+const DEFAULT_BRIDGE_ORIGIN = "http://localhost:4123";
+const TRAILING_SLASHES = /\/+$/;
+
+/**
+ * The bridge's address. next.config.ts passes an unset variable on as "",
+ * and "" kept by `??` sent every bridge call to the site itself, which
+ * answered with a page ("Unexpected token '<'"). Blank means the default.
+ */
+export const bridgeOriginOf = (raw: string | undefined): string => {
+  const value = (raw ?? "").trim();
+  return value === "" || value === "undefined"
+    ? DEFAULT_BRIDGE_ORIGIN
+    : value.replace(TRAILING_SLASHES, "");
+};
+
+const BRIDGE_ORIGIN = bridgeOriginOf(
+  process.env.NEXT_PUBLIC_AFFINITY_BRIDGE_ORIGIN
+);
 
 /** An address whose path ends in .svg. The blob store names files honestly. */
 const SVG_URL = /\.svg(?:\?|#|$)/i;

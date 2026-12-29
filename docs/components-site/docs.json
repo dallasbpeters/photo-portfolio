@@ -21,7 +21,9 @@
   },
   "fonts": {
     "family": "Figtree",
-    "weight": 400
+    "weight": 500,
+    "source": "https://www.dallaspeters.com/fonts/open-sauce-sans-latin-500-normal.woff",
+    "format": "woff"
   },
   "styling": {
     "codeblocks": {
@@ -42,23 +44,15 @@
     "pages": [
       {
         "group": "Overview",
-        "pages": [
-          "components/index"
-        ]
+        "pages": ["components/index"]
       },
       {
         "group": "Brands",
-        "pages": [
-          "components/pretext",
-          "components/viaskai"
-        ]
+        "pages": ["components/pretext", "components/viaskai"]
       },
       {
         "group": "Logos",
-        "pages": [
-          "components/pretext-logo",
-          "components/viaskai-logo"
-        ]
+        "pages": ["components/pretext-logo", "components/viaskai-logo"]
       },
       {
         "group": "Code components",
@@ -69,9 +63,7 @@
       },
       {
         "group": "Videos",
-        "pages": [
-          "audience-videos"
-        ]
+        "pages": ["audience-videos"]
       },
       {
         "group": "Framer components",
@@ -88,7 +80,6 @@
           "framer/guide-film",
           "framer/feature-tabs",
           "framer/tab-video",
-          "framer/slider",
           "framer/data-card",
           "framer/feature-screens",
           "framer/pixel-icon",
@@ -179,7 +170,9 @@
           "framer/aisol-compare-grid",
           "framer/003-browser",
           "framer/feature-hover",
-          "framer/hero-5"
+          "framer/hero-5",
+          "framer/feedback-widget",
+          "framer/video-player-2"
         ]
       },
       "llms"

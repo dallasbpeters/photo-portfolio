@@ -3,8 +3,8 @@ import type { ImageTool } from "../types";
 
 /**
  * Print patterns, after Benday: Ben-Day dots, halftone dot fades, lines,
- * grids, checks, waves and zigzags. Repeating patterns are SVG <pattern>
- * tiles, so they stay crisp at any size and tile seamlessly.
+ * grids, checks, waves and zigzags. Repeating patterns are one tile set
+ * down again and again as plain shapes (tiled), so they stay crisp in print.
  */
 
 const tile = (kind: string, s: number, d: number, fg: string): string => {
@@ -64,6 +64,52 @@ const halftone = (
 };
 
 const NOT_ID = /[^A-Za-z0-9_-]/g;
+
+/** Past this many tiles a pattern stays an SVG <pattern> (a huge page). */
+const MOST_TILES = 6000;
+
+/**
+ * The tile set down at each place it repeats, as plain shapes. A browser
+ * printing to PDF turns an SVG <pattern> into a picture at screen size, so
+ * a grid on a business card came out at 72 dpi and blurred. Each copy is
+ * cut to its tile, as a <pattern> cuts it, so it looks the same. Null when
+ * there would be too many copies.
+ */
+const tiled = (
+  w: number,
+  h: number,
+  s: number,
+  angle: number,
+  id: string,
+  content: string
+): string | null => {
+  const rad = (-angle * Math.PI) / 180;
+  const corners = [
+    [0, 0],
+    [w, 0],
+    [0, h],
+    [w, h],
+  ].map(([x, y]) => [
+    x * Math.cos(rad) - y * Math.sin(rad),
+    x * Math.sin(rad) + y * Math.cos(rad),
+  ]);
+  const xs = corners.map(([x]) => x);
+  const ys = corners.map(([, y]) => y);
+  const i0 = Math.floor(Math.min(...xs) / s);
+  const i1 = Math.ceil(Math.max(...xs) / s);
+  const j0 = Math.floor(Math.min(...ys) / s);
+  const j1 = Math.ceil(Math.max(...ys) / s);
+  if ((i1 - i0) * (j1 - j0) > MOST_TILES) {
+    return null;
+  }
+  const uses: string[] = [];
+  for (let j = j0; j < j1; j += 1) {
+    for (let i = i0; i < i1; i += 1) {
+      uses.push(`<use href="#${id}" x="${r2(i * s)}" y="${r2(j * s)}"/>`);
+    }
+  }
+  return `<defs><clipPath id="${id}-cut"><rect width="${s}" height="${s}"/></clipPath><g id="${id}" clip-path="url(#${id}-cut)">${content}</g><clipPath id="${id}-page"><rect width="${w}" height="${h}"/></clipPath></defs><g clip-path="url(#${id}-page)"><g transform="rotate(${angle})">${uses.join("")}</g></g>`;
+};
 
 export const patternTool: ImageTool = {
   blurb: "Ben-Day dots, halftone fades, lines, grids, checks and waves.",
@@ -155,6 +201,10 @@ export const patternTool: ImageTool = {
       NOT_ID,
       "_"
     );
+    const copies = tiled(w, h, s, angle, id, tile(String(v.kind), s, d, fg));
+    if (copies) {
+      return svgDoc(w, h, ground + copies);
+    }
     return svgDoc(
       w,
       h,
