@@ -4,7 +4,7 @@
   "version": "1",
   "openapi": [
     {
-      "sourceUrl": "http://dallaspeters.com/openapi.json",
+      "sourceUrl": "https://app.dallaspeters.com/openapi.json",
       "groupBy": "tags",
       "autoCheck": true,
       "autoCheckInterval": 5,
