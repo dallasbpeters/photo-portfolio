@@ -1,17 +1,29 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import LayoutTwoRowIcon from "@hugeicons-pro/core-stroke-standard/LayoutTwoRowIcon";
-import { PencilLine, Sparkle, Spline } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  AlignCenterHorizontal,
+  AlignCenterVertical,
+  AlignEndHorizontal,
+  AlignEndVertical,
+  AlignStartHorizontal,
+  AlignStartVertical,
+  PencilLine,
+  Sparkle,
+  Spline,
+} from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isVisitorText } from "../../config/visitorText";
 import type { BoardItem } from "../../types";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
 import { BrandImageRow } from "../panels/BrandImageRow";
+import { type Command, formatKeys } from "../shortcuts/keys";
 import { isStack } from "../stack/stackCommands";
 import "./LayerMenu.css";
 
 /**
- * The frame editor's right-click menu on a layer: auto layout on or off,
+ * The frame editor's right-click menu on a layer: copy, paste, duplicate and
+ * delete, the layer order, align, then auto layout on or off,
  * opening a text layer to visitors, the Shader Builder, and adding a picture
  * to the brand kit's images (BrandImageRow). A right-click on a layer outside the selection selects
  * that layer first, as in any drawing app.
@@ -28,6 +40,47 @@ const layerAt = (x: number, y: number): string | null => {
   return null;
 };
 
+/** The everyday edits, in the order a drawing app lists them. */
+const EDITS = ["copy", "cut", "paste", "duplicate", "delete"];
+/** The layer order, top first. */
+const ORDER = ["front", "forward", "backward", "back"];
+/** Align, as one row of icons: one layer lines up with the artboard. */
+const ALIGN: [string, ReactNode][] = [
+  ["align-left", <AlignStartVertical key="l" size={14} />],
+  ["align-center", <AlignCenterVertical key="c" size={14} />],
+  ["align-right", <AlignEndVertical key="r" size={14} />],
+  ["align-top", <AlignStartHorizontal key="t" size={14} />],
+  ["align-middle", <AlignCenterHorizontal key="m" size={14} />],
+  ["align-bottom", <AlignEndHorizontal key="b" size={14} />],
+];
+
+/** A command as a menu row: its name, and its keys at the right. */
+function CommandRow({
+  command,
+  divided = false,
+  run,
+}: {
+  command: Command | undefined;
+  divided?: boolean;
+  run: (fn: () => void) => () => void;
+}) {
+  if (!command) {
+    return null;
+  }
+  const [keys] = command.keys ?? [];
+  return (
+    <button
+      className={divided ? "panel-row panel-row--divided" : "panel-row"}
+      disabled={command.enabled === false}
+      onClick={run(command.run)}
+      type="button"
+    >
+      <span>{command.label}</span>
+      {keys ? <kbd className="layer-menu__keys">{formatKeys(keys)}</kbd> : null}
+    </button>
+  );
+}
+
 interface Open {
   at: { x: number; y: number };
   ids: string[];
@@ -35,6 +88,7 @@ interface Open {
 
 function Menu({
   at,
+  commands,
   editSvg,
   layers,
   onClose,
@@ -44,6 +98,8 @@ function Menu({
   onVisitorText,
 }: {
   at: { x: number; y: number };
+  /** The editor's commands; the menu runs them on the selection. */
+  commands: Command[];
   /** Opens the one layer, when it is an SVG, in the SVG editor. */
   editSvg?: () => void;
   layers: BoardItem[];
@@ -71,6 +127,7 @@ function Menu({
     fn();
     onClose();
   };
+  const byId = (id: string) => commands.find((c) => c.id === id);
   return createPortal(
     <div data-surface="board">
       <button
@@ -89,7 +146,35 @@ function Menu({
         ref={ref}
         style={style}
       >
-        <button className="panel-row" onClick={run(onStack)} type="button">
+        {EDITS.map((id) => (
+          <CommandRow command={byId(id)} key={id} run={run} />
+        ))}
+        {ORDER.map((id, i) => (
+          <CommandRow command={byId(id)} divided={i === 0} key={id} run={run} />
+        ))}
+        <div className="layer-menu__icons panel-row--divided">
+          {ALIGN.map(([id, icon]) => {
+            const command = byId(id);
+            return command ? (
+              <button
+                aria-label={command.label}
+                className="layer-menu__icon"
+                disabled={command.enabled === false}
+                key={id}
+                onClick={run(command.run)}
+                title={command.label}
+                type="button"
+              >
+                {icon}
+              </button>
+            ) : null;
+          })}
+        </div>
+        <button
+          className="panel-row panel-row--divided"
+          onClick={run(onStack)}
+          type="button"
+        >
           <HugeiconsIcon aria-hidden icon={LayoutTwoRowIcon} size={14} />
           <span>Add auto layout (⇧A)</span>
         </button>
@@ -136,6 +221,7 @@ function Menu({
 }
 
 export const useLayerMenu = ({
+  commands,
   layers,
   onSelect,
   onShader,
@@ -145,6 +231,8 @@ export const useLayerMenu = ({
   selectedIds,
   svgEditorFor,
 }: {
+  /** The editor's commands (editorCommandList.ts). */
+  commands: Command[];
   layers: BoardItem[];
   onSelect: (ids: string[]) => void;
   onShader: () => void;
@@ -202,6 +290,7 @@ export const useLayerMenu = ({
   const menu = open ? (
     <Menu
       at={open.at}
+      commands={commands}
       editSvg={
         picked.length === 1 && onlyPicked
           ? svgEditorFor?.(onlyPicked)

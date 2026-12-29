@@ -228,6 +228,7 @@ export function CreativeEditor({
    * layer of its kind, or comes in as a new one (AirtableSection.tsx).
    */
   const layerMenu = useLayerMenu({
+    commands: cmd.commands,
     layers,
     onSelect: selection.setIds,
     onShader: () => setStudio("shader"),
