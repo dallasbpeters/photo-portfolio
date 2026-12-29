@@ -416,6 +416,14 @@
   overflow-y: auto;
 }
 
+/* Below sm the dialog sits four spaces from the window's edge, so a
+   1.75rem outset would run past it. */
+@media (max-width: 40rem) {
+  .logo-review {
+    inset: calc(var(--spacing) * -4);
+  }
+}
+
 @media (max-width: 48rem) {
   .logo-review__layout {
     grid-template-rows: minmax(40vh, 1fr) minmax(20rem, 1fr);
