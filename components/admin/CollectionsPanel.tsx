@@ -25,6 +25,7 @@ import { CollectionClients } from "./CollectionClients";
 import { CollectionToolbar } from "./CollectionUpload";
 import { useConfirm } from "./ConfirmProvider";
 import { GalleryLinks } from "./GalleryLinks";
+import { SendToAirtable } from "./SendToAirtable";
 
 // The editor is large; it loads only when a picture is opened in it.
 const CollectionImageEditor = dynamic(
@@ -113,6 +114,22 @@ function AssetTile({
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Who the collection is shared with, and sending it to Airtable. */
+function CollectionShare({
+  collectionId,
+  items,
+}: {
+  collectionId: string;
+  items: CollectionItem[];
+}) {
+  return (
+    <>
+      <CollectionClients collectionId={collectionId} />
+      {items.length > 0 ? <SendToAirtable collectionId={collectionId} /> : null}
+    </>
   );
 }
 
@@ -277,7 +294,9 @@ function CollectionRow({
               onShowPicks={setMarked}
             />
           ) : null}
-          {items ? <CollectionClients collectionId={collection.id} /> : null}
+          {items ? (
+            <CollectionShare collectionId={collection.id} items={items} />
+          ) : null}
           {items ? (
             <CollectionToolbar
               collectionId={collection.id}
