@@ -177,6 +177,16 @@ describe("parseImageConfig", () => {
     expect(parseImageConfig({ radius: 0 })).toBeNull();
     expect(parseImageConfig(null)).toBeNull();
   });
+  it("keeps a brand logo's link, its ground and Auto", () => {
+    const kitLogo = { auto: true, ground: "dark", kitId: "acme" };
+    expect(parseImageConfig({ kitLogo })).toEqual({ kitLogo });
+    expect(
+      parseImageConfig({ kitLogo: { ground: "light", kitId: "acme" } })
+    ).toEqual({ kitLogo: { ground: "light", kitId: "acme" } });
+    expect(
+      parseImageConfig({ kitLogo: { ground: "grey", kitId: "acme" } })
+    ).toBeNull();
+  });
 });
 
 describe("a picture's and text layer's own settings", () => {

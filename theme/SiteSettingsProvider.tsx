@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { SITE_COMPONENT_ROLES } from "../config/siteComponents";
+import { SITE_COMPONENT_ROLES } from "../config/siteComponentRoles";
 import {
   defaultSiteSettings,
   type ResolvedSiteSettings,
@@ -15,8 +15,7 @@ import {
 import { typographyVars } from "../config/siteType";
 import { settingsApi } from "../services/portfolioService";
 import { siteConfig } from "../site";
-import { loadFontRef } from "./remoteFonts";
-import { applyThemeFonts } from "./themeFonts";
+import { applyTextScale, applyThemeFonts } from "./themeFonts";
 
 interface SiteSettingsContextValue {
   /** True until the first fetch settles; the built-in defaults render meanwhile. */
@@ -51,10 +50,10 @@ const SiteSettingsContext = createContext<SiteSettingsContextValue | null>(
 let typeVars: string[] = [];
 
 /**
- * The brand kit's faces and type scale, over the theme's fonts
- * (config/siteType.ts). Runs after the theme's own fonts are set, so the
- * kit's headline and body faces win; with no kit, the variables it set last
- * time are removed and the pages fall back to their own sizes.
+ * The brand kit's type scale (config/siteType.ts). The faces are the ones
+ * picked in settings (applyThemeFonts), so changing a font there changes
+ * the site and the app. With no kit, the variables it set last time are
+ * removed and the pages fall back to their own sizes.
  */
 const applyTypography = (settings: ResolvedSiteSettings): void => {
   const root = document.documentElement;
@@ -70,8 +69,6 @@ const applyTypography = (settings: ResolvedSiteSettings): void => {
     root.style.setProperty(name, value);
   }
   typeVars = Object.keys(vars);
-  loadFontRef(typography?.headline?.ref);
-  loadFontRef(typography?.body?.ref);
 };
 
 /** The --site-* variables the last kit set, to clear. */
@@ -129,6 +126,7 @@ const applyTheme = (settings: ResolvedSiteSettings): void => {
   }
 
   applyThemeFonts(theme);
+  applyTextScale(theme);
 
   applyTypography(settings);
   applyComponents(settings);

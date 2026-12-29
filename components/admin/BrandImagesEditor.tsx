@@ -1,5 +1,5 @@
 import { ImagePlus, Library, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   type BrandKitDoc,
@@ -27,10 +27,13 @@ const LIMIT: Record<Which, number> = {
 
 function ImageSet({
   doc,
+  actions,
   label,
   onChange,
   which,
 }: {
+  /** More buttons for the row, after Upload and Add from. */
+  actions?: ReactNode;
   doc: BrandKitDoc;
   label: string;
   onChange: (next: BrandKitDoc) => void;
@@ -110,6 +113,7 @@ function ImageSet({
           >
             <Library size={14} /> Add from…
           </Button>
+          {actions}
         </div>
       </div>
       <input
@@ -169,15 +173,19 @@ function ImageSet({
 }
 
 export function BrandImagesEditor({
+  actions,
   doc,
   onChange,
 }: {
+  /** More buttons for the first set's row, such as Send to Airtable. */
+  actions?: ReactNode;
   doc: BrandKitDoc;
   onChange: (next: BrandKitDoc) => void;
 }) {
   return (
     <div className="stack stack--mid">
       <ImageSet
+        actions={actions}
         doc={doc}
         label="This: on brand"
         onChange={onChange}

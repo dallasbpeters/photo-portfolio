@@ -152,9 +152,15 @@ export function RemotionAuthGate({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // The button's box exists only on the sign-in screen, which first shows
+  // after the session check (and again after signing out). So this runs
+  // again whenever that screen appears; with only the client ID as a
+  // dependency it ran once, during "Checking sign-in…", found no box, and
+  // never drew the Google button.
+  const signInShown = !(checking || user);
   useEffect(() => {
     const container = googleButtonRef.current;
-    if (!(googleClientId && container)) {
+    if (!(signInShown && googleClientId && container)) {
       return;
     }
 
@@ -203,7 +209,7 @@ export function RemotionAuthGate({ children }: { children: ReactNode }) {
     return () => {
       live = false;
     };
-  }, [googleClientId, signInWithGoogle]);
+  }, [googleClientId, signInShown, signInWithGoogle]);
 
   const signIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

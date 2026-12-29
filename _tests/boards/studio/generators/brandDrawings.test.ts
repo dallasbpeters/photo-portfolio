@@ -53,8 +53,8 @@ describe("Brand Drawings, as on the card", () => {
     expect(count("target", "circle")).toBe(6);
   });
 
-  it("lists the seven drawings in the guide's order", () => {
-    expect(DRAWINGS.map((d) => d.label)).toEqual([
+  it("lists the guide's seven drawings first, in its order", () => {
+    expect(DRAWINGS.slice(0, 7).map((d) => d.label)).toEqual([
       "Flow Lines",
       "Dot Grid",
       "Network",
@@ -127,5 +127,58 @@ describe("a drawing saved to a kit", () => {
       values: values as Record<string, boolean | number | string>,
     });
     expect(saved).toBe(made);
+  });
+});
+
+/** The rest of the card's drawings, Rings to Barcode (brandDrawingCardArt.ts). */
+const NAN = /NaN|Infinity|undefined/;
+
+describe("Brand Drawings, every card drawing", () => {
+  it("lists every drawing the Data Card makes", () => {
+    expect(DRAWINGS.map((d) => d.value)).toEqual(
+      expect.arrayContaining(["rings", "cloud", "barcode", "radar", "tiles"])
+    );
+    expect(DRAWINGS).toHaveLength(41);
+  });
+
+  it.each(DRAWINGS.map((d) => d.value))("draws %s as a clean SVG", (kind) => {
+    const svg = brandDrawingsTool.render({ ...card, drawing: kind }, ctx);
+    expect(svg).toContain("<path");
+    expect(svg).not.toMatch(NAN);
+  });
+
+  it("draws as many Rings as numbers, biggest first", () => {
+    expect(count("rings", "circle")).toBe(3);
+  });
+
+  it("cuts a lone number's Donut into its share and the rest", () => {
+    const parts = drawingShapes(
+      "donut",
+      { ...card, cardNumbers: "64", drawing: "donut" },
+      1
+    );
+    expect(parts.map((p) => p.stroke)).toEqual(["accent", "line"]);
+  });
+
+  it("paints Cloud's squares in its own colors when set", () => {
+    const groups = groupsOf(
+      { ...card, cloudColors: "#ff0000,#00ff00", drawing: "cloud" },
+      ctx
+    );
+    const fills = new Set(groups.map((g) => g.fill));
+    expect([...fills].every((f) => f === "#ff0000" || f === "#00ff00")).toBe(
+      true
+    );
+  });
+
+  it("keeps a Gauge's fill solid when the lines are dashed", () => {
+    const groups = groupsOf(
+      { ...card, cardNumbers: "50", drawing: "gauge", lineStyle: "dashed" },
+      ctx
+    );
+    // The fill is 8 of the square's 100: 48px wide in a 600px picture.
+    const thick = groups.find((g) => g.width > 20);
+    expect(thick?.dash).toBeNull();
+    expect(groups.some((g) => g.dash !== null)).toBe(true);
   });
 });

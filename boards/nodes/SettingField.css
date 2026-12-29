@@ -83,6 +83,15 @@
   border-radius: var(--radius-inner);
 }
 
+/* The box grows with what is typed, up to its cap, and the node with it
+   (useAutoHeight). Browsers without field-sizing keep the drag corner. */
+@supports (field-sizing: content) {
+  .setting-field__text {
+    field-sizing: content;
+    resize: none;
+  }
+}
+
 .setting-field__number:focus,
 .setting-field__text:focus {
   border-color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);

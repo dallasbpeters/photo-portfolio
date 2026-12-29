@@ -5,6 +5,7 @@ import {
   addPointAt,
   hideAddCueOnOtherTools,
   insertSpotAt,
+  selectedPartAt,
   selectedPaths,
   showAddCue,
 } from "./pathPoints";
@@ -288,6 +289,8 @@ function selectTool(engine: SvgEditorEngine) {
   return tool;
 }
 
+type EditPath = paper.Path | paper.CompoundPath | null;
+
 function directTool(engine: SvgEditorEngine) {
   const { scope } = engine;
   const tool = new scope.Tool();
@@ -303,6 +306,15 @@ function directTool(engine: SvgEditorEngine) {
     changed = false;
     grab = null;
     boxing = false;
+    // A point or handle of the path being edited comes first, even under
+    // another shape: it is drawn on top, so that is what was aimed at.
+    const part = selectedPartAt(engine, event.point);
+    const owner = part ? (engine.pickable(part.item, true) as EditPath) : null;
+    if (part && owner) {
+      grab = grabFor(engine, part, owner, event);
+      engine.notify();
+      return;
+    }
     const spot = insertSpotAt(engine, event.point, event.modifiers.alt);
     if (spot) {
       const segment = addPointAt(engine, spot);
@@ -323,10 +335,7 @@ function directTool(engine: SvgEditorEngine) {
       engine.notify();
       return;
     }
-    const path = engine.pickable(hit.item, true) as
-      | paper.Path
-      | paper.CompoundPath
-      | null;
+    const path = engine.pickable(hit.item, true) as EditPath;
     if (!path) {
       return;
     }

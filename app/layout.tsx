@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: site.shortName,
   },
-  description: `${site.tagline} — ${site.ownerName}.`,
+  description: site.seo?.description ?? `${site.tagline} — ${site.ownerName}.`,
   icons: {
     apple: `/sites/${site.key}/icon512_rounded.png`,
     icon: `/sites/${site.key}/favicon.svg`,

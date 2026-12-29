@@ -243,6 +243,84 @@ def homography_from_points(src, dst):
     return np.array([[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1.0]])
 
 
+def mesh_of(warp, left, top, right, bottom):
+    """
+    The warp's 4×4 control mesh, in the design's own space.
+
+    Some mockups store a custom mesh shifted from the design's box — the same
+    size, somewhere else — so pushed through the transform it lands off the
+    object. A mesh whose extent matches the box but whose corner does not is
+    moved back onto it.
+    """
+    sw, sh = right - left, bottom - top
+    if warp[b"warpStyle"].enum == b"warpCustom":
+        mp = warp[b"customEnvelopeWarp"][b"meshPoints"]
+        hz = np.array(list(mp[b"Hrzn"]), float).reshape(4, 4)
+        vt = np.array(list(mp[b"Vrtc"]), float).reshape(4, 4)
+        ew, eh = hz.max() - hz.min(), vt.max() - vt.min()
+        dx, dy = left - hz.min(), top - vt.min()
+        same_size = abs(ew - sw) < sw * 0.02 and abs(eh - sh) < sh * 0.02
+        if same_size and (abs(dx) > sw * 0.01 or abs(dy) > sh * 0.01):
+            print(f"  warp mesh is shifted by ({-dx:.0f}, {-dy:.0f}); moving it back")
+            hz, vt = hz + dx, vt + dy
+        return hz, vt
+    gx = np.array([left, left + sw / 3, left + 2 * sw / 3, right])
+    gy = np.array([top, top + sh / 3, top + 2 * sh / 3, bottom])
+    return np.tile(gx, (4, 1)), np.tile(gy[:, None], (1, 4))
+
+
+def mask_alpha(layer, viewport):
+    """The layer's own mask on the canvas, 1 where it shows; None when it has none."""
+    mask = layer.mask
+    if mask is None or getattr(mask, "disabled", False):
+        return None
+    im = mask.topil()
+    if im is None:
+        return None
+    w, h = viewport[2] - viewport[0], viewport[3] - viewport[1]
+    out = np.full((h, w), mask.background_color / 255, np.float32)
+    x0, y0, x1, y1 = mask.bbox
+    px = np.asarray(im.convert("L")).astype(np.float32) / 255
+    sx0, sy0 = max(0, x0 - viewport[0]), max(0, y0 - viewport[1])
+    sx1, sy1 = min(w, x1 - viewport[0]), min(h, y1 - viewport[1])
+    if sx1 > sx0 and sy1 > sy0:
+        ox, oy = sx0 - (x0 - viewport[0]), sy0 - (y0 - viewport[1])
+        out[sy0:sy1, sx0:sx1] = px[oy : oy + (sy1 - sy0), ox : ox + (sx1 - sx0)]
+    return out
+
+
+def outline_alpha(so, viewport, supersample=4):
+    """
+    Where a Smart Object lands, from its geometry alone: the edge of the
+    design pushed through the warp and the transform, filled. For mockups
+    saved without the Smart Object's own pixels, where psd-tools has nothing
+    to composite and the layer's box is empty.
+    """
+    smart = so.smart_object
+    warp = smart.warp
+    bounds = warp[b"bounds"]
+    left, top = float(bounds[b"Left"]), float(bounds[b"Top "])
+    right, bottom = float(bounds[b"Rght"]), float(bounds[b"Btom"])
+    sw, sh = right - left, bottom - top
+    hz, vt = mesh_of(warp, left, top, right, bottom)
+    tb = smart.transform_box
+    quad = [(tb[0], tb[1]), (tb[2], tb[3]), (tb[4], tb[5]), (tb[6], tb[7])]
+    H = homography_from_points([(left, top), (right, top), (right, bottom), (left, bottom)], quad)
+    t = np.linspace(0, 1, 400)
+    z, o = np.zeros_like(t), np.ones_like(t)
+    U = np.concatenate([t, o, t[::-1], z])
+    V = np.concatenate([z, t, o, t[::-1]])
+    X, Y = bezier_surface(hz, vt, U, V)
+    pts = np.stack([X, Y, np.ones_like(X)], -1) @ H.T
+    px = (pts[..., 0] / pts[..., 2] - viewport[0]) * supersample
+    py = (pts[..., 1] / pts[..., 2] - viewport[1]) * supersample
+    w, h = viewport[2] - viewport[0], viewport[3] - viewport[1]
+    from PIL import ImageDraw
+    big = Image.new("L", (w * supersample, h * supersample), 0)
+    ImageDraw.Draw(big).polygon(list(zip(px.tolist(), py.tolist())), fill=255)
+    return np.asarray(big.resize((w, h), Image.BOX)).astype(np.float32) / 255
+
+
 def uv_map(so, viewport, so_alpha, scale):
     """
     For every output pixel inside the cover, the (u, v) of the cover point
@@ -258,15 +336,7 @@ def uv_map(so, viewport, so_alpha, scale):
     right, bottom = float(bounds[b"Rght"]), float(bounds[b"Btom"])
     sw, sh = right - left, bottom - top
 
-    if warp[b"warpStyle"].enum == b"warpCustom":
-        mp = warp[b"customEnvelopeWarp"][b"meshPoints"]
-        hz = np.array(list(mp[b"Hrzn"]), float).reshape(4, 4)
-        vt = np.array(list(mp[b"Vrtc"]), float).reshape(4, 4)
-    else:
-        gx = np.array([left, left + sw / 3, left + 2 * sw / 3, right])
-        gy = np.array([top, top + sh / 3, top + 2 * sh / 3, bottom])
-        hz = np.tile(gx, (4, 1))
-        vt = np.tile(gy[:, None], (1, 4))
+    hz, vt = mesh_of(warp, left, top, right, bottom)
 
     tb = smart.transform_box
     quad = [(tb[0], tb[1]), (tb[2], tb[3]), (tb[4], tb[5]), (tb[6], tb[7])]
@@ -342,7 +412,11 @@ def main():
     ap.add_argument("--out", default="public/mockups")
     ap.add_argument("--scale", type=float, default=0.5)
     ap.add_argument("--layer", default=None, help="Name of the Smart Object to replace, if not the first visible one")
+    ap.add_argument("--back", default=None, help="Name of the Smart Object that is the back, when its name does not say so")
     ap.add_argument("--check", action="store_true", help="Also write a render with the PSD's own sample design, for comparing against Photoshop")
+    ap.add_argument("--hide", action="append", default=[], help="Name of a layer to turn off, such as a sample foil stamp over the cover; repeat for more")
+    ap.add_argument("--keep", action="append", default=[], help="Name of a Smart Object to leave as it is, such as a background photo; repeat for more")
+    ap.add_argument("--solid", action="append", default=[], help="NAME=#rrggbb: fill that layer (a color fill or a Smart Object) with one flat color, such as a background photo swapped for plain paper white; repeat for more")
     args = ap.parse_args()
 
     psd = PSDImage.open(args.psd)
@@ -351,7 +425,49 @@ def main():
     W, H = psd.size
     viewport = (0, 0, W, H)
 
-    sos = [l for l in psd.descendants() if l.kind == "smartobject" and l.visible and l.opacity > 0]
+    # Layers the mockup ships with a sample design in, drawn over the cover
+    # (a foil stamp, a printed logo), would show over every design.
+    # A layer answers to its name, and a Smart Object also to its file's
+    # name: some mockups call every design layer "Smart Object".
+    def names_of(layer):
+        out = {layer.name.strip()}
+        if layer.kind == "smartobject":
+            out.add(str(layer.smart_object.filename).strip())
+        return out
+
+    if args.hide:
+        hide = {n.strip() for n in args.hide}
+        for l in psd.descendants():
+            if names_of(l) & hide:
+                l.visible = False
+
+    # is_visible, not visible: a Smart Object inside a hidden group is hidden.
+    sos = [l for l in psd.descendants() if l.kind == "smartobject" and l.is_visible() and l.opacity > 0]
+    # A background Smart Object filled with one flat color: the photograph's
+    # own shadows and light still fall on it, over plain paper.
+    solid_colors = {}
+    for spec in args.solid:
+        name, _, hexcode = spec.rpartition("=")
+        hexcode = hexcode.lstrip("#")
+        solid_colors[name.strip()] = np.array(
+            [int(hexcode[i : i + 2], 16) / 255 for i in (0, 2, 4)], np.float32
+        )
+    solids = {}
+    for l in psd.descendants():
+        if l.is_group() or not l.is_visible():
+            continue
+        color = next(
+            (solid_colors[n] for n in names_of(l) if n in solid_colors), None
+        )
+        if color is not None:
+            a = raster(l, viewport)[..., 3]
+            if a.max() < 0.02:
+                a = np.ones_like(a)
+            solids[l] = (color, a)
+    if solid_colors and not solids:
+        sys.exit(f"No visible layer named {', '.join(solid_colors)}")
+    keep = {n.strip() for n in args.keep} | set(solid_colors)
+    sos = [l for l in sos if not (names_of(l) & keep)]
     if args.layer:
         sos = [l for l in sos if l.name == args.layer]
 
@@ -362,7 +478,7 @@ def main():
     seen = set()
     kept = []
     for l in sos:
-        key = (l.name, tuple(round(v) for v in l.smart_object.transform_box))
+        key = (l.smart_object.unique_id, tuple(round(v) for v in l.smart_object.transform_box))
         if key in seen:
             l.visible = False
             continue
@@ -376,7 +492,7 @@ def main():
     # says, otherwise by the shape of what it expects — a 1800×2700 source is
     # a front, a 270×2700 one is the strip beside it.
     def role_of(layer):
-        if "back" in layer.name.lower():
+        if "back" in layer.name.lower() or (args.back and args.back.strip() in names_of(layer)):
             return "back"
         b = layer.smart_object.warp[b"bounds"]
         sw = float(b[b"Rght"]) - float(b[b"Left"])
@@ -384,15 +500,26 @@ def main():
         return "spine" if sw / max(sh, 1) < 0.25 else "cover"
 
     roles = {l: role_of(l) for l in sos}
-    alphas = {l: raster(l, viewport)[..., 3] for l in sos}
+    alphas = {}
+    for l in sos:
+        a = raster(l, viewport)[..., 3]
+        if a.max() < 0.02:
+            print(f"  {l.name!r} has no pixels of its own; placing it by its warp")
+            a = outline_alpha(l, viewport)
+            m = mask_alpha(l, viewport)
+            if m is not None:
+                a = a * m
+        alphas[l] = a
     for l in sos:
         print(f"  {roles[l]:5s} {l.name!r} bbox={l.bbox}")
 
     def fills(cover, spine, back):
-        return {
+        out = {
             l: ({"cover": cover, "spine": spine, "back": back}[roles[l]], alphas[l])
             for l in sos
         }
+        out.update(solids)
+        return out
 
     print("Rendering: everything black…")
     base = render(list(psd), viewport, fills(0.0, 0.0, 0.0))
@@ -488,6 +615,7 @@ def main():
     }
     with open(os.path.join(out_dir, "template.json"), "w") as f:
         json.dump(manifest, f, indent=2)
+        f.write("\n")
     print(f"Wrote {out_dir}: {ow}×{oh}, cover aspect {aspect:.4f}, crop {crop}")
 
     if args.check:

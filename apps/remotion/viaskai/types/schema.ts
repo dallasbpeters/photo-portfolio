@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COMPOSITION_IDS, CompositionProps } from "./constants";
+import { CompositionProps, COMPOSITION_IDS } from "./constants";
 
 export const RenderRequest = z.object({
   id: z.enum(COMPOSITION_IDS),

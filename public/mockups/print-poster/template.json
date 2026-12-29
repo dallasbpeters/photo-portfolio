@@ -1,0 +1,16 @@
+{
+  "id": "print-poster",
+  "label": "Poster",
+  "width": 2250,
+  "height": 1500,
+  "back": false,
+  "coverAspect": 0.7069555302166477,
+  "crop": {
+    "x": 282,
+    "y": 225,
+    "width": 1686,
+    "height": 1124
+  },
+  "spine": false,
+  "source": "print-poster.psd"
+}

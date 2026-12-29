@@ -14,6 +14,9 @@ importers:
       '@remotion/google-fonts':
         specifier: 4.0.551
         version: 4.0.551(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@remotion/media':
+        specifier: 4.0.551
+        version: 4.0.551(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@remotion/paths':
         specifier: 4.0.551
         version: 4.0.551(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

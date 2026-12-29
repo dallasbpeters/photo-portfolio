@@ -29,6 +29,7 @@ import {
 } from "@hugeicons-pro/core-stroke-sharp";
 
 import "./DeckFill.css";
+import { isStationeryDeckKind } from "../../config/kitDeliverables";
 
 /** A design with its own words, or with a copy's. */
 export interface Opened {
@@ -242,7 +243,7 @@ function PrintDeckButton({
   words?: Record<string, string>;
 }) {
   const [printing, setPrinting] = useState(false);
-  if (deck.kind !== "card" && deck.kind !== "letterhead") {
+  if (!isStationeryDeckKind(deck.kind)) {
     return null;
   }
   const print = async () => {

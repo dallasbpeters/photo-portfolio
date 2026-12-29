@@ -10,8 +10,12 @@ follow the choice on save (`api/_lib/followChosenLogo.ts`) and live
 into frames, brand guide pages, and client-area cards and letterheads
 (`linkKitLogos` in `layoutFrame`). A logo layer's bar has Light / Dark /
 Unlink, or Link for a plain copy (`LogoLinkControl`). "Link placed logos" in
-the kit links older copies. Not done: "auto" by the ground behind the layer;
-Claude's layout tool (`boards/agent/layoutTool.ts`) has no kit to link to.
+the kit links older copies. Auto (`kitLogo.auto`): the ground is the colour
+behind the layer (`boards/creative/groundBehind.ts`), and every frame-editor
+write moves Auto logos to the new ground in the same change, so one undo
+puts both back. Not done: Claude's layout tool (`boards/agent/layoutTool.ts`)
+has no kit to link to; Auto is re-checked only in the frame editor, not when
+a background changes elsewhere.
 
 ## The problem
 

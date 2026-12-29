@@ -6,6 +6,7 @@ import { cache } from "react";
 interface ShareCard {
   canonical?: string;
   description: string;
+  heading?: string;
   image?: string;
   jsonLd?: string;
   title: string;
@@ -82,6 +83,11 @@ const safeJson = (json: string): string => json.replaceAll("<", "\\u003c");
 /**
  * What a page carries in its body for search engines: its JSON-LD, and on
  * dallas-images a heading and a line for crawlers that run no JavaScript.
+ *
+ * The heading is the page's own (the photo or page title, as the page itself
+ * draws it), and is left out on the home page, whose wordmark is already a
+ * server-rendered <h1>. Kept inside <noscript> because the page draws the
+ * same <h1> once its script runs; outside it there would be two.
  */
 export async function ShareCardBody({ path }: { path: string }) {
   const found = await cardFor(path);
@@ -100,7 +106,7 @@ export async function ShareCardBody({ path }: { path: string }) {
       ) : null}
       {siteKey === "dallas-images" ? (
         <noscript>
-          <h1>{card.title}</h1>
+          {card.heading ? <h1>{card.heading}</h1> : null}
           <p>{card.description}</p>
         </noscript>
       ) : null}

@@ -121,6 +121,45 @@ export const collectionsApi = {
     }
   },
 
+  /**
+   * A placed collection picture edited on a canvas: the collection and every
+   * other copy take the new file. `linked` is 0 when no collection holds the
+   * old picture, and then nothing was changed.
+   */
+  replaceImage: async (
+    from: string,
+    to: string,
+    size: { height?: number | null; width?: number | null }
+  ): Promise<{ linked: number }> => {
+    const res = await fetch(`${apiBase()}/api/collections`, {
+      body: JSON.stringify({ action: "replaceImage", from, to, ...size }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Could not update the picture"));
+    }
+    return (await res.json()) as { linked: number };
+  },
+
+  /** Swaps one item's picture for an edited one; the old file is kept. */
+  replaceItemImage: async (
+    collectionId: string,
+    itemId: string,
+    image: { height?: number | null; url: string; width?: number | null }
+  ): Promise<CollectionItem> => {
+    const res = await fetch(`${apiBase()}/api/collections/${collectionId}`, {
+      body: JSON.stringify({ ...image, itemId }),
+      headers: jsonHeaders(),
+      method: "PATCH",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Could not save the edit"));
+    }
+    describeSoon();
+    return (await res.json()) as CollectionItem;
+  },
+
   update: async (
     id: string,
     patch: {

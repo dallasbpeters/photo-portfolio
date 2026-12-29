@@ -1,11 +1,10 @@
-import { sizeFromTitle } from "../../config/adLayout";
 import type { BoardItem } from "../../types";
-import { SaveToStudio } from "./SaveToStudio";
+import { DocumentSize } from "./DocumentSize";
 
 /**
- * The size readout in the editor title. In a component's own screen it is the
- * artboard's editable width and height; on a normal frame it is the frame's
- * fixed size, as before.
+ * The size in the editor title. In a component's own screen it is the
+ * artboard's editable width and height; on a normal frame it is the
+ * document's size, as a menu of sizes to change it to (DocumentSize).
  *
  * The artboard is the canvas the component is drawn on. Setting its size
  * makes that canvas the component's own size when it is saved (Done): every
@@ -24,17 +23,7 @@ export function ArtboardSize({
   onChange: (next: BoardItem[]) => void;
 }) {
   if (!componentScreen) {
-    const size = sizeFromTitle(frame.body);
-    return (
-      <>
-        {size ? (
-          <span>
-            {size.w}×{size.h}px
-          </span>
-        ) : null}
-        <SaveToStudio frame={frame} items={items} onChange={onChange} />
-      </>
-    );
+    return <DocumentSize frame={frame} items={items} onChange={onChange} />;
   }
   // Setting a size makes this canvas the component's own size (saved with
   // it on Done: useComponents.saveOpened).

@@ -13,7 +13,7 @@ import {
   windowParts,
 } from "./browserWindow";
 import { type Box, layersOf } from "./creativeModel";
-import { exportLayers } from "./exportLayers";
+import { exportFrameFill, exportLayers } from "./exportLayers";
 import { fitOf } from "./imageAnchor";
 import { layerOpacity } from "./layerOpacity";
 import { layerShadow } from "./layerShadow";
@@ -242,7 +242,12 @@ export const layersSvg = async (
       }
     }
     const name = title?.trim() ? `<title>${esc(title.trim())}</title>` : "";
-    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${n(box.width)}" height="${n(box.height)}" viewBox="0 0 ${n(box.width)} ${n(box.height)}">${name}${parts.join("")}</svg>`;
+    // The frame's own colour (config/frameFill.ts), under every layer.
+    const fill = exportFrameFill(box);
+    const ground = fill
+      ? `<rect width="${n(box.width)}" height="${n(box.height)}" fill="${esc(fill)}"/>`
+      : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${n(box.width)}" height="${n(box.height)}" viewBox="0 0 ${n(box.width)} ${n(box.height)}">${name}${ground}${parts.join("")}</svg>`;
   });
 };
 

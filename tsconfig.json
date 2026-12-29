@@ -40,6 +40,7 @@
     "templates",
     "theme",
     "types",
+    "widget",
     "site.ts",
     "types.ts",
     "next.config.ts"

@@ -1,5 +1,6 @@
 import { cleanInstancePorts } from "../../config/componentNodes.js";
 import { isCopyRole } from "../../config/copyRoles.js";
+import { kitLogoLinkOf } from "../../config/logoSet.js";
 import { parsePaletteToken } from "../../config/paletteBinding.js";
 import { parseItemFilter } from "./itemFilter.js";
 import { clamp, text } from "./values.js";
@@ -18,6 +19,8 @@ import { clamp, text } from "./values.js";
  * - component: the brand component this layer is a copy of (componentLink),
  *   and what the component last gave it, so a component update can tell a
  *   value changed on this copy from one it was handed.
+ * - kitLogo: the brand logo this picture is a linked copy of, its ground
+ *   and whether Auto picks it (config/logoSet.ts).
  */
 
 /**
@@ -244,6 +247,7 @@ export const parseImageConfig = (raw: unknown): Bag | null => {
   const position = typeof o?.position === "string" ? o.position : "";
   const filter = parseItemFilter(o?.filter);
   const filterLayer = filter ? filterLayerOf(o?.filterLayer) : null;
+  const kitLogo = kitLogoLinkOf(o);
   return orNull({
     ...(finite(radius) && radius > 0 ? { radius: clamp(radius, 0, 5000) } : {}),
     ...(POSITIONS.has(position) ? { position } : {}),
@@ -256,6 +260,7 @@ export const parseImageConfig = (raw: unknown): Bag | null => {
     ...(studio ? { studio } : {}),
     ...(filter ? { filter } : {}),
     ...(filterLayer ? { filterLayer } : {}),
+    ...(kitLogo ? { kitLogo } : {}),
     ...componentOf(o),
   });
 };

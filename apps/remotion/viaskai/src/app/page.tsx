@@ -8,16 +8,37 @@ import {
   type CompositionId,
   defaultMyCompProps,
 } from "../../types/constants";
+import { AudioPicker } from "../components/AudioPicker";
 import { RenderControls } from "../components/RenderControls";
 import { RemotionAuthGate } from "../components/RemotionAuthGate";
 import { TextEditor } from "../components/TextEditor";
 import { Tips } from "../components/Tips";
 import { APPROACH_TOTAL, Approach } from "../remotion/MyComp/film/src/Approach";
+import {
+  AUDIENCE_TOTAL,
+  AUDIENCE_VIDEOS,
+} from "../remotion/MyComp/film/src/Audience";
 import { FILM_TOTAL, Film } from "../remotion/MyComp/film/src/Film";
 import { LANDING_TOTAL, Landing } from "../remotion/MyComp/film/src/Landing";
+import { MainFilm } from "../remotion/MyComp/film/src/MainFilm";
+import { MAIN_FILM_TOTAL } from "../remotion/MyComp/film/src/mainFilmTiming";
 import { Reel, TOTAL } from "../remotion/MyComp/film/src/Reel";
 
+const WIDE = { height: 1080, width: 1920 };
+const TALL = { height: 1920, width: 1080 };
+
+const audience = (
+  name: keyof typeof AUDIENCE_VIDEOS,
+  size: { height: number; width: number }
+) => ({
+  component: AUDIENCE_VIDEOS[name],
+  durationInFrames: AUDIENCE_TOTAL,
+  ...size,
+});
+
 const COMPOSITIONS = {
+  AcademicResearchers9x16: audience("AcademicResearchers", TALL),
+  AcademicResearchers16x9: audience("AcademicResearchers", WIDE),
   Approach9x16: {
     component: Approach,
     durationInFrames: APPROACH_TOTAL,
@@ -30,6 +51,12 @@ const COMPOSITIONS = {
     height: 1080,
     width: 1920,
   },
+  Biostatisticians9x16: audience("Biostatisticians", TALL),
+  Biostatisticians16x9: audience("Biostatisticians", WIDE),
+  ClinicalSponsors9x16: audience("ClinicalSponsors", TALL),
+  ClinicalSponsors16x9: audience("ClinicalSponsors", WIDE),
+  CommunicationsAgencies9x16: audience("CommunicationsAgencies", TALL),
+  CommunicationsAgencies16x9: audience("CommunicationsAgencies", WIDE),
   Film9x16: {
     component: Film,
     durationInFrames: FILM_TOTAL,
@@ -54,6 +81,20 @@ const COMPOSITIONS = {
     height: 1080,
     width: 1920,
   },
+  MainFilm9x16: {
+    component: MainFilm,
+    durationInFrames: MAIN_FILM_TOTAL,
+    height: 1920,
+    width: 1080,
+  },
+  MainFilm16x9: {
+    component: MainFilm,
+    durationInFrames: MAIN_FILM_TOTAL,
+    height: 1080,
+    width: 1920,
+  },
+  MedicalWriting9x16: audience("MedicalWriting", TALL),
+  MedicalWriting16x9: audience("MedicalWriting", WIDE),
   Reel9x16: {
     component: Reel,
     durationInFrames: TOTAL,
@@ -66,10 +107,12 @@ const COMPOSITIONS = {
     height: 1080,
     width: 1920,
   },
+  RegulatoryTeams9x16: audience("RegulatoryTeams", TALL),
+  RegulatoryTeams16x9: audience("RegulatoryTeams", WIDE),
 } satisfies Record<
   CompositionId,
   {
-    component: typeof Film;
+    component: typeof Film | typeof MainFilm;
     durationInFrames: number;
     height: number;
     width: number;
@@ -163,6 +206,12 @@ const Home: NextPage = () => {
               ))}
             </select>
           </label>
+          <AudioPicker
+            onChange={(audio) =>
+              setInputProps((current) => ({ ...current, audio }))
+            }
+            value={inputProps.audio}
+          />
           <div className="overflow-hidden rounded-geist">
             <Player
               autoPlay

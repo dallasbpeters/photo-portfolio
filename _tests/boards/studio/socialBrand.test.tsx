@@ -34,6 +34,17 @@ it("picks a mark that reads on white over a reversed logo", () => {
   expect(avatarLogo([])).toBeNull();
 });
 
+it("uses the avatar logo over the chosen wordmark", () => {
+  const logos = [
+    logo("Logo on Light", "a"),
+    logo("Icon_Outlined", "b"),
+    logo("Avatar", "c"),
+    { ...logo("Noticia on Light", "d"), chosenFor: "light" as const },
+  ];
+  expect(avatarLogo(logos)).toBe("c");
+  expect(avatarLogo([logos[0], logos[3]])).toBe("d");
+});
+
 it("shows the board's brand on a social mock-up", async () => {
   const kit = {
     createdAt: "",

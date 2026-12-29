@@ -124,6 +124,15 @@ describe("linked logos follow the choice", () => {
     expect(kitLogoLinkOf(null)).toBeNull();
   });
 
+  it("keeps Auto, and drops a stray auto value", () => {
+    expect(
+      kitLogoLinkOf({ kitLogo: { auto: true, ground: "dark", kitId: "k1" } })
+    ).toEqual({ auto: true, ground: "dark", kitId: "k1" });
+    expect(
+      kitLogoLinkOf({ kitLogo: { auto: "yes", ground: "dark", kitId: "k1" } })
+    ).toEqual({ ground: "dark", kitId: "k1" });
+  });
+
   it("names the grounds whose logo changed", () => {
     const moved = [
       { ...light, chosenFor: undefined },

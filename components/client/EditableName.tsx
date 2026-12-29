@@ -64,6 +64,7 @@ export function EditableName({
       <Input
         aria-label="Name"
         autoFocus
+        className="editable-name__input"
         disabled={saving}
         maxLength={120}
         onChange={(e) => setDraft(e.target.value)}

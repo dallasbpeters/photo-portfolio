@@ -2,11 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { bleedBox } from "../../../boards/creative/exportPng";
 import {
   exportPrintPdf,
+  ownIds,
   printSpecFor,
 } from "../../../boards/creative/exportPrint";
 import { cropMarksSvg, printHtml } from "../../../boards/creative/printHtml";
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../../types";
+
+const COLOURED_BLEED = /#bleed\{[^}]*background:#0b3d2e/;
+const WHITE_BLEED = /#bleed\{[^}]*background:#fff/;
 
 const frame = {
   ...BLANK_ITEM,
@@ -159,6 +163,24 @@ describe("print export", () => {
     expect(html).toContain('stroke="#000"');
   });
 
+  it("fills the trim and the bleed with the frame's own colour", async () => {
+    const coloured = { ...frame, config: { fill: "#0b3d2e" } } as BoardItem;
+    const html = await printHtml(coloured, [], () => null, {
+      bleedIn: 0.125,
+      heightIn: 24,
+      marksIn: 0,
+      widthIn: 18,
+    });
+    expect(html).toMatch(COLOURED_BLEED);
+    const plain = await printHtml(frame, [], () => null, {
+      bleedIn: 0.125,
+      heightIn: 24,
+      marksIn: 0,
+      widthIn: 18,
+    });
+    expect(plain).toMatch(WHITE_BLEED);
+  });
+
   it("draws crop marks only when there is a margin for them", () => {
     const marks = cropMarksSvg({
       bleedIn: 0.125,
@@ -220,5 +242,15 @@ describe("printing away from the editor", () => {
     } finally {
       fetchSpy.mockRestore();
     }
+  });
+});
+
+describe("ownIds", () => {
+  it("keeps one page's patterns and gradients its own", () => {
+    const svg =
+      '<svg><defs><pattern id="g"/></defs><rect fill="url(#g)"/><use href="#g"/></svg>';
+    expect(ownIds(svg, "p1-")).toBe(
+      '<svg><defs><pattern id="p1-g"/></defs><rect fill="url(#p1-g)"/><use href="#p1-g"/></svg>'
+    );
   });
 });

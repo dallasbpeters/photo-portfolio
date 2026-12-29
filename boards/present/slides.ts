@@ -67,6 +67,76 @@ export const framesInReadingOrder = <T extends BoardItem>(frames: T[]): T[] => {
   return rows.flatMap((row) => row.sort((a, b) => a.x - b.x));
 };
 
+/** The space between two boxes on one axis; negative when they overlap. */
+const gapOn = (a0: number, a1: number, b0: number, b1: number): number =>
+  Math.max(b0 - a1, a0 - b1);
+
+/** The empty space between two frames, or Infinity when not side by side. */
+const gapBetween = (a: BoardItem, b: BoardItem): number => {
+  const dx = gapOn(a.x, a.x + a.width, b.x, b.x + b.width);
+  const dy = gapOn(a.y, a.y + a.height, b.y, b.y + b.height);
+  if (dx < 0) {
+    return Math.max(dy, 0);
+  }
+  if (dy < 0) {
+    return dx;
+  }
+  return Number.POSITIVE_INFINITY;
+};
+
+/** The smallest space a link between two groups may not cross. */
+const MIN_GROUP_GAP = 40;
+
+/**
+ * Frames in groups: frames laid out close together (the usual space between
+ * slides) are one group, and a wider space starts the next. A board with
+ * three decks side by side reads deck by deck, each in reading order, not
+ * row by row across all three. Groups go in reading order of their first
+ * frame. One group reads as framesInReadingOrder.
+ */
+export const framesInGroupOrder = <T extends BoardItem>(frames: T[]): T[] => {
+  if (frames.length < 3) {
+    return framesInReadingOrder(frames);
+  }
+  const nearest = frames
+    .map((frame) =>
+      Math.min(
+        ...frames
+          .filter((other) => other !== frame)
+          .map((other) => gapBetween(frame, other))
+      )
+    )
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b);
+  const usual = nearest[Math.floor(nearest.length / 2)] ?? 0;
+  const reach = Math.max(usual * 1.5, MIN_GROUP_GAP);
+  const groupOf = frames.map((_, i) => i);
+  const root = (i: number): number => {
+    let at = i;
+    while (groupOf[at] !== at) {
+      at = groupOf[at] as number;
+    }
+    return at;
+  };
+  frames.forEach((a, i) => {
+    frames.forEach((b, j) => {
+      if (j > i && gapBetween(a, b) <= reach) {
+        groupOf[root(j)] = root(i);
+      }
+    });
+  });
+  const groups = new Map<number, T[]>();
+  frames.forEach((frame, i) => {
+    const key = root(i);
+    groups.set(key, [...(groups.get(key) ?? []), frame]);
+  });
+  const ordered = [...groups.values()].map(framesInReadingOrder);
+  const firsts = framesInReadingOrder(ordered.map((group) => group[0] as T));
+  return firsts.flatMap(
+    (first) => ordered.find((group) => group[0] === first) ?? []
+  );
+};
+
 /** What a slide shows for an item: its picture, or a Clip node's video. */
 const mediaOf = (item: BoardItem): string | null =>
   currentImageUrl(item) ??
@@ -113,7 +183,7 @@ export const slidesOf = (
   subtitle: string | null = null
 ): Slide[] => {
   const items = board.items ?? [];
-  const frames = framesInReadingOrder(
+  const frames = framesInGroupOrder(
     items.filter((item) => item.kind === "frame")
   );
   const slides: Slide[] = [{ kind: "title", subtitle, title: board.title }];

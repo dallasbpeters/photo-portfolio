@@ -3,8 +3,9 @@ import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import LinkSquare02Icon from "@hugeicons-pro/core-stroke-standard/LinkSquare02Icon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-standard/Tick02Icon";
 import UndoIcon from "@hugeicons-pro/core-stroke-standard/UndoIcon";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useSearchParams } from "@/lib/nextRouterCompat";
 import { LOGO_COMMENT_SECTION } from "../../config/brandLogoSelection";
 import { adminGuidePath } from "../../config/kitSlug";
 import {
@@ -27,11 +28,13 @@ import {
   AdminStatus,
 } from "./AdminList";
 import { useConfirm } from "./ConfirmProvider";
+import { WebsiteFeedback } from "./WebsiteFeedback";
 
 /**
  * The admin's Comments: everything left on a brand guide's sections, from
  * every kit, to read, answer, resolve and delete. Nothing here is shown on the
- * guide itself, which only has the quiet button to leave one.
+ * guide itself, which only has the quiet button to leave one. The Websites
+ * tab holds feedback from clients' own websites (WebsiteFeedback.tsx).
  */
 
 const when = (iso: string) =>
@@ -163,7 +166,57 @@ function CommentRow({
   );
 }
 
+type Tab = "guides" | "websites";
+
+/** The two kinds of comment, a tab each: ?tab=websites opens the second. */
+function CommentTabs({
+  onPick,
+  tab,
+}: {
+  onPick: (tab: Tab) => void;
+  tab: Tab;
+}) {
+  const item = (value: Tab, label: string) => (
+    <Button
+      aria-pressed={tab === value}
+      onClick={() => onPick(value)}
+      size="sm"
+      type="button"
+      variant={tab === value ? "selected" : "ghost"}
+    >
+      {label}
+    </Button>
+  );
+  return (
+    <div className="flex gap-1">
+      {item("guides", "Brand guides")}
+      {item("websites", "Websites")}
+    </div>
+  );
+}
+
 export function CommentsPanel() {
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = params.get("tab") === "websites" ? "websites" : "guides";
+  const tabs = (
+    <CommentTabs
+      onPick={(next) =>
+        setParams(next === "websites" ? { tab: next } : {}, { replace: true })
+      }
+      tab={tab}
+    />
+  );
+  if (tab === "websites") {
+    return (
+      <AdminListPage action={tabs} icon={Comment01Icon} title="Comments">
+        <WebsiteFeedback />
+      </AdminListPage>
+    );
+  }
+  return <GuideComments tabs={tabs} />;
+}
+
+function GuideComments({ tabs }: { tabs: ReactNode }) {
   const { confirm } = useConfirm();
   const [comments, setComments] = useState<BrandKitComment[] | null>(null);
 
@@ -211,7 +264,7 @@ export function CommentsPanel() {
 
   if (comments === null) {
     return (
-      <AdminListPage icon={Comment01Icon} title="Comments">
+      <AdminListPage action={tabs} icon={Comment01Icon} title="Comments">
         <AdminListNote>Loading…</AdminListNote>
       </AdminListPage>
     );
@@ -237,6 +290,7 @@ export function CommentsPanel() {
 
   return (
     <AdminListPage
+      action={tabs}
       aside={
         open.length > 0 ? (
           <AdminStatus tone="pending">{open.length} open</AdminStatus>

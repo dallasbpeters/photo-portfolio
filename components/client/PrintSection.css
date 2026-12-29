@@ -1,0 +1,531 @@
+.print-section__block {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.print-section__title {
+  padding: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.print-section__fields {
+  display: grid;
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(calc(var(--spacing) * 56), 1fr)
+    );
+  gap: calc(var(--spacing) * 4);
+  align-items: end;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.print-section__wide {
+  grid-column: 1 / -1;
+}
+
+.print-section__list {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.print-section__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 4);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: calc(var(--spacing) * 3);
+  border-bottom: 1px solid var(--border);
+}
+
+.print-section__row > span {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.print-section__files {
+  display: grid;
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(calc(var(--spacing) * 56), 1fr)
+    );
+  gap: calc(var(--spacing) * 6);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.print-section__file {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  align-content: start;
+  min-width: 0;
+}
+
+.print-section__name {
+  font-weight: 500;
+}
+
+.print-section__open {
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.print-section__open:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.print-section__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+/* A picture of the print: a mockup or one flat side, or a soft box while it is drawn. */
+.print-picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-neutral-200);
+  border-radius: var(--radius-xl);
+}
+
+.print-picture__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: print-picture-in 300ms ease-out;
+}
+
+.print-picture[data-state="drawing"] {
+  animation: print-picture-wait 1.6s ease-in-out infinite;
+}
+
+.print-picture__wait {
+  padding: calc(var(--spacing) * 4);
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+@keyframes print-picture-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes print-picture-wait {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* The gallery: every product as a mockup with its lowest price. Two across on a phone. */
+.print-gallery {
+  display: grid;
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(calc(var(--spacing) * 38), 1fr)
+    );
+  gap: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.print-tile {
+  position: relative;
+  min-width: 0;
+}
+
+/* The studio's delete, on the picture's corner. Always shown: a phone has no hover. */
+.print-tile__remove {
+  position: absolute;
+  inset-block-start: calc(var(--spacing) * 2);
+  inset-inline-end: calc(var(--spacing) * 2);
+  background: var(--background);
+}
+
+/* The whole tile is one tap: picture, name and price. */
+.print-tile__link {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  align-content: start;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-xl);
+}
+
+.print-tile__link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.print-tile__link .print-picture {
+  transition: transform 160ms ease-out;
+}
+
+.print-tile__name {
+  margin-block-start: calc(var(--spacing) * 1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.print-tile__from {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+@media (hover: hover) {
+  .print-tile__link:hover .print-picture {
+    transform: translateY(-2px);
+  }
+
+  .print-tile__link:hover .print-tile__name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* What to show: one row of chips that scrolls sideways on a phone. */
+.print-filter {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 0;
+}
+
+.print-filter > * {
+  flex: 0 0 auto;
+}
+
+.print-section__empty {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  justify-items: start;
+}
+
+@media (min-width: 48rem) {
+  .print-gallery {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(calc(var(--spacing) * 56), 1fr)
+      );
+    gap: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
+  }
+}
+
+/* The tabs: at the foot of a phone's screen, under the heading on a wide one. */
+.print-section--tabs {
+  padding-block-end: calc(var(--spacing) * 20 + env(safe-area-inset-bottom));
+}
+
+.print-tabs {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding-block-end: env(safe-area-inset-bottom);
+  background: var(--background);
+  border-top: 1px solid var(--border);
+}
+
+.print-tabs__link {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  place-items: center;
+  min-height: calc(var(--spacing) * 16);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+
+.print-tabs__link[aria-current="page"] {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.print-tabs__link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+}
+
+.print-tabs__icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.print-tabs__icon svg {
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+}
+
+.print-tabs__count {
+  position: absolute;
+  inset-block-start: calc(var(--spacing) * -1.5);
+  inset-inline-start: calc(100% - var(--spacing) * 1.5);
+  min-width: calc(var(--spacing) * 4);
+  padding-inline: calc(var(--spacing) * 1);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(var(--spacing) * 4);
+  color: var(--background);
+  text-align: center;
+  background: var(--foreground);
+  border-radius: 999px;
+}
+
+@media (min-width: 64rem) {
+  .print-section--tabs {
+    padding-block-end: 0;
+  }
+
+  .print-tabs {
+    position: static;
+    display: flex;
+    gap: calc(var(--spacing) * 6);
+    padding: 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .print-tabs__link {
+    display: inline-flex;
+    gap: calc(var(--spacing) * 2);
+    min-height: calc(var(--spacing) * 11);
+    margin-block-end: -1px;
+    font-size: var(--text-sm);
+    border-bottom: 2px solid transparent;
+  }
+
+  .print-tabs__link[aria-current="page"] {
+    border-bottom-color: var(--foreground);
+  }
+
+  .print-tabs__icon svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+}
+
+/* One product: the pictures, and the order beside them (below on a phone). */
+.print-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 6);
+  align-items: start;
+  padding-block-end: calc(var(--spacing) * 24 + env(safe-area-inset-bottom));
+}
+
+.print-product__media {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.print-product__thumbs {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  overflow-x: auto;
+}
+
+.print-product__thumb {
+  display: grid;
+  flex: 0 0 calc(var(--spacing) * 24);
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 1);
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
+.print-product__thumb[aria-pressed="true"] {
+  color: var(--foreground);
+  box-shadow: 0 0 0 2px var(--foreground);
+}
+
+.print-product__thumb:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.print-product__panel {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  min-width: 0;
+}
+
+.print-product__head {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.print-product__design {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.print-product__design-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+@media (min-width: 64rem) {
+  .print-product {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: calc(var(--spacing) * 8);
+    padding-block-end: 0;
+  }
+
+  .print-product__media {
+    position: sticky;
+    top: calc(var(--spacing) * 6);
+  }
+}
+
+/* The order: copies, country, delivery, price and the one button. */
+.print-order {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+
+.print-order__field {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+/* Reads like the Label beside it (components/ui/label.tsx). */
+.print-order__legend {
+  padding: 0;
+  margin-block-end: calc(var(--spacing) * 2);
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: color-mix(in oklch, var(--color-white) 90%, transparent);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+}
+
+.print-order__copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.print-order__count {
+  width: calc(var(--spacing) * 24);
+}
+
+.print-order__option {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.print-order__option:has(:checked) {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+
+.print-order__option:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.print-order__radio {
+  accent-color: var(--foreground);
+}
+
+.print-order__option-text {
+  display: grid;
+  flex: 1;
+  gap: calc(var(--spacing) * 1);
+}
+
+.print-order__option-name {
+  font-weight: 500;
+}
+
+.print-order__price,
+.print-order__total {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-order__total {
+  font-size: var(--text-lg);
+}
+
+/* The price and the button stay in view at the foot of a phone's screen, wherever it is scrolled. */
+.print-order__bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  gap: calc(var(--spacing) * 4);
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  padding-block-end: calc(var(--spacing) * 3 + env(safe-area-inset-bottom));
+  background: var(--background);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 64rem) {
+  .print-order__bar {
+    position: static;
+    padding-block-end: calc(var(--spacing) * 3);
+    padding-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print-picture__img,
+  .print-picture[data-state="drawing"] {
+    animation: none;
+  }
+
+  .print-tile__link .print-picture {
+    transition: none;
+  }
+}

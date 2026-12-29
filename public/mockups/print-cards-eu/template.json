@@ -1,0 +1,16 @@
+{
+  "id": "print-cards-eu",
+  "label": "Business cards",
+  "width": 2250,
+  "height": 1500,
+  "back": true,
+  "coverAspect": 1.5446153846153847,
+  "crop": {
+    "x": 0,
+    "y": 0,
+    "width": 2250,
+    "height": 1500
+  },
+  "spine": false,
+  "source": "05.psd"
+}

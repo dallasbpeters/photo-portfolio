@@ -1,18 +1,17 @@
+import { Audio } from "@remotion/media";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AbsoluteFill,
-  Audio,
-  cancelRender,
-  continueRender,
-  delayRender,
   getInputProps,
   Img,
   Sequence,
   staticFile,
   useCurrentFrame,
+  useDelayRender,
 } from "remotion";
 import type { StudioText } from "../../../../../types/copy";
+import type { AudioChoice } from "../../../../../types/tracks";
 import {
   StudioCompositionProvider,
   useStudioText,
@@ -45,6 +44,7 @@ import {
   Vignette,
 } from "./Film";
 import { C, F } from "./theme";
+import { Soundtrack } from "./Soundtrack";
 
 /**
  * The thinking, the approach and the audience: the third film, beside Film and
@@ -200,6 +200,7 @@ interface Given {
 
 /** The logo picked for this film, public/approach/logo.svg, or else the one the app's Render button sends. */
 const useLogo = () => {
+  const { cancelRender, continueRender, delayRender } = useDelayRender();
   const [logo, setLogo] = useState<Given | null>(null);
   const [handle] = useState(() => delayRender("Reading the logo"));
   useEffect(() => {
@@ -240,7 +241,7 @@ const useLogo = () => {
       });
       continueRender(handle);
     })().catch(cancelRender);
-  }, [handle]);
+  }, [cancelRender, continueRender, handle]);
   return logo;
 };
 
@@ -288,7 +289,7 @@ const Marks: React.FC<{
   );
 };
 
-const ApproachContent: React.FC = () => {
+const ApproachContent: React.FC<{ audio?: AudioChoice }> = ({ audio }) => {
   const text = useStudioText().approach;
   const f = useCurrentFrame();
   const { u, width, height, vertical } = useLayout();
@@ -443,24 +444,31 @@ const ApproachContent: React.FC = () => {
           </Sequence>
         ) : null;
       })}
-      {AUDIO.music ? (
-        <Audio
-          src={staticFile(AUDIO.music)}
-          volume={(frame) => musicLevel(frame / FPS, T, AUDIO.seconds)}
-        />
-      ) : null}
+      <Soundtrack
+        audio={audio}
+        level={(frame) => musicLevel(frame / FPS, T, AUDIO.seconds)}
+      >
+        {AUDIO.music ? (
+          <Audio
+            src={staticFile(AUDIO.music)}
+            volume={(frame) => musicLevel(frame / FPS, T, AUDIO.seconds)}
+          />
+        ) : null}
+      </Soundtrack>
     </AbsoluteFill>
   );
 };
 
 export const Approach: React.FC<{
+  audio?: AudioChoice;
   logo?: { id: string; svg: string };
   text: StudioText;
 }> = ({
+  audio,
   logo,
   text,
 }) => (
   <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
-    <ApproachContent />
+    <ApproachContent audio={audio} />
   </StudioCompositionProvider>
 );

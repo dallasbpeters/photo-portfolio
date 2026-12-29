@@ -44,6 +44,7 @@ import { ComponentsTab } from "./ComponentsTab";
 import { DriveTab } from "./DriveTab";
 import { ElementsTab } from "./ElementsTab";
 import { IconTab } from "./IconTab";
+import { PinterestAccount } from "./PinterestAccount";
 import { ShaderTab } from "./ShaderTab";
 
 /** What the board needs to pin an image that is not one of their own. */
@@ -962,8 +963,9 @@ function PinterestTab({
   };
   return (
     <div className="space-y-3">
+      <PinterestAccount onAdd={onAdd} />
       <form
-        className="flex gap-2"
+        className="flex gap-2 border-board-ink/10 border-t pt-3"
         onSubmit={(e) => {
           e.preventDefault();
           onResolve();
@@ -971,7 +973,7 @@ function PinterestTab({
       >
         <Input
           onChange={(e) => onUrlChange(e.target.value)}
-          placeholder="Paste a board or pin link…"
+          placeholder="Someone else's board or pin link…"
           size="lg"
           tone="board"
           value={url}

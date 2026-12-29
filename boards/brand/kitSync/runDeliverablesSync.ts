@@ -1,12 +1,15 @@
-import { guidePdf, layersFor } from "../../../components/brandGuide/guidePages";
 import { makePdfDesign } from "../../../components/client/makeCanvasDesign";
-import { sideSvg, sidesPdf } from "../../../components/client/stationeryModel";
+import {
+  sideSvg,
+  sidesVectorPdf,
+} from "../../../components/client/stationeryModel";
 import {
   type BrandDeck,
   STATIONERY_SIDES,
   type Stationery,
 } from "../../../config/clientBrand";
 import type { KitDeliverable } from "../../../config/kitDeliverables";
+import type { PrintFile } from "../../../config/printers";
 import type { BrandKit } from "../../../services/brandKitService";
 import { brandKitsApi } from "../../../services/brandKitService";
 import {
@@ -14,9 +17,15 @@ import {
   clientBrandsApi,
 } from "../../../services/clientBrandsApi";
 import { boardsApi } from "../../../services/portfolioService";
+import {
+  type PrintFileUpload,
+  printOrdersApi,
+  publishPrintFile,
+} from "../../../services/printOrdersApi";
 import { readPostBoard } from "../../../services/socialPostService";
 import type { Board, BoardItem } from "../../../types";
-import { exportPrintPdf } from "../../creative/exportPrint";
+import { printDesignOf } from "../../creative/printDesign";
+import { framePrintPdf, isPrintable } from "../../creative/printFile";
 import { imageOf } from "../../tools/itemContext";
 import { safeName } from "./plan";
 import { folderOf } from "./runKitSync";
@@ -24,16 +33,26 @@ import { PartSyncError, reasonOf } from "./runPart";
 
 const PART: KitSyncPart = "Deliverables";
 const PDF = /\.pdf$/i;
-const PRINTABLE = /business\s*card|letterhead|stationery/i;
 
-interface DeliverableRecord {
+export interface DeliverableRecord {
   canvasBoardId?: string;
   /**
    * `design` fingerprints what the file was made from, so an unchanged
-   * frame is not printed again on every pass.
+   * frame is not printed again on every pass. `printed` marks a file
+   * also kept online as the deliverable's print file (printOrdersApi).
    */
-  exports: Record<string, { design?: string; sha: string; source: string }>;
+  exports: Record<
+    string,
+    { design?: string; printed?: boolean; sha: string; source: string }
+  >;
+  /** PDFs you chose to leave alone, at the bytes you saw. */
+  ignored: Record<string, { sha: string }>;
   imports: Record<string, { boardId: string; sha: string }>;
+  /**
+   * New PDFs found in the folder, waiting for you to choose: added to a
+   * canvas or ignored. Nothing is put on a canvas by itself.
+   */
+  waiting: Record<string, { sha: string }>;
 }
 
 interface LocalDeliverable {
@@ -41,6 +60,16 @@ interface LocalDeliverable {
   itemId: string | null;
   label: string;
 }
+
+const shasOf = (value: unknown): Record<string, { sha: string }> =>
+  Object.fromEntries(
+    Object.entries(value && typeof value === "object" ? value : {}).flatMap(
+      ([name, entry]) =>
+        entry && typeof entry === "object" && typeof entry.sha === "string"
+          ? [[name, { sha: entry.sha as string }]]
+          : []
+    )
+  );
 
 const recordOf = (value: unknown): DeliverableRecord => {
   const record = (value ?? {}) as Partial<DeliverableRecord>;
@@ -52,6 +81,7 @@ const recordOf = (value: unknown): DeliverableRecord => {
       record.exports && typeof record.exports === "object"
         ? { ...record.exports }
         : {},
+    ignored: shasOf(record.ignored),
     imports: Object.fromEntries(
       Object.entries(record.imports ?? {}).flatMap(([name, entry]) => {
         if (
@@ -67,6 +97,7 @@ const recordOf = (value: unknown): DeliverableRecord => {
         return [];
       })
     ),
+    waiting: shasOf(record.waiting),
   };
 };
 
@@ -92,27 +123,9 @@ const shaOf = async (blob: Blob): Promise<string> => {
 
 const sourceKey = (boardId: string, itemId: string) => `${boardId}:${itemId}`;
 
-/**
- * Which printer made a file. Raise it when the print path changes what a
- * file holds: every file made by an older one is printed again, even if its
- * design has not changed. 2: the text a printed card lost (daddad5, 775fc5b).
- */
-const PRINTED_WITH = 2;
-
 /** What an item's file is made from: the item, a frame's layers, the printer. */
 const designOf = (item: BoardItem, board: Board): Promise<string> =>
-  shaOf(
-    new Blob([
-      JSON.stringify({
-        item,
-        layers:
-          item.kind === "frame"
-            ? layersFor({ frame: item, items: board.items ?? [] })
-            : null,
-        printedWith: PRINTED_WITH,
-      }),
-    ])
-  );
+  printDesignOf(item, board.items ?? []);
 
 const allSources = (
   deliverables: readonly KitDeliverable[],
@@ -129,6 +142,7 @@ const allSources = (
       deck.kind !== "slides" &&
       deck.kind !== "card" &&
       deck.kind !== "letterhead" &&
+      deck.kind !== "envelope" &&
       deck.kind !== "deliverable"
     ) {
       continue;
@@ -152,22 +166,28 @@ const exportItem = async (
   item: BoardItem,
   board: Board,
   label: string
-): Promise<{ blob: Blob; extension: string }> => {
+): Promise<{
+  blob: Blob;
+  extension: string;
+  print?: Omit<PrintFileUpload, "blob" | "name" | "source">;
+}> => {
   if (item.kind === "frame") {
-    const frame = { ...item, body: `${label} · ${item.body ?? "Canvas"}` };
-    const layers = layersFor({ frame: item, items: board.items ?? [] });
-    if (PRINTABLE.test(label)) {
-      const { blob } = await exportPrintPdf(frame, layers, null, {
-        bleed: true,
-        cmyk: true,
-        marks: true,
-      });
-      return { blob, extension: "pdf" };
-    }
-    return {
-      blob: await guidePdf([{ frame: item, items: layers }]),
-      extension: "pdf",
-    };
+    // Every frame goes through the print server, so pictures, SVGs and
+    // shapes stay vector (guidePdf drew the whole page as one JPEG).
+    const cut = isPrintable(item, label);
+    const { blob, spec } = await framePrintPdf(item, board.items ?? [], {
+      cut,
+      label,
+    });
+    // Only print deliverables become print files a client can order.
+    const print = cut
+      ? {
+          bleedIn: spec.bleedIn,
+          heightIn: spec.heightIn,
+          widthIn: spec.widthIn,
+        }
+      : undefined;
+    return { blob, extension: "pdf", print };
   }
   const url = imageOf(item);
   if (!url) {
@@ -187,24 +207,48 @@ const exportItem = async (
   return { blob: await response.blob(), extension };
 };
 
-const importLocalPdfs = async (
-  sync: KitSyncBridge,
+/** The short id a copy of a print file is named with: "…-d9f34c5a.pdf". */
+const COPY_ID = /-[\da-f]{8}(?=\.pdf$)/i;
+const printKey = (name: string) => name.replace(COPY_ID, "").toLowerCase();
+
+/**
+ * The kit's own print files, by name. A PDF of that name in the folder is
+ * one this app made, put there by an older pass or by hand: never a new
+ * design. Imported, it came back as a copy with its crop marks.
+ */
+const printNamesOf = async (kitId: string): Promise<Set<string>> => {
+  const files = await printOrdersApi.files(kitId).catch(() => []);
+  return new Set(
+    files.flatMap((file) => (file.name ? [printKey(file.name)] : []))
+  );
+};
+
+/** New PDFs in the folder, put on the waiting list; none is imported. */
+const queueLocalPdfs = async (
   kit: BrandKit,
-  folder: string,
   files: KitSyncFile[],
   record: DeliverableRecord
 ): Promise<{ failed: string[]; lines: string[] }> => {
+  const printNames = await printNamesOf(kit.id);
   const lines: string[] = [];
   const failed: string[] = [];
-  const { parts } = sync;
-  if (!parts) {
-    return { failed, lines };
-  }
   // The folder is one synced canvas. Older manifests did not record that
   // explicitly, so adopt the first imported board when continuing an older sync.
   record.canvasBoardId ??= Object.values(record.imports)[0]?.boardId;
   for (const file of files) {
     if (!PDF.test(file.name)) {
+      continue;
+    }
+    // A file the sync wrote is never a new design, even when its bytes
+    // changed on disk (Proton Drive rewrites files). Imported, it became a
+    // canvas of its own and was never written again, so it kept a stale
+    // print without its text. One imported that way is let go here, and the
+    // export writes it fresh.
+    if (record.exports[file.name]) {
+      delete record.imports[file.name];
+      continue;
+    }
+    if (printNames.has(printKey(file.name))) {
       continue;
     }
     const imported = record.imports[file.name];
@@ -223,9 +267,6 @@ const importLocalPdfs = async (
       );
       continue;
     }
-    if (record.exports[file.name]?.sha === file.sha) {
-      continue;
-    }
     const renamedExport = Object.entries(record.exports).find(
       ([name, entry]) => name !== file.name && entry.sha === file.sha
     );
@@ -235,29 +276,104 @@ const importLocalPdfs = async (
       record.exports[file.name] = entry;
       continue;
     }
-    try {
-      // biome-ignore lint/performance/noAwaitInLoops: one PDF at a time; the canvas check runs once per pass
-      await forgetDeletedCanvas(record);
-      const content = await parts.read(folder, PART, file.name);
-      const bytes = Uint8Array.from(atob(content), (character) =>
-        character.charCodeAt(0)
-      );
-      const pdf = new File([bytes], file.name, { type: "application/pdf" });
-      const { boardId } = await makePdfDesign(kit, pdf, {
-        boardId: record.canvasBoardId,
-        kind: "deliverable",
-        maxPages: 100,
-      });
-      record.canvasBoardId = boardId;
-      record.imports[file.name] = { boardId, sha: file.sha };
-      lines.push(
-        `Imported ${file.name} to ${kit.name} as an editable canvas design`
-      );
-    } catch (error) {
-      failed.push(`${file.name} (${reasonOf(error)})`);
+    if (
+      record.ignored[file.name]?.sha === file.sha ||
+      record.waiting[file.name]?.sha === file.sha
+    ) {
+      continue;
+    }
+    delete record.ignored[file.name];
+    record.waiting[file.name] = { sha: file.sha };
+    lines.push(
+      `New PDF in ${kit.name}'s Deliverables: ${file.name}. Choose what to do with it under Sync brand kits.`
+    );
+  }
+  // A waiting PDF taken out of the folder no longer waits.
+  const here = new Set(files.map((file) => file.name));
+  for (const name of Object.keys(record.waiting)) {
+    if (!here.has(name)) {
+      delete record.waiting[name];
     }
   }
   return { failed, lines };
+};
+
+/** Tells the Sync brand kits panel that the waiting PDFs changed. */
+export const QUEUE_EVENT = "kit-sync:waiting";
+const queueChanged = () => window.dispatchEvent(new Event(QUEUE_EVENT));
+
+/** The PDFs in a kit's Deliverables folder that wait for your choice. */
+export const waitingPdfs = async (
+  sync: KitSyncBridge,
+  kit: Pick<BrandKit, "name">
+): Promise<string[]> => {
+  if (!sync.parts) {
+    return [];
+  }
+  const local = await sync.parts.list(folderOf(kit), PART);
+  return Object.keys(recordOf(local.manifest).waiting).sort();
+};
+
+/** Puts a waiting PDF on the kit's synced canvas, its words editable. */
+export const addWaitingPdf = async (
+  sync: KitSyncBridge,
+  kit: BrandKit,
+  name: string
+): Promise<string> => {
+  const { parts } = sync;
+  if (!parts) {
+    throw new Error("Update the desktop app to sync canvas deliverables.");
+  }
+  const folder = folderOf(kit);
+  const local = await parts.list(folder, PART);
+  const record = recordOf(local.manifest);
+  const file = local.files.find((one) => one.name === name);
+  if (!file) {
+    delete record.waiting[name];
+    await parts.saveManifest(folder, PART, record);
+    queueChanged();
+    throw new Error(`${name} is no longer in the folder.`);
+  }
+  record.canvasBoardId ??= Object.values(record.imports)[0]?.boardId;
+  await forgetDeletedCanvas(record);
+  const content = await parts.read(folder, PART, name);
+  const bytes = Uint8Array.from(atob(content), (character) =>
+    character.charCodeAt(0)
+  );
+  const pdf = new File([bytes], name, { type: "application/pdf" });
+  const { boardId } = await makePdfDesign(kit, pdf, {
+    boardId: record.canvasBoardId,
+    kind: "deliverable",
+    maxPages: 100,
+  });
+  record.canvasBoardId = boardId;
+  record.imports[name] = { boardId, sha: file.sha };
+  delete record.waiting[name];
+  await parts.saveManifest(folder, PART, record);
+  queueChanged();
+  return boardId;
+};
+
+/** Leaves a waiting PDF alone; it waits again only if it changes. */
+export const ignoreWaitingPdf = async (
+  sync: KitSyncBridge,
+  kit: Pick<BrandKit, "name">,
+  name: string
+): Promise<void> => {
+  const { parts } = sync;
+  if (!parts) {
+    return;
+  }
+  const folder = folderOf(kit);
+  const local = await parts.list(folder, PART);
+  const record = recordOf(local.manifest);
+  const waiting = record.waiting[name];
+  if (waiting) {
+    record.ignored[name] = waiting;
+    delete record.waiting[name];
+    await parts.saveManifest(folder, PART, record);
+  }
+  queueChanged();
 };
 
 /**
@@ -287,14 +403,92 @@ const itemsFor = (source: LocalDeliverable, board: Board): BoardItem[] => {
   return found ? [found] : [];
 };
 
+/**
+ * The file a frame is written to. Two frames with one name (a card's two
+ * drafts, both "Business Card 3 Front") wrote over each other on every
+ * pass, so the one a name already belongs to keeps it and the other gets
+ * its id added.
+ */
+export const uniqueName = (
+  base: string,
+  extension: string,
+  source: string,
+  itemId: string,
+  record: DeliverableRecord
+): string => {
+  const name = `${base}.${extension}`;
+  const owner = record.exports[name]?.source;
+  // A PDF dropped in the folder is the client's: never written over.
+  const theirs = !owner && Boolean(record.imports[name]);
+  return (owner && owner !== source) || theirs
+    ? `${base}-${itemId.slice(0, 8)}.${extension}`
+    : name;
+};
+
+/**
+ * The print PDF kept online too, as the deliverable's print file, so the
+ * client can send it to their printer (docs/plans/print-orders.md). A
+ * failure here does not fail the sync: the file on the Mac is written.
+ */
+const keepPrintFile = async (
+  kitId: string,
+  file: PrintFileUpload
+): Promise<boolean> => {
+  try {
+    await publishPrintFile(kitId, file);
+    return true;
+  } catch {
+    // Tried again on the next pass: the record is not marked printed.
+    return false;
+  }
+};
+
+const syncedLine = (
+  label: string,
+  folder: string,
+  { fromSite, printed }: { fromSite: boolean; printed: boolean }
+): string => {
+  if (fromSite) {
+    return `Brought ${label}'s print file down from the site to ${folder}/Deliverables`;
+  }
+  return `Synced ${label} to ${folder}/Deliverables${
+    printed ? ", and as a print file" : ""
+  }`;
+};
+
+/**
+ * The print file online, when it is this design's: made by the client area
+ * (a client edited and printed it) or by an earlier sync. The site is the
+ * truth, so the file comes down as it is and is not printed again here.
+ */
+const onlineCopy = async (
+  online: ReadonlyMap<string, PrintFile>,
+  source: string,
+  design: string
+): Promise<Blob | null> => {
+  const file = online.get(source);
+  if (file?.design !== design) {
+    return null;
+  }
+  try {
+    const res = await fetch(file.url);
+    return res.ok ? await res.blob() : null;
+  } catch {
+    return null;
+  }
+};
+
 const exportOne = async (
   sync: KitSyncBridge,
+  kitId: string,
   folder: string,
   source: LocalDeliverable,
   item: BoardItem,
   board: Board,
   localByName: Map<string, KitSyncFile>,
-  record: DeliverableRecord
+  record: DeliverableRecord,
+  /** The site's print files by source; null when they couldn't be read. */
+  online: ReadonlyMap<string, PrintFile> | null
 ): Promise<{ failed?: string; line?: string }> => {
   const { parts } = sync;
   if (!parts) {
@@ -308,36 +502,68 @@ const exportOne = async (
     const same = Object.entries(record.exports).find(
       ([, entry]) => entry.source === exportSource && entry.design === design
     );
-    if (same && localByName.get(same[0])?.sha === same[1].sha) {
+    // Owed: never printed, or printed once and its file is gone from the
+    // site since (deleted there). Only said when the site's list was read.
+    const gone = online !== null && !online.has(exportSource);
+    const owed =
+      isPrintable(item, source.label) && (!same?.[1].printed || gone);
+    if (same && localByName.get(same[0])?.sha === same[1].sha && !owed) {
       return {};
     }
-    const { blob, extension } = await exportItem(item, board, source.label);
-    const name = `${safeName(source.label)}-${safeName(item.body || item.id).slice(0, 48)}.${extension}`;
+    const copy = isPrintable(item, source.label)
+      ? await onlineCopy(online ?? new Map(), exportSource, design)
+      : null;
+    const { blob, extension, print } = copy
+      ? { blob: copy, extension: "pdf", print: undefined }
+      : await exportItem(item, board, source.label);
+    // Already online: only the Mac's copy is written.
+    const fromSite = Boolean(copy);
+    const name = uniqueName(
+      `${safeName(source.label)}-${safeName(item.body || item.id).slice(0, 48)}`,
+      extension,
+      exportSource,
+      item.id,
+      record
+    );
+    // A file already online is not sent back up: only the Mac's copy.
+    const keep = async (): Promise<boolean> =>
+      fromSite ||
+      (print
+        ? await keepPrintFile(kitId, {
+            ...print,
+            blob,
+            design,
+            name,
+            source: exportSource,
+          })
+        : false);
     const nextSha = await shaOf(blob);
     const previous =
       record.exports[name] ??
       Object.values(record.exports).find(
         (entry) => entry.source === exportSource
       );
-    const existing = localByName.get(name);
-    if (existing && (!previous || existing.sha !== previous.sha)) {
-      return {};
-    }
-    if (previous?.sha === nextSha) {
+    // The canvas is the source: a file of ours that changed on disk is
+    // written again, not left stale (the name is never a client's file).
+    const onDisk = localByName.get(name)?.sha;
+    if (previous?.sha === nextSha && onDisk === previous.sha) {
       if (record.exports[name] === previous) {
-        record.exports[name] = { ...previous, design };
+        const printed = (previous.printed && !gone) || (await keep());
+        record.exports[name] = { ...previous, design, printed };
       }
       return {};
     }
     const base64 = await base64Of(blob);
     const writtenSha = await parts.write(folder, PART, name, base64);
+    localByName.set(name, { name, sha: writtenSha, size: blob.size });
+    const printed = await keep();
     record.exports[name] = {
       design,
+      printed,
       sha: writtenSha,
       source: exportSource,
     };
-    localByName.set(name, { name, sha: writtenSha, size: blob.size });
-    return { line: `Synced ${source.label} to ${folder}/Deliverables` };
+    return { line: syncedLine(source.label, folder, { fromSite, printed }) };
   } catch (error) {
     return { failed: `${source.label} (${reasonOf(error)})` };
   }
@@ -369,20 +595,35 @@ const exportStationery = async (
           svg: await sideSvg(kit, side, item.sides[side] ?? {}),
         }))
       );
-      const blob = await sidesPdf(sides);
-      const name = `${safeName(item.kind)}-${safeName(item.name)}.pdf`;
-      const nextSha = await shaOf(blob);
+      const { blob, heightIn, widthIn } = await sidesVectorPdf(sides);
       const exportSource = `stationery:${item.id}`;
+      const name = uniqueName(
+        `${safeName(item.kind)}-${safeName(item.name)}`,
+        "pdf",
+        exportSource,
+        item.id,
+        record
+      );
+      const nextSha = await shaOf(blob);
       const previous =
         record.exports[name] ??
         Object.values(record.exports).find(
           (entry) => entry.source === exportSource
         );
-      const existing = localByName.get(name);
-      if (existing && (!previous || existing.sha !== previous.sha)) {
-        continue;
-      }
-      if (previous?.sha === nextSha) {
+      const printFile = {
+        bleedIn: 0,
+        blob,
+        heightIn,
+        name,
+        pages: sides.length,
+        source: exportSource,
+        widthIn,
+      };
+      const onDisk = localByName.get(name)?.sha;
+      if (previous?.sha === nextSha && onDisk === previous.sha) {
+        if (record.exports[name] === previous && !previous.printed) {
+          previous.printed = await keepPrintFile(kit.id, printFile);
+        }
         continue;
       }
       const writtenSha = await parts.write(
@@ -391,12 +632,18 @@ const exportStationery = async (
         name,
         await base64Of(blob)
       );
+      localByName.set(name, { name, sha: writtenSha, size: blob.size });
+      const printed = await keepPrintFile(kit.id, printFile);
       record.exports[name] = {
+        printed,
         sha: writtenSha,
         source: exportSource,
       };
-      localByName.set(name, { name, sha: writtenSha, size: blob.size });
-      lines.push(`Synced ${item.name} to ${folder}/Deliverables`);
+      lines.push(
+        `Synced ${item.name} to ${folder}/Deliverables${
+          printed ? ", and as a print file" : ""
+        }`
+      );
     } catch (error) {
       failed.push(`${item.name} (${reasonOf(error)})`);
     }
@@ -411,11 +658,16 @@ const exportDeliverables = async (
   localByName: Map<string, KitSyncFile>,
   record: DeliverableRecord
 ): Promise<{ failed: string[]; lines: string[] }> => {
-  const [fresh, sharing, stationery] = await Promise.all([
+  const [fresh, sharing, stationery, files] = await Promise.all([
     brandKitsApi.get(kit.id),
     brandSharingApi.load(kit.id),
     clientBrandsApi.stationery(kit.id),
+    // Not reachable: null, and nothing is printed again for being missing.
+    printOrdersApi.files(kit.id).catch(() => null),
   ]);
+  const online = files
+    ? new Map(files.map((file) => [file.source, file]))
+    : null;
   const importedBoards = new Set(
     Object.values(record.imports).map(({ boardId }) => boardId)
   );
@@ -442,12 +694,14 @@ const exportDeliverables = async (
       // biome-ignore lint/performance/noAwaitInLoops: keep one artwork at a time to bound PDF memory
       const result = await exportOne(
         sync,
+        kit.id,
         folder,
         source,
         item,
         board,
         localByName,
-        record
+        record,
+        online
       );
       if (result.line) {
         lines.push(result.line);
@@ -473,8 +727,8 @@ const exportDeliverables = async (
 
 /**
  * Brand kit canvas deliverables are copied into a local Deliverables folder.
- * A new PDF dropped there is imported through the existing PDF-to-canvas path,
- * with its words editable. App-written exports are tracked so they never
+ * A new PDF dropped there waits for you (waitingPdfs): added to a canvas
+ * through the PDF-to-canvas path, with its words editable, or ignored. App-written exports are tracked so they never
  * import themselves or overwrite a local edit.
  */
 export const runDeliverablesSync = async (
@@ -491,21 +745,19 @@ export const runDeliverablesSync = async (
   const local = await sync.parts.list(folder, PART);
   const record = recordOf(local.manifest);
   const localByName = new Map(local.files.map((file) => [file.name, file]));
-  const imported = await importLocalPdfs(
-    sync,
-    kit,
-    folder,
-    local.files,
-    record
-  );
-  const exported = await exportDeliverables(
-    sync,
-    kit,
-    folder,
-    localByName,
-    record
-  );
-  await sync.parts.saveManifest(folder, PART, record);
+  let imported: { failed: string[]; lines: string[] };
+  let exported: { failed: string[]; lines: string[] };
+  try {
+    imported = await queueLocalPdfs(kit, local.files, record);
+    exported = await exportDeliverables(sync, kit, folder, localByName, record);
+  } finally {
+    // Saved even when a pass breaks: a file it wrote and did not record
+    // would be read as a new PDF next time, and imported as a copy.
+    await sync.parts.saveManifest(folder, PART, record);
+  }
+  if (imported.lines.length) {
+    queueChanged();
+  }
   const lines = [...imported.lines, ...exported.lines];
   const failed = [...imported.failed, ...exported.failed];
   if (failed.length) {

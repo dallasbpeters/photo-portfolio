@@ -32,6 +32,7 @@ it("keeps a picked font through the theme's cleaning", () => {
         pinColors: {} as never,
         sansFont: "inter",
         serifFont: "cormorant-garamond",
+        textScale: 100,
       }
     )
   );
@@ -56,4 +57,22 @@ it("sets the page's font variables for a picked font", () => {
   expect(root.style.getPropertyValue("--font-serif")).toBe(
     themeFontStack("cormorant-garamond")
   );
+});
+
+it("scales every text size from one setting", async () => {
+  const { applyTextScale } = await import("../../theme/themeFonts");
+  applyTextScale({ textScale: 120 });
+  expect(root.style.getPropertyValue("--text-root")).toBe("1.2rem");
+  applyTextScale({ textScale: 100 });
+  expect(root.style.getPropertyValue("--text-root")).toBe("1rem");
+});
+
+it("keeps a text scale only within its range", () => {
+  const base = normalizeTheme(
+    {},
+    normalizeTheme({ textScale: 100 }, {} as never)
+  );
+  expect(normalizeTheme({ textScale: 110 }, base).textScale).toBe(110);
+  expect(normalizeTheme({ textScale: 400 }, base).textScale).toBe(100);
+  expect(normalizeTheme({ textScale: "big" }, base).textScale).toBe(100);
 });

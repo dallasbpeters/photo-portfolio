@@ -16,7 +16,7 @@ export const PREFERRED = "fal-ai/nano-banana-pro";
 const AUTO = {
   id: "auto",
   input: "prompt-or-image",
-  label: "Auto (Nano Banana Edit with photos)",
+  label: "Auto",
 } as const;
 
 type Choice = Pick<AiModel, "id" | "input" | "label">;
@@ -31,6 +31,13 @@ export const generateChoices = (models: AiModel[]): Choice[] => [
       ["prompt", "prompt-or-image", "prompt-and-image"].includes(m.input)
   ),
 ];
+
+/**
+ * What a client may pick in the client area: not the trained styles (each is
+ * another client's work, named for them) nor RoleModel's own styles.
+ */
+export const isClientModel = (model: Pick<AiModel, "id">): boolean =>
+  !(model.id.startsWith("trained/") || model.id.startsWith("lora/rolemodel"));
 
 const remembered = (): string | null => {
   try {

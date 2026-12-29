@@ -120,6 +120,7 @@
         "theme/**",
         "types/**",
         "types.ts",
+        "widget/**",
         "config/**",
         "public/**",
         "postcss.config.*",
@@ -132,7 +133,8 @@
       "outputs": [
         ".next/**",
         "public/modules/stage-menu/StageMenu.js",
-        "public/modules/studio-runtime/**"
+        "public/modules/studio-runtime/**",
+        "public/modules/feedback/**"
       ]
     },
     "build:addison": {

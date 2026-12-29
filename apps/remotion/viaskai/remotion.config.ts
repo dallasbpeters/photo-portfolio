@@ -8,4 +8,6 @@ import { enableTailwind } from "@remotion/tailwind-v4";
 
 Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
+// The same colors as the app's Render video button: see src/app/api/render/route.ts.
+Config.setColorSpace("bt709");
 Config.overrideBundlerConfig(enableTailwind);

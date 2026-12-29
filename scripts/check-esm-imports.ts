@@ -25,6 +25,13 @@ import { fileURLToPath } from "node:url";
  *
  * A `.js` specifier pointing at a `.ts` file on disk is correct and expected —
  * that is how TypeScript's NodeNext resolution is written.
+ *
+ * Outside api/ and db/ it is not: those files are in the browser bundle too,
+ * and Next's bundler looks for the `.js` file as written and finds none, so
+ * `next build` fails with "Module not found". There the specifier is `.ts`,
+ * which both sides resolve. config/webFeedback.ts imported "./review.js" and
+ * took every production deploy down while tsc and the tests stayed green.
+ * A type-only import is left alone: it is gone before anything resolves it.
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -50,6 +57,9 @@ const HAS_EXTENSION = /\.(?:[cm]?[jt]sx?|json|css)$/i;
 /** The tsconfig path alias: resolved by bundlers, never by Node. */
 const ALIAS = /(?:\bfrom\s*|\bimport\s*\(\s*)["'](@\/[^"']*)["']/g;
 const JS_EXTENSION = /\.(m?)js$/;
+/** An `import` or `export` keyword: the last one before a specifier opens its statement. */
+const STATEMENT_START = /\b(?:import|export)\b/g;
+const TYPE_ONLY = /^(?:import|export)\s+type\b/;
 
 const filesUnder = (dir: string): string[] => {
   const out: string[] = [];
@@ -69,9 +79,27 @@ const filesUnder = (dir: string): string[] => {
 
 interface Offence {
   file: string;
+  /** What to write instead, when "add .js" is not it. */
+  fix?: string;
   line: number;
   specifier: string;
 }
+
+/** Deployed only as a function, never bundled for the browser. */
+const isFunctionOnly = (file: string) =>
+  CHECKED.some((dir) => relative(ROOT, file).startsWith(`${dir}/`));
+
+/** Whether the statement ending at `index` is `import type` / `export type`. */
+const isTypeOnly = (text: string, index: number) => {
+  // `from "…"` closes a statement that opened earlier; a bare `import "…"`
+  // opens at the match itself and always loads the module.
+  if (text.startsWith("import", index)) {
+    return false;
+  }
+  const starts = [...text.slice(0, index).matchAll(STATEMENT_START)];
+  const start = starts.at(-1)?.index;
+  return start !== undefined && TYPE_ONLY.test(text.slice(start, index));
+};
 
 /** The file on disk a relative specifier names, if there is one. */
 const resolveImport = (from: string, specifier: string): string | null => {
@@ -114,6 +142,20 @@ const scan = (file: string): { imports: string[]; offences: Offence[] } => {
         line: lineOf(text, match.index),
         specifier,
       });
+    } else if (
+      JS_EXTENSION.test(specifier) &&
+      target &&
+      !JS_EXTENSION.test(target) &&
+      !isFunctionOnly(file) &&
+      !isTypeOnly(text, match.index ?? 0)
+    ) {
+      // Shared with the browser bundle, which cannot find a .js that is a .ts.
+      offences.push({
+        file: relative(ROOT, file),
+        fix: "write .ts: the browser build cannot resolve .js here",
+        line: lineOf(text, match.index),
+        specifier,
+      });
     }
   }
   for (const match of text.matchAll(ALIAS)) {
@@ -151,16 +193,18 @@ for (let file = queue.shift(); file; file = queue.shift()) {
 
 if (offences.length > 0) {
   console.error(
-    "\nRelative imports without a file extension. These resolve under `vercel dev` and fail in production:\n"
+    "\nRelative imports that resolve under `vercel dev` and fail in production:\n"
   );
   for (const o of offences) {
-    const fix = o.specifier.startsWith("@/")
+    const fallback = o.specifier.startsWith("@/")
       ? "use a relative path"
       : "add .js";
-    console.error(`  ${o.file}:${o.line}  ${o.specifier}  → ${fix}`);
+    console.error(
+      `  ${o.file}:${o.line}  ${o.specifier}  → ${o.fix ?? fallback}`
+    );
   }
   console.error(
-    "\nUse a .js specifier even when the file on disk is .ts — that is how NodeNext resolution is written.\n"
+    "\nUnder api/ and db/, use a .js specifier even when the file on disk is .ts — that is how NodeNext resolution is written. In a file the browser also loads (config/, services/), write .ts.\n"
   );
   process.exit(1);
 }

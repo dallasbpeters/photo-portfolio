@@ -10,29 +10,93 @@ keywords: ["framer","scroll","progress","bar"]
 
 ## Code
 
-The whole file, `Scroll_progress_bar.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+{/* react-sync:start */}
+`Scroll_progress_bar.tsx` is plain React, with nothing from Framer in it. **Copy** puts it on your clipboard, **Download** saves it, and **View code** shows it here.
 
-To use it in another Framer project, add a new code file there with the same name and paste the code in.
+```tsx
+import ScrollProgressBar from "./Scroll_progress_bar";
+
+<ScrollProgressBar />
+```
+
+It also needs `framer-motion`: `npm install framer-motion`.
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `thickness` | `number` | `3` |
+| `backgroundColor` | `string` | `"#FF1212"` |
+| `gradientStart` | `string` | `"#FF1212"` |
+| `gradientMiddle` | `string` | `"#FF1212"` |
+| `gradientEnd` | `string` | `"#FF1212"` |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `hPosition` | `"top" \| "bottom"` | `"top"` |
+| `vPosition` | `"left" \| "right"` | `"left"` |
+
+{/* react-sync:end */}
 
 <ComponentCode />
 
 export const ComponentCode = () => {
-  const files = [{"name":"Scroll_progress_bar.tsx","src":"// ScrollProgressBar.tsx\n// @framerSupportedLayoutWidth auto\n// @framerSupportedLayoutHeight auto\n\nimport * as React from \"react\"\nimport {\n    motion,\n    useMotionValue,\n    MotionStyle,\n    useTransform,\n} from \"framer-motion\"\nimport { addPropertyControls, ControlType } from \"framer\"\n\ntype Props = {\n    thickness: number\n    gradientMiddle: string\n    backgroundColor: string\n    gradientStart: string\n    gradientEnd: string\n    orientation: \"horizontal\" | \"vertical\"\n    hPosition: \"top\" | \"bottom\"\n    vPosition: \"left\" | \"right\"\n}\n\nexport default function ScrollProgressBar({\n    thickness,\n    gradientMiddle,\n    backgroundColor,\n    gradientStart,\n    gradientEnd,\n    orientation,\n    hPosition,\n    vPosition,\n}: Props) {\n    const progress = useMotionValue(0)\n\n    React.useEffect(() => {\n        const update = () => {\n            const doc = document.documentElement\n            const body = document.body\n\n            const scrollHeight = Math.max(\n                body.scrollHeight,\n                doc.scrollHeight,\n                body.offsetHeight,\n                doc.offsetHeight,\n                body.clientHeight,\n                doc.clientHeight\n            )\n            const viewport = doc.clientHeight\n            const max = Math.max(scrollHeight - viewport, 1)\n            const y = window.pageYOffset || doc.scrollTop || body.scrollTop || 0\n\n            progress.set(Math.min(Math.max(y / max, 0), 1))\n        }\n\n        update()\n        window.addEventListener(\"scroll\", update, { passive: true })\n        window.addEventListener(\"resize\", update)\n        return () => {\n            window.removeEventListener(\"scroll\", update)\n            window.removeEventListener(\"resize\", update)\n        }\n    }, [progress])\n\n    const dotPosition = useTransform(progress, (v) => `${v * 100}%`)\n\n    const t = Math.max(thickness, 1)\n    const dotSize = t * 2\n    // Container style (fixed, full-page)\n    const container: React.CSSProperties = {\n        position: \"fixed\",\n        zIndex: 9999,\n        pointerEvents: \"none\",\n        backgroundColor: backgroundColor,\n    }\n    const dotStyle: React.CSSProperties = {\n        position: \"absolute\",\n        width: dotSize,\n        height: dotSize,\n        borderRadius: \"50%\",\n        backgroundColor: gradientStart,\n        boxShadow: \"0 0 0 4px rgba(255,255,255,0.3)\",\n        pointerEvents: \"none\",\n    }\n    let barStyle: MotionStyle\n\n    if (orientation === \"horizontal\") {\n        Object.assign(container, {\n            left: 0,\n            right: 0,\n            height: t,\n            top: hPosition === \"top\" ? 0 : undefined,\n            bottom: hPosition === \"bottom\" ? 0 : undefined,\n        })\n        Object.assign(dotStyle, {\n            left: dotPosition,\n            top: 1,\n            x: \"-50%\",\n            y: \"-50%\",\n            willChange: \"left\",\n        })\n        barStyle = {\n            height: \"100%\",\n            width: \"100%\",\n            backgroundImage: `linear-gradient(to right, ${gradientStart}, ${gradientMiddle}, ${gradientEnd})`,\n            scaleX: progress,\n            transformOrigin: \"0% 50%\",\n            willChange: \"transform\",\n        }\n    } else {\n        Object.assign(container, {\n            top: 0,\n            bottom: 0,\n            width: t,\n            left: vPosition === \"left\" ? 0 : undefined,\n            right: vPosition === \"right\" ? 0 : undefined,\n        })\n        Object.assign(dotStyle, {\n            top: dotPosition,\n            left: \"50%\",\n            x: \"-50%\",\n            y: \"-50%\",\n            willChange: \"top\",\n        })\n        barStyle = {\n            width: \"100%\",\n            height: \"100%\",\n            background: gradientStart,\n            scaleY: progress,\n            transformOrigin: \"50% 0%\",\n            willChange: \"transform\",\n        }\n    }\n\n    return (\n        <div style={container}>\n            <motion.div style={barStyle} />\n            <motion.div style={dotStyle} />\n        </div>\n    )\n}\n\naddPropertyControls(ScrollProgressBar, {\n    thickness: {\n        type: ControlType.Number,\n        title: \"Thickness\",\n        defaultValue: 3,\n        min: 1,\n        max: 40,\n        unit: \"px\",\n    },\n    backgroundColor: {\n        type: ControlType.Color,\n        title: \"Background Color\",\n        defaultValue: \"#FF1212\",\n    },\n    gradientStart: {\n        type: ControlType.Color,\n        title: \"Gradient Start Color\",\n        defaultValue: \"#FF1212\",\n    },\n    gradientMiddle: {\n        type: ControlType.Color,\n        title: \"Gradient Middle\",\n        defaultValue: \"#FF1212\",\n    },\n    gradientEnd: {\n        type: ControlType.Color,\n        title: \"Gradient End Color\",\n        defaultValue: \"#FF1212\",\n    },\n    orientation: {\n        type: ControlType.Enum,\n        title: \"Orientation\",\n        options: [\"horizontal\", \"vertical\"],\n        optionTitles: [\"Horizontal\", \"Vertical\"],\n        defaultValue: \"horizontal\",\n    },\n    hPosition: {\n        type: ControlType.Enum,\n        title: \"Position\",\n        options: [\"top\", \"bottom\"],\n        optionTitles: [\"Top\", \"Bottom\"],\n        defaultValue: \"top\",\n        hidden: (p: any) => p.orientation !== \"horizontal\",\n    },\n    vPosition: {\n        type: ControlType.Enum,\n        title: \"Position\",\n        options: [\"left\", \"right\"],\n        optionTitles: [\"Left\", \"Right\"],\n        defaultValue: \"left\",\n        hidden: (p: any) => p.orientation !== \"vertical\",\n    },\n})\n"}];
+  const files = [{"name":"Scroll_progress_bar.tsx","src":"\"use client\";\n\n// ScrollProgressBar.tsx\n\nimport * as React from \"react\";\nimport {\n  motion,\n  useMotionValue,\n  MotionStyle,\n  useTransform,\n} from \"framer-motion\";\ntype Props = {\n  thickness: number;\n  gradientMiddle: string;\n  backgroundColor: string;\n  gradientStart: string;\n  gradientEnd: string;\n  orientation: \"horizontal\" | \"vertical\";\n  hPosition: \"top\" | \"bottom\";\n  vPosition: \"left\" | \"right\";\n};\nexport interface ScrollProgressBarProps {\n  thickness?: number;\n  backgroundColor?: string;\n  gradientStart?: string;\n  gradientMiddle?: string;\n  gradientEnd?: string;\n  orientation?: \"horizontal\" | \"vertical\";\n  hPosition?: \"top\" | \"bottom\";\n  vPosition?: \"left\" | \"right\";\n  className?: string;\n  style?: React.CSSProperties;\n}\nconst scrollProgressBarDefaults: ScrollProgressBarProps = {\n  thickness: 3,\n  backgroundColor: \"#FF1212\",\n  gradientStart: \"#FF1212\",\n  gradientMiddle: \"#FF1212\",\n  gradientEnd: \"#FF1212\",\n  orientation: \"horizontal\",\n  hPosition: \"top\",\n  vPosition: \"left\",\n};\nexport default function ScrollProgressBar(given: ScrollProgressBarProps) {\n  const {\n    thickness,\n    gradientMiddle,\n    backgroundColor,\n    gradientStart,\n    gradientEnd,\n    orientation,\n    hPosition,\n    vPosition,\n  } = {\n    ...scrollProgressBarDefaults,\n    ...given,\n  } as Props;\n  const progress = useMotionValue(0);\n  React.useEffect(() => {\n    const update = () => {\n      const doc = document.documentElement;\n      const body = document.body;\n      const scrollHeight = Math.max(\n        body.scrollHeight,\n        doc.scrollHeight,\n        body.offsetHeight,\n        doc.offsetHeight,\n        body.clientHeight,\n        doc.clientHeight,\n      );\n      const viewport = doc.clientHeight;\n      const max = Math.max(scrollHeight - viewport, 1);\n      const y = window.pageYOffset || doc.scrollTop || body.scrollTop || 0;\n      progress.set(Math.min(Math.max(y / max, 0), 1));\n    };\n    update();\n    window.addEventListener(\"scroll\", update, {\n      passive: true,\n    });\n    window.addEventListener(\"resize\", update);\n    return () => {\n      window.removeEventListener(\"scroll\", update);\n      window.removeEventListener(\"resize\", update);\n    };\n  }, [progress]);\n  const dotPosition = useTransform(progress, (v) => `${v * 100}%`);\n  const t = Math.max(thickness, 1);\n  const dotSize = t * 2;\n  // Container style (fixed, full-page)\n  const container: React.CSSProperties = {\n    position: \"fixed\",\n    zIndex: 9999,\n    pointerEvents: \"none\",\n    backgroundColor: backgroundColor,\n  };\n  const dotStyle: React.CSSProperties = {\n    position: \"absolute\",\n    width: dotSize,\n    height: dotSize,\n    borderRadius: \"50%\",\n    backgroundColor: gradientStart,\n    boxShadow: \"0 0 0 4px rgba(255,255,255,0.3)\",\n    pointerEvents: \"none\",\n  };\n  let barStyle: MotionStyle;\n  if (orientation === \"horizontal\") {\n    Object.assign(container, {\n      left: 0,\n      right: 0,\n      height: t,\n      top: hPosition === \"top\" ? 0 : undefined,\n      bottom: hPosition === \"bottom\" ? 0 : undefined,\n    });\n    Object.assign(dotStyle, {\n      left: dotPosition,\n      top: 1,\n      x: \"-50%\",\n      y: \"-50%\",\n      willChange: \"left\",\n    });\n    barStyle = {\n      height: \"100%\",\n      width: \"100%\",\n      backgroundImage: `linear-gradient(to right, ${gradientStart}, ${gradientMiddle}, ${gradientEnd})`,\n      scaleX: progress,\n      transformOrigin: \"0% 50%\",\n      willChange: \"transform\",\n    };\n  } else {\n    Object.assign(container, {\n      top: 0,\n      bottom: 0,\n      width: t,\n      left: vPosition === \"left\" ? 0 : undefined,\n      right: vPosition === \"right\" ? 0 : undefined,\n    });\n    Object.assign(dotStyle, {\n      top: dotPosition,\n      left: \"50%\",\n      x: \"-50%\",\n      y: \"-50%\",\n      willChange: \"top\",\n    });\n    barStyle = {\n      width: \"100%\",\n      height: \"100%\",\n      background: gradientStart,\n      scaleY: progress,\n      transformOrigin: \"50% 0%\",\n      willChange: \"transform\",\n    };\n  }\n  return (\n    <div style={container}>\n      <motion.div style={barStyle} />\n      <motion.div style={dotStyle} />\n    </div>\n  );\n}\n"}];
   const [index, setIndex] = React.useState(0);
   const [open, setOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const file = files[index];
   const lines = file.src.split("\n").length;
-  const download = () => {
-    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  const pick = (next) => {
+    setIndex(next);
+    setCopied(false);
+  };
+  const save = (name, parts, type) => {
+    const url = URL.createObjectURL(new Blob(parts, { type }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = file.name;
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
+  const downloadAll = () => {
+    const bytes = (values) => {
+      const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
+      let at = 0;
+      for (const [size, value] of values) {
+        view[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+        at += size;
+      }
+      return new Uint8Array(view.buffer);
+    };
+    const checksum = (data) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return ~crc >>> 0;
+    };
+    const parts = [];
+    const list = [];
+    let offset = 0;
+    let listSize = 0;
+    for (const { name, src } of files) {
+      const path = new TextEncoder().encode(name);
+      const data = new TextEncoder().encode(src);
+      const about = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 23585], [4, checksum(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const head = bytes([[4, 0x04034b50], ...about]);
+      const entry = bytes([[4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+      parts.push(head, path, data);
+      list.push(entry, path);
+      offset += head.length + path.length + data.length;
+      listSize += entry.length + path.length;
+    }
+    const end = bytes([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]]);
+    save(files[0].name.replace(/\.\w+$/, ".zip"), [...parts, ...list, end], "application/zip");
   };
   const copy = () => {
     navigator.clipboard.writeText(file.src).then(() => {
@@ -44,10 +108,16 @@ export const ComponentCode = () => {
   return (
     <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
-        {files.length > 1 ? (
-          <div className="flex gap-1 mr-auto">
+        {files.length > 4 ? (
+          <select value={index} onChange={(event) => pick(Number(event.target.value))} aria-label="File" className="mr-auto rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm font-mono text-zinc-900 dark:text-zinc-100">
             {files.map((f, i) => (
-              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+              <option key={f.name} value={i}>{f.name}</option>
+            ))}
+          </select>
+        ) : files.length > 1 ? (
+          <div className="flex flex-wrap gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => pick(i)} aria-pressed={i === index} className={"rounded-md px-2.5 py-1 text-sm font-mono cursor-pointer " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
             ))}
           </div>
         ) : (
@@ -56,6 +126,9 @@ export const ComponentCode = () => {
         <span className="text-xs text-zinc-500">{lines} lines</span>
         <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
         <button type="button" className={button} onClick={download}>Download</button>
+        {files.length > 1 ? (
+          <button type="button" className={button} onClick={downloadAll}>{"Download all " + files.length}</button>
+        ) : null}
         <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
       </div>
       {open ? (

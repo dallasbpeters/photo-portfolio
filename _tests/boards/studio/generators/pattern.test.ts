@@ -43,9 +43,22 @@ describe("Pattern Studio", () => {
       { ...defaults, kind: "lines", spacing: 40 },
       ctx as never
     );
-    const idOf = (svg: string) => parse(svg).querySelector("pattern")?.id;
+    const idOf = (svg: string) => parse(svg).querySelector("defs > g")?.id;
     expect(idOf(a)).toBeTruthy();
     expect(idOf(a)).not.toBe(idOf(b));
-    expect(a).toContain(`url(#${idOf(a)})`);
+    expect(a).toContain(`href="#${idOf(a)}"`);
+  });
+
+  it("sets the tile down as plain shapes, so print keeps it sharp", () => {
+    const svg = patternTool.render(
+      { ...defaults, angle: 0, kind: "grid", size: 1, spacing: 30 },
+      { ...(ctx as object), height: 144, width: 252 } as never
+    );
+    const doc = parse(svg);
+    expect(doc.querySelector("pattern")).toBeNull();
+    // 252 / 30 → 9 across, 144 / 30 → 5 down: no more than one row over.
+    const tiles = doc.querySelectorAll("use").length;
+    expect(tiles).toBeGreaterThanOrEqual(45);
+    expect(tiles).toBeLessThanOrEqual(60);
   });
 });

@@ -12,8 +12,9 @@
   right: calc(var(--spacing) * 4);
   bottom: calc(var(--spacing) * 4);
   display: flex;
+  flex-direction: column;
   gap: calc(var(--spacing) * 2);
-  align-items: center;
+  align-items: flex-end;
   /* The strip floats over the canvas, so the gap around it must not eat
      drags that belong to the board underneath. The bar re-enables itself. */
   pointer-events: none;

@@ -17,6 +17,7 @@ import { containedBy, withinFrame } from "../../config/graph.js";
 import {
   isSlideDeliverable,
   isStationeryDeliverable,
+  stationeryKindOf,
 } from "../../config/kitDeliverables.js";
 import { withAllTextOpen } from "../../config/visitorText.js";
 import {
@@ -26,6 +27,7 @@ import {
   brandStationery,
 } from "../../db/clientBrandsSchema.js";
 import { recipeMembers } from "../../db/clientRecipesSchema.js";
+import { originOf } from "./boardAccess.js";
 import { addMadePicture, filesOf, moveFiles } from "./brandBoard.js";
 import { kitCommentAction, listKitComments } from "./brandKitComments.js";
 import { loadKit } from "./brandKitStore.js";
@@ -37,6 +39,7 @@ import { type CollectionItemRow, rowToItemDto } from "./collections.js";
 import type { getSql } from "./db.js";
 import { copiesOf, deleteCopy, saveCopy } from "./deckCopies.js";
 import { sanitizeText } from "./httpUrl.js";
+import { airtableAction, isAirtableAction } from "./kitAirtable.js";
 import {
   addLogoComment,
   listLogoSelection,
@@ -45,6 +48,7 @@ import {
 import { designMdOf } from "./mcpBrandTools.js";
 import { getDb, schema } from "./orm.js";
 import { parseJsonBody } from "./parseBody.js";
+import { isPrintAction, printAction } from "./printOrders.js";
 import { boardForKit, clientKitOf } from "./publicGuide.js";
 import { readBoard } from "./socialClient.js";
 import { packsOfBoards } from "./socialPacks.js";
@@ -83,7 +87,6 @@ const refuse = (status: number, error: string): Answer => ({
 });
 
 const NOT_SHARED = refuse(403, "That brand isn't shared with you");
-const LETTERHEAD = /letter\s*head/i;
 
 const text = (value: unknown): string =>
   typeof value === "string" ? value : "";
@@ -133,6 +136,10 @@ const mayOpen = async (
     .limit(1);
   return rows.length > 0;
 };
+
+/** Whether this kit is open to whoever is signed in (for other endpoints). */
+export const mayOpenKit = (user: Session, kitId: string): Promise<boolean> =>
+  mayOpen(getDb(), user, kitId);
 
 /** What is open to them. `kitId` is the one brand an admin looks at. */
 const homeFor = async (
@@ -438,9 +445,38 @@ const ensureDeliverableDeck = async (
   }
   let kind: DeckKind = "deliverable";
   if (isSlideDeliverable(deliverable)) {
-    kind = "slides";
-  } else if (isStationeryDeliverable(deliverable)) {
-    kind = LETTERHEAD.test(deliverable.label) ? "letterhead" : "card";
+    // A slide is part of its canvas's one deck: never a deck of its own.
+    const [deck] = await db
+      .select({ id: brandDecks.id })
+      .from(brandDecks)
+      .where(
+        and(
+          eq(brandDecks.kitId, kitId),
+          eq(brandDecks.boardId, boardId),
+          eq(brandDecks.kind, "slides"),
+          sql`${brandDecks.frameId} IS NULL`
+        )
+      )
+      .limit(1);
+    if (deck) {
+      return { body: { frameId: frame.id, id: deck.id }, status: 200 };
+    }
+    const [made] = await db
+      .insert(brandDecks)
+      .values({
+        boardId,
+        frameId: null,
+        kind: "slides",
+        kitId,
+        name: board?.title?.trim() || "Presentation",
+      })
+      .returning({ id: brandDecks.id });
+    return made
+      ? { body: { frameId: frame.id, id: made.id }, status: 201 }
+      : refuse(500, "That deliverable couldn't be opened");
+  }
+  if (isStationeryDeliverable(deliverable)) {
+    kind = stationeryKindOf(deliverable.label);
   }
   const [existing] = await db
     .select({ id: brandDecks.id })
@@ -693,6 +729,25 @@ export const clientBrandRequest = async (
   req: VercelRequest
 ): Promise<Answer | null> => {
   try {
+    // Print files and orders (printOrders.ts).
+    const body = req.method === "POST" ? parseJsonBody(req.body) : null;
+    // A brand's Airtable table (kitAirtable.ts).
+    if (body && isAirtableAction(body)) {
+      const db = getDb();
+      return await airtableAction(sqlOf, user, body, (kitId) =>
+        mayOpen(db, user, kitId)
+      );
+    }
+    if (body && isPrintAction(body)) {
+      const db = getDb();
+      return await printAction(
+        sqlOf,
+        user,
+        body,
+        (kitId) => mayOpen(db, user, kitId),
+        originOf(req)
+      );
+    }
     return await answerFor(sqlOf, user, req);
   } catch (err) {
     if (isMissingTable(err)) {

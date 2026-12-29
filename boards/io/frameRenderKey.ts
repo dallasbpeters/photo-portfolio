@@ -33,6 +33,8 @@ export const frameKeyOf = (frame: BoardItem, items: BoardItem[]): string =>
       frame.height,
       frame.body,
       ...(frame.config?.pageDesign ? [frame.config.pageDesign] : []),
+      // Only when set, so a frame with no colour keeps the key it had.
+      ...(frame.config?.fill ? [{ fill: frame.config.fill }] : []),
       ...containedBy(frame, items).map((i) => [
         i.id,
         i.kind,

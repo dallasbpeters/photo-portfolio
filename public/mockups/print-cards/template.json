@@ -1,0 +1,16 @@
+{
+  "id": "print-cards",
+  "label": "Business cards",
+  "width": 2250,
+  "height": 1500,
+  "back": true,
+  "coverAspect": 1.7986463620981388,
+  "crop": {
+    "x": 291,
+    "y": 197,
+    "width": 1717,
+    "height": 1144
+  },
+  "spine": false,
+  "source": "print-cards.psd"
+}

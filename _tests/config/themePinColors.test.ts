@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PIN_KINDS } from "../../config/review.js";
+import { PIN_KINDS } from "../../config/pinKinds.js";
 import {
   DEFAULT_PIN_COLORS,
   DEFAULT_THEME,

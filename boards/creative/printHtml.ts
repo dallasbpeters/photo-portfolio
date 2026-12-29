@@ -10,7 +10,7 @@ import {
   layerHtml,
   placeOf,
 } from "./exportHtml5";
-import { exportLayers } from "./exportLayers";
+import { exportFrameFill, exportLayers } from "./exportLayers";
 import { bleedBox, bleeds } from "./exportPng";
 import { escapeHtml } from "./htmlBits";
 import { rotationOf } from "./rotate";
@@ -200,6 +200,8 @@ export const printHtml = async (
     .map((item) => layerMarkup(item, frame, scale, bleed, images, looks))
     .filter((markup): markup is string => markup !== null);
 
+  // The frame's own colour fills the trim and the bleed round it.
+  const ground = escapeHtml(exportFrameFill(frame) ?? "#fff");
   const m = layout.marksIn;
   const b = layout.bleedIn;
   const sheetW = layout.widthIn + 2 * (b + m);
@@ -217,7 +219,7 @@ ${fontCss}
 @page{size:${r2(sheetW)}in ${r2(sheetH)}in;margin:0}
 html,body{margin:0;padding:0;background:#fff}
 #sheet{position:relative;width:${r2(sheetW)}in;height:${r2(sheetH)}in;overflow:hidden}
-#bleed{position:absolute;left:${r2(m)}in;top:${r2(m)}in;width:${r2(layout.widthIn + 2 * b)}in;height:${r2(layout.heightIn + 2 * b)}in;overflow:hidden;background:#fff}
+#bleed{position:absolute;left:${r2(m)}in;top:${r2(m)}in;width:${r2(layout.widthIn + 2 * b)}in;height:${r2(layout.heightIn + 2 * b)}in;overflow:hidden;background:${ground}}
 #trim{position:absolute;left:${r2(b)}in;top:${r2(b)}in;width:${r2(layout.widthIn)}in;height:${r2(layout.heightIn)}in;-webkit-font-smoothing:antialiased}
 #trim *{box-sizing:border-box;margin:0}
 .marks{position:absolute;left:0;top:0}

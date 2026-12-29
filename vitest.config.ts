@@ -20,6 +20,21 @@ const ICON_MAP_IMPORTS = [
   ...readFileSync("cms/filledIconMap.ts", "utf8").matchAll(ICON_IMPORT),
 ].map((match) => match[1] as string);
 
+/**
+ * A bare `.wasm` import is the file's address, as Next's asset rule makes it
+ * (next.config.ts). Vite would try to run it as a module instead, so the
+ * Ghostscript worker behind Convert to outlines never started in a test.
+ */
+const wasmAsUrl: Plugin = {
+  enforce: "pre",
+  name: "wasm-as-url",
+  resolveId(id, importer) {
+    return id.endsWith(".wasm")
+      ? this.resolve(`${id}?url`, importer, { skipSelf: true })
+      : null;
+  },
+};
+
 /*
  * Tests always run against React's development build.
  *
@@ -29,27 +44,6 @@ const ICON_MAP_IMPORTS = [
  * like a codebase-wide break rather than one stray variable.
  */
 process.env.NODE_ENV = "test";
-
-/*
- * A bare `.wasm` import means the file's address, as it does in the app.
- *
- * Next hands back a URL for `import url from "pkg/file.wasm"`. Vite refuses
- * that import unless it ends in `?url`, and Next cannot resolve a package
- * file written with `?url`. So the source keeps the bare import and the tests
- * add the ending here. Without it the Ghostscript worker died while loading
- * and outlining a PDF failed before it began.
- */
-const wasmAsUrl = (): Plugin => ({
-  enforce: "pre",
-  name: "wasm-as-url",
-  async resolveId(source, importer) {
-    if (!source.endsWith(".wasm")) {
-      return null;
-    }
-    const found = await this.resolve(source, importer, { skipSelf: true });
-    return found ? `${found.id}?url` : null;
-  },
-});
 
 export default defineConfig({
   /*
@@ -145,7 +139,7 @@ export default defineConfig({
   // is asking about geometry, and without the utilities the control has no
   // size — the checkbox rendered 414x69 instead of 16x16 and every hit test
   // was meaningless.
-  plugins: [tailwindcss(), wasmAsUrl()],
+  plugins: [tailwindcss(), wasmAsUrl],
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, ".") },
   },

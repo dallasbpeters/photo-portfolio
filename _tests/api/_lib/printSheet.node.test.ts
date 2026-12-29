@@ -1,6 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import {
+  mayLoad,
   oneAtATime,
   setPrintBoxes,
   sheetSize,
@@ -72,5 +73,33 @@ describe("oneAtATime", () => {
       "rejected",
       "fulfilled",
     ]);
+  });
+});
+
+describe("what a client's print may load", () => {
+  const SITE = "https://www.dallaspeters.com";
+  it("loads the site, Blob, fonts and inline data", () => {
+    for (const url of [
+      `${SITE}/fonts/a.woff2`,
+      "https://abc.public.blob.vercel-storage.com/portfolio/a.jpg",
+      "https://fonts.gstatic.com/s/inter.woff2",
+      "https://use.typekit.net/abc.css",
+      "data:image/png;base64,AAAA",
+    ]) {
+      expect(mayLoad(url, SITE)).toBe(true);
+    }
+  });
+
+  it("loads nothing private or unknown", () => {
+    for (const url of [
+      "http://169.254.169.254/latest/meta-data",
+      "http://localhost:3000/api/admin",
+      "https://evil.example/x.css",
+      "https://public.blob.vercel-storage.com.evil.example/a.jpg",
+      "file:///etc/passwd",
+      "http://abc.public.blob.vercel-storage.com/a.jpg",
+    ]) {
+      expect(mayLoad(url, SITE)).toBe(false);
+    }
   });
 });

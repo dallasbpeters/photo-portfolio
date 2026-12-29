@@ -78,7 +78,7 @@
 .client-social__desk {
   --board-ink: var(--foreground);
   --board-surface: var(--background);
-  --board-panel: color-mix(in oklch, var(--foreground) 6%, var(--background));
+  --board-panel: var(--board-ground);
   --board-ground: var(--background);
   --color-board-ink: var(--board-ink);
   --color-board-surface: var(--board-surface);

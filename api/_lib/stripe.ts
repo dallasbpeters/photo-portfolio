@@ -213,3 +213,95 @@ export const createAndSendInvoice = async (
 
 export const voidInvoice = (stripeInvoiceId: string): Promise<StripeInvoice> =>
   request<StripeInvoice>("POST", `/invoices/${stripeInvoiceId}/void`);
+
+/** Currencies Stripe counts in whole units, with no minor unit. */
+const ZERO_DECIMAL = new Set([
+  "bif",
+  "clp",
+  "djf",
+  "gnf",
+  "jpy",
+  "kmf",
+  "krw",
+  "mga",
+  "pyg",
+  "rwf",
+  "ugx",
+  "vnd",
+  "vuv",
+  "xaf",
+  "xof",
+  "xpf",
+]);
+
+/** "12.50" GBP as Stripe's 1250; null when it is not a price. */
+export const minorUnits = (amount: string, currency: string): number | null => {
+  const value = Number(amount);
+  if (!(Number.isFinite(value) && value > 0)) {
+    return null;
+  }
+  return ZERO_DECIMAL.has(currency.toLowerCase())
+    ? Math.round(value)
+    : Math.round(value * 100);
+};
+
+export interface CheckoutInput {
+  /** In minor units (pence, cents). */
+  amount: number;
+  /** Where the client is asked for their delivery address: these only. */
+  countries: string[];
+  currency: string;
+  customerEmail?: string;
+  description: string;
+  /** Stripe's form opens for one hour; after it, the price is asked again. */
+  expiresAt: number;
+  /** Carried back on the session's webhook events. */
+  metadata: Record<string, string>;
+  name: string;
+  /** Keys the request: a retried call cannot open a second session. */
+  reference: string;
+  returnUrl: { cancel: string; success: string };
+}
+
+export interface CheckoutSession {
+  id: string;
+  url: string | null;
+}
+
+/** A Stripe Checkout page for one payment, with the delivery address. */
+export const createCheckoutSession = (
+  input: CheckoutInput
+): Promise<CheckoutSession> =>
+  request<CheckoutSession>(
+    "POST",
+    "/checkout/sessions",
+    {
+      cancel_url: input.returnUrl.cancel,
+      customer_email: input.customerEmail,
+      expires_at: input.expiresAt,
+      line_items: {
+        0: {
+          price_data: {
+            currency: input.currency.toLowerCase(),
+            product_data: {
+              description: input.description,
+              name: input.name,
+            },
+            unit_amount: input.amount,
+          },
+          quantity: 1,
+        },
+      },
+      metadata: input.metadata,
+      mode: "payment",
+      payment_intent_data: { metadata: input.metadata },
+      phone_number_collection: { enabled: true },
+      shipping_address_collection: {
+        allowed_countries: Object.fromEntries(
+          input.countries.map((c, i) => [String(i), c])
+        ),
+      },
+      success_url: input.returnUrl.success,
+    },
+    `checkout:${input.reference}`
+  );

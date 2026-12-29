@@ -66,7 +66,7 @@ function TextFields({
     );
   }
 
-  return (
+  const fields = (
     <div className="grid gap-4 md:grid-cols-2">
       {Object.entries(value).map(([key, child]) => (
         <TextFields
@@ -77,6 +77,18 @@ function TextFields({
         />
       ))}
     </div>
+  );
+  // A section's own name is already on its fold, so only the groups inside
+  // it need one.
+  return path.length > 1 ? (
+    <fieldset className="col-span-full flex flex-col gap-3">
+      <legend className="mb-2 font-medium text-foreground">
+        {labelOf(path.at(-1) ?? "Text")}
+      </legend>
+      {fields}
+    </fieldset>
+  ) : (
+    fields
   );
 }
 
