@@ -6,6 +6,7 @@ import {
   setLines,
   textWidth,
 } from "../../../../../../apps/remotion/viaskai/src/remotion/MyComp/film/src/audienceText";
+import { SCENES } from "../../../../../../apps/remotion/viaskai/src/remotion/MyComp/film/src/scenes3d/index.mjs";
 import {
   type AudienceKey,
   DEFAULT_AUDIENCES,
@@ -16,6 +17,8 @@ const LINKED = "Sections of the draft link back to the tables they came from.";
 const EVERYTHING_LINKED =
   /(every|each) (sentence|number|line|claim)s? (is )?(link|tie|trace)/i;
 const CLICK = /\bclick/i;
+const BROKEN = /NaN|undefined|Infinity/;
+const PAINTS = /url\(#([^)]+)\)/g;
 
 describe("the audience videos", () => {
   it.each(AUDIENCES)("gives %s four colors and four drawings", (audience) => {
@@ -23,7 +26,25 @@ describe("the audience videos", () => {
     expect(looks).toHaveLength(4);
     expect(new Set(looks.map((look) => look.color)).size).toBe(4);
     expect(new Set(looks.map((look) => look.art)).size).toBe(4);
+    expect(new Set(looks.map((look) => look.scene)).size).toBe(4);
   });
+
+  it.each(Object.entries(SCENES))(
+    "draws the %s scene whole at any moment, in any order",
+    (_, draw) => {
+      const win = [-500, -500, 500, 500];
+      const at = (seconds: number) => draw(seconds, "a", "#000000", win);
+      const settled = at(6);
+      for (const seconds of [0, 0.4, 1.1, 2.3, 4]) {
+        expect(at(seconds)).not.toMatch(BROKEN);
+      }
+      expect(at(6)).toBe(settled);
+      // Everything it paints with is defined in the same drawing.
+      for (const [, id] of settled.matchAll(PAINTS)) {
+        expect(settled).toContain(`id="${id}"`);
+      }
+    }
+  );
 
   it("keeps the dots inside the margins of the words, in straight rows", () => {
     const lay = layIn("dots", { from: 540, pad: 96, to: 1080, width: 1920 });

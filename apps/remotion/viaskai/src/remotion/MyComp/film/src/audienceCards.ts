@@ -1,6 +1,7 @@
 import type { AudienceKey } from "../../../../../types/audiences";
 import type { ArtName } from "./audienceArt";
 import type { IconName } from "./audienceIcons";
+import type { SceneName } from "./scenes3d/index.mjs";
 
 /**
  * How each audience's cards look: the colors, drawings and icons its cards
@@ -10,6 +11,8 @@ import type { IconName } from "./audienceIcons";
 
 export interface CardLook {
   art: ArtName;
+  /** A 3D scene to show in place of the line drawing. */
+  scene?: SceneName;
   color: string;
   icon: IconName;
 }
@@ -31,40 +34,50 @@ export const CARDS: Record<
   [CardLook, CardLook, CardLook, CardLook]
 > = {
   academicResearchers: [
-    { art: "dots", color: COLOR.mint, icon: "cap" },
-    { art: "grid", color: COLOR.ink, icon: "upload" },
-    { art: "layers", color: COLOR.warning, icon: "search" },
-    { art: "target", color: COLOR.purple, icon: "link" },
+    { art: "dots", color: COLOR.mint, icon: "cap", scene: "fill" },
+    { art: "grid", color: COLOR.ink, icon: "upload", scene: "upload" },
+    {
+      art: "layers",
+      color: COLOR.warning,
+      icon: "search",
+      scene: "literature",
+    },
+    { art: "target", color: COLOR.purple, icon: "link", scene: "source" },
   ],
   biostatisticians: [
-    { art: "sunburst", color: COLOR.yellow, icon: "table" },
-    { art: "grid", color: COLOR.primary, icon: "table" },
-    { art: "target", color: COLOR.ink, icon: "link" },
-    { art: "flow", color: COLOR.warning, icon: "pen" },
+    { art: "sunburst", color: COLOR.yellow, icon: "table", scene: "gather" },
+    { art: "grid", color: COLOR.primary, icon: "table", scene: "untouched" },
+    { art: "target", color: COLOR.ink, icon: "link", scene: "source" },
+    { art: "flow", color: COLOR.warning, icon: "pen", scene: "person" },
   ],
   clinicalSponsors: [
-    { art: "bubbles", color: COLOR.purple, icon: "building" },
-    { art: "dots", color: COLOR.info, icon: "document" },
-    { art: "sunburst", color: COLOR.yellow, icon: "approve" },
-    { art: "layers", color: COLOR.mint, icon: "lock" },
+    { art: "bubbles", color: COLOR.purple, icon: "building", scene: "gather" },
+    { art: "dots", color: COLOR.info, icon: "document", scene: "plan" },
+    {
+      art: "sunburst",
+      color: COLOR.yellow,
+      icon: "approve",
+      scene: "approval",
+    },
+    { art: "layers", color: COLOR.mint, icon: "lock", scene: "vault" },
   ],
   communicationsAgencies: [
-    { art: "network", color: COLOR.info, icon: "people" },
-    { art: "grid", color: COLOR.mint, icon: "folder" },
-    { art: "sunburst", color: COLOR.ink, icon: "people" },
-    { art: "target", color: COLOR.warning, icon: "search" },
+    { art: "network", color: COLOR.info, icon: "people", scene: "claim" },
+    { art: "grid", color: COLOR.mint, icon: "folder", scene: "dashboard" },
+    { art: "sunburst", color: COLOR.ink, icon: "people", scene: "roles" },
+    { art: "target", color: COLOR.warning, icon: "search", scene: "searchlog" },
   ],
   medicalWriting: [
-    { art: "flow", color: COLOR.warning, icon: "pen" },
-    { art: "sunburst", color: COLOR.purple, icon: "link" },
-    { art: "target", color: COLOR.info, icon: "check" },
-    { art: "layers", color: COLOR.primary, icon: "pen" },
+    { art: "flow", color: COLOR.warning, icon: "pen", scene: "carry" },
+    { art: "sunburst", color: COLOR.purple, icon: "link", scene: "source" },
+    { art: "target", color: COLOR.info, icon: "check", scene: "checks" },
+    { art: "layers", color: COLOR.primary, icon: "pen", scene: "proposal" },
   ],
   regulatoryTeams: [
-    { art: "layers", color: COLOR.ink2, icon: "shield" },
-    { art: "sunburst", color: COLOR.mint, icon: "approve" },
-    { art: "grid", color: COLOR.ink, icon: "link" },
-    { art: "dots", color: COLOR.yellow, icon: "chat" },
+    { art: "layers", color: COLOR.ink2, icon: "shield", scene: "trail" },
+    { art: "sunburst", color: COLOR.mint, icon: "approve", scene: "record" },
+    { art: "grid", color: COLOR.ink, icon: "link", scene: "fulltext" },
+    { art: "dots", color: COLOR.yellow, icon: "chat", scene: "comments" },
   ],
 };
 
