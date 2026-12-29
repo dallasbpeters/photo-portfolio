@@ -1,4 +1,4 @@
-import { hexToRgb, shade } from "./mockupShade";
+import { hexToRgb, shade } from "./mockupShade.ts";
 
 /**
  * Drawing a cover into a baked mockup template.

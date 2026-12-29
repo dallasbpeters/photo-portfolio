@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib";
-import type { Browser } from "playwright-core";
+import type { Browser, BrowserContext, Page } from "playwright-core";
 import { launch } from "./screenshot.js";
 
 /**
@@ -155,9 +155,9 @@ export const renderSheetPdf = (
       printSheet(html, origin, spec, options),
       PRINT_MS,
       "The print"
-    ).catch(async (e) => {
+    ).catch((e) => {
       // A print that hung may have left the browser stuck: start fresh.
-      await dropBrowser();
+      dropBrowser();
       throw e;
     })
   );
@@ -178,23 +178,64 @@ export const oneAtATime = <T>(job: () => Promise<T>): Promise<T> => {
  * One browser per warm instance, shared by the prints that follow: starting
  * Chromium is most of a print's time. A browser that has crashed or closed
  * is started again for the next print.
+ *
+ * Its one context is shared too, and never closed. The serverless Chromium
+ * runs as a single process, and closing a context there kills the browser
+ * while it still says it is connected: with a context per print, every
+ * second print died on its first page ("Target page, context or browser has
+ * been closed"). Each print opens a page in the shared context and closes
+ * only that page.
  */
-let warm: Promise<Browser> | null = null;
-const printBrowser = async (): Promise<Browser> => {
+interface Press {
+  browser: Browser;
+  context: BrowserContext;
+}
+let warm: Promise<Press> | null = null;
+const startPress = async (): Promise<Press> => {
+  const browser = await launch({ graphics: false });
+  // No service workers: nothing one sheet starts outlives its page.
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  return { browser, context };
+};
+const printPress = async (): Promise<Press> => {
   if (warm) {
-    const browser = await warm.catch(() => null);
-    if (browser?.isConnected()) {
-      return browser;
+    const press = await warm.catch(() => null);
+    if (press?.browser.isConnected()) {
+      return press;
     }
   }
-  warm = launch({ graphics: false });
+  warm = startPress();
   return warm;
 };
-const dropBrowser = async () => {
+/** Not waited for: a browser that has hung may never finish closing. */
+const dropBrowser = () => {
   const was = warm;
   warm = null;
-  const browser = await was?.catch(() => null);
-  await browser?.close().catch(() => undefined);
+  was?.then((press) => press.browser.close()).catch(() => undefined);
+};
+
+/** The longest a warm browser gets to open a page before a fresh one starts. */
+const OPEN_MS = 10_000;
+
+/**
+ * A page for one print. A warm browser can be dead without saying so (the
+ * instance slept between prints, or the last print crashed it): if it will
+ * not open a page promptly, the print starts a fresh browser instead of
+ * failing.
+ */
+const openSheetPage = async (): Promise<Page> => {
+  const reused = warm !== null;
+  try {
+    const { context } = await printPress();
+    return await within(context.newPage(), OPEN_MS, "Opening the page");
+  } catch (e) {
+    dropBrowser();
+    if (!reused) {
+      throw e;
+    }
+    const { context } = await printPress();
+    return context.newPage();
+  }
 };
 
 const printSheet = async (
@@ -204,23 +245,23 @@ const printSheet = async (
   { lockNetwork = false }: SheetOptions
 ): Promise<Uint8Array> => {
   const sheet = sheetSize(spec);
-  const browser = await printBrowser();
-  const context = await browser.newContext({
-    viewport: {
+  const page = await openSheetPage();
+  try {
+    // The context is shared: one print's cookies are not the next one's.
+    await page.context().clearCookies();
+    await page.setViewportSize({
       height: Math.round(sheet.heightIn * 96),
       width: Math.round(sheet.widthIn * 96),
-    },
-  });
-  try {
+    });
     if (lockNetwork) {
-      // The sheet itself is answered by the page route below, which wins.
-      await context.route("**/*", (route) =>
+      // On the page, not the shared context, so it ends with this print. The
+      // sheet itself is answered by the route below, which wins.
+      await page.route("**/*", (route) =>
         mayLoad(route.request().url(), origin)
           ? route.continue()
           : route.abort("blockedbyclient")
       );
     }
-    const page = await context.newPage();
     const address = `${origin}/__print-sheet`;
     await page.route(address, (route) =>
       route.fulfill({ body: html, contentType: "text/html; charset=utf-8" })
@@ -252,9 +293,9 @@ const printSheet = async (
     return setPrintBoxes(pdf, spec);
   } catch (e) {
     // A crash can leave the browser half alive: the next print starts fresh.
-    await dropBrowser();
+    dropBrowser();
     throw e;
   } finally {
-    await context.close().catch(() => undefined);
+    await page.close().catch(() => undefined);
   }
 };
