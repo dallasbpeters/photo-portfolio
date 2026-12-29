@@ -131,6 +131,14 @@
   background-color: transparent;
 }
 
+/* A row grows with its words, and the node with it (useAutoHeight). */
+@supports (field-sizing: content) {
+  .list-rows__text {
+    field-sizing: content;
+    resize: none;
+  }
+}
+
 /*
  * The controls for one row, revealed on hover.
  *
