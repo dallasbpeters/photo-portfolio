@@ -1,0 +1,181 @@
+info:
+  name: Add a photograph. Inserted at the top; every other order shifts.
+  type: http
+  seq: 8
+  tags:
+    - photos
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/photos"
+  body:
+    type: json
+    data: |-
+      {
+        "alt": "",
+        "categoryId": "",
+        "exif": {
+          "aperture": 0,
+          "exposureTime": 0,
+          "focalLength": 0,
+          "iso": 0,
+          "lens": "",
+          "make": "",
+          "model": "",
+          "takenAt": ""
+        },
+        "height": 0,
+        "lqip": "",
+        "title": "",
+        "url": "",
+        "width": 0
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/photos"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "alt": "",
+            "categoryId": "",
+            "exif": "",
+            "height": 0,
+            "lqip": "",
+            "title": "",
+            "url": "",
+            "width": 0
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "alt": "",
+            "category": "",
+            "categoryId": "",
+            "categoryLabel": "",
+            "chromeUrl": "",
+            "createdAt": "",
+            "exif": "",
+            "height": "",
+            "id": "",
+            "isFeatured": false,
+            "isPublished": false,
+            "lqip": "",
+            "order": 0,
+            "originalUrl": "",
+            "showChrome": false,
+            "title": "",
+            "url": "",
+            "width": ""
+          }
+  - name: 401 Response
+    description: Missing or invalid token
+    request:
+      url: "{{baseUrl}}/api/photos"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "alt": "",
+            "categoryId": "",
+            "exif": "",
+            "height": 0,
+            "lqip": "",
+            "title": "",
+            "url": "",
+            "width": 0
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/photos"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "alt": "",
+            "categoryId": "",
+            "exif": "",
+            "height": 0,
+            "lqip": "",
+            "title": "",
+            "url": "",
+            "width": 0
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/photos"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "alt": "",
+            "categoryId": "",
+            "exif": "",
+            "height": 0,
+            "lqip": "",
+            "title": "",
+            "url": "",
+            "width": 0
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }

@@ -1,0 +1,6 @@
+info:
+  name: sanity-preview
+  type: folder
+
+request:
+  auth: inherit
