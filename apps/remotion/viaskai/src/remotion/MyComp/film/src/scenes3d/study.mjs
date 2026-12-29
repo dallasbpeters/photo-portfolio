@@ -113,7 +113,15 @@ export const upload = (at, id = "up", ink = "#faf9f5", win) =>
       [() => K.sheet.table(), 70, 0.55],
     ].forEach(([art, w, s]) => {
       const e = grow(at, s, 1, settle);
-      put(art(), 0, mix(-900, 8, e), w, 1, 0, Math.min(1, e * 3));
+      put(
+        art(),
+        0,
+        mix(-900, 8, e),
+        w,
+        1,
+        0,
+        Math.min(1, Math.max(0, e * 5 - 2.2))
+      );
     });
     put(
       K.chip("mint", UP.replaceAll(W, DARK)),
@@ -132,7 +140,7 @@ export const literature = (at, id = "li", ink = "#faf9f5", win) =>
       looks = ["violet", "mint", "cream"];
     for (let i = 0; i < n; i++) {
       const e = grow(at, 0.05 + i * 0.07, 0.8, settle),
-        w = mix(-1100, -330 + i * 110, e),
+        w = mix(1100, -330 + i * 110, e),
         [x, y] = K.P(0, 40, w),
         up =
           hit[i] === undefined
@@ -171,8 +179,8 @@ export const plan = (at, id = "pl", ink = "#000000", win) =>
     ];
     F.forEach(([a, w, s]) => {
       const e = grow(at, s, 1.1);
-      gr(0, mix(-1500, w, e), 1.8, 0.18, e);
-      put(a(), 0, 0, mix(-1500, w, e));
+      gr(0, mix(1500, w, e), 1.8, 0.18, e);
+      put(a(), 0, 0, mix(1500, w, e));
     });
     const e = grow(at, 0.7, 1.1);
     gr(0, mix(900, 260, e), 1.8, 0.18, e);
@@ -207,7 +215,7 @@ export const vault = (at, id = "va", ink = "#000000", win) =>
         k === "table" ? K.sheet.table() : K.sheet[k](),
         0,
         0,
-        mix(-1300, w, e),
+        mix(1300, w, e),
         1,
         0,
         Math.min(1, e * 3)
