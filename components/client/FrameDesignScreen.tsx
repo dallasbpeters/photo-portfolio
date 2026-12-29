@@ -34,13 +34,18 @@ import { PrintSheet } from "./PrintSheet";
 
 const SAVE_AFTER_MS = 1000;
 
-export type DesignKind = "card" | "letterhead";
+export type DesignKind = "card" | "envelope" | "letterhead";
 
 /** A page's long side over its short side, for each kind of design. */
-const SHAPE: Record<DesignKind, { max: number; min: number; tall?: true }> = {
+const SHAPE: Record<
+  DesignKind,
+  { max: number; min: number; tall?: true; wide?: true }
+> = {
   // US business card 1.61 (3.5 × 2.17 too), UK 85 × 55 mm 1.55. A 1920 ×
   // 1005 Facebook cover (1.91) is not a card.
   card: { max: 1.8, min: 1.45 },
+  // DL 2.0, #10 2.3: always wider than tall. (C5, 1.41, opens only by id.)
+  envelope: { max: 2.5, min: 1.85, wide: true },
   // US Letter 1.29, A4 1.41: always taller than wide.
   letterhead: { max: 1.5, min: 1.2, tall: true },
 };
@@ -54,7 +59,10 @@ export const fitsKind = (frame: BoardItem, kind: DesignKind): boolean => {
   const shape = SHAPE[kind];
   const ratio = Math.max(width, height) / Math.min(width, height);
   return (
-    ratio >= shape.min && ratio <= shape.max && (!shape.tall || height > width)
+    ratio >= shape.min &&
+    ratio <= shape.max &&
+    (!shape.tall || height > width) &&
+    (!shape.wide || width > height)
   );
 };
 
@@ -90,8 +98,18 @@ export const frameToOpen = (
  */
 export const cardSidesOf = (
   items: BoardItem[],
-  open: string | null
+  open: string | null,
+  pair?: readonly (string | null | undefined)[]
 ): BoardItem[] => {
+  // A front paired with its back in the client area (pairedDeckId): those
+  // two frames, whatever the canvas marks.
+  const paired = (pair ?? []).flatMap((id) => {
+    const frame = items.find((i) => i.id === id && i.kind === "frame");
+    return frame ? [frame] : [];
+  });
+  if (paired.length === 2 && paired.some((side) => side.id === open)) {
+    return paired;
+  }
   const sides = deckFrames(items);
   return sides.length === 2 &&
     sides.some((side) => cardSideOf(side) !== null) &&
@@ -130,6 +148,8 @@ function CardSideSwitch({
 }
 
 interface FrameDesignScreenProps {
+  /** The back paired with this front (a business card set), on the same board. */
+  backFrameId?: string | null;
   boardId: string;
   frameId?: string | null;
   /** The kind of design: a missing frame is never swapped for another kind. */
@@ -142,6 +162,7 @@ interface FrameDesignScreenProps {
 }
 
 function Screen({
+  backFrameId,
   boardId,
   frameId,
   kind,
@@ -219,17 +240,21 @@ function Screen({
   }, [failed, onClose]);
 
   const open = frameToOpen(items, picked ?? frameId, kind);
-  const sides = cardSidesOf(items, open);
+  const pair = useMemo(
+    () => (backFrameId ? [frameId, backFrameId] : undefined),
+    [frameId, backFrameId]
+  );
+  const sides = cardSidesOf(items, open, pair);
   // A card prints both sides; any other design, its one frame. Kept while
   // the design is unchanged, so the print sheet draws its mockup once.
   const printSides = useMemo(() => {
-    const both = cardSidesOf(items, open);
+    const both = cardSidesOf(items, open, pair);
     if (both.length) {
       return both;
     }
     const one = items.find((item) => item.id === open);
     return one ? [one] : [];
-  }, [items, open]);
+  }, [items, open, pair]);
   // The design's frame was deleted from its canvas, and no other frame
   // there is its shape: said, never swapped for another design.
   const lost = Boolean(board) && !open;

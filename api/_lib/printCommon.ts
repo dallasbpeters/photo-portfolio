@@ -54,6 +54,27 @@ export const attributesOf = (value: unknown): Record<string, string> => {
   return out;
 };
 
+/**
+ * The card sets paired in the client area (brand_decks.paired_deck_id), as
+ * print file sources: "board:front frame" → "board:back frame".
+ */
+export const listCardPairs = async (
+  sql: Sql,
+  kitId: string
+): Promise<Map<string, string>> => {
+  const rows = (await sql`
+    SELECT f.board_id AS fb, f.frame_id AS ff, b.board_id AS bb, b.frame_id AS bf
+    FROM brand_decks f JOIN brand_decks b ON b.id = f.paired_deck_id
+    WHERE f.kit_id = ${kitId} AND f.frame_id IS NOT NULL
+      AND b.frame_id IS NOT NULL`) as {
+    bb: string;
+    bf: string;
+    fb: string;
+    ff: string;
+  }[];
+  return new Map(rows.map((r) => [`${r.fb}:${r.ff}`, `${r.bb}:${r.bf}`]));
+};
+
 export const listFiles = async (
   sql: Sql,
   kitId: string

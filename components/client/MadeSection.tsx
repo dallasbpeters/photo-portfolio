@@ -11,7 +11,9 @@ import {
   deliverableKey,
   deliverableName,
   isSlideDeliverable,
+  isStationeryDeckKind,
   isStationeryDeliverable,
+  stationeryKindOf,
 } from "../../config/kitDeliverables";
 import type { Board } from "../../types";
 import {
@@ -35,8 +37,6 @@ import { EditableName } from "./EditableName";
 import { renameDeliverable } from "./renameDeliverable";
 import { TileAction, TileActions } from "./TileActions";
 import { useDesignScreen } from "./useDesignScreen";
-
-const LETTERHEAD = /letter\s*head/i;
 
 /**
  * The flyers, posters and the rest the studio added to the brand kit from a
@@ -277,9 +277,7 @@ export function MadeTiles({
     decks
       .filter(
         (deck) =>
-          (deck.kind === "card" || deck.kind === "letterhead") &&
-          deck.boardId &&
-          deck.frameId
+          isStationeryDeckKind(deck.kind) && deck.boardId && deck.frameId
       )
       .map((deck) => `${deck.boardId}:${deck.frameId}`)
   );
@@ -308,7 +306,7 @@ export function MadeTiles({
           boardId: one.boardId,
           frameId: saved.frameId,
           id: saved.id,
-          kind: LETTERHEAD.test(one.label) ? "letterhead" : "card",
+          kind: stationeryKindOf(one.label),
           name: deliverableName(one),
         },
       });

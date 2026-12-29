@@ -172,6 +172,34 @@ describe("print actions", () => {
     expect(queries[0]?.text).toContain("INSERT INTO print_files");
   });
 
+  it("lets only the studio delete print files, with their products", async () => {
+    const FILE = "55555555-6666-7777-8888-999999999999";
+    const refusedDb = fakeSql();
+    const refused = await act(refusedDb.sql, client, {
+      action: "portal.printFileDelete",
+      ids: [FILE],
+    });
+    expect(refused.status).toBe(403);
+    expect(refusedDb.queries).toHaveLength(0);
+
+    const { queries, sql } = fakeSql();
+    const done = await act(sql, admin, {
+      action: "portal.printFileDelete",
+      ids: [FILE, "not-a-file"],
+    });
+    expect(done.status).toBe(200);
+    // The products that print it, then the file, in this kit only.
+    expect(queries[0]?.text).toContain("DELETE FROM print_products");
+    expect(queries[0]?.values).toEqual([
+      KIT,
+      JSON.stringify([{ fileId: FILE }]),
+    ]);
+    expect(queries[1]?.text).toContain("DELETE FROM print_files");
+    expect(queries[1]?.values).toEqual([FILE, KIT]);
+    // The odd id is not sent to the database.
+    expect(queries.filter((q) => q.text.startsWith("DELETE")).length).toBe(2);
+  });
+
   it("keeps only a print file in the kit's own Blob folder", async () => {
     for (const url of [
       "https://blob.example/card.pdf",

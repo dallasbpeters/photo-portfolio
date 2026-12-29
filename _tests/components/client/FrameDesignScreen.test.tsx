@@ -6,6 +6,7 @@ import { page } from "vitest/browser";
 import { saveSvgEdit } from "../../../boards/io/svgEditEvents";
 import { openSvgEditor } from "../../../boards/svgEditor/svgEditorEvents";
 import {
+  cardSidesOf,
   FrameDesignScreen,
   frameToOpen,
 } from "../../../components/client/FrameDesignScreen";
@@ -82,6 +83,18 @@ afterEach(() => {
 });
 beforeAll(async () => {
   await page.viewport(1440, 900);
+});
+
+describe("cardSidesOf", () => {
+  it("switches between a front and the back paired with it", () => {
+    const back = { ...frame, id: "back", x: 2000 };
+    expect(
+      cardSidesOf([frame, other, back], "card", ["card", "back"]).map(
+        (f) => f.id
+      )
+    ).toEqual(["card", "back"]);
+    expect(cardSidesOf([frame, other, back], "card")).toEqual([]);
+  });
 });
 
 describe("frameToOpen", () => {

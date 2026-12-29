@@ -5,11 +5,12 @@ import RefreshIcon from "@hugeicons-pro/core-stroke-standard/RefreshIcon";
 import { useEffect } from "react";
 import {
   addItem,
+  editableItems,
+  joinEdited,
   joinItems,
   listSync,
   MAX_LIST_ITEMS,
   moveItem,
-  parseItems,
   removeItem,
   replaceItem,
 } from "../listItems";
@@ -53,8 +54,9 @@ export function ListRows({
   value,
   wired,
 }: ListRowsProps) {
-  const items = parseItems(value);
-  const put = (next: string[]) => onChange(joinItems(next));
+  // As typed: a space at a row's end is kept while the row is written.
+  const items = editableItems(value);
+  const put = (next: string[]) => onChange(joinEdited(next));
 
   const sync = listSync(value, filled, wired ?? []);
   // A string rather than the decision object, so the effect depends on what the

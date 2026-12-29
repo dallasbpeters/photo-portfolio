@@ -19,6 +19,7 @@ import {
   deliverableKey,
   isSlideDeliverable,
   isStationeryDeliverable,
+  stationeryKindOf,
 } from "../../config/kitDeliverables";
 import { brandKitsApi } from "../../services/brandKitService";
 import { brandSharingApi } from "../../services/clientBrandsApi";
@@ -28,13 +29,12 @@ import { useActiveBrand } from "./ActiveBrand";
 
 const OTHER = "__other";
 const REMOVE = "__remove";
-const LETTERHEAD = /letter\s*head/i;
 
 const stationeryKind = (label: string | null): DeckKind | null => {
   if (!(label && isStationeryDeliverable({ label }))) {
     return null;
   }
-  return LETTERHEAD.test(label) ? "letterhead" : "card";
+  return stationeryKindOf(label);
 };
 
 const syncCanvasDeck = async (
@@ -48,8 +48,15 @@ const syncCanvasDeck = async (
   const existing = current.decks.find(
     (deck) => deck.boardId === boardId && deck.frameId === frameId
   );
+  // A slide joins its canvas's one deck: the whole board, never this frame.
   if (label && isFrame && isSlideDeliverable({ label })) {
-    await brandSharingApi.addDeck(kitId, boardId, label, "slides", frameId);
+    const hasDeck = current.decks.some(
+      (deck) =>
+        deck.boardId === boardId && deck.kind === "slides" && !deck.frameId
+    );
+    if (!hasDeck) {
+      await brandSharingApi.addDeck(kitId, boardId, undefined, "slides");
+    }
     return;
   }
   const kind = stationeryKind(label);

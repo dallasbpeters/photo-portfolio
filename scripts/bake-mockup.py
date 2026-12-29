@@ -427,10 +427,18 @@ def main():
 
     # Layers the mockup ships with a sample design in, drawn over the cover
     # (a foil stamp, a printed logo), would show over every design.
+    # A layer answers to its name, and a Smart Object also to its file's
+    # name: some mockups call every design layer "Smart Object".
+    def names_of(layer):
+        out = {layer.name.strip()}
+        if layer.kind == "smartobject":
+            out.add(str(layer.smart_object.filename).strip())
+        return out
+
     if args.hide:
         hide = {n.strip() for n in args.hide}
         for l in psd.descendants():
-            if l.name.strip() in hide:
+            if names_of(l) & hide:
                 l.visible = False
 
     # is_visible, not visible: a Smart Object inside a hidden group is hidden.
@@ -448,7 +456,9 @@ def main():
     for l in psd.descendants():
         if l.is_group() or not l.is_visible():
             continue
-        color = solid_colors.get(l.name.strip())
+        color = next(
+            (solid_colors[n] for n in names_of(l) if n in solid_colors), None
+        )
         if color is not None:
             a = raster(l, viewport)[..., 3]
             if a.max() < 0.02:
@@ -457,7 +467,7 @@ def main():
     if solid_colors and not solids:
         sys.exit(f"No visible layer named {', '.join(solid_colors)}")
     keep = {n.strip() for n in args.keep} | set(solid_colors)
-    sos = [l for l in sos if l.name.strip() not in keep]
+    sos = [l for l in sos if not (names_of(l) & keep)]
     if args.layer:
         sos = [l for l in sos if l.name == args.layer]
 
@@ -468,7 +478,7 @@ def main():
     seen = set()
     kept = []
     for l in sos:
-        key = (l.name.strip(), tuple(round(v) for v in l.smart_object.transform_box))
+        key = (l.smart_object.unique_id, tuple(round(v) for v in l.smart_object.transform_box))
         if key in seen:
             l.visible = False
             continue
@@ -482,7 +492,7 @@ def main():
     # says, otherwise by the shape of what it expects — a 1800×2700 source is
     # a front, a 270×2700 one is the strip beside it.
     def role_of(layer):
-        if "back" in layer.name.lower() or (args.back and layer.name.strip() == args.back):
+        if "back" in layer.name.lower() or (args.back and args.back.strip() in names_of(layer)):
             return "back"
         b = layer.smart_object.warp[b"bounds"]
         sw = float(b[b"Rght"]) - float(b[b"Left"])

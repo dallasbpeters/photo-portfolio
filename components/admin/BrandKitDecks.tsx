@@ -6,6 +6,7 @@ import {
   type BrandDeck,
   type BrandSharing,
   MAX_DECK_NAME,
+  slideDecksOf,
 } from "../../config/clientBrand";
 import type { BrandKit } from "../../services/brandKitService";
 import {
@@ -29,7 +30,7 @@ export function BrandKitDecks({ kit }: { kit: BrandKit }) {
   const [making, setMaking] = useState<string | null>(null);
   const all = data?.decks ?? [];
   // A card or a letterhead designed on the canvas is listed with those.
-  const decks = all.filter((deck) => deck.kind === "slides");
+  const decks = slideDecksOf(all);
   const taken = new Set(all.map((deck) => deck.boardId));
 
   const put = (next: BrandSharing) => mutate(next, { revalidate: false });

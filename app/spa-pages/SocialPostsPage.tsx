@@ -8,6 +8,7 @@ import {
   socialBrandFor,
 } from "../../boards/studio/socialBrand";
 import { ConfirmProvider } from "../../components/admin/ConfirmProvider";
+import { useLivePosts } from "../../components/brandGuide/GuideSocialPosts";
 import { AddSocialPost } from "../../components/socialPosts/AddSocialPost";
 import { SocialAccounts } from "../../components/socialPosts/SocialAccounts";
 import { SocialPostsList } from "../../components/socialPosts/SocialPostsList";
@@ -72,6 +73,8 @@ function NoAccess() {
   );
 }
 
+const NO_POSTS: GuidePost[] = [];
+
 function OwnerSocialPosts() {
   const [authed] = useState(() => Boolean(authStorage.getToken()));
   const { kitId, missing } = useRouteKit(authed, "social");
@@ -83,6 +86,8 @@ function OwnerSocialPosts() {
     brandKitsApi.get(kitId as string)
   );
   const [adding, setAdding] = useState(false);
+  // A post whose frame was deleted on its canvas is not shown.
+  const live = useLivePosts(kit?.doc.socialPosts ?? NO_POSTS);
 
   if (!authed) {
     return <NoAccess />;
@@ -100,7 +105,7 @@ function OwnerSocialPosts() {
     );
   }
 
-  const posts = kit.doc.socialPosts;
+  const posts = live;
   const change = async (update: (all: GuidePost[]) => GuidePost[]) => {
     const saved = await saveSocialPosts(kit.id, update);
     await mutate(saved, { revalidate: false });

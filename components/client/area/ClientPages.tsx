@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { lazy, type ReactNode, useEffect, useState } from "react";
+import { isStationeryDeckKind } from "../../../config/kitDeliverables";
 import { ClientPortal } from "../../admin/ClientPortal";
 import { ClientRecipes } from "../../admin/ClientRecipes";
 import { MemberBoards } from "../../admin/MemberBoards";
@@ -318,6 +319,7 @@ export function DeliverableKindPage({ kind }: { kind: string }) {
             ) : null}
             {kind === "print" ? (
               <PrintSection
+                decks={brand.decks}
                 deliverablesHref={clientHref({
                   brand: brand.id,
                   section: "deliverables",
@@ -328,8 +330,8 @@ export function DeliverableKindPage({ kind }: { kind: string }) {
             ) : null}
             {kind === "stationery" ? (
               <StationerySection
-                decks={brand.decks.filter(
-                  (deck) => deck.kind === "card" || deck.kind === "letterhead"
+                decks={brand.decks.filter((deck) =>
+                  isStationeryDeckKind(deck.kind)
                 )}
                 designer={!own}
                 key={kit.id}

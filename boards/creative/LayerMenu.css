@@ -11,3 +11,46 @@
 .panel-scrim.layer-menu__scrim {
   z-index: calc(var(--z-menu) - 1);
 }
+
+.panel-popover.layer-menu {
+  min-width: 14rem;
+}
+
+/* A command's keys, quiet, at the row's right edge. */
+.layer-menu__keys {
+  margin-inline-start: auto;
+  font-family: inherit;
+  font-size: var(--text-2xs);
+  color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
+}
+
+.layer-menu .panel-row:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* Align: six icons in one row. */
+.layer-menu__icons {
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+}
+
+.layer-menu__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  color: color-mix(in oklch, var(--color-board-ink) 85%, transparent);
+  border-radius: var(--radius-inner);
+}
+
+.layer-menu__icon:hover {
+  color: var(--color-board-ink);
+  background: color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+}
+
+.layer-menu__icon:disabled {
+  opacity: 0.4;
+}

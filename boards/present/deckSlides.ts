@@ -1,7 +1,7 @@
 import { withinFrame } from "../../config/graph";
 import type { BoardItem } from "../../types";
 import { layersOf } from "../creative/creativeModel";
-import { framesInReadingOrder, type Slide } from "./slides";
+import { framesInGroupOrder, type Slide } from "./slides";
 
 /**
  * A board as a brand's slide deck (config/clientBrand.ts): each frame that
@@ -43,7 +43,7 @@ export const deckFrames = (items: BoardItem[]): BoardItem[] => {
       withinFrame(frame, frames).map((inner) => inner.id)
     )
   );
-  const slides = framesInReadingOrder(
+  const slides = framesInGroupOrder(
     frames.filter(
       (frame) => !nested.has(frame.id) && withinFrame(frame, items).length > 0
     )

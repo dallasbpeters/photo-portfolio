@@ -30,6 +30,10 @@ export function AdminThemeToggle() {
   useEffect(() => {
     // The site's own tone needs nothing drawn over it.
     applyAdminTone(tone === site ? null : tone);
+    // The components' own colors (menus, tabs, inputs) follow `.dark`. The
+    // board's switch sets it from the computer's light or dark, and on a
+    // dark site seen from a light Mac that drew light tabs on a dark page.
+    document.documentElement.classList.toggle("dark", tone === "dark");
     return () => applyAdminTone(null);
   }, [tone, site]);
 

@@ -1,6 +1,8 @@
 import { toast } from "sonner";
 import { PhotoEditorShell } from "../editor/ui/PhotoEditorShell";
 import type { ToolId } from "../editor/ui/tools";
+import { announceImageSwap } from "../services/collectionImageLinks";
+import { collectionsApi } from "../services/libraryService";
 import { boardsApi, portfolioService } from "../services/portfolioService";
 import type { BoardItem, BoardItemResult } from "../types";
 import { imageOf } from "./tools/itemContext";
@@ -51,6 +53,23 @@ export function BoardImageEditor({
       const bitmap = await createImageBitmap(blob);
       const { height, width } = bitmap;
       bitmap.close();
+      // A collection picture placed as it is: the collection and every copy
+      // of it take the edit, as a kit logo's do. This layer follows through
+      // useCollectionImageFollow.
+      if (source && source === item.imageUrl) {
+        const { linked } = await collectionsApi.replaceImage(source, url, {
+          height,
+          width,
+        });
+        if (linked > 0) {
+          announceImageSwap({ from: source, to: url });
+          toast.success("Saved to the collection and every copy", {
+            id: toastId,
+          });
+          onClose();
+          return;
+        }
+      }
       // Through the result endpoint, not the board save: a board save never
       // writes `result` — it replaces the whole arrangement on a debounce, so
       // one in flight would put the pre-edit copy back. See

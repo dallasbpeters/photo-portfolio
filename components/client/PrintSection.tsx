@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import type { FormEvent } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import type { ClientDeck } from "../../config/clientBrand";
 import {
   PRINTERS,
   type PrinterProduct,
@@ -17,15 +18,18 @@ import {
 import { useSearchParams } from "../../lib/nextRouterCompat";
 import { printOrdersApi } from "../../services/printOrdersApi";
 import { sharingApi } from "../../services/sharingService";
+import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { OptionSelect } from "../ui/option-select";
 import { useClientWorkspace } from "./area/ClientWorkspace";
 import { GelatoPicker } from "./GelatoPicker";
+import { cardSourcesOf, missingCardSources } from "./print/cardPrintFiles";
 import { PrintTabs, printTabOf } from "./print/PrintTabs";
 import { PrintPicture, ProductGallery, ProductPage } from "./print/PrintViews";
 import { errorOf, priceOf, sizeOf } from "./print/printWords";
+import { useCardPrintFiles } from "./print/useCardPrintFiles";
 import { useFilePicture } from "./print/usePrintMockup";
 import "./PrintSection.css";
 
@@ -39,11 +43,16 @@ import "./PrintSection.css";
 
 /** Orders the printer still has, counted on the Orders tab. */
 const ON_THE_WAY = new Set(["InProgress", "OnHold", "Placing"]);
+/** A built-in range product's id starts so (config/printRange.ts). */
+const RANGE_ID = "range-";
 
 export function PrintSection({
+  decks = [],
   deliverablesHref,
   kitId,
 }: {
+  /** The brand's canvas designs: each card side gets a print file. */
+  decks?: readonly ClientDeck[];
   deliverablesHref: string;
   kitId: string;
 }) {
@@ -62,6 +71,24 @@ export function PrintSection({
   const studio = me.data?.role === "admin";
   const refreshOrders = orders.mutate;
 
+  // A card side on the canvas with no print file yet is made here, once,
+  // so every set prints both sides and its mockup shows its own back.
+  // Whoever opens Print: the studio, or a client who may edit the card
+  // (the server says; a client who may not is left quietly as before).
+  const makeCardFiles = useCardPrintFiles(kitId);
+  const tried = useRef<string>("");
+  const missing = files.data
+    ? missingCardSources(cardSourcesOf(decks), files.data)
+    : [];
+  const missingKey = missing.map((one) => one.source).join(",");
+  useEffect(() => {
+    if (!(me.data && missingKey) || tried.current === missingKey) {
+      return;
+    }
+    tried.current = missingKey;
+    void makeCardFiles(missing, !studio);
+  }, [me.data, studio, missingKey, makeCardFiles, missing]);
+
   // Back from Stripe: say what happened, once, and drop it from the address.
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -78,6 +105,64 @@ export function PrintSection({
     url.searchParams.delete("print");
     window.history.replaceState(window.history.state, "", url.toString());
   }, [refreshOrders]);
+
+  const { confirm } = useConfirm();
+
+  /** Files off the kit; the products that print them go with them. */
+  const dropFiles = async (ids: string[]) => {
+    const next = await printOrdersApi.deleteFiles(kitId, ids);
+    await files.mutate(next.files, false);
+    await products.mutate(next.products, false);
+  };
+
+  // A built-in product is its files: deleting it deletes them. A product
+  // the studio set up is only the setup: its files stay.
+  const remove = async (product: PrintProduct) => {
+    const builtIn = product.id.startsWith(RANGE_ID);
+    const sure = await confirm({
+      confirmLabel: "Delete",
+      description: builtIn
+        ? "Its print files are deleted too. A kit sync makes them again while the design is still on a board."
+        : "The client can't order it after this. Its print files stay.",
+      destructive: true,
+      title: `Delete ${product.label}?`,
+    });
+    if (!sure) {
+      return;
+    }
+    try {
+      if (builtIn) {
+        await dropFiles(product.assets.map((a) => a.fileId));
+      } else {
+        await products.mutate(
+          await printOrdersApi.deleteProduct(kitId, product.id),
+          false
+        );
+      }
+      toast.success(`Deleted ${product.label}`);
+    } catch (err) {
+      toast.error(errorOf(err, "Could not delete it"));
+    }
+  };
+
+  const deleteFile = async (file: PrintFile) => {
+    const sure = await confirm({
+      confirmLabel: "Delete",
+      description:
+        "Products that print it are deleted too. A kit sync makes it again while the design is still on a board.",
+      destructive: true,
+      title: `Delete ${file.name}?`,
+    });
+    if (!sure) {
+      return;
+    }
+    try {
+      await dropFiles([file.id]);
+      toast.success("Deleted the print file");
+    } catch (err) {
+      toast.error(errorOf(err, "Could not delete it"));
+    }
+  };
 
   const item = params.get("item");
   const chosen = item ? products.data?.find((p) => p.id === item) : undefined;
@@ -128,6 +213,7 @@ export function PrintSection({
           files={files.data ?? []}
           gone={Boolean(item && products.data && !chosen)}
           kitId={kitId}
+          onRemove={studio ? (product) => void remove(product) : undefined}
           products={products.data}
           studio={studio}
         />
@@ -146,6 +232,7 @@ export function PrintSection({
           filesLoading={files.isLoading}
           kitId={kitId}
           onChange={(next) => void products.mutate(next, false)}
+          onDeleteFile={(file) => void deleteFile(file)}
           products={products.data ?? []}
         />
       ) : null}
@@ -159,12 +246,14 @@ function PrintSetup({
   filesLoading,
   kitId,
   onChange,
+  onDeleteFile,
   products,
 }: {
   files: PrintFile[] | undefined;
   filesLoading: boolean;
   kitId: string;
   onChange: (products: PrintProduct[]) => void;
+  onDeleteFile: (file: PrintFile) => void;
   products: PrintProduct[];
 }) {
   return (
@@ -175,7 +264,11 @@ function PrintSetup({
         onChange={onChange}
         products={products}
       />
-      <PrintFiles files={files} loading={filesLoading} />
+      <PrintFiles
+        files={files}
+        loading={filesLoading}
+        onDelete={onDeleteFile}
+      />
     </>
   );
 }
@@ -185,12 +278,14 @@ function PrintStart({
   files,
   gone,
   kitId,
+  onRemove,
   products,
   studio,
 }: {
   files: PrintFile[];
   gone: boolean;
   kitId: string;
+  onRemove?: (product: PrintProduct) => void;
   products: PrintProduct[] | undefined;
   studio: boolean;
 }) {
@@ -202,7 +297,12 @@ function PrintStart({
         </p>
       ) : null}
       {products?.length ? (
-        <ProductGallery files={files} kitId={kitId} products={products} />
+        <ProductGallery
+          files={files}
+          kitId={kitId}
+          onRemove={onRemove}
+          products={products}
+        />
       ) : null}
       {products ? null : (
         <p className="client-portal__note" role="status">
@@ -233,9 +333,11 @@ function FileThumb({ file }: { file: PrintFile }) {
 function PrintFiles({
   files,
   loading,
+  onDelete,
 }: {
   files: PrintFile[] | undefined;
   loading: boolean;
+  onDelete: (file: PrintFile) => void;
 }) {
   return (
     <div className="print-section__block">
@@ -261,14 +363,23 @@ function PrintFiles({
                   .filter(Boolean)
                   .join(" · ")}
               </span>
-              <a
-                className="print-section__open"
-                href={file.url}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Open PDF
-              </a>
+              <span className="print-section__actions">
+                <a
+                  className="print-section__open"
+                  href={file.url}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Open PDF
+                </a>
+                <Button
+                  onClick={() => onDelete(file)}
+                  size="sm"
+                  variant="outline"
+                >
+                  Delete
+                </Button>
+              </span>
             </li>
           ))}
         </ul>

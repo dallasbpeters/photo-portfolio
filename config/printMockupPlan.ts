@@ -12,12 +12,13 @@ import type { PrintFile, PrintProduct } from "./printers";
 export type PrintMockupKind =
   | "card"
   | "cards"
+  | "envelope"
   | "framed"
   | "letterhead"
   | "poster";
 
 /** Raise to draw every mockup again (a template or the drawing changed). */
-export const MOCKUP_VERSION = 3;
+export const MOCKUP_VERSION = 5;
 
 /** Width of a finished mockup, in pixels; the photograph sets the height. */
 export const MOCKUP_WIDTH = 1200;
@@ -30,6 +31,7 @@ export const MOCKUP_WIDTH = 1200;
 export const MOCKUP_TEMPLATES: Record<PrintMockupKind, readonly string[]> = {
   card: ["print-card"],
   cards: ["print-cards", "print-cards-eu", "print-cards-tall"],
+  envelope: ["print-envelope"],
   framed: ["print-poster", "print-poster-us"],
   letterhead: ["print-letterhead", "print-letterhead-us"],
   poster: ["print-poster", "print-poster-us"],

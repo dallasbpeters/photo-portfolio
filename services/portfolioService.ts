@@ -1144,6 +1144,13 @@ export const boardsApi = {
     if (!res.ok) {
       throw new Error(await readPageError(res, "Could not save the result"));
     }
+    // A page instead of an answer means the request went somewhere other
+    // than the API; say where, so the toast is something to act on.
+    if (!(res.headers.get("content-type") ?? "").includes("json")) {
+      throw new Error(
+        `The save reached a web page, not the server (${res.status} ${res.url.split("?")[0]}). Reload and try again.`
+      );
+    }
     return (await res.json()) as { result: BoardItemResult };
   },
 
@@ -1500,6 +1507,24 @@ export const pinterestApi = {
 };
 
 export const aiApi = {
+  /**
+   * The magic eraser: what the mask paints white is taken out of the picture
+   * and the background filled in. The answer is on our own blob host.
+   */
+  erase: async (
+    sourceImageUrl: string,
+    maskUrl: string
+  ): Promise<GeneratedImage> => {
+    const res = await fetch(`${apiBase()}/api/ai/generate`, {
+      body: JSON.stringify({ erase: true, maskUrl, sourceImageUrl }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Could not erase that"));
+    }
+    return (await res.json()) as GeneratedImage;
+  },
   /**
    * Generates an image, or a variation of `sourceImageUrl` when given one. The
    * returned URL is already on our own blob host — fal serves results from a

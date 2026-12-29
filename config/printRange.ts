@@ -17,7 +17,13 @@ export const RANGE_GROUPS: readonly { group: RangeGroup; title: string }[] = [
 ];
 
 /** The photograph a product is shown in (components/client/print). */
-export type RangeMockup = "card" | "cards" | "framed" | "letterhead" | "poster";
+export type RangeMockup =
+  | "card"
+  | "cards"
+  | "envelope"
+  | "framed"
+  | "letterhead"
+  | "poster";
 
 interface RangeItem {
   group: RangeGroup;
@@ -26,7 +32,10 @@ interface RangeItem {
   /** Trim size in millimetres, short side first. */
   mm: readonly [number, number];
   mockup: RangeMockup;
-  /** Gelato's code for one printed side; `{o}` is hor or ver. */
+  /**
+   * Gelato's code for one printed side; `{o}` is hor or ver. An item with
+   * no code (envelopes) shows its mockup and PDF but can't be ordered.
+   */
   one?: string;
   /** Gelato's code for both sides printed. */
   two?: string;
@@ -35,6 +44,7 @@ interface RangeItem {
 }
 
 const LETTERHEAD = /letter ?head/i;
+const ENVELOPE = /envelope/i;
 const POSTER = /poster/i;
 const NOTECARD = /\b(post ?card|note ?card|card|invit\w*)\b/i;
 const FRAMED = /fram(e|ed)\b/i;
@@ -84,6 +94,16 @@ const notecard = (
   one: `cards_pf_${format}_pt_${paper}_cl_4-0_{o}`,
   two: `cards_pf_${format}_pt_${paper}_cl_4-4_{o}`,
   words: NOTECARD,
+});
+
+/** Gelato has no envelope to order yet: the design, its mockup and PDF. */
+const envelope = (key: string, mm: readonly [number, number]): RangeItem => ({
+  group: "stationery",
+  key,
+  label: "Envelopes",
+  mm,
+  mockup: "envelope",
+  words: ENVELOPE,
 });
 
 const ARCHIVAL_IN = "100-lb-cover-uncoated-offwhite-archival";
@@ -144,6 +164,9 @@ export const PRINT_RANGE: readonly RangeItem[] = [
     two: "flyers_pf_lt_pt_115-gsm-uncoated_cl_4-4_{o}",
     words: LETTERHEAD,
   },
+  envelope("envelope-dl", [110, 220]),
+  envelope("envelope-10", [4.125 * IN, 9.5 * IN]),
+  envelope("envelope-c5", [162, 229]),
   notecard("card-a6", "a6", "350-gsm-coated-silk", [105, 148]),
   notecard("card-a5", "a5", "350-gsm-coated-silk", [148, 210]),
   notecard("card-5x7", "5r", "130-lb-cover-coated-silk", [127, 177.8]),
@@ -279,6 +302,40 @@ export const designName = (
   return own || file.name;
 };
 
+/** The short id a copy of a design is saved with: "…-d9f34c5a". */
+const COPY_ID = /-[\da-f]{8}$/i;
+/** A dash that joins name parts: "Business card-Card 2", not "Card 1 - Front". */
+const PART_DASH = /(?<=\S)-(?=\S)/;
+/** The words a side or a page adds: " - Front", " Front", " Page 1". */
+const SIDE_WORDS = /(?:\s*-\s*|\s+)(?:front|page \d+)$/i;
+/** A size the design tool adds: " 18 24 in 5400 7200". */
+const SIZE_WORDS = /\s+\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\s+in(?:\s+\d+\s+\d+)?$/i;
+
+/**
+ * A design's name as a person reads it: its frame's own name, without the
+ * kind before it, the copy's id after it, or "Front" / "Page 1".
+ * "Business card-Business Card 2 Front-d9f34c5a.pdf" → "Business Card 2".
+ */
+export const shownName = (file: Pick<PrintFile, "name" | "source">): string => {
+  const full = designName(file).replace(COPY_ID, "");
+  let name = (full.split(PART_DASH).at(-1) ?? full).trim();
+  while (SIDE_WORDS.test(name) || SIZE_WORDS.test(name)) {
+    name = name.replace(SIDE_WORDS, "").replace(SIZE_WORDS, "").trim();
+  }
+  return name || designName(file);
+};
+
+/** A tile's name: the design's own, with the product's name only if it adds to it. */
+const tileName = (name: string, item: RangeItem): string => {
+  const kind = item.label.replace(PLURAL, "");
+  if (name.toLowerCase().startsWith(kind.toLowerCase())) {
+    return `${kind}${name.slice(kind.length)}`;
+  }
+  return name.toLowerCase().includes(kind.toLowerCase())
+    ? name
+    : `${item.label} · ${name}`;
+};
+
 /** "85 × 55 mm", or "3.5 × 2 in" for a size made in inches. */
 const sizeWords = (item: RangeItem): string => {
   const [a, b] = item.mm;
@@ -406,17 +463,43 @@ export const RANGE_ID = /^range-[a-z0-9-]+~[0-9a-f-]{36}$/i;
  * The range products a kit can order now: one per design (one print file
  * per board frame) that fits an item.
  */
-export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
+export const rangeProducts = (
+  files: readonly PrintFile[],
+  /** Card sets paired in the client area: front source → back source. */
+  pairs: ReadonlyMap<string, string> = new Map()
+): PrintProduct[] => {
+  const bySource = new Map(files.map((f) => [f.source, f]));
+  // A paired back is never a tile of its own, whatever it is named.
+  const pairedBacks = new Set(pairs.values());
   const candidates = files.flatMap((file) => {
-    const item = BACK.test(designName(file)) ? null : rangeItemFor(file);
+    const item =
+      BACK.test(designName(file)) || pairedBacks.has(file.source)
+        ? null
+        : rangeItemFor(file);
     return item ? [{ file, item }] : [];
   });
-  // Business card twins are one card: the back is not a tile. (Two flyers
+  // The back a front was paired with wins. A paired front whose back has no
+  // print file yet prints one side: never another set's back.
+  const backOf = (file: PrintFile): PrintFile | null => {
+    const paired = pairs.get(file.source);
+    if (paired !== undefined) {
+      return bySource.get(paired) ?? null;
+    }
+    return (
+      backFor(
+        file,
+        files.filter((f) => !pairedBacks.has(f.source))
+      ) ?? null
+    );
+  };
+  // Business card and envelope twins are one piece: the back is not a tile. (Two flyers
   // with one name are more often two versions than two sides.)
   const twins = twinsOf(
     candidates.filter(
       ({ file, item }) =>
-        item.two && item.mockup === "cards" && !backFor(file, files)
+        ((item.two && item.mockup === "cards") || item.mockup === "envelope") &&
+        !pairs.has(file.source) &&
+        !backOf(file)
     )
   );
   const twinBacks = new Set([...twins.values()].map((f) => f.id));
@@ -430,9 +513,9 @@ export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
     if (all.length === 1) {
       return item.label;
     }
-    const name = designName(file);
+    const name = shownName(file);
     if (!isPlainName(name, item)) {
-      return `${item.label} · ${name}`;
+      return tileName(name, item);
     }
     const sizes = new Set(all.map((f) => f.item.key));
     return sizes.size > 1 ? `${item.label} · ${sizeWords(item)}` : item.label;
@@ -448,9 +531,7 @@ export const rangeProducts = (files: readonly PrintFile[]): PrintProduct[] => {
   return found
     .map(({ file, item }, i) => {
       const back =
-        file.pages > 1
-          ? null
-          : (backFor(file, files) ?? twins.get(file.id) ?? null);
+        file.pages > 1 ? null : (backOf(file) ?? twins.get(file.id) ?? null);
       const both = file.pages > 1 || back !== null;
       const code = (both ? item.two : item.one) ?? item.two ?? item.one ?? "";
       const w = file.widthIn ?? 0;
