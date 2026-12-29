@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { draftFrom, stackChildrenAs } from "../../../boards/components/model";
+import { draftFrom } from "../../../boards/components/model";
+import { stackChildrenAs } from "../../../boards/components/stackChildren";
 import { makeStack } from "../../../boards/stack/stackCommands";
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../../types";
