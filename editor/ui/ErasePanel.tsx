@@ -1,3 +1,4 @@
+import { Button } from "../../components/ui/button";
 import { BRUSH_MAX, BRUSH_MIN } from "../erase";
 import { EditorSlider } from "./EditorSlider";
 
@@ -12,9 +13,6 @@ interface ErasePanelProps {
   onErase: () => void;
   onUndo: () => void;
 }
-
-const BUTTON =
-  "flex h-8 flex-1 items-center justify-center rounded-control border border-white/15 text-sm text-white/90 uppercase transition-colors hover:border-white/30 hover:text-white disabled:pointer-events-none disabled:opacity-50";
 
 /** The magic eraser: a brush size, and the buttons that act on the marks. */
 export function ErasePanel({
@@ -43,31 +41,31 @@ export function ErasePanel({
         value={brush}
       />
       <div className="flex items-center gap-2">
-        <button
-          className={BUTTON}
+        <Button
           disabled={!hasMarks || isErasing}
           onClick={onClear}
           type="button"
+          variant="outline"
         >
           Clear
-        </button>
-        <button
-          className={BUTTON}
+        </Button>
+        <Button
           disabled={!canUndo || isErasing}
           onClick={onUndo}
           type="button"
+          variant="outline"
         >
           Undo erase
-        </button>
+        </Button>
       </div>
-      <button
-        className={BUTTON}
+      <Button
         disabled={!hasMarks || isErasing || isDisabled}
         onClick={onErase}
         type="button"
+        variant="outline"
       >
         {isErasing ? "Erasing…" : "Erase"}
-      </button>
+      </Button>
     </div>
   );
 }
