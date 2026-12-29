@@ -1144,6 +1144,13 @@ export const boardsApi = {
     if (!res.ok) {
       throw new Error(await readPageError(res, "Could not save the result"));
     }
+    // A page instead of an answer means the request went somewhere other
+    // than the API; say where, so the toast is something to act on.
+    if (!(res.headers.get("content-type") ?? "").includes("json")) {
+      throw new Error(
+        `The save reached a web page, not the server (${res.status} ${res.url.split("?")[0]}). Reload and try again.`
+      );
+    }
     return (await res.json()) as { result: BoardItemResult };
   },
 
