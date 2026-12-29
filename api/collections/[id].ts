@@ -4,6 +4,7 @@ import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { isCollectionSort, sortedIds } from "../../config/collectionSort.js";
 import { getBearerUser } from "../_lib/auth.js";
 import { collectionClientsRequest } from "../_lib/clientPortal.js";
+import { replaceCollectionImage } from "../_lib/collectionImageLink.js";
 import {
   type CollectionItemRow,
   collectionItemSelection,
@@ -96,16 +97,11 @@ const sortItems = async (
     WHERE c.id = v.id AND c.collection_id = ${id}::uuid`);
 };
 
-const positiveInt = (value: unknown): number | null => {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
-};
-
 /**
  * One item's picture swapped for an edited one (the photo editor's save).
  *
- * The old file stays in the store: it may be on a board or in another
- * collection. The description and colors were of the old picture, so they
+ * The old file stays in the store, but every copy of it (a canvas layer, a
+ * page, another collection) takes the new one, as a kit logo's do. The description and colors were of the old picture, so they
  * are cleared and the describer reads the new one.
  */
 async function handleItemPatch(
@@ -122,30 +118,29 @@ async function handleItemPatch(
       .json({ error: "An edited picture needs a public http(s) URL" });
   }
   const db = getDb();
-  const rows = await db
-    .update(schema.collectionItems)
-    .set({
-      aiDescription: null,
-      colors: null,
-      height: positiveInt(body.height),
-      url,
-      width: positiveInt(body.width),
-    })
-    .where(
-      and(
-        eq(schema.collectionItems.id, itemId),
-        eq(schema.collectionItems.collectionId, id)
-      )
-    )
-    .returning(collectionItemSelection);
-  const [saved] = rows;
+  const match = and(
+    eq(schema.collectionItems.id, itemId),
+    eq(schema.collectionItems.collectionId, id)
+  );
+  const [before] = await db
+    .select({ url: schema.collectionItems.url })
+    .from(schema.collectionItems)
+    .where(match)
+    .limit(1);
+  if (!before) {
+    return res.status(404).json({ error: "That picture isn't here" });
+  }
+  // Every copy of the old picture follows: canvases, pages, kits
+  // (_lib/collectionImageLink.ts).
+  await replaceCollectionImage(getSql(), before.url, url, body, false);
+  const [saved] = await db
+    .select(collectionItemSelection)
+    .from(schema.collectionItems)
+    .where(match)
+    .limit(1);
   if (!saved) {
     return res.status(404).json({ error: "That picture isn't here" });
   }
-  await db
-    .update(schema.collections)
-    .set({ updatedAt: sql`NOW()` })
-    .where(eq(schema.collections.id, id));
   return res.status(200).json(rowToItemDto(saved));
 }
 

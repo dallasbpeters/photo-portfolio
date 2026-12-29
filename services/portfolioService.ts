@@ -1508,6 +1508,24 @@ export const pinterestApi = {
 
 export const aiApi = {
   /**
+   * The magic eraser: what the mask paints white is taken out of the picture
+   * and the background filled in. The answer is on our own blob host.
+   */
+  erase: async (
+    sourceImageUrl: string,
+    maskUrl: string
+  ): Promise<GeneratedImage> => {
+    const res = await fetch(`${apiBase()}/api/ai/generate`, {
+      body: JSON.stringify({ erase: true, maskUrl, sourceImageUrl }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Could not erase that"));
+    }
+    return (await res.json()) as GeneratedImage;
+  },
+  /**
    * Generates an image, or a variation of `sourceImageUrl` when given one. The
    * returned URL is already on our own blob host — fal serves results from a
    * temporary location that would expire under the board.

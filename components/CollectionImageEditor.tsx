@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { PhotoEditorShell } from "../editor/ui/PhotoEditorShell";
+import { announceImageSwap } from "../services/collectionImageLinks";
 import { collectionsApi } from "../services/libraryService";
 import { portfolioService } from "../services/portfolioService";
 import type { CollectionItem } from "../types";
@@ -29,7 +30,7 @@ const sizeOf = async (
 /**
  * The photo editor for one picture in a collection, as PhotoEditor is for a
  * portfolio photo: the editor hands back a graded blob, and this uploads it
- * and points the item at it. The old file is kept in the store.
+ * and points the item at it. Every placed copy follows, as a kit logo's do.
  */
 export function CollectionImageEditor({
   collectionId,
@@ -52,6 +53,8 @@ export function CollectionImageEditor({
         item.id,
         { ...size, url }
       );
+      // Open canvases swap their copies too (useCollectionImageFollow).
+      announceImageSwap({ from: item.url, to: updated.url });
       toast.success("Changes saved", { id: toastId });
       onSaved(updated);
       onClose();

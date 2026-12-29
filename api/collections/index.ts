@@ -28,6 +28,7 @@ import {
 import { getBearerUser, getSessionUser } from "../_lib/auth.js";
 import { clientBrandRequest } from "../_lib/clientBrands.js";
 import { isPortalRequest, portalRequest } from "../_lib/clientPortal.js";
+import { replaceCollectionImage } from "../_lib/collectionImageLink.js";
 import {
   collectionSelection,
   MAX_COLLECTION_DESCRIPTION,
@@ -308,6 +309,14 @@ async function serveAdmin(req: VercelRequest, res: VercelResponse) {
     const body = parseJsonBody(req.body) as Record<string, unknown>;
     if (req.method === "POST" && body.action === "describe") {
       return res.status(200).json(await describePending());
+    }
+    // A canvas edit of a placed collection picture (_lib/collectionImageLink.ts).
+    if (req.method === "POST" && body.action === "replaceImage") {
+      return res
+        .status(200)
+        .json(
+          await replaceCollectionImage(getSql(), body.from, body.to, body, true)
+        );
     }
     if (req.method === "POST" && isImagesAirtableAction(body)) {
       const answer = await imagesAirtableAction(getSql(), body);

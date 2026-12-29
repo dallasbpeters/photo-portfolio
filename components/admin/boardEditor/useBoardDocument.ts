@@ -30,6 +30,7 @@ import {
 } from "./recoverPageEdits";
 import { useBoardVersion } from "./useBoardVersion";
 import { useBoardWindowEvents } from "./useBoardWindowEvents";
+import { useCollectionImageFollow } from "./useCollectionImageFollow";
 import { useKitLogoFollow } from "./useKitLogoFollow";
 
 /** How long after the last change before the board saves itself. */
@@ -125,6 +126,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
   } = deps;
 
   useKitLogoFollow(isLoaded, setItems, setIsDirty);
+  useCollectionImageFollow(setItems, setIsDirty);
   const savedArrangement = useRef<Arrangement | null>(null);
   useEffect(() => {
     let cancelled = false;
