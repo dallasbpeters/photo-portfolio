@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { BrandImagesEditor } from "./BrandImagesEditor";
+import { SendToAirtable } from "./SendToAirtable";
 
 /**
  * The two parts of a kit that are about *finding* rather than generating: the
@@ -83,6 +84,7 @@ export function LibraryPicker({
           : "Pick a collection to use as this brand's photos and past work. Add to it from any board's Collect menu."}
       </p>
       {linked ? <LibraryImages collectionId={linked.id} /> : null}
+      {linked ? <SendToAirtable collectionId={linked.id} /> : null}
       {/* Reference images live here too: picked from that library, the
           photo library, or uploaded. */}
       <BrandImagesEditor doc={doc} onChange={onChange} />

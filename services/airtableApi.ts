@@ -67,3 +67,35 @@ export const airtableApi = {
   unlink: (kitId: string) =>
     call<{ link: null }>(kitId, "airtableUnlink", "Could not unlink the table"),
 };
+
+/** A collection's images sent to a table (api/_lib/imagesAirtable.ts). */
+const imagesCall = async <T>(
+  action: string,
+  fallback: string,
+  body: Record<string, unknown> = {}
+): Promise<T> => {
+  const res = await fetch(`${apiBase()}/api/collections`, {
+    body: JSON.stringify({ ...body, action: `images.${action}` }),
+    headers: jsonHeaders(),
+    method: "POST",
+  });
+  if (!res.ok) {
+    throw new Error(await readPageError(res, fallback));
+  }
+  return (await res.json()) as T;
+};
+
+export const imagesAirtableApi = {
+  bases: () =>
+    imagesCall<AirtableBase[]>("airtableBases", "Could not load the bases"),
+  send: (collectionId: string, baseId: string, tableId: string) =>
+    imagesCall<{ added: number; skipped: number }>(
+      "airtable",
+      "Could not send the images to Airtable",
+      { baseId, collectionId, tableId }
+    ),
+  tables: (baseId: string) =>
+    imagesCall<AirtableTable[]>("airtableTables", "Could not load the tables", {
+      baseId,
+    }),
+};
