@@ -96,6 +96,59 @@ const sortItems = async (
     WHERE c.id = v.id AND c.collection_id = ${id}::uuid`);
 };
 
+const positiveInt = (value: unknown): number | null => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+};
+
+/**
+ * One item's picture swapped for an edited one (the photo editor's save).
+ *
+ * The old file stays in the store: it may be on a board or in another
+ * collection. The description and colors were of the old picture, so they
+ * are cleared and the describer reads the new one.
+ */
+async function handleItemPatch(
+  id: string,
+  itemId: string,
+  body: Record<string, unknown>,
+  res: VercelResponse
+) {
+  const url =
+    typeof body.url === "string" ? parsePublicHttpUrl(body.url.trim()) : null;
+  if (!url) {
+    return res
+      .status(400)
+      .json({ error: "An edited picture needs a public http(s) URL" });
+  }
+  const db = getDb();
+  const rows = await db
+    .update(schema.collectionItems)
+    .set({
+      aiDescription: null,
+      colors: null,
+      height: positiveInt(body.height),
+      url,
+      width: positiveInt(body.width),
+    })
+    .where(
+      and(
+        eq(schema.collectionItems.id, itemId),
+        eq(schema.collectionItems.collectionId, id)
+      )
+    )
+    .returning(collectionItemSelection);
+  const [saved] = rows;
+  if (!saved) {
+    return res.status(404).json({ error: "That picture isn't here" });
+  }
+  await db
+    .update(schema.collections)
+    .set({ updatedAt: sql`NOW()` })
+    .where(eq(schema.collections.id, id));
+  return res.status(200).json(rowToItemDto(saved));
+}
+
 /** Renaming, re-describing, setting the cover, or putting it in order. */
 async function handlePatch(
   id: string,
@@ -311,6 +364,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (req.method === "GET") {
       return await handleGet(id, res);
+    }
+    if (req.method === "PATCH" && typeof body.itemId === "string") {
+      return await handleItemPatch(id, body.itemId, body, res);
     }
     if (req.method === "PATCH") {
       return await handlePatch(id, body, res);

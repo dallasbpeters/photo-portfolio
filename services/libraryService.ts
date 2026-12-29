@@ -121,6 +121,24 @@ export const collectionsApi = {
     }
   },
 
+  /** Swaps one item's picture for an edited one; the old file is kept. */
+  replaceItemImage: async (
+    collectionId: string,
+    itemId: string,
+    image: { height?: number | null; url: string; width?: number | null }
+  ): Promise<CollectionItem> => {
+    const res = await fetch(`${apiBase()}/api/collections/${collectionId}`, {
+      body: JSON.stringify({ ...image, itemId }),
+      headers: jsonHeaders(),
+      method: "PATCH",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Could not save the edit"));
+    }
+    describeSoon();
+    return (await res.json()) as CollectionItem;
+  },
+
   update: async (
     id: string,
     patch: {
