@@ -1,4 +1,4 @@
-import type { PrintFile } from "./printers";
+import type { PrintFile } from "./printers.ts";
 
 /** PDF units in an inch. */
 export const POINTS_PER_INCH = 72;

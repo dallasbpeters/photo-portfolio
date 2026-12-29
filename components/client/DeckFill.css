@@ -64,7 +64,7 @@
   background: color-mix(in oklch, var(--foreground) 4%, transparent);
 }
 
-.deck-fill__sides {
+.deck-fill__stage > [data-slot="button-group"] {
   grid-row: 1;
 }
 

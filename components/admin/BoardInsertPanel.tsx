@@ -24,6 +24,7 @@ import type { BrandComponent } from "../../boards/components/model";
 import { defaultPrompt } from "../../boards/defaultPrompt";
 import { newItemId } from "../../boards/io/newItemId";
 import type { NodeTypeId } from "../../config/nodeTypes";
+import { type PinResult, pinterestApi } from "../../services/pinterestApi";
 import {
   aiApi,
   type FalLibraryItem,
@@ -31,8 +32,6 @@ import {
   falLibraryApi,
   framerApi,
   type GeneratedImage,
-  type PinResult,
-  pinterestApi,
   type UnsplashResult,
   unsplashApi,
 } from "../../services/portfolioService";
