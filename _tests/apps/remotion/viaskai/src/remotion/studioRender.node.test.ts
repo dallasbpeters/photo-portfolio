@@ -5,15 +5,17 @@ import { expect, it } from "vitest";
 const FILMS = "apps/remotion/viaskai/src/remotion/MyComp/film/src";
 const REFUSED =
   /^(Audio|Html5Audio|Html5Video|OffthreadVideo|Video|continueRender)$/;
+const SOURCE_FILE = /\.tsx?$/;
+const REMOTION_IMPORT = /import \{([^}]*)\} from "remotion";/g;
 
 const files = readdirSync(FILMS)
-  .filter((name) => /\.tsx?$/.test(name))
+  .filter((name) => SOURCE_FILE.test(name))
   .map((name) => ({ name, source: readFileSync(join(FILMS, name), "utf8") }));
 
 /** What a file takes from "remotion" itself. */
 const taken = (source: string) =>
-  [...source.matchAll(/import \{([^}]*)\} from "remotion";/g)].flatMap(
-    ([, names]) => names.split(",").map((name) => name.trim())
+  [...source.matchAll(REMOTION_IMPORT)].flatMap(([, names]) =>
+    names.split(",").map((name) => name.trim())
   );
 
 it("uses only the parts Studio can render in the browser", () => {
