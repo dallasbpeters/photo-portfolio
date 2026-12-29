@@ -8,6 +8,7 @@ import { portfolioService } from "../../services/portfolioService";
 import type { CollectionItem } from "../../types";
 import { Button } from "../ui/button";
 import { CollectionSortSelect } from "./CollectionSortSelect";
+import { SendToAirtable } from "./SendToAirtable";
 
 /** Uploaded into a collection: kept apart from the portfolio's own photos. */
 const FOLDER = "collections/uploads";
@@ -120,7 +121,7 @@ export function CollectionToolbar({
   ) => void;
 }) {
   return (
-    <div className="mb-3 flex justify-end gap-2">
+    <div className="grid grid-cols-1 md:grid-cols-3">
       <CollectionUpload
         collectionId={collectionId}
         onAdded={(item) =>
@@ -135,6 +136,7 @@ export function CollectionToolbar({
           onSorted={(sorted) => setItems(() => sorted.items ?? [])}
         />
       ) : null}
+      {items.length > 0 ? <SendToAirtable collectionId={collectionId} /> : null}
     </div>
   );
 }
