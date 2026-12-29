@@ -5,6 +5,14 @@ import useSWR from "swr";
 import { imagesAirtableApi } from "../../services/airtableApi";
 import { Button } from "../ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -73,16 +81,6 @@ export function SendToAirtable({ collectionId }: { collectionId: string }) {
     localStorage.setItem(keyOf(collectionId), JSON.stringify(target));
   }, [collectionId, target]);
 
-  if (!open) {
-    return (
-      <div className="send-airtable">
-        <Button onClick={() => setOpen(true)} size="sm" variant="outline">
-          <Send aria-hidden size={14} /> Send to Airtable
-        </Button>
-      </div>
-    );
-  }
-
   const send = async () => {
     setSending(true);
     try {
@@ -101,74 +99,83 @@ export function SendToAirtable({ collectionId }: { collectionId: string }) {
 
   const error = bases.error ?? tables.error;
   return (
-    <div className="send-airtable send-airtable--open">
-      <div className="send-airtable__pickers">
-        <Select
-          items={(bases.data ?? []).map((b) => ({
-            label: b.name,
-            value: b.id,
-          }))}
-          onValueChange={(value) => {
-            if (value !== null) {
-              setTarget({ baseId: value, tableId: "" });
-            }
-          }}
-          value={target.baseId}
-        >
-          <SelectTrigger aria-label="Airtable base" disabled={!bases.data}>
-            <SelectValue placeholder="Base" />
-          </SelectTrigger>
-          <SelectContent>
-            {(bases.data ?? []).map((b) => (
-              <SelectItem key={b.id} value={b.id}>
-                {b.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          items={(tables.data ?? []).map((t) => ({
-            label: t.name,
-            value: t.id,
-          }))}
-          onValueChange={(value) => {
-            if (value !== null) {
-              setTarget((now) => ({ ...now, tableId: value }));
-            }
-          }}
-          value={target.tableId}
-        >
-          <SelectTrigger aria-label="Airtable table" disabled={!tables.data}>
-            <SelectValue placeholder="Table" />
-          </SelectTrigger>
-          <SelectContent>
-            {(tables.data ?? []).map((t) => (
-              <SelectItem key={t.id} value={t.id}>
-                {t.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <p className="brand-kit__hint">
-        {error instanceof Error
-          ? error.message
-          : "One row per image. The table needs an Attachment field. A URL field lets a second send skip what is already there."}
-      </p>
-      <div className="send-airtable__actions">
-        <Button onClick={() => setOpen(false)} size="sm" variant="ghost">
-          Close
-        </Button>
-        <Button
-          disabled={!(target.baseId && target.tableId) || sending}
-          onClick={() => void send()}
-          size="sm"
-          variant="outline"
-        >
-          <Send aria-hidden size={14} />
-          {sending ? "Sending…" : "Send"}
-        </Button>
-      </div>
-    </div>
+    <>
+      <Button onClick={() => setOpen(true)} type="button" variant="ghost">
+        <Send aria-hidden size={14} /> Send to Airtable
+      </Button>
+      <Dialog onOpenChange={setOpen} open={open}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Send to Airtable</DialogTitle>
+            <DialogDescription>
+              {error instanceof Error
+                ? error.message
+                : "One row per image. The table needs an Attachment field. A URL field lets a second send update what is already there."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="send-airtable__pickers">
+            <Select
+              items={(bases.data ?? []).map((b) => ({
+                label: b.name,
+                value: b.id,
+              }))}
+              onValueChange={(value) => {
+                if (value !== null) {
+                  setTarget({ baseId: value, tableId: "" });
+                }
+              }}
+              value={target.baseId}
+            >
+              <SelectTrigger aria-label="Airtable base" disabled={!bases.data}>
+                <SelectValue placeholder="Base" />
+              </SelectTrigger>
+              <SelectContent>
+                {(bases.data ?? []).map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    {b.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              items={(tables.data ?? []).map((t) => ({
+                label: t.name,
+                value: t.id,
+              }))}
+              onValueChange={(value) => {
+                if (value !== null) {
+                  setTarget((now) => ({ ...now, tableId: value }));
+                }
+              }}
+              value={target.tableId}
+            >
+              <SelectTrigger
+                aria-label="Airtable table"
+                disabled={!tables.data}
+              >
+                <SelectValue placeholder="Table" />
+              </SelectTrigger>
+              <SelectContent>
+                {(tables.data ?? []).map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button
+              disabled={!(target.baseId && target.tableId) || sending}
+              onClick={() => void send()}
+              type="button"
+            >
+              <Send aria-hidden size={14} />
+              {sending ? "Sending…" : "Send"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
