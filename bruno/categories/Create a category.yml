@@ -1,0 +1,129 @@
+info:
+  name: Create a category.
+  type: http
+  seq: 3
+  tags:
+    - categories
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/categories"
+  body:
+    type: json
+    data: |-
+      {
+        "label": "",
+        "sortOrder": 0
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/categories"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "label": "",
+            "sortOrder": 0
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "",
+            "label": "",
+            "photoCount": 0,
+            "slug": "",
+            "sortOrder": 0
+          }
+  - name: 401 Response
+    description: Missing or invalid token
+    request:
+      url: "{{baseUrl}}/api/categories"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "label": "",
+            "sortOrder": 0
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/categories"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "label": "",
+            "sortOrder": 0
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/categories"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "label": "",
+            "sortOrder": 0
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }

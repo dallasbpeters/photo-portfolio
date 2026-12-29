@@ -96,17 +96,38 @@ export function EraseOverlay({
     };
   };
 
+  // While a stroke holds the pointer, its moves still arrive here when it is
+  // over the panel beside the picture. The ring, and the hidden system cursor
+  // that goes with it, are only for when it is over the overlay itself.
   const track = (e: React.PointerEvent) => {
     const o = overlayRef.current?.getBoundingClientRect();
-    if (o) {
-      setCursor({ x: e.clientX - o.left, y: e.clientY - o.top });
+    if (!o) {
+      return;
     }
+    const x = e.clientX - o.left;
+    const y = e.clientY - o.top;
+    const isInside = x >= 0 && y >= 0 && x <= o.width && y <= o.height;
+    setCursor(isInside ? { x, y } : null);
   };
+
+  const finish = (e: React.PointerEvent) => {
+    if (drawing) {
+      onStroke(drawing);
+    }
+    setDrawing(null);
+    track(e);
+  };
+
+  let pointerClass = "pointer-events-none";
+  if (!isDisabled) {
+    pointerClass = cursor ? "cursor-none" : "cursor-crosshair";
+  }
 
   return (
     <canvas
       aria-label="Paint over what to remove"
-      className={`absolute inset-0 h-full w-full touch-none ${isDisabled ? "pointer-events-none" : "cursor-none"}`}
+      className={`absolute inset-0 h-full w-full touch-none ${pointerClass}`}
+      onPointerCancel={finish}
       onPointerDown={(e) => {
         const p = pointOf(e);
         if (!p) {
@@ -123,12 +144,7 @@ export function EraseOverlay({
           setDrawing({ ...drawing, points: [...drawing.points, p] });
         }
       }}
-      onPointerUp={() => {
-        if (drawing) {
-          onStroke(drawing);
-        }
-        setDrawing(null);
-      }}
+      onPointerUp={finish}
       ref={overlayRef}
     />
   );

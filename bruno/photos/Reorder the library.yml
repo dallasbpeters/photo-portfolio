@@ -1,0 +1,141 @@
+info:
+  name: Reorder the library.
+  type: http
+  seq: 9
+  tags:
+    - photos
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/photos/reorder"
+  body:
+    type: json
+    data: |-
+      {
+        "photoIds": []
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/photos/reorder"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "photoIds": []
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "alt": "",
+              "category": "",
+              "categoryId": "",
+              "categoryLabel": "",
+              "chromeUrl": "",
+              "createdAt": "",
+              "exif": "",
+              "height": "",
+              "id": "",
+              "isFeatured": false,
+              "isPublished": false,
+              "lqip": "",
+              "order": 0,
+              "originalUrl": "",
+              "showChrome": false,
+              "title": "",
+              "url": "",
+              "width": ""
+            }
+          ]
+  - name: 401 Response
+    description: Missing or invalid token
+    request:
+      url: "{{baseUrl}}/api/photos/reorder"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "photoIds": []
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/photos/reorder"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "photoIds": []
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/photos/reorder"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "photoIds": []
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+
+docs: The ids in their new order.

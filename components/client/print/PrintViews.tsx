@@ -120,7 +120,6 @@ function ProductTile({
       {onRemove ? (
         <Button
           aria-label={`Delete ${product.label}`}
-          className="print-tile__remove"
           onClick={() => onRemove(product)}
           size="icon-sm"
           title="Delete"

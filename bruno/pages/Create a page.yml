@@ -1,0 +1,143 @@
+info:
+  name: Create a page.
+  type: http
+  seq: 5
+  tags:
+    - pages
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/pages"
+  body:
+    type: json
+    data: |-
+      {
+        "icon": "",
+        "slug": "",
+        "status": "draft",
+        "title": ""
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/pages"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "icon": "",
+            "slug": "",
+            "status": "draft",
+            "title": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "content": "",
+            "createdAt": "",
+            "icon": "",
+            "id": "",
+            "order": 0,
+            "slug": "",
+            "status": "draft",
+            "title": "",
+            "updatedAt": ""
+          }
+  - name: 401 Response
+    description: Missing or invalid token
+    request:
+      url: "{{baseUrl}}/api/pages"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "icon": "",
+            "slug": "",
+            "status": "draft",
+            "title": ""
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/pages"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "icon": "",
+            "slug": "",
+            "status": "draft",
+            "title": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/pages"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "icon": "",
+            "slug": "",
+            "status": "draft",
+            "title": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }

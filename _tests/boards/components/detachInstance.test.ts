@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { detachInstance } from "../../../boards/components/detachInstance";
 import {
   type BrandComponent,
-  detachInstance,
   draftFrom,
   newInstance,
 } from "../../../boards/components/model";
