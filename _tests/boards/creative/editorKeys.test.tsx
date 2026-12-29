@@ -106,6 +106,15 @@ const press = (k: string, init: KeyboardEventInit = {}) =>
     );
   });
 const rows = () => [...document.querySelectorAll(".creative__layer-row")];
+/** Opens the left side's Layers panel (CreativeRail.tsx), if not open. */
+const openLayers = () => {
+  const tab = document.querySelector<HTMLButtonElement>(
+    '.creative__tab[title="Layers"]'
+  );
+  if (tab?.getAttribute("aria-pressed") !== "true") {
+    act(() => tab?.click());
+  }
+};
 const kinds = () =>
   latest
     .filter((i) => i.id !== "f")
@@ -175,6 +184,7 @@ describe("frame editor shortcuts", () => {
 
   it("reorders layers by dragging them in the list", () => {
     render([frame, rect("a", 40, 1), rect("b", 200, 2), rect("c", 360, 3)]);
+    openLayers();
     // The list runs front first: c, b, a. Drag a above c.
     const list = rows();
     const a = list[2] as HTMLElement;
@@ -256,11 +266,13 @@ describe("frame editor shortcuts", () => {
         .querySelector(".creative__splitter--left")
         ?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     });
+    // The panel beside the strip of icons is the width that resets (less
+    // the rail's own hairline edge).
     expect(
       document
-        .querySelector<HTMLElement>(".creative__rail")
+        .querySelector<HTMLElement>(".creative__tab-panel")
         ?.getBoundingClientRect().width
-    ).toBeCloseTo(240, 0);
+    ).toBeCloseTo(239, 0);
   });
 
   it("reopens a placed Studio picture with its settings and updates it in place", async () => {

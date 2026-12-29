@@ -152,11 +152,12 @@ export function CreativeEditor({
   const selection = useLayerSelection();
   // Each side at most a quarter of the window, so a laptop keeps the artboard.
   const widths = usePanelWidths(undefined, 0.25);
-  // One panel, on the left: the brand's sections fold into it.
+  // One side, on the left: a strip of icons, and the panel the picked one
+  // opens beside it (CreativeRail.tsx). Closed, the strip stays.
   const panelWidths = {
     ...widths,
     style: {
-      gridTemplateColumns: `${widths.panels.leftOpen ? `${widths.panels.left}px` : "0"} minmax(0, 1fr) 0`,
+      gridTemplateColumns: `${widths.panels.leftOpen ? `calc(var(--rail-strip) + ${widths.panels.left}px)` : "var(--rail-strip)"} minmax(0, 1fr) 0`,
     },
   };
   const selectedId = selection.primary;
@@ -453,6 +454,7 @@ export function CreativeEditor({
         onChange={onChange}
         onEditComponent={screen.open}
         onSelect={setSelectedId}
+        panels={panelWidths}
         selection={selection}
         setBackground={setBackground}
         setShowBrand={setShowBrand}
