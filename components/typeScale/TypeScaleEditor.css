@@ -3,9 +3,11 @@
   gap: calc(var(--spacing) * 3);
   font-size: var(--text-xs);
 
+  /* The small control height, the one the row's Select triggers use: a
+     multiple of --spacing drifts from them whenever the spacing unit moves. */
   & select,
   & input {
-    height: calc(var(--spacing) * 7);
+    height: var(--control-sm);
     padding-inline: calc(var(--spacing) * 1.25);
     font: inherit;
     color: inherit;

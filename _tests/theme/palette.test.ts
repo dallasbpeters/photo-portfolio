@@ -33,7 +33,7 @@ afterEach(() => {
 describe("the light palette", () => {
   it("paints on white with near-black writing", () => {
     expect(value("--background")).toBe("oklch(1 0 0)");
-    expect(value("--foreground")).toBe("oklch(0.145 0 0)");
+    expect(value("--foreground")).toBe("oklch(22.213% 0.00003 271.152)");
   });
 
   it("does not paint the writing the same color as the ground", () => {

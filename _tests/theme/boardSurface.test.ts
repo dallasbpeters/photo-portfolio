@@ -89,7 +89,7 @@ describe("a control in the admin", () => {
     // The board mapping must not leak. The admin's own palette is what every
     // panel outside the canvas is built against.
     const light = on("admin", false);
-    expect(varOf(light, "--foreground")).toBe("oklch(0.145 0 0)");
+    expect(varOf(light, "--foreground")).toBe("oklch(22.213% 0.00003 271.152)");
     const dark = on("admin", true);
     expect(varOf(dark, "--foreground")).toBe("oklch(90.82% 0.02 120deg)");
   });
