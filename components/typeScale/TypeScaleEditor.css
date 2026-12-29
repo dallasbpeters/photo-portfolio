@@ -5,7 +5,7 @@
 
   & select,
   & input {
-    height: calc(var(--spacing) * 7);
+    height: var(--control-sm);
     padding-inline: calc(var(--spacing) * 1.25);
     font: inherit;
     color: inherit;
@@ -37,7 +37,7 @@
   display: inline-flex;
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
-  height: calc(var(--spacing) * 7);
+  height: var(--control-sm);
   padding-inline: calc(var(--spacing) * 2.5);
   font-weight: 500;
   border: 1px solid color-mix(in oklch, currentColor 18%, transparent);
@@ -69,7 +69,7 @@
   display: grid;
   grid-template-columns:
     minmax(4.5rem, 1fr) 5.75rem 3.75rem 4.25rem 3.75rem 4.5rem 5.25rem
-    calc(var(--spacing) * 7);
+    var(--control-sm);
   gap: calc(var(--spacing) * 1.25);
   align-items: center;
 
@@ -97,8 +97,8 @@
 .type-scale__icon {
   display: grid;
   place-items: center;
-  width: calc(var(--spacing) * 7);
-  height: calc(var(--spacing) * 7);
+  width: var(--control-sm);
+  height: var(--control-sm);
   border-radius: var(--radius-control);
   opacity: 0.6;
 
