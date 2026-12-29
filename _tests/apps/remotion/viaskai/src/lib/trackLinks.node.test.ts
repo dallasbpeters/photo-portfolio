@@ -38,6 +38,11 @@ it("opens a finished video too", () => {
 });
 
 it("refuses anything outside the tracks and videos", () => {
-  const other = trackLink("https://studio.example", "snapshot-cache/a.json", SECRET, NOW);
+  const other = trackLink(
+    "https://studio.example",
+    "snapshot-cache/a.json",
+    SECRET,
+    NOW
+  );
   expect(trackFromLink(other, SECRET, NOW)).toBeNull();
 });

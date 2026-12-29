@@ -1,0 +1,94 @@
+info:
+  name: One page, with body.
+  type: http
+  seq: 1
+  tags:
+    - pages
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/pages/:slug"
+  params:
+    - name: slug
+      value: ""
+      type: path
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/pages/:slug"
+      method: GET
+      params:
+        - name: slug
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "content": "",
+            "createdAt": "",
+            "icon": "",
+            "id": "",
+            "order": 0,
+            "slug": "",
+            "status": "draft",
+            "title": "",
+            "updatedAt": ""
+          }
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/pages/:slug"
+      method: GET
+      params:
+        - name: slug
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/pages/:slug"
+      method: GET
+      params:
+        - name: slug
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }

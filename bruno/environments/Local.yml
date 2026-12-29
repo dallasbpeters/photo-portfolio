@@ -1,0 +1,5 @@
+variables:
+  - name: baseUrl
+    value: http://localhost:3006
+  - secret: true
+    name: token

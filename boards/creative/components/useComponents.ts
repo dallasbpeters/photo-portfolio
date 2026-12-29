@@ -5,12 +5,12 @@ import { useConfirm } from "../../../components/admin/ConfirmProvider";
 import type { ComponentMotion } from "../../../config/componentMotion";
 import type { BoardItem } from "../../../types";
 import { useActiveBrand } from "../../brand/ActiveBrand";
+import { detachInstance } from "../../components/detachInstance";
 import { fieldValue } from "../../components/fields";
 import { syncKitLogos } from "../../components/logoSync";
 import {
   type BrandComponent,
   type ComponentProp,
-  detachInstance,
   draftFrom,
   instanceOf,
   newInstance,
@@ -19,8 +19,8 @@ import {
   placeIn,
   resolvedLayers,
   sets,
-  stackChildrenAs,
 } from "../../components/model";
+import { stackChildrenAs } from "../../components/stackChildren";
 import { startingProps } from "../../components/startingProps";
 import { rememberComponents, useComponentDefs } from "../../components/store";
 import { newItemId } from "../../io/newItemId";

@@ -1,4 +1,4 @@
-import type { PrintFile, PrintProduct } from "./printers";
+import type { PrintFile, PrintProduct } from "./printers.ts";
 
 /**
  * The print range every brand gets without setup: a small startup's

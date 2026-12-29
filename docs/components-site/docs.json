@@ -44,23 +44,15 @@
     "pages": [
       {
         "group": "Overview",
-        "pages": [
-          "components/index"
-        ]
+        "pages": ["components/index"]
       },
       {
         "group": "Brands",
-        "pages": [
-          "components/pretext",
-          "components/viaskai"
-        ]
+        "pages": ["components/pretext", "components/viaskai"]
       },
       {
         "group": "Logos",
-        "pages": [
-          "components/pretext-logo",
-          "components/viaskai-logo"
-        ]
+        "pages": ["components/pretext-logo", "components/viaskai-logo"]
       },
       {
         "group": "Code components",
@@ -71,9 +63,7 @@
       },
       {
         "group": "Videos",
-        "pages": [
-          "audience-videos"
-        ]
+        "pages": ["audience-videos"]
       },
       {
         "group": "Framer components",

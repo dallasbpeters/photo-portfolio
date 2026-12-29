@@ -24,14 +24,17 @@ import path from "node:path";
 import { stringify } from "yaml";
 import { z } from "zod";
 import { BOARD_SCHEMAS } from "../schemas/boards";
+import { COLLECTION_SCHEMAS } from "../schemas/collections";
 import { ErrorResponse, NAMED_SCHEMAS } from "../schemas/domain";
 import { INTEGRATION_SCHEMAS } from "../schemas/integrations";
 import { OPERATIONS, type Operation } from "../schemas/routes";
+import { COLLECTION_OPERATIONS } from "../schemas/routes.collections";
 import { INTEGRATION_OPERATIONS } from "../schemas/routes.integrations";
 
 const ALL_OPERATIONS: Record<string, Operation> = {
   ...OPERATIONS,
   ...INTEGRATION_OPERATIONS,
+  ...COLLECTION_OPERATIONS,
 };
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -123,6 +126,7 @@ const ALL_NAMED = {
   ...NAMED_SCHEMAS,
   ...BOARD_SCHEMAS,
   ...INTEGRATION_SCHEMAS,
+  ...COLLECTION_SCHEMAS,
 } as Record<string, z.ZodType>;
 
 const byName = new Map<z.ZodType, string>(
@@ -167,7 +171,13 @@ const plain = (schema: z.ZodType): Record<string, unknown> => {
 };
 
 for (const [name, schema] of Object.entries(ALL_NAMED)) {
-  components[name] = plain(schema as z.ZodType);
+  const json = plain(schema as z.ZodType);
+  // A schema with a meta id comes back as a pointer to its own definition,
+  // which `plain` has already put in place. Storing the pointer over it made
+  // every named shape a reference to itself, and the document unreadable.
+  if (json.$ref !== `#/components/schemas/${name}`) {
+    components[name] = json;
+  }
 }
 
 const toSchema = (schema: z.ZodType): unknown => {
@@ -197,20 +207,55 @@ const jsonBody = (schema: z.ZodType) => ({
 
 const tagOf = (p: string): string => p.split("/")[2] ?? "misc";
 
+/** One query parameter per key of the operation's query object. */
+const queryParams = (query: Operation["query"]) =>
+  Object.entries(query?.shape ?? {}).map(([name, field]) => {
+    const { description, ...schema } = plain(field as z.ZodType);
+    return {
+      description,
+      in: "query",
+      name,
+      required: !(field as z.ZodType).safeParse(undefined).success,
+      schema,
+    };
+  });
+
+/** Who may call it: no one in particular, a bearer token, or either key. */
+const securityOf = (spec: Operation | undefined) => {
+  if (!spec?.auth) {
+    return [];
+  }
+  return spec.imagesKey
+    ? [{ bearerAuth: [] }, { imagesKeyHeader: [] }, { imagesKeyQuery: [] }]
+    : [{ bearerAuth: [] }];
+};
+
+const success = (spec: Operation | undefined) => {
+  if (spec?.status === 204) {
+    return { "204": { description: "Done. No body." } };
+  }
+  return {
+    [String(spec?.status ?? 200)]: spec?.response
+      ? { description: "Success", ...jsonBody(spec.response) }
+      : { description: "Success" },
+  };
+};
+
 const operation = (method: Method, p: string, spec: Operation | undefined) => {
-  const params = [...p.matchAll(/\{([^}]+)\}/g)].map((m) => ({
-    in: "path",
-    name: m[1],
-    required: true,
-    schema: { type: "string" },
-  }));
+  const params = [
+    ...[...p.matchAll(/\{([^}]+)\}/g)].map((m) => ({
+      in: "path",
+      name: m[1],
+      required: true,
+      schema: { type: "string" },
+    })),
+    ...queryParams(spec?.query),
+  ];
 
   const responses: Record<string, unknown> = {
     "4XX": { description: "Request rejected", ...jsonBody(ErrorResponse) },
     "5XX": { description: "Server error", ...jsonBody(ErrorResponse) },
-    "200": spec?.response
-      ? { description: "Success", ...jsonBody(spec.response) }
-      : { description: "Success" },
+    ...success(spec),
   };
   if (spec?.auth) {
     responses["401"] = {
@@ -233,7 +278,7 @@ const operation = (method: Method, p: string, spec: Operation | undefined) => {
     responses,
     // An empty array is not the same as omitting this: it states the
     // endpoint is deliberately public, which is what most of these are.
-    security: spec?.auth ? [{ bearerAuth: [] }] : [],
+    security: securityOf(spec),
     summary: spec?.summary ?? `${method.toUpperCase()} ${p}`,
     tags: [tagOf(p)],
     "x-undocumented": spec ? undefined : true,
@@ -270,7 +315,27 @@ const document = {
   components: {
     schemas: components,
     securitySchemes: {
-      bearerAuth: { bearerFormat: "JWT", scheme: "bearer", type: "http" },
+      bearerAuth: {
+        bearerFormat: "JWT",
+        description:
+          "The token from POST /api/auth/login (or Google sign-in), valid 7 days. Most endpoints need an admin account; a client (member) token opens only their own portal and shared boards.",
+        scheme: "bearer",
+        type: "http",
+      },
+      imagesKeyHeader: {
+        description:
+          "The images API key (IMAGES_API_KEY), for other sites and apps reading GET /api/collections?images=…",
+        in: "header",
+        name: "x-images-key",
+        type: "apiKey",
+      },
+      imagesKeyQuery: {
+        description:
+          "The same images key as a query parameter, for a tool that cannot send headers.",
+        in: "query",
+        name: "key",
+        type: "apiKey",
+      },
     },
   },
   info: {

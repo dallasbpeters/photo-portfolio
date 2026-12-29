@@ -1,0 +1,208 @@
+info:
+  name: Update a photograph.
+  type: http
+  seq: 1
+  tags:
+    - photos
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/photos/:id"
+  params:
+    - name: id
+      value: ""
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "categoryId": "",
+        "chromeUrl": "",
+        "exif": {
+          "aperture": 0,
+          "exposureTime": 0,
+          "focalLength": 0,
+          "iso": 0,
+          "lens": "",
+          "make": "",
+          "model": "",
+          "takenAt": ""
+        },
+        "isFeatured": false,
+        "isPublished": false,
+        "order": 0,
+        "showChrome": false,
+        "title": "",
+        "url": ""
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/photos/:id"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "categoryId": "",
+            "chromeUrl": "",
+            "exif": "",
+            "isFeatured": false,
+            "isPublished": false,
+            "order": 0,
+            "showChrome": false,
+            "title": "",
+            "url": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "alt": "",
+            "category": "",
+            "categoryId": "",
+            "categoryLabel": "",
+            "chromeUrl": "",
+            "createdAt": "",
+            "exif": "",
+            "height": "",
+            "id": "",
+            "isFeatured": false,
+            "isPublished": false,
+            "lqip": "",
+            "order": 0,
+            "originalUrl": "",
+            "showChrome": false,
+            "title": "",
+            "url": "",
+            "width": ""
+          }
+  - name: 401 Response
+    description: Missing or invalid token
+    request:
+      url: "{{baseUrl}}/api/photos/:id"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "categoryId": "",
+            "chromeUrl": "",
+            "exif": "",
+            "isFeatured": false,
+            "isPublished": false,
+            "order": 0,
+            "showChrome": false,
+            "title": "",
+            "url": ""
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/photos/:id"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "categoryId": "",
+            "chromeUrl": "",
+            "exif": "",
+            "isFeatured": false,
+            "isPublished": false,
+            "order": 0,
+            "showChrome": false,
+            "title": "",
+            "url": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/photos/:id"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "categoryId": "",
+            "chromeUrl": "",
+            "exif": "",
+            "isFeatured": false,
+            "isPublished": false,
+            "order": 0,
+            "showChrome": false,
+            "title": "",
+            "url": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+
+docs: "Absent keys are left alone. `exif` and `chromeUrl` are the exception: sending them empty clears the stored value, which is the only way to remove one."
