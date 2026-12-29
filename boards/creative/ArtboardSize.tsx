@@ -1,6 +1,5 @@
 import type { BoardItem } from "../../types";
 import { DocumentSize } from "./DocumentSize";
-import { SaveToStudio } from "./SaveToStudio";
 
 /**
  * The size in the editor title. In a component's own screen it is the
@@ -24,12 +23,7 @@ export function ArtboardSize({
   onChange: (next: BoardItem[]) => void;
 }) {
   if (!componentScreen) {
-    return (
-      <>
-        <DocumentSize frame={frame} items={items} onChange={onChange} />
-        <SaveToStudio frame={frame} items={items} onChange={onChange} />
-      </>
-    );
+    return <DocumentSize frame={frame} items={items} onChange={onChange} />;
   }
   // Setting a size makes this canvas the component's own size (saved with
   // it on Done: useComponents.saveOpened).
