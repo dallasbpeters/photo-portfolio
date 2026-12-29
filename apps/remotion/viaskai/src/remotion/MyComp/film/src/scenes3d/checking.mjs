@@ -276,8 +276,8 @@ export const fulltext = (at, id = "fu", ink = "#faf9f5", win) =>
       b = grow(at, 0.3, 1),
       q = [mix(900, 204, a), mix(-330, -82, a)],
       p = [mix(-900, -196, b), mix(420, 92, b)];
-    sh(q[0] + 20, q[1] + 282, 1.9, 0.18, a);
-    sh(p[0] + 20, p[1] + 282, 1.9, 0.18, b);
+    if (a > 0.6) sh(q[0] + 20, q[1] + 282, 1.9, 0.18, a * 2.5 - 1.5);
+    if (b > 0.6) sh(p[0] + 20, p[1] + 282, 1.9, 0.18, b * 2.5 - 1.5);
     xy(article("violet", "#0d0c12", "#5a4bb0", grow(at, 1, 1)), q[0], q[1], z);
     xy(
       article(
