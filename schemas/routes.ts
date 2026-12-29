@@ -1,4 +1,4 @@
-import type { ZodType } from "zod";
+import type { ZodObject, ZodType } from "zod";
 import {
   AuthenticatedUser,
   Category,
@@ -33,8 +33,17 @@ export interface Operation {
   /** Request body schema. */
   body?: ZodType;
   description?: string;
+  /**
+   * Also open with the images API key (`x-images-key`, or `?key=`), as an
+   * alternative to the bearer token. See api/_lib/imagesApi.ts.
+   */
+  imagesKey?: boolean;
+  /** Query string parameters: an object schema, one parameter per key. */
+  query?: ZodObject;
   /** 2xx response schema. */
   response?: ZodType;
+  /** The success status, when it is not 200 (201 created, 204 no body). */
+  status?: 201 | 204;
   summary: string;
 }
 
