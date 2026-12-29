@@ -3,8 +3,8 @@ import {
   LOGO_AT,
   MAIN_FILM_TOTAL,
   musicLevel,
-  said,
   SCENES,
+  said,
 } from "../../../../../../apps/remotion/viaskai/src/remotion/MyComp/film/src/mainFilmTiming";
 
 const SCRIPT =

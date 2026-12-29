@@ -5,9 +5,9 @@ import { CompositionProps } from "../../../../../apps/remotion/viaskai/types/con
 import { DEFAULT_STUDIO_TEXT } from "../../../../../apps/remotion/viaskai/types/copy";
 import {
   DEFAULT_AUDIO,
-  type Track,
   TRACK_NAMES,
   TRACKS,
+  type Track,
 } from "../../../../../apps/remotion/viaskai/types/tracks";
 
 const PUBLIC = path.resolve("apps/remotion/viaskai/public");
