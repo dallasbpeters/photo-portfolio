@@ -1,0 +1,5 @@
+variables:
+  - name: baseUrl
+    value: https://app.dallaspeters.com
+  - secret: true
+    name: token

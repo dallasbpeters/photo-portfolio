@@ -5,7 +5,7 @@ import {
   type PinResult,
   type PinterestBoard,
   pinterestApi,
-} from "../../services/portfolioService";
+} from "../../services/pinterestApi";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 

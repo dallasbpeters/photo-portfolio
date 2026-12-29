@@ -132,7 +132,6 @@ export function PrintOrderPanel({
           ))}
           <Input
             aria-label="Other number of copies"
-            className="print-order__count"
             id="print-copies"
             max={10_000}
             min={1}

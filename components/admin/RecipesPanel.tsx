@@ -1,6 +1,8 @@
+import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import RepeatIcon from "@hugeicons-pro/core-stroke-standard/RepeatIcon";
 import UserMultipleIcon from "@hugeicons-pro/core-stroke-standard/UserMultipleIcon";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { type Recipe, recipesApi } from "../../services/recipes";
 import {
   AdminEmpty,
@@ -10,6 +12,7 @@ import {
   AdminListRow,
   AdminRowAction,
 } from "./AdminList";
+import { useConfirm } from "./ConfirmProvider";
 import { RecipeSetupForm } from "./RecipeSetupForm";
 
 /**
@@ -21,6 +24,7 @@ export function RecipesPanel() {
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const { confirm } = useConfirm();
 
   useEffect(() => {
     recipesApi
@@ -34,6 +38,30 @@ export function RecipesPanel() {
 
   const toggle = (id: string) =>
     setOpenId((current) => (current === id ? null : id));
+
+  // Boards built from it keep their nodes and results: recipe_uses lets go of
+  // the recipe rather than going with it. Clients lose it from their page.
+  const remove = async (recipe: Recipe) => {
+    const ok = await confirm({
+      confirmLabel: "Delete",
+      description: `"${recipe.name}" will be removed from the library, and clients it was shared with will no longer see it. Boards that use it keep their nodes. This cannot be undone.`,
+      destructive: true,
+      title: "Delete recipe?",
+    });
+    if (!ok) {
+      return;
+    }
+    try {
+      await recipesApi.remove(recipe.id);
+      setRecipes((prev) => prev?.filter((r) => r.id !== recipe.id) ?? prev);
+      setOpenId((current) => (current === recipe.id ? null : current));
+      toast.success("Recipe deleted");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not delete that recipe"
+      );
+    }
+  };
 
   return (
     <AdminListPage icon={RepeatIcon} title="Recipes">
@@ -50,12 +78,20 @@ export function RecipesPanel() {
           {recipes.map((recipe) => (
             <AdminListRow
               actions={
-                <AdminRowAction
-                  icon={UserMultipleIcon}
-                  label={`Clients of ${recipe.name}`}
-                  onClick={() => toggle(recipe.id)}
-                  pressed={openId === recipe.id}
-                />
+                <>
+                  <AdminRowAction
+                    icon={UserMultipleIcon}
+                    label={`Clients of ${recipe.name}`}
+                    onClick={() => toggle(recipe.id)}
+                    pressed={openId === recipe.id}
+                  />
+                  <AdminRowAction
+                    danger
+                    icon={Delete02Icon}
+                    label={`Delete ${recipe.name}`}
+                    onClick={() => void remove(recipe)}
+                  />
+                </>
               }
               below={
                 openId === recipe.id ? (

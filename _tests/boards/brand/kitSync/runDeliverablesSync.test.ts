@@ -329,7 +329,7 @@ it("prints a card again when it was printed before the printer was fixed", async
 
 it("gives a second frame of the same name its own file", async () => {
   const { uniqueName } = await import(
-    "../../../../boards/brand/kitSync/runDeliverablesSync"
+    "../../../../boards/brand/kitSync/deliverableRecord"
   );
   const record = {
     exports: { "Card-Front.pdf": { design: "d", sha: "s", source: "b:one" } },
@@ -385,7 +385,7 @@ it("writes its own file again when the drive changed its bytes, and never import
 
 it("never writes over a PDF the client dropped in the folder", async () => {
   const { uniqueName } = await import(
-    "../../../../boards/brand/kitSync/runDeliverablesSync"
+    "../../../../boards/brand/kitSync/deliverableRecord"
   );
   const record = {
     exports: {},

@@ -1,4 +1,4 @@
-import type { PrintFile, PrintProduct } from "./printers";
+import type { PrintFile, PrintProduct } from "./printers.ts";
 
 /**
  * What a print product's mockup is made of, for the server that draws it

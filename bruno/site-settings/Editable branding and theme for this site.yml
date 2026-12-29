@@ -1,0 +1,87 @@
+info:
+  name: Editable branding and theme for this site.
+  type: http
+  seq: 1
+  tags:
+    - site-settings
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/site-settings"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/site-settings"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "heroTitle": "",
+            "instagramHandle": "",
+            "instagramUrl": "",
+            "name": "",
+            "ownerName": "",
+            "shortName": "",
+            "showShader": false,
+            "siteKey": "",
+            "tagline": "",
+            "theme": {
+              "accent": "",
+              "background": "",
+              "foreground": "",
+              "sansFont": "",
+              "serifFont": ""
+            }
+          }
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/site-settings"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/site-settings"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+
+docs: Falls back to the values compiled into config/sites.ts if the table is unreachable, so this never fails.
