@@ -1,0 +1,16 @@
+{
+  "id": "print-letterhead",
+  "label": "Letterhead",
+  "width": 2250,
+  "height": 1500,
+  "back": false,
+  "coverAspect": 0.7069555302166477,
+  "crop": {
+    "x": 289,
+    "y": 198,
+    "width": 1696,
+    "height": 1130
+  },
+  "spine": false,
+  "source": "print-letterhead.psd"
+}

@@ -1,4 +1,3 @@
-import { fontRefStack, parseFontRef } from "./fontRef.ts";
 import type { TypeStyle } from "./typeScale.ts";
 
 /**
@@ -31,32 +30,20 @@ export interface SiteTypography {
   styles: TypeStyle[];
 }
 
-const stackOf = (face: SiteFace | null): string | null => {
-  if (!face) {
-    return null;
-  }
-  const ref = parseFontRef(face.ref);
-  return ref
-    ? fontRefStack(ref)
-    : `"${face.family}", ui-sans-serif, system-ui, sans-serif`;
-};
-
-/** The CSS variables a site's typography sets on the page's root. */
+/**
+ * The CSS variables a site's typography sets on the page's root: the kit's
+ * type scale. Not its faces: the fonts picked in site settings are the
+ * site's and the app's (theme/themeFonts.ts). The kit's faces won before,
+ * so a font changed in settings showed nowhere.
+ */
 export const typographyVars = (
   typography: SiteTypography
 ): Record<string, string> => {
   const vars: Record<string, string> = {};
-  const head = stackOf(typography.headline);
-  const body = stackOf(typography.body);
-  if (head) {
-    vars["--font-display"] = head;
-  }
-  if (body) {
-    vars["--font-sans"] = body;
-  }
   for (const s of typography.styles) {
     const key = `--type-${s.name}`;
-    vars[`${key}-size`] = `${s.size / 16}rem`;
+    // On the text scale too, so Text size in settings scales the kit's.
+    vars[`${key}-size`] = `calc(var(--text-root) * ${s.size / 16})`;
     vars[`${key}-weight`] = String(s.weight);
     vars[`${key}-leading`] = String(s.lineHeight);
     vars[`${key}-tracking`] = `${s.tracking}em`;

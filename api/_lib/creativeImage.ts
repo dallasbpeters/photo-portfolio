@@ -83,8 +83,8 @@ export const imageSizeFor = (width: number, height: number): string => {
 
 const SYSTEM = `You write one prompt for an image model, for a picture that goes into a brand's ad or design.
 Reply with the prompt only: one paragraph, no preamble, no quotes, under 120 words.
-- Follow the request for what the picture shows. Never add products, people, places, claims or numbers it doesn't ask for.
-- Match the on-brand pictures first: their medium and technique (painted, printed, drawn, photographed), brushwork or texture, light, color, composition and mood. Name the medium plainly at the start of the prompt.
+- The request decides what the picture shows: its subject, setting and any colors or weather it names. Never swap it for the subject of the on-brand pictures, and never add products, people, places, claims or numbers it doesn't ask for.
+- Take only the style from the on-brand pictures: their medium and technique (painted, printed, drawn, photographed), brushwork or texture, light and mood. Name the medium plainly at the start of the prompt.
 - Where the written notes and the on-brand pictures disagree about medium or style, follow the pictures. Notes about past tools, files or experiments are history, not direction.
 - Steer clear of what the off-brand pictures show.
 - Describe colors in words, never as hex codes.
@@ -136,8 +136,10 @@ const writePrompt = async (
   doc: BrandKitDoc,
   req: ImageRequest
 ): Promise<string> => {
-  const on = spread(doc.onBrand, SHOWN);
-  const off = doc.offBrand.slice(0, OFF_SHOWN);
+  // With matching off, the photos stay out of it entirely: shown to Claude
+  // they still set the subject (every picture came back as the kit's photo).
+  const on = req.matchPhotos ? spread(doc.onBrand, SHOWN) : [];
+  const off = req.matchPhotos ? doc.offBrand.slice(0, OFF_SHOWN) : [];
   try {
     const reply = await describeWithClaude(
       [...on, ...off],
@@ -167,14 +169,25 @@ const writePrompt = async (
  * kit often holds the same picture twice (a full and a web copy) side by side,
  * and the first three were then two covers and a duplicate.
  */
-export const spread = (list: readonly string[], count: number): string[] => {
-  if (list.length <= count) {
-    return [...list];
+export const spread = (
+  list: readonly string[],
+  count: number,
+  /** Where to start in the list; each run starts somewhere new. */
+  start = 0
+): string[] => {
+  const turned = list.length
+    ? [
+        ...list.slice(start % list.length),
+        ...list.slice(0, start % list.length),
+      ]
+    : [];
+  if (turned.length <= count) {
+    return turned;
   }
-  const step = list.length / count;
+  const step = turned.length / count;
   return Array.from(
     { length: count },
-    (_, i) => list[Math.floor(i * step)] ?? ""
+    (_, i) => turned[Math.floor(i * step)] ?? ""
   ).filter(Boolean);
 };
 
@@ -198,7 +211,12 @@ export const photoPartner = (
 export const imagePlan = (
   doc: BrandKitDoc,
   req: ImageRequest,
-  models: readonly FalModelDef[]
+  models: readonly FalModelDef[],
+  /**
+   * Which brand photo leads. Random by default: the same photos in the same
+   * order made an edit model return near copies of the first one each run.
+   */
+  start = Math.floor(Math.random() * Math.max(doc.onBrand.length, 1))
 ): { blend: string[]; model: string | null; source: string | null } => {
   const chosen =
     req.model && req.model !== "auto" && isFalModel(models, req.model)
@@ -216,7 +234,7 @@ export const imagePlan = (
   }
   const refs =
     req.matchPhotos && input !== "prompt"
-      ? spread(doc.onBrand, REFERENCES)
+      ? spread(doc.onBrand, REFERENCES, start)
       : [];
   if (input === "prompt-and-image" && refs.length === 0) {
     throw new Error(

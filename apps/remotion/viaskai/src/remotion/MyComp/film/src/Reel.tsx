@@ -1,7 +1,7 @@
+import { Audio } from "@remotion/media";
 import React from "react";
 import {
   AbsoluteFill,
-  Audio,
   Easing,
   interpolate,
   Sequence,
@@ -11,6 +11,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import type { StudioText } from "../../../../../types/copy";
+import type { AudioChoice } from "../../../../../types/tracks";
 import {
   StudioCompositionProvider,
   useStudioText,
@@ -18,6 +19,7 @@ import {
 import { Logo } from "./Logo";
 import { CLOUDS } from "./logoData";
 import { BEAT, b, C, F } from "./theme";
+import { Soundtrack } from "./Soundtrack";
 
 export const TOTAL = b(72);
 
@@ -944,7 +946,7 @@ const SCENES: [number, number, React.FC][] = [
   [56, 72, End],
 ];
 
-const ReelContent: React.FC = () => (
+const ReelContent: React.FC<{ audio?: AudioChoice }> = ({ audio }) => (
   <AbsoluteFill style={{ background: C.cream }}>
     {SCENES.map(([a, z, S]) => (
       <Sequence durationInFrames={b(z - a)} from={b(a)} key={a}>
@@ -952,18 +954,22 @@ const ReelContent: React.FC = () => (
       </Sequence>
     ))}
     <Grain />
-    <Audio src={staticFile("track.wav")} />
+    <Soundtrack audio={audio}>
+      <Audio src={staticFile("track.wav")} />
+    </Soundtrack>
   </AbsoluteFill>
 );
 
 export const Reel: React.FC<{
+  audio?: AudioChoice;
   logo?: { id: string; svg: string };
   text: StudioText;
 }> = ({
+  audio,
   logo,
   text,
 }) => (
   <StudioCompositionProvider logoSvg={logo?.svg} text={text}>
-    <ReelContent />
+    <ReelContent audio={audio} />
   </StudioCompositionProvider>
 );

@@ -12,11 +12,14 @@ import {
 import { useExtraLooks } from "../savedLooks";
 import { useEditorExport } from "../useEditorExport";
 import { useEditState } from "../useEditState";
+import { useMagicEraser } from "../useMagicEraser";
 import { usePhotoPipeline } from "../usePhotoPipeline";
 import { AdjustmentPanel } from "./AdjustmentPanel";
 import { CropPanel } from "./CropPanel";
 import { EditorCanvas } from "./EditorCanvas";
 import { EditorRail } from "./EditorRail";
+import { EraseOverlay } from "./EraseOverlay";
+import { ErasePanel } from "./ErasePanel";
 import { ExportPanel } from "./ExportPanel";
 import { LooksPanel } from "./LooksPanel";
 import { TOOLS, type ToolId } from "./tools";
@@ -58,9 +61,10 @@ export function PhotoEditorShell({
     reset,
   } = useEditState();
   const looks = useExtraLooks();
+  const eraser = useMagicEraser(imageUrl);
 
   const { canvasRef, isReady, loadError, dimensions, render } =
-    usePhotoPipeline(imageUrl, edit, showOriginal);
+    usePhotoPipeline(eraser.source, edit, showOriginal);
 
   const { settings, setSettings, estimatedSize, isSaving, save } =
     useEditorExport(
@@ -74,11 +78,13 @@ export function PhotoEditorShell({
       transform
     );
 
-  const dirty = !(isNeutral(edit) && isNeutralTransform(transform));
+  const dirty =
+    eraser.hasErased || !(isNeutral(edit) && isNeutralTransform(transform));
 
   const handleReset = () => {
     reset();
     setTransform(NO_TRANSFORM);
+    eraser.reset();
   };
 
   // Hold \ to compare, the way every darkroom tool does it.
@@ -124,7 +130,10 @@ export function PhotoEditorShell({
   // "original" the user is looking at.
   const isDisabled = showOriginal;
   const isAdjustmentTool =
-    tool !== "looks" && tool !== "export" && tool !== "crop";
+    tool !== "looks" &&
+    tool !== "export" &&
+    tool !== "crop" &&
+    tool !== "erase";
   const isCropActive = tool === "crop";
 
   return (
@@ -173,6 +182,20 @@ export function PhotoEditorShell({
             />
           ) : null}
 
+          {tool === "erase" ? (
+            <ErasePanel
+              brush={eraser.brush}
+              canUndo={eraser.canUndo}
+              hasMarks={eraser.strokes.length > 0}
+              isDisabled={isDisabled || !isReady}
+              isErasing={eraser.isErasing}
+              onBrush={eraser.setBrush}
+              onClear={eraser.clear}
+              onErase={() => void eraser.erase(dimensions)}
+              onUndo={eraser.undo}
+            />
+          ) : null}
+
           {isAdjustmentTool ? (
             <AdjustmentPanel
               edit={edit}
@@ -196,7 +219,7 @@ export function PhotoEditorShell({
           <div className="flex-1" />
           <button
             className="h-8 bg-white px-4 text-black text-sm uppercase transition-colors hover:bg-white/85 disabled:pointer-events-none disabled:bg-white/15 disabled:text-white/90"
-            disabled={!isReady || isSaving || !dirty}
+            disabled={!isReady || isSaving || !dirty || eraser.isErasing}
             onClick={() => void save()}
             type="button"
           >
@@ -214,6 +237,17 @@ export function PhotoEditorShell({
         loadError={loadError}
         onCompareChange={setShowOriginal}
         onTransformChange={setTransform}
+        overlay={
+          tool === "erase" ? (
+            <EraseOverlay
+              brush={eraser.brush}
+              canvasRef={canvasRef}
+              isDisabled={isDisabled || eraser.isErasing}
+              onStroke={eraser.addStroke}
+              strokes={eraser.strokes}
+            />
+          ) : null
+        }
         showOriginal={showOriginal}
         title={title}
         transform={transform}

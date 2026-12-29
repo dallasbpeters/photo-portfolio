@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { siteOrigin } from "../config/sites.js";
 import { getSite } from "./_lib/site.js";
 
 /**
@@ -18,7 +19,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     "Disallow: /proposal/",
     "Disallow: /review/",
     "",
-    `Sitemap: https://${site.domain}/sitemap.xml`,
+    `Sitemap: ${siteOrigin(site)}/sitemap.xml`,
     "",
   ].join("\n");
 

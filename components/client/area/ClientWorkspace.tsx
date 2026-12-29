@@ -11,7 +11,11 @@ import {
   ViewTransition,
 } from "react";
 import useSWR from "swr";
-import { brandLabel, type ClientHome } from "../../../config/clientBrand";
+import {
+  brandLabel,
+  type ClientHome,
+  slideDecksOf,
+} from "../../../config/clientBrand";
 import type { BrandKit } from "../../../services/brandKitService";
 import { clientBrandsApi } from "../../../services/clientBrandsApi";
 import { OptionSelect } from "../../ui/option-select";
@@ -70,8 +74,10 @@ const LABELS: Record<SectionId, string> = {
   overview: "Overview",
 };
 
-export const slidesOf = (brand: ClientBrand) =>
-  brand.decks.filter((deck) => deck.kind === "slides");
+/** The brand's presentations: one per canvas, all its slides. */
+export const slidesOf = (
+  brand: Pick<ClientBrand, "decks">
+): ClientBrand["decks"] => slideDecksOf(brand.decks);
 
 /** The kinds of finished work a brand has, in the order they are listed. */
 export const deliverablesOf = (
@@ -87,6 +93,11 @@ export const deliverablesOf = (
     id: "stationery",
     label: "Cards and letterheads",
     note: "Business cards, letterheads and envelopes, ready to print.",
+  },
+  {
+    id: "print",
+    label: "Print",
+    note: "Send print files to your own printer account.",
   },
   ...(hasMade(kit)
     ? [

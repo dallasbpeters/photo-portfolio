@@ -3,7 +3,7 @@ import { pageDesignOf } from "../../config/pageDesign";
 import { blocksOf, markerOf } from "../../config/richText";
 import type { BoardItem } from "../../types";
 import { layerKind } from "../creative/creativeModel";
-import { exportLayers } from "../creative/exportLayers";
+import { exportFrameFill, exportLayers } from "../creative/exportLayers";
 import { renderCreative } from "../creative/exportPng";
 import { layerOpacity } from "../creative/layerOpacity";
 import { layerShadow } from "../creative/layerShadow";
@@ -256,7 +256,13 @@ const addDrawn = async (
   place: Place
 ) => {
   const width = Math.max(1, Math.round((box.width / frame.width) * PIXELS));
-  const png = await renderCreative(box, items, width, () => null);
+  // Only these layers: the frame's own colour is the slide's background.
+  const png = await renderCreative(
+    { height: box.height, width: box.width, x: box.x, y: box.y },
+    items,
+    width,
+    () => null
+  );
   slide.addImage({
     data: await pictureData(png),
     h: box.height * place.k,
@@ -281,6 +287,11 @@ const addSlide = async (
       y: place.y,
     });
     return;
+  }
+  // The frame's own colour (config/frameFill.ts) as the slide's.
+  const fill = exportFrameFill(frame);
+  if (fill) {
+    slide.background = { color: fill.slice(1, 7) };
   }
   const { layers, release } = await frameShows(frame, items);
   try {

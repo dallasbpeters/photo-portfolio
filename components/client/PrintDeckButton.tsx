@@ -6,6 +6,7 @@ import { rememberComponents } from "../../boards/components/store";
 import { deckSlides } from "../../boards/present/deckSlides";
 import { saveBlob } from "../../boards/studio/render";
 import type { ClientDeck } from "../../config/clientBrand";
+import { isStationeryDeckKind } from "../../config/kitDeliverables";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import type { BoardItem } from "../../types";
 import { Button } from "../ui/button";
@@ -89,7 +90,7 @@ export function PrintDeckButton({
   words?: Record<string, string>;
 }) {
   const [printing, setPrinting] = useState(false);
-  if (deck.kind !== "card" && deck.kind !== "letterhead") {
+  if (!isStationeryDeckKind(deck.kind)) {
     return null;
   }
   const print = async () => {

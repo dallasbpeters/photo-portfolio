@@ -6,6 +6,7 @@ import { page } from "vitest/browser";
 import { saveSvgEdit } from "../../../boards/io/svgEditEvents";
 import { openSvgEditor } from "../../../boards/svgEditor/svgEditorEvents";
 import {
+  cardSidesOf,
   FrameDesignScreen,
   frameToOpen,
 } from "../../../components/client/FrameDesignScreen";
@@ -84,6 +85,18 @@ beforeAll(async () => {
   await page.viewport(1440, 900);
 });
 
+describe("cardSidesOf", () => {
+  it("switches between a front and the back paired with it", () => {
+    const back = { ...frame, id: "back", x: 2000 };
+    expect(
+      cardSidesOf([frame, other, back], "card", ["card", "back"]).map(
+        (f) => f.id
+      )
+    ).toEqual(["card", "back"]);
+    expect(cardSidesOf([frame, other, back], "card")).toEqual([]);
+  });
+});
+
 describe("frameToOpen", () => {
   it("opens the frame asked for, else the board's first frame", () => {
     expect(frameToOpen([frame, other], "other")).toBe("other");
@@ -95,6 +108,30 @@ describe("frameToOpen", () => {
     // Stored first but lower on the board, and empty: the tile shows `card`.
     const later: BoardItem = { ...frame, id: "later", y: 900 };
     expect(frameToOpen([later, frame, box], null)).toBe("card");
+  });
+
+  it("never stands in another kind of design for a deleted frame", () => {
+    // A letterhead whose frame was deleted, on a board of social posts.
+    const cover = {
+      ...frame,
+      height: 1005,
+      id: "facebook-cover",
+      width: 1920,
+    } as BoardItem;
+    const letter = {
+      ...frame,
+      height: 3300,
+      id: "letter",
+      width: 2550,
+      y: 2000,
+    } as BoardItem;
+    expect(frameToOpen([cover, letter], "deleted", "letterhead")).toBe(
+      "letter"
+    );
+    expect(frameToOpen([cover], "deleted", "letterhead")).toBeNull();
+    expect(frameToOpen([cover], "deleted", "card")).toBeNull();
+    const card = { ...cover, height: 651, id: "uk-card", width: 1004 };
+    expect(frameToOpen([cover, card], "deleted", "card")).toBe("uk-card");
   });
 });
 
@@ -141,7 +178,70 @@ describe("FrameDesignScreen", () => {
     expect(sent?.items?.map((i) => i.id).sort()).toEqual(["card", "other"]);
   });
 
-  it("opens the SVG editor on a drawing and saves the edit onto its layer", async () => {
+  it("switches a business card between its front and back", async () => {
+    const front: BoardItem = { ...frame, config: { cardSide: "front" } };
+    const back: BoardItem = {
+      ...frame,
+      config: { cardSide: "back" },
+      id: "back",
+      x: 1000,
+    };
+    const backBox: BoardItem = { ...box, id: "back-box", x: 1040 };
+    vi.spyOn(boardsApi, "get").mockResolvedValue({
+      ...board,
+      items: [front, box, back, backBox],
+    } as Board);
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() =>
+      root?.render(
+        <FrameDesignScreen
+          boardId="b1"
+          frameId="card"
+          kit={kit}
+          onClose={vi.fn()}
+        />
+      )
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-layer-id="box"]')).not.toBeNull()
+    );
+    const backButton = [
+      ...document.querySelectorAll('[aria-label="Card side"] button'),
+    ].find((b) => b.textContent === "Back") as HTMLButtonElement;
+    expect(backButton.getAttribute("aria-pressed")).toBe("false");
+    act(() => backButton.click());
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('[data-layer-id="back-box"]')
+      ).not.toBeNull()
+    );
+    expect(document.querySelector('[data-layer-id="box"]')).toBeNull();
+  });
+
+  it("shows no side switch on a design with one side", async () => {
+    vi.spyOn(boardsApi, "get").mockResolvedValue(board);
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    act(() =>
+      root?.render(
+        <FrameDesignScreen
+          boardId="b1"
+          frameId="card"
+          kit={kit}
+          onClose={vi.fn()}
+        />
+      )
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-layer-id="box"]')).not.toBeNull()
+    );
+    expect(document.querySelector('[aria-label="Card side"]')).toBeNull();
+  });
+
+  it("opens the SVG editor on a drawing and writes the edit back to the board", async () => {
     const mark: BoardItem = {
       ...base,
       height: 60,
@@ -163,6 +263,11 @@ describe("FrameDesignScreen", () => {
     vi.spyOn(portfolioService, "uploadImageFile").mockResolvedValue({
       url: "https://example.com/mark-edited.svg",
     } as never);
+    // The board save keeps a layer's source, so the new picture goes
+    // through the SVG write-back, as it does on the canvas.
+    const writeback = vi
+      .spyOn(boardsApi, "writebackSvgAt")
+      .mockResolvedValue({ imageUrl: "https://example.com/mark-edited.svg" });
     const host = document.createElement("div");
     document.body.append(host);
     root = createRoot(host);
@@ -186,9 +291,14 @@ describe("FrameDesignScreen", () => {
     await vi.waitFor(() =>
       expect(document.querySelector(".svg-editor")).not.toBeNull()
     );
-    // Its save lands on the layer and goes back to the board.
+    // Its save is written back to the board, then lands on the layer.
     await act(() =>
       saveSvgEdit("mark", "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    );
+    expect(writeback).toHaveBeenCalledWith(
+      board.id,
+      "mark",
+      "https://example.com/mark-edited.svg"
     );
     await vi.waitFor(() => expect(update).toHaveBeenCalled(), {
       timeout: 3000,

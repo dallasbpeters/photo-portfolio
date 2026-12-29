@@ -1,8 +1,8 @@
 import { ArrowDownWideNarrow, Plus, Trash2 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { BrandKitDoc } from "../../config/brandKit";
+import { PIN_KINDS } from "../../config/pinKinds";
 import {
-  PIN_KINDS,
   PIN_LABELS,
   type ReviewImage,
   type ReviewPin,

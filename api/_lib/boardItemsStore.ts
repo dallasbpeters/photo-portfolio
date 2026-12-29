@@ -97,7 +97,9 @@ export const replaceItemsQueries = (
   // One upsert covers both cases because the client owns identity. Having the
   // server mint ids meant the canvas had to adopt them from the response,
   // which overwrote whatever had been typed while the request was in flight.
-  // Geometry, body and settings update; a source never does; kind only
+  // Geometry, body and settings update; a source never does, except a
+  // linked brand logo (config.kitLogo), whose Light, Dark and Auto swap the
+  // picture for the kit's other version (config/logoSet.ts); kind only
   // text ⇄ drawing (vector outlines, their undo). An id from another board
   // updates nothing rather than being stolen into this one.
   //
@@ -130,6 +132,12 @@ export const replaceItemsQueries = (
         x = EXCLUDED.x, y = EXCLUDED.y, width = EXCLUDED.width,
         height = EXCLUDED.height, z_index = EXCLUDED.z_index, body = EXCLUDED.body,
         font_size = EXCLUDED.font_size, config = EXCLUDED.config,
+        image_url = CASE WHEN EXCLUDED.config ? 'kitLogo'
+          AND EXCLUDED.image_url IS NOT NULL
+          THEN EXCLUDED.image_url ELSE board_items.image_url END,
+        thumb_url = CASE WHEN EXCLUDED.config ? 'kitLogo'
+          AND EXCLUDED.image_url IS NOT NULL
+          THEN EXCLUDED.image_url ELSE board_items.thumb_url END,
         text_style = EXCLUDED.text_style, rotation = EXCLUDED.rotation
     WHERE board_items.board_id = ${boardId}
   `;

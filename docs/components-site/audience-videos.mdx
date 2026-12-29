@@ -1,0 +1,96 @@
+---
+title: "Audience videos"
+description: "The six Pretext videos, one for each audience, wide and tall."
+keywords:
+  - "video"
+  - "audience"
+  - "Pretext"
+  - "16x9"
+  - "9x16"
+---
+
+One video for each audience Pretext is for. Each comes wide (16:9) for a page and tall (9:16) for a phone or a story. They have music and no voice.
+
+They play from the viaskai Remotion app, so this page always shows the newest render.
+
+## Medical writing teams
+
+Spend your time on the story, not the copying.
+
+<AudienceVideo file="medical-writing" title="Medical writing teams" />
+
+## Communications agencies
+
+When the client asks where a claim came from, you have the answer.
+
+<AudienceVideo file="communications-agencies" title="Communications agencies" />
+
+## Academic researchers
+
+Get your study written up, even if you’ve never done it before.
+
+<AudienceVideo file="academic-researchers" title="Academic researchers" />
+
+## Biostatisticians and data leads
+
+Stop proofreading your own numbers in someone else’s draft.
+
+<AudienceVideo file="biostatisticians" title="Biostatisticians and data leads" />
+
+## Clinical trial sponsors
+
+Every manuscript tied to the data your team approved.
+
+<AudienceVideo file="clinical-sponsors" title="Clinical trial sponsors" />
+
+## Regulatory and publication teams
+
+The audit trail builds itself while your team writes.
+
+<AudienceVideo file="regulatory-teams" title="Regulatory and publication teams" />
+
+## Use them on a page
+
+Each address stays the same when a video is rendered again. Use it as the `src` of a `<video>`, or as the video address in a Framer component such as [Simple Video](/framer/simple-video).
+
+| Audience | Wide, 16:9 | Tall, 9:16 |
+| --- | --- | --- |
+| Medical writing teams | [medical-writing-16x9.mp4](https://viaskai-remotion.vercel.app/videos/medical-writing-16x9.mp4) | [medical-writing-9x16.mp4](https://viaskai-remotion.vercel.app/videos/medical-writing-9x16.mp4) |
+| Communications agencies | [communications-agencies-16x9.mp4](https://viaskai-remotion.vercel.app/videos/communications-agencies-16x9.mp4) | [communications-agencies-9x16.mp4](https://viaskai-remotion.vercel.app/videos/communications-agencies-9x16.mp4) |
+| Academic researchers | [academic-researchers-16x9.mp4](https://viaskai-remotion.vercel.app/videos/academic-researchers-16x9.mp4) | [academic-researchers-9x16.mp4](https://viaskai-remotion.vercel.app/videos/academic-researchers-9x16.mp4) |
+| Biostatisticians and data leads | [biostatisticians-16x9.mp4](https://viaskai-remotion.vercel.app/videos/biostatisticians-16x9.mp4) | [biostatisticians-9x16.mp4](https://viaskai-remotion.vercel.app/videos/biostatisticians-9x16.mp4) |
+| Clinical trial sponsors | [clinical-sponsors-16x9.mp4](https://viaskai-remotion.vercel.app/videos/clinical-sponsors-16x9.mp4) | [clinical-sponsors-9x16.mp4](https://viaskai-remotion.vercel.app/videos/clinical-sponsors-9x16.mp4) |
+| Regulatory and publication teams | [regulatory-teams-16x9.mp4](https://viaskai-remotion.vercel.app/videos/regulatory-teams-16x9.mp4) | [regulatory-teams-9x16.mp4](https://viaskai-remotion.vercel.app/videos/regulatory-teams-9x16.mp4) |
+
+export const AudienceVideo = ({ file, title }) => {
+  const [missing, setMissing] = useState([]);
+  const shapes = [
+    { name: "16x9", ratio: "16 / 9", share: 316, word: "wide" },
+    { name: "9x16", ratio: "9 / 16", share: 100, word: "tall" },
+  ].filter((shape) => !missing.includes(shape.name));
+  return (
+    <div className="not-prose" style={{ display: "flex", gap: 12, margin: "20px 0" }}>
+      {shapes.map((shape) => (
+        <video
+          key={shape.name}
+          aria-label={`${title}, ${shape.word}`}
+          controls
+          playsInline
+          preload="metadata"
+          src={`https://viaskai-remotion.vercel.app/videos/${file}-${shape.name}.mp4`}
+          onError={() => setMissing((now) => [...now, shape.name])}
+          style={{
+            aspectRatio: shape.ratio,
+            background: "rgba(127,127,127,.15)",
+            borderRadius: 10,
+            display: "block",
+            flex: shapes.length > 1 ? `${shape.share} 1 0` : "0 1 auto",
+            maxHeight: 560,
+            maxWidth: "100%",
+            minWidth: 0,
+          }}
+        />
+      ))}
+    </div>
+  );
+};

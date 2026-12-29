@@ -1,15 +1,42 @@
 import { Composition } from "remotion";
-import { CompositionProps } from "../../../../../types/constants";
+import {
+  CompositionProps,
+  defaultMyCompProps,
+  MainFilmProps,
+} from "../../../../../types/constants";
+import { DEFAULT_AUDIO } from "../../../../../types/tracks";
 import { APPROACH_TOTAL, Approach } from "./Approach";
+import { AUDIENCE_TOTAL, AUDIENCE_VIDEOS } from "./Audience";
 import { FILM_TOTAL, Film } from "./Film";
 import { LANDING_TOTAL, Landing } from "./Landing";
+import { MainFilm } from "./MainFilm";
+import { MAIN_FILM_TOTAL } from "./mainFilmTiming";
 import { Reel, TOTAL } from "./Reel";
+
+const SIZES = [
+  { height: 1080, name: "16x9", width: 1920 },
+  { height: 1920, name: "9x16", width: 1080 },
+];
 
 export const Root = () => (
   <>
+    {SIZES.map(({ height, name, width }) => (
+      <Composition
+        component={MainFilm}
+        defaultProps={{ audio: DEFAULT_AUDIO }}
+        durationInFrames={MAIN_FILM_TOTAL}
+        fps={30}
+        height={height}
+        id={`MainFilm${name}`}
+        key={name}
+        schema={MainFilmProps}
+        width={width}
+      />
+    ))}
     <Composition
       component={Film}
       defaultProps={{
+        audio: { file: "", sounds: [], track: "Video default", volume: 1 },
         logo: { id: "default", svg: "" },
         text: {
           approach: {
@@ -190,6 +217,7 @@ export const Root = () => (
     <Composition
       component={Film}
       defaultProps={{
+        audio: { file: "", sounds: [], track: "Video default", volume: 1 },
         logo: { id: "default", svg: "" },
         text: {
           approach: {
@@ -370,6 +398,7 @@ export const Root = () => (
     <Composition
       component={Landing}
       defaultProps={{
+        audio: { file: "", sounds: [], track: "Video default", volume: 1 },
         logo: { id: "default", svg: "" },
         text: {
           approach: {
@@ -550,6 +579,7 @@ export const Root = () => (
     <Composition
       component={Landing}
       defaultProps={{
+        audio: { file: "", sounds: [], track: "Video default", volume: 1 },
         logo: { id: "default", svg: "" },
         text: {
           approach: {
@@ -730,6 +760,7 @@ export const Root = () => (
     <Composition
       component={Approach}
       defaultProps={{
+        audio: { file: "", sounds: [], track: "Video default", volume: 1 },
         logo: { id: "default", svg: "" },
         text: {
           approach: {
@@ -910,6 +941,7 @@ export const Root = () => (
     <Composition
       component={Approach}
       defaultProps={{
+        audio: { file: "", sounds: [], track: "Video default", volume: 1 },
         logo: { id: "default", svg: "" },
         text: {
           approach: {
@@ -1090,6 +1122,7 @@ export const Root = () => (
     <Composition
       component={Reel}
       defaultProps={{
+        audio: { file: "", sounds: [], track: "Video default", volume: 1 },
         logo: { id: "default", svg: "" },
         text: {
           approach: {
@@ -1270,6 +1303,7 @@ export const Root = () => (
     <Composition
       component={Reel}
       defaultProps={{
+        audio: { file: "", sounds: [], track: "Video default", volume: 1 },
         logo: { id: "default", svg: "" },
         text: {
           approach: {
@@ -1447,5 +1481,21 @@ export const Root = () => (
       schema={CompositionProps}
       width={1080}
     />
+    {/* Their words are in types/audiences.ts, their tracks in types/tracks.ts. */}
+    {Object.entries(AUDIENCE_VIDEOS).flatMap(([audience, video]) =>
+      SIZES.map(({ height, name, width }) => (
+        <Composition
+          component={video}
+          defaultProps={defaultMyCompProps}
+          durationInFrames={AUDIENCE_TOTAL}
+          fps={30}
+          height={height}
+          id={`${audience}${name}`}
+          key={`${audience}${name}`}
+          schema={CompositionProps}
+          width={width}
+        />
+      ))
+    )}
   </>
 );

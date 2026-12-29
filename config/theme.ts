@@ -11,7 +11,7 @@ import type { FontId } from "./fontId.ts";
 // A cycle (fontRef reads FONT_CHOICES), safe because neither module uses the
 // other until a function is called.
 import { isFontRef } from "./fontRef.ts";
-import { PIN_KINDS, type PinKind } from "./review.ts";
+import { PIN_KINDS, type PinKind } from "./pinKinds.ts";
 import { STATIC_FONTS } from "./staticFonts.ts";
 
 export type { FontId } from "./fontId.ts";
@@ -349,7 +349,28 @@ export interface SiteTheme {
   pinColors: Record<PinKind, string>;
   sansFont: ThemeFont;
   serifFont: ThemeFont;
+  /**
+   * Every text size, as a percent of the sizes in index.css: 100 is those
+   * sizes, 110 makes each one a tenth bigger. Sets --text-root, which each
+   * --text-* step is a multiple of.
+   */
+  textScale: number;
 }
+
+/** The text scale's range, in percent, and where a site starts. */
+export const TEXT_SCALE = { default: 100, max: 150, min: 75 } as const;
+
+/** A usable text scale, or null. */
+export const textScaleOf = (value: unknown): number | null =>
+  typeof value === "number" &&
+  Number.isFinite(value) &&
+  value >= TEXT_SCALE.min &&
+  value <= TEXT_SCALE.max
+    ? Math.round(value)
+    : null;
+
+/** --text-root for a text scale: 1rem at 100. */
+export const textRootOf = (scale: number): string => `${scale / 100}rem`;
 
 /**
  * Note colors a site starts with: a different hue per kind, so an issue
@@ -375,6 +396,7 @@ export const DEFAULT_THEME: Record<string, SiteTheme> = {
     pinColors: DEFAULT_PIN_COLORS,
     sansFont: "inter",
     serifFont: "cormorant-garamond",
+    textScale: TEXT_SCALE.default,
   },
   cyan: {
     // Matches the text-cyan-200 the wordmark used before theming moved to the DB.
@@ -386,6 +408,7 @@ export const DEFAULT_THEME: Record<string, SiteTheme> = {
     pinColors: DEFAULT_PIN_COLORS,
     sansFont: "inter",
     serifFont: "cormorant-garamond",
+    textScale: TEXT_SCALE.default,
   },
 };
 
@@ -468,5 +491,7 @@ export const normalizeTheme = (
     pinColors: normalizePinColors(t.pinColors, fallback.pinColors),
     sansFont,
     serifFont: themeFontOf(t.serifFont) ?? fallback.serifFont,
+    textScale:
+      textScaleOf(t.textScale) ?? fallback.textScale ?? TEXT_SCALE.default,
   };
 };

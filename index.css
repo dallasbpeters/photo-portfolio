@@ -29,6 +29,9 @@
  */
 
 :root {
+  /* The text scale's base: every --text-* step is a multiple of it. Site
+     settings' Text size sets it on <html> (SiteSettingsProvider). */
+  --text-root: 1rem;
   --background: oklch(1 0 0);
   --foreground: oklch(22.213% 0.00003 271.152);
   --card: oklch(10.668% 0.00001 271.152);
@@ -404,21 +407,24 @@
    *   --text-2xl  page titles
    *
    * 3xl and up are display sizes for the public pages and the guide.
+   *
+   * Each is a multiple of --text-root (1rem, set in :root), so Site settings'
+   * Text size scales them all at once (SiteSettingsProvider).
    */
-  --text-2xs: 0.6875rem;
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.9375rem;
-  --text-lg: 1.0625rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 1.86rem;
-  --text-4xl: 2.046rem;
-  --text-5xl: 3.1rem;
-  --text-6xl: 3.4rem;
-  --text-7xl: 5.346rem;
-  --text-8xl: 6.458rem;
-  --text-9xl: 8.606rem;
+  --text-2xs: calc(var(--text-root) * 0.6875);
+  --text-xs: calc(var(--text-root) * 0.75);
+  --text-sm: calc(var(--text-root) * 0.8125);
+  --text-base: calc(var(--text-root) * 0.9375);
+  --text-lg: calc(var(--text-root) * 1.0625);
+  --text-xl: calc(var(--text-root) * 1.25);
+  --text-2xl: calc(var(--text-root) * 1.5);
+  --text-3xl: calc(var(--text-root) * 1.86);
+  --text-4xl: calc(var(--text-root) * 2.046);
+  --text-5xl: calc(var(--text-root) * 3.1);
+  --text-6xl: calc(var(--text-root) * 3.4);
+  --text-7xl: calc(var(--text-root) * 5.346);
+  --text-8xl: calc(var(--text-root) * 6.458);
+  --text-9xl: calc(var(--text-root) * 8.606);
 
   /*
    * Old names, kept so nothing breaks while call sites move to the scale

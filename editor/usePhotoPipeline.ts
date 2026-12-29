@@ -39,7 +39,6 @@ export const usePhotoPipeline = (
     }
 
     let cancelled = false;
-    let pipeline: PhotoPipeline | null = null;
 
     const image = new Image();
     // Without this the canvas is tainted and toBlob() throws on export. Both
@@ -51,7 +50,10 @@ export const usePhotoPipeline = (
         return;
       }
       try {
-        pipeline = new PhotoPipeline(canvas);
+        // One pipeline per canvas. A new picture (after an erase) goes into
+        // the same pipeline: disposing it loses the canvas's GL context, and
+        // a new pipeline on that canvas could not compile its shaders.
+        const pipeline = pipelineRef.current ?? new PhotoPipeline(canvas);
         pipeline.setImage(image, image.naturalWidth, image.naturalHeight);
         pipelineRef.current = pipeline;
         setDimensions({
@@ -79,11 +81,17 @@ export const usePhotoPipeline = (
 
     return () => {
       cancelled = true;
-      pipeline?.dispose();
-      pipelineRef.current = null;
       setIsReady(false);
     };
   }, [imageUrl]);
+
+  useEffect(
+    () => () => {
+      pipelineRef.current?.dispose();
+      pipelineRef.current = null;
+    },
+    []
+  );
 
   useEffect(() => {
     if (!isReady) {

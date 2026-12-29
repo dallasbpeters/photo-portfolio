@@ -13,9 +13,11 @@ import { authStorage } from "../services/portfolioService";
 const kitsKey = (): readonly [string, boolean] =>
   ["brand-kits", Boolean(authStorage.getToken())] as const;
 
-export const useBrandKits = () => {
-  const { data, error, isLoading, mutate } = useSWR(kitsKey, () =>
-    brandKitsApi.list()
+/** `enabled` false asks for nothing: a screen that has its kit already. */
+export const useBrandKits = (enabled = true) => {
+  const { data, error, isLoading, mutate } = useSWR(
+    enabled ? kitsKey : null,
+    () => brandKitsApi.list()
   );
   return {
     error,

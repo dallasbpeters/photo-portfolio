@@ -14,6 +14,7 @@ import {
 import { writeGuidelines } from "../_lib/brandGuidelines.js";
 import { listAllKitComments } from "../_lib/brandKitComments.js";
 import { loadKit, loadKits, writeKitVersion } from "../_lib/brandKitStore.js";
+import { mayGenerate } from "../_lib/clientGenerate.js";
 import { componentDocs } from "../_lib/componentDocs.js";
 import { handleCors } from "../_lib/cors.js";
 import { readCopyRequest, writeCopy } from "../_lib/creativeCopy.js";
@@ -527,6 +528,21 @@ async function serve(req: VercelRequest, res: VercelResponse) {
   const sql = getSql();
   const user = getBearerUser(req.headers.authorization);
   try {
+    // Generate is open to the brand's editors too, not only the studio.
+    if (req.method === "POST" && !user) {
+      const body = parseJsonBody(req.body) as Record<string, unknown>;
+      if (body.action === "image") {
+        const session = getSessionUser(req.headers.authorization);
+        if (!(await mayGenerate(sql, session, body.kitId))) {
+          return res.status(session ? 403 : 401).json({
+            error: session
+              ? "Only people who can edit this brand's designs can make pictures."
+              : "Unauthorized",
+          });
+        }
+        return await handleImage(sql, body, res);
+      }
+    }
     if (req.method === "GET") {
       return await handleGet(sql, user, req, res);
     }

@@ -2,6 +2,10 @@ import type { BrandKitDoc } from "./brandKit.ts";
 import { componentSource } from "./componentSource.ts";
 import { styleSample } from "./conceptDefaults.ts";
 import type { ConceptStyle } from "./conceptStyle.ts";
+import {
+  SITE_COMPONENT_ROLES,
+  type SiteComponentRole,
+} from "./siteComponentRoles.ts";
 
 /**
  * A site's components, taken from a brand kit.
@@ -16,17 +20,6 @@ import type { ConceptStyle } from "./conceptStyle.ts";
  * reads them (theme/siteKit.css) with its own look as the fallback, so a
  * site with no kit, or a kit without one of these, looks as it did.
  */
-
-export const SITE_COMPONENT_ROLES = [
-  "button",
-  "button-secondary",
-  "input",
-  "select",
-  "tag",
-  "tabs",
-  "card",
-  "link",
-] as const;
 
 /** The kinds of kit style each of the simple roles is taken from, in order. */
 const KINDS_OF: Partial<Record<SiteComponentRole, ConceptStyle["kind"][]>> = {
@@ -44,7 +37,6 @@ const CASED: SiteComponentRole[] = [
   "tag",
   "tabs",
 ];
-export type SiteComponentRole = (typeof SITE_COMPONENT_ROLES)[number];
 
 export interface SiteComponents {
   kitId: string;

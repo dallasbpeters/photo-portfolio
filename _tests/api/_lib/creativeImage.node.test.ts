@@ -104,6 +104,7 @@ describe("creativeImage", () => {
 
   it("writes the prompt with Claude and sends the on-brand photos as references", async () => {
     describeWithClaude.mockResolvedValue("A sunlit kitchen, warm daylight.");
+    vi.spyOn(Math, "random").mockReturnValue(0);
     const out = await brandImage(
       kit,
       readImageRequest({ ask: "a kitchen", height: 1080, width: 1920 }),
@@ -144,22 +145,22 @@ describe("creativeImage", () => {
   it("uses the chosen model, and only sends photos to one that takes them", () => {
     const req = (model: string, matchPhotos = true) =>
       readImageRequest({ ask: "x", height: 1, matchPhotos, model, width: 1 });
-    expect(imagePlan(kit, req("fal-ai/nano-banana-pro"), MODELS)).toEqual({
+    expect(imagePlan(kit, req("fal-ai/nano-banana-pro"), MODELS, 0)).toEqual({
       blend: [],
       model: "fal-ai/nano-banana-pro",
       source: null,
     });
-    expect(imagePlan(kit, req("fal-ai/flux-2-pro"), MODELS)).toEqual({
+    expect(imagePlan(kit, req("fal-ai/flux-2-pro"), MODELS, 0)).toEqual({
       blend: [],
       model: "fal-ai/flux-2-pro",
       source: "https://blob/a.jpg",
     });
-    expect(imagePlan(kit, req("not/on-the-list"), MODELS).model).toBeNull();
-    expect(() => imagePlan(kit, req("fal-ai/birefnet/v2"), MODELS)).toThrow(
+    expect(imagePlan(kit, req("not/on-the-list"), MODELS, 0).model).toBeNull();
+    expect(() => imagePlan(kit, req("fal-ai/birefnet/v2"), MODELS, 0)).toThrow(
       "doesn't make pictures"
     );
     expect(() =>
-      imagePlan(kit, req("fal-ai/flux-2-pro", false), MODELS)
+      imagePlan(kit, req("fal-ai/flux-2-pro", false), MODELS, 0)
     ).toThrow("reworks a photo");
   });
 
@@ -178,12 +179,15 @@ describe("creativeImage", () => {
         model: "openai/gpt-image-2",
         width: 1,
       });
-    expect(imagePlan(six, req(true), MODELS)).toEqual({
+    expect(imagePlan(six, req(true), MODELS, 0)).toEqual({
       blend: ["https://blob/2.jpg", "https://blob/3.jpg"],
       model: "openai/gpt-image-2/edit",
       source: "https://blob/1.jpg",
     });
-    expect(imagePlan(six, req(false), MODELS)).toEqual({
+    expect(imagePlan(six, req(true), MODELS, 2).source).toBe(
+      "https://blob/2.jpg"
+    );
+    expect(imagePlan(six, req(false), MODELS, 0)).toEqual({
       blend: [],
       model: "openai/gpt-image-2",
       source: null,

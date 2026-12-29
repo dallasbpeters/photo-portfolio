@@ -47,7 +47,7 @@ function DialogOverlay({
  * A dialog over the admin: near-black with a thin ring, defined here rather
  * than at each call site (@shadcn/lint no-restyle). `size` sets how wide it
  * grows (`full` is the window less a margin, for pickers and designers);
- * `list` and `form` are capped against the window and scroll inside,
+ * `list`, `form` and `sheet` are capped against the window and scroll inside,
  * so a long one never pushes its own buttons off the screen.
  */
 const dialogContentVariants = cva(
@@ -59,6 +59,9 @@ const dialogContentVariants = cva(
         default: "",
         form: "max-h-dialog overflow-y-auto overflow-x-hidden",
         list: "max-h-dialog-list overflow-hidden",
+        // A form that rises from the foot of a phone's screen, as a sheet.
+        sheet:
+          "max-h-dialog overflow-y-auto overflow-x-hidden max-sm:top-auto max-sm:bottom-0 max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none",
       },
       size: {
         full: "dialog-full sm:max-w-none",

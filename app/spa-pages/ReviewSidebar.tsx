@@ -1,7 +1,8 @@
 import { Link } from "@/lib/nextRouterCompat";
 import { hasMergeWriteup } from "../../config/brandMerge";
+import { PIN_KINDS } from "../../config/pinKinds";
 import { isRichTextEmpty } from "../../config/proposal";
-import { PIN_KINDS, PIN_LABELS } from "../../config/review";
+import { PIN_LABELS } from "../../config/review";
 import { prioritizedFixes } from "../../config/reviewPriorities";
 import type { ReviewRecord } from "../../services/reviewService";
 import { type DocEntry, DocSidebar } from "./DocShell";

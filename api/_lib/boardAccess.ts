@@ -126,7 +126,7 @@ const addMember = async (
 };
 
 /** The app's own address, as the request reached it. */
-const originOf = (req: VercelRequest): string => {
+export const originOf = (req: VercelRequest): string => {
   const [host] = String(
     req.headers["x-forwarded-host"] ?? req.headers.host ?? ""
   ).split(",");

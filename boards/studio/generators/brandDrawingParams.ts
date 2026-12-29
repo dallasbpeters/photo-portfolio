@@ -1,4 +1,5 @@
 import type { StudioParam, StudioSection, StudioValues } from "../types";
+import { COUNT_ART, NUMBER_ART } from "./brandDrawingCardArt";
 import { DRAWINGS, type DrawingKind } from "./brandDrawingShapes";
 
 /**
@@ -7,10 +8,15 @@ import { DRAWINGS, type DrawingKind } from "./brandDrawingShapes";
  * colors, the repeat, and its size and place in each tile.
  */
 
+const kindOf = (v: StudioValues) => (v.drawing ?? "flow") as DrawingKind;
+
 const is =
   (...kinds: DrawingKind[]) =>
   (v: StudioValues) =>
-    kinds.includes((v.drawing ?? "flow") as DrawingKind);
+    kinds.includes(kindOf(v));
+
+const inSet = (set: ReadonlySet<string>) => (v: StudioValues) =>
+  set.has(kindOf(v));
 
 const range = (
   key: string,
@@ -151,7 +157,46 @@ const PATTERN: StudioParam[] = [
   range("targetSize", "Outer ring", 5, 70, 46),
   range("targetInner", "Inner ring (% of outer)", 0, 95, 0),
   range("targetDot", "Center dot", 0, 20, 2.4, { step: 0.1 }),
+  // The rest of the card's drawings share the card's two inputs.
+  {
+    default: "10, 20, 70",
+    key: "cardNumbers",
+    label: "Numbers",
+    type: "text",
+  },
+  range("cardAmount", "Amount", 1, 30, 5),
+  // Cloud
+  {
+    count: 2,
+    key: "cloudColors",
+    label: "Cloud colors, deepest to lightest",
+    max: 6,
+    shown: true,
+    type: "colors",
+  },
+  {
+    default: "bottom",
+    key: "cloudFrom",
+    label: "Cloud rises from",
+    options: ["bottom", "top", "left", "right", "center", "all"].map(
+      (value) => ({
+        label:
+          value === "all"
+            ? "Everywhere"
+            : value.charAt(0).toUpperCase() + value.slice(1),
+        value,
+      })
+    ),
+    type: "select",
+  },
+  range("cloudDensity", "Cloud density", 0, 100, 50),
 ];
+
+/** The card drawings' shared settings, and which drawings show each. */
+const SHARED: Record<string, (v: StudioValues) => boolean> = {
+  cardAmount: inSet(COUNT_ART),
+  cardNumbers: inSet(NUMBER_ART),
+};
 
 /** Which drawing each pattern setting belongs to, by its key's start. */
 const OWNER: [string, DrawingKind][] = [
@@ -162,6 +207,7 @@ const OWNER: [string, DrawingKind][] = [
   ["bubbles", "bubbles"],
   ["steps", "steps"],
   ["target", "target"],
+  ["cloud", "cloud"],
 ];
 
 const ownerOf = (key: string): DrawingKind =>
@@ -173,7 +219,7 @@ export const BRAND_DRAWING_PARAMS: StudioParam[] = [
     key: "drawing",
     label: "Drawing",
     options: DRAWINGS.map((d) => ({
-      label: `${d.label} (${d.meaning})`,
+      label: d.meaning ? `${d.label} (${d.meaning})` : d.label,
       value: d.value,
     })),
     type: "select",
@@ -185,7 +231,7 @@ export const BRAND_DRAWING_PARAMS: StudioParam[] = [
       when:
         p.key === "netLeadSize"
           ? (v) => is("network")(v) && v.netLead !== false
-          : is(ownerOf(p.key)),
+          : (SHARED[p.key] ?? is(ownerOf(p.key))),
     })
   ),
   {

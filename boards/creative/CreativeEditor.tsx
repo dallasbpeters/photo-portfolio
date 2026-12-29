@@ -1,37 +1,42 @@
-import { Command as CommandIcon, Redo2, Undo2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Redo2, Undo2, X } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { sizeFromTitle } from "../../config/adLayout";
 import { isVisitorText, withVisitorText } from "../../config/visitorText";
-import { portfolioService } from "../../services/portfolioService";
+import { boardsApi, portfolioService } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
-import { isDrawingConfig } from "../drawing/drawing";
 import { requestHistory } from "../hooks/historyRequest";
 import { isSvgUrl } from "../io/affinity";
+import { applySvgWriteback } from "../io/applySvgWriteback";
 import { onSvgEdit } from "../io/svgEditEvents";
-import { BrandDock } from "../panels/BrandDock";
+import { BrandDock, type BrandDockInsert } from "../panels/BrandDock";
 import { useShortcuts } from "../shortcuts/useShortcuts";
 import { StackPanelFor } from "../stack/StackPanel";
 import type { StudioComposition } from "../studio/composition";
 import { openSvgEditor } from "../svgEditor/svgEditorEvents";
 import { imageOf } from "../tools/itemContext";
+import { AirtablePanel } from "./AirtablePanel";
 import { Artboard } from "./Artboard";
 import { ArtboardSize } from "./ArtboardSize";
+import { aspectOf, placeAirtableCell } from "./airtablePlace";
 import { BrandPanel } from "./BrandPanel";
 import { ContextBar } from "./ContextBar";
 import { CreativeRail } from "./CreativeRail";
 import { useComponentScreen } from "./components/componentScreen";
 import { useComponents } from "./components/useComponents";
-import { layersOf, newImage, newShape } from "./creativeModel";
+import { layersOf, newImage } from "./creativeModel";
 import { EditorOverlays } from "./EditorOverlays";
 import { ExportMenu } from "./ExportMenu";
+import { backgroundColorOf, withBackground } from "./frameBackground";
 import { frameSizeOf, frameStudioProps, useFrameStudio } from "./frameStudio";
+import { groundBehind } from "./groundBehind";
 import { useLayerMenu } from "./LayerMenu";
+import { LogoSection } from "./LogoSection";
+import { EditorMoreMenu } from "./MoreMenu";
 import { MultiBar } from "./MultiBar";
-import { PageBuilderButton } from "./PageBuilderButton";
 import { PanelEdge } from "./PanelEdge";
-import { PanelToggles } from "./PanelToggles";
 import { useLayerSelection } from "./selection";
+import { useAirtable } from "./useAirtable";
 import { useEditorCommands } from "./useEditorCommands";
 import { usePanelWidths } from "./usePanelWidths";
 import "./CreativeEditor.css";
@@ -44,6 +49,15 @@ import "./CreativeEditor.css";
  */
 
 export interface CreativeEditorProps {
+  /** More buttons for the top bar, before Export (FrameDesignScreen's Print). */
+  actions?: ReactNode;
+  /**
+   * The board these items are saved to, when this editor saves them itself
+   * (ownsItems: the client area). A recolored or edited SVG then goes to the
+   * server's SVG write-back: the board save keeps a layer's source as it
+   * was, so a new picture sent that way would be dropped.
+   */
+  boardId?: string;
   /**
    * The copy this editor opens for editing, as a component's own screen
    * (ComponentEditorHost): it opens the copy at once and closes when the
@@ -62,15 +76,12 @@ export interface CreativeEditorProps {
    * saves an edited SVG onto its own layers, as a component screen does.
    */
   ownsItems?: boolean;
+  /**
+   * Beside the artboard's name: a card's Front and Back switch, where the
+   * design has two sides (FrameDesignScreen).
+   */
+  sides?: ReactNode;
 }
-
-const aspectOf = (url: string): Promise<number> =>
-  new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img.naturalWidth / img.naturalHeight || 1);
-    img.onerror = () => resolve(1);
-    img.src = url;
-  });
 
 /**
  * An SVG edited in a component's own editor, saved to storage for the layer
@@ -107,12 +118,6 @@ const backgroundOf = (
     : null;
 };
 
-/** The background's fill colour, or transparent when there is none. */
-const backgroundFillOf = (background: BoardItem | null): string =>
-  background && isDrawingConfig(background.config)
-    ? (background.config.fill ?? "#00000000")
-    : "#00000000";
-
 /** Opens the SVG editor on a layer that shows an SVG; none for any other. */
 const svgEditorFor = (layer: BoardItem): (() => void) | undefined => {
   const url = imageOf(layer);
@@ -130,6 +135,7 @@ const svgEditorFor = (layer: BoardItem): (() => void) | undefined => {
 };
 
 export function CreativeEditor({
+  boardId,
   componentScreen,
   frameId,
   items,
@@ -139,15 +145,18 @@ export function CreativeEditor({
   onDropFiles,
   onDesignPage,
   ownsItems = false,
+  sides,
+  actions,
 }: CreativeEditorProps) {
   const selection = useLayerSelection();
   // Each side at most a quarter of the window, so a laptop keeps the artboard.
   const widths = usePanelWidths(undefined, 0.25);
-  // One panel, on the left: the brand's sections fold into it.
+  // One side, on the left: a strip of icons, and the panel the picked one
+  // opens beside it (CreativeRail.tsx). Closed, the strip stays.
   const panelWidths = {
     ...widths,
     style: {
-      gridTemplateColumns: `${widths.panels.leftOpen ? `${widths.panels.left}px` : "0"} minmax(0, 1fr) 0`,
+      gridTemplateColumns: `${widths.panels.leftOpen ? `calc(var(--rail-strip) + ${widths.panels.left}px)` : "var(--rail-strip)"} minmax(0, 1fr) 0`,
     },
   };
   const selectedId = selection.primary;
@@ -155,6 +164,7 @@ export function CreativeEditor({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showBrand, setShowBrand] = useState(false);
   const [showGenerate, setShowGenerate] = useState(false);
+  const [showAirtable, setShowAirtable] = useState(false);
   const [overlay, setOverlay] = useState<"palette" | "shortcuts" | null>(null);
   const {
     editId,
@@ -167,7 +177,8 @@ export function CreativeEditor({
   const textEls = useRef(new Map<string, HTMLElement>());
   const latestItems = useRef(items);
   latestItems.current = items;
-  const kitDoc = useActiveBrand()?.kit?.resolvedDoc ?? null;
+  const activeKit = useActiveBrand()?.kit ?? null;
+  const kitDoc = activeKit?.resolvedDoc ?? null;
   const palette = kitDoc?.palette ?? [];
 
   const frame = items.find((item) => item.id === frameId);
@@ -182,6 +193,8 @@ export function CreativeEditor({
     items,
     kitDoc,
     layers,
+    logoKit:
+      activeKit && kitDoc ? { id: activeKit.id, logos: kitDoc.logos } : null,
     onChange,
     selection,
     setEditingId,
@@ -197,7 +210,26 @@ export function CreativeEditor({
     },
   });
   const { chosen, patch, patchMany } = cmd;
+  // Linked layers update from Airtable even with its panel closed.
+  const air = useAirtable({ items, layers, onChange });
+  /** A brand picture or logo onto the artboard, at its own shape. */
+  const placeImage = (image: BrandDockInsert) => {
+    if (!frame) {
+      return;
+    }
+    void aspectOf(image.imageUrl).then((aspect) =>
+      cmd.add({
+        ...newImage(frame, items, image.imageUrl, aspect),
+        ...(image.config ? { config: image.config } : {}),
+      })
+    );
+  };
+  /**
+   * A cell from the brand's Airtable table, linked: it fills the selected
+   * layer of its kind, or comes in as a new one (AirtableSection.tsx).
+   */
   const layerMenu = useLayerMenu({
+    commands: cmd.commands,
     layers,
     onSelect: selection.setIds,
     onShader: () => setStudio("shader"),
@@ -238,6 +270,21 @@ export function CreativeEditor({
       onSvgEdit(
         async (itemId, svg) => {
           const url = await uploadEditedSvg(itemId, svg);
+          if (boardId && !componentScreen) {
+            const writeback = await boardsApi.writebackSvgAt(
+              boardId,
+              itemId,
+              url
+            );
+            onChange(
+              latestItems.current.map((item) =>
+                item.id === itemId
+                  ? applySvgWriteback(boardId, item, writeback)
+                  : item
+              )
+            );
+            return;
+          }
           onChange(
             latestItems.current.map((item) =>
               item.id === itemId
@@ -250,7 +297,7 @@ export function CreativeEditor({
           (ownsItems || Boolean(componentScreen)) &&
           latestItems.current.some((item) => item.id === itemId)
       ),
-    [componentScreen, onChange, ownsItems]
+    [boardId, componentScreen, onChange, ownsItems]
   );
 
   // Keys, caught before the board's own so a Delete here never reaches the
@@ -271,30 +318,9 @@ export function CreativeEditor({
   }
 
   const name = frame.body?.trim() || "Untitled frame";
-  const setBackground = (fill: string) => {
-    if (background && isDrawingConfig(background.config)) {
-      patch(background.id, {
-        config: { ...background.config, fill } as unknown as Record<
-          string,
-          unknown
-        >,
-      });
-      return;
-    }
-    const rect = newShape(frame, items, "rect", fill);
-    const lowest = Math.min(...layers.map((l) => l.z), rect.z);
-    onChange([
-      ...items,
-      {
-        ...rect,
-        height: frame.height,
-        width: frame.width,
-        x: frame.x,
-        y: frame.y,
-        z: lowest - 1,
-      },
-    ]);
-  };
+  // The Background colour is the frame's own (frameBackground.ts).
+  const setBackground = (fill: string) =>
+    cmd.write(withBackground(latestItems.current, frame, background, fill));
 
   return (
     <div
@@ -322,13 +348,9 @@ export function CreativeEditor({
             items={items}
             onChange={onChange}
           />
+          {sides}
         </div>
         <div className="creative__actions">
-          <PageBuilderButton
-            empty={layers.length === 0}
-            onOpen={onDesignPage}
-          />
-          <PanelToggles panels={panelWidths} />
           <div className="creative__history">
             <button
               aria-label="Undo"
@@ -349,15 +371,19 @@ export function CreativeEditor({
               <Redo2 size={15} />
             </button>
           </div>
-          <button
-            aria-label="Command palette"
-            className="creative__button creative__button--icon"
-            onClick={() => setOverlay("palette")}
-            title="Command palette (⌘K) · shortcuts (?)"
-            type="button"
-          >
-            <CommandIcon size={15} />
-          </button>
+          <EditorMoreMenu
+            airtable={air.available}
+            airtableOpen={showAirtable}
+            componentScreen={componentScreen}
+            empty={layers.length === 0}
+            frame={frame}
+            items={items}
+            onAirtable={() => setShowAirtable((was) => !was)}
+            onChange={onChange}
+            onDesignPage={onDesignPage}
+            openOverlay={setOverlay}
+          />
+          {actions}
           <ExportMenu
             frame={frame}
             items={items}
@@ -384,19 +410,40 @@ export function CreativeEditor({
           </button>
         </div>
       </header>
+      <AirtablePanel
+        air={air}
+        items={items}
+        onChange={onChange}
+        onClose={() => setShowAirtable(false)}
+        onPlace={(place) =>
+          placeAirtableCell(place, {
+            add: cmd.add,
+            frame,
+            items,
+            kitDoc,
+            patch,
+            selected,
+          })
+        }
+        open={showAirtable}
+        selected={selected}
+      />
       {screen.bar}
 
       <CreativeRail
         background={background}
-        backgroundFill={backgroundFillOf(background)}
+        backgroundFill={backgroundColorOf(frame, background)}
         brandPanel={
-          <BrandPanel
-            frame={frame}
-            items={items}
-            layers={layers}
-            onChange={onChange}
-            onSelect={setSelectedId}
-          />
+          <>
+            <LogoSection onPlace={placeImage} />
+            <BrandPanel
+              frame={frame}
+              items={items}
+              layers={layers}
+              onChange={onChange}
+              onSelect={setSelectedId}
+            />
+          </>
         }
         chosen={chosen}
         cmd={cmd}
@@ -407,6 +454,7 @@ export function CreativeEditor({
         onChange={onChange}
         onEditComponent={screen.open}
         onSelect={setSelectedId}
+        panels={panelWidths}
         selection={selection}
         setBackground={setBackground}
         setShowBrand={setShowBrand}
@@ -434,6 +482,7 @@ export function CreativeEditor({
         {chosen.length <= 1 && selected ? (
           <ContextBar
             frame={frame}
+            groundBehind={groundBehind(selected, layers, frame)}
             item={selected}
             onDelete={() => cmd.removeMany([selected.id])}
             onDuplicate={() => cmd.copyMany([selected])}
@@ -526,17 +575,7 @@ export function CreativeEditor({
         })}
       />
       {showBrand ? (
-        <BrandDock
-          onClose={() => setShowBrand(false)}
-          onInsert={(image) =>
-            void aspectOf(image.imageUrl).then((aspect) =>
-              cmd.add({
-                ...newImage(frame, items, image.imageUrl, aspect),
-                ...(image.config ? { config: image.config } : {}),
-              })
-            )
-          }
-        />
+        <BrandDock onClose={() => setShowBrand(false)} onInsert={placeImage} />
       ) : null}
     </div>
   );

@@ -224,6 +224,23 @@ export const scaleOf = (
   return { k: Math.min(sx, sy), sx, sy };
 };
 
+/**
+ * Whether a copy's box has changed shape, not only size. A copy stretched
+ * one way, or pulled out of proportion, keeps its type at the component's
+ * size: its text boxes widen or narrow and the words wrap. A copy resized in
+ * proportion (Shift-drag, or fitted into a frame) is a zoom and scales.
+ */
+export const reflows = (
+  item: Pick<BoardItem, "height" | "width">,
+  component: BrandComponent
+): boolean => {
+  const { sx, sy } = scaleOf(item, component);
+  return Math.abs(sx - sy) > SAME_SHAPE * Math.max(sx, sy);
+};
+
+/** Out of proportion by less than this share is the same shape. */
+const SAME_SHAPE = 0.01;
+
 const scaledConfig = (
   config: Record<string, unknown> | null,
   k: number,
@@ -264,29 +281,35 @@ export const expandInstance = (
     return laidOutInstance(item, component, measured);
   }
   const { k, sx, sy } = scaleOf(item, component);
-  return resolvedLayers(component, instance?.props ?? {}).map((layer) => ({
-    body: layer.body,
-    config: scaledConfig(layer.config, k, instance?.opacity),
-    creditName: null,
-    creditUrl: null,
-    fontSize: layer.fontSize === null ? null : layer.fontSize * k,
-    height: layer.height * sy,
-    id: innerId(item.id, layer.lid),
-    imageUrl: layer.imageUrl,
-    kind: layer.kind,
-    nodeType: null,
-    photoId: null,
-    result: null,
-    rotation: layer.rotation ?? 0,
-    runError: null,
-    runState: null,
-    textStyle: layer.textStyle ?? null,
-    thumbUrl: layer.thumbUrl,
-    width: layer.width * sx,
-    x: item.x + layer.x * sx,
-    y: item.y + layer.y * sy,
-    z: item.z,
-  }));
+  const flow = reflows(item, component);
+  return resolvedLayers(component, instance?.props ?? {}).map((layer) => {
+    const text = flow && layer.kind === "text";
+    const t = text ? 1 : k;
+    const id = innerId(item.id, layer.lid);
+    return {
+      body: layer.body,
+      config: scaledConfig(layer.config, t, instance?.opacity),
+      creditName: null,
+      creditUrl: null,
+      fontSize: layer.fontSize === null ? null : layer.fontSize * t,
+      height: layer.height * sy,
+      id,
+      imageUrl: layer.imageUrl,
+      kind: layer.kind,
+      nodeType: null,
+      photoId: null,
+      result: null,
+      rotation: layer.rotation ?? 0,
+      runError: null,
+      runState: null,
+      textStyle: layer.textStyle ?? null,
+      thumbUrl: layer.thumbUrl,
+      width: layer.width * sx,
+      x: item.x + layer.x * sx,
+      y: item.y + layer.y * sy,
+      z: item.z,
+    };
+  });
 };
 
 /**
@@ -566,5 +589,53 @@ export const placeIn = (
       frame.y + fy * frame.height,
       frame.y + frame.height - component.height / 2
     ),
+  };
+};
+
+/**
+ * The board with one instance made into ordinary layers, no longer linked:
+ * where it was, in its frame, stacked where it stood. Null with nothing to
+ * put down.
+ *
+ * Each layer takes the instance's frame. The component's layers still
+ * named the frame the component was made in, so detached layers left the
+ * frame they were dropped in for that one, and vanished from it. Their
+ * order is whole numbers, as the board stores it: everything above the
+ * instance moves up to make room.
+ */
+export const detachInstance = (
+  items: BoardItem[],
+  item: BoardItem,
+  component: BrandComponent,
+  newId: () => string = newItemId
+): { items: BoardItem[]; layers: BoardItem[] } | null => {
+  const expanded = expandInstance(item, component);
+  if (expanded.length === 0) {
+    return null;
+  }
+  const ids = new Map(expanded.map((layer) => [layer.id, newId()]));
+  const frame = (item.config as { frame?: unknown } | null)?.frame;
+  const layers = expanded.map((layer, k) => {
+    const { frame: _made, ...rest } = layer.config
+      ? stackChildrenAs(layer.config, (id) => ids.get(id))
+      : {};
+    const config: Record<string, unknown> =
+      typeof frame === "string" ? { ...rest, frame } : rest;
+    return {
+      ...layer,
+      config: Object.keys(config).length > 0 ? config : null,
+      id: ids.get(layer.id) ?? newId(),
+      z: item.z + k,
+    };
+  });
+  const room = layers.length - 1;
+  return {
+    items: [
+      ...items
+        .filter((i) => i.id !== item.id)
+        .map((i) => (i.z > item.z ? { ...i, z: i.z + room } : i)),
+      ...layers,
+    ],
+    layers,
   };
 };

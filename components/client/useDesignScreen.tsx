@@ -1,6 +1,7 @@
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useSWRConfig } from "swr";
 import type { BrandKit } from "../../services/brandKitService";
+import type { DesignKind } from "./FrameDesignScreen";
 
 /** The frame editor is large: fetched when a design is first opened. */
 const FrameDesignScreen = lazy(() =>
@@ -8,8 +9,12 @@ const FrameDesignScreen = lazy(() =>
 );
 
 export interface DesignTarget {
+  /** A card set's back, when the front opened is paired with one. */
+  backFrameId?: string | null;
   boardId: string;
   frameId?: string | null;
+  /** A card or letterhead: a missing frame is never swapped for another kind. */
+  kind?: DesignKind;
 }
 
 /**
@@ -19,7 +24,9 @@ export interface DesignTarget {
  */
 export const useDesignScreen = (
   kit: BrandKit | undefined,
-  onSaved?: (target: DesignTarget) => void
+  onSaved?: (target: DesignTarget) => void,
+  /** After the screen closes, its last save landed. */
+  onClosed?: (target: DesignTarget) => void
 ): { open: (target: DesignTarget) => void; screen: ReactNode } => {
   const [target, setTarget] = useState<DesignTarget | null>(null);
   const { mutate } = useSWRConfig();
@@ -34,10 +41,15 @@ export const useDesignScreen = (
     target && kit ? (
       <Suspense fallback={null}>
         <FrameDesignScreen
+          backFrameId={target.backFrameId}
           boardId={target.boardId}
           frameId={target.frameId}
+          kind={target.kind}
           kit={kit}
-          onClose={() => setTarget(null)}
+          onClose={() => {
+            setTarget(null);
+            onClosed?.(target);
+          }}
           onSaved={() => saved(target)}
         />
       </Suspense>

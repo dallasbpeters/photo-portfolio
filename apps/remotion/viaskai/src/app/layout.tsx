@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import { FEEDBACK_KEY, FEEDBACK_SCRIPT } from "../../feedback.mjs";
 import "../../styles/global.css";
 
 export const metadata: Metadata = {
@@ -19,7 +21,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-background">{children}</body>
+      <body className="bg-background">
+      {children}
+        <Script
+          data-key={FEEDBACK_KEY}
+          src={FEEDBACK_SCRIPT}
+          strategy="afterInteractive"
+        />
+      </body>
     </html>
   );
 }

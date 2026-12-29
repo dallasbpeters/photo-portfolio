@@ -44,7 +44,16 @@
     "animated-gradient": ["AnimatedGradient.tsx"],
     "tab": ["Pretext/Tab.tsx"],
     "simple-video": ["Video_Content/SimpleVideo.tsx"],
-    "simple-video-overrides": ["Video_Content/SimpleVideoOverrides.tsx"]
+    "simple-video-overrides": ["Video_Content/SimpleVideoOverrides.tsx"],
+    "step-progress": ["StepProgress.tsx"],
+    "aisol-compare-grid": ["AisolCompareGrid.tsx"],
+    "feedback-widget": ["FeedbackWidget.tsx"]
+  },
+  "codeHold": {
+    "byq-motion": "BYQ Motion",
+    "flip-card": "Flip Card",
+    "liquid-carousel": "Liquid Carousel",
+    "prompt-composer": "Prompt Composer"
   },
   "canvas": {
     "banner": "iaH7mE7WZ",
@@ -104,7 +113,28 @@
     "audience-grid": "ZlVT9PopG",
     "hbo-max-video-player": "zzCDvmp5V",
     "video-player": "uiuOkgKiz",
-    "video-section": "t1XMI8dQT"
+    "video-section": "t1XMI8dQT",
+    "hero-4": "HHfSsEuot",
+    "003-browser": "US5fiDvyA",
+    "feature-hover": "wiqF0I77f",
+    "hero-5": "gFObhETPI",
+    "video-player-2": "MblUUW8C9"
+  },
+  "canvasHold": {
+    "AK8v3cb1H": "Value Features 9",
+    "B1dAK_95j": "Intro-Text-6",
+    "HHfSsEuot": "Hero 4",
+    "KF_zIvrRA": "Privacy Policy Two Column Layout",
+    "OPyEAQLcC": "Value Features 5",
+    "Wy_fLOu2n": "ProgramPane, in Value Features 9",
+    "cg6FVK2xd": "Hero 3",
+    "fOHI1t6Nq": "Hero 2",
+    "gAgD0taqI": "Breadcrumbs, in Value Features 5",
+    "gFObhETPI": "Hero 5",
+    "ibLfHCAHM": "Hero 1",
+    "ilToYPZ5j": "Value Features 4",
+    "s2HvbG4tG": "Tab Pill, in Hero 1 and Hero 4",
+    "sMwcBsk8x": "List Title, in Value Features 9"
   },
   "canvasSkip": {
     "WTZsjXgkP": "Features",

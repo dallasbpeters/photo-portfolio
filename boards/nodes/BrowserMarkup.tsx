@@ -22,12 +22,11 @@ import {
   reviewPinClass,
 } from "../../components/review/ReviewMarkup";
 import type { BrowserCapture } from "../../config/nodes/browser";
+import { PIN_KINDS, type PinKind } from "../../config/pinKinds";
 import { newItemId, richTextPlainText } from "../../config/proposal";
 import {
   type MarkKind,
-  PIN_KINDS,
   PIN_LABELS,
-  type PinKind,
   type ReviewMark,
   type ReviewPin,
 } from "../../config/review";

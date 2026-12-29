@@ -1,7 +1,7 @@
+import { Video } from "@remotion/media";
 import type React from "react";
 import {
   AbsoluteFill,
-  OffthreadVideo,
   Sequence,
   staticFile,
   useCurrentFrame,
@@ -178,16 +178,16 @@ const Shot: React.FC<{ step: Step; local: number; len: number }> = ({
         }}
       >
         <Browser width={frameW}>
-          <OffthreadVideo
+          <Video
             muted
             playbackRate={rate}
             src={staticFile(`pretext/clips/${name}.webm`)}
-            startFrom={Math.round(SKIP_S * 30)}
             style={{
               display: "block",
               height: (frameW * 1000) / 1600,
               width: frameW,
             }}
+            trimBefore={Math.round(SKIP_S * 30)}
           />
         </Browser>
       </div>

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   addBundleToSandbox,
   createSandbox,
@@ -16,6 +17,7 @@ import {
   authFetch,
   remotionSessionToken,
 } from "../../../lib/remotionSession";
+import { RENDERS_FOLDER, trackLink } from "../../../lib/trackLinks";
 
 export const maxDuration = 300;
 
@@ -73,6 +75,9 @@ export async function POST(req: Request) {
       }
 
       const { sandboxFilePath, contentType } = await renderMediaOnVercel({
+        // HD players read a video as BT.709. The default writes the older
+        // BT.601, which shifts every color (mint played as teal).
+        colorSpace: "bt709",
         compositionId: body.id,
         inputProps: body.inputProps,
         onProgress: async (update) => {
@@ -111,15 +116,22 @@ export async function POST(req: Request) {
         type: "phase",
       });
 
-      const { url, size } = await uploadToVercelBlob({
-        access: "public",
+      // The store is private, so the page gets a signed link to the file.
+      const blobPath = `${RENDERS_FOLDER}${randomUUID()}/${body.id}.mp4`;
+      const { size } = await uploadToVercelBlob({
+        access: "private",
+        blobPath,
         blobToken,
         contentType,
         sandbox,
         sandboxFilePath,
       });
 
-      await send({ size, type: "done", url });
+      await send({
+        size,
+        type: "done",
+        url: trackLink(new URL(req.url).origin, blobPath, blobToken),
+      });
     } catch (err) {
       console.log(err);
       await send({ message: (err as Error).message, type: "error" });

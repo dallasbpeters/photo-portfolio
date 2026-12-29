@@ -40,7 +40,10 @@ export type ActivityKind =
   | "gallery.viewed"
   | "gallery.submitted"
   | "review.feedback"
-  | "brand.comment";
+  | "brand.comment"
+  | "feedback.comment"
+  | "print.paid"
+  | "print.held";
 
 export interface Notice {
   body?: string;
@@ -59,7 +62,8 @@ export interface Notice {
     | "contract"
     | "gallery"
     | "review"
-    | "brand-kit";
+    | "brand-kit"
+    | "feedback";
   title: string;
   /** An admin path, e.g. /admin/proposals/some-slug. */
   url?: string;
@@ -78,6 +82,7 @@ export const EMAILED: ReadonlySet<ActivityKind> = new Set([
 const KICKERS: Partial<Record<ActivityKind, string>> = {
   "brand.comment": "Brand guide comment",
   "contract.signed": "Signed",
+  "feedback.comment": "Website feedback",
   "gallery.submitted": "Favorites chosen",
   "invoice.failed": "Payment failed",
   "invoice.paid": "Paid",

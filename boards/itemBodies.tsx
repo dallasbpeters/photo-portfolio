@@ -1,8 +1,10 @@
 import { toast } from "sonner";
 import { nodeRoleOf } from "../config/componentNodes";
+import { frameFillOf } from "../config/frameFill";
 import type { BoardItem } from "../types";
 import { instanceOf } from "./components/model";
 import { componentById } from "./components/store";
+import { INV_SCALE_VAR } from "./hooks/useCanvasViewport";
 import { ShaderView } from "./shaders/ShaderView";
 import {
   DEFAULT_SOURCE,
@@ -47,16 +49,19 @@ const fillEmptyEffect = (
  * its width: at 100% wide, a frame 1,200 units across got a row 1,200 screen
  * pixels across however far out the board was zoomed, and Copy link landed
  * on the far side of the canvas. Shrinking the width by the same factor keeps
- * the row to the frame's drawn width (never narrower than its own contents).
+ * the row to the frame's drawn width; the name cuts off with an ellipsis.
  */
-const SCALE = /scale\(([^)]+)\)/;
-
-const frameRowStyle = (chromeScale?: { transform: string }) => {
-  const k = Number(SCALE.exec(chromeScale?.transform ?? "")?.[1]);
-  return chromeScale && Number.isFinite(k) && k > 0
-    ? { ...chromeScale, width: `${100 / k}%` }
+const frameRowStyle = (chromeScale?: { transform: string }) =>
+  chromeScale
+    ? {
+        ...chromeScale,
+        // The transform scales by the canvas's inverse zoom, a CSS variable,
+        // so the width divides by the same variable: the row is then exactly
+        // as wide on screen as the frame is drawn. (Reading the number out of
+        // the transform string got NaN, and every row ran past its frame.)
+        width: `calc(100% / var(${INV_SCALE_VAR}, 1))`,
+      }
     : chromeScale;
-};
 
 /**
  * A frame: a labelled rectangle that groups whatever sits on it.
@@ -89,6 +94,9 @@ export function FrameBody({
   const { downloadFor, linkFor, open: openFrame } = useFrameActions();
   const download = readOnly ? (downloadFor?.(item.id) ?? null) : null;
   const rowStyle = frameRowStyle(chromeScale);
+  // Its own background colour, when it has one (config/frameFill.ts).
+  const fill = frameFillOf(item);
+  const surface = fill ? { background: fill } : undefined;
   const href = linkFor?.(item.id) ?? null;
 
   /*
@@ -128,7 +136,7 @@ export function FrameBody({
    */
   if (readOnly && openFrame) {
     return (
-      <div className="frame-body">
+      <div className="frame-body" style={surface}>
         <div className="frame-body__row" style={rowStyle}>
           <button
             className="frame-body__name frame-body__name--open"
@@ -156,7 +164,7 @@ export function FrameBody({
   }
 
   return (
-    <div className="frame-body">
+    <div className="frame-body" style={surface}>
       <div className="frame-body__row" style={rowStyle}>
         <input
           aria-label="Frame name"

@@ -159,6 +159,8 @@ export const SiteTheme = z.object({
     .optional(),
   sansFont: z.string(),
   serifFont: z.string(),
+  /** Every text size, as a percent of the defaults (75–150). */
+  textScale: z.number().min(75).max(150).optional(),
 });
 
 export const SiteSettings = z

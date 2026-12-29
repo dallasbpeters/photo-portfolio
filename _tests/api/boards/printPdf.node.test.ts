@@ -14,10 +14,11 @@ const put = vi.fn(() =>
   })
 );
 const renderSheetPdf = vi.fn(() => Promise.resolve(new Uint8Array(10)));
+const signedIn = { current: { email: "d@x", role: "admin", userId: "u" } };
 
 vi.mock("@vercel/blob", () => ({ del, put }));
 vi.mock("../../../api/_lib/auth.js", () => ({
-  getBearerUser: () => ({ email: "d@x", userId: "u" }),
+  getSessionUser: () => signedIn.current,
 }));
 vi.mock("../../../api/_lib/cors.js", () => ({ handleCors: () => false }));
 vi.mock("../../../api/_lib/pageOrigin.js", () => ({
@@ -59,6 +60,7 @@ const call = async (body: Record<string, unknown>) => {
 };
 
 beforeEach(() => {
+  signedIn.current = { email: "d@x", role: "admin", userId: "u" };
   del.mockClear();
   put.mockClear();
   renderSheetPdf.mockClear();
@@ -75,7 +77,8 @@ describe("print PDF for big sheets", () => {
     expect(renderSheetPdf).toHaveBeenCalledWith(
       "<html>big</html>",
       "https://dallaspeters.com",
-      expect.anything()
+      expect.anything(),
+      { lockNetwork: false }
     );
     expect(del).toHaveBeenCalledWith(JOB);
   });
@@ -104,5 +107,16 @@ describe("print PDF for big sheets", () => {
     expect(del).not.toHaveBeenCalled();
     expect((await call({ done: JOB })).status).toBe(204);
     expect(del).toHaveBeenCalledWith(JOB);
+  });
+
+  it("locks a client's print to the site's own hosts", async () => {
+    signedIn.current = { email: "c@x", role: "member", userId: "c" };
+    await call({ html: "<html></html>" });
+    expect(renderSheetPdf).toHaveBeenCalledWith(
+      "<html></html>",
+      "https://dallaspeters.com",
+      expect.anything(),
+      { lockNetwork: true }
+    );
   });
 });

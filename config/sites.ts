@@ -50,6 +50,17 @@ export interface SiteConfig {
   origins: string[];
   /** Photographer's display name — footer, admin header, email signature. */
   ownerName: string;
+  /**
+   * Search settings for a site that opts in. Optional, so a site without it
+   * keeps its sitemap, robots file and share cards exactly as they were.
+   *
+   * With it: the sitemap, robots file, canonical links and share-card URLs
+   * name `origin` (the host that actually serves, not one that redirects to
+   * it); `description` is the home page's and the site-wide fallback; and the
+   * share cards carry a heading, a description per photo and content page,
+   * and the home picture on pages with none of their own.
+   */
+  seo?: SiteSeo;
   /** PWA short name — keep under ~12 chars so launchers don't truncate it. */
   shortName: string;
   /** Default for the animated dither backdrop; an admin can override it. */
@@ -64,6 +75,13 @@ export interface SiteConfig {
   tagline: string;
   /** PWA + browser chrome color. */
   themeColor: string;
+}
+
+export interface SiteSeo {
+  /** Meta description of the home page, and of any page with nothing better. */
+  description: string;
+  /** Scheme and host the site serves from, no trailing slash. */
+  origin: string;
 }
 
 export const SITES: Record<SiteKey, SiteConfig> = {
@@ -116,6 +134,12 @@ export const SITES: Record<SiteKey, SiteConfig> = {
     name: "Dallas Peters",
     origins: ["https://dallaspeters.com", "https://www.dallaspeters.com"],
     ownerName: "Dallas",
+    seo: {
+      description:
+        "Photography and design work by Dallas Peters, a product designer. Browse selected photos and projects.",
+      // The apex redirects here, so the sitemap and canonicals name www.
+      origin: "https://www.dallaspeters.com",
+    },
     shortName: "Dallas Peters",
     showShader: true,
     signature: "/sites/dallas-images/dp-signature.svg",
@@ -125,6 +149,13 @@ export const SITES: Record<SiteKey, SiteConfig> = {
 };
 
 export const DEFAULT_SITE: SiteKey = "addison";
+
+/**
+ * The origin a site's public URLs should name: its `seo.origin` when it has
+ * one, its apex domain otherwise.
+ */
+export const siteOrigin = (site: SiteConfig): string =>
+  site.seo?.origin ?? `https://${site.domain}`;
 
 export const isSiteKey = (value: string | undefined): value is SiteKey =>
   // Both null and undefined must be rejected here; a lone `!== null` lets

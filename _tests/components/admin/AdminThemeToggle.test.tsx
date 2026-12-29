@@ -78,3 +78,10 @@ it("offers dark on a site whose own theme is light", () => {
   expect(html.dataset.adminTheme).toBe("dark");
   expect(html.classList.contains("dark")).toBe(true);
 });
+
+it("draws the components dark on a dark site, even from a light computer", () => {
+  html.classList.remove("dark");
+  draw();
+  expect(html.dataset.adminTheme).toBeUndefined();
+  expect(html.classList.contains("dark")).toBe(true);
+});

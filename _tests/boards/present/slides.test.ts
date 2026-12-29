@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { framesInReadingOrder, slidesOf } from "../../../boards/present/slides";
+import {
+  framesInGroupOrder,
+  framesInReadingOrder,
+  slidesOf,
+} from "../../../boards/present/slides";
 import type { BoardItem } from "../../../types";
 
 /**
@@ -112,5 +116,38 @@ describe("a board with nothing framed", () => {
       "c.mp4",
     ]);
     expect(slides.at(-1)).toMatchObject({ video: true });
+  });
+});
+
+describe("framesInGroupOrder", () => {
+  const slide = (id: string, x: number, y: number) =>
+    ({ height: 1080, id, kind: "frame", width: 1920, x, y }) as never;
+  it("reads three decks side by side one deck at a time", () => {
+    // The viaskai template: 200 between slides, 400 between decks.
+    const frames = [
+      slide("a1", 0, 0),
+      slide("a2", 2120, 0),
+      slide("a3", 0, 1280),
+      slide("b1", 4520, 0),
+      slide("b2", 6640, 0),
+      slide("b3", 4520, 1280),
+      slide("c1", 9080, 0),
+      slide("c2", 11_200, 0),
+    ];
+    expect(framesInGroupOrder(frames).map((f: { id: string }) => f.id)).toEqual(
+      ["a1", "a2", "a3", "b1", "b2", "b3", "c1", "c2"]
+    );
+  });
+
+  it("reads one evenly spaced grid row by row", () => {
+    const frames = [
+      slide("2", 2120, 0),
+      slide("1", 0, 0),
+      slide("4", 2120, 1280),
+      slide("3", 0, 1280),
+    ];
+    expect(framesInGroupOrder(frames).map((f: { id: string }) => f.id)).toEqual(
+      ["1", "2", "3", "4"]
+    );
   });
 });

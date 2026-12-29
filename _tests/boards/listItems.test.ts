@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   addItem,
+  editableItems,
   itemsFromWire,
+  joinEdited,
   joinItems,
   listSync,
   MAX_LIST_ITEMS,
@@ -53,6 +55,20 @@ describe("joinItems", () => {
 
   it("drops blanks on the way out too", () => {
     expect(joinItems(["a", "  ", "", "b"])).toBe("a\nb");
+  });
+});
+
+describe("editableItems and joinEdited", () => {
+  it("keeps the space typed at a row's end", () => {
+    const typed = joinEdited(replaceItem(["a red"], 0, "a red "));
+    expect(typed).toBe("a red ");
+    expect(editableItems(typed)).toEqual(["a red "]);
+  });
+
+  it("drops blank rows, and the run still reads them trimmed", () => {
+    const stored = joinEdited(["a chair ", "  ", "", "a lamp"]);
+    expect(stored).toBe("a chair \na lamp");
+    expect(parseItems(stored)).toEqual(["a chair", "a lamp"]);
   });
 });
 

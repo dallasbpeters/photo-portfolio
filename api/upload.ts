@@ -17,9 +17,20 @@ import { handleCors } from "./_lib/cors.js";
  * film bundles are packed Remotion projects (config/kitFilms.ts); everything
  * else is a picture or a clip.
  */
+/** Where a client may upload. */
+const MEMBER_FOLDERS = [
+  `${CLIENT_UPLOAD_PREFIX}/`,
+  "print-jobs/",
+  "print-files/",
+];
+
 export const typesFor = (pathname: string): string[] => {
   if (pathname.startsWith("print-jobs/")) {
     return ["text/plain"];
+  }
+  // A deliverable's print-ready PDF, for the client's printer (printOrders.ts).
+  if (pathname.startsWith("print-files/")) {
+    return ["application/pdf"];
   }
   if (pathname.startsWith("brand-fonts/")) {
     return [...FONT_UPLOAD_TYPES];
@@ -75,11 +86,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         // The upload helper posts here directly, so the session token travels in
         // clientPayload rather than an Authorization header.
         // The admin uploads anywhere; a client (a member) only into the
-        // client uploads folder, from the portal (_lib/clientPortal.ts).
+        // client uploads folder, from the portal (_lib/clientPortal.ts), and
+        // their own print jobs and print files (a design printed from the
+        // client area: the file is only kept once printOrders.ts checks it).
         const session = getSessionUser(`Bearer ${clientPayload ?? ""}`);
         const allowed =
           session?.role === "admin" ||
-          (session && pathname.startsWith(`${CLIENT_UPLOAD_PREFIX}/`));
+          (session && MEMBER_FOLDERS.some((f) => pathname.startsWith(f)));
         const user = allowed ? session : null;
         if (!user) {
           throw new Error("Unauthorized");

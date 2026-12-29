@@ -76,29 +76,101 @@ The six videos that play on the Features page, in tab order. Each one is set as 
 
 ## Code
 
-The whole file, `TabVideo.tsx`. **Copy** puts it on your clipboard, **Download** saves it as a file, and **View code** shows it here.
+{/* react-sync:start */}
+`TabVideo.tsx` is plain React, with nothing from Framer in it. **Copy** puts it on your clipboard, **Download** saves it, and **View code** shows it here.
 
-To use it in another Framer project, add a new code file there with the same name and paste the code in.
+```tsx
+import TabVideo from "./TabVideo";
+
+<TabVideo />
+```
+
+### Props
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `video1` | `string` |  |  |
+| `poster1` | `an object` |  |  |
+| `video2` | `string` |  |  |
+| `poster2` | `an object` |  |  |
+| `video3` | `string` |  |  |
+| `poster3` | `an object` |  |  |
+| `video4` | `string` |  |  |
+| `poster4` | `an object` |  |  |
+| `video5` | `string` |  |  |
+| `poster5` | `an object` |  |  |
+| `video6` | `string` |  |  |
+| `poster6` | `an object` |  |  |
+| `startTab` | `number` | `1` |  |
+| `autoPlay` | `boolean` | `true` | Play when the page loads. Turn it off to wait for the play button. |
+| `fit` | `"cover" \| "contain" \| "fill"` | `"cover"` | How the video fills its frame. |
+| `fade` | `number` | `0.5` | How long one video takes to fade into the next. |
+| `radius` | `string \| number` | `"0px"` | How round the corners are. |
+| `background` | `string` | `"#09181c"` | The color behind the video while it loads. |
+
+{/* react-sync:end */}
 
 <ComponentCode />
 
 export const ComponentCode = () => {
-  const files = [{"name": "TabVideo.tsx", "src": "// @ts-nocheck\nimport * as React from \"react\"\nimport { useEffect, useRef, useState } from \"react\"\nimport { addPropertyControls, ControlType, RenderTarget } from \"framer\"\n\n/**\n * Tab Video\n * A background video that changes with the open tab. Put it inside a frame\n * that has the Feature Tabs override (FeatureTabs.tsx): each tab has its own\n * video and poster, and a tab with none uses the first one. Two videos are\n * stacked, so one fades into the next. It plays muted, in a loop.\n *\n */\n\n/** The event the Feature Tabs override sends (FeatureTabs.tsx). */\nconst TAB_EVENT = \"feature-tab-change\"\nconst COUNT = 6\n\nconst STYLES = {\n    box: {\n        position: \"relative\",\n        width: \"100%\",\n        height: \"100%\",\n        overflow: \"hidden\",\n    } satisfies React.CSSProperties,\n    layer: {\n        position: \"absolute\",\n        inset: 0,\n        display: \"block\",\n        width: \"100%\",\n        height: \"100%\",\n    } satisfies React.CSSProperties,\n} as const\n\n/** A picture control gives an address or an object with one: the address. */\nconst srcOf = (value) =>\n    value ? (typeof value === \"string\" ? value : value.src || \"\") : \"\"\n\n/**\n * @framerIntrinsicWidth 960\n * @framerIntrinsicHeight 540\n * @framerSupportedLayoutWidth any-prefer-fixed\n * @framerSupportedLayoutHeight any-prefer-fixed\n */\nexport default function TabVideo(props) {\n    const { fit, radius, fade, background, startTab, autoPlay, style } = props\n    const onCanvas = RenderTarget.current() === RenderTarget.canvas\n    const videos = Array.from({ length: COUNT }, (_, i) => props[`video${i + 1}`] || \"\")\n    const posters = Array.from({ length: COUNT }, (_, i) => srcOf(props[`poster${i + 1}`]))\n    const pick = (list, at) => list[at] || list[0] || \"\"\n    const root = useRef(null)\n    const [tab, setTab] = useState(Math.max(0, (startTab || 1) - 1))\n    // Two layers: the one in front is shown, the other is gone or fading out.\n    const [front, setFront] = useState(0)\n    const [slots, setSlots] = useState(() => [tab, tab])\n\n    useEffect(() => {\n        const onTab = (event) => {\n            const { index, root: from } = event.detail || {}\n            if (from && root.current && from.contains(root.current)) {\n                setTab(index)\n            }\n        }\n        window.addEventListener(TAB_EVENT, onTab)\n        return () => window.removeEventListener(TAB_EVENT, onTab)\n    }, [])\n\n    // A new tab loads in the back layer, then that layer comes to the front.\n    useEffect(() => {\n        if (pick(videos, slots[front]) === pick(videos, tab)) {\n            return\n        }\n        const back = front === 0 ? 1 : 0\n        setSlots((now) => now.map((value, i) => (i === back ? tab : value)))\n        setFront(back)\n    }, [tab])\n\n    // A video that takes the front plays on if one was playing; with Auto\n    // Play off and nothing playing, it waits for the play button.\n    const playing = useRef(Boolean(autoPlay))\n    useEffect(() => {\n        const box = root.current\n        if (!box) return\n        const note = (event) => {\n            if (event.target.getAttribute(\"aria-hidden\") === \"false\") {\n                playing.current = event.type === \"play\"\n            }\n        }\n        box.addEventListener(\"play\", note, true)\n        box.addEventListener(\"pause\", note, true)\n        return () => {\n            box.removeEventListener(\"play\", note, true)\n            box.removeEventListener(\"pause\", note, true)\n        }\n    }, [])\n    useEffect(() => {\n        const box = root.current\n        if (!box) return\n        const shown = box.querySelector('video[aria-hidden=\"false\"]')\n        if (shown && playing.current) shown.play().catch(() => undefined)\n    }, [front])\n\n    // The layer behind stops when the fade is done, so one video plays.\n    useEffect(() => {\n        const box = root.current\n        if (!box) return\n        const wait = window.setTimeout(() => {\n            for (const video of box.querySelectorAll(\"video\")) {\n                if (video.getAttribute(\"aria-hidden\") === \"true\") video.pause()\n            }\n        }, fade * 1000 + 50)\n        return () => window.clearTimeout(wait)\n    }, [front, fade])\n\n    const frameStyle = { ...STYLES.box, borderRadius: radius, background, ...style }\n    if (onCanvas) {\n        const still = pick(posters, tab)\n        return (\n            <div style={frameStyle}>\n                {still ? (\n                    <img alt=\"\" src={still} style={{ ...STYLES.layer, objectFit: fit }} />\n                ) : (\n                    <video muted playsInline preload=\"metadata\" src={pick(videos, tab)} style={{ ...STYLES.layer, objectFit: fit }} />\n                )}\n            </div>\n        )\n    }\n    return (\n        <div ref={root} style={frameStyle}>\n            {[0, 1].map((layer) => {\n                const src = pick(videos, slots[layer])\n                const shown = layer === front\n                return src ? (\n                    <video\n                        aria-hidden={!shown}\n                        autoPlay={Boolean(autoPlay) && shown}\n                        key={layer}\n                        loop\n                        muted\n                        playsInline\n                        poster={pick(posters, slots[layer]) || undefined}\n                        preload={shown ? \"auto\" : \"metadata\"}\n                        src={src}\n                        style={{\n                            ...STYLES.layer,\n                            objectFit: fit,\n                            opacity: shown ? 1 : 0,\n                            zIndex: shown ? 1 : 0,\n                            transition: `opacity ${fade}s ease`,\n                        }}\n                    />\n                ) : null\n            })}\n        </div>\n    )\n}\n\nTabVideo.defaultProps = {\n    fit: \"cover\",\n    radius: \"0px\",\n    fade: 0.5,\n    background: \"#09181c\",\n    startTab: 1,\n    autoPlay: true,\n}\n\nconst tabControls = {}\nfor (let i = 1; i <= COUNT; i += 1) {\n    tabControls[`video${i}`] = {\n        type: ControlType.String,\n        title: `Video ${i}`,\n        placeholder: \"https://\u2026/video.mp4\",\n        description: i === 1 ? \"The video for tab 1, as an address. A tab with no video uses this one.\" : `The video for tab ${i}, as an address.`,\n    }\n    tabControls[`poster${i}`] = {\n        type: ControlType.ResponsiveImage,\n        title: `Poster ${i}`,\n        description: `The picture shown until video ${i} plays, and on the canvas.`,\n    }\n}\n\naddPropertyControls(TabVideo, {\n    ...tabControls,\n    startTab: {\n        type: ControlType.Number,\n        title: \"Start Tab\",\n        defaultValue: 1,\n        min: 1,\n        max: COUNT,\n        step: 1,\n        displayStepper: true,\n        description: \"The tab whose video shows first, and on the canvas.\",\n    },\n    autoPlay: {\n        type: ControlType.Boolean,\n        title: \"Auto Play\",\n        defaultValue: true,\n        description: \"Play when the page loads. Turn it off to wait for the play button.\",\n    },\n    fit: {\n        type: ControlType.Enum,\n        title: \"Fit\",\n        options: [\"cover\", \"contain\", \"fill\"],\n        optionTitles: [\"Cover\", \"Contain\", \"Fill\"],\n        defaultValue: \"cover\",\n        description: \"How the video fills its frame.\",\n    },\n    fade: {\n        type: ControlType.Number,\n        title: \"Fade\",\n        defaultValue: 0.5,\n        min: 0,\n        max: 2,\n        step: 0.05,\n        unit: \"s\",\n        description: \"How long one video takes to fade into the next.\",\n    },\n    radius: {\n        type: ControlType.BorderRadius,\n        title: \"Radius\",\n        defaultValue: \"0px\",\n        description: \"How round the corners are.\",\n    },\n    background: {\n        type: ControlType.Color,\n        title: \"Background\",\n        defaultValue: \"#09181c\",\n        description: \"The color behind the video while it loads.\",\n    },\n})\n"}];
+  const files = [{"name":"TabVideo.tsx","src":"// @ts-nocheck\n\"use client\";\n\nimport * as React from \"react\";\nimport { useEffect, useRef, useState } from \"react\";\n/**\n * Tab Video\n * A background video that changes with the open tab. Put it inside a frame\n * that has the Feature Tabs override (FeatureTabs.tsx): each tab has its own\n * video and poster, and a tab with none uses the first one. Two videos are\n * stacked, so one fades into the next. It plays muted, in a loop.\n */\n\n/** The event the Feature Tabs override sends (FeatureTabs.tsx). */\nconst TAB_EVENT = \"feature-tab-change\";\nconst COUNT = 6;\nconst STYLES = {\n  box: {\n    position: \"relative\",\n    width: \"100%\",\n    height: \"100%\",\n    overflow: \"hidden\",\n  } satisfies React.CSSProperties,\n  layer: {\n    position: \"absolute\",\n    inset: 0,\n    display: \"block\",\n    width: \"100%\",\n    height: \"100%\",\n  } satisfies React.CSSProperties,\n} as const;\n\n/** A picture control gives an address or an object with one: the address. */\nconst srcOf = (value) =>\n  value ? (typeof value === \"string\" ? value : value.src || \"\") : \"\";\nexport interface TabVideoProps {\n  video1?: string;\n  poster1?: {\n    src: string;\n    srcSet?: string;\n    alt?: string;\n  };\n  video2?: string;\n  poster2?: {\n    src: string;\n    srcSet?: string;\n    alt?: string;\n  };\n  video3?: string;\n  poster3?: {\n    src: string;\n    srcSet?: string;\n    alt?: string;\n  };\n  video4?: string;\n  poster4?: {\n    src: string;\n    srcSet?: string;\n    alt?: string;\n  };\n  video5?: string;\n  poster5?: {\n    src: string;\n    srcSet?: string;\n    alt?: string;\n  };\n  video6?: string;\n  poster6?: {\n    src: string;\n    srcSet?: string;\n    alt?: string;\n  };\n  startTab?: number;\n  /** Play when the page loads. Turn it off to wait for the play button. */\n  autoPlay?: boolean;\n  /** How the video fills its frame. */\n  fit?: \"cover\" | \"contain\" | \"fill\";\n  /** How long one video takes to fade into the next. */\n  fade?: number;\n  /** How round the corners are. */\n  radius?: string | number;\n  /** The color behind the video while it loads. */\n  background?: string;\n  className?: string;\n  style?: React.CSSProperties;\n}\nconst tabVideoDefaults: TabVideoProps = {\n  startTab: 1,\n  autoPlay: true,\n  fit: \"cover\",\n  fade: 0.5,\n  radius: \"0px\",\n  background: \"#09181c\",\n};\nexport default function TabVideo(given: TabVideoProps) {\n  const props = {\n    ...tabVideoDefaults,\n    ...given,\n  } as any;\n  const { fit, radius, fade, background, startTab, autoPlay, style } = props;\n  const videos = Array.from(\n    {\n      length: COUNT,\n    },\n    (_, i) => props[`video${i + 1}`] || \"\",\n  );\n  const posters = Array.from(\n    {\n      length: COUNT,\n    },\n    (_, i) => srcOf(props[`poster${i + 1}`]),\n  );\n  const pick = (list, at) => list[at] || list[0] || \"\";\n  const root = useRef(null);\n  const [tab, setTab] = useState(Math.max(0, (startTab || 1) - 1));\n  // Two layers: the one in front is shown, the other is gone or fading out.\n  const [front, setFront] = useState(0);\n  const [slots, setSlots] = useState(() => [tab, tab]);\n  useEffect(() => {\n    const onTab = (event) => {\n      const { index, root: from } = event.detail || {};\n      if (from && root.current && from.contains(root.current)) {\n        setTab(index);\n      }\n    };\n    window.addEventListener(TAB_EVENT, onTab);\n    return () => window.removeEventListener(TAB_EVENT, onTab);\n  }, []);\n\n  // A new tab loads in the back layer, then that layer comes to the front.\n  useEffect(() => {\n    if (pick(videos, slots[front]) === pick(videos, tab)) {\n      return;\n    }\n    const back = front === 0 ? 1 : 0;\n    setSlots((now) => now.map((value, i) => (i === back ? tab : value)));\n    setFront(back);\n  }, [tab]);\n\n  // A video that takes the front plays on if one was playing; with Auto\n  // Play off and nothing playing, it waits for the play button.\n  const playing = useRef(Boolean(autoPlay));\n  useEffect(() => {\n    const box = root.current;\n    if (!box) return;\n    const note = (event) => {\n      if (event.target.getAttribute(\"aria-hidden\") === \"false\") {\n        playing.current = event.type === \"play\";\n      }\n    };\n    box.addEventListener(\"play\", note, true);\n    box.addEventListener(\"pause\", note, true);\n    return () => {\n      box.removeEventListener(\"play\", note, true);\n      box.removeEventListener(\"pause\", note, true);\n    };\n  }, []);\n  useEffect(() => {\n    const box = root.current;\n    if (!box) return;\n    const shown = box.querySelector('video[aria-hidden=\"false\"]');\n    if (shown && playing.current) shown.play().catch(() => undefined);\n  }, [front]);\n\n  // The layer behind stops when the fade is done, so one video plays.\n  useEffect(() => {\n    const box = root.current;\n    if (!box) return;\n    const wait = window.setTimeout(\n      () => {\n        for (const video of box.querySelectorAll(\"video\")) {\n          if (video.getAttribute(\"aria-hidden\") === \"true\") video.pause();\n        }\n      },\n      fade * 1000 + 50,\n    );\n    return () => window.clearTimeout(wait);\n  }, [front, fade]);\n  const frameStyle = {\n    ...STYLES.box,\n    borderRadius: radius,\n    background,\n    ...style,\n  };\n  return (\n    <div ref={root} style={frameStyle}>\n      {[0, 1].map((layer) => {\n        const src = pick(videos, slots[layer]);\n        const shown = layer === front;\n        return src ? (\n          <video\n            aria-hidden={!shown}\n            autoPlay={Boolean(autoPlay) && shown}\n            key={layer}\n            loop\n            muted\n            playsInline\n            poster={pick(posters, slots[layer]) || undefined}\n            preload={shown ? \"auto\" : \"metadata\"}\n            src={src}\n            style={{\n              ...STYLES.layer,\n              objectFit: fit,\n              opacity: shown ? 1 : 0,\n              zIndex: shown ? 1 : 0,\n              transition: `opacity ${fade}s ease`,\n            }}\n          />\n        ) : null;\n      })}\n    </div>\n  );\n}\n"}];
   const [index, setIndex] = React.useState(0);
   const [open, setOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const file = files[index];
   const lines = file.src.split("\n").length;
-  const download = () => {
-    const blob = new Blob([file.src], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  const pick = (next) => {
+    setIndex(next);
+    setCopied(false);
+  };
+  const save = (name, parts, type) => {
+    const url = URL.createObjectURL(new Blob(parts, { type }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = file.name;
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
+  const downloadAll = () => {
+    const bytes = (values) => {
+      const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
+      let at = 0;
+      for (const [size, value] of values) {
+        view[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+        at += size;
+      }
+      return new Uint8Array(view.buffer);
+    };
+    const checksum = (data) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return ~crc >>> 0;
+    };
+    const parts = [];
+    const list = [];
+    let offset = 0;
+    let listSize = 0;
+    for (const { name, src } of files) {
+      const path = new TextEncoder().encode(name);
+      const data = new TextEncoder().encode(src);
+      const about = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 23585], [4, checksum(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const head = bytes([[4, 0x04034b50], ...about]);
+      const entry = bytes([[4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+      parts.push(head, path, data);
+      list.push(entry, path);
+      offset += head.length + path.length + data.length;
+      listSize += entry.length + path.length;
+    }
+    const end = bytes([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]]);
+    save(files[0].name.replace(/\.\w+$/, ".zip"), [...parts, ...list, end], "application/zip");
   };
   const copy = () => {
     navigator.clipboard.writeText(file.src).then(() => {
@@ -110,10 +182,16 @@ export const ComponentCode = () => {
   return (
     <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
-        {files.length > 1 ? (
-          <div className="flex gap-1 mr-auto">
+        {files.length > 4 ? (
+          <select value={index} onChange={(event) => pick(Number(event.target.value))} aria-label="File" className="mr-auto rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm font-mono text-zinc-900 dark:text-zinc-100">
             {files.map((f, i) => (
-              <button key={f.name} type="button" onClick={() => { setIndex(i); setCopied(false); }} className={"rounded-md px-2.5 py-1 text-sm font-mono " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+              <option key={f.name} value={i}>{f.name}</option>
+            ))}
+          </select>
+        ) : files.length > 1 ? (
+          <div className="flex flex-wrap gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => pick(i)} aria-pressed={i === index} className={"rounded-md px-2.5 py-1 text-sm font-mono cursor-pointer " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
             ))}
           </div>
         ) : (
@@ -122,6 +200,9 @@ export const ComponentCode = () => {
         <span className="text-xs text-zinc-500">{lines} lines</span>
         <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
         <button type="button" className={button} onClick={download}>Download</button>
+        {files.length > 1 ? (
+          <button type="button" className={button} onClick={downloadAll}>{"Download all " + files.length}</button>
+        ) : null}
         <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
       </div>
       {open ? (

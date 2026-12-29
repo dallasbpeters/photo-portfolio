@@ -34,8 +34,19 @@ const picture = {
   result: null,
 } as unknown as BoardItem;
 
+const COPY_ROW = /^Copy\s*⌘C$/;
+const ran: string[] = [];
+const commands = ["copy", "delete", "front", "align-left"].map((id) => ({
+  group: "Edit",
+  id,
+  keys: id === "copy" ? ["mod+c"] : undefined,
+  label: id === "copy" ? "Copy" : `Run ${id}`,
+  run: () => ran.push(id),
+}));
+
 function Harness() {
   const { menu } = useLayerMenu({
+    commands,
     layers: [picture],
     onSelect: () => undefined,
     onShader: () => undefined,
@@ -74,6 +85,35 @@ it("offers to add a picture layer to the brand's images", async () => {
   await expect
     .element(page.getByRole("button", { name: "Add to Unruly Authors images" }))
     .toBeVisible();
+  await act(() => root.unmount());
+  host.remove();
+});
+
+it("runs the editor's commands, with their keys shown", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await act(() => root.render(<Harness />));
+  const layer = host.querySelector('[data-layer-id="pic"]') as HTMLElement;
+  const box = layer.getBoundingClientRect();
+  const open = () =>
+    act(() => {
+      layer.dispatchEvent(
+        new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          clientX: box.left + 10,
+          clientY: box.top + 10,
+        })
+      );
+    });
+  await open();
+  const copy = page.getByRole("button", { name: COPY_ROW });
+  await expect.element(copy).toBeVisible();
+  await copy.click();
+  await open();
+  await page.getByRole("button", { name: "Run align-left" }).click();
+  expect(ran).toEqual(["copy", "align-left"]);
   await act(() => root.unmount());
   host.remove();
 });

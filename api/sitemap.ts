@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { asc, eq } from "drizzle-orm";
+import { siteOrigin } from "../config/sites.js";
 import { getDb, schema } from "./_lib/orm.js";
 import { getSite } from "./_lib/site.js";
 
@@ -15,7 +16,8 @@ export default async function handler(
   res: VercelResponse
 ) {
   const site = getSite();
-  const origin = `https://${site.domain}`;
+  // The host that serves, so no sitemap entry is a redirect.
+  const origin = siteOrigin(site);
 
   const urls: { loc: string; lastmod?: string; priority: string }[] = [
     { loc: origin, priority: "1.0" },

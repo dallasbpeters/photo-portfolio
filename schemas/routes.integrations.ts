@@ -50,6 +50,12 @@ export const INTEGRATION_OPERATIONS: Record<string, Operation> = {
 
   // ── models ────────────────────────────────────────────────────────────────
   "DELETE /api/models/{id}": { auth: true, summary: "Delete a model." },
+
+  // ── pinterest ─────────────────────────────────────────────────────────────
+  "DELETE /api/pinterest/account": {
+    auth: true,
+    summary: "Disconnect the admin's Pinterest account.",
+  },
   "GET /api/boards": {
     auth: true,
     response: BoardSummary.array(),
@@ -123,6 +129,15 @@ export const INTEGRATION_OPERATIONS: Record<string, Operation> = {
   "GET /api/models": {
     response: AiModel.array(),
     summary: "Models a Generate node may ask for.",
+  },
+  "GET /api/pinterest/account": {
+    auth: true,
+    description:
+      "One endpoint by `action`: status, connect (returns the consent URL), boards (every board on the connected account), pins (one board's pins, paged by `bookmark`).",
+    summary: "Read the admin's connected Pinterest account.",
+  },
+  "GET /api/pinterest/callback": {
+    summary: "Where Pinterest sends the browser back after consent.",
   },
   "GET /api/robots": { summary: "robots.txt for this site (text/plain)." },
   "GET /api/share-card": {
@@ -331,8 +346,6 @@ export const INTEGRATION_OPERATIONS: Record<string, Operation> = {
     description: "Moves a selection to another category in one statement.",
     summary: "Set the category on several photographs.",
   },
-
-  // ── pinterest ─────────────────────────────────────────────────────────────
   "POST /api/pinterest/board": {
     auth: true,
     body: z.object({ url: z.url() }),

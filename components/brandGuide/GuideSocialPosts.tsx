@@ -182,8 +182,14 @@ export const postWidth = (platform: GuidePost["platform"]) =>
  */
 export const useLiveSocialPosts = (
   kit: BrandKit | null | undefined
-): GuidePost[] => {
-  const posts = kit?.resolvedDoc.socialPosts ?? [];
+): GuidePost[] => useLivePosts(kit?.resolvedDoc.socialPosts ?? []);
+
+/**
+ * The posts whose frame is still on its board (useLiveSocialPosts), for any
+ * list of posts: the client's desk and the Social posts page read the kit
+ * their own way. A frame deleted on the canvas takes its posts off the page.
+ */
+export const useLivePosts = (posts: GuidePost[]): GuidePost[] => {
   const ids = [...new Set(posts.map((p) => p.boardId))];
   const { data, error } = useSWR(
     ids.length ? ["guide-social-boards", ...ids] : null,

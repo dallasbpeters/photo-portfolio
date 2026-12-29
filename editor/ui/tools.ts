@@ -2,6 +2,7 @@ import type { IconSvgElement } from "@hugeicons/react";
 import ColorsIcon from "@hugeicons-pro/core-stroke-standard/ColorsIcon";
 import CropIcon from "@hugeicons-pro/core-stroke-standard/CropIcon";
 import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
+import EraserIcon from "@hugeicons-pro/core-stroke-standard/EraserIcon";
 import EyeIcon from "@hugeicons-pro/core-stroke-standard/EyeIcon";
 import Image01Icon from "@hugeicons-pro/core-stroke-standard/Image01Icon";
 import PaintBoardIcon from "@hugeicons-pro/core-stroke-standard/PaintBoardIcon";
@@ -10,7 +11,7 @@ import Sun01Icon from "@hugeicons-pro/core-stroke-standard/Sun01Icon";
 import type { AdjustmentGroupId } from "../adjustments";
 
 /** Panels in the left rail. Adjustment groups share their id with the group. */
-export type ToolId = AdjustmentGroupId | "crop" | "looks" | "export";
+export type ToolId = AdjustmentGroupId | "crop" | "erase" | "looks" | "export";
 
 export interface Tool {
   /** Drawing data for HugeiconsIcon, not a component. */
@@ -28,5 +29,6 @@ export const TOOLS: Tool[] = [
   { Icon: Image01Icon, id: "film", label: "Film" },
   { Icon: EyeIcon, id: "finishing", label: "Finish" },
   { Icon: RotateRight01Icon, id: "crop", label: "Crop & Rotate" },
+  { Icon: EraserIcon, id: "erase", label: "Magic eraser" },
   { Icon: Download01Icon, id: "export", label: "Export" },
 ];

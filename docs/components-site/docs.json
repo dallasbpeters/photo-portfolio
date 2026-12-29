@@ -21,7 +21,9 @@
   },
   "fonts": {
     "family": "Figtree",
-    "weight": 400
+    "weight": 500,
+    "source": "https://www.dallaspeters.com/fonts/open-sauce-sans-latin-500-normal.woff",
+    "format": "woff"
   },
   "styling": {
     "codeblocks": {
@@ -39,24 +41,38 @@
     }
   },
   "navigation": {
-    "groups": [
+    "pages": [
       {
         "group": "Overview",
-        "pages": ["components/index"]
+        "pages": [
+          "components/index"
+        ]
       },
       {
         "group": "Brands",
-        "pages": ["components/pretext", "components/viaskai"]
+        "pages": [
+          "components/pretext",
+          "components/viaskai"
+        ]
       },
       {
         "group": "Logos",
-        "pages": ["components/pretext-logo", "components/viaskai-logo"]
+        "pages": [
+          "components/pretext-logo",
+          "components/viaskai-logo"
+        ]
       },
       {
         "group": "Code components",
         "pages": [
           "components/pretext-manuscript-lines",
           "components/pretext-process-sequence"
+        ]
+      },
+      {
+        "group": "Videos",
+        "pages": [
+          "audience-videos"
         ]
       },
       {
@@ -74,7 +90,6 @@
           "framer/guide-film",
           "framer/feature-tabs",
           "framer/tab-video",
-          "framer/slider",
           "framer/data-card",
           "framer/feature-screens",
           "framer/pixel-icon",
@@ -102,7 +117,6 @@
           "framer/faq-section",
           "framer/pretext-stages",
           "framer/section-header",
-          "framer/logo-switcher",
           "framer/logo-switcher-overrides",
           "framer/smarttoggle-switch",
           "framer/compare-groups",
@@ -160,9 +174,18 @@
           "framer/audience-grid",
           "framer/hbo-max-video-player",
           "framer/video-player",
-          "framer/video-section"
+          "framer/video-section",
+          "framer/step-progress",
+          "framer/hero-4",
+          "framer/aisol-compare-grid",
+          "framer/003-browser",
+          "framer/feature-hover",
+          "framer/hero-5",
+          "framer/feedback-widget",
+          "framer/video-player-2"
         ]
-      }
+      },
+      "llms"
     ]
   },
   "contextual": {

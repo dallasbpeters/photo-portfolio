@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { frameFillOf } from "../../config/frameFill";
 import type { BoardItem } from "../../types";
 import { LayerBody } from "../creative/ArtboardLayers";
 import { innerSize, layerBoxCss } from "../creative/layerBox";
@@ -48,6 +49,7 @@ export function FrameSlide({
         <div
           className="creative__board present__frame-board"
           style={{
+            background: frameFillOf(frame) ?? undefined,
             height: frame.height,
             transform: `scale(${scale})`,
             width: frame.width,

@@ -30,6 +30,8 @@ const NOT_HANDLE = /[^a-z0-9_]/g;
 const WWW = /^www\./;
 /** A logo labelled as the brand's mark or icon suits a small square best. */
 const MARK = /\b(?:mark|icon|symbol|avatar|monogram|favicon)\b/i;
+/** A logo made for avatars beats any other mark. */
+const AVATAR = /\b(?:avatar|profile)\b/i;
 /** Light or reversed logos vanish on the avatars' white. */
 const ON_DARK = /on[ -]?dark|white|reverse|knock/i;
 
@@ -45,15 +47,17 @@ const siteOf = (websites: string[]): string | null => {
   }
 };
 
-/** The kit's logo that reads best small on white. */
+/**
+ * The kit's logo that reads best small on white. A logo named as the
+ * avatar or mark comes first: the chosen light logo is often a wide
+ * wordmark, which shrinks to nothing in a round avatar.
+ */
 export const avatarLogo = (logos: LogoEntry[]): string | null => {
-  const chosen = chosenLogo(logos, "light");
-  if (chosen) {
-    return chosen.url;
-  }
   const onLight = logos.filter((logo) => !ON_DARK.test(logo.label));
   const pick =
+    onLight.find((logo) => AVATAR.test(logo.label)) ??
     onLight.find((logo) => MARK.test(logo.label)) ??
+    chosenLogo(logos, "light") ??
     onLight[0] ??
     logos.find((logo) => MARK.test(logo.label)) ??
     logos[0];

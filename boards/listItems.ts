@@ -37,6 +37,29 @@ export const joinItems = (items: readonly string[]): string =>
     .slice(0, MAX_LIST_ITEMS)
     .join("\n");
 
+/**
+ * The rows as the node edits them: blank rows dropped, each row's own words
+ * kept as typed. Trimmed while typing, a row lost every space at its end the
+ * moment it was typed, so a word could never be followed by another.
+ * parseItems trims them for everything that reads the list.
+ */
+export const editableItems = (stored: unknown): string[] => {
+  if (typeof stored !== "string") {
+    return [];
+  }
+  return stored
+    .split(LINES)
+    .filter((line) => line.trim())
+    .slice(0, MAX_LIST_ITEMS);
+};
+
+/** The edited rows back to the stored form, as typed, blanks removed. */
+export const joinEdited = (items: readonly string[]): string =>
+  items
+    .filter((item) => item.trim())
+    .slice(0, MAX_LIST_ITEMS)
+    .join("\n");
+
 export const replaceItem = (
   items: readonly string[],
   index: number,

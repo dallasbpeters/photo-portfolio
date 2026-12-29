@@ -1,8 +1,16 @@
 import type { StudioValues } from "../types";
+import {
+  CARD_ART,
+  CARD_FILLS,
+  CARD_SHUFFLED,
+  type CardArtKind,
+  cardArtShapes,
+} from "./brandDrawingCardArt";
 
 /**
- * The brand's card drawings (Flow Lines, Dot Grid, Network, Layers, Bubbles,
- * Steps, Target), drawn the way the Data Card on the viaskai site draws them
+ * The brand's card drawings: the guide's seven (Flow Lines, Dot Grid,
+ * Network, Layers, Bubbles, Steps, Target) here, and the rest of the card's
+ * in brandDrawingCardArt.ts. Drawn the way the Data Card on the viaskai site draws them
  * (its Drawing function, Cards/DataCard.tsx in the Framer project): each on a
  * 100 by 100 square, with the same numbers, so a drawing made here matches
  * the one on a card. Every number the card fixes is a setting here, and the
@@ -12,7 +20,7 @@ import type { StudioValues } from "../types";
  * the roles into colors, line widths and dashes (brandDrawings.ts).
  */
 
-export type DrawingKind =
+export type GuideDrawingKind =
   | "bubbles"
   | "dots"
   | "flow"
@@ -21,11 +29,14 @@ export type DrawingKind =
   | "steps"
   | "target";
 
-/** The drawings, in the order the brand guide tells their story. */
-export const DRAWINGS: {
+/** Every drawing: the guide's seven, then the rest of the card's. */
+export type DrawingKind = CardArtKind | GuideDrawingKind;
+
+/** The guide's seven, in the order it tells their story. */
+const GUIDE_DRAWINGS: {
   label: string;
   meaning: string;
-  value: DrawingKind;
+  value: GuideDrawingKind;
 }[] = [
   { label: "Flow Lines", meaning: "the mess", value: "flow" },
   { label: "Dot Grid", meaning: "your data", value: "dots" },
@@ -35,6 +46,20 @@ export const DRAWINGS: {
   { label: "Steps", meaning: "progress", value: "steps" },
   { label: "Target", meaning: "the decision", value: "target" },
 ];
+
+/**
+ * Every drawing the Data Card makes. A card drawing has no story of its
+ * own in the guide, so its meaning is empty.
+ */
+export const DRAWINGS: {
+  label: string;
+  meaning: string;
+  value: DrawingKind;
+}[] = [...GUIDE_DRAWINGS, ...CARD_ART.map((art) => ({ ...art, meaning: "" }))];
+
+/** One of the guide's seven, with a setting for every number. */
+export const isGuideDrawing = (kind: DrawingKind): kind is GuideDrawingKind =>
+  GUIDE_DRAWINGS.some((d) => d.value === kind);
 
 export const drawingKindOf = (value: unknown): DrawingKind =>
   DRAWINGS.find((d) => d.value === value)?.value ?? "flow";
@@ -46,12 +71,20 @@ export type DrawShape = (
   | { t: "line"; x1: number; x2: number; y1: number; y2: number }
   | { closed: boolean; pts: number[]; t: "poly" }
 ) & {
+  /** A color of its own, over its paint's (Cloud's colors). */
+  color?: string;
   /** The layers' arrow: dashed even when the lines are solid. */
   dashed?: boolean;
   fill?: Paint;
   /** 0–1, for a fill that lets the lines show through. */
   fillOpacity?: number;
   stroke?: Paint;
+  /** Solid even when the lines are dashed (a donut's part, a gauge's fill). */
+  plain?: boolean;
+  /** A line width on the 100 by 100 square, so it grows with the drawing. */
+  unitWidth?: number;
+  /** Times the line width (the card's thick lines are twice as wide). */
+  widthScale?: number;
 };
 
 const clamp = (value: number, low: number, high: number) =>
@@ -354,13 +387,20 @@ export const drawingShapes = (
       return steps(v);
     case "target":
       return target(v);
-    default:
+    case "flow":
       return flow(v, seed);
+    default:
+      return cardArtShapes(kind, v, seed);
   }
 };
 
 /** Drawings that fill their square edge to edge: the card crops them to fill. */
-export const FILLS_BY_DEFAULT = new Set<DrawingKind>(["flow"]);
+export const FILLS_BY_DEFAULT = new Set<DrawingKind>(["flow", ...CARD_FILLS]);
 
 /** Drawings a shuffle changes. */
-export const SHUFFLED = new Set<DrawingKind>(["dots", "flow", "network"]);
+export const SHUFFLED = new Set<DrawingKind>([
+  "dots",
+  "flow",
+  "network",
+  ...CARD_SHUFFLED,
+]);

@@ -101,6 +101,31 @@ export const selectedPaths = (
       !(item.parent instanceof paper.CompoundPath && item.parent.selected)
   );
 
+/**
+ * A point or handle of a selected path under `point`, even when another
+ * shape lies on top of it. Its points and handles are drawn over the
+ * whole drawing, so a press on one must take it, not the shape above.
+ */
+export const selectedPartAt = (
+  engine: SvgEditorEngine,
+  point: paper.Point
+): paper.HitResult | null => {
+  const tolerance = 6 / engine.scope.view.zoom;
+  for (const item of selectedPaths(engine.scope.project)) {
+    const hit = item.hitTest(point, {
+      fill: false,
+      handles: true,
+      segments: true,
+      stroke: false,
+      tolerance,
+    });
+    if (hit && hit.type !== "fill" && hit.type !== "stroke") {
+      return hit;
+    }
+  }
+  return null;
+};
+
 // ---- The cue -----------------------------------------------------------
 
 const cues = new WeakMap<HTMLCanvasElement, HTMLSpanElement>();
@@ -173,10 +198,12 @@ export const togglePointAt = (
   point: paper.Point
 ): boolean => {
   const { scope } = engine;
-  const hit = scope.project.hitTest(point, {
-    segments: true,
-    tolerance: 4 / scope.view.zoom,
-  });
+  const hit =
+    selectedPartAt(engine, point) ??
+    scope.project.hitTest(point, {
+      segments: true,
+      tolerance: 4 / scope.view.zoom,
+    });
   if (hit?.type !== "segment") {
     return false;
   }

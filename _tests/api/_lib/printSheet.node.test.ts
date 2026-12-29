@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 const press = vi.hoisted(() => ({
   contextsClosed: 0,
-  hang: false,
   launches: 0,
   pagesClosed: 0,
   pdf: new Uint8Array() as Uint8Array,
@@ -27,8 +26,7 @@ vi.mock("../../../api/_lib/screenshot.js", () => ({
           press.pagesClosed += 1;
           return Promise.resolve();
         },
-        evaluate: () =>
-          press.hang ? new Promise(() => undefined) : Promise.resolve(),
+        evaluate: () => Promise.resolve(),
         goto: () => Promise.resolve(),
         pdf: () => Promise.resolve(press.pdf),
         route: () => Promise.resolve(),
@@ -55,8 +53,14 @@ vi.mock("../../../api/_lib/screenshot.js", () => ({
   },
 }));
 
-const { oneAtATime, renderSheetPdf, setPrintBoxes, sheetSize, sheetSpecFrom } =
-  await import("../../../api/_lib/printSheet.js");
+const {
+  mayLoad,
+  oneAtATime,
+  renderSheetPdf,
+  setPrintBoxes,
+  sheetSize,
+  sheetSpecFrom,
+} = await import("../../../api/_lib/printSheet.js");
 
 describe("print sheet", () => {
   it("takes a sane sheet and refuses the rest", () => {
@@ -128,14 +132,13 @@ describe("oneAtATime", () => {
 
 describe("renderSheetPdf", () => {
   const card = { bleedIn: 0.125, heightIn: 2, marksIn: 0.25, widthIn: 3.5 };
-  const print = (deadlineMs?: number) =>
-    renderSheetPdf("<p>card</p>", "https://example.com", card, deadlineMs);
+  const print = (options?: { lockNetwork?: boolean }) =>
+    renderSheetPdf("<p>card</p>", "https://example.com", card, options);
 
   beforeEach(async () => {
     const doc = await PDFDocument.create();
     doc.addPage([306, 198]);
     press.pdf = await doc.save();
-    press.hang = false;
   });
 
   it("prints sheet after sheet on one browser, closing only the page", async () => {
@@ -150,13 +153,39 @@ describe("renderSheetPdf", () => {
     expect(press.contextsClosed).toBe(0);
   });
 
-  it("gives up on a print that hangs, and the next print starts fresh", async () => {
-    await print();
-    const before = press.launches;
-    press.hang = true;
-    await expect(print(20)).rejects.toThrow("took longer");
-    press.hang = false;
+  it("locks a client's print on its own page, leaving the shared context open", async () => {
+    await expect(print({ lockNetwork: true })).resolves.toBeInstanceOf(
+      Uint8Array
+    );
     await expect(print()).resolves.toBeInstanceOf(Uint8Array);
-    expect(press.launches - before).toBe(1);
+    expect(press.contextsClosed).toBe(0);
+  });
+});
+
+describe("what a client's print may load", () => {
+  const SITE = "https://www.dallaspeters.com";
+  it("loads the site, Blob, fonts and inline data", () => {
+    for (const url of [
+      `${SITE}/fonts/a.woff2`,
+      "https://abc.public.blob.vercel-storage.com/portfolio/a.jpg",
+      "https://fonts.gstatic.com/s/inter.woff2",
+      "https://use.typekit.net/abc.css",
+      "data:image/png;base64,AAAA",
+    ]) {
+      expect(mayLoad(url, SITE)).toBe(true);
+    }
+  });
+
+  it("loads nothing private or unknown", () => {
+    for (const url of [
+      "http://169.254.169.254/latest/meta-data",
+      "http://localhost:3000/api/admin",
+      "https://evil.example/x.css",
+      "https://public.blob.vercel-storage.com.evil.example/a.jpg",
+      "file:///etc/passwd",
+      "http://abc.public.blob.vercel-storage.com/a.jpg",
+    ]) {
+      expect(mayLoad(url, SITE)).toBe(false);
+    }
   });
 });

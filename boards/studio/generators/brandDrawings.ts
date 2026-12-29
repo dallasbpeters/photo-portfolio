@@ -15,7 +15,8 @@ import {
 } from "./brandDrawingShapes";
 
 /**
- * Brand Drawings: the brand's seven card drawings (brandDrawingShapes.ts),
+ * Brand Drawings: every drawing the Data Card makes (brandDrawingShapes.ts,
+ * brandDrawingCardArt.ts),
  * made from the same drawing logic as the Data Card on the site, with every
  * number it fixes as a setting, and repeated as a pattern: tiles across and
  * down, gaps, a brick or half-drop offset, every other tile flipped or
@@ -215,26 +216,40 @@ const colorFor = (paint: Paint | undefined, paints: Paints) =>
   paint ? paints[paint] : null;
 
 /** How one shape is painted: its look, and the key shapes share it by. */
+const widthOf = (shape: DrawShape, paints: Paints, unit: number) =>
+  shape.unitWidth === undefined
+    ? paints.width * (shape.widthScale ?? 1)
+    : shape.unitWidth * unit;
+
+/** The dashes a shape takes: its own, the lines', or none. */
+const dashFor = (shape: DrawShape, paints: Paints, style: string | null) => {
+  if (shape.plain) {
+    return null;
+  }
+  const thick = r2(Math.max(paints.width, 1) * 2);
+  // The layers' arrow is dashed even when the lines are solid.
+  return shape.dashed && !style ? `${thick} ${thick}` : style;
+};
+
 const lookOf = (
   shape: DrawShape,
   paints: Paints,
   style: string | null,
   clip: number | null,
-  round: boolean
+  round: boolean,
+  unit: number
 ) => {
-  const thick = r2(Math.max(paints.width, 1) * 2);
-  // The layers' arrow is dashed even when the lines are solid.
-  const dash = shape.dashed && !style ? `${thick} ${thick}` : style;
+  const dash = dashFor(shape, paints, style);
   const look = {
     clip,
     dash,
-    fill: colorFor(shape.fill, paints),
+    fill: shape.fill ? (shape.color ?? colorFor(shape.fill, paints)) : null,
     fillOpacity: shape.fillOpacity ?? 1,
-    round,
+    round: round && !shape.plain,
     stroke: colorFor(shape.stroke, paints),
-    width: paints.width,
+    width: widthOf(shape, paints, unit),
   };
-  const key = `${clip}|${look.fill}|${look.fillOpacity}|${look.stroke}|${dash}`;
+  const key = `${clip}|${look.fill}|${look.fillOpacity}|${look.stroke}|${dash}|${r2(look.width)}`;
   return { key, look };
 };
 
@@ -254,7 +269,14 @@ export const groupsOf = (v: StudioValues, ctx: RenderContext): Group[] => {
     const place = placerOf(v, kind, tile);
     const clip = v.clip === false ? null : tile.index;
     for (const shape of shapes) {
-      const { key, look } = lookOf(shape, paints, style, clip, round);
+      const { key, look } = lookOf(
+        shape,
+        paints,
+        style,
+        clip,
+        round,
+        place.unit
+      );
       const d = pathOf(shape, place);
       // A see-through fill keeps its own path, so overlaps show as on the card.
       const had = look.fillOpacity < 1 ? undefined : byKey.get(key);
@@ -375,12 +397,12 @@ export const brandDrawingName = (v: StudioValues): string =>
 
 export const brandDrawingsTool: ImageTool = {
   blurb:
-    "The brand's seven card drawings, made from the Data Card's own drawing code so they match the site: Flow Lines, Dot Grid, Network, Layers, Bubbles, Steps and Target. Set every part of the pattern, repeat it as tiles, size and turn it, then copy the SVG or save it to the brand kit.",
+    "Every drawing the Data Card makes, from its own drawing code so they match the site: the guide's seven (Flow Lines, Dot Grid, Network, Layers, Bubbles, Steps, Target) with every number as a setting, and the rest, Rings to Cloud and Barcode, from Numbers and Amount. Repeat it as tiles, size and turn it, then copy the SVG or save it to the brand kit.",
   draw: drawBrandDrawing,
   id: "brand-drawings",
   kind: "image",
   looks: [
-    ...DRAWINGS.map((d) => ({
+    ...DRAWINGS.filter((d) => d.meaning).map((d) => ({
       name: `${d.label}, as on the card`,
       values: { drawing: d.value },
     })),
@@ -417,6 +439,18 @@ export const brandDrawingsTool: ImageTool = {
     {
       name: "Layers, every other upside down",
       values: { cols: 4, drawing: "layers", flip: "down", rows: 2 },
+    },
+    {
+      name: "Cloud, from the bottom",
+      values: { cardAmount: 12, drawing: "cloud", fit: "fill" },
+    },
+    {
+      name: "Donut, one share",
+      values: { cardNumbers: "64", drawing: "donut" },
+    },
+    {
+      name: "Arc Tiles wallpaper",
+      values: { cardAmount: 8, drawing: "tiles" },
     },
   ],
   name: "Brand Drawings",

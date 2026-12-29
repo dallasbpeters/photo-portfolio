@@ -8,16 +8,18 @@ const FACES: [string, string, string][] = [
 ];
 if (typeof document !== "undefined") {
   const handle = delayRender("Loading brand fonts");
+  // As style rules, not FontFace objects: rendering in the browser only finds
+  // the fonts for words inside a drawing when a rule names them.
+  const rules = document.createElement("style");
+  rules.textContent = FACES.map(
+    ([family, weight, file]) =>
+      `@font-face{font-family:"${family}";font-weight:${weight};src:url("${staticFile(`fonts/${file}.woff2`)}") format("woff2")}`
+  ).join("");
+  document.head.append(rules);
   Promise.all(
-    FACES.map(([family, weight, file]) => {
-      const face = new FontFace(
-        family,
-        `url(${staticFile(`fonts/${file}.woff2`)}) format("woff2")`,
-        { weight }
-      );
-      document.fonts.add(face);
-      return face.load();
-    })
+    FACES.map(([family, weight]) =>
+      document.fonts.load(`${weight.split(" ")[0]} 16px "${family}"`)
+    )
   ).then(
     () => continueRender(handle),
     (e) => {
