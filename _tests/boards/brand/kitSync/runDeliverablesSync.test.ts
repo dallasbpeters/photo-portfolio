@@ -12,7 +12,12 @@ const state = vi.hoisted(() => ({
   deliverables: [] as { boardId: string; itemId: string; label: string }[],
   frameBody: "Front",
   imported: [] as (string | undefined)[],
-  online: [] as { design: string; source: string; url: string }[],
+  online: [] as {
+    design: string;
+    name?: string;
+    source: string;
+    url: string;
+  }[],
   printed: 0,
   published: [] as string[],
   publishFails: false,
@@ -78,7 +83,12 @@ vi.mock("../../../../services/printOrdersApi", () => ({
       ...state.online.filter(
         (one: { source: string }) => one.source !== file.source
       ),
-      { design: `kept:${file.name}`, source: file.source, url: "" },
+      {
+        design: `kept:${file.name}`,
+        name: file.name,
+        source: file.source,
+        url: "",
+      },
     ];
     return Promise.resolve();
   },
@@ -88,9 +98,8 @@ vi.mock("../../../../services/clientBrandsApi", () => ({
   clientBrandsApi: { stationery: () => Promise.resolve([]) },
 }));
 
-const { runDeliverablesSync } = await import(
-  "../../../../boards/brand/kitSync/runDeliverablesSync"
-);
+const { addWaitingPdf, ignoreWaitingPdf, runDeliverablesSync, waitingPdfs } =
+  await import("../../../../boards/brand/kitSync/runDeliverablesSync");
 const { printDesignOf } = await import(
   "../../../../boards/creative/printDesign"
 );
@@ -128,32 +137,70 @@ beforeEach(() => {
   state.publishFails = false;
 });
 
-it("starts a new canvas when the folder's canvas was deleted", async () => {
+it("puts a new PDF on the waiting list, and on no canvas", async () => {
+  const { saved, sync } = folderWith({ exports: {}, imports: {} });
+  const lines = await runDeliverablesSync(sync, kit);
+  expect(state.imported).toEqual([]);
+  expect(lines).toEqual([
+    "New PDF in Acme's Deliverables: New.pdf. Choose what to do with it under Sync brand kits.",
+  ]);
+  expect(saved.at(-1)).toMatchObject({
+    waiting: { "New.pdf": { sha: "abc" } },
+  });
+});
+
+it("asks only once about a PDF that waits", async () => {
+  const { sync } = folderWith({
+    exports: {},
+    imports: {},
+    waiting: { "New.pdf": { sha: "abc" } },
+  });
+  expect(await runDeliverablesSync(sync, kit)).toEqual([]);
+  expect(await waitingPdfs(sync, kit)).toEqual(["New.pdf"]);
+});
+
+it("starts a new canvas for a PDF added when the folder's canvas was deleted", async () => {
   const { saved, sync } = folderWith({
     canvasBoardId: "deleted",
     exports: {},
     imports: {},
+    waiting: { "New.pdf": { sha: "abc" } },
   });
-  const lines = await runDeliverablesSync(sync, kit);
+  await addWaitingPdf(sync, kit, "New.pdf");
   expect(state.imported).toEqual([undefined]);
-  expect(lines).toEqual([
-    "Imported New.pdf to Acme as an editable canvas design",
-  ]);
   expect(saved.at(-1)).toMatchObject({
     canvasBoardId: "new-canvas",
     imports: { "New.pdf": { boardId: "new-canvas", sha: "abc" } },
+    waiting: {},
   });
 });
 
-it("keeps adding to the folder's canvas while it is there", async () => {
+it("adds a PDF to the folder's canvas while it is there", async () => {
   state.boards = [{ id: "canvas" }];
   const { sync } = folderWith({
     canvasBoardId: "canvas",
     exports: {},
     imports: {},
+    waiting: { "New.pdf": { sha: "abc" } },
   });
-  await runDeliverablesSync(sync, kit);
+  await addWaitingPdf(sync, kit, "New.pdf");
   expect(state.imported).toEqual(["canvas"]);
+});
+
+it("leaves an ignored PDF alone until it changes", async () => {
+  const { saved, sync } = folderWith({
+    exports: {},
+    imports: {},
+    waiting: { "New.pdf": { sha: "abc" } },
+  });
+  await ignoreWaitingPdf(sync, kit, "New.pdf");
+  expect(saved.at(-1)).toMatchObject({
+    ignored: { "New.pdf": { sha: "abc" } },
+    waiting: {},
+  });
+  const again = folderWith(saved.at(-1));
+  expect(await runDeliverablesSync(again.sync, kit)).toEqual([]);
+  expect(state.imported).toEqual([]);
 });
 
 /** A Deliverables folder that keeps what the sync writes, across passes. */
@@ -282,7 +329,7 @@ it("prints a card again when it was printed before the printer was fixed", async
 
 it("gives a second frame of the same name its own file", async () => {
   const { uniqueName } = await import(
-    "../../../../boards/brand/kitSync/runDeliverablesSync"
+    "../../../../boards/brand/kitSync/deliverableRecord"
   );
   const record = {
     exports: { "Card-Front.pdf": { design: "d", sha: "s", source: "b:one" } },
@@ -338,7 +385,7 @@ it("writes its own file again when the drive changed its bytes, and never import
 
 it("never writes over a PDF the client dropped in the folder", async () => {
   const { uniqueName } = await import(
-    "../../../../boards/brand/kitSync/runDeliverablesSync"
+    "../../../../boards/brand/kitSync/deliverableRecord"
   );
   const record = {
     exports: {},

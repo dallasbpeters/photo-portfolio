@@ -6,13 +6,13 @@ import {
   hexToRgb,
   type Pixels,
   shade,
+  upscaleUv,
 } from "../../boards/canvas/mockupShade.js";
 import type { MockupTemplateManifest } from "../../boards/canvas/mockupTemplate.js";
 import type { PrintFile } from "../../config/printers.js";
 import {
   closestTemplate,
   MOCKUP_TEMPLATES,
-  MOCKUP_WIDTH,
   type MockupPlan,
   type MockupSide,
 } from "../../config/printMockupPlan.js";
@@ -26,10 +26,19 @@ import { blobToken } from "./blobToken.js";
  * the PDF is drawn by MuPDF and the pictures read and written by sharp.
  */
 
-/** Pixels across a page's longer side: twice what a mockup shows of it. */
-const LONG_SIDE = 1600;
+/** Pixels across a page's longer side: more than a mockup shows of it. */
+const LONG_SIDE = 2400;
 /** The cover is sampled at this width, so the bilinear lookup has detail. */
-const COVER_SIZE = 2048;
+const COVER_SIZE = 2400;
+/**
+ * The templates are drawn this many times their photograph's size. The
+ * photographs are 2250 px wide, so a poster on one is only ~550 px: shown
+ * on a product page it was blurry. Light and shadow scale up well; the
+ * design is then drawn at the larger size.
+ */
+const SCALE = 2;
+/** Width of a finished mockup, in pixels: sharp on a large, dense screen. */
+const OUTPUT_WIDTH = 2400;
 /** How far a design's shape may be from the template's and still stretch. */
 const STRETCH_TOLERANCE = 0.08;
 /** What shows beside a card's design, and on a stack's other cards. */
@@ -100,17 +109,37 @@ const templateOf = (id: string): Promise<ServerTemplate> => {
   let known = templates.get(id);
   if (!known) {
     known = (async () => {
-      const manifest = await manifestOf(id);
-      const size = { height: manifest.height, width: manifest.width };
+      const own = await manifestOf(id);
+      const size = { height: own.height, width: own.width };
+      const big = {
+        height: Math.round(own.height * SCALE),
+        width: Math.round(own.width * SCALE),
+      };
       const read = async (name: string) =>
-        pixelsOf(sharp(await templateFile(id, name)), size);
+        pixelsOf(sharp(await templateFile(id, name)), big);
+      const map = async (name: string) =>
+        upscaleUv(
+          await pixelsOf(sharp(await templateFile(id, name)), size),
+          SCALE
+        );
       const [a, b, uv, k, uvb] = await Promise.all([
         read("a.jpg"),
         read("b.jpg"),
-        read("uv.png"),
-        manifest.back ? read("k.jpg") : null,
-        manifest.back ? read("uvb.png") : null,
+        map("uv.png"),
+        own.back ? read("k.jpg") : null,
+        own.back ? map("uvb.png") : null,
       ]);
+      const manifest: MockupTemplateManifest = {
+        ...own,
+        crop: {
+          height: Math.round(own.crop.height * SCALE),
+          width: Math.round(own.crop.width * SCALE),
+          x: Math.round(own.crop.x * SCALE),
+          y: Math.round(own.crop.y * SCALE),
+        },
+        height: big.height,
+        width: big.width,
+      };
       return { a, b, k, manifest, uv, uvb };
     })();
     templates.set(id, known);
@@ -257,7 +286,7 @@ export const drawMockup = async (plan: MockupPlan): Promise<Buffer> => {
     width,
     height
   );
-  const outputWidth = Math.min(MOCKUP_WIDTH, crop.width);
+  const outputWidth = Math.min(OUTPUT_WIDTH, crop.width);
   return await sharp(Buffer.from(shaded.buffer), {
     raw: { channels: 4, height, width },
   })

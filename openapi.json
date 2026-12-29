@@ -2,16 +2,101 @@
   "components": {
     "schemas": {
       "AuthenticatedUser": {
-        "$ref": "#/components/schemas/AuthenticatedUser"
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "token": {
+            "type": "string",
+            "description": "Bearer token, valid seven days."
+          }
+        },
+        "required": [
+          "email",
+          "id",
+          "token"
+        ],
+        "additionalProperties": false
       },
       "Category": {
-        "$ref": "#/components/schemas/Category"
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "photoCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "slug",
+          "sortOrder"
+        ],
+        "additionalProperties": false
       },
       "CategoryCreate": {
-        "$ref": "#/components/schemas/CategoryCreate"
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "label",
+          "sortOrder"
+        ],
+        "additionalProperties": false
       },
       "Credentials": {
-        "$ref": "#/components/schemas/Credentials"
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
       },
       "ErrorResponse": {
         "type": "object",
@@ -27,152 +112,2789 @@
         "description": "Every failing endpoint answers with this shape."
       },
       "Page": {
-        "$ref": "#/components/schemas/Page"
+        "type": "object",
+        "properties": {
+          "content": {
+            "description": "TipTap document."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "content",
+          "createdAt",
+          "icon",
+          "id",
+          "order",
+          "slug",
+          "status",
+          "title",
+          "updatedAt"
+        ],
+        "additionalProperties": false
       },
       "PageCreate": {
-        "$ref": "#/components/schemas/PageCreate"
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
       },
       "PageSummary": {
-        "$ref": "#/components/schemas/PageSummary"
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "icon",
+          "id",
+          "order",
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
       },
       "Photo": {
-        "$ref": "#/components/schemas/Photo"
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": "string",
+            "description": "Falls back to the title, so never empty."
+          },
+          "category": {
+            "type": "string",
+            "description": "URL-safe slug."
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "categoryLabel": {
+            "type": "string"
+          },
+          "chromeUrl": {
+            "description": "Address drawn in the browser chrome. Display only.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "exif": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "aperture": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "exposureTime": {
+                    "description": "Seconds",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "focalLength": {
+                    "description": "Millimetres",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "iso": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "lens": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "make": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "takenAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "Included in the homepage hero."
+          },
+          "isPublished": {
+            "type": "boolean",
+            "description": "False hides it from the public site."
+          },
+          "lqip": {
+            "description": "Inline blurred placeholder.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "originalUrl": {
+            "description": "Pre-edit image, for undo.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "showChrome": {
+            "type": "boolean",
+            "description": "Frame this image as a browser window."
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "alt",
+          "category",
+          "categoryId",
+          "categoryLabel",
+          "chromeUrl",
+          "createdAt",
+          "exif",
+          "height",
+          "id",
+          "isFeatured",
+          "isPublished",
+          "lqip",
+          "order",
+          "originalUrl",
+          "showChrome",
+          "title",
+          "url",
+          "width"
+        ],
+        "additionalProperties": false
       },
       "PhotoCreate": {
-        "$ref": "#/components/schemas/PhotoCreate"
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "exif": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "aperture": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "exposureTime": {
+                    "description": "Seconds",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "focalLength": {
+                    "description": "Millimetres",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "iso": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "lens": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "make": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "takenAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "lqip": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "categoryId",
+          "title",
+          "url"
+        ],
+        "additionalProperties": false
       },
       "PhotoIdList": {
-        "$ref": "#/components/schemas/PhotoIdList"
+        "type": "object",
+        "properties": {
+          "photoIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "photoIds"
+        ],
+        "additionalProperties": false
       },
       "PhotoUpdate": {
-        "$ref": "#/components/schemas/PhotoUpdate"
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "chromeUrl": {
+            "description": "Omit to leave alone; empty string clears it.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "exif": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "aperture": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "exposureTime": {
+                    "description": "Seconds",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "focalLength": {
+                    "description": "Millimetres",
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "iso": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "lens": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "make": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "takenAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "isPublished": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "showChrome": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "categoryId",
+          "order",
+          "title"
+        ],
+        "additionalProperties": false
       },
       "SiteSettings": {
-        "$ref": "#/components/schemas/SiteSettings"
+        "type": "object",
+        "properties": {
+          "heroTitle": {
+            "type": "string"
+          },
+          "instagramHandle": {
+            "type": "string"
+          },
+          "instagramUrl": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "showShader": {
+            "type": "boolean"
+          },
+          "siteKey": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "object",
+            "properties": {
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "foreground": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "pinColors": {
+                "type": "object",
+                "properties": {
+                  "issue": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "praise": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "recommendation": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "suggestion": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "issue",
+                  "praise",
+                  "recommendation",
+                  "suggestion"
+                ],
+                "additionalProperties": false
+              },
+              "sansFont": {
+                "type": "string"
+              },
+              "serifFont": {
+                "type": "string"
+              },
+              "textScale": {
+                "type": "number",
+                "minimum": 75,
+                "maximum": 150
+              }
+            },
+            "required": [
+              "accent",
+              "background",
+              "foreground",
+              "sansFont",
+              "serifFont"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "heroTitle",
+          "instagramHandle",
+          "instagramUrl",
+          "name",
+          "ownerName",
+          "shortName",
+          "showShader",
+          "siteKey",
+          "tagline",
+          "theme"
+        ],
+        "additionalProperties": false
       },
       "SiteSettingsUpdate": {
-        "$ref": "#/components/schemas/SiteSettingsUpdate"
+        "type": "object",
+        "properties": {
+          "heroTitle": {
+            "type": "string"
+          },
+          "instagramHandle": {
+            "type": "string"
+          },
+          "instagramUrl": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "showShader": {
+            "type": "boolean"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "object",
+            "properties": {
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "foreground": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "pinColors": {
+                "type": "object",
+                "properties": {
+                  "issue": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "praise": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "recommendation": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "suggestion": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "issue",
+                  "praise",
+                  "recommendation",
+                  "suggestion"
+                ],
+                "additionalProperties": false
+              },
+              "sansFont": {
+                "type": "string"
+              },
+              "serifFont": {
+                "type": "string"
+              },
+              "textScale": {
+                "type": "number",
+                "minimum": 75,
+                "maximum": 150
+              }
+            },
+            "required": [
+              "accent",
+              "background",
+              "foreground",
+              "sansFont",
+              "serifFont"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
       },
       "AiModel": {
-        "$ref": "#/components/schemas/AiModel"
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "description": "A fal.ai model id, or a namespaced \"lora/...\" one."
+          },
+          "imageParam": {
+            "type": "string",
+            "enum": [
+              "image_url",
+              "image_urls"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "description": "What the model takes: prompt, image, or both."
+          },
+          "label": {
+            "type": "string",
+            "description": "Shown on the node; model ids do not read."
+          },
+          "lora": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "imageEndpoint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "description": "URL to the safetensors weights.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "scale": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "trigger": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "imageEndpoint",
+                  "path",
+                  "scale",
+                  "trigger"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "vector": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "createdAt",
+          "enabled",
+          "id",
+          "imageParam",
+          "input",
+          "label",
+          "lora",
+          "sortOrder"
+        ],
+        "additionalProperties": false
       },
       "AiModelInput": {
-        "$ref": "#/components/schemas/AiModelInput"
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "description": "A fal.ai model id, or a namespaced \"lora/...\" one."
+          },
+          "imageParam": {
+            "type": "string",
+            "enum": [
+              "image_url",
+              "image_urls"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "description": "What the model takes: prompt, image, or both."
+          },
+          "label": {
+            "type": "string",
+            "description": "Shown on the node; model ids do not read."
+          },
+          "lora": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "imageEndpoint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "path": {
+                    "description": "URL to the safetensors weights.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "scale": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "trigger": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "imageEndpoint",
+                  "path",
+                  "scale",
+                  "trigger"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "vector": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
       },
       "Board": {
-        "$ref": "#/components/schemas/Board"
+        "type": "object",
+        "properties": {
+          "coverUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "items": {
+            "type": "array",
+            "items": {},
+            "description": "The graph's nodes. See config/nodeTypes.ts."
+          },
+          "sources": {
+            "description": "Admin detail only — never sent to a published board's reader.",
+            "type": "array",
+            "items": {}
+          },
+          "wires": {
+            "type": "array",
+            "items": {},
+            "description": "Connections between items."
+          }
+        },
+        "required": [
+          "coverUrl",
+          "createdAt",
+          "id",
+          "isPublic",
+          "slug",
+          "title",
+          "updatedAt",
+          "items",
+          "wires"
+        ],
+        "additionalProperties": false
       },
       "BoardComment": {
-        "$ref": "#/components/schemas/BoardComment"
+        "type": "object",
+        "properties": {
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "itemId": {
+            "description": "Anchored to one item, or loose.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "authorName",
+          "body",
+          "createdAt",
+          "id",
+          "itemId",
+          "resolved"
+        ],
+        "additionalProperties": false
       },
       "BoardCreate": {
-        "$ref": "#/components/schemas/BoardCreate"
+        "type": "object",
+        "properties": {
+          "isPublic": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
       },
       "BoardSummary": {
-        "$ref": "#/components/schemas/BoardSummary"
+        "type": "object",
+        "properties": {
+          "coverUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "List responses only."
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "coverUrl",
+          "createdAt",
+          "id",
+          "isPublic",
+          "itemCount",
+          "slug",
+          "title",
+          "updatedAt"
+        ],
+        "additionalProperties": false
       },
       "BoardUpdate": {
-        "$ref": "#/components/schemas/BoardUpdate"
+        "type": "object",
+        "properties": {
+          "isPublic": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {}
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "wires": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "additionalProperties": false
       },
       "BrandKit": {
-        "$ref": "#/components/schemas/BrandKit"
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "currentVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doc": {
+            "$ref": "#/components/schemas/BrandKitDoc"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "createdAt",
+          "currentVersion",
+          "doc",
+          "id",
+          "name",
+          "updatedAt"
+        ],
+        "additionalProperties": false
       },
       "BrandKitDoc": {
-        "$ref": "#/components/schemas/BrandKitDoc"
+        "type": "object",
+        "properties": {
+          "logos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clearSpace": {
+                  "type": "number"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "minWidth": {
+                  "type": "number"
+                },
+                "rules": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Ours — adopted into blob storage on save."
+                }
+              },
+              "required": [
+                "clearSpace",
+                "label",
+                "minWidth",
+                "rules",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "offBrand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Counter-examples, and the more precise half of a kit."
+          },
+          "onBrand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "palette": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "role",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "typefaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "weights": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "role",
+                "weights"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "voice": {
+            "type": "string",
+            "description": "Substance — it travels into the prompt."
+          }
+        },
+        "required": [
+          "logos",
+          "offBrand",
+          "onBrand",
+          "palette",
+          "typefaces",
+          "voice"
+        ],
+        "additionalProperties": false
       },
       "BrandKitInput": {
-        "$ref": "#/components/schemas/BrandKitInput"
+        "type": "object",
+        "properties": {
+          "doc": {
+            "$ref": "#/components/schemas/BrandKitDoc"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc",
+          "name"
+        ],
+        "additionalProperties": false
       },
       "CheckFinding": {
-        "$ref": "#/components/schemas/CheckFinding"
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "found": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "A FindingKind — see config/brandCheck.ts."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "warn",
+              "fail"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "judged"
+            ],
+            "description": "Arithmetic, or a model's opinion. An override differs by which."
+          }
+        },
+        "required": [
+          "detail",
+          "kind",
+          "severity",
+          "source"
+        ],
+        "additionalProperties": false
       },
       "CheckVerdict": {
-        "$ref": "#/components/schemas/CheckVerdict"
+        "type": "object",
+        "properties": {
+          "acknowledgedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assetUrl": {
+            "type": "string"
+          },
+          "boardId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckFinding"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "itemId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kitName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kitVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "overrideReason": {
+            "description": "Recorded beside the findings, never in place of them.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "acknowledgedAt",
+          "assetUrl",
+          "boardId",
+          "createdAt",
+          "findings",
+          "id",
+          "itemId",
+          "kitName",
+          "kitVersion",
+          "overrideReason",
+          "passed"
+        ],
+        "additionalProperties": false
       },
       "DailyChallengeInfo": {
-        "$ref": "#/components/schemas/DailyChallengeInfo"
+        "type": "object",
+        "properties": {
+          "altText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "challengeDate": {
+            "type": "string",
+            "description": "YYYY-MM-DD, UTC."
+          },
+          "imageThumbUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "photographerName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "photographerUsername": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unsplashHtmlLink": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unsplashPhotoId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "altText",
+          "challengeDate",
+          "imageThumbUrl",
+          "imageUrl",
+          "photographerName",
+          "photographerUsername",
+          "unsplashHtmlLink",
+          "unsplashPhotoId"
+        ],
+        "additionalProperties": false
       },
       "DailyChallengeJournal": {
-        "$ref": "#/components/schemas/DailyChallengeJournal"
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "body",
+          "updatedAt"
+        ],
+        "additionalProperties": false
       },
       "DailyChallengeResponse": {
-        "$ref": "#/components/schemas/DailyChallengeResponse"
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "$ref": "#/components/schemas/DailyChallengeInfo"
+          },
+          "journal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DailyChallengeJournal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "challenge",
+          "journal"
+        ],
+        "additionalProperties": false
       },
       "DeclaredInput": {
-        "$ref": "#/components/schemas/DeclaredInput"
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "nodeKey": {
+            "type": "string",
+            "description": "Which node in the template this feeds."
+          },
+          "port": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "description": "A PortType — see config/nodeTypes.ts."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "nodeKey",
+          "port",
+          "required",
+          "type"
+        ],
+        "additionalProperties": false
       },
       "Element": {
-        "$ref": "#/components/schemas/Element"
+        "type": "object",
+        "properties": {
+          "coverUrl": {
+            "description": "The key image, and what a wired element hands over.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "description": {
+            "description": "Substance, not a note — it travels into the prompt.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "imageUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "coverUrl",
+          "createdAt",
+          "description",
+          "id",
+          "imageUrls",
+          "name",
+          "updatedAt"
+        ],
+        "additionalProperties": false
       },
       "ElementInput": {
-        "$ref": "#/components/schemas/ElementInput"
+        "type": "object",
+        "properties": {
+          "coverUrl": {
+            "description": "The key image, and what a wired element hands over.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "description": "Substance, not a note — it travels into the prompt.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "imageUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "imageUrls",
+          "name"
+        ],
+        "additionalProperties": false
       },
       "JournalInput": {
-        "$ref": "#/components/schemas/JournalInput"
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
       },
       "Provenance": {
-        "$ref": "#/components/schemas/Provenance"
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "brandKitVersionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipeVersionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "at",
+          "inputs",
+          "model",
+          "prompt",
+          "settings"
+        ],
+        "additionalProperties": false
       },
       "Recipe": {
-        "$ref": "#/components/schemas/Recipe"
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "currentVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declaredInputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredInput"
+            }
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "unverified": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "createdAt",
+          "currentVersion",
+          "declaredInputs",
+          "description",
+          "id",
+          "name",
+          "nodeCount",
+          "unverified",
+          "updatedAt"
+        ],
+        "additionalProperties": false
       },
       "RecipeInput": {
-        "$ref": "#/components/schemas/RecipeInput"
+        "type": "object",
+        "properties": {
+          "boardId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The board the selection is read from."
+          },
+          "declaredInputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredInput"
+            }
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids only — the server reads the graph, never the client."
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "boardId",
+          "itemIds",
+          "name"
+        ],
+        "additionalProperties": false
       },
       "RecipePlacement": {
-        "$ref": "#/components/schemas/RecipePlacement"
+        "type": "object",
+        "properties": {
+          "boardId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "boardId",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
       },
       "RecipeUse": {
-        "$ref": "#/components/schemas/RecipeUse"
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "latestVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the recipe has been deleted."
+          },
+          "pinnedVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What this board was built against."
+          },
+          "recipeId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "latestVersion",
+          "pinnedVersion",
+          "recipeId",
+          "recipeName"
+        ],
+        "additionalProperties": false
       },
       "RecipeVersion": {
-        "$ref": "#/components/schemas/RecipeVersion"
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "declaredInputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeclaredInput"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "nodeCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "unverified": {
+            "type": "boolean",
+            "description": "Saved from a selection that had never run successfully."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "createdAt",
+          "declaredInputs",
+          "id",
+          "nodeCount",
+          "unverified",
+          "version"
+        ],
+        "additionalProperties": false
       },
       "RunNodeResult": {
-        "$ref": "#/components/schemas/RunNodeResult"
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outputs": {
+            "type": "array",
+            "items": {},
+            "description": "Whatever the node produced."
+          },
+          "state": {
+            "type": "string",
+            "description": "See RunState in config/nodeTypes.ts."
+          }
+        },
+        "required": [
+          "outputs",
+          "state"
+        ],
+        "additionalProperties": false
       },
       "CanvaStatus": {
-        "$ref": "#/components/schemas/CanvaStatus"
+        "type": "object",
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "connected"
+        ],
+        "additionalProperties": false
       },
       "FalLibraryItem": {
-        "$ref": "#/components/schemas/FalLibraryItem"
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "previewUrl": {
+            "type": "string",
+            "description": "The fal URL, or an inlined data URI for vector output."
+          },
+          "prompt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentType",
+          "createdAt",
+          "endpoint",
+          "id",
+          "previewUrl",
+          "prompt",
+          "url"
+        ],
+        "additionalProperties": false
       },
       "FalLibraryPage": {
-        "$ref": "#/components/schemas/FalLibraryPage"
+        "type": "object",
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FalLibraryItem"
+            }
+          }
+        },
+        "required": [
+          "hasMore",
+          "items"
+        ],
+        "additionalProperties": false
       },
       "FramerImage": {
-        "$ref": "#/components/schemas/FramerImage"
+        "type": "object",
+        "properties": {
+          "altText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "thumbUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "altText",
+          "imageUrl",
+          "thumbUrl"
+        ],
+        "additionalProperties": false
       },
       "GeneratedImage": {
-        "$ref": "#/components/schemas/GeneratedImage"
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "Already copied to our blob host; fal's URLs expire."
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "description",
+          "height",
+          "url",
+          "width"
+        ],
+        "additionalProperties": false
       },
       "GenerateInput": {
-        "$ref": "#/components/schemas/GenerateInput"
+        "type": "object",
+        "properties": {
+          "modelId": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceImageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
       },
       "PickerConfig": {
-        "$ref": "#/components/schemas/PickerConfig"
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "developerKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appId",
+          "clientId",
+          "developerKey",
+          "scope"
+        ],
+        "additionalProperties": false
       },
       "PinResult": {
-        "$ref": "#/components/schemas/PinResult"
+        "type": "object",
+        "properties": {
+          "altText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creditName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creditUrl": {
+            "type": "string",
+            "description": "The pin itself, so a board links back."
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "thumbUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "altText",
+          "creditName",
+          "creditUrl",
+          "imageUrl",
+          "thumbUrl"
+        ],
+        "additionalProperties": false
       },
       "PinterestBoardResult": {
-        "$ref": "#/components/schemas/PinterestBoardResult"
+        "type": "object",
+        "properties": {
+          "pins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PinResult"
+            }
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "pins",
+          "title"
+        ],
+        "additionalProperties": false
       },
       "ProvisionResult": {
-        "$ref": "#/components/schemas/ProvisionResult"
+        "type": "object",
+        "properties": {
+          "databaseId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "projectName"
+        ],
+        "additionalProperties": false
       },
       "UnsplashResult": {
-        "$ref": "#/components/schemas/UnsplashResult"
+        "type": "object",
+        "properties": {
+          "altText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creditName": {
+            "type": "string",
+            "description": "Required wherever the photograph shows."
+          },
+          "creditUrl": {
+            "type": "string"
+          },
+          "downloadLocation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "thumbUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "altText",
+          "creditName",
+          "creditUrl",
+          "downloadLocation",
+          "id",
+          "imageUrl",
+          "thumbUrl"
+        ],
+        "additionalProperties": false
       },
       "UploadResult": {
-        "$ref": "#/components/schemas/UploadResult"
+        "type": "object",
+        "properties": {
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Blob URL the image is now served from."
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "ApiImage": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "alt",
+          "colors",
+          "createdAt",
+          "description",
+          "height",
+          "id",
+          "kind",
+          "title",
+          "url",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "Collection": {
+        "type": "object",
+        "properties": {
+          "coverUrl": {
+            "description": "The cover chosen, else the first item's picture.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "itemCount": {
+            "description": "In the list only.",
+            "type": "number"
+          },
+          "items": {
+            "description": "For one collection only, in its own order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionItem"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "coverUrl",
+          "createdAt",
+          "description",
+          "id",
+          "name",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CollectionItem": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "alt",
+          "height",
+          "id",
+          "kind",
+          "title",
+          "url",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "CollectionCreate": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "Cut at 600 characters.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Cut at 120 characters."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "CollectionItemAdd": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "description": "Cut at 200 characters.",
+            "type": "string"
+          },
+          "copy": {
+            "description": "Copy the picture into this site's store first, instead of linking to it.",
+            "type": "boolean"
+          },
+          "height": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "title": {
+            "description": "Cut at 200 characters.",
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "A public http(s) URL. Adding the same one again returns the item already there."
+          },
+          "width": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "CollectionItemRemove": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "description": "Removes that item. Without it the whole collection goes.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CollectionItemReplace": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The edited picture. Every copy of the old one (canvases, pages, kits) takes it too."
+          }
+        },
+        "required": [
+          "itemId",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "CollectionUpdate": {
+        "type": "object",
+        "properties": {
+          "coverUrl": {
+            "description": "null clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "description": "null clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Cut at 120 characters.",
+            "type": "string",
+            "minLength": 1
+          },
+          "sort": {
+            "description": "Puts the items in this order, once.",
+            "type": "string",
+            "enum": [
+              "name",
+              "name-desc",
+              "oldest",
+              "newest"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "Only the keys sent are changed."
+      },
+      "ImageHit": {
+        "type": "object",
+        "properties": {
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "collection",
+              "photo"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "colors",
+          "description",
+          "height",
+          "id",
+          "source",
+          "title",
+          "url",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "ImagesCollection": {
+        "type": "object",
+        "properties": {
+          "collection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiImage"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Before limit and offset."
+          }
+        },
+        "required": [
+          "collection",
+          "images",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "ImagesCollectionList": {
+        "type": "object",
+        "properties": {
+          "collections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "imageCount": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "description",
+                "id",
+                "imageCount",
+                "name",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "collections"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
       "bearerAuth": {
         "bearerFormat": "JWT",
+        "description": "The token from POST /api/auth/login (or Google sign-in), valid 7 days. Most endpoints need an admin account; a client (member) token opens only their own portal and shared boards.",
         "scheme": "bearer",
         "type": "http"
+      },
+      "imagesKeyHeader": {
+        "description": "The images API key (IMAGES_API_KEY), for other sites and apps reading GET /api/collections?images=…",
+        "in": "header",
+        "name": "x-images-key",
+        "type": "apiKey"
+      },
+      "imagesKeyQuery": {
+        "description": "The same images key as a query parameter, for a tool that cannot send headers.",
+        "in": "query",
+        "name": "key",
+        "type": "apiKey"
       }
     }
   },
@@ -3096,41 +5818,6 @@
       }
     },
     "/api/brand-kits": {
-      "get": {
-        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
-        "operationId": "get_api_brand-kits",
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "4XX": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "5XX": {
-            "description": "Server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [],
-        "summary": "GET /api/brand-kits",
-        "tags": [
-          "brand-kits"
-        ],
-        "x-undocumented": true
-      },
       "post": {
         "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
         "operationId": "post_api_brand-kits",
@@ -3161,6 +5848,41 @@
         },
         "security": [],
         "summary": "POST /api/brand-kits",
+        "tags": [
+          "brand-kits"
+        ],
+        "x-undocumented": true
+      },
+      "get": {
+        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "operationId": "get_api_brand-kits",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "4XX": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "GET /api/brand-kits",
         "tags": [
           "brand-kits"
         ],
@@ -3717,7 +6439,6 @@
     },
     "/api/collections/{id}": {
       "get": {
-        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
         "operationId": "get_api_collections__id_",
         "parameters": [
           {
@@ -3727,11 +6448,38 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "The signed-in clients the collection is shared with.",
+            "in": "query",
+            "name": "part",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "clients"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Request rejected",
@@ -3754,15 +6502,18 @@
             }
           }
         },
-        "security": [],
-        "summary": "GET /api/collections/{id}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One collection, with its items in their order.",
         "tags": [
           "collections"
-        ],
-        "x-undocumented": true
+        ]
       },
       "patch": {
-        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "description": "With an itemId, replaces that item's picture with an edited one and returns the item. Without one, changes the collection and returns it with its items.",
         "operationId": "patch_api_collections__id_",
         "parameters": [
           {
@@ -3774,9 +6525,50 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CollectionUpdate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CollectionItemReplace"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Collection"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CollectionItem"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Request rejected",
@@ -3799,15 +6591,18 @@
             }
           }
         },
-        "security": [],
-        "summary": "PATCH /api/collections/{id}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Change a collection, or replace one of its pictures.",
         "tags": [
           "collections"
-        ],
-        "x-undocumented": true
+        ]
       },
       "post": {
-        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "description": "Adds one picture or video, after the last one. A collection holds 500 items; the 501st is refused with 409. The same path also takes the gallery link actions { action: \"share\" | \"shares\" | \"updateShare\" | \"revokeShare\" }, not described here yet.",
         "operationId": "post_api_collections__id_",
         "parameters": [
           {
@@ -3819,9 +6614,36 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionItemAdd"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
-            "description": "Success"
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Request rejected",
@@ -3844,15 +6666,18 @@
             }
           }
         },
-        "security": [],
-        "summary": "POST /api/collections/{id}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add an item to a collection.",
         "tags": [
           "collections"
-        ],
-        "x-undocumented": true
+        ]
       },
       "delete": {
-        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "description": "With an itemId, removes that one item. Without one, removes the collection and all its items. The files they point at are kept: they may be on a board or in another collection.",
         "operationId": "delete_api_collections__id_",
         "parameters": [
           {
@@ -3864,9 +6689,29 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionItemRemove"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
-            "description": "Success"
+          "204": {
+            "description": "Done. No body."
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Request rejected",
@@ -3889,21 +6734,145 @@
             }
           }
         },
-        "security": [],
-        "summary": "DELETE /api/collections/{id}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove an item, or the whole collection.",
         "tags": [
           "collections"
-        ],
-        "x-undocumented": true
+        ]
       }
     },
     "/api/collections": {
       "get": {
-        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "description": "With no query: every collection, newest change first, each with its item count (no items). With `search`: matching images. With `pending`: how many images wait for a description. With `images`: the images API for other sites and apps, open to any origin, read only, behind the images key (`IMAGES_API_KEY`) instead of a bearer token.",
         "operationId": "get_api_collections",
+        "parameters": [
+          {
+            "description": "The images API, for other sites: `collections` for every collection with its count, a collection id for its images, or `kit:<kitId>` for a brand kit's image library. Needs the images key, not a bearer token.",
+            "in": "query",
+            "name": "images",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The images key, for a tool that cannot send the x-images-key header. Images API only.",
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Images API only: only pictures, or only videos.",
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video"
+              ]
+            }
+          },
+          {
+            "description": "Images API only. Default 100.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "description": "Images API only. Default 0.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "description": "Any value: how many images have no description yet, as { left }.",
+            "in": "query",
+            "name": "pending",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Images from the photo library and every collection, by words, color and mood (for example `warm amber poster`, or a hex color). Up to 60, best first. Cut at 200 characters.",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Collection"
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ImageHit"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "left": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "left"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "$ref": "#/components/schemas/ImagesCollectionList"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ImagesCollection"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Request rejected",
@@ -3926,19 +6895,55 @@
             }
           }
         },
-        "security": [],
-        "summary": "GET /api/collections",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "imagesKeyHeader": []
+          },
+          {
+            "imagesKeyQuery": []
+          }
+        ],
+        "summary": "List collections, search images, or read the images API.",
         "tags": [
           "collections"
-        ],
-        "x-undocumented": true
+        ]
       },
       "post": {
-        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "description": "The same path also takes { action: \"describe\" } (describe the next few images with no description), and the asset library, skills and Airtable actions, which are not described here yet.",
         "operationId": "post_api_collections",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionCreate"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
-            "description": "Success"
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "4XX": {
             "description": "Request rejected",
@@ -3961,12 +6966,15 @@
             }
           }
         },
-        "security": [],
-        "summary": "POST /api/collections",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Make a collection.",
         "tags": [
           "collections"
-        ],
-        "x-undocumented": true
+        ]
       }
     },
     "/api/contracts/{id}": {
@@ -7300,6 +10308,103 @@
         ]
       }
     },
+    "/api/pinterest/account": {
+      "delete": {
+        "operationId": "delete_api_pinterest_account",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Disconnect the admin's Pinterest account.",
+        "tags": [
+          "pinterest"
+        ]
+      },
+      "get": {
+        "description": "One endpoint by `action`: status, connect (returns the consent URL), boards (every board on the connected account), pins (one board's pins, paged by `bookmark`).",
+        "operationId": "get_api_pinterest_account",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the admin's connected Pinterest account.",
+        "tags": [
+          "pinterest"
+        ]
+      }
+    },
     "/api/pinterest/board": {
       "post": {
         "description": "Read from the board's public RSS feed, which carries only the most recent pins. More would need OAuth and a reviewed app.",
@@ -7372,6 +10477,41 @@
           }
         ],
         "summary": "Read the pins off a public Pinterest board.",
+        "tags": [
+          "pinterest"
+        ]
+      }
+    },
+    "/api/pinterest/callback": {
+      "get": {
+        "operationId": "get_api_pinterest_callback",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "4XX": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "Where Pinterest sends the browser back after consent.",
         "tags": [
           "pinterest"
         ]

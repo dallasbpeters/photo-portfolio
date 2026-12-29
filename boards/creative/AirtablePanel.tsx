@@ -1,11 +1,4 @@
-import {
-  GripVertical,
-  Link2Off,
-  RefreshCw,
-  Search,
-  Sheet,
-  X,
-} from "lucide-react";
+import { GripVertical, Link2Off, RefreshCw, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
@@ -310,7 +303,18 @@ function TableRows({
 const SIZE = { height: 520, width: 720 };
 const LEAST = { height: 280, width: 320 };
 
+/**
+ * The brand's Airtable content in a panel of its own, while it is open and
+ * the brand has a table. Opened from the top bar's More list.
+ */
 export function AirtablePanel({
+  open,
+  ...panel
+}: Parameters<typeof AirtableDock>[0] & { open: boolean }) {
+  return open && panel.air.available ? <AirtableDock {...panel} /> : null;
+}
+
+function AirtableDock({
   air,
   items,
   onChange,
@@ -430,42 +434,5 @@ export function AirtablePanel({
         title="Drag to resize · double-click to reset"
       />
     </aside>
-  );
-}
-
-/**
- * The top bar's Airtable button, and the panel it opens. Shown when the
- * brand has a table, or the studio can link one.
- */
-export function AirtableButton({
-  air,
-  ...panel
-}: {
-  air: AirtableState;
-  items: BoardItem[];
-  onChange: (items: BoardItem[]) => void;
-  onPlace: (place: AirtablePlace) => void;
-  selected: BoardItem | null;
-}) {
-  const [open, setOpen] = useState(false);
-  if (!air.available) {
-    return null;
-  }
-  return (
-    <>
-      <button
-        aria-pressed={open}
-        className="creative__button"
-        onClick={() => setOpen((was) => !was)}
-        title="The brand's Airtable content"
-        type="button"
-      >
-        <Sheet size={15} />
-        Airtable
-      </button>
-      {open ? (
-        <AirtablePanel air={air} onClose={() => setOpen(false)} {...panel} />
-      ) : null}
-    </>
   );
 }

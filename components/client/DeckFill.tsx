@@ -309,7 +309,7 @@ export function DeckFill({
       <div className="deck-fill__body">
         <div className="deck-fill__stage" ref={stage}>
           {slides.length > 1 ? (
-            <ButtonGroup aria-label="Which one" className="deck-fill__sides">
+            <ButtonGroup aria-label="Which one">
               {slides.map((one, index) => (
                 <Button
                   aria-pressed={one === slide}

@@ -1,4 +1,4 @@
-import type { PrintFile, PrintProduct } from "./printers";
+import type { PrintFile, PrintProduct } from "./printers.ts";
 
 /**
  * The print range every brand gets without setup: a small startup's
@@ -302,6 +302,40 @@ export const designName = (
   return own || file.name;
 };
 
+/** The short id a copy of a design is saved with: "…-d9f34c5a". */
+const COPY_ID = /-[\da-f]{8}$/i;
+/** A dash that joins name parts: "Business card-Card 2", not "Card 1 - Front". */
+const PART_DASH = /(?<=\S)-(?=\S)/;
+/** The words a side or a page adds: " - Front", " Front", " Page 1". */
+const SIDE_WORDS = /(?:\s*-\s*|\s+)(?:front|page \d+)$/i;
+/** A size the design tool adds: " 18 24 in 5400 7200". */
+const SIZE_WORDS = /\s+\d+(?:\.\d+)?\s+\d+(?:\.\d+)?\s+in(?:\s+\d+\s+\d+)?$/i;
+
+/**
+ * A design's name as a person reads it: its frame's own name, without the
+ * kind before it, the copy's id after it, or "Front" / "Page 1".
+ * "Business card-Business Card 2 Front-d9f34c5a.pdf" → "Business Card 2".
+ */
+export const shownName = (file: Pick<PrintFile, "name" | "source">): string => {
+  const full = designName(file).replace(COPY_ID, "");
+  let name = (full.split(PART_DASH).at(-1) ?? full).trim();
+  while (SIDE_WORDS.test(name) || SIZE_WORDS.test(name)) {
+    name = name.replace(SIDE_WORDS, "").replace(SIZE_WORDS, "").trim();
+  }
+  return name || designName(file);
+};
+
+/** A tile's name: the design's own, with the product's name only if it adds to it. */
+const tileName = (name: string, item: RangeItem): string => {
+  const kind = item.label.replace(PLURAL, "");
+  if (name.toLowerCase().startsWith(kind.toLowerCase())) {
+    return `${kind}${name.slice(kind.length)}`;
+  }
+  return name.toLowerCase().includes(kind.toLowerCase())
+    ? name
+    : `${item.label} · ${name}`;
+};
+
 /** "85 × 55 mm", or "3.5 × 2 in" for a size made in inches. */
 const sizeWords = (item: RangeItem): string => {
   const [a, b] = item.mm;
@@ -479,9 +513,9 @@ export const rangeProducts = (
     if (all.length === 1) {
       return item.label;
     }
-    const name = designName(file);
+    const name = shownName(file);
     if (!isPlainName(name, item)) {
-      return `${item.label} · ${name}`;
+      return tileName(name, item);
     }
     const sizes = new Set(all.map((f) => f.item.key));
     return sizes.size > 1 ? `${item.label} · ${sizeWords(item)}` : item.label;

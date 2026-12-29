@@ -8,6 +8,8 @@ import { portfolioService } from "../../services/portfolioService";
 import type { CollectionItem } from "../../types";
 import { Button } from "../ui/button";
 import { CollectionSortSelect } from "./CollectionSortSelect";
+import { SendToAirtable } from "./SendToAirtable";
+import "./CollectionUpload.css";
 
 /** Uploaded into a collection: kept apart from the portfolio's own photos. */
 const FOLDER = "collections/uploads";
@@ -83,9 +85,8 @@ export function CollectionUpload({
       <Button
         aria-busy={left > 0}
         onClick={() => input.current?.click()}
-        size="sm"
         type="button"
-        variant="outline"
+        variant="ghost"
       >
         <Upload aria-hidden size={14} />
         {left > 0 ? `Uploading ${left}…` : "Upload"}
@@ -107,7 +108,10 @@ export function CollectionUpload({
   );
 }
 
-/** An open collection's tools above its pictures: Upload, and Sort. */
+/**
+ * An open collection's tools above its pictures, in one row at the right:
+ * Sort, Upload, and Send to Airtable.
+ */
 export function CollectionToolbar({
   collectionId,
   items,
@@ -120,7 +124,13 @@ export function CollectionToolbar({
   ) => void;
 }) {
   return (
-    <div className="mb-3 flex justify-end gap-2">
+    <div className="collection-toolbar">
+      {items.length > 1 ? (
+        <CollectionSortSelect
+          collectionId={collectionId}
+          onSorted={(sorted) => setItems(() => sorted.items ?? [])}
+        />
+      ) : null}
       <CollectionUpload
         collectionId={collectionId}
         onAdded={(item) =>
@@ -129,12 +139,7 @@ export function CollectionToolbar({
           )
         }
       />
-      {items.length > 1 ? (
-        <CollectionSortSelect
-          collectionId={collectionId}
-          onSorted={(sorted) => setItems(() => sorted.items ?? [])}
-        />
-      ) : null}
+      {items.length > 0 ? <SendToAirtable collectionId={collectionId} /> : null}
     </div>
   );
 }

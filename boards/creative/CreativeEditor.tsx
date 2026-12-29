@@ -1,4 +1,4 @@
-import { Command as CommandIcon, Redo2, Undo2, X } from "lucide-react";
+import { Redo2, Undo2, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { sizeFromTitle } from "../../config/adLayout";
 import { isVisitorText, withVisitorText } from "../../config/visitorText";
@@ -15,7 +15,7 @@ import { StackPanelFor } from "../stack/StackPanel";
 import type { StudioComposition } from "../studio/composition";
 import { openSvgEditor } from "../svgEditor/svgEditorEvents";
 import { imageOf } from "../tools/itemContext";
-import { AirtableButton } from "./AirtablePanel";
+import { AirtablePanel } from "./AirtablePanel";
 import { Artboard } from "./Artboard";
 import { ArtboardSize } from "./ArtboardSize";
 import { aspectOf, placeAirtableCell } from "./airtablePlace";
@@ -32,10 +32,9 @@ import { frameSizeOf, frameStudioProps, useFrameStudio } from "./frameStudio";
 import { groundBehind } from "./groundBehind";
 import { useLayerMenu } from "./LayerMenu";
 import { LogoSection } from "./LogoSection";
+import { EditorMoreMenu } from "./MoreMenu";
 import { MultiBar } from "./MultiBar";
-import { PageBuilderButton } from "./PageBuilderButton";
 import { PanelEdge } from "./PanelEdge";
-import { PanelToggles } from "./PanelToggles";
 import { useLayerSelection } from "./selection";
 import { useAirtable } from "./useAirtable";
 import { useEditorCommands } from "./useEditorCommands";
@@ -152,11 +151,12 @@ export function CreativeEditor({
   const selection = useLayerSelection();
   // Each side at most a quarter of the window, so a laptop keeps the artboard.
   const widths = usePanelWidths(undefined, 0.25);
-  // One panel, on the left: the brand's sections fold into it.
+  // One side, on the left: a strip of icons, and the panel the picked one
+  // opens beside it (CreativeRail.tsx). Closed, the strip stays.
   const panelWidths = {
     ...widths,
     style: {
-      gridTemplateColumns: `${widths.panels.leftOpen ? `${widths.panels.left}px` : "0"} minmax(0, 1fr) 0`,
+      gridTemplateColumns: `${widths.panels.leftOpen ? `calc(var(--rail-strip) + ${widths.panels.left}px)` : "var(--rail-strip)"} minmax(0, 1fr) 0`,
     },
   };
   const selectedId = selection.primary;
@@ -164,6 +164,7 @@ export function CreativeEditor({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showBrand, setShowBrand] = useState(false);
   const [showGenerate, setShowGenerate] = useState(false);
+  const [showAirtable, setShowAirtable] = useState(false);
   const [overlay, setOverlay] = useState<"palette" | "shortcuts" | null>(null);
   const {
     editId,
@@ -228,6 +229,7 @@ export function CreativeEditor({
    * layer of its kind, or comes in as a new one (AirtableSection.tsx).
    */
   const layerMenu = useLayerMenu({
+    commands: cmd.commands,
     layers,
     onSelect: selection.setIds,
     onShader: () => setStudio("shader"),
@@ -349,11 +351,6 @@ export function CreativeEditor({
           {sides}
         </div>
         <div className="creative__actions">
-          <PageBuilderButton
-            empty={layers.length === 0}
-            onOpen={onDesignPage}
-          />
-          <PanelToggles panels={panelWidths} />
           <div className="creative__history">
             <button
               aria-label="Undo"
@@ -374,30 +371,17 @@ export function CreativeEditor({
               <Redo2 size={15} />
             </button>
           </div>
-          <button
-            aria-label="Command palette"
-            className="creative__button creative__button--icon"
-            onClick={() => setOverlay("palette")}
-            title="Command palette (⌘K) · shortcuts (?)"
-            type="button"
-          >
-            <CommandIcon size={15} />
-          </button>
-          <AirtableButton
-            air={air}
+          <EditorMoreMenu
+            airtable={air.available}
+            airtableOpen={showAirtable}
+            componentScreen={componentScreen}
+            empty={layers.length === 0}
+            frame={frame}
             items={items}
+            onAirtable={() => setShowAirtable((was) => !was)}
             onChange={onChange}
-            onPlace={(place) =>
-              placeAirtableCell(place, {
-                add: cmd.add,
-                frame,
-                items,
-                kitDoc,
-                patch,
-                selected,
-              })
-            }
-            selected={selected}
+            onDesignPage={onDesignPage}
+            openOverlay={setOverlay}
           />
           {actions}
           <ExportMenu
@@ -426,6 +410,24 @@ export function CreativeEditor({
           </button>
         </div>
       </header>
+      <AirtablePanel
+        air={air}
+        items={items}
+        onChange={onChange}
+        onClose={() => setShowAirtable(false)}
+        onPlace={(place) =>
+          placeAirtableCell(place, {
+            add: cmd.add,
+            frame,
+            items,
+            kitDoc,
+            patch,
+            selected,
+          })
+        }
+        open={showAirtable}
+        selected={selected}
+      />
       {screen.bar}
 
       <CreativeRail
@@ -452,6 +454,7 @@ export function CreativeEditor({
         onChange={onChange}
         onEditComponent={screen.open}
         onSelect={setSelectedId}
+        panels={panelWidths}
         selection={selection}
         setBackground={setBackground}
         setShowBrand={setShowBrand}

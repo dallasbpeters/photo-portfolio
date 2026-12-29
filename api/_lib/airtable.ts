@@ -7,8 +7,9 @@ import type {
 } from "../../config/airtable.js";
 
 /**
- * The studio's Airtable, read with one token (AIRTABLE_TOKEN in Doppler).
- * Read only: the token needs data.records:read and schema.bases:read.
+ * The studio's Airtable, through one token (AIRTABLE_TOKEN in Doppler).
+ * Reading needs data.records:read and schema.bases:read; sending images to
+ * a table (imagesAirtable.ts) also needs data.records:write.
  * Fields are keyed by id, so a renamed field keeps its links.
  */
 
@@ -34,9 +35,13 @@ const tokenOf = (): string => {
 export const hasAirtable = (): boolean =>
   Boolean(process.env.AIRTABLE_TOKEN?.trim());
 
-const get = async <T>(path: string): Promise<T> => {
+const get = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
   const res = await fetch(`${API}${path}`, {
-    headers: { Authorization: `Bearer ${tokenOf()}` },
+    ...init,
+    headers: {
+      Authorization: `Bearer ${tokenOf()}`,
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+    },
   });
   if (res.status === 401 || res.status === 403) {
     throw new AirtableError(
@@ -46,6 +51,15 @@ const get = async <T>(path: string): Promise<T> => {
   }
   if (res.status === 404) {
     throw new AirtableError(404, "Airtable can't find that base or table.");
+  }
+  if (res.status === 422) {
+    const why = (await res.json().catch(() => ({}))) as {
+      error?: { message?: string };
+    };
+    throw new AirtableError(
+      422,
+      why.error?.message ?? "Airtable refused those values."
+    );
   }
   if (!res.ok) {
     throw new AirtableError(502, `Airtable answered ${res.status}.`);
@@ -203,3 +217,82 @@ export const pictureAddress = async (
   }
   return null;
 };
+
+/** A row as Airtable sends it, by field id, cells untouched. */
+export interface RawRecord {
+  fields: Record<string, unknown>;
+  id: string;
+}
+
+/** The table's rows with their cells as sent, up to five pages of a hundred. */
+export const listRawRecords = (
+  baseId: string,
+  tableId: string
+): Promise<RawRecord[]> =>
+  allPages(async (offset) => {
+    const query = new URLSearchParams({
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+    });
+    if (offset) {
+      query.set("offset", offset);
+    }
+    const found = await get<{ offset?: string; records: RawRecord[] }>(
+      `/${baseId}/${tableId}?${query}`
+    );
+    return { items: found.records, offset: found.offset };
+  });
+
+/** Airtable takes ten rows a request, and five requests a second. */
+const BATCH = 10;
+const PAUSE_MS = 250;
+
+/**
+ * Adds rows to a table, ten at a time. Each row is its cells by field id.
+ * An attachment cell is `[{ url, filename }]`: Airtable fetches the file.
+ */
+const writeRecords = async (
+  baseId: string,
+  tableId: string,
+  records: { fields: Record<string, unknown>; id?: string }[],
+  method: "PATCH" | "POST"
+): Promise<number> => {
+  let done = 0;
+  for (let start = 0; start < records.length; start += BATCH) {
+    if (start > 0) {
+      // biome-ignore lint/performance/noAwaitInLoops: Airtable's rate limit.
+      await new Promise((wait) => setTimeout(wait, PAUSE_MS));
+    }
+    const { records: written } = await get<{ records: RawRecord[] }>(
+      `/${baseId}/${tableId}`,
+      {
+        body: JSON.stringify({
+          records: records.slice(start, start + BATCH),
+          typecast: true,
+        }),
+        method,
+      }
+    );
+    done += written.length;
+  }
+  return done;
+};
+
+export const createRecords = (
+  baseId: string,
+  tableId: string,
+  rows: Record<string, unknown>[]
+): Promise<number> =>
+  writeRecords(
+    baseId,
+    tableId,
+    rows.map((fields) => ({ fields })),
+    "POST"
+  );
+
+/** Changes only the cells given; the row's other cells stay. */
+export const updateRecords = (
+  baseId: string,
+  tableId: string,
+  rows: RawRecord[]
+): Promise<number> => writeRecords(baseId, tableId, rows, "PATCH");

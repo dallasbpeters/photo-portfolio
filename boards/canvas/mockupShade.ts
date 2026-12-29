@@ -71,6 +71,57 @@ const uvAt = (U: Uint8ClampedArray, p: number): [number, number] | null => {
   return [(r * 16 + Math.floor(b / 16)) / 4095, (g * 16 + (b % 16)) / 4095];
 };
 
+/**
+ * A design map (uv.png) at `factor` times its size, smooth. The map is
+ * coded (uvAt), so it can't be resized as a picture: each new pixel is
+ * the mix of the four it falls between, read and coded again. At an edge,
+ * where one of the four is off the design, the nearest one is taken.
+ */
+export const upscaleUv = (map: Pixels, factor: number): Pixels => {
+  const { width: w, height: h, data: U } = map;
+  const width = Math.round(w * factor);
+  const height = Math.round(h * factor);
+  const O = new Uint8ClampedArray(width * height * 4);
+  const at = (x: number, y: number) => (y * w + x) * 4;
+  for (let y = 0; y < height; y += 1) {
+    const sy = Math.min(h - 1, Math.max(0, (y + 0.5) / factor - 0.5));
+    const y0 = Math.floor(sy);
+    const y1 = Math.min(h - 1, y0 + 1);
+    const fy = sy - y0;
+    for (let x = 0; x < width; x += 1) {
+      const sx = Math.min(w - 1, Math.max(0, (x + 0.5) / factor - 0.5));
+      const x0 = Math.floor(sx);
+      const x1 = Math.min(w - 1, x0 + 1);
+      const fx = sx - x0;
+      const o = (y * width + x) * 4;
+      O[o + 3] = 255;
+      const a = uvAt(U, at(x0, y0));
+      const b = uvAt(U, at(x1, y0));
+      const c = uvAt(U, at(x0, y1));
+      const d = uvAt(U, at(x1, y1));
+      let uv: [number, number] | null;
+      if (a && b && c && d) {
+        const top = (i: 0 | 1) => a[i] * (1 - fx) + b[i] * fx;
+        const low = (i: 0 | 1) => c[i] * (1 - fx) + d[i] * fx;
+        uv = [top(0) * (1 - fy) + low(0) * fy, top(1) * (1 - fy) + low(1) * fy];
+      } else {
+        const near = at(Math.round(sx), Math.round(sy));
+        uv = uvAt(U, near);
+      }
+      if (!uv) {
+        continue;
+      }
+      const u = Math.max(1, Math.round(uv[0] * 4095));
+      const v = Math.round(uv[1] * 4095);
+      // The same twelve bits an axis that uvAt reads.
+      O[o] = Math.floor(u / 16);
+      O[o + 1] = Math.floor(v / 16);
+      O[o + 2] = (u % 16) * 16 + (v % 16);
+    }
+  }
+  return { data: O, height, width };
+};
+
 /** The three channels of one pixel, as a scratch value passed around. */
 export type Rgb = [number, number, number];
 

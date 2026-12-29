@@ -6,6 +6,7 @@ import { Checkbox } from "../../../components/ui/checkbox";
 import type { BrandKit } from "../../../services/brandKitService";
 import { SHARED_FOLDER } from "./sharedSounds";
 import { syncsKit, useKitSyncSettings } from "./useKitSyncSettings";
+import { WaitingPdfs } from "./WaitingPdfs";
 import "./KitSyncSettings.css";
 
 /**
@@ -87,6 +88,12 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
                   </label>
                 ))}
           </fieldset>
+          {sync.parts ? (
+            <WaitingPdfs
+              kits={kits.filter((kit) => syncsKit(settings, kit.id))}
+              sync={sync}
+            />
+          ) : null}
           {sync.parts ? null : (
             <p className="kit-sync__note">
               Update the desktop app to sync canvas deliverables.

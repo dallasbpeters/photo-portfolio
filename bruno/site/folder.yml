@@ -1,0 +1,6 @@
+info:
+  name: site
+  type: folder
+
+request:
+  auth: inherit

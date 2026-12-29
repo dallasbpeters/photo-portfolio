@@ -1,0 +1,110 @@
+info:
+  name: GET /api/collections
+  type: http
+  seq: 5
+  tags:
+    - collections
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/collections"
+  params:
+    - name: images
+      value: ""
+      type: query
+      description: "The images API, for other sites: `collections` for every collection with its count, a collection id for its images, or `kit:<kitId>` for a brand kit's image library. Needs the images key, not a bearer token."
+      disabled: true
+    - name: key
+      value: ""
+      type: query
+      description: The images key, for a tool that cannot send the x-images-key header. Images API only.
+      disabled: true
+    - name: kind
+      value: image
+      type: query
+      description: "Images API only: only pictures, or only videos."
+      disabled: true
+    - name: kind
+      value: video
+      type: query
+      description: "Images API only: only pictures, or only videos."
+      disabled: true
+    - name: limit
+      value: "1"
+      type: query
+      description: Images API only. Default 100.
+      disabled: true
+    - name: offset
+      value: "0"
+      type: query
+      description: Images API only. Default 0.
+      disabled: true
+    - name: pending
+      value: ""
+      type: query
+      description: "Any value: how many images have no description yet, as { left }."
+      disabled: true
+    - name: search
+      value: ""
+      type: query
+      description: Images from the photo library and every collection, by words, color and mood (for example `warm amber poster`, or a hex color). Up to 60, best first. Cut at 200 characters.
+      disabled: true
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: false
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/api/collections"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      body:
+        type: text
+        data: ""
+  - name: 4XX Response
+    description: Request rejected
+    request:
+      url: "{{baseUrl}}/api/collections"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+  - name: 5XX Response
+    description: Server error
+    request:
+      url: "{{baseUrl}}/api/collections"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": ""
+          }
+
+docs: Not yet described in schemas/routes.ts — path and method were read from the handler.
