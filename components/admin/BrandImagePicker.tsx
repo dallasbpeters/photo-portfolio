@@ -8,12 +8,11 @@ import { StudioImagePick } from "../../boards/studio/StudioImagePick";
 import type { BrandKitDoc } from "../../config/brandKit";
 import { usePhotos } from "../../hooks/usePhotos";
 import { collectionsApi } from "../../services/libraryService";
+import { type PinResult, pinterestApi } from "../../services/pinterestApi";
 import {
   boardsApi,
   type FalLibraryItem,
   falLibraryApi,
-  type PinResult,
-  pinterestApi,
   type UnsplashResult,
   unsplashApi,
 } from "../../services/portfolioService";
