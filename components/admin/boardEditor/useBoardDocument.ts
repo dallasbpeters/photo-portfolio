@@ -6,7 +6,6 @@ import { shadersShapedToFrames } from "../../../boards/geometry/shaderShape";
 import type { useBoardHistory } from "../../../boards/hooks/useBoardHistory";
 import { looksLikePicture } from "../../../boards/io/looksLikePicture";
 import { layoutStacks } from "../../../config/stackLayout";
-import { useBeforeSiteReload } from "../../../hooks/beforeSiteReload";
 import type { BoardComment } from "../../../services/comments";
 import { commentsApi } from "../../../services/comments";
 import {
@@ -28,6 +27,7 @@ import {
   arrangementOf,
   recoverPageEdits,
 } from "./recoverPageEdits";
+import { useBoardColorVars } from "./useBoardColorVars";
 import { useBoardVersion } from "./useBoardVersion";
 import { useBoardWindowEvents } from "./useBoardWindowEvents";
 import { useCollectionImageFollow } from "./useCollectionImageFollow";
@@ -513,49 +513,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
     }
   };
 
-  /**
-   * The board's color variables: shown at once, written as a detail (like a
-   * rename) so it never waits on the canvas save.
-   */
-  const pendingColors = useRef<Board["colorVars"]>(undefined);
-  const colorQueue = useRef(Promise.resolve(true));
-  const flushColors = useCallback(() => {
-    const write = async () => {
-      const colors = pendingColors.current;
-      if (!colors) {
-        return true;
-      }
-      try {
-        await updateDetails({ colorVars: colors });
-        if (pendingColors.current === colors) {
-          pendingColors.current = undefined;
-        }
-        return true;
-      } catch (err) {
-        toast.error(
-          err instanceof Error ? err.message : "Couldn't save the colors"
-        );
-        return false;
-      }
-    };
-    colorQueue.current = colorQueue.current.then(write);
-    return colorQueue.current;
-  }, [updateDetails]);
-  const saveColorsBeforeReload = useCallback(async () => {
-    while (pendingColors.current) {
-      // biome-ignore lint/performance/noAwaitInLoops: reload must wait for edits made during the previous save.
-      if (!(await flushColors())) {
-        return false;
-      }
-    }
-    return true;
-  }, [flushColors]);
-  useBeforeSiteReload(saveColorsBeforeReload);
-  const saveColorVars = async (colorVars: NonNullable<Board["colorVars"]>) => {
-    setBoard((b) => (b ? { ...b, colorVars } : b));
-    pendingColors.current = colorVars;
-    await flushColors();
-  };
+  const saveColorVars = useBoardColorVars(updateDetails, setBoard);
 
   const publicUrl =
     board?.isPublic && board.slug
