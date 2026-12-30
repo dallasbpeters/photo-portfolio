@@ -3,6 +3,7 @@
  *
  *   <folder>/<kit name>/Logos/<logo name>.svg
  *   <folder>/<kit name>/Sounds/<track name>.mp3
+ *   <folder>/<kit name>/Pictures/<picture title>.jpg  (its library collection)
  *
  * The folder (~/Brand Kits unless chosen), whether it syncs at all, and
  * which kits, are each person's settings (kitSettings below).
@@ -27,6 +28,7 @@ import { cleanNames, safeName } from "./kitNames.mjs";
 const LOGOS = "Logos";
 const SOUNDS = "Sounds";
 const DELIVERABLES = "Deliverables";
+const PICTURES = "Pictures";
 /** Each synced folder, its sync record, and the biggest file it takes. */
 const PARTS = {
   [LOGOS]: { manifest: ".kit-sync.json", maxBytes: 20 * 1024 * 1024 },
@@ -34,6 +36,11 @@ const PARTS = {
   [SOUNDS]: { manifest: ".kit-sync-sounds.json", maxBytes: 120 * 1024 * 1024 },
   [DELIVERABLES]: {
     manifest: ".kit-sync-deliverables.json",
+    maxBytes: 120 * 1024 * 1024,
+  },
+  // The kit's library collection: full-size photographs.
+  [PICTURES]: {
+    manifest: ".kit-sync-pictures.json",
     maxBytes: 120 * 1024 * 1024,
   },
 };

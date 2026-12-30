@@ -251,6 +251,13 @@ export const KIT_SECTIONS: KitSection[] = [
         <>
           <BrandKitFiles kitId={kit.id} />
           <LibraryPicker doc={doc} onChange={setDoc} />
+          {doc.libraryCollectionId ? (
+            <KitFolderButton
+              kitId={kit.id}
+              kitName={kit.name}
+              part="Pictures"
+            />
+          ) : null}
         </>
       )),
       block(

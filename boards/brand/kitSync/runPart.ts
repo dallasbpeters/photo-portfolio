@@ -37,6 +37,16 @@ export interface PartFolder {
 export interface PartKit<E extends KitEntry> {
   /** What a new entry made from a dropped file is told. */
   addedLine: (label: string) => string;
+  /**
+   * Where the pass's changes go when they don't belong in the kit's own
+   * document (the pictures live in a collection). Given the files added and
+   * the old address to new of each edited one; returns what changed in
+   * words and the files there was no room for. Without it, the kit is saved.
+   */
+  apply?: (changes: {
+    added: { name: string; url: string }[];
+    replaced: ReadonlyMap<string, string>;
+  }) => Promise<{ dropped: string[]; lines: string[] }>;
   entries: readonly E[];
   /** The kit's entries in a document, and a document holding others. */
   entriesOf: (doc: BrandKitDoc) => E[];
@@ -105,6 +115,9 @@ const applyChanges = async <E extends KitEntry>(
   { added, replaced }: Changes
 ): Promise<{ dropped: string[]; lines: string[] }> => {
   const urls = new Map([...replaced].map(([from, to]) => [from, to.url]));
+  if (kit.apply) {
+    return await kit.apply({ added, replaced: urls });
+  }
   if (kit.replaceEverywhere && urls.size > 0) {
     await kit.replaceEverywhere(urls);
   }

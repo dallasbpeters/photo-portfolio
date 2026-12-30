@@ -40,7 +40,7 @@ contextBridge.exposeInMainWorld("photosDesktop", {
       ipcRenderer.on("kitsync:settings", listener);
       return () => ipcRenderer.removeListener("kitsync:settings", listener);
     },
-    /** Any folder of a kit: "Logos" or "Sounds". */
+    /** Any folder of a kit: "Logos", "Sounds", "Deliverables" or "Pictures". */
     parts: {
       list: (kit, part) => ipcRenderer.invoke("kitsync:part-list", kit, part),
       read: (kit, part, name) =>

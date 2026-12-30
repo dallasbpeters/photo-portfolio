@@ -30,8 +30,11 @@ interface KitSyncSettings {
   kits: "all" | string[];
 }
 
-/** A kit's synced folders: logos, sound tracks, and canvas deliverables. */
-type KitSyncPart = "Logos" | "Sounds" | "Deliverables";
+/**
+ * A kit's synced folders: logos, sound tracks, canvas deliverables, and the
+ * pictures in its library collection.
+ */
+type KitSyncPart = "Logos" | "Sounds" | "Deliverables" | "Pictures";
 
 /** One folder of a kit, any part (missing before Sounds synced). */
 interface KitSyncParts {

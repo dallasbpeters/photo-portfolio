@@ -104,6 +104,13 @@ export const SOUND_RULES: PartRules = {
   untitled: "Track",
 };
 
+export const PICTURE_RULES: PartRules = {
+  addressEnding: /\.(jpe?g|png|webp|gif|avif|svg)(?:[?#]|$)/i,
+  defaultEnding: "jpg",
+  fileEnding: /\.(jpe?g|png|webp|gif|avif|svg)$/i,
+  untitled: "Picture",
+};
+
 const UNSAFE = /[^\p{L}\p{N} ._()&'+,-]+/gu;
 const SPACES = /\s+/g;
 const LEADING_DOTS = /^\.+/;

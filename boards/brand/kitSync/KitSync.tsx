@@ -6,6 +6,7 @@ import { EVERY_MS, pacer, quietly } from "./pace";
 import { runDeliverablesSync } from "./runDeliverablesSync";
 import { folderOf, runKitSync } from "./runKitSync";
 import { PartSyncError, reasonOf } from "./runPart";
+import { runPicturesSync } from "./runPicturesSync";
 import { runSoundSync } from "./runSoundSync";
 import { runSharedSounds, SHARED_FOLDER } from "./sharedSounds";
 import { syncsKit } from "./useKitSyncSettings";
@@ -35,6 +36,7 @@ export const syncKit = async (sync: Sync, kit: Kit, only: string | null) => {
     { run: runKitSync, what: "logos" },
     { run: runSoundSync, what: "sounds" },
     { run: runDeliverablesSync, what: "deliverables" },
+    { run: runPicturesSync, what: "pictures" },
   ];
   for (const { run, what } of parts) {
     let lines: string[] = [];

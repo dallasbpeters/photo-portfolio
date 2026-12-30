@@ -5,11 +5,12 @@ import { syncsKit, useKitSyncSettings } from "./useKitSyncSettings";
 const WORDS: Record<KitSyncPart, { one: string; many: string }> = {
   Deliverables: { many: "deliverables", one: "editable canvas design" },
   Logos: { many: "logos", one: "logo" },
+  Pictures: { many: "pictures", one: "picture" },
   Sounds: { many: "tracks", one: "track" },
 };
 
 /**
- * Opens one of the kit's folders (Logos, Sounds, Deliverables) in Finder. Only in the
+ * Opens one of the kit's folders (Logos, Sounds, Deliverables, Pictures) in Finder. Only in the
  * desktop app, only when this person syncs this kit (KitSync), and for
  * Sounds only in a desktop build that syncs them.
  */
