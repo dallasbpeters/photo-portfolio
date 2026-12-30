@@ -1,7 +1,7 @@
 {
   "taken": {
     "003-browser": {
-      "mark": "623bf59bb015ca56",
+      "mark": "e4b3584a3187bbc7",
       "node": "piAUf2DaX"
     },
     "aisol-compare-grid": {
@@ -9,19 +9,19 @@
       "node": "v5W2cFHWA"
     },
     "animated-gradient": {
-      "mark": "8f6a2f778042de58",
+      "mark": "91d8b3f60c33f586",
       "node": "UiRCoULlF"
     },
     "animated-gradient-button": {
-      "mark": "bfeb6aec91dc3a5e",
+      "mark": "3b289d2311144b6f",
       "node": "Ar8VxVHsZ"
     },
     "audience-grid": {
-      "mark": "bab221bdcf81bd1d",
+      "mark": "0a78c8677139528e",
       "node": "O2OhnNOCQ"
     },
     "audience-list-(cms)": {
-      "mark": "562cfdf36d4e1a46",
+      "mark": "3fe99665b0a8a4d6",
       "node": "C2vIgyMce"
     },
     "badge": {
@@ -29,11 +29,11 @@
       "node": "KfaUf0TT2"
     },
     "banner": {
-      "mark": "d46bf80d583ab026",
+      "mark": "477b20bad5b02ab5",
       "node": "UiRCoULlF"
     },
     "breadcrumbs": {
-      "mark": "ddd4e8e97c41bcdc",
+      "mark": "c30fe067b6855f8d",
       "node": "kxX7Aw0N3"
     },
     "button": {
@@ -49,7 +49,7 @@
       "node": "ORo6hIM2A"
     },
     "cms-wheel-slider": {
-      "mark": "0c8d41aa50456837",
+      "mark": "47a3801990da6136",
       "node": "lmEH4iPjU"
     },
     "compare-groups": {
@@ -61,7 +61,7 @@
       "node": "XgWh945Ym"
     },
     "corner-nav": {
-      "mark": "50ed9697c5dff7ff",
+      "mark": "44590b36ed12d076",
       "node": "HoCv4VBd_"
     },
     "cross": {
@@ -76,6 +76,10 @@
       "mark": "552871f7d4ceb56f",
       "node": "vTW8YY4M3"
     },
+    "cta-banner-2": {
+      "mark": "47045ff6a1de6444",
+      "node": "zekHN5SHk"
+    },
     "data-card": {
       "mark": "1cecdfa911a5b829",
       "node": "qjSXt3oeR"
@@ -85,12 +89,20 @@
       "node": "VmLM8QRfE"
     },
     "faq-section": {
-      "mark": "b14dbd4865ad0d7c",
+      "mark": "5dbbe969285c31c3",
       "node": "Ul89oH9Ud"
     },
     "feature": {
       "mark": "0b8b2543cdc90a79",
       "node": "N_ldo7iC1"
+    },
+    "feature-cursor": {
+      "mark": "e12d6c08586a2888",
+      "node": "F2q4SpgRA"
+    },
+    "feature-hover-screen": {
+      "mark": "764783c2c8911ad9",
+      "node": "xKzEn_XfH"
     },
     "feature-screens": {
       "mark": "d677b7808aa4f472",
@@ -105,23 +117,39 @@
       "node": "qfnyL_W9H"
     },
     "features-card-horizontal": {
-      "mark": "367e64d32b36608b",
+      "mark": "058db1c89d185253",
       "node": "XgWh945Ym"
     },
+    "follow-screen": {
+      "mark": "fadcf21d870456cf",
+      "node": "OB1qBby23"
+    },
     "footer": {
-      "mark": "196aa1660edea933",
+      "mark": "cdc2898cf9476a5c",
       "node": "JI8RwfXFA"
+    },
+    "footer-links-audience": {
+      "mark": "76ab1d8b580ab98a",
+      "node": "BAHePCkXZ"
+    },
+    "footer-links-features": {
+      "mark": "6bc9cbea6b2b62ae",
+      "node": "WW9pSWw81"
+    },
+    "footer-links-site": {
+      "mark": "abe47957b4d4a9fc",
+      "node": "muggBu54B"
     },
     "gradient": {
       "mark": "4b75cf17946a255d",
       "node": "atuhqYvMS"
     },
     "hero-1": {
-      "mark": "c8eea1f9ab589070",
+      "mark": "f454f260fcb9dfc8",
       "node": "M2EJxN0N7"
     },
     "hero-3": {
-      "mark": "1efb4d4df784a76c",
+      "mark": "58372b0f72ae8c77",
       "node": "tRbFr1Maj"
     },
     "hero-4": {
@@ -133,7 +161,7 @@
       "node": "x5XIdWSFg"
     },
     "i-pad-pro-mockup": {
-      "mark": "aa369f5bfd550110",
+      "mark": "70fcb218308b7c68",
       "node": "kp7Jrmrn8"
     },
     "icon-button": {
@@ -149,7 +177,7 @@
       "node": "UmRE27iXK"
     },
     "ipad": {
-      "mark": "eb87ec8f7af345f9",
+      "mark": "3aa191e330073000",
       "node": "LtTvdDdi8"
     },
     "key-image": {
@@ -157,8 +185,8 @@
       "node": "eQAe4YQio"
     },
     "link": {
-      "mark": "e8731209891c335e",
-      "node": "GiGyFW6al"
+      "mark": "9a5531300d74062e",
+      "node": "xlkMkEJHy"
     },
     "liquid-carousel": {
       "mark": "e533343dbe76cc31",
@@ -169,23 +197,23 @@
       "node": "VZaVbGM7W"
     },
     "logo": {
-      "mark": "e8b4b93d9fdf66cc",
+      "mark": "71eda35f5faa53b1",
       "node": "jX67bRmT8"
     },
     "logo-switcher-2": {
-      "mark": "5403c9224bfe9447",
+      "mark": "550eaae16b5470f1",
       "node": "PEsScCb9q"
     },
     "logo-switcher-overrides": {
-      "mark": "491fc667227134a6",
+      "mark": "ae878534dba55a13",
       "node": "PEsScCb9q"
     },
     "main-items": {
-      "mark": "158e32d16e2d3b7b",
+      "mark": "886da1dee1bc3a04",
       "node": "c9mUpNOVA"
     },
     "nav-scroll": {
-      "mark": "197bcc35fedade9d",
+      "mark": "a516c248955a1653",
       "node": "HoCv4VBd_"
     },
     "pixel-icon": {
@@ -197,7 +225,7 @@
       "node": "ouOveuIBy"
     },
     "pretext-stages": {
-      "mark": "5ab0a28b52b2e119",
+      "mark": "6c3032beb4c7ed5a",
       "node": "ZjReWSrNQ"
     },
     "pricing-card": {
@@ -281,7 +309,7 @@
       "node": "LStStZdQv"
     },
     "toggle-button": {
-      "mark": "ab6df99ee624d169",
+      "mark": "5759dcba0e1f6a72",
       "node": "Emzydh0E1"
     },
     "typewriter-text": {
@@ -289,7 +317,7 @@
       "node": "MpldZ75e2"
     },
     "value-features-4": {
-      "mark": "dde2ab4b78bfec97",
+      "mark": "845b63e7ee595ef3",
       "node": "Xnr3J6EwD"
     },
     "value-features-9": {
@@ -297,15 +325,15 @@
       "node": "N9UYg8AiP"
     },
     "video-player": {
-      "mark": "e795cfaf2b0f1d3e",
+      "mark": "d66794166eecd142",
       "node": "m4maXmhXX"
     },
     "video-section": {
-      "mark": "4d7b6d0f9d2a78bd",
+      "mark": "85417e317090ef28",
       "node": "cx_77w1by"
     },
     "wheel-slider": {
-      "mark": "0f0ff23dce3c63d8",
+      "mark": "8e269066c14a16d9",
       "node": "lmEH4iPjU"
     }
   },

@@ -172,7 +172,15 @@
           "framer/feature-hover",
           "framer/hero-5",
           "framer/feedback-widget",
-          "framer/video-player-2"
+          "framer/video-player-2",
+          "framer/download-picker",
+          "framer/follow-screen",
+          "framer/cta-banner-2",
+          "framer/feature-hover-screen",
+          "framer/feature-cursor",
+          "framer/footer-links-audience",
+          "framer/footer-links-features",
+          "framer/footer-links-site"
         ]
       },
       "llms"
