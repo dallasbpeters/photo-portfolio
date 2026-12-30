@@ -385,6 +385,15 @@ const exportStationery = async (
   return { failed, lines };
 };
 
+/** The same failure said once, with how many times: "Flyer cover (…) ×5". */
+export const counted = (failed: readonly string[]): string[] => {
+  const times = new Map<string, number>();
+  for (const line of failed) {
+    times.set(line, (times.get(line) ?? 0) + 1);
+  }
+  return [...times].map(([line, n]) => (n > 1 ? `${line} ×${n}` : line));
+};
+
 export const exportDeliverables = async (
   sync: KitSyncBridge,
   kit: BrandKit,
@@ -409,15 +418,21 @@ export const exportDeliverables = async (
     fresh.resolvedDoc.deliverables ?? [],
     sharing.decks
   ).filter((source) => !importedBoards.has(source.boardId));
-  const boards = new Map<string, Board>();
+  // null: the board could not be read (deleted, most often). Its
+  // deliverables fail on their own; the kit's other ones still sync.
+  const boards = new Map<string, Board | null>();
   const lines: string[] = [];
   const failed: string[] = [];
   for (const source of sources) {
     let board = boards.get(source.boardId);
-    if (!board) {
+    if (board === undefined) {
       // biome-ignore lint/performance/noAwaitInLoops: keep one board's export in memory at a time
-      board = await readPostBoard(source.boardId);
+      board = await readPostBoard(source.boardId).catch(() => null);
       boards.set(source.boardId, board);
+    }
+    if (!board) {
+      failed.push(`${source.label} (its board is gone)`);
+      continue;
     }
     const items = itemsFor(source, board);
     if (!items.length) {
@@ -454,7 +469,7 @@ export const exportDeliverables = async (
     record
   );
   return {
-    failed: [...failed, ...savedStationery.failed],
+    failed: counted([...failed, ...savedStationery.failed]),
     lines: [...lines, ...savedStationery.lines],
   };
 };
