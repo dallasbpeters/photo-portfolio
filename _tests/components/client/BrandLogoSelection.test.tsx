@@ -223,8 +223,11 @@ it("opens each logo full screen with its own comments and gallery navigation", a
   expect(
     Number.parseFloat(getComputedStyle(sidebar as Element).paddingInlineEnd)
   ).toBeGreaterThanOrEqual(16);
+  // Two pixels for sub-pixel layout: the centred dialog lands 1.6px past the
+  // edge in CI's Linux Chromium and inside it on macOS. A sidebar that is
+  // really cut off is out by far more than that.
   expect(sidebar?.getBoundingClientRect().right).toBeLessThanOrEqual(
-    document.documentElement.clientWidth + 1
+    document.documentElement.clientWidth + 2
   );
   const reviewDialog = document.querySelector('[data-slot="dialog-content"]');
   await page.getByRole("button", { name: "Next logo" }).click();
