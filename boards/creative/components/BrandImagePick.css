@@ -123,3 +123,31 @@
 .image-pick__more:hover {
   background: color-mix(in oklch, currentColor 6%, transparent);
 }
+
+/* The Library's collections by name (CollectionPicks.tsx); the chosen one
+   fills the grid below. */
+.image-pick__collections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+}
+
+.image-pick__collection {
+  padding: 2px calc(var(--spacing) * 2);
+  font: inherit;
+  font-size: var(--text-2xs);
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 14%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.image-pick__collection:hover {
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+}
+
+.image-pick__collection[aria-pressed="true"] {
+  border-color: oklch(60% 0.2 300);
+}

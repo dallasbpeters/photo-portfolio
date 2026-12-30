@@ -5,13 +5,14 @@ import type { BrandKitDoc } from "../../../config/brandKit";
 import { useCollectionImages } from "../../../hooks/useCollectionImages";
 import { picturesOf } from "../../brand/brandPictures";
 import "./BrandImagePick.css";
+import { CollectionPicks } from "./CollectionPicks";
 
 /**
  * A component's Picture property: the picture it shows now, and every picture
  * the brand has to swap in for it. Logos (SVGs among them), the on-brand
- * images and the brand's library collection, in that order; and More
- * pictures for the full picker: the Library's collections, this board, the
- * photos, Unsplash and an upload.
+ * images, the brand's library collection and the Library's other
+ * collections, in that order; and More pictures for the full picker: this
+ * board, the photos, Unsplash and an upload.
  */
 
 const SVG = /\.svg(\?|#|$)/i;
@@ -65,7 +66,8 @@ export function BrandImagePick({
         <div className="image-pick__groups">
           {groups.length === 0 ? (
             <p className="creative__hint">
-              This brand has no pictures yet. Add logos or images in Brand kits.
+              This brand has no pictures of its own yet. Add logos or images in
+              Brand kits.
             </p>
           ) : null}
           {groups.map((g) => (
@@ -94,13 +96,18 @@ export function BrandImagePick({
               </div>
             </section>
           ))}
+          <CollectionPicks
+            libraryId={doc?.libraryCollectionId ?? null}
+            onPick={onChange}
+            value={value}
+          />
           <button
             className="image-pick__more"
             onClick={() => setBrowsing(true)}
             type="button"
           >
             <Images aria-hidden size={13} />
-            More pictures: collections, this board, upload…
+            More pictures: this board, photos, upload…
           </button>
         </div>
       ) : null}
