@@ -3,3 +3,9 @@ variables:
     value: http://localhost:3006
   - secret: true
     name: token
+  - secret: true
+    name: imagesKey
+  - name: collectionId
+    value: ""
+  - name: kitId
+    value: ""

@@ -3,3 +3,9 @@ variables:
     value: https://app.dallaspeters.com
   - secret: true
     name: token
+  - secret: true
+    name: imagesKey
+  - name: collectionId
+    value: ""
+  - name: kitId
+    value: ""
