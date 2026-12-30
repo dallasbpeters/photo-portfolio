@@ -21,12 +21,13 @@ import { CARDS, type CardLook, wordsOn } from "./audienceCards";
 import { Icon } from "./audienceIcons";
 import { type Face, fitSize, HEAD_CUT, setLines } from "./audienceText";
 import { Soundtrack } from "./Soundtrack";
+import { SCENES, type SceneName } from "./scenes3d/index.mjs";
 import { F } from "./theme";
 
 /**
  * One short video for each audience, built from the site's Data Cards: a solid
- * color, a mono label, a Literata headline and one line drawing. The words stand still and the drawings do the moving.
- * Every cut lands on a beat of Ambient Bright (76 beats a minute), the track
+ * color, a mono label, a Literata headline and one 3D scene on a grid. The words
+ * stand still and the scenes do the moving. Every cut lands on a beat of Ambient Bright (76 beats a minute), the track
  * they play unless another is picked.
  */
 
@@ -101,6 +102,32 @@ const Words: FC<{
   </text>
 );
 
+/** Scene units to the drawing's own. */
+const SCENE = 0.104;
+/** The part of a scene that a card shows, so its grid stops at the card's edge. */
+const windowOf = (
+  { height, width }: Box,
+  x: number,
+  y: number,
+  scale: number
+) => {
+  const k = scale * SCENE;
+  return [-x / k, -y / k, (width - x) / k, (height - y) / k];
+};
+
+/** A 3D scene, set in the same 100-unit square as the line drawings. */
+const Scene: FC<{
+  at: number;
+  id: string;
+  ink: string;
+  name: SceneName;
+  win: number[];
+}> = ({ at, id, ink, name, win }) => (
+  <g transform={`translate(50 50) scale(${SCENE})`}>
+    <g dangerouslySetInnerHTML={{ __html: SCENES[name](at, id, ink, win) }} />
+  </g>
+);
+
 /** One of the site's cards, at any size. `at` is seconds since it came in. */
 const Card: FC<{
   at: number;
@@ -114,7 +141,7 @@ const Card: FC<{
 }> = ({ at, body, box, headline, id, label, look, plan }) => {
   const { height, width } = box;
   const words = wordsOn(look.color);
-  const fills = FILLS.has(look.art);
+  const fills = !look.scene && FILLS.has(look.art);
   const room = fills ? plan.wordsWidth.above : plan.wordsWidth.beside;
   const most = fills ? plan.headlineLines.above : plan.headlineLines.beside;
   const size = fitSize(headline, "head", plan.headline, room, most);
@@ -157,13 +184,23 @@ const Card: FC<{
       <rect fill={look.color} height={height} width={width} />
       <g clipPath={`url(#${id}-block)`}>
         <g transform={lay.transform}>
-          <Art
-            at={at}
-            ink={words}
-            name={look.art}
-            room={lay.room}
-            weight={plan.weight / lay.scale}
-          />
+          {look.scene ? (
+            <Scene
+              at={at}
+              id={id}
+              ink={words}
+              name={look.scene}
+              win={windowOf(box, x, y, scale)}
+            />
+          ) : (
+            <Art
+              at={at}
+              ink={words}
+              name={look.art}
+              room={lay.room}
+              weight={plan.weight / lay.scale}
+            />
+          )}
         </g>
       </g>
       <Icon
@@ -291,7 +328,7 @@ const Closing: FC<{
   tall: boolean;
 }> = ({ at, box, closing, colors, look, tall }) => {
   const { height, width } = box;
-  const fills = FILLS.has(look.art);
+  const fills = !look.scene && FILLS.has(look.art);
   // Beside a drawing that stands alone the words keep to their own half.
   const share = fills ? 0.8 : 0.5;
   const room = width * (tall ? 0.84 : share);
@@ -315,13 +352,28 @@ const Closing: FC<{
         {/* The opening card's drawing, already settled. */}
         <g clipPath="url(#closing-block)">
           <g transform={lay.transform}>
-            <Art
-              at={6 + at}
-              ink={look.color}
-              name={look.art}
-              room={lay.room}
-              weight={5 / lay.scale}
-            />
+            {look.scene ? (
+              <Scene
+                at={6 + at}
+                id="closing"
+                ink={CREAM}
+                name={look.scene}
+                win={windowOf(
+                  box,
+                  width * (tall ? 0.5 : 0.79),
+                  height * (tall ? 0.73 : 0.52),
+                  10.4
+                )}
+              />
+            ) : (
+              <Art
+                at={6 + at}
+                ink={look.color}
+                name={look.art}
+                room={lay.room}
+                weight={5 / lay.scale}
+              />
+            )}
           </g>
         </g>
         <Words

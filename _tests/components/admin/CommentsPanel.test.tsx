@@ -41,6 +41,7 @@ import { CommentsPanel } from "../../../components/admin/CommentsPanel";
 import { ConfirmProvider } from "../../../components/admin/ConfirmProvider";
 import { commentBodyText } from "../../../config/richComment";
 import { brandKitsApi } from "../../../services/brandKitService";
+import { MemoryRouter } from "../../support/nextRouter";
 
 it("lists guide comments by kit and section, and answers one", async () => {
   stored.rows = [
@@ -60,9 +61,11 @@ it("lists guide comments by kit and section, and answers one", async () => {
   const root = createRoot(host);
   act(() =>
     root.render(
-      <ConfirmProvider>
-        <CommentsPanel />
-      </ConfirmProvider>
+      <MemoryRouter initialEntries={["/admin/comments"]}>
+        <ConfirmProvider>
+          <CommentsPanel />
+        </ConfirmProvider>
+      </MemoryRouter>
     )
   );
 
@@ -107,9 +110,11 @@ it("links a logo comment to the logo selection, not to the guide", async () => {
   const root = createRoot(host);
   act(() =>
     root.render(
-      <ConfirmProvider>
-        <CommentsPanel />
-      </ConfirmProvider>
+      <MemoryRouter initialEntries={["/admin/comments"]}>
+        <ConfirmProvider>
+          <CommentsPanel />
+        </ConfirmProvider>
+      </MemoryRouter>
     )
   );
   await vi.waitFor(() => expect(host.textContent).toContain("The second one"));
