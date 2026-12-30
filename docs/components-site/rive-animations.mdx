@@ -1,0 +1,366 @@
+---
+title: "Rive animations"
+description: "The viaskai scenes as Rive files, and how to play them in React and Framer."
+keywords:
+  - "rive"
+  - "riv"
+  - "animation"
+  - "player"
+  - "Framer"
+  - "React"
+---
+
+Three scenes that move, made in Rive. Each one is a single `.riv` file. Play them here, download them, then follow the steps for [React](#play-them-in-react) or [Framer](#play-them-in-framer).
+
+## Evidence to manuscript
+
+Scattered evidence lines up, passes through the brackets and becomes a manuscript. It plays once and stops on the finished page.
+
+<RiveScene file="viaskai-intro" label="Tables, charts and papers line up and become one manuscript between two brackets." stateMachine="State Machine 1" />
+
+[Download viaskai-intro.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/viaskai-intro.riv)
+
+## Approve the findings
+
+Three findings come out of the tables, one at a time. It shows the story first, then it’s the visitor’s turn: drag the small tile onto the page to approve a finding, or away from it to reject it.
+
+<RiveScene file="viaskai-approve-the-findings" label="Findings come out of tables one at a time. Approved ones become lines on a page." ratio="1600 / 936" stateMachine="Main" />
+
+[Download viaskai-approve-the-findings.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/viaskai-approve-the-findings.riv)
+
+## Nothing goes out unapproved
+
+A finished manuscript waits in a case until someone approves it. Press and hold the round seal, or use the buttons.
+
+<RiveScene approve file="viaskai-nothing-goes-out-unapproved" label="A manuscript stays in a closed case. Once it is approved, it comes out as a Word file and a PDF." stateMachine="Main" />
+
+[Download viaskai-nothing-goes-out-unapproved.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/viaskai-nothing-goes-out-unapproved.riv)
+
+## Names to use
+
+A player needs the artboard and the state machine by name, spelled as they are here.
+
+| File | Artboard | State machine | Size |
+| --- | --- | --- | --- |
+| `viaskai-intro.riv` | `Hero` | `State Machine 1` | 1600 × 960 |
+| `viaskai-approve-the-findings.riv` | `Hero` | `Main` | 1600 × 936 |
+| `viaskai-nothing-goes-out-unapproved.riv` | `Hero` | `Main` | 1600 × 960 |
+
+The dark grid is part of each scene, so nothing needs to sit behind it.
+
+## Play them in React
+
+<Steps>
+  <Step title="Install Rive’s React player">
+    ```bash
+    npm install @rive-app/react-canvas
+    ```
+  </Step>
+  <Step title="Put the files in your app">
+    Download the `.riv` files above into `public/rive/`. The download links are fine for trying things out, but they aren’t meant to carry a live site’s traffic.
+  </Step>
+  <Step title="Add RivePlayer.tsx">
+    It plays a scene at the right shape, has a pause button, and starts paused for visitors who asked for less motion.
+
+    ```tsx RivePlayer.tsx
+    "use client";
+
+    import { Alignment, Fit, Layout, useRive } from "@rive-app/react-canvas";
+    import { useEffect, useRef, useState } from "react";
+
+    export interface RivePlayerProps {
+      src: string;
+      label: string;
+      stateMachine?: string;
+      artboard?: string;
+      ratio?: string;
+      values?: Record<string, boolean | number>;
+    }
+
+    const layout = new Layout({ alignment: Alignment.Center, fit: Fit.Contain });
+
+    const wantsLessMotion = () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    export function RivePlayer({
+      src,
+      label,
+      stateMachine = "Main",
+      artboard = "Hero",
+      ratio = "1600 / 960",
+      values,
+    }: RivePlayerProps) {
+      const { rive, RiveComponent } = useRive({
+        artboard,
+        autoBind: true,
+        autoplay: !wantsLessMotion(),
+        layout,
+        src,
+        stateMachine,
+      });
+      const [playing, setPlaying] = useState(false);
+      const wanted = JSON.stringify(values ?? {});
+      const started = useRef(wanted);
+
+      useEffect(() => {
+        setPlaying(rive?.isPlaying ?? false);
+      }, [rive]);
+
+      useEffect(() => {
+        const model = rive?.viewModelInstance;
+        if (!model) {
+          return;
+        }
+        for (const [name, value] of Object.entries(JSON.parse(wanted))) {
+          const property =
+            typeof value === "number" ? model.number(name) : model.boolean(name);
+          if (property) {
+            property.value = value as never;
+          }
+        }
+        if (wanted !== started.current) {
+          rive.play();
+          setPlaying(true);
+        }
+      }, [rive, wanted]);
+
+      const toggle = () => {
+        if (playing) {
+          rive?.pause();
+        } else {
+          rive?.play();
+        }
+        setPlaying(!playing);
+      };
+
+      return (
+        <div>
+          <div style={{ aspectRatio: ratio, width: "100%" }}>
+            <RiveComponent aria-label={label} role="img" />
+          </div>
+          <button disabled={!rive} onClick={toggle} type="button">
+            {playing ? "Pause" : "Play"}
+          </button>
+        </div>
+      );
+    }
+    ```
+  </Step>
+  <Step title="Use it">
+    ```tsx
+    import { RivePlayer } from "./RivePlayer";
+
+    <RivePlayer
+      src="/rive/viaskai-approve-the-findings.riv"
+      stateMachine="Main"
+      ratio="1600 / 936"
+      label="Findings come out of tables one at a time. Approved ones become lines on a page."
+    />
+    ```
+  </Step>
+</Steps>
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `src` | `string` | |
+| `label` | `string` | |
+| `stateMachine` | `string` | `"Main"` |
+| `artboard` | `string` | `"Hero"` |
+| `ratio` | `string` | `"1600 / 960"` |
+| `values` | `Record<string, number \| boolean>` | |
+
+`label` is what a screen reader says, so describe the scene in a sentence.
+
+### Control a scene from your page
+
+Each file has a few values you can set from outside, with the `values` prop. Use them for your own buttons, so people who can’t drag or hold still get the whole story.
+
+| File | Value | What it does |
+| --- | --- | --- |
+| `viaskai-intro.riv` | `manual` | `true` stops it from playing by itself and shows the step in `stage` |
+| `viaskai-intro.riv` | `stage` | `0` evidence, `1` in order, `2` draft, `3` finished. Needs `manual` |
+| `viaskai-intro.riv` | `still` | `true` shows the finished page with no motion |
+| `viaskai-approve-the-findings.riv` | `f1`, `f2`, `f3` | One for each finding: `0` waiting, `1` approved, `2` rejected |
+| `viaskai-nothing-goes-out-unapproved.riv` | `go` | `1` approves it, `2` starts again. Set it back to `0` after a `2` |
+
+```tsx
+const [go, setGo] = useState(0);
+const startAgain = () => {
+  setGo(2);
+  setTimeout(() => setGo(0), 700);
+};
+
+<RivePlayer
+  src="/rive/viaskai-nothing-goes-out-unapproved.riv"
+  label="A manuscript stays in a closed case until it is approved."
+  values={{ go }}
+/>
+<button type="button" onClick={() => setGo(1)}>Approve</button>
+<button type="button" onClick={startAgain}>Start again</button>
+```
+
+## Play them in Framer
+
+<Steps>
+  <Step title="Add a Rive player">
+    The viaskai Framer project already has one, called **RivePlayer_vX**. It’s the hero on the Pretext page: copy it from there and paste it where you want it. In another project, install [Rive’s own plugin](https://www.framer.com/marketplace/plugins/rive/) from the Framer Marketplace.
+  </Step>
+  <Step title="Give the player a size">
+    Set the width to fill and the aspect ratio to 1600 × 960. A player whose height is set to fit its content collapses and shows nothing.
+  </Step>
+  <Step title="Fill in the settings">
+    Select the player and set these on the right:
+
+    | Setting | Value |
+    | --- | --- |
+    | `source` | The address of the `.riv` file, copied from a download link above |
+    | `artboard` | `Hero` |
+    | `stateMachines` | From the [names table](#names-to-use). It isn’t the same for every file |
+    | `autoplay` | Yes |
+    | `autoBind` | Yes. Without it the scenes can’t react to a visitor |
+    | `fit` | `contain` shows the whole scene, `cover` fills the frame and crops the sides |
+  </Step>
+  <Step title="Check it in Preview">
+    Press play at the top right. If the frame stays empty, look at the artboard and state machine names first: they have to match exactly, capitals included.
+  </Step>
+</Steps>
+
+export const RiveScene = ({ approve = false, file, label, ratio = "1600 / 960", stateMachine }) => {
+  const box = useRef(null);
+  const canvas = useRef(null);
+  const player = useRef(null);
+  const [near, setNear] = useState(false);
+  const [state, setState] = useState("loading");
+  const [run, setRun] = useState(0);
+  const src = `https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/${file}.riv`;
+
+  useEffect(() => {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          watcher.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    watcher.observe(box.current);
+    return () => watcher.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!near) {
+      return;
+    }
+    let gone = false;
+    let resize = null;
+    const calm = run === 0 && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!window.viaskaiRive) {
+      window.viaskaiRive = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/@rive-app/canvas@2.61.0/rive.js";
+        script.integrity = "sha384-zf1R2eu9vW/7HPtc0oXGe8sjrWN0/O76ybLt4emO+xNimvmTMGiwIc68FYIKYaoo";
+        script.crossOrigin = "anonymous";
+        script.onload = () => resolve(window.rive);
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+    window.viaskaiRive
+      .then((rive) => {
+        if (gone) {
+          return;
+        }
+        const scene = new rive.Rive({
+          artboard: "Hero",
+          autoBind: true,
+          autoplay: !calm,
+          canvas: canvas.current,
+          layout: new rive.Layout({ alignment: rive.Alignment.Center, fit: rive.Fit.Contain }),
+          onLoad: () => {
+            scene.resizeDrawingSurfaceToCanvas();
+            setState(calm ? "paused" : "playing");
+          },
+          onLoadError: () => setState("failed"),
+          src,
+          stateMachine,
+        });
+        player.current = scene;
+        resize = () => scene.resizeDrawingSurfaceToCanvas();
+        window.addEventListener("resize", resize);
+      })
+      .catch(() => setState("failed"));
+    return () => {
+      gone = true;
+      if (resize) {
+        window.removeEventListener("resize", resize);
+      }
+      player.current?.cleanup();
+      player.current = null;
+    };
+  }, [near, run, src, stateMachine]);
+
+  const toggle = () => {
+    if (state === "playing") {
+      player.current?.pause();
+      setState("paused");
+    } else {
+      player.current?.play();
+      setState("playing");
+    }
+  };
+  const go = (value) => {
+    const property = player.current?.viewModelInstance?.number("go");
+    if (property) {
+      player.current.play();
+      setState("playing");
+      property.value = value;
+      if (value === 2) {
+        setTimeout(() => {
+          property.value = 0;
+        }, 700);
+      }
+    }
+  };
+  const button = {
+    border: "1px solid rgba(127,127,127,.4)",
+    borderRadius: 8,
+    fontSize: 14,
+    padding: "6px 12px",
+  };
+  const ready = state === "playing" || state === "paused";
+  return (
+    <div className="not-prose" ref={box} style={{ margin: "20px 0" }}>
+      <div style={{ aspectRatio: ratio, background: "#141414", borderRadius: 10, overflow: "hidden", position: "relative" }}>
+        <canvas aria-label={label} key={run} ref={canvas} role="img" style={{ display: "block", height: "100%", width: "100%" }} />
+        {state === "failed" && (
+          <p style={{ color: "#fff", inset: 0, margin: "auto", position: "absolute", height: "fit-content", padding: 24, textAlign: "center" }}>
+            The player couldn’t load here. The download link below still works.
+          </p>
+        )}
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+        <button disabled={!ready} onClick={toggle} style={button} type="button">
+          {state === "playing" ? "Pause" : "Play"}
+        </button>
+        {approve ? (
+          <>
+            <button disabled={!ready} onClick={() => go(1)} style={button} type="button">
+              Approve
+            </button>
+            <button disabled={!ready} onClick={() => go(2)} style={button} type="button">
+              Start again
+            </button>
+          </>
+        ) : (
+          <button disabled={!ready} onClick={() => setRun((now) => now + 1)} style={button} type="button">
+            Play from the start
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};

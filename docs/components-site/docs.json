@@ -63,7 +63,7 @@
       },
       {
         "group": "Videos",
-        "pages": ["audience-videos"]
+        "pages": ["audience-videos", "rive-animations"]
       },
       {
         "group": "Framer components",
