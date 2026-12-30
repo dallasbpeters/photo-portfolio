@@ -1,0 +1,476 @@
+{
+  "taken": {
+    "003-browser": {
+      "mark": "623bf59bb015ca56",
+      "node": "piAUf2DaX"
+    },
+    "aisol-compare-grid": {
+      "mark": "4027f7955ce2c28f",
+      "node": "v5W2cFHWA"
+    },
+    "animated-gradient": {
+      "mark": "8f6a2f778042de58",
+      "node": "UiRCoULlF"
+    },
+    "animated-gradient-button": {
+      "mark": "bfeb6aec91dc3a5e",
+      "node": "Ar8VxVHsZ"
+    },
+    "audience-grid": {
+      "mark": "bab221bdcf81bd1d",
+      "node": "O2OhnNOCQ"
+    },
+    "audience-list-(cms)": {
+      "mark": "562cfdf36d4e1a46",
+      "node": "C2vIgyMce"
+    },
+    "badge": {
+      "mark": "41e6a4305e39330e",
+      "node": "KfaUf0TT2"
+    },
+    "banner": {
+      "mark": "d46bf80d583ab026",
+      "node": "UiRCoULlF"
+    },
+    "breadcrumbs": {
+      "mark": "ddd4e8e97c41bcdc",
+      "node": "kxX7Aw0N3"
+    },
+    "button": {
+      "mark": "ae49e61a14fd44da",
+      "node": "Ht9ZiubIi"
+    },
+    "byq-motion": {
+      "mark": "8ecda5358c9ee5bd",
+      "node": "MtWQTvR38"
+    },
+    "cloud-shader": {
+      "mark": "3f1a8a04b0074c98",
+      "node": "ORo6hIM2A"
+    },
+    "cms-wheel-slider": {
+      "mark": "0c8d41aa50456837",
+      "node": "lmEH4iPjU"
+    },
+    "compare-groups": {
+      "mark": "d1ca6afbf32562a5",
+      "node": "DWAhrit5h"
+    },
+    "contrast": {
+      "mark": "9ab74c25390e6b57",
+      "node": "XgWh945Ym"
+    },
+    "corner-nav": {
+      "mark": "50ed9697c5dff7ff",
+      "node": "HoCv4VBd_"
+    },
+    "cross": {
+      "mark": "c0dd460aca56d89a",
+      "node": "ixOWTBF8j"
+    },
+    "cross-row": {
+      "mark": "a57dd68a95322181",
+      "node": "VYKw0NvTN"
+    },
+    "cta-banner": {
+      "mark": "552871f7d4ceb56f",
+      "node": "vTW8YY4M3"
+    },
+    "data-card": {
+      "mark": "1cecdfa911a5b829",
+      "node": "qjSXt3oeR"
+    },
+    "faq-item": {
+      "mark": "bda272ddede30864",
+      "node": "VmLM8QRfE"
+    },
+    "faq-section": {
+      "mark": "b14dbd4865ad0d7c",
+      "node": "Ul89oH9Ud"
+    },
+    "feature": {
+      "mark": "0b8b2543cdc90a79",
+      "node": "N_ldo7iC1"
+    },
+    "feature-screens": {
+      "mark": "d677b7808aa4f472",
+      "node": "g2KF9NZAP"
+    },
+    "feature-tabs": {
+      "mark": "e88768e1c1bf8d6a",
+      "node": "N9UYg8AiP"
+    },
+    "features-card": {
+      "mark": "c765f0f80a1ed9b6",
+      "node": "qfnyL_W9H"
+    },
+    "features-card-horizontal": {
+      "mark": "367e64d32b36608b",
+      "node": "XgWh945Ym"
+    },
+    "footer": {
+      "mark": "196aa1660edea933",
+      "node": "JI8RwfXFA"
+    },
+    "gradient": {
+      "mark": "4b75cf17946a255d",
+      "node": "atuhqYvMS"
+    },
+    "hero-1": {
+      "mark": "c8eea1f9ab589070",
+      "node": "M2EJxN0N7"
+    },
+    "hero-3": {
+      "mark": "1efb4d4df784a76c",
+      "node": "tRbFr1Maj"
+    },
+    "hero-4": {
+      "mark": "fa506ddaea5d4c59",
+      "node": "y_lC23k28"
+    },
+    "hero-text-with-inline-images": {
+      "mark": "c198926114dc82e9",
+      "node": "x5XIdWSFg"
+    },
+    "i-pad-pro-mockup": {
+      "mark": "aa369f5bfd550110",
+      "node": "kp7Jrmrn8"
+    },
+    "icon-button": {
+      "mark": "22954236df2aa138",
+      "node": "SwmO9QAoB"
+    },
+    "inline-images": {
+      "mark": "b40b12573ba345ba",
+      "node": "x5XIdWSFg"
+    },
+    "intro-text-6": {
+      "mark": "302665e50fed0547",
+      "node": "UmRE27iXK"
+    },
+    "ipad": {
+      "mark": "eb87ec8f7af345f9",
+      "node": "LtTvdDdi8"
+    },
+    "key-image": {
+      "mark": "6651c33dda5b2e7c",
+      "node": "eQAe4YQio"
+    },
+    "link": {
+      "mark": "e8731209891c335e",
+      "node": "GiGyFW6al"
+    },
+    "liquid-carousel": {
+      "mark": "e533343dbe76cc31",
+      "node": "HN4bgy4S7"
+    },
+    "list-title": {
+      "mark": "168c6d492b4f9436",
+      "node": "VZaVbGM7W"
+    },
+    "logo": {
+      "mark": "e8b4b93d9fdf66cc",
+      "node": "jX67bRmT8"
+    },
+    "logo-switcher-2": {
+      "mark": "5403c9224bfe9447",
+      "node": "PEsScCb9q"
+    },
+    "logo-switcher-overrides": {
+      "mark": "491fc667227134a6",
+      "node": "PEsScCb9q"
+    },
+    "main-items": {
+      "mark": "158e32d16e2d3b7b",
+      "node": "c9mUpNOVA"
+    },
+    "nav-scroll": {
+      "mark": "197bcc35fedade9d",
+      "node": "HoCv4VBd_"
+    },
+    "pixel-icon": {
+      "mark": "8ebdc3bedc85b076",
+      "node": "MFXmwHznq"
+    },
+    "plus-pattern": {
+      "mark": "e5610ce1b08d7933",
+      "node": "ouOveuIBy"
+    },
+    "pretext-stages": {
+      "mark": "5ab0a28b52b2e119",
+      "node": "ZjReWSrNQ"
+    },
+    "pricing-card": {
+      "mark": "904d6ddf0f65b450",
+      "node": "bAal6KvOg"
+    },
+    "pricing-table": {
+      "mark": "a1b19f6bfa930be7",
+      "node": "htHG6bda2"
+    },
+    "pricing-table-2": {
+      "mark": "01530cf484b952d7",
+      "node": "Ao66Ix7Oo"
+    },
+    "pricing-table-3": {
+      "mark": "08b4afdbc78f9538",
+      "node": "l5prUuJ3B"
+    },
+    "pricing-table-4": {
+      "mark": "67c4b08423d2312e",
+      "node": "Dd2egQhQR"
+    },
+    "privacy-policy-two-column-layout": {
+      "mark": "300d8ed08633923d",
+      "node": "dElLnhjgw"
+    },
+    "program-pane": {
+      "mark": "b9f83a03a08047f9",
+      "node": "FHtR3nQJq"
+    },
+    "progress-line": {
+      "mark": "88b40ed78c995caa",
+      "node": "FFNj4e8VP"
+    },
+    "prompt-contact-form": {
+      "mark": "6016cc5235ab9a81",
+      "node": "uGp_8iq2Y"
+    },
+    "section-header": {
+      "mark": "e1b9d5722784679c",
+      "node": "sb1k1kzGQ"
+    },
+    "simple-video": {
+      "mark": "8c4bbdc742a64f5a",
+      "node": "m4maXmhXX"
+    },
+    "sky": {
+      "mark": "c57e00f8d6f45d7f",
+      "node": "WQLkyLRf1"
+    },
+    "stage-cards": {
+      "mark": "c0df4f0bd1edb776",
+      "node": "erB62Ftia"
+    },
+    "step-progress": {
+      "mark": "ea7f9d84ae8767ea",
+      "node": "o5ZpIAZrI"
+    },
+    "tab": {
+      "mark": "53ce88634cc877dc",
+      "node": "bETL25JhB"
+    },
+    "tab-button": {
+      "mark": "28f7a482adacdff2",
+      "node": "VhhHmULqD"
+    },
+    "tab-pill": {
+      "mark": "933c7fc7e0649256",
+      "node": "XvlEAURsg"
+    },
+    "tab-video": {
+      "mark": "12c380a075c1bf23",
+      "node": "ip5oiSCAf"
+    },
+    "team-card": {
+      "mark": "ec7ed9ea64de768e",
+      "node": "br_EuQUEK"
+    },
+    "theme-toggle-button": {
+      "mark": "418d4cf8f16bd526",
+      "node": "LStStZdQv"
+    },
+    "toggle-button": {
+      "mark": "ab6df99ee624d169",
+      "node": "Emzydh0E1"
+    },
+    "typewriter-text": {
+      "mark": "4e46a414b128c24a",
+      "node": "MpldZ75e2"
+    },
+    "value-features-4": {
+      "mark": "dde2ab4b78bfec97",
+      "node": "Xnr3J6EwD"
+    },
+    "value-features-9": {
+      "mark": "2925ad61bb4de6c3",
+      "node": "N9UYg8AiP"
+    },
+    "video-player": {
+      "mark": "e795cfaf2b0f1d3e",
+      "node": "m4maXmhXX"
+    },
+    "video-section": {
+      "mark": "4d7b6d0f9d2a78bd",
+      "node": "cx_77w1by"
+    },
+    "wheel-slider": {
+      "mark": "0f0ff23dce3c63d8",
+      "node": "lmEH4iPjU"
+    }
+  },
+  "targets": {
+    "animated-gradient": {
+      "node": "UiRCoULlF"
+    },
+    "animated-gradient-button": {
+      "node": "Ar8VxVHsZ"
+    },
+    "audience-grid": {
+      "alone": true
+    },
+    "badge": {
+      "node": "KfaUf0TT2"
+    },
+    "belief-card": {
+      "skip": "its words are white, with nothing behind them in Framer"
+    },
+    "bio-card": {
+      "skip": "only on a review page, with real people on it"
+    },
+    "button": {
+      "node": "Ht9ZiubIi"
+    },
+    "byq-motion": {
+      "node": "MtWQTvR38"
+    },
+    "case-study-2": {
+      "skip": "it only has its template's photo and words"
+    },
+    "cloud-shader": {
+      "node": "ORo6hIM2A",
+      "tallest": 600
+    },
+    "cms-wheel-slider": {
+      "node": "lmEH4iPjU"
+    },
+    "contrast": {
+      "node": "XgWh945Ym"
+    },
+    "custom-cursor": {
+      "skip": "it only shows over a page, as the pointer moves"
+    },
+    "data-card": {
+      "node": "qjSXt3oeR"
+    },
+    "faq-item": {
+      "node": "VmLM8QRfE"
+    },
+    "feature": {
+      "node": "N_ldo7iC1"
+    },
+    "feature-hover": {
+      "skip": "its words are white, with nothing behind them in Framer"
+    },
+    "feature-tabs": {
+      "node": "N9UYg8AiP"
+    },
+    "features-card": {
+      "node": "qfnyL_W9H"
+    },
+    "hbo-max-video-player": {
+      "skip": "it is black until it has a video"
+    },
+    "hero-2": {
+      "skip": "pictured by hand, because Framer leaves out this page's words"
+    },
+    "hero-3": {
+      "node": "tRbFr1Maj",
+      "tallest": 620
+    },
+    "hero-5": {
+      "skip": "pictured by hand, because Framer leaves out this page's words"
+    },
+    "i-pad-pro-mockup": {
+      "node": "kp7Jrmrn8"
+    },
+    "inline-images": {
+      "node": "x5XIdWSFg"
+    },
+    "key-image": {
+      "alone": true
+    },
+    "link": {
+      "node": "GiGyFW6al"
+    },
+    "liquid-carousel": {
+      "node": "HN4bgy4S7",
+      "tallest": 615
+    },
+    "list-title": {
+      "node": "VZaVbGM7W"
+    },
+    "logo-switcher-overrides": {
+      "component": "RrMglD_rE"
+    },
+    "main-items": {
+      "node": "c9mUpNOVA"
+    },
+    "nav-scroll": {
+      "component": "GRI9AYonE"
+    },
+    "padding-global": {
+      "skip": "it is only empty space"
+    },
+    "pixel-icon": {
+      "node": "MFXmwHznq"
+    },
+    "plus-pattern": {
+      "node": "ouOveuIBy",
+      "tallest": 560
+    },
+    "privacy-policy-two-column-layout": {
+      "node": "dElLnhjgw",
+      "tallest": 610
+    },
+    "program-pane": {
+      "node": "FHtR3nQJq"
+    },
+    "scroll-progress-bar": {
+      "skip": "pictured by hand, because it only shows once the page has scrolled"
+    },
+    "simple-video": {
+      "node": "m4maXmhXX"
+    },
+    "sky": {
+      "node": "WQLkyLRf1",
+      "tallest": 700
+    },
+    "step-progress": {
+      "node": "o5ZpIAZrI"
+    },
+    "tab": {
+      "node": "bETL25JhB"
+    },
+    "tab-2": {
+      "skip": "it only has a placeholder word, and nothing in the project uses it"
+    },
+    "team-card": {
+      "alone": true
+    },
+    "text-link-+-icon": {
+      "skip": "its words are white, with nothing behind them in Framer"
+    },
+    "theme-overrides": {
+      "skip": "it has no look of its own"
+    },
+    "value": {
+      "skip": "it only has placeholder words outside a collection's page"
+    },
+    "value-features-5---split-feature-with-accordion": {
+      "skip": "pictured by hand, because Framer leaves out this page's words"
+    },
+    "value-features-9": {
+      "alone": true
+    },
+    "video-player": {
+      "node": "m4maXmhXX"
+    },
+    "video-player-2": {
+      "skip": "it only has placeholder words until it has a video"
+    },
+    "wheel-slider": {
+      "node": "lmEH4iPjU"
+    }
+  }
+}

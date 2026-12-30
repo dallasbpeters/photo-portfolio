@@ -3,9 +3,10 @@ name: Docs Framer components
 # Every night, turns the viaskai Framer project's components into plain React
 # and puts them on the components site's Framer pages
 # (docs/components-site/framer): a newer version on the page that documents it,
-# and a page of its own for a new component. Reads the project through Framer's
-# Server API with the FRAMER_API_KEY secret, and commits only when a page
-# changed; Mintlify deploys from that commit.
+# and a page of its own for a new component. Each page's picture is taken from
+# Framer too, and again when its component changes. Reads the project through
+# Framer's Server API with the FRAMER_API_KEY secret, and commits only when a
+# page changed; Mintlify deploys from that commit.
 on:
   schedule:
     # 2 AM Central (8:00 UTC).
@@ -33,10 +34,10 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
-      # Only the Framer client is needed, so it is installed on its own
-      # instead of the app's dependencies.
+      # Only the Framer client and the image library are needed, so they are
+      # installed on their own instead of the app's dependencies.
       - name: Install the Framer Server API client
-        run: npm install --prefix /tmp/framer-sync --no-save --no-audit --no-fund framer-api@5
+        run: npm install --prefix /tmp/framer-sync --no-save --no-audit --no-fund framer-api@5 sharp@0.34
 
       # The converter has a package of its own: it needs an older TypeScript
       # than the app, and nothing else the app installs.
@@ -52,9 +53,18 @@ jobs:
           FRAMER_API_KEY: ${{ secrets.FRAMER_API_KEY }}
           FRAMER_API_MODULE: /tmp/framer-sync/node_modules/framer-api/dist/index.js
 
+      # A night when Framer won't take pictures still syncs the code.
+      - name: Take the pictures again where a component changed
+        continue-on-error: true
+        run: node scripts/docs-framer-shots.mjs
+        env:
+          FRAMER_API_KEY: ${{ secrets.FRAMER_API_KEY }}
+          FRAMER_API_MODULE: /tmp/framer-sync/node_modules/framer-api/dist/index.js
+          SHARP_MODULE: /tmp/framer-sync/node_modules/sharp/lib/index.js
+
       - name: Commit changed pages
         run: |
-          git add docs/components-site scripts/docs-framer.json
+          git add docs/components-site scripts/docs-framer.json scripts/docs-framer-shots.json
           if git diff --cached --quiet; then
             echo "No Framer changes."
             exit 0
