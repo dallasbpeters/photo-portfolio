@@ -1,4 +1,5 @@
 import { put } from "@vercel/blob";
+import { blobStem } from "./blobName.js";
 import { blobToken } from "./blobToken.js";
 
 /**
@@ -141,7 +142,12 @@ export const persistGenerated = async (
    * when its bytes are a known image or video, and not past MAX_STRICT_BYTES.
    * A web page or an error document is refused rather than stored as a jpg.
    */
-  strict = false
+  strict = false,
+  /**
+   * What the picture is of, usually its prompt. Names the file after it and
+   * the date (`a-red-barn-12-29-2026-x7Kq.png`) instead of a bare UUID.
+   */
+  about?: string | null
 ): Promise<string> => {
   const res = await fetch(sourceUrl);
   if (!res.ok) {
@@ -168,11 +174,14 @@ export const persistGenerated = async (
 
   const extension = EXTENSIONS[type.split(";")[0]?.trim() ?? ""] ?? "jpg";
 
+  const named = about?.trim();
   const blob = await put(
-    `${prefix}/${crypto.randomUUID()}.${extension}`,
+    `${prefix}/${named ? blobStem(named) : crypto.randomUUID()}.${extension}`,
     bytes,
     {
       access: "public",
+      // A named file needs the store's suffix to stay unique; a UUID is already.
+      addRandomSuffix: Boolean(named),
       contentType: type,
       token: blobToken(),
     }

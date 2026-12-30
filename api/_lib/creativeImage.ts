@@ -269,6 +269,7 @@ export const brandImage = async (
     null,
     {
       blendWith: plan.blend,
+      nameFrom: prompt,
       palette: doc.palette.map((p) => p.value).slice(0, 6),
       size: imageSizeFor(req.width, req.height),
     }

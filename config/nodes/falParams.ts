@@ -43,6 +43,14 @@ export interface GenerationParams {
    * bodyFor owns.
    */
   blendWith?: readonly string[] | null;
+  /**
+   * What to name the stored file after, when the prompt is not it: a brand
+   * picture's prompt opens with instructions to the model, which would make
+   * every file `make-a-new-picture-…`. Absent, the prompt names it.
+   *
+   * Not applied by applyFalParams: it never reaches fal.
+   */
+  nameFrom?: string | null;
   outputFormat?: string | null;
   palette?: readonly string[] | null;
   quality?: string | null;

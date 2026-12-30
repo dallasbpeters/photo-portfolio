@@ -214,7 +214,13 @@ export const generateImage = async (
     description: json.description ?? null,
     // The pro model omits dimensions, so these are genuinely optional.
     height: typeof image.height === "number" ? image.height : null,
-    url: await persistGenerated(image.url, "boards/ai", image.content_type),
+    url: await persistGenerated(
+      image.url,
+      "boards/ai",
+      image.content_type,
+      false,
+      params?.nameFrom ?? prompt
+    ),
     width: typeof image.width === "number" ? image.width : null,
   };
 };
@@ -260,7 +266,13 @@ export const eraseImage = async (
   return {
     description: null,
     height: typeof image.height === "number" ? image.height : null,
-    url: await persistGenerated(image.url, "boards/ai", image.content_type),
+    url: await persistGenerated(
+      image.url,
+      "boards/ai",
+      image.content_type,
+      false,
+      "erased"
+    ),
     width: typeof image.width === "number" ? image.width : null,
   };
 };
