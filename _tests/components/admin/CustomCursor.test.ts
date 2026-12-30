@@ -34,3 +34,13 @@ it("gives the native cursor back while the photo editor is open", () => {
   const panel = mount(true);
   expect(getComputedStyle(panel).cursor).not.toBe("none");
 });
+
+it("gives the native cursor back while a color picker is open", () => {
+  const panel = mount(false);
+  document.body.classList.add("cursor-precise");
+  try {
+    expect(getComputedStyle(panel).cursor).toBe("default");
+  } finally {
+    document.body.classList.remove("cursor-precise");
+  }
+});
