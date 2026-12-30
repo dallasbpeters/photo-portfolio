@@ -43,6 +43,8 @@ interface KitSyncParts {
     part: KitSyncPart
   ) => Promise<{ files: KitSyncFile[]; manifest: unknown }>;
   read: (kit: string, part: KitSyncPart, name: string) => Promise<string>;
+  /** Moves a file to the Trash. Missing from builds before 1.1.2. */
+  remove?: (kit: string, part: KitSyncPart, name: string) => Promise<void>;
   saveManifest: (
     kit: string,
     part: KitSyncPart,

@@ -166,6 +166,20 @@ const write = async (kit, name, base64, part = LOGOS) => {
   return sha(bytes);
 };
 
+/**
+ * Moves a file the sync wrote to the Trash, so a design deleted on the site
+ * leaves the folder too, and can still be got back from the Trash.
+ */
+const remove = async (kit, name, part = LOGOS) => {
+  const full = fileIn(dirOf(kit, part), name);
+  try {
+    await stat(full);
+  } catch {
+    return;
+  }
+  await shell.trashItem(full);
+};
+
 const saveManifest = async (kit, manifest, part = LOGOS) => {
   await mkdir(under(safeName(kit)), { recursive: true });
   await writeFile(
@@ -293,6 +307,9 @@ export const registerKitSync = (isInsideSite) => {
   // Any folder of a kit (Logos, Sounds): the page names the part.
   handleOn("kitsync:part-list", (kit, part) => list(kit, part));
   handleOn("kitsync:part-read", (kit, part, name) => read(kit, name, part));
+  handleOn("kitsync:part-remove", (kit, part, name) =>
+    remove(kit, name, partOf(part))
+  );
   handleOn("kitsync:part-write", (kit, part, name, base64) =>
     write(kit, name, base64, part)
   );

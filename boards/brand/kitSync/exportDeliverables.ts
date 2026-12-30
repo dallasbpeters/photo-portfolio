@@ -26,6 +26,12 @@ import { printDesignOf } from "../../creative/printDesign";
 import { framePrintPdf, isPrintable } from "../../creative/printFile";
 import { imageOf } from "../../tools/itemContext";
 import {
+  cleanUp,
+  emptyGone,
+  type Gone,
+  noteMissing,
+} from "./deliverableCleanup";
+import {
   type DeliverableRecord,
   PART,
   sourceKey,
@@ -149,6 +155,9 @@ const exportItem = async (
   }
   return { blob: await response.blob(), extension };
 };
+
+/** What the boards API says of a board that no longer exists. */
+const BOARD_GONE = "Board not found";
 
 const itemsFor = (source: LocalDeliverable, board: Board): BoardItem[] => {
   const boardItems = board.items ?? [];
@@ -394,6 +403,64 @@ export const counted = (failed: readonly string[]): string[] => {
   return [...times].map(([line, n]) => (n > 1 ? `${line} ×${n}` : line));
 };
 
+/**
+ * A source's board, read once per pass. Null when it could not be read:
+ * gone (deleted) or unsure (any other failure) are told apart, so a bad
+ * connection never cleans anything up.
+ */
+const boardOf = async (
+  source: LocalDeliverable,
+  boards: Map<string, Board | null>,
+  gone: Gone,
+  failed: string[]
+): Promise<Board | null> => {
+  const known = boards.get(source.boardId);
+  if (known !== undefined) {
+    return known;
+  }
+  const board = await readPostBoard(source.boardId).catch((error: unknown) => {
+    const reason = reasonOf(error);
+    if (reason === BOARD_GONE) {
+      gone.boards.add(source.boardId);
+    } else {
+      gone.unsure.add(source.boardId);
+      failed.push(`${source.label} (${reason})`);
+    }
+    return null;
+  });
+  boards.set(source.boardId, board);
+  return board;
+};
+
+/** A source's items on its board, each marked live; a missing frame noted. */
+const liveItemsOf = (
+  source: LocalDeliverable,
+  board: Board,
+  pass: { failed: string[]; gone: Gone; now: number; record: DeliverableRecord }
+): BoardItem[] => {
+  const items = itemsFor(source, board);
+  for (const item of items) {
+    pass.gone.live.add(sourceKey(source.boardId, item.id));
+  }
+  if (items.length > 0) {
+    return items;
+  }
+  if (source.itemId) {
+    const key = sourceKey(source.boardId, source.itemId);
+    noteMissing(
+      pass.record,
+      pass.gone,
+      source.boardId,
+      source.itemId,
+      key,
+      pass.now
+    );
+  } else {
+    pass.failed.push(`${source.label} (no frames on its board)`);
+  }
+  return [];
+};
+
 export const exportDeliverables = async (
   sync: KitSyncBridge,
   kit: BrandKit,
@@ -418,27 +485,18 @@ export const exportDeliverables = async (
     fresh.resolvedDoc.deliverables ?? [],
     sharing.decks
   ).filter((source) => !importedBoards.has(source.boardId));
-  // null: the board could not be read (deleted, most often). Its
-  // deliverables fail on their own; the kit's other ones still sync.
   const boards = new Map<string, Board | null>();
+  const gone = emptyGone();
+  const now = Date.now();
   const lines: string[] = [];
   const failed: string[] = [];
   for (const source of sources) {
-    let board = boards.get(source.boardId);
-    if (board === undefined) {
-      // biome-ignore lint/performance/noAwaitInLoops: keep one board's export in memory at a time
-      board = await readPostBoard(source.boardId).catch(() => null);
-      boards.set(source.boardId, board);
-    }
+    // biome-ignore lint/performance/noAwaitInLoops: keep one board's export in memory at a time
+    const board = await boardOf(source, boards, gone, failed);
     if (!board) {
-      failed.push(`${source.label} (its board is gone)`);
       continue;
     }
-    const items = itemsFor(source, board);
-    if (!items.length) {
-      failed.push(`${source.label} (no matching canvas item)`);
-      continue;
-    }
+    const items = liveItemsOf(source, board, { failed, gone, now, record });
     for (const item of items) {
       // biome-ignore lint/performance/noAwaitInLoops: keep one artwork at a time to bound PDF memory
       const result = await exportOne(
@@ -460,6 +518,16 @@ export const exportDeliverables = async (
       }
     }
   }
+  for (const item of stationery) {
+    if (item.design) {
+      gone.live.add(`stationery:${item.id}`);
+    }
+  }
+  const cleaned = sync.parts
+    ? await cleanUp(sync.parts, folder, record, gone, importedBoards)
+    : { failed: [], lines: [] };
+  lines.push(...cleaned.lines);
+  failed.push(...cleaned.failed);
   const savedStationery = await exportStationery(
     sync,
     fresh,

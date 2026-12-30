@@ -46,6 +46,7 @@ export function CopyFramesPanel({
   title,
 }: CopyFramesPanelProps) {
   const [whole, setWhole] = useState(false);
+  const [move, setMove] = useState(false);
   // The whole board copies every item (each one counts as its own "frame"
   // for the copy, so loose ones come too), laid out as it is.
   const going = whole ? everything : frames;
@@ -77,7 +78,7 @@ export function CopyFramesPanel({
   const create = () => {
     const named = name.trim();
     if (named) {
-      onConfirm(going, { title: named });
+      onConfirm(going, { move, title: named });
     }
   };
 
@@ -90,8 +91,19 @@ export function CopyFramesPanel({
           icon={CopyIcon}
           size={14}
         />
-        <span className="collection-panel__title">Send {what} to…</span>
+        <span className="collection-panel__title">
+          {move ? "Move" : "Send"} {what} to…
+        </span>
       </div>
+
+      <label className="panel-hint">
+        <input
+          checked={move}
+          onChange={(e) => setMove(e.target.checked)}
+          type="checkbox"
+        />{" "}
+        Move, don't copy: take it off this board
+      </label>
 
       <label className="panel-hint">
         <input
@@ -116,7 +128,7 @@ export function CopyFramesPanel({
             className="collection-panel__option"
             key={board.id}
             onClick={() =>
-              onConfirm(going, { id: board.id, title: board.title })
+              onConfirm(going, { id: board.id, move, title: board.title })
             }
             type="button"
           >
@@ -129,8 +141,10 @@ export function CopyFramesPanel({
       </div>
 
       <p className="panel-hint">
-        {summary.count} item{summary.count === 1 ? "" : "s"}, copied. Added to
-        the right of what's on that board; this one keeps its own.
+        {summary.count} item{summary.count === 1 ? "" : "s"},{" "}
+        {move
+          ? "moved. Added to the right of what's on that board, and taken off this one. Brand kit deliverables and client designs go with them."
+          : "copied. Added to the right of what's on that board; this one keeps its own."}
         {!whole && summary.severed > 0 ? (
           <span className="panel-warning">
             {summary.severed === 1

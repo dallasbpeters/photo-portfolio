@@ -45,6 +45,9 @@ contextBridge.exposeInMainWorld("photosDesktop", {
       list: (kit, part) => ipcRenderer.invoke("kitsync:part-list", kit, part),
       read: (kit, part, name) =>
         ipcRenderer.invoke("kitsync:part-read", kit, part, name),
+      /** Moves a file the sync wrote to the Trash. */
+      remove: (kit, part, name) =>
+        ipcRenderer.invoke("kitsync:part-remove", kit, part, name),
       saveManifest: (kit, part, manifest) =>
         ipcRenderer.invoke("kitsync:part-manifest", kit, part, manifest),
       write: (kit, part, name, base64) =>

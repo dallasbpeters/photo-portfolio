@@ -439,5 +439,10 @@ export interface AiModelInput {
 export interface CopyTarget {
   /** Absent for a new board. */
   id?: string;
+  /**
+   * A move: the frames leave this board, and the kits and client designs
+   * that named them follow them to the new one.
+   */
+  move?: boolean;
   title: string;
 }

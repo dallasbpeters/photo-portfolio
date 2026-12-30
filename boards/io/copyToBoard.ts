@@ -20,6 +20,8 @@ import { newItemId } from "./newItemId";
  * the new board with its settings but without its generations.
  */
 export interface FrameCopy {
+  /** Each original item's id → its copy's, for a move to repoint by. */
+  ids: Map<string, string>;
   items: BoardItem[];
   /** How many wires were dropped for pointing outside the frame. */
   severed: number;
@@ -119,6 +121,7 @@ export const copyOfFrames = (
   }));
 
   return {
+    ids: idMap,
     items: rehome(remapStacks(copiedItems, idMap), idMap),
     severed: frameSummary(frames, items, wires).severed,
     wires: copiedWires,

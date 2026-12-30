@@ -17,6 +17,12 @@ export interface DeliverableRecord {
   ignored: Record<string, { sha: string }>;
   imports: Record<string, { boardId: string; sha: string }>;
   /**
+   * Designs whose frame is gone from its board, by source, with when that
+   * was first seen. Kept an hour, in case it was an undo away, before the
+   * design is taken off the kit and its file goes to the Trash.
+   */
+  missing: Record<string, string>;
+  /**
    * New PDFs found in the folder, waiting for you to choose: added to a
    * canvas or ignored. Nothing is put on a canvas by itself.
    */
@@ -58,6 +64,11 @@ export const recordOf = (value: unknown): DeliverableRecord => {
         }
         return [];
       })
+    ),
+    missing: Object.fromEntries(
+      Object.entries(record.missing ?? {}).filter(
+        ([, at]) => typeof at === "string"
+      )
     ),
     waiting: shasOf(record.waiting),
   };

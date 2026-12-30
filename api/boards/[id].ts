@@ -36,6 +36,7 @@ import { loadKits } from "../_lib/brandKitStore.js";
 import { parseColorVars } from "../_lib/colorVars.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
+import { forgetFrameRefs, handleFrameRefs } from "../_lib/frameRefs.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { handleSiteAddress } from "../_lib/liveSite.js";
 import { slugify } from "../_lib/pages.js";
@@ -433,6 +434,11 @@ async function handleDelete(
   }
   // board_items cascade, so the arrangement goes with the board.
   await sql`DELETE FROM boards WHERE id = ${id}`;
+  // Its designs go off the kits and client pages too. The board is gone
+  // either way: a failure here is logged, not the delete's.
+  await forgetFrameRefs(sql, id, null).catch((e) =>
+    console.error("[boards] forget frame refs", e)
+  );
   return res.status(204).end();
 }
 
@@ -480,6 +486,13 @@ type AdminPart = (
 const ADMIN_PARTS: Record<string, AdminPart | undefined> = {
   cms: handleCms,
   deploy: handleSiteDeploy,
+  frames: (sql, id, req, res) =>
+    handleFrameRefs(
+      sql,
+      id,
+      { body: parseJsonBody(req.body), method: req.method },
+      res
+    ),
   members: handleBoardMembers,
   sanity: (_sql, id, req, res) => handleSanityPages(id, req, res),
   site: handleSiteAddress,

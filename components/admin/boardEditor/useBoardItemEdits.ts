@@ -26,6 +26,7 @@ import {
   DEFAULT_IMAGE_WIDTH,
 } from "../../../config/canvas";
 import { withoutResultVersion } from "../../../config/resultVersions";
+import { frameRefsApi } from "../../../services/frameRefsApi";
 import { boardsApi } from "../../../services/portfolioService";
 import type { BoardItem, BoardWire } from "../../../types";
 import { useConfirm } from "../ConfirmProvider";
@@ -62,6 +63,31 @@ export interface BoardItemEditDeps {
   setItems: React.Dispatch<React.SetStateAction<BoardItem[]>>;
   wires: BoardWire[];
 }
+
+const itemsWord = (n: number) => `${n} item${n === 1 ? "" : "s"}`;
+
+/**
+ * The frames' copies added to another board, or a new one named. A save
+ * replaces a whole board, so an existing one is read first and written back
+ * with the copies added, its own wires included.
+ */
+const sendToBoard = async (
+  frames: BoardItem[],
+  to: CopyTarget,
+  items: BoardItem[],
+  wires: BoardWire[]
+) => {
+  const board = to.id
+    ? await boardsApi.get(to.id)
+    : await boardsApi.create(to.title);
+  const theirs = to.id ? (board.items ?? []) : [];
+  const copy = copyOfFrames(frames, items, wires, landingOn(theirs));
+  await boardsApi.update(board.id, {
+    items: [...theirs, ...copy.items],
+    wires: [...(to.id ? (board.wires ?? []) : []), ...copy.wires],
+  });
+  return { board, copy };
+};
 
 export const useBoardItemEdits = (deps: BoardItemEditDeps) => {
   const { prompt } = useConfirm();
@@ -132,25 +158,27 @@ export const useBoardItemEdits = (deps: BoardItemEditDeps) => {
    * takes two calls (it's created empty); if the second fails the board still
    * exists, empty.
    *
-   * Nothing here touches this board. A copy that also deleted would be a move,
-   * and a mis-aimed right-click would then cost work.
+   * A copy leaves this board alone. A move (`to.move`, chosen on purpose in
+   * the panel) then points the kits and client designs at the copies, and
+   * only once that worked takes the originals off this board: a move that
+   * half failed leaves a copy, never a frame that is nowhere.
    */
   const copyFrameToBoard = async (frames: BoardItem[], to: CopyTarget) => {
-    const toastId = toast.loading(`Copying to "${to.title}"…`);
+    const verb = to.move ? "Moving" : "Copying";
+    const toastId = toast.loading(`${verb} to "${to.title}"…`);
     try {
-      const board = to.id
-        ? await boardsApi.get(to.id)
-        : await boardsApi.create(to.title);
-      const theirs = to.id ? (board.items ?? []) : [];
-      const copy = copyOfFrames(frames, items, wires, landingOn(theirs));
-      await boardsApi.update(board.id, {
-        items: [...theirs, ...copy.items],
-        wires: [...(to.id ? (board.wires ?? []) : []), ...copy.wires],
-      });
+      const { board, copy } = await sendToBoard(frames, to, items, wires);
+      if (to.move) {
+        await frameRefsApi.moved(
+          boardId,
+          board.id,
+          Object.fromEntries(copy.ids)
+        );
+        change(items.filter((item) => !copy.ids.has(item.id)));
+      }
       toast.dismiss(toastId);
-      const n = copy.items.length;
       toast.success(
-        `Copied ${n} item${n === 1 ? "" : "s"} to "${board.title}"`,
+        `${to.move ? "Moved" : "Copied"} ${itemsWord(copy.items.length)} to "${board.title}"`,
         {
           action: {
             label: "Open",
@@ -161,7 +189,7 @@ export const useBoardItemEdits = (deps: BoardItemEditDeps) => {
     } catch (err) {
       toast.dismiss(toastId);
       toast.error(
-        err instanceof Error ? err.message : "Could not copy to that board"
+        `${err instanceof Error ? err.message : "Could not send it to that board"}. Nothing was taken off this board.`
       );
     }
   };
