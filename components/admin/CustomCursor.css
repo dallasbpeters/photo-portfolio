@@ -5,14 +5,17 @@
  * before the first mouse move — and, because the stylesheet stays loaded once
  * the chunk is fetched, it kept applying after leaving the board.
  */
-body.custom-cursor-active,
-body.custom-cursor-active * {
+/* Not while the photo editor is open over the board: it hides the drawn
+   cursor (see the end of this file), so hiding the native one too left no
+   pointer at all over its panel. */
+body.custom-cursor-active:not(:has(.board[data-editing])),
+body.custom-cursor-active:not(:has(.board[data-editing])) * {
   /* Everything, not just the page: a button's pointer or a grip's grab hand
      otherwise brings the system cursor back next to the drawn one. */
   cursor: none !important;
 }
 
-.board {
+.board:not([data-editing]) {
   cursor: none !important;
 }
 
