@@ -9,3 +9,5 @@ variables:
     value: ""
   - name: kitId
     value: ""
+  - name: imageId
+    value: ""

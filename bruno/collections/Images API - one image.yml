@@ -1,0 +1,28 @@
+info:
+  name: "Images API: one image"
+  type: http
+  seq: 23
+  tags:
+    - collections
+    - images-api
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/collections?images=image:{{imageId}}"
+  params:
+    - name: images
+      value: "image:{{imageId}}"
+      type: query
+  headers:
+    - name: x-images-key
+      value: "{{imagesKey}}"
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: "One image by its id, as { image, collection }. The image has id, url, kind, width, height, title, alt, colors and description. Set imageId in the environment to an image's id."

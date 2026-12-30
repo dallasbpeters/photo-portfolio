@@ -76,4 +76,33 @@ describe("imagesAnswer", () => {
       (await imagesAnswer(fakeSql([[]]), { images: COLLECTION })).status
     ).toBe(404);
   });
+
+  it("serves one image by its id, with its collection", async () => {
+    const id = "99999999-8888-7777-6666-555555555555";
+    const answer = await imagesAnswer(
+      fakeSql([
+        [{ ...row(id), collection_id: COLLECTION, collection_name: "Rooms" }],
+      ]),
+      { images: `image:${id}` }
+    );
+    expect(answer.status).toBe(200);
+    expect(answer.body).toMatchObject({
+      collection: { id: COLLECTION, name: "Rooms" },
+      image: {
+        height: 800,
+        id,
+        url: `https://x.public.blob.vercel-storage.com/${id}.jpg`,
+      },
+    });
+  });
+
+  it("says 404 for an image that is not there", async () => {
+    expect(
+      (await imagesAnswer(fakeSql([]), { images: "image:nope" })).status
+    ).toBe(404);
+    expect(
+      (await imagesAnswer(fakeSql([[]]), { images: `image:${COLLECTION}` }))
+        .status
+    ).toBe(404);
+  });
 });

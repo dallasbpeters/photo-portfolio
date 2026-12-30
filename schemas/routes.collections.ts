@@ -29,7 +29,7 @@ const CollectionsQuery = z.object({
     .string()
     .optional()
     .describe(
-      "The images API, for other sites: `collections` for every collection with its count, a collection id for its images, or `kit:<kitId>` for a brand kit's image library. Needs the images key, not a bearer token."
+      "The images API, for other sites: `collections` for every collection with its count, a collection id for its images, `kit:<kitId>` for a brand kit's image library, or `image:<imageId>` for one image (as { image, collection }). Needs the images key, not a bearer token."
     ),
   key: z
     .string()

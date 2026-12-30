@@ -1,11 +1,17 @@
+name: Local
 variables:
   - name: baseUrl
-    value: http://localhost:3006
+    value: http://dallaspeters.com
+    description: ""
+  - name: collectionId
+    value: ""
+    description: ""
+  - name: kitId
+    value: ""
+    description: ""
   - secret: true
     name: token
   - secret: true
     name: imagesKey
-  - name: collectionId
-    value: ""
-  - name: kitId
+  - name: imageId
     value: ""

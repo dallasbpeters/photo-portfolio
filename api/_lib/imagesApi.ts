@@ -13,6 +13,7 @@ import { clientKitOf } from "./publicGuide.js";
  *   GET /api/collections?images=collections     every collection, with counts
  *   GET /api/collections?images=<collectionId>  that collection's images
  *   GET /api/collections?images=kit:<kitId>     a brand kit's image library
+ *   GET /api/collections?images=image:<imageId> one image, by its id
  *
  * Filters: kind=image|video, limit (1–500, default 100), offset.
  * Here because the project is at Vercel's function limit.
@@ -24,6 +25,7 @@ export const IMAGES_KEY_HEADER = "x-images-key";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KIT_PREFIX = "kit:";
+const IMAGE_PREFIX = "image:";
 const MAX_LIMIT = 500;
 const DEFAULT_LIMIT = 100;
 
@@ -152,6 +154,33 @@ const listCollections = async (sql: Sql) =>
     updatedAt: new Date(c.updated_at).toISOString(),
   }));
 
+/** One image by its id, with the collection it is in. */
+const oneImage = async (
+  sql: Sql,
+  imageId: string
+): Promise<{ body: unknown; status: number }> => {
+  if (!UUID.test(imageId)) {
+    return { body: { error: "No such image" }, status: 404 };
+  }
+  const [found] = (await sql`
+    SELECT i.id, i.url, i.kind, i.width, i.height, i.title, i.alt, i.colors,
+           i.ai_description, i.created_at,
+           c.id AS collection_id, c.name AS collection_name
+    FROM collection_items i JOIN collections c ON c.id = i.collection_id
+    WHERE i.id = ${imageId}
+  `) as (ImageRow & { collection_id: string; collection_name: string })[];
+  if (!found) {
+    return { body: { error: "No such image" }, status: 404 };
+  }
+  return {
+    body: {
+      collection: { id: found.collection_id, name: found.collection_name },
+      image: toApiImage(found),
+    },
+    status: 200,
+  };
+};
+
 /** The answer for one request, without the response object. */
 export const imagesAnswer = async (
   sql: Sql,
@@ -160,6 +189,9 @@ export const imagesAnswer = async (
   const which = first(query.images);
   if (which === "collections") {
     return { body: { collections: await listCollections(sql) }, status: 200 };
+  }
+  if (which.startsWith(IMAGE_PREFIX)) {
+    return oneImage(sql, which.slice(IMAGE_PREFIX.length));
   }
   const id = await collectionIdOf(sql, which);
   if (!id) {
