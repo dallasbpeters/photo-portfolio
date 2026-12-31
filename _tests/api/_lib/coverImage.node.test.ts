@@ -11,8 +11,9 @@ const runFalImage = vi.fn();
 vi.mock("../../../api/_lib/claudeVision.js", () => ({ describeWithClaude }));
 vi.mock("../../../api/_lib/fal.js", () => ({ runFalImage }));
 
-const { CoverError, coverImage, readCoverRequest, sceneBrief } =
-  await import("../../../api/_lib/coverImage.js");
+const { CoverError, coverImage, readCoverRequest, sceneBrief } = await import(
+  "../../../api/_lib/coverImage.js"
+);
 
 const kit: BrandKitDoc = {
   ...EMPTY_KIT,

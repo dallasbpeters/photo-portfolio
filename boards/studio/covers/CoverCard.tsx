@@ -82,6 +82,7 @@ export function CoverCard({
   onMatch: () => void;
 }) {
   const [keeping, setKeeping] = useState(false);
+  const keepWords = kept ? "Saved" : keepLabel;
   const keep = async () => {
     setKeeping(true);
     try {
@@ -114,7 +115,7 @@ export function CoverCard({
           onClick={() => void keep()}
           type="button"
         >
-          {kept ? "Saved" : keepLabel}
+          {keepWords}
         </button>
         <ActionButton
           icon={Download01Icon}

@@ -148,7 +148,7 @@ const spotsOf = (
   };
   const most = Math.min(cols, rows);
   for (let i = 0; i < large; i += 1) {
-    const span = Math.min(LARGE_SPANS[i] ?? 2, most);
+    const span = Math.min(LARGE_SPANS.at(i) ?? 2, most);
     for (let tries = 0; tries < 60; tries += 1) {
       const x = Math.floor(random() * (cols - span + 1));
       const y = Math.floor(random() * (rows - span + 1));
