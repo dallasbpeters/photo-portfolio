@@ -139,7 +139,7 @@ export function CoverCard({
           title="New covers take this one's drawing style"
           type="button"
         >
-          {matching ? "Matching its style" : "Match its style"}
+          {matching ? "Matching style" : "Match style"}
         </button>
         <ActionButton
           className="studio__button cover-card__drop"

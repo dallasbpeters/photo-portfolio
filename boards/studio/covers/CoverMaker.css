@@ -43,7 +43,7 @@
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
 }
 
-.cover-maker__ask {
+.cover-maker .cover-maker__ask {
   width: 100%;
   height: auto;
   min-height: 7rem;
@@ -104,7 +104,7 @@
 
 .cover-maker__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: calc(var(--spacing) * 6);
   align-items: start;
   padding: 0;
