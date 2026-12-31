@@ -168,11 +168,13 @@ export function CoversPanel() {
               </Select>
             </div>
           </div>
-          {kind === "scene" ? (
+          {/* Kept in place while patterns show, with its idea and its waiting. */}
+          <div hidden={kind !== "scene"}>
             <CoverMaker keepLabel="Save to library" onKeep={keepScene} />
-          ) : (
+          </div>
+          {kind === "pattern" ? (
             <PatternCovers onSave={collection.save} />
-          )}
+          ) : null}
         </div>
       </AdminListPage>
     </ActiveBrandProvider>
