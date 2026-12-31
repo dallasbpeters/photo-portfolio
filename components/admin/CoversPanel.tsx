@@ -15,7 +15,10 @@ import {
 import { CoverMaker } from "../../boards/studio/covers/CoverMaker";
 import type { MadeCover } from "../../boards/studio/covers/madeCovers";
 import { coverPatternTool } from "../../boards/studio/generators/coverPattern";
-import { ImageToolView } from "../../boards/studio/ImageToolView";
+import {
+  ImageToolView,
+  type StudioTarget,
+} from "../../boards/studio/ImageToolView";
 import { lastValues, rememberValues } from "../../boards/studio/presets";
 import { StudioBrandPick } from "../../boards/studio/StudioBrandPick";
 import { DEFAULT_PALETTE, defaultsOf } from "../../boards/studio/tools";
@@ -51,6 +54,13 @@ const KINDS: { label: string; title: string; value: Kind }[] = [
 
 const TITLE_LENGTH = 120;
 
+const SAVE: StudioTarget = {
+  label: "Save to library",
+  named: true,
+  sizes: COVER_SIZES,
+  where: "library",
+};
+
 /** Free covers: the Studio's Cover Pattern, saved to the library. */
 function PatternCovers({
   onSave,
@@ -83,21 +93,19 @@ function PatternCovers({
     }
   };
   return (
-    <ImageToolView
-      onAdd={add}
-      onValues={(next) => {
-        setValues(next);
-        rememberValues(coverPatternTool.id, next);
-      }}
-      palette={palette}
-      target={{
-        label: "Save to library",
-        sizes: COVER_SIZES,
-        where: "library",
-      }}
-      tool={coverPatternTool}
-      values={values}
-    />
+    <div className="covers-page__pattern">
+      <ImageToolView
+        onAdd={add}
+        onValues={(next) => {
+          setValues(next);
+          rememberValues(coverPatternTool.id, next);
+        }}
+        palette={palette}
+        target={SAVE}
+        tool={coverPatternTool}
+        values={values}
+      />
+    </div>
   );
 }
 

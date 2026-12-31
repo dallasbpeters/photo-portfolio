@@ -43,6 +43,46 @@
   flex-shrink: 0;
 }
 
+/* The pattern's settings, with the actions always in reach. Spaced by margins
+   rather than a row gap, so the preview can span however many there are. */
+.covers-page__pattern {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 8);
+  align-items: start;
+}
+
+.covers-page__pattern > * {
+  margin-block-end: calc(var(--spacing) * 4);
+}
+
+.covers-page__pattern > .studio__actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  padding-block: calc(var(--spacing) * 3);
+  margin-block-end: 0;
+  background: var(--color-board-panel);
+}
+
+@media (min-width: 72rem) {
+  .covers-page__pattern {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+
+  .covers-page__pattern > * {
+    grid-column: 1;
+  }
+
+  .covers-page__pattern > .studio__preview {
+    --studio-preview-h: min(70vh, 36rem);
+
+    inset-block-start: calc(var(--admin-bar-height, 0px) + var(--spacing) * 4);
+    grid-row: 1 / span 40;
+    grid-column: 2;
+  }
+}
+
 @media (max-width: 40rem) {
   .covers-page__kind,
   .covers-page__choice {
