@@ -95,13 +95,15 @@ export interface StudioEditing {
 /** The sizes on offer: the shape's own and the frame's first, when there. */
 const offeredSizes = (
   editing: StudioEditing | undefined,
-  frame: StudioFrame | undefined
+  frame: StudioFrame | undefined,
+  target: StudioTarget | undefined
 ) => {
   const own = (label: string, at?: { h: number; w: number } | null) =>
     at ? [{ h: at.h, label: `${label} ${at.w}×${at.h}`, w: at.w }] : [];
   return [
     ...own("This shape", editing?.size),
     ...own("This frame", frame?.size),
+    ...(target?.sizes ?? []),
     ...SIZES,
   ];
 };
@@ -192,6 +194,8 @@ const primaryAction = (
  */
 export interface StudioTarget {
   label: string;
+  /** The place's own sizes, offered first: the Covers page's. */
+  sizes?: readonly { h: number; label: string; w: number }[];
   where: string;
 }
 
@@ -285,7 +289,7 @@ export function ImageToolView({
   // A tool may carry some settings across a change (a layout's words).
   const onValues = (next: StudioValues) =>
     onValuesIn(tool.adjust ? tool.adjust(values, next, brand) : next);
-  const offered = offeredSizes(editing, frame);
+  const offered = offeredSizes(editing, frame, target);
   const recipeNow = editing?.recipe ?? undefined;
   const sizes = sizesWith(offered, recipeNow);
   const [sizeIndex, setSizeIndex] = useState(() =>

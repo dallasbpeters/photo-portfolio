@@ -15,6 +15,8 @@ import { PaletteTool } from "./color/PaletteTool";
 import { RampTool } from "./color/RampTool";
 import { SchemeTool } from "./color/SchemeTool";
 import type { StudioComposition } from "./composition";
+import { CoverStudioTool } from "./covers/CoverStudioTool";
+import { COVER_TOOL_ID } from "./covers/coverSettings";
 import { FILTER_TOOL_ID, FilterStudioTool } from "./filter/FilterStudioTool";
 import { ImageToolView, type StudioEditing } from "./ImageToolView";
 import { MockupTool } from "./mockup/MockupTool";
@@ -48,12 +50,21 @@ import "./Studio.css";
  * the same props.
  */
 const STAGE_TOOLS: Record<string, typeof Svg3dTool | undefined> = {
+  [COVER_TOOL_ID]: CoverStudioTool,
   [FILTER_TOOL_ID]: FilterStudioTool,
   [MOCKUP_TOOL_ID]: MockupTool,
   [SVG3D_TOOL_ID]: Svg3dTool,
 };
 
-const GROUPS = ["Images", "Layouts", "Shaders", "3D", "Color", "Type"] as const;
+const GROUPS = [
+  "Covers",
+  "Images",
+  "Layouts",
+  "Shaders",
+  "3D",
+  "Color",
+  "Type",
+] as const;
 
 const DOCKS: { Icon: typeof PanelLeft; id: Dock; label: string }[] = [
   { Icon: PanelLeft, id: "left", label: "Dock on the left" },

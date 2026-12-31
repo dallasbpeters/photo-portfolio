@@ -94,6 +94,68 @@ export const falKey = (): string | null =>
 export const isFalConfigured = (): boolean => falKey() !== null;
 
 /**
+ * One call to a fal endpoint that draws a picture, and the picture kept.
+ *
+ * The body is the caller's business: generateImage builds one for any model
+ * in the `models` table, and a tool that always uses the same endpoint
+ * (coverImage.ts) writes its own.
+ */
+export const runFalImage = async (
+  endpoint: string,
+  body: Record<string, unknown>,
+  {
+    nameFrom,
+    timeoutMs = REQUEST_TIMEOUT_MS,
+  }: {
+    /** What the stored file is named after. */
+    nameFrom: string;
+    timeoutMs?: number;
+  }
+): Promise<GeneratedImage> => {
+  const key = falKey();
+  if (!key) {
+    throw new Error("Image generation is not configured");
+  }
+  const res = await fetch(`https://fal.run/${endpoint}`, {
+    body: JSON.stringify(body),
+    headers: {
+      Authorization: `Key ${key}`,
+      "Content-Type": "application/json",
+    },
+    method: "POST",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+
+  const json = (await res.json().catch(() => ({}))) as FalResponse;
+  if (!res.ok) {
+    throw new Error(`Image generation failed (${falDetail(json, res.status)})`);
+  }
+
+  // Two response shapes, because fal has two: models that can produce several
+  // return `images`, and single-output ones — Recraft's vectoriser, for
+  // instance — return `image`. Reading only the list made a perfectly good
+  // 200 look like a model that produced nothing.
+  const image = json.images?.[0] ?? json.image;
+  if (!image?.url) {
+    throw new Error("The model returned no image");
+  }
+
+  return {
+    description: json.description ?? null,
+    // The pro model omits dimensions, so these are genuinely optional.
+    height: typeof image.height === "number" ? image.height : null,
+    url: await persistGenerated(
+      image.url,
+      "boards/ai",
+      image.content_type,
+      false,
+      nameFrom
+    ),
+    width: typeof image.width === "number" ? image.width : null,
+  };
+};
+
+/**
  * Generates an image, or a variation of one, and stores it.
  *
  * `sourceImageUrl` switches models: with one, the prompt describes a change to
@@ -129,8 +191,7 @@ export const generateImage = async (
    */
   params?: GenerationParams
 ): Promise<GeneratedImage> => {
-  const key = falKey();
-  if (!key) {
+  if (!isFalConfigured()) {
     throw new Error("Image generation is not configured");
   }
 
@@ -186,43 +247,9 @@ export const generateImage = async (
   // Somebody who has gone to the panel and picked portrait means it.
   applyFalParams(body, model, params);
 
-  const res = await fetch(`https://fal.run/${model}`, {
-    body: JSON.stringify(body),
-    headers: {
-      Authorization: `Key ${key}`,
-      "Content-Type": "application/json",
-    },
-    method: "POST",
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  return await runFalImage(model, body, {
+    nameFrom: params?.nameFrom ?? prompt,
   });
-
-  const json = (await res.json().catch(() => ({}))) as FalResponse;
-  if (!res.ok) {
-    throw new Error(`Image generation failed (${falDetail(json, res.status)})`);
-  }
-
-  // Two response shapes, because fal has two: models that can produce several
-  // return `images`, and single-output ones — Recraft's vectoriser, for
-  // instance — return `image`. Reading only the list made a perfectly good
-  // 200 look like a model that produced nothing.
-  const image = json.images?.[0] ?? json.image;
-  if (!image?.url) {
-    throw new Error("The model returned no image");
-  }
-
-  return {
-    description: json.description ?? null,
-    // The pro model omits dimensions, so these are genuinely optional.
-    height: typeof image.height === "number" ? image.height : null,
-    url: await persistGenerated(
-      image.url,
-      "boards/ai",
-      image.content_type,
-      false,
-      params?.nameFrom ?? prompt
-    ),
-    width: typeof image.width === "number" ? image.width : null,
-  };
 };
 
 /** Bria's eraser: takes out what a mask covers and fills in behind it. */

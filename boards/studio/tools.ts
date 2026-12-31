@@ -1,7 +1,9 @@
+import { COVER_TOOL_ID } from "./covers/coverSettings";
 import { backdropTool } from "./generators/backdrop";
 import { blobsTool } from "./generators/blobs";
 import { brandDrawingsTool } from "./generators/brandDrawings";
 import { contoursTool } from "./generators/contours";
+import { coverPatternTool } from "./generators/coverPattern";
 import { ditherTool } from "./generators/dither";
 import { flowTool } from "./generators/flow";
 import { gradientTool } from "./generators/gradient";
@@ -35,6 +37,7 @@ export const IMAGE_TOOLS: ImageTool[] = [
   meshTool,
   liquidTool,
   patternTool,
+  coverPatternTool,
   blobsTool,
   gradientTool,
   mosaicTool,
@@ -69,7 +72,7 @@ export const IMAGE_TOOLS: ImageTool[] = [
 /** Neutral colors for when no brand is chosen. */
 export interface StudioToolInfo {
   blurb: string;
-  group: "3D" | "Color" | "Images" | "Layouts" | "Shaders" | "Type";
+  group: "3D" | "Color" | "Covers" | "Images" | "Layouts" | "Shaders" | "Type";
   id: string;
   name: string;
 }
@@ -137,6 +140,13 @@ export const STUDIO_TOOLS: StudioToolInfo[] = [
     group: "3D",
     id: "mockups",
     name: "Mockup Studio",
+  },
+  {
+    blurb:
+      "One idea drawn as one picture, for the top of a story: say what it is about, pick from a few, change what is not right. Costs a few cents a picture.",
+    group: "Covers",
+    id: COVER_TOOL_ID,
+    name: "Story Covers",
   },
 ];
 

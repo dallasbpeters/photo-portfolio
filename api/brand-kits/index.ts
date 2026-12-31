@@ -18,6 +18,11 @@ import { loadKit, loadKits, writeKitVersion } from "../_lib/brandKitStore.js";
 import { mayGenerate } from "../_lib/clientGenerate.js";
 import { componentDocs } from "../_lib/componentDocs.js";
 import { handleCors } from "../_lib/cors.js";
+import {
+  CoverError,
+  coverImage,
+  readCoverRequest,
+} from "../_lib/coverImage.js";
 import { readCopyRequest, writeCopy } from "../_lib/creativeCopy.js";
 import { brandImage, readImageRequest } from "../_lib/creativeImage.js";
 import { getSql } from "../_lib/db.js";
@@ -234,6 +239,43 @@ async function handleImage(
   }
 }
 
+/**
+ * One story cover (_lib/coverImage.ts). The studio's alone: a client's
+ * editors reach only the "image" action, in serve.
+ */
+async function handleCover(
+  sql: Sql,
+  body: Record<string, unknown>,
+  res: VercelResponse
+) {
+  if (!isFalConfigured()) {
+    return res.status(503).json({
+      error:
+        "Image generation is not configured. Set FAL_API_KEY on the project.",
+    });
+  }
+  const kitId = typeof body.kitId === "string" ? body.kitId : "";
+  const kit = UUID_RE.test(kitId) ? await loadKit(sql, kitId) : null;
+  if (kitId && !kit) {
+    return res.status(404).json({ error: "That brand kit wasn't found" });
+  }
+  try {
+    const cover = await coverImage(
+      kit?.resolvedDoc ?? EMPTY_KIT,
+      readCoverRequest(body)
+    );
+    return res.status(200).json(cover);
+  } catch (e) {
+    if (e instanceof CoverError) {
+      return res.status(400).json({ error: e.message });
+    }
+    console.error("[brand-kits] cover", e);
+    return res.status(502).json({
+      error: e instanceof Error ? e.message : "Couldn't make the cover",
+    });
+  }
+}
+
 async function handleCopy(
   sql: Sql,
   body: Record<string, unknown>,
@@ -326,6 +368,11 @@ async function handleKitAction(
   // A picture from the kit, for the creative editor (_lib/creativeImage.ts).
   if (body.action === "image") {
     await handleImage(sql, body, res);
+    return true;
+  }
+  // A story cover, for the Covers page and the Studio (_lib/coverImage.ts).
+  if (body.action === "cover") {
+    await handleCover(sql, body, res);
     return true;
   }
   // A logo updated in place: its new file wherever the old one was used.
@@ -458,6 +505,9 @@ async function serve(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: "Could not load brand kits" });
   }
 }
+
+// A cover at high quality can take minutes to draw (_lib/coverImage.ts).
+export const config = { maxDuration: 300 };
 
 /*
  * Wrapped so the copy and image writers can reach Claude with this request's
