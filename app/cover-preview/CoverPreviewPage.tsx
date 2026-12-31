@@ -1,0 +1,124 @@
+"use client";
+
+import { useEffect } from "react";
+import { Toaster } from "sonner";
+import { NavLink } from "@/lib/nextRouterCompat";
+import { coverPatternTool } from "../../boards/studio/generators/coverPattern";
+import { defaultsOf } from "../../boards/studio/tools";
+import { CoversPanel } from "../../components/admin/CoversPanel";
+import { EMPTY_KIT } from "../../config/brandKit";
+import { measureBar, SECTIONS, sectionClass } from "../spa-pages/AdminPage";
+
+const PALETTE = [
+  { name: "Blue", role: "primary", value: "#0b41e0" },
+  { name: "Mint", role: "", value: "#00ab8c" },
+  { name: "Yellow", role: "accent", value: "#e3c51f" },
+  { name: "Muted ink", role: "text", value: "#2c312b" },
+  { name: "Paper", role: "background", value: "#f7f7f2" },
+];
+const DOC = { ...EMPTY_KIT, palette: PALETTE };
+const KIT = {
+  createdAt: "2026-12-31",
+  doc: DOC,
+  id: "11111111-1111-4111-8111-111111111111",
+  inherited: [],
+  name: "Demo brand",
+  parentId: null,
+  parentName: null,
+  resolvedDoc: DOC,
+  updatedAt: "2026-12-31",
+  version: 1,
+  versionCount: 1,
+  versionId: null,
+};
+const COLLECTION = {
+  coverUrl: null,
+  createdAt: "2026-12-31",
+  description: null,
+  id: "22222222-2222-4222-8222-222222222222",
+  name: "Demo collection",
+  updatedAt: "2026-12-31",
+};
+
+const drawn = (seed: number) => {
+  const svg = coverPatternTool.render(
+    { ...defaultsOf(coverPatternTool.params), across: 6, fill: 30, large: 6, seed },
+    {
+      height: 1440,
+      image: null,
+      palette: PALETTE.map((p) => p.value),
+      width: 2560,
+    }
+  );
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+};
+
+const json = (value: unknown) =>
+  new Response(JSON.stringify(value), {
+    headers: { "Content-Type": "application/json" },
+  });
+
+const real = window.fetch.bind(window);
+let seed = 10;
+window.fetch = async (input, init) => {
+  const url = String(input instanceof Request ? input.url : input);
+  if (!url.includes("/api/")) {
+    return real(input, init);
+  }
+  const posted = init?.method === "POST" ? JSON.parse(String(init.body)) : null;
+  if (url.endsWith("/api/brand-kits") && posted?.action === "cover") {
+    await new Promise((done) => setTimeout(done, 4000));
+    seed += 1;
+    return json({
+      height: 1440,
+      prompt: "",
+      scene: `Stand-in picture ${seed}: no model is asked on this page.`,
+      url: drawn(seed),
+      width: 2560,
+    });
+  }
+  if (url.endsWith("/api/brand-kits")) {
+    return json([KIT]);
+  }
+  if (url.endsWith("/api/collections") && posted) {
+    return json({ ...COLLECTION, id: "33333333-3333-4333-8333-333333333333", name: posted.name });
+  }
+  if (url.endsWith("/api/collections")) {
+    return json([COLLECTION]);
+  }
+  if (url.includes("/api/collections/")) {
+    return json({ ...COLLECTION, items: [] });
+  }
+  return json([]);
+};
+localStorage.setItem("board-brand:covers", KIT.id);
+
+export function CoverPreviewPage() {
+  useEffect(() => {
+    document.documentElement.classList.add("admin-rail");
+  }, []);
+  return (
+    <div className="page admin-page admin-page--rail">
+      <Toaster position="top-center" theme="dark" />
+      <nav className="hairline admin-page__bar" ref={measureBar}>
+        <div className="row admin-page__bar-inner row--between">
+          <h1 className="admin-page__title">Demo Admin</h1>
+        </div>
+      </nav>
+      <nav aria-label="Admin sections" className="admin-page__rail">
+        {SECTIONS.map((s) => (
+          <NavLink
+            className={() => sectionClass({ isActive: s.label === "Covers" })}
+            key={s.to}
+            to={s.to}
+          >
+            {s.label}
+          </NavLink>
+        ))}
+      </nav>
+      <main className="admin-page__main">
+        <CoversPanel />
+      </main>
+    </div>
+  );
+}
