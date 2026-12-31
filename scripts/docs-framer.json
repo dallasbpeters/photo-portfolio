@@ -50,7 +50,10 @@
     "feedback-widget": ["FeedbackWidget.tsx"],
     "badge": ["Badge.tsx"],
     "download-picker": ["DownloadPicker.tsx"],
-    "follow-screen": ["Layouts/FollowScreen.tsx"]
+    "follow-screen": ["Layouts/FollowScreen.tsx"],
+    "filter-picker": ["FilterPicker.tsx"],
+    "rive-feature": ["RiveFeature.tsx"],
+    "local-time": ["Workshop/LocalTime.tsx"]
   },
   "codeHold": {
     "byq-motion": "BYQ Motion",
@@ -127,7 +130,11 @@
     "feature-cursor": "jyuFkxTAH",
     "footer-links-audience": "BU_7x2cZ4",
     "footer-links-features": "Pbh3DJRkv",
-    "footer-links-site": "vTNMKuA4g"
+    "footer-links-site": "vTNMKuA4g",
+    "actions": "vTUSzokqx",
+    "article": "yxefI45h9",
+    "hover-image": "TYV9VFuR6",
+    "main-article": "i1uaBqI4r"
   },
   "canvasHold": {
     "AK8v3cb1H": "Value Features 9",

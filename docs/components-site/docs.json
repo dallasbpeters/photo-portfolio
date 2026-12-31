@@ -180,7 +180,14 @@
           "framer/feature-cursor",
           "framer/footer-links-audience",
           "framer/footer-links-features",
-          "framer/footer-links-site"
+          "framer/footer-links-site",
+          "framer/filter-picker",
+          "framer/rive-feature",
+          "framer/local-time",
+          "framer/actions",
+          "framer/article",
+          "framer/hover-image",
+          "framer/main-article"
         ]
       },
       "llms"

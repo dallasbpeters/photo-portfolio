@@ -1,0 +1,148 @@
+---
+title: "Local Time"
+description: "A code component in the viaskai Framer project."
+keywords: ["framer","local","time"]
+---
+
+**File:** `LocalTime.tsx`
+
+<Note>The nightly sync added this page when the file showed up in the viaskai Framer project, so it has the component but no write-up yet.</Note>
+
+## See it
+
+<Frame caption="Local Time in the viaskai Framer project.">
+  <img src="/images/framer/local-time.webp" alt="Local Time" />
+</Frame>
+
+## Code
+
+{/* react-sync:start */}
+`LocalTime.tsx` is plain React, with nothing from Framer in it. **Copy** puts it on your clipboard, **Download** saves it, and **View code** shows it here.
+
+```tsx
+import LocalTime from "./LocalTime";
+
+<LocalTime />
+```
+
+### Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `showDay` | `boolean` | `true` |
+| `showDate` | `boolean` | `true` |
+| `showSeconds` | `boolean` | `true` |
+| `showLocation` | `boolean` | `true` |
+| `showUTC` | `boolean` | `true` |
+| `timeFormat` | `"12" \| "24"` | `"12"` |
+| `dateFormat` | `"MDY" \| "DMY" \| "YMD"` | `"MDY"` |
+| `showSeparator` | `boolean` | `true` |
+| `dayTimeSeparator` | `string` | `"_"` |
+| `separatorColor` | `string` | `"#D4DB72"` |
+| `textColor` | `string` | `"#222222"` |
+| `gap` | `number` | `4` |
+| `font` | `CSSProperties` |  |
+
+{/* react-sync:end */}
+
+<ComponentCode />
+
+export const ComponentCode = () => {
+  const files = [{"name":"LocalTime.tsx","src":"\"use client\";\n\nimport * as React from \"react\";\n// Live local timer component with customizable display options and styling\nimport { useEffect, useState, type CSSProperties } from \"react\";\ninterface LocalTimeProps {\n  showDay: boolean;\n  showDate: boolean;\n  showSeconds: boolean;\n  showLocation: boolean;\n  showUTC: boolean;\n  timeFormat: \"12\" | \"24\";\n  dateFormat: \"MDY\" | \"DMY\" | \"YMD\";\n  showSeparator: boolean;\n  dayTimeSeparator: string;\n  separatorColor: string;\n  textColor: string;\n  gap: number;\n  font: CSSProperties;\n  style?: CSSProperties;\n}\n\n// Map timezone to country\nconst TIMEZONE_TO_COUNTRY: Record<string, string> = {\n  // North America\n  \"America/New_York\": \"United States\",\n  \"America/Los_Angeles\": \"United States\",\n  \"America/Chicago\": \"United States\",\n  \"America/Denver\": \"United States\",\n  \"America/Phoenix\": \"United States\",\n  \"America/Anchorage\": \"United States\",\n  \"America/Honolulu\": \"United States\",\n  \"America/Toronto\": \"Canada\",\n  \"America/Vancouver\": \"Canada\",\n  \"America/Montreal\": \"Canada\",\n  \"America/Halifax\": \"Canada\",\n  \"America/Winnipeg\": \"Canada\",\n  // Central America & Caribbean\n  \"America/Mexico_City\": \"Mexico\",\n  \"America/Cancun\": \"Mexico\",\n  \"America/Tijuana\": \"Mexico\",\n  \"America/Guatemala\": \"Guatemala\",\n  \"America/Belize\": \"Belize\",\n  \"America/San_Salvador\": \"El Salvador\",\n  \"America/Tegucigalpa\": \"Honduras\",\n  \"America/Managua\": \"Nicaragua\",\n  \"America/Costa_Rica\": \"Costa Rica\",\n  \"America/Panama\": \"Panama\",\n  \"America/Havana\": \"Cuba\",\n  \"America/Jamaica\": \"Jamaica\",\n  \"America/Port-au-Prince\": \"Haiti\",\n  \"America/Santo_Domingo\": \"Dominican Republic\",\n  \"America/Puerto_Rico\": \"Puerto Rico\",\n  // South America\n  \"America/Sao_Paulo\": \"Brazil\",\n  \"America/Rio_Branco\": \"Brazil\",\n  \"America/Manaus\": \"Brazil\",\n  \"America/Fortaleza\": \"Brazil\",\n  \"America/Buenos_Aires\": \"Argentina\",\n  \"America/Bogota\": \"Colombia\",\n  \"America/Lima\": \"Peru\",\n  \"America/Santiago\": \"Chile\",\n  \"America/Caracas\": \"Venezuela\",\n  \"America/La_Paz\": \"Bolivia\",\n  \"America/Asuncion\": \"Paraguay\",\n  \"America/Montevideo\": \"Uruguay\",\n  \"America/Guayaquil\": \"Ecuador\",\n  \"America/Paramaribo\": \"Suriname\",\n  \"America/Cayenne\": \"French Guiana\",\n  // Western Europe\n  \"Europe/London\": \"United Kingdom\",\n  \"Europe/Paris\": \"France\",\n  \"Europe/Berlin\": \"Germany\",\n  \"Europe/Madrid\": \"Spain\",\n  \"Europe/Rome\": \"Italy\",\n  \"Europe/Amsterdam\": \"Netherlands\",\n  \"Europe/Brussels\": \"Belgium\",\n  \"Europe/Vienna\": \"Austria\",\n  \"Europe/Zurich\": \"Switzerland\",\n  \"Europe/Dublin\": \"Ireland\",\n  \"Europe/Lisbon\": \"Portugal\",\n  \"Europe/Luxembourg\": \"Luxembourg\",\n  \"Europe/Monaco\": \"Monaco\",\n  // Northern Europe\n  \"Europe/Stockholm\": \"Sweden\",\n  \"Europe/Oslo\": \"Norway\",\n  \"Europe/Copenhagen\": \"Denmark\",\n  \"Europe/Helsinki\": \"Finland\",\n  \"Europe/Reykjavik\": \"Iceland\",\n  \"Europe/Tallinn\": \"Estonia\",\n  \"Europe/Riga\": \"Latvia\",\n  \"Europe/Vilnius\": \"Lithuania\",\n  // Central Europe\n  \"Europe/Warsaw\": \"Poland\",\n  \"Europe/Prague\": \"Czech Republic\",\n  \"Europe/Budapest\": \"Hungary\",\n  \"Europe/Bratislava\": \"Slovakia\",\n  \"Europe/Ljubljana\": \"Slovenia\",\n  \"Europe/Zagreb\": \"Croatia\",\n  \"Europe/Belgrade\": \"Serbia\",\n  \"Europe/Sarajevo\": \"Bosnia and Herzegovina\",\n  \"Europe/Podgorica\": \"Montenegro\",\n  \"Europe/Skopje\": \"North Macedonia\",\n  // Eastern Europe\n  \"Europe/Bucharest\": \"Romania\",\n  \"Europe/Sofia\": \"Bulgaria\",\n  \"Europe/Athens\": \"Greece\",\n  \"Europe/Chisinau\": \"Moldova\",\n  \"Europe/Kyiv\": \"Ukraine\",\n  \"Europe/Minsk\": \"Belarus\",\n  \"Europe/Moscow\": \"Russia\",\n  \"Europe/Kaliningrad\": \"Russia\",\n  \"Europe/Samara\": \"Russia\",\n  // Southern Europe\n  \"Europe/Tirana\": \"Albania\",\n  \"Europe/Andorra\": \"Andorra\",\n  \"Europe/Malta\": \"Malta\",\n  \"Europe/Vatican\": \"Vatican City\",\n  \"Europe/San_Marino\": \"San Marino\",\n  // Middle East\n  \"Asia/Jerusalem\": \"Israel\",\n  \"Asia/Dubai\": \"United Arab Emirates\",\n  \"Asia/Riyadh\": \"Saudi Arabia\",\n  \"Asia/Kuwait\": \"Kuwait\",\n  \"Asia/Bahrain\": \"Bahrain\",\n  \"Asia/Qatar\": \"Qatar\",\n  \"Asia/Muscat\": \"Oman\",\n  \"Asia/Aden\": \"Yemen\",\n  \"Asia/Baghdad\": \"Iraq\",\n  \"Asia/Tehran\": \"Iran\",\n  \"Asia/Beirut\": \"Lebanon\",\n  \"Asia/Damascus\": \"Syria\",\n  \"Asia/Amman\": \"Jordan\",\n  \"Asia/Nicosia\": \"Cyprus\",\n  \"Asia/Istanbul\": \"Turkey\",\n  \"Asia/Ankara\": \"Turkey\",\n  // Central Asia\n  \"Asia/Almaty\": \"Kazakhstan\",\n  \"Asia/Tashkent\": \"Uzbekistan\",\n  \"Asia/Bishkek\": \"Kyrgyzstan\",\n  \"Asia/Dushanbe\": \"Tajikistan\",\n  \"Asia/Ashgabat\": \"Turkmenistan\",\n  \"Asia/Kabul\": \"Afghanistan\",\n  // South Asia\n  \"Asia/Kolkata\": \"India\",\n  \"Asia/Karachi\": \"Pakistan\",\n  \"Asia/Dhaka\": \"Bangladesh\",\n  \"Asia/Kathmandu\": \"Nepal\",\n  \"Asia/Colombo\": \"Sri Lanka\",\n  \"Asia/Thimphu\": \"Bhutan\",\n  \"Asia/Maldives\": \"Maldives\",\n  // East Asia\n  \"Asia/Tokyo\": \"Japan\",\n  \"Asia/Seoul\": \"South Korea\",\n  \"Asia/Shanghai\": \"China\",\n  \"Asia/Hong_Kong\": \"Hong Kong\",\n  \"Asia/Taipei\": \"Taiwan\",\n  \"Asia/Macau\": \"Macau\",\n  \"Asia/Ulaanbaatar\": \"Mongolia\",\n  \"Asia/Pyongyang\": \"North Korea\",\n  // Southeast Asia\n  \"Asia/Singapore\": \"Singapore\",\n  \"Asia/Bangkok\": \"Thailand\",\n  \"Asia/Jakarta\": \"Indonesia\",\n  \"Asia/Manila\": \"Philippines\",\n  \"Asia/Kuala_Lumpur\": \"Malaysia\",\n  \"Asia/Ho_Chi_Minh\": \"Vietnam\",\n  \"Asia/Yangon\": \"Myanmar\",\n  \"Asia/Phnom_Penh\": \"Cambodia\",\n  \"Asia/Vientiane\": \"Laos\",\n  \"Asia/Brunei\": \"Brunei\",\n  \"Asia/Dili\": \"Timor-Leste\",\n  // Oceania\n  \"Australia/Sydney\": \"Australia\",\n  \"Australia/Melbourne\": \"Australia\",\n  \"Australia/Brisbane\": \"Australia\",\n  \"Australia/Perth\": \"Australia\",\n  \"Australia/Adelaide\": \"Australia\",\n  \"Australia/Darwin\": \"Australia\",\n  \"Pacific/Auckland\": \"New Zealand\",\n  \"Pacific/Fiji\": \"Fiji\",\n  \"Pacific/Port_Moresby\": \"Papua New Guinea\",\n  \"Pacific/Guam\": \"Guam\",\n  \"Pacific/Honolulu\": \"United States\",\n  \"Pacific/Tahiti\": \"French Polynesia\",\n  \"Pacific/Noumea\": \"New Caledonia\",\n  \"Pacific/Tongatapu\": \"Tonga\",\n  \"Pacific/Apia\": \"Samoa\",\n  // Africa - North\n  \"Africa/Cairo\": \"Egypt\",\n  \"Africa/Algiers\": \"Algeria\",\n  \"Africa/Tunis\": \"Tunisia\",\n  \"Africa/Casablanca\": \"Morocco\",\n  \"Africa/Tripoli\": \"Libya\",\n  // Africa - West\n  \"Africa/Lagos\": \"Nigeria\",\n  \"Africa/Accra\": \"Ghana\",\n  \"Africa/Dakar\": \"Senegal\",\n  \"Africa/Abidjan\": \"Ivory Coast\",\n  \"Africa/Bamako\": \"Mali\",\n  \"Africa/Ouagadougou\": \"Burkina Faso\",\n  \"Africa/Conakry\": \"Guinea\",\n  \"Africa/Monrovia\": \"Liberia\",\n  \"Africa/Freetown\": \"Sierra Leone\",\n  \"Africa/Lome\": \"Togo\",\n  \"Africa/Porto-Novo\": \"Benin\",\n  \"Africa/Niamey\": \"Niger\",\n  \"Africa/Nouakchott\": \"Mauritania\",\n  // Africa - East\n  \"Africa/Nairobi\": \"Kenya\",\n  \"Africa/Addis_Ababa\": \"Ethiopia\",\n  \"Africa/Dar_es_Salaam\": \"Tanzania\",\n  \"Africa/Kampala\": \"Uganda\",\n  \"Africa/Kigali\": \"Rwanda\",\n  \"Africa/Bujumbura\": \"Burundi\",\n  \"Africa/Mogadishu\": \"Somalia\",\n  \"Africa/Djibouti\": \"Djibouti\",\n  \"Africa/Asmara\": \"Eritrea\",\n  // Africa - Central\n  \"Africa/Kinshasa\": \"Democratic Republic of the Congo\",\n  \"Africa/Brazzaville\": \"Republic of the Congo\",\n  \"Africa/Luanda\": \"Angola\",\n  \"Africa/Douala\": \"Cameroon\",\n  \"Africa/Bangui\": \"Central African Republic\",\n  \"Africa/Ndjamena\": \"Chad\",\n  \"Africa/Libreville\": \"Gabon\",\n  \"Africa/Malabo\": \"Equatorial Guinea\",\n  // Africa - Southern\n  \"Africa/Johannesburg\": \"South Africa\",\n  \"Africa/Maputo\": \"Mozambique\",\n  \"Africa/Harare\": \"Zimbabwe\",\n  \"Africa/Lusaka\": \"Zambia\",\n  \"Africa/Gaborone\": \"Botswana\",\n  \"Africa/Windhoek\": \"Namibia\",\n  \"Africa/Maseru\": \"Lesotho\",\n  \"Africa/Mbabane\": \"Eswatini\",\n  \"Africa/Blantyre\": \"Malawi\",\n  \"Indian/Mauritius\": \"Mauritius\",\n  \"Indian/Antananarivo\": \"Madagascar\",\n};\n\n// Helper function to format location display string\nfunction formatLocationDisplay(\n  showLocation: boolean,\n  showUTC: boolean,\n  city: string,\n  country: string,\n  utc: string,\n): string {\n  const parts: string[] = [];\n  if (showLocation && city) parts.push(city);\n  if (showLocation && country) parts.push(country);\n  const locationText = parts.join(\", \");\n  if (showUTC && utc) {\n    return locationText ? `${locationText} (${utc})` : utc;\n  }\n  return locationText;\n}\nconst localTimeDefaults: Partial<LocalTimeProps> = {\n  timeFormat: \"12\",\n  dateFormat: \"MDY\",\n  showDate: true,\n  showDay: true,\n  showSeconds: true,\n  showLocation: true,\n  showUTC: true,\n  showSeparator: true,\n  dayTimeSeparator: \"_\",\n  separatorColor: \"#D4DB72\",\n  font: {\n    fontFamily: '\"Inter\", sans-serif',\n    fontWeight: 500,\n    fontSize: \"24px\",\n    letterSpacing: \"-0.01em\",\n    lineHeight: \"1em\",\n  },\n  textColor: \"#222222\",\n  gap: 4,\n};\nexport default function LocalTime(given: Partial<LocalTimeProps>) {\n  const props = {\n    ...localTimeDefaults,\n    ...given,\n  } as LocalTimeProps;\n  const {\n    showDay = true,\n    showDate = true,\n    showSeconds = true,\n    showLocation = true,\n    showUTC = true,\n    timeFormat = \"12\",\n    dateFormat = \"MDY\",\n    showSeparator = true,\n    dayTimeSeparator = \"_\",\n    separatorColor = \"#D4DB72\",\n    textColor = \"#222222\",\n    gap = 4,\n    font,\n    style,\n  } = props;\n  const [time, setTime] = useState(new Date());\n  const [location, setLocation] = useState({\n    city: \"\",\n    country: \"\",\n    utc: \"\",\n    timeZone: \"\",\n  });\n  useEffect(() => {\n    if (typeof window === \"undefined\") return;\n\n    // Capture viewer's timezone once on mount\n    const viewerTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;\n    const now = new Date();\n    const offsetMinutes = -now.getTimezoneOffset();\n    const offsetHours = Math.floor(Math.abs(offsetMinutes) / 60);\n    const offsetMins = Math.abs(offsetMinutes) % 60;\n    const sign = offsetMinutes >= 0 ? \"+\" : \"-\";\n    const utcString =\n      offsetMins > 0\n        ? `UTC${sign}${offsetHours}:${String(offsetMins).padStart(2, \"0\")}`\n        : `UTC${sign}${offsetHours}`;\n    const parts = viewerTimeZone.split(\"/\");\n    const city = parts[parts.length - 1].replace(/_/g, \" \");\n    const country = TIMEZONE_TO_COUNTRY[viewerTimeZone] || \"\";\n    setLocation({\n      city,\n      country,\n      utc: utcString,\n      timeZone: viewerTimeZone,\n    });\n\n    // Update time every second using viewer's timezone\n    const timer = setInterval(() => {\n      setTime(new Date());\n    }, 1000);\n    return () => clearInterval(timer);\n  }, []);\n  const formatTime = () => {\n    const hours = time.getHours();\n    const minutes = time.getMinutes();\n    const seconds = time.getSeconds();\n    const is12Hour = timeFormat === \"12\";\n    let displayHour = hours;\n    if (is12Hour) {\n      displayHour = hours % 12;\n      if (displayHour === 0) displayHour = 12;\n    }\n    const ampm = hours >= 12 ? \"PM\" : \"AM\";\n    const hourStr = String(displayHour).padStart(2, \"0\");\n    const minuteStr = String(minutes).padStart(2, \"0\");\n    const secondStr = String(seconds).padStart(2, \"0\");\n    return {\n      hour: hourStr,\n      minute: minuteStr,\n      second: secondStr,\n      ampm,\n      showAMPM: is12Hour,\n    };\n  };\n  const formatDay = () => {\n    return time.toLocaleDateString(\n      typeof navigator !== \"undefined\" ? navigator.language : \"en-US\",\n      {\n        weekday: \"short\",\n      },\n    );\n  };\n  const formatDate = () => {\n    const month = String(time.getMonth() + 1).padStart(2, \"0\");\n    const day = String(time.getDate()).padStart(2, \"0\");\n    const year = time.getFullYear();\n    switch (dateFormat) {\n      case \"DMY\":\n        return `${day}/${month}/${year}`;\n      case \"YMD\":\n        return `${year}-${month}-${day}`;\n      case \"MDY\":\n      default:\n        return `${month}/${day}/${year}`;\n    }\n  };\n  const { hour, minute, second, ampm, showAMPM } = formatTime();\n  const day = formatDay();\n  const date = formatDate();\n  const locationDisplay = formatLocationDisplay(\n    showLocation,\n    showUTC,\n    location.city,\n    location.country,\n    location.utc,\n  );\n  return (\n    <div\n      style={{\n        ...style,\n        display: \"flex\",\n        alignItems: \"center\",\n        gap: `${gap}px`,\n        color: textColor,\n        ...font,\n        width: \"max-content\",\n      }}\n    >\n      {showDay && (\n        <>\n          <span>{day}</span>\n          {showSeparator && (\n            <span\n              style={{\n                color: separatorColor,\n              }}\n            >\n              {dayTimeSeparator}\n            </span>\n          )}\n        </>\n      )}\n      {showDate && (\n        <>\n          <span>{date}</span>\n          {showSeparator && (\n            <span\n              style={{\n                color: separatorColor,\n              }}\n            >\n              {dayTimeSeparator}\n            </span>\n          )}\n        </>\n      )}\n      <div\n        style={{\n          display: \"flex\",\n          alignItems: \"center\",\n        }}\n      >\n        <span>{hour}</span>\n        <span>:</span>\n        <span>{minute}</span>\n        {showSeconds && (\n          <>\n            <span>:</span>\n            <span>{second}</span>\n          </>\n        )}\n      </div>\n      {showAMPM && <span>{ampm}</span>}\n      {locationDisplay && (\n        <>\n          {showSeparator && (\n            <span\n              style={{\n                color: separatorColor,\n              }}\n            >\n              {dayTimeSeparator}\n            </span>\n          )}\n          <span>{locationDisplay}</span>\n        </>\n      )}\n    </div>\n  );\n}\nLocalTime.displayName = \"Local Time\";\n"}];
+  const [index, setIndex] = React.useState(0);
+  const [open, setOpen] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const file = files[index];
+  const lines = file.src.split("\n").length;
+  const pick = (next) => {
+    setIndex(next);
+    setCopied(false);
+  };
+  const save = (name, parts, type) => {
+    const url = URL.createObjectURL(new Blob(parts, { type }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const download = () => save(file.name, [file.src], "text/plain;charset=utf-8");
+  const downloadAll = () => {
+    const bytes = (values) => {
+      const view = new DataView(new ArrayBuffer(values.reduce((sum, [size]) => sum + size, 0)));
+      let at = 0;
+      for (const [size, value] of values) {
+        view[size === 4 ? "setUint32" : "setUint16"](at, value, true);
+        at += size;
+      }
+      return new Uint8Array(view.buffer);
+    };
+    const checksum = (data) => {
+      let crc = -1;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return ~crc >>> 0;
+    };
+    const parts = [];
+    const list = [];
+    let offset = 0;
+    let listSize = 0;
+    for (const { name, src } of files) {
+      const path = new TextEncoder().encode(name);
+      const data = new TextEncoder().encode(src);
+      const about = [[2, 20], [2, 2048], [2, 0], [2, 0], [2, 23585], [4, checksum(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+      const head = bytes([[4, 0x04034b50], ...about]);
+      const entry = bytes([[4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+      parts.push(head, path, data);
+      list.push(entry, path);
+      offset += head.length + path.length + data.length;
+      listSize += entry.length + path.length;
+    }
+    const end = bytes([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]]);
+    save(files[0].name.replace(/\.\w+$/, ".zip"), [...parts, ...list, end], "application/zip");
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(file.src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const button = "inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer";
+  return (
+    <div className="not-prose my-6 rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+        {files.length > 4 ? (
+          <select value={index} onChange={(event) => pick(Number(event.target.value))} aria-label="File" className="mr-auto rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm font-mono text-zinc-900 dark:text-zinc-100">
+            {files.map((f, i) => (
+              <option key={f.name} value={i}>{f.name}</option>
+            ))}
+          </select>
+        ) : files.length > 1 ? (
+          <div className="flex flex-wrap gap-1 mr-auto">
+            {files.map((f, i) => (
+              <button key={f.name} type="button" onClick={() => pick(i)} aria-pressed={i === index} className={"rounded-md px-2.5 py-1 text-sm font-mono cursor-pointer " + (i === index ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800")}>{f.name}</button>
+            ))}
+          </div>
+        ) : (
+          <span className="mr-auto text-sm font-mono text-zinc-700 dark:text-zinc-300">{file.name}</span>
+        )}
+        <span className="text-xs text-zinc-500">{lines} lines</span>
+        <button type="button" className={button} onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className={button} onClick={download}>Download</button>
+        {files.length > 1 ? (
+          <button type="button" className={button} onClick={downloadAll}>{"Download all " + files.length}</button>
+        ) : null}
+        <button type="button" className={button} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Hide code" : "View code"}</button>
+      </div>
+      {open ? (
+        <pre className="m-0 max-h-[640px] overflow-auto bg-white dark:bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200"><code>{file.src}</code></pre>
+      ) : null}
+    </div>
+  );
+};
