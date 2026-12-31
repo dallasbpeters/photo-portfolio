@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { NavLink } from "@/lib/nextRouterCompat";
 import { coverPatternTool } from "../../boards/studio/generators/coverPattern";
+import { ActiveBrandProvider } from "../../boards/brand/ActiveBrand";
+import { StudioPanel } from "../../boards/studio/StudioPanel";
 import { defaultsOf } from "../../boards/studio/tools";
 import { CoversPanel } from "../../components/admin/CoversPanel";
 import { EMPTY_KIT } from "../../config/brandKit";
@@ -99,6 +101,19 @@ export function CoverPreviewPage() {
   useEffect(() => {
     document.documentElement.classList.add("admin-rail");
   }, []);
+  if (window.location.search.includes("studio")) {
+    return (
+      <ActiveBrandProvider boardId="covers">
+        <div className="board-fixed">
+          <StudioPanel
+            initialTool="story-covers"
+            onAdd={() => undefined}
+            onClose={() => undefined}
+          />
+        </div>
+      </ActiveBrandProvider>
+    );
+  }
   return (
     <div className="page admin-page admin-page--rail">
       <Toaster position="top-center" theme="dark" />
