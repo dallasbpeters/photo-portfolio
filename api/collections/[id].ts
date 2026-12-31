@@ -25,6 +25,10 @@ import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { persistGenerated } from "../_lib/persistGenerated.js";
 import { resolvePublicUrl } from "../_lib/publicHost.js";
+import {
+  PUBLIC_IMAGES_ACTION,
+  publicImagesAction,
+} from "../_lib/publicImages.js";
 import { originOf } from "../_lib/requestOrigin.js";
 
 /**
@@ -37,6 +41,9 @@ import { originOf } from "../_lib/requestOrigin.js";
  *
  * POST { action: "share" | "shares" | "updateShare" | "revokeShare" } manages
  * the collection's client gallery links (_lib/galleries.ts).
+ *
+ * POST { action: "images.public", public? } shows or sets whether the images
+ * API serves it without the key (_lib/publicImages.ts).
  *
  * ?part=clients: the signed-in clients it is shared with (_lib/clientPortal.ts).
  */
@@ -368,6 +375,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (req.method === "POST" && GALLERY_ACTIONS.has(String(body.action))) {
       const answer = await galleryOwnerAction(getSql(), id, user.userId, body);
+      return res.status(answer.status).json(answer.body);
+    }
+    if (req.method === "POST" && body.action === PUBLIC_IMAGES_ACTION) {
+      const answer = await publicImagesAction(getSql(), id, body);
       return res.status(answer.status).json(answer.body);
     }
     if (req.method === "POST") {

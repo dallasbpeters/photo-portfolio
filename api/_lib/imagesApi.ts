@@ -3,6 +3,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { loadKit } from "./brandKitStore.js";
 import type { getSql } from "./db.js";
 import { clientKitOf } from "./publicGuide.js";
+import { publicImagesAnswer } from "./publicImages.js";
 
 /**
  * The images API: a collection's pictures, for other sites and apps to
@@ -16,6 +17,7 @@ import { clientKitOf } from "./publicGuide.js";
  *   GET /api/collections?images=image:<imageId> one image, by its id
  *
  * Filters: kind=image|video, limit (1–500, default 100), offset.
+ * A collection marked public answers without the key (publicImages.ts).
  * Here because the project is at Vercel's function limit.
  */
 
@@ -235,13 +237,15 @@ export const imagesApiRequest = async (
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (!process.env.IMAGES_API_KEY?.trim()) {
-    return res.status(503).json({ error: "The images API is not set up yet" });
-  }
-  if (!hasImagesKey(req.headers[IMAGES_KEY_HEADER], req.query.key)) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
   try {
+    if (!hasImagesKey(req.headers[IMAGES_KEY_HEADER], req.query.key)) {
+      const open = await publicImagesAnswer(sql, req.query);
+      if (!open) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300");
+      return res.status(open.status).json(open.body);
+    }
     const answer = await imagesAnswer(sql, req.query);
     res.setHeader("Cache-Control", "private, max-age=60");
     return res.status(answer.status).json(answer.body);
