@@ -1,13 +1,14 @@
+name: Production
 variables:
   - name: baseUrl
-    value: https://app.dallaspeters.com
-  - secret: true
-    name: token
-  - secret: true
-    name: imagesKey
+    value: https://www.dallaspeters.com
   - name: collectionId
-    value: ""
+    value: 78967583-c211-406c-afa7-87bfa15009a8
   - name: kitId
     value: ""
   - name: imageId
     value: ""
+  - secret: true
+    name: token
+  - secret: true
+    name: imagesKey

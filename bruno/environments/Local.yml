@@ -2,16 +2,15 @@ name: Local
 variables:
   - name: baseUrl
     value: http://dallaspeters.com
-    description: ""
   - name: collectionId
     value: ""
-    description: ""
   - name: kitId
     value: ""
-    description: ""
-  - secret: true
-    name: token
-  - secret: true
-    name: imagesKey
   - name: imageId
     value: ""
+  - secret: true
+    name: token
+    description: ""
+  - secret: true
+    name: imagesKey
+    description: ""
