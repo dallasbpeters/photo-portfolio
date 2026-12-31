@@ -39,6 +39,28 @@ const SCENES = {
   },
   "viaskai-show-them-the-table": { title: "Show them the table", artboards: ["Hero"] },
   "viaskai-three-pages-of-comments": { title: "Three pages of comments", artboards: ["Hero"] },
+  // One file with every story in it. Each story is its own pair of artboards, "<story>/Hero" and
+  // "<story>/Phone", so the page plays each story's Hero by name. A file like this has no "Hero".
+  "viaskai-stories": {
+    title: "Stories",
+    text: "One file holds every story. Each story is its own artboard, named after the story.",
+    stories: [
+      ["intro", "Evidence to manuscript", "State Machine 1"],
+      ["approve-the-findings", "Approve the findings"],
+      ["full-text", "Full text"],
+      ["literature-search", "Literature search"],
+      ["results-and-findings", "Results and findings"],
+      ["roles-and-approvals", "Roles and approvals"],
+      ["show-them-the-table", "Show them the table"],
+      ["study-files", "Study files"],
+      ["team-collaboration", "Team collaboration"],
+      ["three-pages-of-comments", "Three pages of comments"],
+      ["ai-drafting", "AI drafting"],
+      ["nothing-goes-out-unapproved", "Nothing goes out unapproved"],
+      ["projects", "Projects"],
+      ["proposals", "Proposals"],
+    ],
+  },
 };
 
 /** The order on the page: the three first scenes, then the features, then the rest by name. */
@@ -62,8 +84,27 @@ export function docsPage(from = import.meta.dirname) {
 
 const attr = (v) => `{${JSON.stringify(v)}}`;
 
+function storyScenes(name, entry, known) {
+  return [
+    `## ${known.title}`,
+    "",
+    ...(known.text ? [known.text, ""] : []),
+    ...known.stories.flatMap(([story, title, machine]) => [
+      `### ${title}`,
+      "",
+      `<RiveScene artboard=${attr(`${story}/Hero`)} file=${attr(name)} label=${attr(`${title}: an animated viaskai story.`)} src=${attr(entry.url)} stateMachine=${attr(machine ?? "Main")} />`,
+      "",
+    ]),
+    `[Download ${name}.riv](${entry.url})`,
+    "",
+  ].join("\n");
+}
+
 function scene(name, entry) {
   const known = SCENES[name] ?? {};
+  if (known.stories) {
+    return storyScenes(name, entry, known);
+  }
   const title = known.title ?? entry.feature ?? name;
   const label = known.label ?? `${title}: an animated viaskai scene.`;
   const props = [
@@ -88,6 +129,9 @@ function scene(name, entry) {
 function namesTable(names) {
   const rows = names.map((name) => {
     const known = SCENES[name] ?? {};
+    if (known.stories) {
+      return `| \`${name}.riv\` | \`<story>/Hero\`, \`<story>/Phone\` (\`show-them-the-table/Phone 2\`) | \`Main\` (\`intro\`: \`State Machine 1\`) | 1600 × 960 |`;
+    }
     const boards = (known.artboards ?? ["Hero", "Phone"]).map((b) => `\`${b}\``).join(", ");
     const size = known.ratio ? known.ratio.replace(" / ", " × ") : "1600 × 960";
     return `| \`${name}.riv\` | ${boards} | \`${known.stateMachine ?? "Main"}\` | ${size} |`;

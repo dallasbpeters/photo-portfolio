@@ -40,7 +40,47 @@ A finished manuscript waits in a case until someone approves it. Press and hold 
 
 ## Stories
 
-<RiveScene file={"viaskai-stories"} label={"Stories: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+One file holds every story. Each story is its own artboard, named after the story.
+
+### Evidence to manuscript
+
+<RiveScene artboard={"intro/Hero"} file={"viaskai-stories"} label={"Evidence to manuscript: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"State Machine 1"} />
+
+### Approve the findings
+
+<RiveScene artboard={"approve-the-findings/Hero"} file={"viaskai-stories"} label={"Approve the findings: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+
+### Full text
+
+<RiveScene artboard={"full-text/Hero"} file={"viaskai-stories"} label={"Full text: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+
+### Literature search
+
+<RiveScene artboard={"literature-search/Hero"} file={"viaskai-stories"} label={"Literature search: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+
+### Results and findings
+
+<RiveScene artboard={"results-and-findings/Hero"} file={"viaskai-stories"} label={"Results and findings: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+
+### Roles and approvals
+
+<RiveScene artboard={"roles-and-approvals/Hero"} file={"viaskai-stories"} label={"Roles and approvals: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+
+### Show them the table
+
+<RiveScene artboard={"show-them-the-table/Hero"} file={"viaskai-stories"} label={"Show them the table: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+
+### Study files
+
+<RiveScene artboard={"study-files/Hero"} file={"viaskai-stories"} label={"Study files: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+
+### Team collaboration
+
+<RiveScene artboard={"team-collaboration/Hero"} file={"viaskai-stories"} label={"Team collaboration: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+
+### Three pages of comments
+
+<RiveScene artboard={"three-pages-of-comments/Hero"} file={"viaskai-stories"} label={"Three pages of comments: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
 
 [Download viaskai-stories.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv)
 
@@ -119,7 +159,7 @@ A player needs the artboard and the state machine by name, spelled as they are h
 | `viaskai-intro.riv` | `Hero` | `State Machine 1` | 1600 × 960 |
 | `viaskai-approve-the-findings.riv` | `Hero` | `Main` | 1600 × 936 |
 | `viaskai-nothing-goes-out-unapproved.riv` | `Hero` | `Main` | 1600 × 960 |
-| `viaskai-stories.riv` | `Hero`, `Phone` | `Main` | 1600 × 960 |
+| `viaskai-stories.riv` | `<story>/Hero`, `<story>/Phone` (`show-them-the-table/Phone 2`) | `Main` (`intro`: `State Machine 1`) | 1600 × 960 |
 | `viaskai-ai-drafting.riv` | `Hero`, `Phone` | `Main` | 1600 × 960 |
 | `viaskai-full-text.riv` | `Hero`, `Phone` | `Main` | 1600 × 960 |
 | `viaskai-literature-search.riv` | `Hero`, `Phone` | `Main` | 1600 × 960 |
@@ -316,7 +356,7 @@ const startAgain = () => {
   </Step>
 </Steps>
 
-export const RiveScene = ({ approve = false, file, label, ratio = "1600 / 960", src: given, stateMachine }) => {
+export const RiveScene = ({ approve = false, artboard = "Hero", file, label, ratio = "1600 / 960", src: given, stateMachine }) => {
   const box = useRef(null);
   const canvas = useRef(null);
   const player = useRef(null);
@@ -357,13 +397,38 @@ export const RiveScene = ({ approve = false, file, label, ratio = "1600 / 960", 
         document.head.appendChild(script);
       });
     }
+    window.viaskaiFiles = window.viaskaiFiles ?? new Map();
+    const open = (rive) => {
+      if (!window.viaskaiFiles.has(src)) {
+        const loading = fetch(src)
+          .then((answer) => {
+            if (!answer.ok) {
+              throw new Error(`${answer.status}`);
+            }
+            return answer.arrayBuffer();
+          })
+          .then(async (buffer) => {
+            const shared = new rive.RiveFile({ buffer });
+            await shared.init();
+            await new Promise((resolve, reject) => {
+              // A hidden player that is never cleaned up keeps the shared file alive.
+              new rive.Rive({ autoplay: false, canvas: document.createElement("canvas"), onLoad: resolve, onLoadError: reject, riveFile: shared });
+            });
+            return shared;
+          });
+        loading.catch(() => window.viaskaiFiles.delete(src));
+        window.viaskaiFiles.set(src, loading);
+      }
+      return window.viaskaiFiles.get(src).then((shared) => ({ rive, shared }));
+    };
     window.viaskaiRive
-      .then((rive) => {
+      .then(open)
+      .then(({ rive, shared }) => {
         if (gone) {
           return;
         }
         const scene = new rive.Rive({
-          artboard: "Hero",
+          artboard,
           autoBind: true,
           autoplay: !calm,
           canvas: canvas.current,
@@ -373,8 +438,8 @@ export const RiveScene = ({ approve = false, file, label, ratio = "1600 / 960", 
             setState(calm ? "paused" : "playing");
           },
           onLoadError: () => setState("failed"),
-          src,
-          stateMachine,
+          riveFile: shared,
+          stateMachines: stateMachine,
         });
         player.current = scene;
         resize = () => scene.resizeDrawingSurfaceToCanvas();
@@ -389,7 +454,7 @@ export const RiveScene = ({ approve = false, file, label, ratio = "1600 / 960", 
       player.current?.cleanup();
       player.current = null;
     };
-  }, [near, run, src, stateMachine]);
+  }, [artboard, near, run, src, stateMachine]);
 
   const toggle = () => {
     if (state === "playing") {
