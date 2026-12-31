@@ -44,7 +44,7 @@
 .bk-pretext {
 .button-primary {
   --button-primary-background: var(--kit-primary, #0d23bd);
-  --button-primary-color: var(--kit-background, #faf8f1);
+  --button-primary-color: var(--kit-background, #f7f7f2);
   --button-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-primary-font-size: 14px;
   --button-primary-font-weight: 600;
@@ -57,7 +57,7 @@
   --button-primary-border-right-width: 1px;
   --button-primary-border-bottom-width: 1px;
   --button-primary-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0d23bd) 18%, transparent);
-  --button-primary-icon-color: var(--kit-background, #faf8f1);
+  --button-primary-icon-color: var(--kit-background, #f7f7f2);
   --button-primary-icon-size: 17px;
   --button-primary-hover-background: #1230b8;
   --button-primary-hover-border-color: #004992;
@@ -96,7 +96,7 @@
 .bk-pretext {
 .button-primary-diasabled {
   --button-primary-diasabled-background: #2a50c00f;
-  --button-primary-diasabled-color: var(--kit-ink, #020402);
+  --button-primary-diasabled-color: var(--kit-ink, #080807);
   --button-primary-diasabled-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-primary-diasabled-font-size: 14px;
   --button-primary-diasabled-font-weight: 600;
@@ -109,10 +109,10 @@
   --button-primary-diasabled-border-right-width: 1px;
   --button-primary-diasabled-border-bottom-width: 1px;
   --button-primary-diasabled-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0d23bd) 19%, transparent);
-  --button-primary-diasabled-icon-color: var(--kit-ink, #020402);
+  --button-primary-diasabled-icon-color: var(--kit-ink, #080807);
   --button-primary-diasabled-icon-size: 17px;
   --button-primary-diasabled-hover-background: var(--kit-primary, #0d23bd);
-  --button-primary-diasabled-hover-color: var(--kit-background, #faf8f1);
+  --button-primary-diasabled-hover-color: var(--kit-background, #f7f7f2);
   --button-primary-diasabled-focus-ring-color: var(--kit-primary, #0d23bd);
   --button-primary-diasabled-focus-ring-width: 2px;
 
@@ -148,7 +148,7 @@
 .bk-pretext {
 .button-ghost {
   --button-ghost-background: #f4f3ed6b;
-  --button-ghost-color: var(--kit-ink, #020402);
+  --button-ghost-color: var(--kit-ink, #080807);
   --button-ghost-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 600;
@@ -214,11 +214,11 @@
   --button-ghost-dark-border-left-width: 1px;
   --button-ghost-dark-border-right-width: 1px;
   --button-ghost-dark-border-bottom-width: 1px;
-  --button-ghost-dark-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--kit-background, #faf8f1) 7%, transparent);
-  --button-ghost-dark-icon-color: var(--kit-background, #faf8f1);
+  --button-ghost-dark-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--kit-background, #f7f7f2) 7%, transparent);
+  --button-ghost-dark-icon-color: var(--kit-background, #f7f7f2);
   --button-ghost-dark-icon-size: 17px;
   --button-ghost-dark-hover-background: var(--kit-field, #ffffff);
-  --button-ghost-dark-focus-ring-color: var(--kit-info, #2b90d8);
+  --button-ghost-dark-focus-ring-color: var(--kit-info, #2a90d8);
   --button-ghost-dark-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -253,7 +253,7 @@
 .bk-pretext {
 .button-secondary {
   --button-secondary-background: var(--kit-mint, #00ab8c);
-  --button-secondary-color: var(--kit-ink, #020402);
+  --button-secondary-color: var(--kit-ink, #080807);
   --button-secondary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 600;
@@ -266,7 +266,7 @@
   --button-secondary-border-right-width: 0px;
   --button-secondary-border-bottom-width: 0px;
   --button-secondary-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-mint, #00ab8c) 40%, transparent);
-  --button-secondary-icon-color: var(--kit-ink, #020402);
+  --button-secondary-icon-color: var(--kit-ink, #080807);
   --button-secondary-icon-size: 16px;
   --button-secondary-hover-background: #48bb9e;
   --button-secondary-focus-ring-color: var(--kit-mint, #00ab8c);
@@ -408,7 +408,7 @@
 .bk-pretext {
 .button-danger {
   --button-danger-background: var(--kit-error, #a7002a);
-  --button-danger-color: var(--kit-background, #faf8f1);
+  --button-danger-color: var(--kit-background, #f7f7f2);
   --button-danger-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
@@ -421,7 +421,7 @@
   --button-danger-border-right-width: 1px;
   --button-danger-border-bottom-width: 1px;
   --button-danger-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-error, #a7002a) 18%, transparent);
-  --button-danger-icon-color: var(--kit-background, #faf8f1);
+  --button-danger-icon-color: var(--kit-background, #f7f7f2);
   --button-danger-icon-size: 17px;
   --button-danger-hover-background: #780d1f;
   --button-danger-focus-ring-color: var(--kit-error, #a7002a);
@@ -472,7 +472,7 @@
   --button-no-border-text-border-right-width: 1px;
   --button-no-border-text-border-bottom-width: 1px;
   --button-no-border-text-shadow: none;
-  --button-no-border-text-icon-color: var(--kit-ink, #020402);
+  --button-no-border-text-icon-color: var(--kit-ink, #080807);
   --button-no-border-text-icon-size: 17px;
   --button-no-border-text-hover-color: var(--kit-primary, #0d23bd);
   --button-no-border-text-focus-ring-color: var(--kit-primary, #0d23bd);
@@ -510,7 +510,7 @@
 .bk-pretext {
 .button-positive {
   --button-positive-background: var(--kit-success, #006733);
-  --button-positive-color: var(--kit-background, #faf8f1);
+  --button-positive-color: var(--kit-background, #f7f7f2);
   --button-positive-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-positive-font-size: 14px;
   --button-positive-font-weight: 600;
@@ -523,7 +523,7 @@
   --button-positive-border-right-width: 1px;
   --button-positive-border-bottom-width: 1px;
   --button-positive-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-success, #006733) 48%, transparent);
-  --button-positive-icon-color: var(--kit-background, #faf8f1);
+  --button-positive-icon-color: var(--kit-background, #f7f7f2);
   --button-positive-icon-size: 17px;
   --button-positive-hover-background: #1f724f;
   --button-positive-focus-ring-color: var(--kit-success, #006733);
@@ -609,7 +609,7 @@
 
 .buttonGroup-article-actions__body-1 {
   --buttonGroup-article-actions__body-1-background: #ffffff00;
-  --buttonGroup-article-actions__body-1-color: var(--kit-ink, #020402);
+  --buttonGroup-article-actions__body-1-color: var(--kit-ink, #080807);
   --buttonGroup-article-actions__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-1-font-size: 13px;
   --buttonGroup-article-actions__body-1-font-weight: 600;
@@ -622,7 +622,7 @@
   --buttonGroup-article-actions__body-1-border-right-width: 0px;
   --buttonGroup-article-actions__body-1-border-bottom-width: 0px;
   --buttonGroup-article-actions__body-1-shadow: none;
-  --buttonGroup-article-actions__body-1-icon-color: var(--kit-ink, #020402);
+  --buttonGroup-article-actions__body-1-icon-color: var(--kit-ink, #080807);
   --buttonGroup-article-actions__body-1-icon-size: 17px;
   --buttonGroup-article-actions__body-1-hover-background: var(--kit-surface, #f1eee7);
   --buttonGroup-article-actions__body-1-focus-ring-color: currentColor;
@@ -660,20 +660,20 @@
 .buttonGroup-article-actions__body-1 { flex: 1 1 auto; min-width: 0; }
 .buttonGroup-article-actions__body-2 {
   --buttonGroup-article-actions__body-2-background: #ffffff00;
-  --buttonGroup-article-actions__body-2-color: var(--kit-ink, #020402);
+  --buttonGroup-article-actions__body-2-color: var(--kit-ink, #080807);
   --buttonGroup-article-actions__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-2-font-size: 13px;
   --buttonGroup-article-actions__body-2-font-weight: 600;
   --buttonGroup-article-actions__body-2-line-height: 1.25;
   --buttonGroup-article-actions__body-2-padding: 10px 12px;
   --buttonGroup-article-actions__body-2-radius: 0px;
-  --buttonGroup-article-actions__body-2-border: 0px solid var(--kit-border, #d7d4cd);
+  --buttonGroup-article-actions__body-2-border: 0px solid var(--kit-border, #cccccc);
   --buttonGroup-article-actions__body-2-border-top-width: 0px;
   --buttonGroup-article-actions__body-2-border-left-width: 0px;
   --buttonGroup-article-actions__body-2-border-right-width: 0px;
   --buttonGroup-article-actions__body-2-border-bottom-width: 0px;
   --buttonGroup-article-actions__body-2-shadow: none;
-  --buttonGroup-article-actions__body-2-icon-color: var(--kit-ink, #020402);
+  --buttonGroup-article-actions__body-2-icon-color: var(--kit-ink, #080807);
   --buttonGroup-article-actions__body-2-icon-size: 17px;
   --buttonGroup-article-actions__body-2-hover-background: var(--kit-surface, #f1eee7);
   --buttonGroup-article-actions__body-2-focus-ring-color: currentColor;
@@ -711,20 +711,20 @@
 .buttonGroup-article-actions__body-2 { flex: 1 1 auto; min-width: 0; }
 .buttonGroup-article-actions__body-3 {
   --buttonGroup-article-actions__body-3-background: #ffffff00;
-  --buttonGroup-article-actions__body-3-color: var(--kit-ink, #020402);
+  --buttonGroup-article-actions__body-3-color: var(--kit-ink, #080807);
   --buttonGroup-article-actions__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --buttonGroup-article-actions__body-3-font-size: 13px;
   --buttonGroup-article-actions__body-3-font-weight: 600;
   --buttonGroup-article-actions__body-3-line-height: 1.25;
   --buttonGroup-article-actions__body-3-padding: 10px 12px;
   --buttonGroup-article-actions__body-3-radius: 0px;
-  --buttonGroup-article-actions__body-3-border: 0px solid var(--kit-border, #d7d4cd);
+  --buttonGroup-article-actions__body-3-border: 0px solid var(--kit-border, #cccccc);
   --buttonGroup-article-actions__body-3-border-top-width: 0px;
   --buttonGroup-article-actions__body-3-border-left-width: 0px;
   --buttonGroup-article-actions__body-3-border-right-width: 0px;
   --buttonGroup-article-actions__body-3-border-bottom-width: 0px;
   --buttonGroup-article-actions__body-3-shadow: none;
-  --buttonGroup-article-actions__body-3-icon-color: var(--kit-ink, #020402);
+  --buttonGroup-article-actions__body-3-icon-color: var(--kit-ink, #080807);
   --buttonGroup-article-actions__body-3-icon-size: 17px;
   --buttonGroup-article-actions__body-3-hover-background: var(--kit-surface, #f1eee7);
   --buttonGroup-article-actions__body-3-focus-ring-color: currentColor;
@@ -764,7 +764,7 @@
 .bk-pretext {
 .badge-active {
   --badge-active-background: var(--kit-primary, #0d23bd);
-  --badge-active-color: var(--kit-background, #faf8f1);
+  --badge-active-color: var(--kit-background, #f7f7f2);
   --badge-active-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-active-font-size: 10px;
   --badge-active-font-weight: 600;
@@ -804,7 +804,7 @@
 }
 .bk-pretext {
 .badge-count {
-  --badge-count-background: var(--kit-border, #d7d4cd);
+  --badge-count-background: var(--kit-border, #cccccc);
   --badge-count-color: #575c55;
   --badge-count-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-count-font-size: 11px;
@@ -846,7 +846,7 @@
 .bk-pretext {
 .badge-paused {
   --badge-paused-background: var(--kit-13autsx, #636861);
-  --badge-paused-color: var(--kit-background, #faf8f1);
+  --badge-paused-color: var(--kit-background, #f7f7f2);
   --badge-paused-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-paused-font-size: 10px;
   --badge-paused-font-weight: 600;
@@ -859,7 +859,7 @@
   --badge-paused-border-right-width: 0px;
   --badge-paused-border-bottom-width: 0px;
   --badge-paused-shadow: none;
-  --badge-paused-icon-color: var(--kit-background, #faf8f1);
+  --badge-paused-icon-color: var(--kit-background, #f7f7f2);
   --badge-paused-icon-size: 13px;
   --badge-paused-focus-ring-color: currentColor;
   --badge-paused-focus-ring-width: 2px;
@@ -887,7 +887,7 @@
 .bk-pretext {
 .badge-ai {
   --badge-ai-background: var(--kit-mint, #00ab8c);
-  --badge-ai-color: var(--kit-ink, #020402);
+  --badge-ai-color: var(--kit-ink, #080807);
   --badge-ai-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-ai-font-size: 10px;
   --badge-ai-font-weight: 600;
@@ -900,7 +900,7 @@
   --badge-ai-border-right-width: 0px;
   --badge-ai-border-bottom-width: 0px;
   --badge-ai-shadow: none;
-  --badge-ai-icon-color: var(--kit-ink, #020402);
+  --badge-ai-icon-color: var(--kit-ink, #080807);
   --badge-ai-icon-size: 13px;
   --badge-ai-focus-ring-color: currentColor;
   --badge-ai-focus-ring-width: 2px;
@@ -928,7 +928,7 @@
 .bk-pretext {
 .badge-warning {
   --badge-warning-background: #b94d10;
-  --badge-warning-color: var(--kit-background, #faf8f1);
+  --badge-warning-color: var(--kit-background, #f7f7f2);
   --badge-warning-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-warning-font-size: 10px;
   --badge-warning-font-weight: 600;
@@ -941,7 +941,7 @@
   --badge-warning-border-right-width: 0px;
   --badge-warning-border-bottom-width: 0px;
   --badge-warning-shadow: none;
-  --badge-warning-icon-color: var(--kit-background, #faf8f1);
+  --badge-warning-icon-color: var(--kit-background, #f7f7f2);
   --badge-warning-icon-size: 13px;
   --badge-warning-focus-ring-color: currentColor;
   --badge-warning-focus-ring-width: 2px;
@@ -969,7 +969,7 @@
 .bk-pretext {
 .badge-success {
   --badge-success-background: var(--kit-success, #006733);
-  --badge-success-color: var(--kit-background, #faf8f1);
+  --badge-success-color: var(--kit-background, #f7f7f2);
   --badge-success-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-success-font-size: 10px;
   --badge-success-font-weight: 600;
@@ -982,7 +982,7 @@
   --badge-success-border-right-width: 0px;
   --badge-success-border-bottom-width: 0px;
   --badge-success-shadow: none;
-  --badge-success-icon-color: var(--kit-background, #faf8f1);
+  --badge-success-icon-color: var(--kit-background, #f7f7f2);
   --badge-success-icon-size: 13px;
   --badge-success-focus-ring-color: currentColor;
   --badge-success-focus-ring-width: 2px;
@@ -1010,7 +1010,7 @@
 .bk-pretext {
 .badge-error {
   --badge-error-background: var(--kit-error, #a7002a);
-  --badge-error-color: var(--kit-background, #faf8f1);
+  --badge-error-color: var(--kit-background, #f7f7f2);
   --badge-error-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-error-font-size: 10px;
   --badge-error-font-weight: 600;
@@ -1023,7 +1023,7 @@
   --badge-error-border-right-width: 0px;
   --badge-error-border-bottom-width: 0px;
   --badge-error-shadow: none;
-  --badge-error-icon-color: var(--kit-background, #faf8f1);
+  --badge-error-icon-color: var(--kit-background, #f7f7f2);
   --badge-error-icon-size: 13px;
   --badge-error-focus-ring-color: currentColor;
   --badge-error-focus-ring-width: 2px;
@@ -1051,7 +1051,7 @@
 .bk-pretext {
 .badge-info {
   --badge-info-background: #3cabfc;
-  --badge-info-color: var(--kit-ink, #020402);
+  --badge-info-color: var(--kit-ink, #080807);
   --badge-info-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-info-font-size: 10px;
   --badge-info-font-weight: 600;
@@ -1064,7 +1064,7 @@
   --badge-info-border-right-width: 0px;
   --badge-info-border-bottom-width: 0px;
   --badge-info-shadow: none;
-  --badge-info-icon-color: var(--kit-ink, #020402);
+  --badge-info-icon-color: var(--kit-ink, #080807);
   --badge-info-icon-size: 13px;
   --badge-info-focus-ring-color: currentColor;
   --badge-info-focus-ring-width: 2px;
@@ -1092,7 +1092,7 @@
 .bk-pretext {
 .badge-provided {
   --badge-provided-background: var(--kit-success, #006733);
-  --badge-provided-color: var(--kit-background, #faf8f1);
+  --badge-provided-color: var(--kit-background, #f7f7f2);
   --badge-provided-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-provided-font-size: 10px;
   --badge-provided-font-weight: 600;
@@ -1105,7 +1105,7 @@
   --badge-provided-border-right-width: 0px;
   --badge-provided-border-bottom-width: 0px;
   --badge-provided-shadow: none;
-  --badge-provided-icon-color: var(--kit-background, #faf8f1);
+  --badge-provided-icon-color: var(--kit-background, #f7f7f2);
   --badge-provided-icon-size: 13px;
   --badge-provided-focus-ring-color: currentColor;
   --badge-provided-focus-ring-width: 2px;
@@ -1133,7 +1133,7 @@
 .bk-pretext {
 .badge-optional {
   --badge-optional-background: var(--kit-muted-ink-2, #636861);
-  --badge-optional-color: var(--kit-background, #faf8f1);
+  --badge-optional-color: var(--kit-background, #f7f7f2);
   --badge-optional-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-optional-font-size: 10px;
   --badge-optional-font-weight: 600;
@@ -1146,7 +1146,7 @@
   --badge-optional-border-right-width: 0px;
   --badge-optional-border-bottom-width: 0px;
   --badge-optional-shadow: none;
-  --badge-optional-icon-color: var(--kit-background, #faf8f1);
+  --badge-optional-icon-color: var(--kit-background, #f7f7f2);
   --badge-optional-icon-size: 13px;
   --badge-optional-focus-ring-color: currentColor;
   --badge-optional-focus-ring-width: 2px;
@@ -1174,7 +1174,7 @@
 .bk-pretext {
 .badge-ready-to-open {
   --badge-ready-to-open-background: var(--kit-success, #006733);
-  --badge-ready-to-open-color: var(--kit-background, #faf8f1);
+  --badge-ready-to-open-color: var(--kit-background, #f7f7f2);
   --badge-ready-to-open-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-ready-to-open-font-size: 10px;
   --badge-ready-to-open-font-weight: 600;
@@ -1187,7 +1187,7 @@
   --badge-ready-to-open-border-right-width: 0px;
   --badge-ready-to-open-border-bottom-width: 0px;
   --badge-ready-to-open-shadow: none;
-  --badge-ready-to-open-icon-color: var(--kit-background, #faf8f1);
+  --badge-ready-to-open-icon-color: var(--kit-background, #f7f7f2);
   --badge-ready-to-open-icon-size: 13px;
   --badge-ready-to-open-focus-ring-color: currentColor;
   --badge-ready-to-open-focus-ring-width: 2px;
@@ -1214,8 +1214,8 @@
 }
 .bk-pretext {
 .badge-not-yet-available {
-  --badge-not-yet-available-background: var(--kit-border, #d7d4cd);
-  --badge-not-yet-available-color: var(--kit-ink, #020402);
+  --badge-not-yet-available-background: var(--kit-border, #cccccc);
+  --badge-not-yet-available-color: var(--kit-ink, #080807);
   --badge-not-yet-available-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-not-yet-available-font-size: 10px;
   --badge-not-yet-available-font-weight: 600;
@@ -1228,7 +1228,7 @@
   --badge-not-yet-available-border-right-width: 0px;
   --badge-not-yet-available-border-bottom-width: 0px;
   --badge-not-yet-available-shadow: none;
-  --badge-not-yet-available-icon-color: var(--kit-ink, #020402);
+  --badge-not-yet-available-icon-color: var(--kit-ink, #080807);
   --badge-not-yet-available-icon-size: 13px;
   --badge-not-yet-available-focus-ring-color: currentColor;
   --badge-not-yet-available-focus-ring-width: 2px;
@@ -1256,7 +1256,7 @@
 .bk-pretext {
 .badge-current-stage-complete {
   --badge-current-stage-complete-background: var(--kit-success, #006733);
-  --badge-current-stage-complete-color: var(--kit-background, #faf8f1);
+  --badge-current-stage-complete-color: var(--kit-background, #f7f7f2);
   --badge-current-stage-complete-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-current-stage-complete-font-size: 10px;
   --badge-current-stage-complete-font-weight: 600;
@@ -1269,7 +1269,7 @@
   --badge-current-stage-complete-border-right-width: 0px;
   --badge-current-stage-complete-border-bottom-width: 0px;
   --badge-current-stage-complete-shadow: none;
-  --badge-current-stage-complete-icon-color: var(--kit-background, #faf8f1);
+  --badge-current-stage-complete-icon-color: var(--kit-background, #f7f7f2);
   --badge-current-stage-complete-icon-size: 13px;
   --badge-current-stage-complete-focus-ring-color: currentColor;
   --badge-current-stage-complete-focus-ring-width: 2px;
@@ -1750,14 +1750,14 @@
 .bk-pretext {
 .card {
   --card-background: var(--kit-surface, #f1eee7);
-  --card-color: var(--kit-ink, #020402);
+  --card-color: var(--kit-ink, #080807);
   --card-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-font-size: 12px;
   --card-font-weight: 500;
   --card-line-height: 1.3;
   --card-padding: 16px 16px;
   --card-radius: 8px;
-  --card-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-border: 1px solid var(--kit-border, #cccccc);
   --card-border-top-width: 1px;
   --card-border-left-width: 1px;
   --card-border-right-width: 1px;
@@ -1818,14 +1818,14 @@
 .bk-pretext {
 .card-disabled {
   --card-disabled-background: #ffffff00;
-  --card-disabled-color: var(--kit-ink, #020402);
+  --card-disabled-color: var(--kit-ink, #080807);
   --card-disabled-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-disabled-font-size: 14px;
   --card-disabled-font-weight: 500;
   --card-disabled-line-height: 1.3;
   --card-disabled-padding: 16px 16px;
   --card-disabled-radius: 8px;
-  --card-disabled-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-disabled-border: 1px solid var(--kit-border, #cccccc);
   --card-disabled-border-top-width: 1px;
   --card-disabled-border-left-width: 1px;
   --card-disabled-border-right-width: 1px;
@@ -1836,7 +1836,7 @@
   --card-disabled-icon-color: #486dca;
   --card-disabled-icon-size: 20px;
   --card-disabled-hover-color: var(--kit-muted-ink-2, #636861);
-  --card-disabled-hover-border-color: var(--kit-border, #d7d4cd);
+  --card-disabled-hover-border-color: var(--kit-border, #cccccc);
   --card-disabled-focus-ring-color: currentColor;
   --card-disabled-focus-ring-width: 2px;
 
@@ -1952,14 +1952,14 @@
 .bk-pretext {
 .card-sign-in-to-pretext {
   --card-sign-in-to-pretext-background: var(--kit-surface, #f1eee7);
-  --card-sign-in-to-pretext-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext-font-size: 26px;
   --card-sign-in-to-pretext-font-weight: 500;
   --card-sign-in-to-pretext-line-height: 1.3;
   --card-sign-in-to-pretext-padding: 36px 36px;
   --card-sign-in-to-pretext-radius: 8px;
-  --card-sign-in-to-pretext-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-sign-in-to-pretext-border: 1px solid var(--kit-border, #cccccc);
   --card-sign-in-to-pretext-border-top-width: 1px;
   --card-sign-in-to-pretext-border-left-width: 1px;
   --card-sign-in-to-pretext-border-right-width: 1px;
@@ -2019,7 +2019,7 @@
 
 .card-sign-in-to-pretext__body-1 {
   --card-sign-in-to-pretext__body-1-background: transparent;
-  --card-sign-in-to-pretext__body-1-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__body-1-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-1-font-size: 12px;
   --card-sign-in-to-pretext__body-1-font-weight: 600;
@@ -2060,17 +2060,17 @@
   --card-sign-in-to-pretext__body-2-line-height: 1;
   --card-sign-in-to-pretext__body-2-padding: 8px 12px;
   --card-sign-in-to-pretext__body-2-radius: 6px;
-  --card-sign-in-to-pretext__body-2-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-sign-in-to-pretext__body-2-border: 1px solid var(--kit-border, #cccccc);
   --card-sign-in-to-pretext__body-2-border-top-width: 1px;
   --card-sign-in-to-pretext__body-2-border-left-width: 1px;
   --card-sign-in-to-pretext__body-2-border-right-width: 1px;
   --card-sign-in-to-pretext__body-2-border-bottom-width: 1px;
   --card-sign-in-to-pretext__body-2-shadow: none;
-  --card-sign-in-to-pretext__body-2-icon-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__body-2-icon-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__body-2-icon-size: 16px;
   --card-sign-in-to-pretext__body-2-hover-background: var(--kit-field, #ffffff);
   --card-sign-in-to-pretext__body-2-hover-border-color: var(--kit-primary, #0d23bd);
-  --card-sign-in-to-pretext__body-2-focus-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__body-2-focus-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__body-2-focus-border-color: var(--kit-primary, #0d23bd);
   --card-sign-in-to-pretext__body-2-focus-ring-color: var(--kit-primary, #0d23bd);
   --card-sign-in-to-pretext__body-2-focus-ring-width: 2px;
@@ -2097,7 +2097,7 @@
 .card-sign-in-to-pretext__body-2__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .card-sign-in-to-pretext__body-2__field::placeholder { color: inherit; opacity: 0.6; }
 .card-sign-in-to-pretext__body-2:focus-within {
-  color: var(--kit-ink, #020402) !important;
+  color: var(--kit-ink, #080807) !important;
   border-color: var(--kit-primary, #0d23bd) !important;
   outline: var(--card-sign-in-to-pretext__body-2-focus-ring-width, 2px) solid var(--card-sign-in-to-pretext__body-2-focus-ring-color, currentColor);
   outline-offset: 2px;
@@ -2106,7 +2106,7 @@
 .card-sign-in-to-pretext__body-2 { flex: 1 1 0px; min-width: 0; }
 .card-sign-in-to-pretext__body-3 {
   --card-sign-in-to-pretext__body-3-background: transparent;
-  --card-sign-in-to-pretext__body-3-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__body-3-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__body-3-font-size: 12px;
   --card-sign-in-to-pretext__body-3-font-weight: 600;
@@ -2147,17 +2147,17 @@
   --card-sign-in-to-pretext__body-4-line-height: 1;
   --card-sign-in-to-pretext__body-4-padding: 8px 12px;
   --card-sign-in-to-pretext__body-4-radius: 6px;
-  --card-sign-in-to-pretext__body-4-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-sign-in-to-pretext__body-4-border: 1px solid var(--kit-border, #cccccc);
   --card-sign-in-to-pretext__body-4-border-top-width: 1px;
   --card-sign-in-to-pretext__body-4-border-left-width: 1px;
   --card-sign-in-to-pretext__body-4-border-right-width: 1px;
   --card-sign-in-to-pretext__body-4-border-bottom-width: 1px;
   --card-sign-in-to-pretext__body-4-shadow: none;
-  --card-sign-in-to-pretext__body-4-icon-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__body-4-icon-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__body-4-icon-size: 16px;
   --card-sign-in-to-pretext__body-4-hover-background: var(--kit-field, #ffffff);
   --card-sign-in-to-pretext__body-4-hover-border-color: var(--kit-primary, #0d23bd);
-  --card-sign-in-to-pretext__body-4-focus-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__body-4-focus-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__body-4-focus-border-color: var(--kit-primary, #0d23bd);
   --card-sign-in-to-pretext__body-4-focus-ring-color: var(--kit-primary, #0d23bd);
   --card-sign-in-to-pretext__body-4-focus-ring-width: 2px;
@@ -2184,7 +2184,7 @@
 .card-sign-in-to-pretext__body-4__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .card-sign-in-to-pretext__body-4__field::placeholder { color: inherit; opacity: 0.6; }
 .card-sign-in-to-pretext__body-4:focus-within {
-  color: var(--kit-ink, #020402) !important;
+  color: var(--kit-ink, #080807) !important;
   border-color: var(--kit-primary, #0d23bd) !important;
   outline: var(--card-sign-in-to-pretext__body-4-focus-ring-width, 2px) solid var(--card-sign-in-to-pretext__body-4-focus-ring-color, currentColor);
   outline-offset: 2px;
@@ -2193,7 +2193,7 @@
 .card-sign-in-to-pretext__body-4 { flex: 1 1 auto; min-width: 0; }
 .card-sign-in-to-pretext__footer-1 {
   --card-sign-in-to-pretext__footer-1-background: var(--kit-primary, #0d23bd);
-  --card-sign-in-to-pretext__footer-1-color: var(--kit-background, #faf8f1);
+  --card-sign-in-to-pretext__footer-1-color: var(--kit-background, #f7f7f2);
   --card-sign-in-to-pretext__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__footer-1-font-size: 14px;
   --card-sign-in-to-pretext__footer-1-font-weight: 600;
@@ -2206,7 +2206,7 @@
   --card-sign-in-to-pretext__footer-1-border-right-width: 1px;
   --card-sign-in-to-pretext__footer-1-border-bottom-width: 1px;
   --card-sign-in-to-pretext__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0d23bd) 18%, transparent);
-  --card-sign-in-to-pretext__footer-1-icon-color: var(--kit-background, #faf8f1);
+  --card-sign-in-to-pretext__footer-1-icon-color: var(--kit-background, #f7f7f2);
   --card-sign-in-to-pretext__footer-1-icon-size: 17px;
   --card-sign-in-to-pretext__footer-1-hover-background: #1230b8;
   --card-sign-in-to-pretext__footer-1-hover-border-color: #004992;
@@ -2256,7 +2256,7 @@
   --card-sign-in-to-pretext__footer-2-border-right-width: 1px;
   --card-sign-in-to-pretext__footer-2-border-bottom-width: 1px;
   --card-sign-in-to-pretext__footer-2-shadow: none;
-  --card-sign-in-to-pretext__footer-2-hover-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__footer-2-hover-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__footer-2-focus-ring-color: currentColor;
   --card-sign-in-to-pretext__footer-2-focus-ring-width: 2px;
 
@@ -2428,7 +2428,7 @@
 .bk-pretext {
 .dialog {
   --dialog-background: var(--kit-surface, #f1eee7);
-  --dialog-color: var(--kit-ink, #020402);
+  --dialog-color: var(--kit-ink, #080807);
   --dialog-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --dialog-font-size: 14px;
   --dialog-font-weight: 500;
@@ -2523,17 +2523,17 @@
   --input-search-line-height: 1.25;
   --input-search-padding: 8px 12px;
   --input-search-radius: 6px;
-  --input-search-border: 1px solid var(--kit-border, #d7d4cd);
+  --input-search-border: 1px solid var(--kit-border, #cccccc);
   --input-search-border-top-width: 1px;
   --input-search-border-left-width: 1px;
   --input-search-border-right-width: 1px;
   --input-search-border-bottom-width: 1px;
   --input-search-shadow: 0px 0px 0px 0px color-mix(in srgb, var(--kit-muted-ink-2, #636861) 10%, transparent);
-  --input-search-icon-color: var(--kit-ink, #020402);
+  --input-search-icon-color: var(--kit-ink, #080807);
   --input-search-icon-size: 16px;
   --input-search-hover-background: var(--kit-field, #ffffff);
   --input-search-hover-border-color: #00000045;
-  --input-search-focus-color: var(--kit-ink, #020402);
+  --input-search-focus-color: var(--kit-ink, #080807);
   --input-search-focus-border-color: var(--kit-primary, #0d23bd);
   --input-search-focus-ring-color: var(--kit-primary, #0d23bd);
   --input-search-focus-ring-width: 2px;
@@ -2560,7 +2560,7 @@
 .input-search__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .input-search__field::placeholder { color: inherit; opacity: 0.6; }
 .input-search:focus-within {
-  color: var(--kit-ink, #020402) !important;
+  color: var(--kit-ink, #080807) !important;
   border-color: var(--kit-primary, #0d23bd) !important;
   outline: var(--input-search-focus-ring-width, 2px) solid var(--input-search-focus-ring-color, currentColor);
   outline-offset: 2px;
@@ -2578,17 +2578,17 @@
   --input-enter-you-email-address-line-height: 1;
   --input-enter-you-email-address-padding: 8px 12px;
   --input-enter-you-email-address-radius: 6px;
-  --input-enter-you-email-address-border: 1px solid var(--kit-border, #d7d4cd);
+  --input-enter-you-email-address-border: 1px solid var(--kit-border, #cccccc);
   --input-enter-you-email-address-border-top-width: 1px;
   --input-enter-you-email-address-border-left-width: 1px;
   --input-enter-you-email-address-border-right-width: 1px;
   --input-enter-you-email-address-border-bottom-width: 1px;
   --input-enter-you-email-address-shadow: none;
-  --input-enter-you-email-address-icon-color: var(--kit-ink, #020402);
+  --input-enter-you-email-address-icon-color: var(--kit-ink, #080807);
   --input-enter-you-email-address-icon-size: 16px;
   --input-enter-you-email-address-hover-background: var(--kit-field, #ffffff);
   --input-enter-you-email-address-hover-border-color: var(--kit-primary, #0d23bd);
-  --input-enter-you-email-address-focus-color: var(--kit-ink, #020402);
+  --input-enter-you-email-address-focus-color: var(--kit-ink, #080807);
   --input-enter-you-email-address-focus-border-color: var(--kit-primary, #0d23bd);
   --input-enter-you-email-address-focus-ring-color: var(--kit-primary, #0d23bd);
   --input-enter-you-email-address-focus-ring-width: 2px;
@@ -2615,7 +2615,7 @@
 .input-enter-you-email-address__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .input-enter-you-email-address__field::placeholder { color: inherit; opacity: 0.6; }
 .input-enter-you-email-address:focus-within {
-  color: var(--kit-ink, #020402) !important;
+  color: var(--kit-ink, #080807) !important;
   border-color: var(--kit-primary, #0d23bd) !important;
   outline: var(--input-enter-you-email-address-focus-ring-width, 2px) solid var(--input-enter-you-email-address-focus-ring-color, currentColor);
   outline-offset: 2px;
@@ -2633,17 +2633,17 @@
   --input-enter-your-password-line-height: 1;
   --input-enter-your-password-padding: 8px 12px;
   --input-enter-your-password-radius: 6px;
-  --input-enter-your-password-border: 1px solid var(--kit-border, #d7d4cd);
+  --input-enter-your-password-border: 1px solid var(--kit-border, #cccccc);
   --input-enter-your-password-border-top-width: 1px;
   --input-enter-your-password-border-left-width: 1px;
   --input-enter-your-password-border-right-width: 1px;
   --input-enter-your-password-border-bottom-width: 1px;
   --input-enter-your-password-shadow: none;
-  --input-enter-your-password-icon-color: var(--kit-ink, #020402);
+  --input-enter-your-password-icon-color: var(--kit-ink, #080807);
   --input-enter-your-password-icon-size: 16px;
   --input-enter-your-password-hover-background: var(--kit-field, #ffffff);
   --input-enter-your-password-hover-border-color: var(--kit-primary, #0d23bd);
-  --input-enter-your-password-focus-color: var(--kit-ink, #020402);
+  --input-enter-your-password-focus-color: var(--kit-ink, #080807);
   --input-enter-your-password-focus-border-color: var(--kit-primary, #0d23bd);
   --input-enter-your-password-focus-ring-color: var(--kit-primary, #0d23bd);
   --input-enter-your-password-focus-ring-width: 2px;
@@ -2670,7 +2670,7 @@
 .input-enter-your-password__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .input-enter-your-password__field::placeholder { color: inherit; opacity: 0.6; }
 .input-enter-your-password:focus-within {
-  color: var(--kit-ink, #020402) !important;
+  color: var(--kit-ink, #080807) !important;
   border-color: var(--kit-primary, #0d23bd) !important;
   outline: var(--input-enter-your-password-focus-ring-width, 2px) solid var(--input-enter-your-password-focus-ring-color, currentColor);
   outline-offset: 2px;
@@ -2688,7 +2688,7 @@
   --input-text-field-line-height: 1.25;
   --input-text-field-padding: 8px 16px;
   --input-text-field-radius: 6px;
-  --input-text-field-border: 1px solid var(--kit-border, #d7d4cd);
+  --input-text-field-border: 1px solid var(--kit-border, #cccccc);
   --input-text-field-border-top-width: 1px;
   --input-text-field-border-left-width: 1px;
   --input-text-field-border-right-width: 1px;
@@ -2737,7 +2737,7 @@
   --textarea-enter-your-message-line-height: 1.25;
   --textarea-enter-your-message-padding: 8px 12px;
   --textarea-enter-your-message-radius: 6px;
-  --textarea-enter-your-message-border: 1px solid var(--kit-border, #d7d4cd);
+  --textarea-enter-your-message-border: 1px solid var(--kit-border, #cccccc);
   --textarea-enter-your-message-border-top-width: 1px;
   --textarea-enter-your-message-border-left-width: 1px;
   --textarea-enter-your-message-border-right-width: 1px;
@@ -2828,7 +2828,7 @@
   --select-primary-line-height: 1.25;
   --select-primary-padding: 8px 12px;
   --select-primary-radius: 6px;
-  --select-primary-border: 1px solid var(--kit-border, #d7d4cd);
+  --select-primary-border: 1px solid var(--kit-border, #cccccc);
   --select-primary-border-top-width: 1px;
   --select-primary-border-left-width: 1px;
   --select-primary-border-right-width: 1px;
@@ -2867,7 +2867,7 @@
   outline-offset: 2px;
 }
 .select-primary__positioner { z-index: 100; }
-.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-surface, #f1eee7); color: var(--kit-muted-ink-2, #636861); border: 1px solid var(--kit-border, #d7d4cd); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 500; }
+.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-surface, #f1eee7); color: var(--kit-muted-ink-2, #636861); border: 1px solid var(--kit-border, #cccccc); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 500; }
 .select-primary > .select-primary__list { position: absolute; top: calc(100% + 4px); left: 0; }
 .select-primary__item { box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .select-primary__item:hover, .select-primary__item:focus, .select-primary__item[data-highlighted] { background: color-mix(in srgb, var(--kit-muted-ink-2, #636861) 10%, transparent); color: var(--kit-muted-ink-2, #636861); }
@@ -2888,7 +2888,7 @@
   --tabs-primary-border-right-width: 1px;
   --tabs-primary-border-bottom-width: 1px;
   --tabs-primary-shadow: none;
-  --tabs-primary-hover-color: var(--kit-info, #2b90d8);
+  --tabs-primary-hover-color: var(--kit-info, #2a90d8);
   --tabs-primary-focus-ring-color: currentColor;
   --tabs-primary-focus-ring-width: 2px;
   --tabs-primary-padding-y: 0px;
@@ -2898,7 +2898,7 @@
   --tabs-primary-tab-inactive: var(--kit-13autsx, #20424f);
   --tabs-primary-tab-indicator: var(--kit-primary, #0d23bd);
   --tabs-primary-tab-indicator-size: 4px;
-  --tabs-primary-tab-hover: var(--kit-info, #2b90d8);
+  --tabs-primary-tab-hover: var(--kit-info, #2a90d8);
 
   box-sizing: border-box;
   background: var(--tabs-primary-background);
@@ -2934,7 +2934,7 @@
   --table-primary-line-height: 1.25;
   --table-primary-padding: 0;
   --table-primary-radius: 8px;
-  --table-primary-border: 1px solid var(--kit-border, #d7d4cd);
+  --table-primary-border: 1px solid var(--kit-border, #cccccc);
   --table-primary-border-top-width: 1px;
   --table-primary-border-left-width: 1px;
   --table-primary-border-right-width: 1px;
@@ -2942,7 +2942,7 @@
   --table-primary-shadow: 0px 0px 0px 3px color-mix(in srgb, #000000 7%, transparent);
   --table-primary-focus-ring-color: currentColor;
   --table-primary-focus-ring-width: 2px;
-  --table-primary-head-background: var(--kit-ink, #020402);
+  --table-primary-head-background: var(--kit-ink, #080807);
   --table-primary-head-color: var(--kit-field, #ffffff);
 
   box-sizing: border-box;
@@ -2982,15 +2982,15 @@
 .table-primary__progress-head { display: flex; gap: 1em; justify-content: space-between; }
 .table-primary__bar { display: block; block-size: 6px; overflow: hidden; background: color-mix(in srgb, currentColor 12%, transparent); border-radius: 999px; }
 .table-primary__bar > span { display: block; block-size: 100%; background: var(--table-primary-tint); border-radius: inherit; }
-.table-primary th, .table-primary td { border-bottom: 1px solid var(--kit-border, #d7d4cd); }
+.table-primary th, .table-primary td { border-bottom: 1px solid var(--kit-border, #cccccc); }
 .table-primary td:nth-child(1) { --table-primary-tint: #022732; }
 .table-primary td:nth-child(1) { color: #022732; }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(2) { --table-primary-tint: var(--kit-background, #faf8f1); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-background, #faf8f1); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-success, #006733); border: 0px solid transparent; border-radius: 4px; color: var(--kit-background, #faf8f1); font-size: 10px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) { --table-primary-tint: var(--kit-background, #faf8f1); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-background, #faf8f1); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-13autsx, #636861); border: 0px solid transparent; border-radius: 4px; color: var(--kit-background, #faf8f1); font-size: 10px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(2) { --table-primary-tint: var(--kit-background, #f7f7f2); }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-background, #f7f7f2); }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-success, #006733); border: 0px solid transparent; border-radius: 4px; color: var(--kit-background, #f7f7f2); font-size: 10px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) { --table-primary-tint: var(--kit-background, #f7f7f2); }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-background, #f7f7f2); }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-13autsx, #636861); border: 0px solid transparent; border-radius: 4px; color: var(--kit-background, #f7f7f2); font-size: 10px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-success, #006733); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 12px; height: 12px; color: var(--kit-success, #006733); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-success, #006733); font-size: 10px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
@@ -3004,8 +3004,8 @@
 }
 .bk-pretext {
 .toast-primary {
-  --toast-primary-background: var(--kit-ink, #020402);
-  --toast-primary-color: var(--kit-background, #faf8f1);
+  --toast-primary-background: var(--kit-ink, #080807);
+  --toast-primary-color: var(--kit-background, #f7f7f2);
   --toast-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --toast-primary-font-size: 14px;
   --toast-primary-font-weight: 500;
@@ -3048,7 +3048,7 @@
 }
 .bk-pretext {
 .panel-workspace-panel {
-  --panel-workspace-panel-background: var(--kit-background, #faf8f1);
+  --panel-workspace-panel-background: var(--kit-background, #f7f7f2);
   --panel-workspace-panel-color: #5e635c;
   --panel-workspace-panel-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel-font-size: 21px;
@@ -3064,7 +3064,7 @@
   --panel-workspace-panel-shadow: none;
   --panel-workspace-panel-header-font-size: 25px;
   --panel-workspace-panel-header-font-weight: 700;
-  --panel-workspace-panel-header-color: var(--kit-ink, #020402);
+  --panel-workspace-panel-header-color: var(--kit-ink, #080807);
   --panel-workspace-panel-focus-ring-color: currentColor;
   --panel-workspace-panel-focus-ring-width: 2px;
 
@@ -3116,7 +3116,7 @@
 .panel-workspace-panel__items:not([data-layout="row"]) > .panel-workspace-panel__lead { flex: none; }
 
 .panel-workspace-panel__header-1 {
-  --panel-workspace-panel__header-1-background: var(--kit-border, #d7d4cd);
+  --panel-workspace-panel__header-1-background: var(--kit-border, #cccccc);
   --panel-workspace-panel__header-1-color: #575c55;
   --panel-workspace-panel__header-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__header-1-font-size: 11px;
@@ -3156,7 +3156,7 @@
 .panel-workspace-panel__header-1__icon { flex: none; color: var(--panel-workspace-panel__header-1-icon-color, currentColor); }
 .panel-workspace-panel__body-1 {
   --panel-workspace-panel__body-1-background: transparent;
-  --panel-workspace-panel__body-1-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-1-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-1-font-size: 15px;
   --panel-workspace-panel__body-1-font-weight: 500;
@@ -3232,7 +3232,7 @@
 .panel-workspace-panel__body-2__fill { display: block; block-size: 100%; background: var(--panel-workspace-panel__body-2-accent, currentColor); border-radius: inherit; }
 .panel-workspace-panel__body-3 {
   --panel-workspace-panel__body-3-background: transparent;
-  --panel-workspace-panel__body-3-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-3-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-3-font-size: 18px;
   --panel-workspace-panel__body-3-font-weight: 700;
@@ -3471,7 +3471,7 @@
 .panel-workspace-panel__body-5__item-3__icon { flex: none; color: var(--panel-workspace-panel__body-5__item-3-icon-color, currentColor); }
 .panel-workspace-panel__body-6 {
   --panel-workspace-panel__body-6-background: transparent;
-  --panel-workspace-panel__body-6-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-6-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-6-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-6-font-size: 18px;
   --panel-workspace-panel__body-6-font-weight: 700;
@@ -3712,7 +3712,7 @@
 .panel-workspace-panel__body-8 { border: 0; border-top: var(--panel-workspace-panel__body-8-border); padding: 0; margin: 0; }
 .panel-workspace-panel__body-9 {
   --panel-workspace-panel__body-9-background: transparent;
-  --panel-workspace-panel__body-9-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-9-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-9-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-9-font-size: 18px;
   --panel-workspace-panel__body-9-font-weight: 700;
@@ -3746,14 +3746,14 @@
 }
 .panel-workspace-panel__body-10 {
   --panel-workspace-panel__body-10-background: var(--kit-surface, #f1eee7);
-  --panel-workspace-panel__body-10-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-10-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-10-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-10-font-size: 12px;
   --panel-workspace-panel__body-10-font-weight: 500;
   --panel-workspace-panel__body-10-line-height: 1.3;
   --panel-workspace-panel__body-10-padding: 16px 16px;
   --panel-workspace-panel__body-10-radius: 8px;
-  --panel-workspace-panel__body-10-border: 1px solid var(--kit-border, #d7d4cd);
+  --panel-workspace-panel__body-10-border: 1px solid var(--kit-border, #cccccc);
   --panel-workspace-panel__body-10-border-top-width: 1px;
   --panel-workspace-panel__body-10-border-left-width: 1px;
   --panel-workspace-panel__body-10-border-right-width: 1px;
@@ -3812,14 +3812,14 @@
 .panel-workspace-panel__body-10 { flex: 1 1 auto; min-width: 0; }
 .panel-workspace-panel__body-11 {
   --panel-workspace-panel__body-11-background: var(--kit-surface, #f1eee7);
-  --panel-workspace-panel__body-11-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-11-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-11-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-11-font-size: 12px;
   --panel-workspace-panel__body-11-font-weight: 500;
   --panel-workspace-panel__body-11-line-height: 1.3;
   --panel-workspace-panel__body-11-padding: 16px 16px;
   --panel-workspace-panel__body-11-radius: 8px;
-  --panel-workspace-panel__body-11-border: 1px solid var(--kit-border, #d7d4cd);
+  --panel-workspace-panel__body-11-border: 1px solid var(--kit-border, #cccccc);
   --panel-workspace-panel__body-11-border-top-width: 1px;
   --panel-workspace-panel__body-11-border-left-width: 1px;
   --panel-workspace-panel__body-11-border-right-width: 1px;
@@ -3878,7 +3878,7 @@
 .panel-workspace-panel__body-11 { flex: 1 1 auto; min-width: 0; }
 .panel-workspace-panel__footer-1 {
   --panel-workspace-panel__footer-1-background: #f4f3ed6b;
-  --panel-workspace-panel__footer-1-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__footer-1-color: var(--kit-ink, #080807);
   --panel-workspace-panel__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 600;
@@ -3932,7 +3932,7 @@
 .panel-workspace-panel__footer-1__icon { flex: none; color: var(--panel-workspace-panel__footer-1-icon-color, currentColor); }
 .panel-workspace-panel__footer-2 {
   --panel-workspace-panel__footer-2-background: var(--kit-primary, #0d23bd);
-  --panel-workspace-panel__footer-2-color: var(--kit-background, #faf8f1);
+  --panel-workspace-panel__footer-2-color: var(--kit-background, #f7f7f2);
   --panel-workspace-panel__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__footer-2-font-size: 14px;
   --panel-workspace-panel__footer-2-font-weight: 600;
@@ -3945,7 +3945,7 @@
   --panel-workspace-panel__footer-2-border-right-width: 1px;
   --panel-workspace-panel__footer-2-border-bottom-width: 1px;
   --panel-workspace-panel__footer-2-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0d23bd) 18%, transparent);
-  --panel-workspace-panel__footer-2-icon-color: var(--kit-background, #faf8f1);
+  --panel-workspace-panel__footer-2-icon-color: var(--kit-background, #f7f7f2);
   --panel-workspace-panel__footer-2-icon-size: 17px;
   --panel-workspace-panel__footer-2-hover-background: #1230b8;
   --panel-workspace-panel__footer-2-hover-border-color: #004992;
@@ -3984,14 +3984,14 @@
 .panel-workspace-panel__footer-2__icon { flex: none; color: var(--panel-workspace-panel__footer-2-icon-color, currentColor); }
 .panel-workspace-panel__hide-1 {
   --panel-workspace-panel__hide-1-background: #f4f3ed6b;
-  --panel-workspace-panel__hide-1-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__hide-1-color: var(--kit-ink, #080807);
   --panel-workspace-panel__hide-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 600;
   --panel-workspace-panel__hide-1-line-height: 1.25;
   --panel-workspace-panel__hide-1-padding: 8px 12px;
   --panel-workspace-panel__hide-1-radius: 8px;
-  --panel-workspace-panel__hide-1-border: 1px solid var(--kit-border, #d7d4cd);
+  --panel-workspace-panel__hide-1-border: 1px solid var(--kit-border, #cccccc);
   --panel-workspace-panel__hide-1-border-top-width: 1px;
   --panel-workspace-panel__hide-1-border-left-width: 1px;
   --panel-workspace-panel__hide-1-border-right-width: 1px;
@@ -4098,7 +4098,7 @@
   --link-border-right-width: 1px;
   --link-border-bottom-width: 1px;
   --link-shadow: none;
-  --link-hover-color: var(--kit-ink, #020402);
+  --link-hover-color: var(--kit-ink, #080807);
   --link-focus-ring-color: currentColor;
   --link-focus-ring-width: 2px;
 
@@ -4136,7 +4136,7 @@
 .bk-pretext {
 .link-on-dark {
   --link-on-dark-background: transparent;
-  --link-on-dark-color: var(--kit-background, #faf8f1);
+  --link-on-dark-color: var(--kit-background, #f7f7f2);
   --link-on-dark-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --link-on-dark-font-size: 14px;
   --link-on-dark-font-weight: 600;
@@ -4186,8 +4186,8 @@
 }
 .bk-pretext {
 .skeleton-primary {
-  --skeleton-primary-background: var(--kit-border, #d7d4cd);
-  --skeleton-primary-color: var(--kit-border, #d7d4cd);
+  --skeleton-primary-background: var(--kit-border, #cccccc);
+  --skeleton-primary-color: var(--kit-border, #cccccc);
   --skeleton-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --skeleton-primary-font-size: 12px;
   --skeleton-primary-font-weight: 400;
@@ -4232,7 +4232,7 @@
   --navbar-primary-line-height: 1.25;
   --navbar-primary-padding: 0px 0px;
   --navbar-primary-radius: 0px;
-  --navbar-primary-border: 0px solid var(--kit-border, #d7d4cd);
+  --navbar-primary-border: 0px solid var(--kit-border, #cccccc);
   --navbar-primary-border-top-width: 0px;
   --navbar-primary-border-left-width: 0px;
   --navbar-primary-border-right-width: 0px;
@@ -4315,7 +4315,7 @@
 .navbar-primary__header-1 { display: block; height: 39px; width: auto; max-width: 100%; object-fit: contain; }
 .navbar-primary__body-1 {
   --navbar-primary__body-1-background: transparent;
-  --navbar-primary__body-1-color: var(--kit-background, #faf8f1);
+  --navbar-primary__body-1-color: var(--kit-background, #f7f7f2);
   --navbar-primary__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-1-font-size: 14px;
   --navbar-primary__body-1-font-weight: 600;
@@ -4364,7 +4364,7 @@
 .navbar-primary__body-1 { flex: 0 1 auto; min-width: 0; }
 .navbar-primary__body-2 {
   --navbar-primary__body-2-background: transparent;
-  --navbar-primary__body-2-color: var(--kit-background, #faf8f1);
+  --navbar-primary__body-2-color: var(--kit-background, #f7f7f2);
   --navbar-primary__body-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-2-font-size: 14px;
   --navbar-primary__body-2-font-weight: 600;
@@ -4413,7 +4413,7 @@
 .navbar-primary__body-2 { flex: 0 1 auto; min-width: 0; }
 .navbar-primary__body-3 {
   --navbar-primary__body-3-background: transparent;
-  --navbar-primary__body-3-color: var(--kit-background, #faf8f1);
+  --navbar-primary__body-3-color: var(--kit-background, #f7f7f2);
   --navbar-primary__body-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__body-3-font-size: 14px;
   --navbar-primary__body-3-font-weight: 600;
@@ -4469,13 +4469,13 @@
   --navbar-primary__footer-1-line-height: 1.25;
   --navbar-primary__footer-1-padding: 8px 16px;
   --navbar-primary__footer-1-radius: 8px;
-  --navbar-primary__footer-1-border: 1px solid var(--kit-border, #d7d4cd);
+  --navbar-primary__footer-1-border: 1px solid var(--kit-border, #cccccc);
   --navbar-primary__footer-1-border-top-width: 1px;
   --navbar-primary__footer-1-border-left-width: 1px;
   --navbar-primary__footer-1-border-right-width: 1px;
   --navbar-primary__footer-1-border-bottom-width: 1px;
-  --navbar-primary__footer-1-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--kit-background, #faf8f1) 7%, transparent);
-  --navbar-primary__footer-1-icon-color: var(--kit-background, #faf8f1);
+  --navbar-primary__footer-1-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--kit-background, #f7f7f2) 7%, transparent);
+  --navbar-primary__footer-1-icon-color: var(--kit-background, #f7f7f2);
   --navbar-primary__footer-1-icon-size: 17px;
   --navbar-primary__footer-1-hover-background: var(--kit-field, #ffffff);
   --navbar-primary__footer-1-focus-ring-color: currentColor;
@@ -4513,7 +4513,7 @@
 .navbar-primary__footer-1__icon { flex: none; color: var(--navbar-primary__footer-1-icon-color, currentColor); }
 .navbar-primary__footer-2 {
   --navbar-primary__footer-2-background: transparent;
-  --navbar-primary__footer-2-color: var(--kit-background, #faf8f1);
+  --navbar-primary__footer-2-color: var(--kit-background, #f7f7f2);
   --navbar-primary__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-2-font-size: 14px;
   --navbar-primary__footer-2-font-weight: 600;
@@ -4562,7 +4562,7 @@
 .navbar-primary__footer-2 { flex: 0 1 auto; min-width: 0; }
 .navbar-primary__footer-3 {
   --navbar-primary__footer-3-background: #486dca;
-  --navbar-primary__footer-3-color: var(--kit-background, #faf8f1);
+  --navbar-primary__footer-3-color: var(--kit-background, #f7f7f2);
   --navbar-primary__footer-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-3-font-size: 15px;
   --navbar-primary__footer-3-font-weight: 600;
@@ -4601,7 +4601,7 @@
 .bk-pretext {
 .tooltip-primary {
   --tooltip-primary-background: #000001;
-  --tooltip-primary-color: var(--kit-background, #faf8f1);
+  --tooltip-primary-color: var(--kit-background, #f7f7f2);
   --tooltip-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tooltip-primary-font-size: 12px;
   --tooltip-primary-font-weight: 500;
@@ -4677,7 +4677,7 @@
 .bk-pretext {
 .avatar-primary {
   --avatar-primary-background: #486dca;
-  --avatar-primary-color: var(--kit-background, #faf8f1);
+  --avatar-primary-color: var(--kit-background, #f7f7f2);
   --avatar-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --avatar-primary-font-size: 15px;
   --avatar-primary-font-weight: 600;
@@ -4715,7 +4715,7 @@
 }
 .bk-pretext {
 .accordion-primary {
-  --accordion-primary-background: var(--kit-background, #faf8f1);
+  --accordion-primary-background: var(--kit-background, #f7f7f2);
   --accordion-primary-color: var(--kit-muted-ink-2, #636861);
   --accordion-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --accordion-primary-font-size: 13px;
@@ -4723,7 +4723,7 @@
   --accordion-primary-line-height: 1.35;
   --accordion-primary-padding: 8px 14px;
   --accordion-primary-radius: 6px;
-  --accordion-primary-border: 1px solid var(--kit-border, #d7d4cd);
+  --accordion-primary-border: 1px solid var(--kit-border, #cccccc);
   --accordion-primary-border-top-width: 1px;
   --accordion-primary-border-left-width: 1px;
   --accordion-primary-border-right-width: 1px;
@@ -4779,7 +4779,7 @@
 
 .accordion-primary__body-1 {
   --accordion-primary__body-1-background: transparent;
-  --accordion-primary__body-1-color: var(--kit-ink, #020402);
+  --accordion-primary__body-1-color: var(--kit-ink, #080807);
   --accordion-primary__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --accordion-primary__body-1-font-size: 13px;
   --accordion-primary__body-1-font-weight: 500;
@@ -4815,7 +4815,7 @@
 .bk-pretext {
 .upload-files {
   --upload-files-background: #ffffff;
-  --upload-files-color: var(--kit-ink, #020402);
+  --upload-files-color: var(--kit-ink, #080807);
   --upload-files-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --upload-files-font-size: 13px;
   --upload-files-font-weight: 500;
@@ -4960,7 +4960,7 @@
 .group-list-item__item-1__icon { flex: none; color: var(--group-list-item__item-1-icon-color, currentColor); }
 .group-list-item__item-2 {
   --group-list-item__item-2-background: transparent;
-  --group-list-item__item-2-color: var(--kit-ink, #020402);
+  --group-list-item__item-2-color: var(--kit-ink, #080807);
   --group-list-item__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item__item-2-font-size: 13px;
   --group-list-item__item-2-font-weight: 600;
@@ -5032,7 +5032,7 @@
 .bk-pretext {
 .text-h1 {
   --text-h1-background: transparent;
-  --text-h1-color: var(--kit-ink, #020402);
+  --text-h1-color: var(--kit-ink, #080807);
   --text-h1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h1-font-size: 32px;
   --text-h1-font-weight: 700;
@@ -5068,7 +5068,7 @@
 .bk-pretext {
 .text-h2 {
   --text-h2-background: transparent;
-  --text-h2-color: var(--kit-ink, #020402);
+  --text-h2-color: var(--kit-ink, #080807);
   --text-h2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h2-font-size: 27px;
   --text-h2-font-weight: 700;
@@ -5104,7 +5104,7 @@
 .bk-pretext {
 .text-h3 {
   --text-h3-background: transparent;
-  --text-h3-color: var(--kit-ink, #020402);
+  --text-h3-color: var(--kit-ink, #080807);
   --text-h3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h3-font-size: 24px;
   --text-h3-font-weight: 700;
@@ -5140,7 +5140,7 @@
 .bk-pretext {
 .text-h4 {
   --text-h4-background: transparent;
-  --text-h4-color: var(--kit-ink, #020402);
+  --text-h4-color: var(--kit-ink, #080807);
   --text-h4-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-h4-font-size: 22px;
   --text-h4-font-weight: 700;
@@ -5212,7 +5212,7 @@
 .bk-pretext {
 .text-section-heading {
   --text-section-heading-background: transparent;
-  --text-section-heading-color: var(--kit-ink, #020402);
+  --text-section-heading-color: var(--kit-ink, #080807);
   --text-section-heading-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-section-heading-font-size: 18px;
   --text-section-heading-font-weight: 700;
@@ -5248,7 +5248,7 @@
 .bk-pretext {
 .text-body {
   --text-body-background: transparent;
-  --text-body-color: var(--kit-ink, #020402);
+  --text-body-color: var(--kit-ink, #080807);
   --text-body-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body-font-size: 15px;
   --text-body-font-weight: 500;
@@ -5284,7 +5284,7 @@
 .bk-pretext {
 .text-body-serif {
   --text-body-serif-background: transparent;
-  --text-body-serif-color: var(--kit-ink, #020402);
+  --text-body-serif-color: var(--kit-ink, #080807);
   --text-body-serif-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body-serif-font-size: 15px;
   --text-body-serif-font-weight: 400;
@@ -5320,7 +5320,7 @@
 .bk-pretext {
 .text-small {
   --text-small-background: transparent;
-  --text-small-color: var(--kit-ink, #020402);
+  --text-small-color: var(--kit-ink, #080807);
   --text-small-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-small-font-size: 13px;
   --text-small-font-weight: 600;
@@ -5356,7 +5356,7 @@
 .bk-pretext {
 .text-label {
   --text-label-background: transparent;
-  --text-label-color: var(--kit-ink, #020402);
+  --text-label-color: var(--kit-ink, #080807);
   --text-label-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-label-font-size: 12px;
   --text-label-font-weight: 600;
@@ -5428,7 +5428,7 @@
 .bk-pretext {
 .label {
   --label-background: transparent;
-  --label-color: var(--kit-ink, #020402);
+  --label-color: var(--kit-ink, #080807);
   --label-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --label-font-size: 12px;
   --label-font-weight: 500;
@@ -5473,7 +5473,7 @@
   --alert-info-line-height: 1.25;
   --alert-info-padding: 12px 12px;
   --alert-info-radius: 6px;
-  --alert-info-border: 1px solid var(--kit-info, #2b90d8);
+  --alert-info-border: 1px solid var(--kit-info, #2a90d8);
   --alert-info-border-top-width: 2px;
   --alert-info-border-left-width: 2px;
   --alert-info-border-right-width: 2px;
@@ -5531,10 +5531,10 @@
   --alert-danger-border-right-width: 2px;
   --alert-danger-border-bottom-width: 2px;
   --alert-danger-shadow: none;
-  --alert-danger-accent: var(--kit-ink, #020402);
+  --alert-danger-accent: var(--kit-ink, #080807);
   --alert-danger-icon-color: var(--kit-error, #a7002a);
   --alert-danger-icon-size: 22px;
-  --alert-danger-focus-ring-color: var(--kit-ink, #020402);
+  --alert-danger-focus-ring-color: var(--kit-ink, #080807);
   --alert-danger-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5569,7 +5569,7 @@
 .bk-pretext {
 .alert-warning {
   --alert-warning-background: #fcf7f1;
-  --alert-warning-color: var(--kit-ink, #020402);
+  --alert-warning-color: var(--kit-ink, #080807);
   --alert-warning-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --alert-warning-font-size: 14px;
   --alert-warning-font-weight: 500;
@@ -5582,10 +5582,10 @@
   --alert-warning-border-right-width: 2px;
   --alert-warning-border-bottom-width: 2px;
   --alert-warning-shadow: none;
-  --alert-warning-accent: var(--kit-ink, #020402);
+  --alert-warning-accent: var(--kit-ink, #080807);
   --alert-warning-icon-color: var(--kit-warning, #d95f1f);
   --alert-warning-icon-size: 22px;
-  --alert-warning-focus-ring-color: var(--kit-ink, #020402);
+  --alert-warning-focus-ring-color: var(--kit-ink, #080807);
   --alert-warning-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5669,7 +5669,7 @@
 }
 .bk-viaskai {
 .button-primary {
-  --button-primary-background: var(--kit-primary, #0c42de);
+  --button-primary-background: var(--kit-primary, #0b41e0);
   --button-primary-color: var(--kit-field, #ffffff);
   --button-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-primary-font-size: 14px;
@@ -5677,17 +5677,17 @@
   --button-primary-line-height: 1;
   --button-primary-padding: 8px 12px;
   --button-primary-radius: 6px;
-  --button-primary-border: 1px solid var(--kit-primary, #0c42de);
+  --button-primary-border: 1px solid var(--kit-primary, #0b41e0);
   --button-primary-border-top-width: 1px;
   --button-primary-border-left-width: 1px;
   --button-primary-border-right-width: 1px;
   --button-primary-border-bottom-width: 1px;
-  --button-primary-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0c42de) 18%, transparent);
+  --button-primary-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0b41e0) 18%, transparent);
   --button-primary-icon-color: var(--kit-field, #ffffff);
   --button-primary-icon-size: 17px;
   --button-primary-hover-background: #2b59e8;
   --button-primary-hover-border-color: #004992;
-  --button-primary-focus-ring-color: var(--kit-primary, #0c42de);
+  --button-primary-focus-ring-color: var(--kit-primary, #0b41e0);
   --button-primary-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5722,24 +5722,24 @@
 .bk-viaskai {
 .button-primary-diasabled {
   --button-primary-diasabled-background: #2a50c00f;
-  --button-primary-diasabled-color: var(--kit-ink, #020402);
+  --button-primary-diasabled-color: var(--kit-ink, #080807);
   --button-primary-diasabled-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-primary-diasabled-font-size: 14px;
   --button-primary-diasabled-font-weight: 600;
   --button-primary-diasabled-line-height: 1;
   --button-primary-diasabled-padding: 6px 16px;
   --button-primary-diasabled-radius: 8px;
-  --button-primary-diasabled-border: 1px solid var(--kit-primary, #0c42de);
+  --button-primary-diasabled-border: 1px solid var(--kit-primary, #0b41e0);
   --button-primary-diasabled-border-top-width: 1px;
   --button-primary-diasabled-border-left-width: 1px;
   --button-primary-diasabled-border-right-width: 1px;
   --button-primary-diasabled-border-bottom-width: 1px;
-  --button-primary-diasabled-shadow: 0px 0px 0px 4px color-mix(in srgb, var(--kit-primary, #0c42de) 19%, transparent);
+  --button-primary-diasabled-shadow: 0px 0px 0px 4px color-mix(in srgb, var(--kit-primary, #0b41e0) 19%, transparent);
   --button-primary-diasabled-icon-color: var(--kit-muted-ink-2, #636861);
   --button-primary-diasabled-icon-size: 17px;
-  --button-primary-diasabled-hover-background: var(--kit-primary, #0c42de);
-  --button-primary-diasabled-hover-color: var(--kit-background, #faf8f1);
-  --button-primary-diasabled-focus-ring-color: var(--kit-primary, #0c42de);
+  --button-primary-diasabled-hover-background: var(--kit-primary, #0b41e0);
+  --button-primary-diasabled-hover-color: var(--kit-background, #f7f7f2);
+  --button-primary-diasabled-focus-ring-color: var(--kit-primary, #0b41e0);
   --button-primary-diasabled-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5774,7 +5774,7 @@
 .bk-viaskai {
 .button-ghost {
   --button-ghost-background: var(--kit-field, #ffffff);
-  --button-ghost-color: var(--kit-ink, #020402);
+  --button-ghost-color: var(--kit-ink, #080807);
   --button-ghost-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 600;
@@ -5791,7 +5791,7 @@
   --button-ghost-icon-size: 17px;
   --button-ghost-hover-background: #ececec;
   --button-ghost-focus-icon-color: var(--kit-muted-ink-2, #636861);
-  --button-ghost-focus-ring-color: var(--kit-ink, #020402);
+  --button-ghost-focus-ring-color: var(--kit-ink, #080807);
   --button-ghost-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5839,11 +5839,11 @@
   --button-ghost-dark-border-left-width: 1px;
   --button-ghost-dark-border-right-width: 1px;
   --button-ghost-dark-border-bottom-width: 1px;
-  --button-ghost-dark-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--kit-background, #faf8f1) 7%, transparent);
-  --button-ghost-dark-icon-color: var(--kit-background, #faf8f1);
+  --button-ghost-dark-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--kit-background, #f7f7f2) 7%, transparent);
+  --button-ghost-dark-icon-color: var(--kit-background, #f7f7f2);
   --button-ghost-dark-icon-size: 17px;
   --button-ghost-dark-hover-background: var(--kit-field, #ffffff);
-  --button-ghost-dark-focus-ring-color: var(--kit-info, #2b90d8);
+  --button-ghost-dark-focus-ring-color: var(--kit-info, #2a90d8);
   --button-ghost-dark-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5878,7 +5878,7 @@
 .bk-viaskai {
 .button-secondary {
   --button-secondary-background: var(--kit-mint, #00ab8c);
-  --button-secondary-color: var(--kit-ink, #020402);
+  --button-secondary-color: var(--kit-ink, #080807);
   --button-secondary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 600;
@@ -5931,7 +5931,7 @@
 .bk-viaskai {
 .button-no-border {
   --button-no-border-background: transparent;
-  --button-no-border-color: var(--kit-primary, #0c42de);
+  --button-no-border-color: var(--kit-primary, #0b41e0);
   --button-no-border-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
@@ -5944,10 +5944,10 @@
   --button-no-border-border-right-width: 1px;
   --button-no-border-border-bottom-width: 1px;
   --button-no-border-shadow: none;
-  --button-no-border-icon-color: var(--kit-primary, #0c42de);
+  --button-no-border-icon-color: var(--kit-primary, #0b41e0);
   --button-no-border-icon-size: 17px;
   --button-no-border-hover-color: #1738bd;
-  --button-no-border-focus-ring-color: var(--kit-primary, #0c42de);
+  --button-no-border-focus-ring-color: var(--kit-primary, #0b41e0);
   --button-no-border-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -6033,7 +6033,7 @@
 .bk-viaskai {
 .button-danger {
   --button-danger-background: var(--kit-error, #a7002a);
-  --button-danger-color: var(--kit-background, #faf8f1);
+  --button-danger-color: var(--kit-background, #f7f7f2);
   --button-danger-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
@@ -6046,7 +6046,7 @@
   --button-danger-border-right-width: 1px;
   --button-danger-border-bottom-width: 1px;
   --button-danger-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-error, #a7002a) 18%, transparent);
-  --button-danger-icon-color: var(--kit-background, #faf8f1);
+  --button-danger-icon-color: var(--kit-background, #f7f7f2);
   --button-danger-icon-size: 17px;
   --button-danger-hover-background: #780d1f;
   --button-danger-focus-ring-color: var(--kit-error, #a7002a);
@@ -6097,10 +6097,10 @@
   --button-no-border-text-border-right-width: 1px;
   --button-no-border-text-border-bottom-width: 1px;
   --button-no-border-text-shadow: none;
-  --button-no-border-text-icon-color: var(--kit-ink, #020402);
+  --button-no-border-text-icon-color: var(--kit-ink, #080807);
   --button-no-border-text-icon-size: 17px;
-  --button-no-border-text-hover-color: var(--kit-primary, #0c42de);
-  --button-no-border-text-focus-ring-color: var(--kit-primary, #0c42de);
+  --button-no-border-text-hover-color: var(--kit-primary, #0b41e0);
+  --button-no-border-text-focus-ring-color: var(--kit-primary, #0b41e0);
   --button-no-border-text-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -6135,7 +6135,7 @@
 .bk-viaskai {
 .button-positive {
   --button-positive-background: var(--kit-green, #006733);
-  --button-positive-color: var(--kit-background, #faf8f1);
+  --button-positive-color: var(--kit-background, #f7f7f2);
   --button-positive-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --button-positive-font-size: 14px;
   --button-positive-font-weight: 600;
@@ -6148,7 +6148,7 @@
   --button-positive-border-right-width: 1px;
   --button-positive-border-bottom-width: 1px;
   --button-positive-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-green, #006733) 48%, transparent);
-  --button-positive-icon-color: var(--kit-background, #faf8f1);
+  --button-positive-icon-color: var(--kit-background, #f7f7f2);
   --button-positive-icon-size: 17px;
   --button-positive-hover-background: #1f724f;
   --button-positive-focus-ring-color: var(--kit-green, #006733);
@@ -6290,7 +6290,7 @@
   --buttonGroup-article-actions__body-2-line-height: 1.25;
   --buttonGroup-article-actions__body-2-padding: 8px 12px;
   --buttonGroup-article-actions__body-2-radius: 0px;
-  --buttonGroup-article-actions__body-2-border: 0px solid var(--kit-border, #d7d4cd);
+  --buttonGroup-article-actions__body-2-border: 0px solid var(--kit-border, #cccccc);
   --buttonGroup-article-actions__body-2-border-top-width: 0px;
   --buttonGroup-article-actions__body-2-border-left-width: 0px;
   --buttonGroup-article-actions__body-2-border-right-width: 0px;
@@ -6339,7 +6339,7 @@
   --buttonGroup-article-actions__body-3-line-height: 1.25;
   --buttonGroup-article-actions__body-3-padding: 8px 12px;
   --buttonGroup-article-actions__body-3-radius: 0px;
-  --buttonGroup-article-actions__body-3-border: 0px solid var(--kit-border, #d7d4cd);
+  --buttonGroup-article-actions__body-3-border: 0px solid var(--kit-border, #cccccc);
   --buttonGroup-article-actions__body-3-border-top-width: 0px;
   --buttonGroup-article-actions__body-3-border-left-width: 0px;
   --buttonGroup-article-actions__body-3-border-right-width: 0px;
@@ -6382,7 +6382,7 @@
 }
 .bk-viaskai {
 .badge-active {
-  --badge-active-background: var(--kit-primary, #0c42de);
+  --badge-active-background: var(--kit-primary, #0b41e0);
   --badge-active-color: var(--kit-field, #ffffff);
   --badge-active-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-active-font-size: 11px;
@@ -6423,7 +6423,7 @@
 }
 .bk-viaskai {
 .badge-count {
-  --badge-count-background: var(--kit-border, #d7d4cd);
+  --badge-count-background: var(--kit-border, #cccccc);
   --badge-count-color: #5f645d;
   --badge-count-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-count-font-size: 11px;
@@ -6465,7 +6465,7 @@
 .bk-viaskai {
 .badge-paused {
   --badge-paused-background: var(--kit-muted-ink-2, #636861);
-  --badge-paused-color: var(--kit-background, #faf8f1);
+  --badge-paused-color: var(--kit-background, #f7f7f2);
   --badge-paused-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-paused-font-size: 11px;
   --badge-paused-font-weight: 600;
@@ -6478,7 +6478,7 @@
   --badge-paused-border-right-width: 0px;
   --badge-paused-border-bottom-width: 0px;
   --badge-paused-shadow: none;
-  --badge-paused-icon-color: var(--kit-background, #faf8f1);
+  --badge-paused-icon-color: var(--kit-background, #f7f7f2);
   --badge-paused-icon-size: 13px;
   --badge-paused-focus-ring-color: currentColor;
   --badge-paused-focus-ring-width: 2px;
@@ -6506,7 +6506,7 @@
 .bk-viaskai {
 .badge-ai {
   --badge-ai-background: var(--kit-mint, #00ab8c);
-  --badge-ai-color: var(--kit-ink, #020402);
+  --badge-ai-color: var(--kit-ink, #080807);
   --badge-ai-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-ai-font-size: 11px;
   --badge-ai-font-weight: 600;
@@ -6519,7 +6519,7 @@
   --badge-ai-border-right-width: 0px;
   --badge-ai-border-bottom-width: 0px;
   --badge-ai-shadow: none;
-  --badge-ai-icon-color: var(--kit-ink, #020402);
+  --badge-ai-icon-color: var(--kit-ink, #080807);
   --badge-ai-icon-size: 13px;
   --badge-ai-focus-ring-color: currentColor;
   --badge-ai-focus-ring-width: 2px;
@@ -6547,7 +6547,7 @@
 .bk-viaskai {
 .badge-warning {
   --badge-warning-background: #b94d10;
-  --badge-warning-color: var(--kit-background, #faf8f1);
+  --badge-warning-color: var(--kit-background, #f7f7f2);
   --badge-warning-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-warning-font-size: 11px;
   --badge-warning-font-weight: 600;
@@ -6560,7 +6560,7 @@
   --badge-warning-border-right-width: 0px;
   --badge-warning-border-bottom-width: 0px;
   --badge-warning-shadow: none;
-  --badge-warning-icon-color: var(--kit-background, #faf8f1);
+  --badge-warning-icon-color: var(--kit-background, #f7f7f2);
   --badge-warning-icon-size: 13px;
   --badge-warning-focus-ring-color: currentColor;
   --badge-warning-focus-ring-width: 2px;
@@ -6588,7 +6588,7 @@
 .bk-viaskai {
 .badge-success {
   --badge-success-background: var(--kit-green, #006733);
-  --badge-success-color: var(--kit-background, #faf8f1);
+  --badge-success-color: var(--kit-background, #f7f7f2);
   --badge-success-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-success-font-size: 11px;
   --badge-success-font-weight: 600;
@@ -6601,7 +6601,7 @@
   --badge-success-border-right-width: 0px;
   --badge-success-border-bottom-width: 0px;
   --badge-success-shadow: none;
-  --badge-success-icon-color: var(--kit-background, #faf8f1);
+  --badge-success-icon-color: var(--kit-background, #f7f7f2);
   --badge-success-icon-size: 13px;
   --badge-success-focus-ring-color: currentColor;
   --badge-success-focus-ring-width: 2px;
@@ -6629,7 +6629,7 @@
 .bk-viaskai {
 .badge-error {
   --badge-error-background: var(--kit-error, #a7002a);
-  --badge-error-color: var(--kit-background, #faf8f1);
+  --badge-error-color: var(--kit-background, #f7f7f2);
   --badge-error-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-error-font-size: 11px;
   --badge-error-font-weight: 600;
@@ -6642,7 +6642,7 @@
   --badge-error-border-right-width: 0px;
   --badge-error-border-bottom-width: 0px;
   --badge-error-shadow: none;
-  --badge-error-icon-color: var(--kit-background, #faf8f1);
+  --badge-error-icon-color: var(--kit-background, #f7f7f2);
   --badge-error-icon-size: 13px;
   --badge-error-focus-ring-color: currentColor;
   --badge-error-focus-ring-width: 2px;
@@ -6670,7 +6670,7 @@
 .bk-viaskai {
 .badge-info {
   --badge-info-background: #3cabfc;
-  --badge-info-color: var(--kit-ink, #020402);
+  --badge-info-color: var(--kit-ink, #080807);
   --badge-info-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-info-font-size: 11px;
   --badge-info-font-weight: 600;
@@ -6683,7 +6683,7 @@
   --badge-info-border-right-width: 0px;
   --badge-info-border-bottom-width: 0px;
   --badge-info-shadow: none;
-  --badge-info-icon-color: var(--kit-ink, #020402);
+  --badge-info-icon-color: var(--kit-ink, #080807);
   --badge-info-icon-size: 13px;
   --badge-info-focus-ring-color: currentColor;
   --badge-info-focus-ring-width: 2px;
@@ -6711,7 +6711,7 @@
 .bk-viaskai {
 .badge-provided {
   --badge-provided-background: var(--kit-green, #006733);
-  --badge-provided-color: var(--kit-background, #faf8f1);
+  --badge-provided-color: var(--kit-background, #f7f7f2);
   --badge-provided-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-provided-font-size: 11px;
   --badge-provided-font-weight: 600;
@@ -6724,7 +6724,7 @@
   --badge-provided-border-right-width: 0px;
   --badge-provided-border-bottom-width: 0px;
   --badge-provided-shadow: none;
-  --badge-provided-icon-color: var(--kit-background, #faf8f1);
+  --badge-provided-icon-color: var(--kit-background, #f7f7f2);
   --badge-provided-icon-size: 13px;
   --badge-provided-focus-ring-color: currentColor;
   --badge-provided-focus-ring-width: 2px;
@@ -6752,7 +6752,7 @@
 .bk-viaskai {
 .badge-optional {
   --badge-optional-background: var(--kit-13autsx, #2c312b);
-  --badge-optional-color: var(--kit-background, #faf8f1);
+  --badge-optional-color: var(--kit-background, #f7f7f2);
   --badge-optional-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-optional-font-size: 11px;
   --badge-optional-font-weight: 600;
@@ -6765,7 +6765,7 @@
   --badge-optional-border-right-width: 0px;
   --badge-optional-border-bottom-width: 0px;
   --badge-optional-shadow: none;
-  --badge-optional-icon-color: var(--kit-background, #faf8f1);
+  --badge-optional-icon-color: var(--kit-background, #f7f7f2);
   --badge-optional-icon-size: 13px;
   --badge-optional-focus-ring-color: currentColor;
   --badge-optional-focus-ring-width: 2px;
@@ -6793,7 +6793,7 @@
 .bk-viaskai {
 .badge-ready-to-open {
   --badge-ready-to-open-background: var(--kit-green, #006733);
-  --badge-ready-to-open-color: var(--kit-background, #faf8f1);
+  --badge-ready-to-open-color: var(--kit-background, #f7f7f2);
   --badge-ready-to-open-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-ready-to-open-font-size: 11px;
   --badge-ready-to-open-font-weight: 600;
@@ -6806,7 +6806,7 @@
   --badge-ready-to-open-border-right-width: 0px;
   --badge-ready-to-open-border-bottom-width: 0px;
   --badge-ready-to-open-shadow: none;
-  --badge-ready-to-open-icon-color: var(--kit-background, #faf8f1);
+  --badge-ready-to-open-icon-color: var(--kit-background, #f7f7f2);
   --badge-ready-to-open-icon-size: 13px;
   --badge-ready-to-open-focus-ring-color: currentColor;
   --badge-ready-to-open-focus-ring-width: 2px;
@@ -6833,8 +6833,8 @@
 }
 .bk-viaskai {
 .badge-not-yet-available {
-  --badge-not-yet-available-background: var(--kit-border, #d7d4cd);
-  --badge-not-yet-available-color: var(--kit-ink, #020402);
+  --badge-not-yet-available-background: var(--kit-border, #cccccc);
+  --badge-not-yet-available-color: var(--kit-ink, #080807);
   --badge-not-yet-available-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-not-yet-available-font-size: 11px;
   --badge-not-yet-available-font-weight: 600;
@@ -6847,7 +6847,7 @@
   --badge-not-yet-available-border-right-width: 0px;
   --badge-not-yet-available-border-bottom-width: 0px;
   --badge-not-yet-available-shadow: none;
-  --badge-not-yet-available-icon-color: var(--kit-ink, #020402);
+  --badge-not-yet-available-icon-color: var(--kit-ink, #080807);
   --badge-not-yet-available-icon-size: 13px;
   --badge-not-yet-available-focus-ring-color: currentColor;
   --badge-not-yet-available-focus-ring-width: 2px;
@@ -6875,7 +6875,7 @@
 .bk-viaskai {
 .badge-current-stage-complete {
   --badge-current-stage-complete-background: var(--kit-green, #006733);
-  --badge-current-stage-complete-color: var(--kit-background, #faf8f1);
+  --badge-current-stage-complete-color: var(--kit-background, #f7f7f2);
   --badge-current-stage-complete-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --badge-current-stage-complete-font-size: 11px;
   --badge-current-stage-complete-font-weight: 600;
@@ -6888,7 +6888,7 @@
   --badge-current-stage-complete-border-right-width: 0px;
   --badge-current-stage-complete-border-bottom-width: 0px;
   --badge-current-stage-complete-shadow: none;
-  --badge-current-stage-complete-icon-color: var(--kit-background, #faf8f1);
+  --badge-current-stage-complete-icon-color: var(--kit-background, #f7f7f2);
   --badge-current-stage-complete-icon-size: 13px;
   --badge-current-stage-complete-focus-ring-color: currentColor;
   --badge-current-stage-complete-focus-ring-width: 2px;
@@ -6929,7 +6929,7 @@
   --tag-needs-full-text-border-right-width: 1px;
   --tag-needs-full-text-border-bottom-width: 1px;
   --tag-needs-full-text-shadow: none;
-  --tag-needs-full-text-icon-color: var(--kit-primary, #0c42de);
+  --tag-needs-full-text-icon-color: var(--kit-primary, #0b41e0);
   --tag-needs-full-text-icon-size: 12px;
   --tag-needs-full-text-focus-ring-color: currentColor;
   --tag-needs-full-text-focus-ring-width: 2px;
@@ -6957,7 +6957,7 @@
 .bk-viaskai {
 .tag-ready-to-review {
   --tag-ready-to-review-background: #3fa73254;
-  --tag-ready-to-review-color: var(--kit-ink, #020402);
+  --tag-ready-to-review-color: var(--kit-ink, #080807);
   --tag-ready-to-review-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-ready-to-review-font-size: 11px;
   --tag-ready-to-review-font-weight: 600;
@@ -6998,7 +6998,7 @@
 .bk-viaskai {
 .tag-not-reviewed {
   --tag-not-reviewed-background: #2c312b2e;
-  --tag-not-reviewed-color: var(--kit-ink, #020402);
+  --tag-not-reviewed-color: var(--kit-ink, #080807);
   --tag-not-reviewed-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-not-reviewed-font-size: 11px;
   --tag-not-reviewed-font-weight: 600;
@@ -7039,7 +7039,7 @@
 .bk-viaskai {
 .tag-reviewed {
   --tag-reviewed-background: #3fa73254;
-  --tag-reviewed-color: var(--kit-ink, #020402);
+  --tag-reviewed-color: var(--kit-ink, #080807);
   --tag-reviewed-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-reviewed-font-size: 11px;
   --tag-reviewed-font-weight: 600;
@@ -7093,7 +7093,7 @@
   --tag-shortlisted-border-right-width: 1px;
   --tag-shortlisted-border-bottom-width: 1px;
   --tag-shortlisted-shadow: none;
-  --tag-shortlisted-icon-color: var(--kit-primary, #0c42de);
+  --tag-shortlisted-icon-color: var(--kit-primary, #0b41e0);
   --tag-shortlisted-icon-size: 13px;
   --tag-shortlisted-focus-ring-color: currentColor;
   --tag-shortlisted-focus-ring-width: 2px;
@@ -7162,7 +7162,7 @@
 .bk-viaskai {
 .tag-excluded {
   --tag-excluded-background: #f25c3c30;
-  --tag-excluded-color: var(--kit-ink, #020402);
+  --tag-excluded-color: var(--kit-ink, #080807);
   --tag-excluded-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tag-excluded-font-size: 11px;
   --tag-excluded-font-weight: 600;
@@ -7257,7 +7257,7 @@
   --tag-needs-attention-border-right-width: 1px;
   --tag-needs-attention-border-bottom-width: 1px;
   --tag-needs-attention-shadow: none;
-  --tag-needs-attention-icon-color: var(--kit-warning, #ce693b);
+  --tag-needs-attention-icon-color: var(--kit-warning, #d95f1f);
   --tag-needs-attention-icon-size: 13px;
   --tag-needs-attention-focus-ring-color: currentColor;
   --tag-needs-attention-focus-ring-width: 2px;
@@ -7298,7 +7298,7 @@
   --tag-pending-review-border-right-width: 1px;
   --tag-pending-review-border-bottom-width: 1px;
   --tag-pending-review-shadow: none;
-  --tag-pending-review-icon-color: var(--kit-warning, #ce693b);
+  --tag-pending-review-icon-color: var(--kit-warning, #d95f1f);
   --tag-pending-review-icon-size: 16px;
   --tag-pending-review-focus-ring-color: currentColor;
   --tag-pending-review-focus-ring-width: 2px;
@@ -7376,7 +7376,7 @@
   --card-line-height: 1.3;
   --card-padding: 16px 16px;
   --card-radius: 8px;
-  --card-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-border: 1px solid var(--kit-border, #cccccc);
   --card-border-top-width: 1px;
   --card-border-left-width: 1px;
   --card-border-right-width: 1px;
@@ -7437,14 +7437,14 @@
 .bk-viaskai {
 .card-disabled {
   --card-disabled-background: #ffffff00;
-  --card-disabled-color: var(--kit-ink, #020402);
+  --card-disabled-color: var(--kit-ink, #080807);
   --card-disabled-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-disabled-font-size: 14px;
   --card-disabled-font-weight: 500;
   --card-disabled-line-height: 1.3;
   --card-disabled-padding: 16px 16px;
   --card-disabled-radius: 8px;
-  --card-disabled-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-disabled-border: 1px solid var(--kit-border, #cccccc);
   --card-disabled-border-top-width: 1px;
   --card-disabled-border-left-width: 1px;
   --card-disabled-border-right-width: 1px;
@@ -7455,7 +7455,7 @@
   --card-disabled-icon-color: #486dca;
   --card-disabled-icon-size: 20px;
   --card-disabled-hover-color: var(--kit-muted-ink-2, #636861);
-  --card-disabled-hover-border-color: var(--kit-border, #d7d4cd);
+  --card-disabled-hover-border-color: var(--kit-border, #cccccc);
   --card-disabled-focus-ring-color: currentColor;
   --card-disabled-focus-ring-width: 2px;
 
@@ -7571,14 +7571,14 @@
 .bk-viaskai {
 .card-sign-in-to-pretext {
   --card-sign-in-to-pretext-background: var(--kit-field, #ffffff);
-  --card-sign-in-to-pretext-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext-font-size: 26px;
   --card-sign-in-to-pretext-font-weight: 500;
   --card-sign-in-to-pretext-line-height: 1.3;
   --card-sign-in-to-pretext-padding: 36px 36px;
   --card-sign-in-to-pretext-radius: 8px;
-  --card-sign-in-to-pretext-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-sign-in-to-pretext-border: 1px solid var(--kit-border, #cccccc);
   --card-sign-in-to-pretext-border-top-width: 1px;
   --card-sign-in-to-pretext-border-left-width: 1px;
   --card-sign-in-to-pretext-border-right-width: 1px;
@@ -7679,19 +7679,19 @@
   --card-sign-in-to-pretext__body-2-line-height: 1;
   --card-sign-in-to-pretext__body-2-padding: 8px 12px;
   --card-sign-in-to-pretext__body-2-radius: 6px;
-  --card-sign-in-to-pretext__body-2-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-sign-in-to-pretext__body-2-border: 1px solid var(--kit-border, #cccccc);
   --card-sign-in-to-pretext__body-2-border-top-width: 1px;
   --card-sign-in-to-pretext__body-2-border-left-width: 1px;
   --card-sign-in-to-pretext__body-2-border-right-width: 1px;
   --card-sign-in-to-pretext__body-2-border-bottom-width: 1px;
   --card-sign-in-to-pretext__body-2-shadow: none;
-  --card-sign-in-to-pretext__body-2-icon-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__body-2-icon-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__body-2-icon-size: 16px;
   --card-sign-in-to-pretext__body-2-hover-background: var(--kit-surface, #f1eee7);
-  --card-sign-in-to-pretext__body-2-hover-border-color: var(--kit-primary, #0c42de);
-  --card-sign-in-to-pretext__body-2-focus-color: var(--kit-ink, #020402);
-  --card-sign-in-to-pretext__body-2-focus-border-color: var(--kit-primary, #0c42de);
-  --card-sign-in-to-pretext__body-2-focus-ring-color: var(--kit-primary, #0c42de);
+  --card-sign-in-to-pretext__body-2-hover-border-color: var(--kit-primary, #0b41e0);
+  --card-sign-in-to-pretext__body-2-focus-color: var(--kit-ink, #080807);
+  --card-sign-in-to-pretext__body-2-focus-border-color: var(--kit-primary, #0b41e0);
+  --card-sign-in-to-pretext__body-2-focus-ring-color: var(--kit-primary, #0b41e0);
   --card-sign-in-to-pretext__body-2-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -7716,8 +7716,8 @@
 .card-sign-in-to-pretext__body-2__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .card-sign-in-to-pretext__body-2__field::placeholder { color: inherit; opacity: 0.6; }
 .card-sign-in-to-pretext__body-2:focus-within {
-  color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0c42de) !important;
+  color: var(--kit-ink, #080807) !important;
+  border-color: var(--kit-primary, #0b41e0) !important;
   outline: var(--card-sign-in-to-pretext__body-2-focus-ring-width, 2px) solid var(--card-sign-in-to-pretext__body-2-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -7766,19 +7766,19 @@
   --card-sign-in-to-pretext__body-4-line-height: 1;
   --card-sign-in-to-pretext__body-4-padding: 8px 12px;
   --card-sign-in-to-pretext__body-4-radius: 6px;
-  --card-sign-in-to-pretext__body-4-border: 1px solid var(--kit-border, #d7d4cd);
+  --card-sign-in-to-pretext__body-4-border: 1px solid var(--kit-border, #cccccc);
   --card-sign-in-to-pretext__body-4-border-top-width: 1px;
   --card-sign-in-to-pretext__body-4-border-left-width: 1px;
   --card-sign-in-to-pretext__body-4-border-right-width: 1px;
   --card-sign-in-to-pretext__body-4-border-bottom-width: 1px;
   --card-sign-in-to-pretext__body-4-shadow: none;
-  --card-sign-in-to-pretext__body-4-icon-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__body-4-icon-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__body-4-icon-size: 16px;
   --card-sign-in-to-pretext__body-4-hover-background: var(--kit-surface, #f1eee7);
-  --card-sign-in-to-pretext__body-4-hover-border-color: var(--kit-primary, #0c42de);
-  --card-sign-in-to-pretext__body-4-focus-color: var(--kit-ink, #020402);
-  --card-sign-in-to-pretext__body-4-focus-border-color: var(--kit-primary, #0c42de);
-  --card-sign-in-to-pretext__body-4-focus-ring-color: var(--kit-primary, #0c42de);
+  --card-sign-in-to-pretext__body-4-hover-border-color: var(--kit-primary, #0b41e0);
+  --card-sign-in-to-pretext__body-4-focus-color: var(--kit-ink, #080807);
+  --card-sign-in-to-pretext__body-4-focus-border-color: var(--kit-primary, #0b41e0);
+  --card-sign-in-to-pretext__body-4-focus-ring-color: var(--kit-primary, #0b41e0);
   --card-sign-in-to-pretext__body-4-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -7803,15 +7803,15 @@
 .card-sign-in-to-pretext__body-4__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .card-sign-in-to-pretext__body-4__field::placeholder { color: inherit; opacity: 0.6; }
 .card-sign-in-to-pretext__body-4:focus-within {
-  color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0c42de) !important;
+  color: var(--kit-ink, #080807) !important;
+  border-color: var(--kit-primary, #0b41e0) !important;
   outline: var(--card-sign-in-to-pretext__body-4-focus-ring-width, 2px) solid var(--card-sign-in-to-pretext__body-4-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
 
 .card-sign-in-to-pretext__body-4 { flex: 1 1 auto; min-width: 0; }
 .card-sign-in-to-pretext__footer-1 {
-  --card-sign-in-to-pretext__footer-1-background: var(--kit-primary, #0c42de);
+  --card-sign-in-to-pretext__footer-1-background: var(--kit-primary, #0b41e0);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-field, #ffffff);
   --card-sign-in-to-pretext__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__footer-1-font-size: 14px;
@@ -7819,17 +7819,17 @@
   --card-sign-in-to-pretext__footer-1-line-height: 1;
   --card-sign-in-to-pretext__footer-1-padding: 8px 12px;
   --card-sign-in-to-pretext__footer-1-radius: 6px;
-  --card-sign-in-to-pretext__footer-1-border: 1px solid var(--kit-primary, #0c42de);
+  --card-sign-in-to-pretext__footer-1-border: 1px solid var(--kit-primary, #0b41e0);
   --card-sign-in-to-pretext__footer-1-border-top-width: 1px;
   --card-sign-in-to-pretext__footer-1-border-left-width: 1px;
   --card-sign-in-to-pretext__footer-1-border-right-width: 1px;
   --card-sign-in-to-pretext__footer-1-border-bottom-width: 1px;
-  --card-sign-in-to-pretext__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0c42de) 18%, transparent);
+  --card-sign-in-to-pretext__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0b41e0) 18%, transparent);
   --card-sign-in-to-pretext__footer-1-icon-color: var(--kit-field, #ffffff);
   --card-sign-in-to-pretext__footer-1-icon-size: 17px;
   --card-sign-in-to-pretext__footer-1-hover-background: #2b59e8;
   --card-sign-in-to-pretext__footer-1-hover-border-color: #004992;
-  --card-sign-in-to-pretext__footer-1-focus-ring-color: var(--kit-primary, #0c42de);
+  --card-sign-in-to-pretext__footer-1-focus-ring-color: var(--kit-primary, #0b41e0);
   --card-sign-in-to-pretext__footer-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -7862,7 +7862,7 @@
 }
 .card-sign-in-to-pretext__footer-2 {
   --card-sign-in-to-pretext__footer-2-background: transparent;
-  --card-sign-in-to-pretext__footer-2-color: var(--kit-primary, #0c42de);
+  --card-sign-in-to-pretext__footer-2-color: var(--kit-primary, #0b41e0);
   --card-sign-in-to-pretext__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-sign-in-to-pretext__footer-2-font-size: 14px;
   --card-sign-in-to-pretext__footer-2-font-weight: 600;
@@ -7875,7 +7875,7 @@
   --card-sign-in-to-pretext__footer-2-border-right-width: 1px;
   --card-sign-in-to-pretext__footer-2-border-bottom-width: 1px;
   --card-sign-in-to-pretext__footer-2-shadow: none;
-  --card-sign-in-to-pretext__footer-2-hover-color: var(--kit-ink, #020402);
+  --card-sign-in-to-pretext__footer-2-hover-color: var(--kit-ink, #080807);
   --card-sign-in-to-pretext__footer-2-focus-ring-color: currentColor;
   --card-sign-in-to-pretext__footer-2-focus-ring-width: 2px;
 
@@ -7920,7 +7920,7 @@
   --card-border-left-primary-line-height: 1.25;
   --card-border-left-primary-padding: 3px 10px;
   --card-border-left-primary-radius: 0px;
-  --card-border-left-primary-border: 1px solid var(--kit-primary, #0c42de);
+  --card-border-left-primary-border: 1px solid var(--kit-primary, #0b41e0);
   --card-border-left-primary-border-top-width: 0px;
   --card-border-left-primary-border-left-width: 4px;
   --card-border-left-primary-border-right-width: 0px;
@@ -7987,7 +7987,7 @@
   --card-border-left-warning-line-height: 1.25;
   --card-border-left-warning-padding: 3px 10px;
   --card-border-left-warning-radius: 0px;
-  --card-border-left-warning-border: 1px solid var(--kit-warning, #ce693b);
+  --card-border-left-warning-border: 1px solid var(--kit-warning, #d95f1f);
   --card-border-left-warning-border-top-width: 0px;
   --card-border-left-warning-border-left-width: 4px;
   --card-border-left-warning-border-right-width: 0px;
@@ -8047,7 +8047,7 @@
 .bk-viaskai {
 .card-landing-page {
   --card-landing-page-background: var(--kit-a1781737-283f-4995-ae01-540c596bade2, #00343e);
-  --card-landing-page-color: var(--kit-background, #faf8f1);
+  --card-landing-page-color: var(--kit-background, #f7f7f2);
   --card-landing-page-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --card-landing-page-font-size: 25px;
   --card-landing-page-font-weight: 400;
@@ -8063,7 +8063,7 @@
   --card-landing-page-body-size: 20px;
   --card-landing-page-title-weight: 600;
   --card-landing-page-title-line-height: 1.75;
-  --card-landing-page-title-color: var(--kit-background, #faf8f1);
+  --card-landing-page-title-color: var(--kit-background, #f7f7f2);
   --card-landing-page-hover-shadow: none;
   --card-landing-page-focus-ring-color: currentColor;
   --card-landing-page-focus-ring-width: 2px;
@@ -8123,7 +8123,7 @@
 .bk-viaskai {
 .dialog {
   --dialog-background: var(--kit-surface, #f1eee7);
-  --dialog-color: var(--kit-ink, #020402);
+  --dialog-color: var(--kit-ink, #080807);
   --dialog-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --dialog-font-size: 14px;
   --dialog-font-weight: 500;
@@ -8218,19 +8218,19 @@
   --input-search-line-height: 1.25;
   --input-search-padding: 8px 12px;
   --input-search-radius: 6px;
-  --input-search-border: 1px solid var(--kit-border, #d7d4cd);
+  --input-search-border: 1px solid var(--kit-border, #cccccc);
   --input-search-border-top-width: 1px;
   --input-search-border-left-width: 1px;
   --input-search-border-right-width: 1px;
   --input-search-border-bottom-width: 1px;
   --input-search-shadow: 0px 0px 0px 0px color-mix(in srgb, var(--kit-muted-ink-2, #636861) 10%, transparent);
-  --input-search-icon-color: var(--kit-ink, #020402);
+  --input-search-icon-color: var(--kit-ink, #080807);
   --input-search-icon-size: 16px;
   --input-search-hover-background: var(--kit-surface, #f1eee7);
   --input-search-hover-border-color: #00000045;
-  --input-search-focus-color: var(--kit-ink, #020402);
-  --input-search-focus-border-color: var(--kit-primary, #0c42de);
-  --input-search-focus-ring-color: var(--kit-primary, #0c42de);
+  --input-search-focus-color: var(--kit-ink, #080807);
+  --input-search-focus-border-color: var(--kit-primary, #0b41e0);
+  --input-search-focus-ring-color: var(--kit-primary, #0b41e0);
   --input-search-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8255,8 +8255,8 @@
 .input-search__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .input-search__field::placeholder { color: inherit; opacity: 0.6; }
 .input-search:focus-within {
-  color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0c42de) !important;
+  color: var(--kit-ink, #080807) !important;
+  border-color: var(--kit-primary, #0b41e0) !important;
   outline: var(--input-search-focus-ring-width, 2px) solid var(--input-search-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8273,19 +8273,19 @@
   --input-enter-you-email-address-line-height: 1;
   --input-enter-you-email-address-padding: 8px 12px;
   --input-enter-you-email-address-radius: 6px;
-  --input-enter-you-email-address-border: 1px solid var(--kit-border, #d7d4cd);
+  --input-enter-you-email-address-border: 1px solid var(--kit-border, #cccccc);
   --input-enter-you-email-address-border-top-width: 1px;
   --input-enter-you-email-address-border-left-width: 1px;
   --input-enter-you-email-address-border-right-width: 1px;
   --input-enter-you-email-address-border-bottom-width: 1px;
   --input-enter-you-email-address-shadow: none;
-  --input-enter-you-email-address-icon-color: var(--kit-ink, #020402);
+  --input-enter-you-email-address-icon-color: var(--kit-ink, #080807);
   --input-enter-you-email-address-icon-size: 16px;
   --input-enter-you-email-address-hover-background: var(--kit-surface, #f1eee7);
-  --input-enter-you-email-address-hover-border-color: var(--kit-primary, #0c42de);
-  --input-enter-you-email-address-focus-color: var(--kit-ink, #020402);
-  --input-enter-you-email-address-focus-border-color: var(--kit-primary, #0c42de);
-  --input-enter-you-email-address-focus-ring-color: var(--kit-primary, #0c42de);
+  --input-enter-you-email-address-hover-border-color: var(--kit-primary, #0b41e0);
+  --input-enter-you-email-address-focus-color: var(--kit-ink, #080807);
+  --input-enter-you-email-address-focus-border-color: var(--kit-primary, #0b41e0);
+  --input-enter-you-email-address-focus-ring-color: var(--kit-primary, #0b41e0);
   --input-enter-you-email-address-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8310,8 +8310,8 @@
 .input-enter-you-email-address__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .input-enter-you-email-address__field::placeholder { color: inherit; opacity: 0.6; }
 .input-enter-you-email-address:focus-within {
-  color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0c42de) !important;
+  color: var(--kit-ink, #080807) !important;
+  border-color: var(--kit-primary, #0b41e0) !important;
   outline: var(--input-enter-you-email-address-focus-ring-width, 2px) solid var(--input-enter-you-email-address-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8328,19 +8328,19 @@
   --input-enter-your-password-line-height: 1;
   --input-enter-your-password-padding: 8px 12px;
   --input-enter-your-password-radius: 6px;
-  --input-enter-your-password-border: 1px solid var(--kit-border, #d7d4cd);
+  --input-enter-your-password-border: 1px solid var(--kit-border, #cccccc);
   --input-enter-your-password-border-top-width: 1px;
   --input-enter-your-password-border-left-width: 1px;
   --input-enter-your-password-border-right-width: 1px;
   --input-enter-your-password-border-bottom-width: 1px;
   --input-enter-your-password-shadow: none;
-  --input-enter-your-password-icon-color: var(--kit-ink, #020402);
+  --input-enter-your-password-icon-color: var(--kit-ink, #080807);
   --input-enter-your-password-icon-size: 16px;
   --input-enter-your-password-hover-background: var(--kit-surface, #f1eee7);
-  --input-enter-your-password-hover-border-color: var(--kit-primary, #0c42de);
-  --input-enter-your-password-focus-color: var(--kit-ink, #020402);
-  --input-enter-your-password-focus-border-color: var(--kit-primary, #0c42de);
-  --input-enter-your-password-focus-ring-color: var(--kit-primary, #0c42de);
+  --input-enter-your-password-hover-border-color: var(--kit-primary, #0b41e0);
+  --input-enter-your-password-focus-color: var(--kit-ink, #080807);
+  --input-enter-your-password-focus-border-color: var(--kit-primary, #0b41e0);
+  --input-enter-your-password-focus-ring-color: var(--kit-primary, #0b41e0);
   --input-enter-your-password-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8365,8 +8365,8 @@
 .input-enter-your-password__field { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
 .input-enter-your-password__field::placeholder { color: inherit; opacity: 0.6; }
 .input-enter-your-password:focus-within {
-  color: var(--kit-ink, #020402) !important;
-  border-color: var(--kit-primary, #0c42de) !important;
+  color: var(--kit-ink, #080807) !important;
+  border-color: var(--kit-primary, #0b41e0) !important;
   outline: var(--input-enter-your-password-focus-ring-width, 2px) solid var(--input-enter-your-password-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8376,14 +8376,14 @@
 .bk-viaskai {
 .input-text-field {
   --input-text-field-background: #ffffff;
-  --input-text-field-color: var(--kit-ink, #020402);
+  --input-text-field-color: var(--kit-ink, #080807);
   --input-text-field-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --input-text-field-font-size: 13px;
   --input-text-field-font-weight: 600;
   --input-text-field-line-height: 1.25;
   --input-text-field-padding: 8px 16px;
   --input-text-field-radius: 6px;
-  --input-text-field-border: 1px solid var(--kit-border, #d7d4cd);
+  --input-text-field-border: 1px solid var(--kit-border, #cccccc);
   --input-text-field-border-top-width: 1px;
   --input-text-field-border-left-width: 1px;
   --input-text-field-border-right-width: 1px;
@@ -8392,9 +8392,9 @@
   --input-text-field-icon-color: #5b5952;
   --input-text-field-icon-size: 19px;
   --input-text-field-hover-background: var(--kit-surface, #f1eee7);
-  --input-text-field-hover-border-color: var(--kit-primary, #0c42de);
-  --input-text-field-focus-border-color: var(--kit-primary, #0c42de);
-  --input-text-field-focus-ring-color: var(--kit-primary, #0c42de);
+  --input-text-field-hover-border-color: var(--kit-primary, #0b41e0);
+  --input-text-field-focus-border-color: var(--kit-primary, #0b41e0);
+  --input-text-field-focus-ring-color: var(--kit-primary, #0b41e0);
   --input-text-field-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8415,7 +8415,7 @@
 }
 
 .input-text-field:focus-visible {
-  border-color: var(--kit-primary, #0c42de) !important;
+  border-color: var(--kit-primary, #0b41e0) !important;
   outline: var(--input-text-field-focus-ring-width, 2px) solid var(--input-text-field-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8432,7 +8432,7 @@
   --textarea-enter-your-message-line-height: 1.25;
   --textarea-enter-your-message-padding: 8px 12px;
   --textarea-enter-your-message-radius: 6px;
-  --textarea-enter-your-message-border: 1px solid var(--kit-border, #d7d4cd);
+  --textarea-enter-your-message-border: 1px solid var(--kit-border, #cccccc);
   --textarea-enter-your-message-border-top-width: 1px;
   --textarea-enter-your-message-border-left-width: 1px;
   --textarea-enter-your-message-border-right-width: 1px;
@@ -8481,10 +8481,10 @@
   --checkbox-primary-border-right-width: 1px;
   --checkbox-primary-border-bottom-width: 1px;
   --checkbox-primary-shadow: none;
-  --checkbox-primary-accent: var(--kit-primary, #0c42de);
+  --checkbox-primary-accent: var(--kit-primary, #0b41e0);
   --checkbox-primary-check-size: 17px;
-  --checkbox-primary-focus-color: var(--kit-primary, #0c42de);
-  --checkbox-primary-focus-ring-color: var(--kit-primary, #0c42de);
+  --checkbox-primary-focus-color: var(--kit-primary, #0b41e0);
+  --checkbox-primary-focus-ring-color: var(--kit-primary, #0b41e0);
   --checkbox-primary-focus-ring-width: 0px;
 
   box-sizing: border-box;
@@ -8508,7 +8508,7 @@
 .checkbox-primary > input { accent-color: var(--checkbox-primary-accent); inline-size: var(--checkbox-primary-check-size, 1em); block-size: var(--checkbox-primary-check-size, 1em); margin: 0; transition: box-shadow 120ms ease-out; }
 .checkbox-primary:hover > input:not(:disabled) { border-radius: 3px; box-shadow: var(--checkbox-primary-hover-shadow, 0 0 0 4px color-mix(in srgb, currentColor 8%, transparent)); }
 .checkbox-primary:focus-within {
-  color: var(--kit-primary, #0c42de) !important;
+  color: var(--kit-primary, #0b41e0) !important;
   outline: var(--checkbox-primary-focus-ring-width, 2px) solid var(--checkbox-primary-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8523,16 +8523,16 @@
   --select-primary-line-height: 1.25;
   --select-primary-padding: 8px 12px;
   --select-primary-radius: 6px;
-  --select-primary-border: 1px solid var(--kit-border, #d7d4cd);
+  --select-primary-border: 1px solid var(--kit-border, #cccccc);
   --select-primary-border-top-width: 1px;
   --select-primary-border-left-width: 1px;
   --select-primary-border-right-width: 1px;
   --select-primary-border-bottom-width: 1px;
   --select-primary-shadow: 0px 0px 0px 0px color-mix(in srgb, #000000 10%, transparent);
   --select-primary-hover-background: var(--kit-surface, #f1eee7);
-  --select-primary-hover-border-color: var(--kit-primary, #0c42de);
-  --select-primary-focus-border-color: var(--kit-primary, #0c42de);
-  --select-primary-focus-ring-color: var(--kit-primary, #0c42de);
+  --select-primary-hover-border-color: var(--kit-primary, #0b41e0);
+  --select-primary-focus-border-color: var(--kit-primary, #0b41e0);
+  --select-primary-focus-ring-color: var(--kit-primary, #0b41e0);
   --select-primary-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8557,12 +8557,12 @@
 .select-primary__trigger { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: space-between; gap: 1em; width: 100%; padding: var(--select-primary-padding); cursor: pointer; list-style: none; }
 .select-primary__trigger::-webkit-details-marker { display: none; }
 .select-primary__trigger:focus-visible {
-  border-color: var(--kit-primary, #0c42de) !important;
+  border-color: var(--kit-primary, #0b41e0) !important;
   outline: var(--select-primary-focus-ring-width, 2px) solid var(--select-primary-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
 .select-primary__positioner { z-index: 100; }
-.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-surface, #f1eee7); color: var(--kit-muted-ink-2, #636861); border: 1px solid var(--kit-border, #d7d4cd); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 500; }
+.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-surface, #f1eee7); color: var(--kit-muted-ink-2, #636861); border: 1px solid var(--kit-border, #cccccc); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 500; }
 .select-primary > .select-primary__list { position: absolute; top: calc(100% + 4px); left: 0; }
 .select-primary__item { box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .select-primary__item:hover, .select-primary__item:focus, .select-primary__item[data-highlighted] { background: color-mix(in srgb, var(--kit-muted-ink-2, #636861) 10%, transparent); color: var(--kit-muted-ink-2, #636861); }
@@ -8583,17 +8583,17 @@
   --tabs-primary-border-right-width: 1px;
   --tabs-primary-border-bottom-width: 1px;
   --tabs-primary-shadow: none;
-  --tabs-primary-hover-color: var(--kit-info, #2b90d8);
+  --tabs-primary-hover-color: var(--kit-info, #2a90d8);
   --tabs-primary-focus-ring-color: currentColor;
   --tabs-primary-focus-ring-width: 2px;
   --tabs-primary-padding-y: 0px;
   --tabs-primary-tab-padding-x: 16px;
   --tabs-primary-tab-height: 50px;
-  --tabs-primary-tab-active: var(--kit-primary, #0c42de);
+  --tabs-primary-tab-active: var(--kit-primary, #0b41e0);
   --tabs-primary-tab-inactive: var(--kit-13autsx, #2c312b);
-  --tabs-primary-tab-indicator: var(--kit-primary, #0c42de);
+  --tabs-primary-tab-indicator: var(--kit-primary, #0b41e0);
   --tabs-primary-tab-indicator-size: 4px;
-  --tabs-primary-tab-hover: var(--kit-info, #2b90d8);
+  --tabs-primary-tab-hover: var(--kit-info, #2a90d8);
 
   box-sizing: border-box;
   background: var(--tabs-primary-background);
@@ -8629,7 +8629,7 @@
   --table-primary-line-height: 1.25;
   --table-primary-padding: 0;
   --table-primary-radius: 8px;
-  --table-primary-border: 1px solid var(--kit-border, #d7d4cd);
+  --table-primary-border: 1px solid var(--kit-border, #cccccc);
   --table-primary-border-top-width: 1px;
   --table-primary-border-left-width: 1px;
   --table-primary-border-right-width: 1px;
@@ -8637,8 +8637,8 @@
   --table-primary-shadow: 0px 0px 0px 3px color-mix(in srgb, #000000 7%, transparent);
   --table-primary-focus-ring-color: currentColor;
   --table-primary-focus-ring-width: 2px;
-  --table-primary-head-background: var(--kit-ink, #020402);
-  --table-primary-head-color: var(--kit-background, #faf8f1);
+  --table-primary-head-background: var(--kit-ink, #080807);
+  --table-primary-head-color: var(--kit-background, #f7f7f2);
 
   box-sizing: border-box;
   background: var(--table-primary-background);
@@ -8677,30 +8677,30 @@
 .table-primary__progress-head { display: flex; gap: 1em; justify-content: space-between; }
 .table-primary__bar { display: block; block-size: 6px; overflow: hidden; background: color-mix(in srgb, currentColor 12%, transparent); border-radius: 999px; }
 .table-primary__bar > span { display: block; block-size: 100%; background: var(--table-primary-tint); border-radius: inherit; }
-.table-primary th, .table-primary td { border-bottom: 1px solid var(--kit-border, #d7d4cd); }
+.table-primary th, .table-primary td { border-bottom: 1px solid var(--kit-border, #cccccc); }
 .table-primary td:nth-child(1) { --table-primary-tint: #022732; }
 .table-primary td:nth-child(1) { color: #022732; }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(2) { --table-primary-tint: var(--kit-background, #faf8f1); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-background, #faf8f1); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-green, #006733); border: 0px solid transparent; border-radius: 4px; color: var(--kit-background, #faf8f1); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) { --table-primary-tint: var(--kit-background, #faf8f1); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-background, #faf8f1); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-muted-ink-2, #636861); border: 0px solid transparent; border-radius: 4px; color: var(--kit-background, #faf8f1); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-ink, #020402); }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(2) { --table-primary-tint: var(--kit-background, #f7f7f2); }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-background, #f7f7f2); }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-green, #006733); border: 0px solid transparent; border-radius: 4px; color: var(--kit-background, #f7f7f2); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) { --table-primary-tint: var(--kit-background, #f7f7f2); }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-background, #f7f7f2); }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-muted-ink-2, #636861); border: 0px solid transparent; border-radius: 4px; color: var(--kit-background, #f7f7f2); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-ink, #080807); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 12px; height: 12px; color: var(--kit-green, #006733); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-ink, #020402); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-ink, #080807); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) { --table-primary-tint: #1130bc; }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-primary, #0c42de); }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-primary, #0b41e0); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #03006414; border: 1px solid transparent; border-radius: 4px; color: #1130bc; font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
-.table-primary td:nth-child(4) { --table-primary-tint: var(--kit-primary, #0c42de); }
-.table-primary td:nth-child(4) .table-primary__item-label svg { width: 17px; height: 17px; color: var(--kit-primary, #0c42de); }
-.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-primary, #0c42de); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 8px; padding-inline: 12px; }
+.table-primary td:nth-child(4) { --table-primary-tint: var(--kit-primary, #0b41e0); }
+.table-primary td:nth-child(4) .table-primary__item-label svg { width: 17px; height: 17px; color: var(--kit-primary, #0b41e0); }
+.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-primary, #0b41e0); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 8px; padding-inline: 12px; }
 .table-primary > tbody > tr:last-child > td { border-block-end: 0 !important; }
 }
 .bk-viaskai {
 .toast-primary {
-  --toast-primary-background: var(--kit-ink, #020402);
-  --toast-primary-color: var(--kit-background, #faf8f1);
+  --toast-primary-background: var(--kit-ink, #080807);
+  --toast-primary-color: var(--kit-background, #f7f7f2);
   --toast-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --toast-primary-font-size: 14px;
   --toast-primary-font-weight: 500;
@@ -8744,14 +8744,14 @@
 .bk-viaskai {
 .panel-primary {
   --panel-primary-background: var(--kit-surface, #f1eee7);
-  --panel-primary-color: var(--kit-ink, #020402);
+  --panel-primary-color: var(--kit-ink, #080807);
   --panel-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary-font-size: 21px;
   --panel-primary-font-weight: 400;
   --panel-primary-line-height: 1.25;
   --panel-primary-padding: 0px 1px;
   --panel-primary-radius: 8px;
-  --panel-primary-border: 1px solid var(--kit-border, #d7d4cd);
+  --panel-primary-border: 1px solid var(--kit-border, #cccccc);
   --panel-primary-border-top-width: 1px;
   --panel-primary-border-left-width: 1px;
   --panel-primary-border-right-width: 1px;
@@ -8759,7 +8759,7 @@
   --panel-primary-shadow: none;
   --panel-primary-header-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary-header-font-weight: 600;
-  --panel-primary-header-color: var(--kit-ink, #020402);
+  --panel-primary-header-color: var(--kit-ink, #080807);
   --panel-primary-focus-ring-color: currentColor;
   --panel-primary-focus-ring-width: 2px;
 
@@ -8811,7 +8811,7 @@
 .panel-primary__items:not([data-layout="row"]) > .panel-primary__lead { flex: none; }
 
 .panel-primary__header-1 {
-  --panel-primary__header-1-background: var(--kit-border, #d7d4cd);
+  --panel-primary__header-1-background: var(--kit-border, #cccccc);
   --panel-primary__header-1-color: #5f645d;
   --panel-primary__header-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary__header-1-font-size: 11px;
@@ -8864,9 +8864,9 @@
   --panel-primary__body-1-border-right-width: 1px;
   --panel-primary__body-1-border-bottom-width: 1px;
   --panel-primary__body-1-shadow: none;
-  --panel-primary__body-1-accent: var(--kit-primary, #0c42de);
+  --panel-primary__body-1-accent: var(--kit-primary, #0b41e0);
   --panel-primary__body-1-bar-height: 4px;
-  --panel-primary__body-1-focus-ring-color: var(--kit-primary, #0c42de);
+  --panel-primary__body-1-focus-ring-color: var(--kit-primary, #0b41e0);
   --panel-primary__body-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8892,7 +8892,7 @@
 .panel-primary__body-1__track { display: block; inline-size: 100%; min-inline-size: 3rem; block-size: var(--panel-primary__body-1-bar-height, 6px); overflow: hidden; background: var(--panel-primary__body-1-background); border-radius: var(--panel-primary__body-1-radius); }
 .panel-primary__body-1__fill { display: block; block-size: 100%; background: var(--panel-primary__body-1-accent, currentColor); border-radius: inherit; }
 .panel-primary__footer-1 {
-  --panel-primary__footer-1-background: var(--kit-primary, #0c42de);
+  --panel-primary__footer-1-background: var(--kit-primary, #0b41e0);
   --panel-primary__footer-1-color: var(--kit-field, #ffffff);
   --panel-primary__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary__footer-1-font-size: 14px;
@@ -8900,17 +8900,17 @@
   --panel-primary__footer-1-line-height: 1;
   --panel-primary__footer-1-padding: 8px 12px;
   --panel-primary__footer-1-radius: 6px;
-  --panel-primary__footer-1-border: 1px solid var(--kit-primary, #0c42de);
+  --panel-primary__footer-1-border: 1px solid var(--kit-primary, #0b41e0);
   --panel-primary__footer-1-border-top-width: 1px;
   --panel-primary__footer-1-border-left-width: 1px;
   --panel-primary__footer-1-border-right-width: 1px;
   --panel-primary__footer-1-border-bottom-width: 1px;
-  --panel-primary__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0c42de) 18%, transparent);
+  --panel-primary__footer-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0b41e0) 18%, transparent);
   --panel-primary__footer-1-icon-color: var(--kit-field, #ffffff);
   --panel-primary__footer-1-icon-size: 17px;
   --panel-primary__footer-1-hover-background: #2b59e8;
   --panel-primary__footer-1-hover-border-color: #004992;
-  --panel-primary__footer-1-focus-ring-color: var(--kit-primary, #0c42de);
+  --panel-primary__footer-1-focus-ring-color: var(--kit-primary, #0b41e0);
   --panel-primary__footer-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8943,7 +8943,7 @@
 }
 .panel-primary__hide-1 {
   --panel-primary__hide-1-background: var(--kit-field, #ffffff);
-  --panel-primary__hide-1-color: var(--kit-ink, #020402);
+  --panel-primary__hide-1-color: var(--kit-ink, #080807);
   --panel-primary__hide-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-primary__hide-1-font-size: 14px;
   --panel-primary__hide-1-font-weight: 600;
@@ -8960,7 +8960,7 @@
   --panel-primary__hide-1-icon-size: 17px;
   --panel-primary__hide-1-hover-background: #ececec;
   --panel-primary__hide-1-focus-icon-color: var(--kit-muted-ink-2, #636861);
-  --panel-primary__hide-1-focus-ring-color: var(--kit-ink, #020402);
+  --panel-primary__hide-1-focus-ring-color: var(--kit-ink, #080807);
   --panel-primary__hide-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8998,7 +8998,7 @@
 }
 .bk-viaskai {
 .panel-workspace-panel {
-  --panel-workspace-panel-background: var(--kit-background, #faf8f1);
+  --panel-workspace-panel-background: var(--kit-background, #f7f7f2);
   --panel-workspace-panel-color: #5e635c;
   --panel-workspace-panel-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel-font-size: 21px;
@@ -9065,7 +9065,7 @@
 .panel-workspace-panel__items:not([data-layout="row"]) > .panel-workspace-panel__lead { flex: none; }
 
 .panel-workspace-panel__header-1 {
-  --panel-workspace-panel__header-1-background: var(--kit-border, #d7d4cd);
+  --panel-workspace-panel__header-1-background: var(--kit-border, #cccccc);
   --panel-workspace-panel__header-1-color: #5f645d;
   --panel-workspace-panel__header-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__header-1-font-size: 11px;
@@ -9105,7 +9105,7 @@
 .panel-workspace-panel__header-1__icon { flex: none; color: var(--panel-workspace-panel__header-1-icon-color, currentColor); }
 .panel-workspace-panel__body-1 {
   --panel-workspace-panel__body-1-background: transparent;
-  --panel-workspace-panel__body-1-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-1-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-1-font-size: 15px;
   --panel-workspace-panel__body-1-font-weight: 500;
@@ -9152,9 +9152,9 @@
   --panel-workspace-panel__body-2-border-right-width: 1px;
   --panel-workspace-panel__body-2-border-bottom-width: 1px;
   --panel-workspace-panel__body-2-shadow: none;
-  --panel-workspace-panel__body-2-accent: var(--kit-primary, #0c42de);
+  --panel-workspace-panel__body-2-accent: var(--kit-primary, #0b41e0);
   --panel-workspace-panel__body-2-bar-height: 4px;
-  --panel-workspace-panel__body-2-focus-ring-color: var(--kit-primary, #0c42de);
+  --panel-workspace-panel__body-2-focus-ring-color: var(--kit-primary, #0b41e0);
   --panel-workspace-panel__body-2-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -9303,7 +9303,7 @@
 
 .panel-workspace-panel__body-5__item-1 {
   --panel-workspace-panel__body-5__item-1-background: #3fa73254;
-  --panel-workspace-panel__body-5__item-1-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-5__item-1-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-5__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-1-font-size: 11px;
   --panel-workspace-panel__body-5__item-1-font-weight: 600;
@@ -9342,7 +9342,7 @@
 .panel-workspace-panel__body-5__item-1__icon { flex: none; color: var(--panel-workspace-panel__body-5__item-1-icon-color, currentColor); }
 .panel-workspace-panel__body-5__item-2 {
   --panel-workspace-panel__body-5__item-2-background: #f25c3c30;
-  --panel-workspace-panel__body-5__item-2-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-5__item-2-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-5__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-2-font-size: 11px;
   --panel-workspace-panel__body-5__item-2-font-weight: 600;
@@ -9381,7 +9381,7 @@
 .panel-workspace-panel__body-5__item-2__icon { flex: none; color: var(--panel-workspace-panel__body-5__item-2-icon-color, currentColor); }
 .panel-workspace-panel__body-5__item-3 {
   --panel-workspace-panel__body-5__item-3-background: #2c312b2e;
-  --panel-workspace-panel__body-5__item-3-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__body-5__item-3-color: var(--kit-ink, #080807);
   --panel-workspace-panel__body-5__item-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__body-5__item-3-font-size: 11px;
   --panel-workspace-panel__body-5__item-3-font-weight: 600;
@@ -9597,7 +9597,7 @@
   --panel-workspace-panel__body-7__item-3-border-right-width: 1px;
   --panel-workspace-panel__body-7__item-3-border-bottom-width: 1px;
   --panel-workspace-panel__body-7__item-3-shadow: none;
-  --panel-workspace-panel__body-7__item-3-icon-color: var(--kit-warning, #ce693b);
+  --panel-workspace-panel__body-7__item-3-icon-color: var(--kit-warning, #d95f1f);
   --panel-workspace-panel__body-7__item-3-icon-size: 16px;
   --panel-workspace-panel__body-7__item-3-focus-ring-color: currentColor;
   --panel-workspace-panel__body-7__item-3-focus-ring-width: 2px;
@@ -9702,7 +9702,7 @@
   --panel-workspace-panel__body-10-line-height: 1.3;
   --panel-workspace-panel__body-10-padding: 16px 16px;
   --panel-workspace-panel__body-10-radius: 8px;
-  --panel-workspace-panel__body-10-border: 1px solid var(--kit-border, #d7d4cd);
+  --panel-workspace-panel__body-10-border: 1px solid var(--kit-border, #cccccc);
   --panel-workspace-panel__body-10-border-top-width: 1px;
   --panel-workspace-panel__body-10-border-left-width: 1px;
   --panel-workspace-panel__body-10-border-right-width: 1px;
@@ -9768,7 +9768,7 @@
   --panel-workspace-panel__body-11-line-height: 1.3;
   --panel-workspace-panel__body-11-padding: 16px 16px;
   --panel-workspace-panel__body-11-radius: 8px;
-  --panel-workspace-panel__body-11-border: 1px solid var(--kit-border, #d7d4cd);
+  --panel-workspace-panel__body-11-border: 1px solid var(--kit-border, #cccccc);
   --panel-workspace-panel__body-11-border-top-width: 1px;
   --panel-workspace-panel__body-11-border-left-width: 1px;
   --panel-workspace-panel__body-11-border-right-width: 1px;
@@ -9827,7 +9827,7 @@
 .panel-workspace-panel__body-11 { flex: 1 1 auto; min-width: 0; }
 .panel-workspace-panel__footer-1 {
   --panel-workspace-panel__footer-1-background: var(--kit-field, #ffffff);
-  --panel-workspace-panel__footer-1-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__footer-1-color: var(--kit-ink, #080807);
   --panel-workspace-panel__footer-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 600;
@@ -9844,7 +9844,7 @@
   --panel-workspace-panel__footer-1-icon-size: 17px;
   --panel-workspace-panel__footer-1-hover-background: #ececec;
   --panel-workspace-panel__footer-1-focus-icon-color: var(--kit-muted-ink-2, #636861);
-  --panel-workspace-panel__footer-1-focus-ring-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__footer-1-focus-ring-color: var(--kit-ink, #080807);
   --panel-workspace-panel__footer-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -9879,7 +9879,7 @@
 .panel-workspace-panel__footer-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .panel-workspace-panel__footer-1__icon { flex: none; color: var(--panel-workspace-panel__footer-1-icon-color, currentColor); }
 .panel-workspace-panel__footer-2 {
-  --panel-workspace-panel__footer-2-background: var(--kit-primary, #0c42de);
+  --panel-workspace-panel__footer-2-background: var(--kit-primary, #0b41e0);
   --panel-workspace-panel__footer-2-color: var(--kit-field, #ffffff);
   --panel-workspace-panel__footer-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__footer-2-font-size: 14px;
@@ -9887,17 +9887,17 @@
   --panel-workspace-panel__footer-2-line-height: 1;
   --panel-workspace-panel__footer-2-padding: 8px 12px;
   --panel-workspace-panel__footer-2-radius: 6px;
-  --panel-workspace-panel__footer-2-border: 1px solid var(--kit-primary, #0c42de);
+  --panel-workspace-panel__footer-2-border: 1px solid var(--kit-primary, #0b41e0);
   --panel-workspace-panel__footer-2-border-top-width: 1px;
   --panel-workspace-panel__footer-2-border-left-width: 1px;
   --panel-workspace-panel__footer-2-border-right-width: 1px;
   --panel-workspace-panel__footer-2-border-bottom-width: 1px;
-  --panel-workspace-panel__footer-2-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0c42de) 18%, transparent);
+  --panel-workspace-panel__footer-2-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-primary, #0b41e0) 18%, transparent);
   --panel-workspace-panel__footer-2-icon-color: var(--kit-field, #ffffff);
   --panel-workspace-panel__footer-2-icon-size: 17px;
   --panel-workspace-panel__footer-2-hover-background: #2b59e8;
   --panel-workspace-panel__footer-2-hover-border-color: #004992;
-  --panel-workspace-panel__footer-2-focus-ring-color: var(--kit-primary, #0c42de);
+  --panel-workspace-panel__footer-2-focus-ring-color: var(--kit-primary, #0b41e0);
   --panel-workspace-panel__footer-2-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -9932,14 +9932,14 @@
 .panel-workspace-panel__footer-2__icon { flex: none; color: var(--panel-workspace-panel__footer-2-icon-color, currentColor); }
 .panel-workspace-panel__hide-1 {
   --panel-workspace-panel__hide-1-background: var(--kit-field, #ffffff);
-  --panel-workspace-panel__hide-1-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__hide-1-color: var(--kit-ink, #080807);
   --panel-workspace-panel__hide-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 600;
   --panel-workspace-panel__hide-1-line-height: 1.25;
   --panel-workspace-panel__hide-1-padding: 8px 12px;
   --panel-workspace-panel__hide-1-radius: 6px;
-  --panel-workspace-panel__hide-1-border: 1px solid var(--kit-border, #d7d4cd);
+  --panel-workspace-panel__hide-1-border: 1px solid var(--kit-border, #cccccc);
   --panel-workspace-panel__hide-1-border-top-width: 1px;
   --panel-workspace-panel__hide-1-border-left-width: 1px;
   --panel-workspace-panel__hide-1-border-right-width: 1px;
@@ -9949,7 +9949,7 @@
   --panel-workspace-panel__hide-1-icon-size: 17px;
   --panel-workspace-panel__hide-1-hover-background: #ececec;
   --panel-workspace-panel__hide-1-focus-icon-color: var(--kit-muted-ink-2, #636861);
-  --panel-workspace-panel__hide-1-focus-ring-color: var(--kit-ink, #020402);
+  --panel-workspace-panel__hide-1-focus-ring-color: var(--kit-ink, #080807);
   --panel-workspace-panel__hide-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -10032,7 +10032,7 @@
 .bk-viaskai {
 .link {
   --link-background: transparent;
-  --link-color: var(--kit-primary, #0c42de);
+  --link-color: var(--kit-primary, #0b41e0);
   --link-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --link-font-size: 14px;
   --link-font-weight: 600;
@@ -10045,7 +10045,7 @@
   --link-border-right-width: 1px;
   --link-border-bottom-width: 1px;
   --link-shadow: none;
-  --link-hover-color: var(--kit-ink, #020402);
+  --link-hover-color: var(--kit-ink, #080807);
   --link-focus-ring-color: currentColor;
   --link-focus-ring-width: 2px;
 
@@ -10133,8 +10133,8 @@
 }
 .bk-viaskai {
 .skeleton-primary {
-  --skeleton-primary-background: var(--kit-border, #d7d4cd);
-  --skeleton-primary-color: var(--kit-border, #d7d4cd);
+  --skeleton-primary-background: var(--kit-border, #cccccc);
+  --skeleton-primary-color: var(--kit-border, #cccccc);
   --skeleton-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --skeleton-primary-font-size: 12px;
   --skeleton-primary-font-weight: 400;
@@ -10171,15 +10171,15 @@
 }
 .bk-viaskai {
 .navbar-primary {
-  --navbar-primary-background: var(--kit-primary, #0c42de);
-  --navbar-primary-color: var(--kit-background, #faf8f1);
+  --navbar-primary-background: var(--kit-primary, #0b41e0);
+  --navbar-primary-color: var(--kit-background, #f7f7f2);
   --navbar-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary-font-size: 12px;
   --navbar-primary-font-weight: 400;
   --navbar-primary-line-height: 1.25;
   --navbar-primary-padding: 0px 0px;
   --navbar-primary-radius: 0px;
-  --navbar-primary-border: 0px solid var(--kit-border, #d7d4cd);
+  --navbar-primary-border: 0px solid var(--kit-border, #cccccc);
   --navbar-primary-border-top-width: 0px;
   --navbar-primary-border-left-width: 0px;
   --navbar-primary-border-right-width: 0px;
@@ -10416,13 +10416,13 @@
   --navbar-primary__footer-1-line-height: 1.25;
   --navbar-primary__footer-1-padding: 8px 12px;
   --navbar-primary__footer-1-radius: 6px;
-  --navbar-primary__footer-1-border: 1px solid var(--kit-border, #d7d4cd);
+  --navbar-primary__footer-1-border: 1px solid var(--kit-border, #cccccc);
   --navbar-primary__footer-1-border-top-width: 1px;
   --navbar-primary__footer-1-border-left-width: 1px;
   --navbar-primary__footer-1-border-right-width: 1px;
   --navbar-primary__footer-1-border-bottom-width: 1px;
-  --navbar-primary__footer-1-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--kit-background, #faf8f1) 7%, transparent);
-  --navbar-primary__footer-1-icon-color: var(--kit-background, #faf8f1);
+  --navbar-primary__footer-1-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--kit-background, #f7f7f2) 7%, transparent);
+  --navbar-primary__footer-1-icon-color: var(--kit-background, #f7f7f2);
   --navbar-primary__footer-1-icon-size: 17px;
   --navbar-primary__footer-1-hover-background: var(--kit-field, #ffffff);
   --navbar-primary__footer-1-focus-ring-color: currentColor;
@@ -10509,7 +10509,7 @@
 .navbar-primary__footer-2 { flex: 0 1 auto; min-width: 0; }
 .navbar-primary__footer-3 {
   --navbar-primary__footer-3-background: #486dca;
-  --navbar-primary__footer-3-color: var(--kit-background, #faf8f1);
+  --navbar-primary__footer-3-color: var(--kit-background, #f7f7f2);
   --navbar-primary__footer-3-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --navbar-primary__footer-3-font-size: 15px;
   --navbar-primary__footer-3-font-weight: 600;
@@ -10548,7 +10548,7 @@
 .bk-viaskai {
 .tooltip-primary {
   --tooltip-primary-background: #000001;
-  --tooltip-primary-color: var(--kit-background, #faf8f1);
+  --tooltip-primary-color: var(--kit-background, #f7f7f2);
   --tooltip-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --tooltip-primary-font-size: 12px;
   --tooltip-primary-font-weight: 500;
@@ -10624,7 +10624,7 @@
 .bk-viaskai {
 .avatar-primary {
   --avatar-primary-background: #486dca;
-  --avatar-primary-color: var(--kit-background, #faf8f1);
+  --avatar-primary-color: var(--kit-background, #f7f7f2);
   --avatar-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --avatar-primary-font-size: 15px;
   --avatar-primary-font-weight: 600;
@@ -10662,7 +10662,7 @@
 }
 .bk-viaskai {
 .accordion-primary {
-  --accordion-primary-background: var(--kit-background, #faf8f1);
+  --accordion-primary-background: var(--kit-background, #f7f7f2);
   --accordion-primary-color: var(--kit-muted-ink-2, #636861);
   --accordion-primary-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --accordion-primary-font-size: 13px;
@@ -10670,7 +10670,7 @@
   --accordion-primary-line-height: 1.35;
   --accordion-primary-padding: 8px 14px;
   --accordion-primary-radius: 6px;
-  --accordion-primary-border: 1px solid var(--kit-border, #d7d4cd);
+  --accordion-primary-border: 1px solid var(--kit-border, #cccccc);
   --accordion-primary-border-top-width: 1px;
   --accordion-primary-border-left-width: 1px;
   --accordion-primary-border-right-width: 1px;
@@ -10726,7 +10726,7 @@
 
 .accordion-primary__body-1 {
   --accordion-primary__body-1-background: transparent;
-  --accordion-primary__body-1-color: var(--kit-ink, #020402);
+  --accordion-primary__body-1-color: var(--kit-ink, #080807);
   --accordion-primary__body-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --accordion-primary__body-1-font-size: 13px;
   --accordion-primary__body-1-font-weight: 500;
@@ -10762,7 +10762,7 @@
 .bk-viaskai {
 .upload-files {
   --upload-files-background: #ffffff;
-  --upload-files-color: var(--kit-ink, #020402);
+  --upload-files-color: var(--kit-ink, #080807);
   --upload-files-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --upload-files-font-size: 13px;
   --upload-files-font-weight: 500;
@@ -10856,7 +10856,7 @@
 
 .group-list-item__item-1 {
   --group-list-item__item-1-background: transparent;
-  --group-list-item__item-1-color: var(--kit-primary, #0c42de);
+  --group-list-item__item-1-color: var(--kit-primary, #0b41e0);
   --group-list-item__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-list-item__item-1-font-size: 13px;
   --group-list-item__item-1-font-weight: 500;
@@ -10869,10 +10869,10 @@
   --group-list-item__item-1-border-right-width: 1px;
   --group-list-item__item-1-border-bottom-width: 1px;
   --group-list-item__item-1-shadow: none;
-  --group-list-item__item-1-icon-color: var(--kit-primary, #0c42de);
+  --group-list-item__item-1-icon-color: var(--kit-primary, #0b41e0);
   --group-list-item__item-1-icon-size: 17px;
   --group-list-item__item-1-hover-color: #1738bd;
-  --group-list-item__item-1-focus-ring-color: var(--kit-primary, #0c42de);
+  --group-list-item__item-1-focus-ring-color: var(--kit-primary, #0b41e0);
   --group-list-item__item-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -10978,8 +10978,8 @@
 }
 .bk-viaskai {
 .group-footer {
-  --group-footer-background: var(--kit-ink, #020402);
-  --group-footer-color: var(--kit-ink, #020402);
+  --group-footer-background: var(--kit-ink, #080807);
+  --group-footer-color: var(--kit-ink, #080807);
   --group-footer-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-footer-font-size: 14px;
   --group-footer-font-weight: 400;
@@ -11033,7 +11033,7 @@
 
 .group-footer__item-1 {
   --group-footer__item-1-background: transparent;
-  --group-footer__item-1-color: var(--kit-background, #faf8f1);
+  --group-footer__item-1-color: var(--kit-background, #f7f7f2);
   --group-footer__item-1-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-footer__item-1-font-size: 15px;
   --group-footer__item-1-font-weight: 500;
@@ -11069,7 +11069,7 @@
 .group-footer__item-1 { flex: 1 1 auto; min-width: 0; }
 .group-footer__item-2 {
   --group-footer__item-2-background: transparent;
-  --group-footer__item-2-color: var(--kit-background, #faf8f1);
+  --group-footer__item-2-color: var(--kit-background, #f7f7f2);
   --group-footer__item-2-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --group-footer__item-2-font-size: 15px;
   --group-footer__item-2-font-weight: 600;
@@ -11323,7 +11323,7 @@
 .bk-viaskai {
 .text-body {
   --text-body-background: transparent;
-  --text-body-color: var(--kit-ink, #020402);
+  --text-body-color: var(--kit-ink, #080807);
   --text-body-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body-font-size: 15px;
   --text-body-font-weight: 500;
@@ -11359,7 +11359,7 @@
 .bk-viaskai {
 .text-footer-text {
   --text-footer-text-background: transparent;
-  --text-footer-text-color: var(--kit-background, #faf8f1);
+  --text-footer-text-color: var(--kit-background, #f7f7f2);
   --text-footer-text-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-footer-text-font-size: 15px;
   --text-footer-text-font-weight: 500;
@@ -11395,7 +11395,7 @@
 .bk-viaskai {
 .text-body-serif {
   --text-body-serif-background: transparent;
-  --text-body-serif-color: var(--kit-ink, #020402);
+  --text-body-serif-color: var(--kit-ink, #080807);
   --text-body-serif-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-body-serif-font-size: 15px;
   --text-body-serif-font-weight: 400;
@@ -11503,7 +11503,7 @@
 .bk-viaskai {
 .text-anitold {
   --text-anitold-background: transparent;
-  --text-anitold-color: var(--kit-ink, #020402);
+  --text-anitold-color: var(--kit-ink, #080807);
   --text-anitold-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-anitold-font-size: 62px;
   --text-anitold-font-weight: 500;
@@ -11575,7 +11575,7 @@
 .bk-viaskai {
 .icon-large {
   --icon-large-background: transparent;
-  --icon-large-color: var(--kit-ink, #020402);
+  --icon-large-color: var(--kit-ink, #080807);
   --icon-large-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --icon-large-font-size: 41px;
   --icon-large-font-weight: 400;
@@ -11613,7 +11613,7 @@
 .bk-viaskai {
 .label {
   --label-background: transparent;
-  --label-color: var(--kit-ink, #020402);
+  --label-color: var(--kit-ink, #080807);
   --label-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --label-font-size: 12px;
   --label-font-weight: 500;
