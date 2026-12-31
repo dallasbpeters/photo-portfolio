@@ -22,6 +22,7 @@ import {
   AdminRowAction,
 } from "./AdminList";
 import { CollectionClients } from "./CollectionClients";
+import { CollectionPublic } from "./CollectionPublic";
 import { CollectionToolbar } from "./CollectionUpload";
 import { useConfirm } from "./ConfirmProvider";
 import { GalleryLinks } from "./GalleryLinks";
@@ -277,7 +278,12 @@ function CollectionRow({
               onShowPicks={setMarked}
             />
           ) : null}
-          {items ? <CollectionClients collectionId={collection.id} /> : null}
+          {items ? (
+            <>
+              <CollectionClients collectionId={collection.id} />
+              <CollectionPublic collectionId={collection.id} />
+            </>
+          ) : null}
           {items ? (
             <CollectionToolbar
               collectionId={collection.id}
