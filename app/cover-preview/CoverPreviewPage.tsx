@@ -50,7 +50,7 @@ const drawn = (seed: number) => {
       width: 2560,
     }
   );
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  return URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
 };
 
 const json = (value: unknown) =>
@@ -92,6 +92,8 @@ window.fetch = async (input, init) => {
   return json([]);
 };
 localStorage.setItem("board-brand:covers", KIT.id);
+localStorage.removeItem("studio:story-covers");
+localStorage.removeItem("covers:collection");
 
 export function CoverPreviewPage() {
   useEffect(() => {
