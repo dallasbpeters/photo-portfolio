@@ -32,6 +32,7 @@ import { cleanKitDrawings, type KitDrawing } from "./kitDrawings.ts";
 import { cleanKitFilm, type KitFilm } from "./kitFilm.ts";
 import { cleanKitIcons, type KitIconSet } from "./kitIcons.ts";
 import { cleanKitMotion, type KitMotion } from "./kitMotion.ts";
+import { cleanKitScreens, type KitScreen } from "./kitScreens.ts";
 import { cleanKitShaders, type KitShader } from "./kitShaders.ts";
 import { type KitShadows, sanitizeKitShadows } from "./kitShadows.ts";
 import { cleanKitSounds, type KitSound } from "./kitSound.ts";
@@ -264,6 +265,11 @@ export interface BrandKitDoc {
    * scale, radii and spacing as the browser draws them (config/siteScan.ts).
    */
   scans: SiteScan[];
+  /**
+   * Pictures of the product, light and dark (config/kitScreens.ts).
+   * Optional so documents written before it read as having none.
+   */
+  screens?: KitScreen[];
   /** Named shader stacks, placed on boards from the Brand panel. */
   shaders: KitShader[];
   /** The shadow color and named shadows (config/kitShadows.ts), or none. */
@@ -304,6 +310,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   publicGuide: false,
   references: [],
   scans: [],
+  screens: [],
   shaders: [],
   shadows: null,
   socialPosts: [],
@@ -499,6 +506,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
     publicGuide: raw.publicGuide === true,
     references: sanitizeReferences(raw.references),
     scans: sanitizeScans(raw.scans),
+    screens: cleanKitScreens(raw.screens),
     shaders: cleanKitShaders(raw.shaders),
     shadows: sanitizeKitShadows(raw.shadows),
     socialPosts: cleanGuidePosts(raw.socialPosts),

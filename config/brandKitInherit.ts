@@ -16,7 +16,7 @@ import type { BrandKitDoc } from "./brandKit.ts";
  * one nobody chose), and an empty text field such as `voice` means "not
  * stated" rather than deliberately blank.
  */
-const ownOrInherited = <T>(own: T[], inherited: T[]): T[] =>
+const ownOrInherited = <T>(own: T[] = [], inherited: T[] = []): T[] =>
   own.length > 0 ? own : inherited;
 
 export const resolveKitDoc = (
@@ -56,6 +56,7 @@ export const resolveKitDoc = (
     publicGuide: child.publicGuide === true,
     references: ownOrInherited(child.references, parent.references),
     scans: child.websites.length > 0 ? child.scans : parent.scans,
+    screens: ownOrInherited(child.screens, parent.screens),
     shaders: ownOrInherited(child.shaders, parent.shaders),
     shadows: child.shadows ?? parent.shadows,
     socialPosts: child.socialPosts,
@@ -99,6 +100,7 @@ export const inheritedParts = (
     ["icons", !child.icons && Boolean(parent.icons)],
     ["sounds", !child.sounds?.length && Boolean(parent.sounds?.length)],
     ["drawings", !child.drawings?.length && Boolean(parent.drawings?.length)],
+    ["screens", !child.screens?.length && Boolean(parent.screens?.length)],
     ["voice", !child.voice.trim() && Boolean(parent.voice.trim())],
     [
       "library",

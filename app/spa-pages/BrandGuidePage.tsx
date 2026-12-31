@@ -35,6 +35,7 @@ import {
 } from "../../components/brandGuide/GuideImagery";
 import { LogoHub, TypeHub } from "../../components/brandGuide/GuideLogoType";
 import { MotionSection } from "../../components/brandGuide/GuideMotion";
+import { ScreensSection } from "../../components/brandGuide/GuideScreens";
 import { ReferenceSection } from "../../components/brandGuide/GuideSections";
 import { ShaderSection } from "../../components/brandGuide/GuideShaders";
 import {
@@ -58,6 +59,7 @@ import posthog from "../../lib/posthog";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { useGuideKit } from "./useGuideKit";
 import "../../components/brandGuide/BrandGuide.css";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { logoFor } from "../../config/logoSet";
 
 /**
@@ -73,6 +75,7 @@ import { logoFor } from "../../config/logoSet";
 const guideParts = (
   hasIcons: boolean,
   hasDrawings: boolean,
+  hasScreens: boolean,
   hasShaders: boolean,
   hasPages: boolean,
   hasMotion: boolean,
@@ -104,6 +107,7 @@ const guideParts = (
       ...(hasIcons ? [{ id: "icons", label: "Icons" }] : []),
       ...(hasDrawings ? [{ id: "drawings", label: "Drawings" }] : []),
       { id: "imagery", label: "Imagery" },
+      ...(hasScreens ? [{ id: "screens", label: "Product screens" }] : []),
       ...(hasShaders ? [{ id: "shaders", label: "Shaders" }] : []),
       ...(hasMotion ? [{ id: "motion", label: "Motion" }] : []),
       ...(filled.stationery ? [{ id: "stationery", label: "Stationery" }] : []),
@@ -160,6 +164,8 @@ function GuideProblem({
     </div>
   );
 }
+
+const kitHasScreens = (doc: BrandKitDoc) => (doc.screens ?? []).length > 0;
 
 /** Who the guide is drawn for. */
 const guideForOf = (authed: boolean, client: boolean): GuideFor => {
@@ -265,6 +271,7 @@ export function BrandGuidePage() {
   const parts = guideParts(
     Boolean(doc.icons),
     (doc.drawings ?? []).length > 0,
+    kitHasScreens(doc),
     doc.shaders.length > 0,
     hasPages,
     doc.motion.length > 0,
@@ -351,6 +358,7 @@ export function BrandGuidePage() {
             owner={authed}
           />
           <ImageryHub doc={doc} />
+          <ScreensSection screens={doc.screens} />
           {doc.shaders.length > 0 ? (
             <section className="guide-sec" id="shaders">
               <GuideSectionHead title="Effects" />

@@ -1,0 +1,81 @@
+/* The kit's product screens on the guide: one theme for the whole grid, and
+   each picture with its name, what it shows and its files. */
+.guide-screens__themes {
+  display: flex;
+  gap: calc(var(--spacing) * 4);
+  padding: 0;
+  margin: 0 0 calc(var(--spacing) * 4);
+  border: 0;
+}
+
+.guide-screens__legend {
+  float: left;
+  padding: 0;
+  margin-right: calc(var(--spacing) * 4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.guide-screens__theme {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.guide-screens__theme input {
+  accent-color: var(--guide-accent);
+}
+
+.guide-screens__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: calc(var(--spacing) * 6);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.guide-screens__card {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  align-content: start;
+  min-width: 0;
+}
+
+.guide-screens__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--guide-rule);
+}
+
+.guide-screens__name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.guide-screens__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--guide-muted);
+}
+
+.guide-screens__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+@media print {
+  .guide-screens__themes,
+  .guide-screens__actions {
+    display: none;
+  }
+
+  .guide-screens__card {
+    break-inside: avoid;
+  }
+}

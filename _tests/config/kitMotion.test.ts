@@ -3,6 +3,7 @@ import { EMPTY_KIT, sanitizeKitDoc } from "../../config/brandKit";
 import { resolveKitDoc } from "../../config/brandKitInherit";
 import {
   cleanKitMotion,
+  isRiveUrl,
   MAX_MOTION,
   MOTION_HEIGHT,
 } from "../../config/kitMotion";
@@ -60,6 +61,39 @@ describe("kit motion", () => {
     );
     expect(many).toHaveLength(MAX_MOTION);
     expect(new Set(many.map((m) => m.id)).size).toBe(MAX_MOTION);
+  });
+
+  it("keeps which part of a Rive file to play, and its colors", () => {
+    const url = "https://example.com/stories.riv";
+    const rive = {
+      artboard: "intro/Hero",
+      background: "#080807",
+      color: "#00ab8c",
+      file: "https://example.com/intro.riv",
+      phone: "intro/Phone",
+      stateMachine: "State Machine 1",
+    };
+    expect(cleanKitMotion([{ rive, url }])[0]?.rive).toEqual(rive);
+    expect(
+      cleanKitMotion([
+        {
+          rive: { artboard: " intro/Hero ", color: "mint", file: "nope" },
+          url,
+        },
+      ])[0]?.rive
+    ).toEqual({ artboard: "intro/Hero" });
+  });
+
+  it("has no Rive part on a page, or without an artboard", () => {
+    const rive = { artboard: "Hero" };
+    expect(cleanKitMotion([{ rive, url: FOLDER }])[0]).not.toHaveProperty(
+      "rive"
+    );
+    expect(
+      cleanKitMotion([{ rive: {}, url: "https://example.com/a.riv" }])[0]
+    ).not.toHaveProperty("rive");
+    expect(isRiveUrl("https://example.com/a.riv?v=2")).toBe(true);
+    expect(isRiveUrl("https://example.com/#/a.riv")).toBe(false);
   });
 
   it("is part of a kit, and a sub-brand without any uses its parent's", () => {
