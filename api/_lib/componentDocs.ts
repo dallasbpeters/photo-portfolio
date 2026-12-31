@@ -125,7 +125,9 @@ export const componentDocs = async (
         logos: kit.resolvedDoc.logos
           .filter((logo) => SVG_FILE.test(logo.url))
           .map(({ label, url }) => ({ label, url })),
-        motion: kit.resolvedDoc.motion,
+        // Pages only: the docs play each one in a frame, and a frame can't
+        // play a Rive file.
+        motion: kit.resolvedDoc.motion.filter((m) => !m.rive),
         name: kit.name,
         palette: kit.resolvedDoc.palette.map((entry, i) => ({
           name: entry.name,

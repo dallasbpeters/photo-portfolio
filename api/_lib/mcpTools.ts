@@ -16,6 +16,7 @@ import { type McpTool, ToolError } from "./mcp.js";
 import { BOARD_TOOLS } from "./mcpBoardTools.js";
 import { BRAND_TOOLS } from "./mcpBrandTools.js";
 import { CANVAS_TOOLS } from "./mcpCanvasTools.js";
+import { KIT_ASSET_TOOLS } from "./mcpKitAssetTools.js";
 import { KIT_NODE_MCP_TOOLS } from "./mcpKitNodeTools.js";
 import { LIBRARY_TOOLS } from "./mcpLibraryTools.js";
 import { PAGE_TOOLS } from "./mcpPageTools.js";
@@ -366,6 +367,7 @@ export const SITE_TOOLS: McpTool<ToolCtx>[] = [
   recentActivity,
   searchPhotos,
   ...BRAND_TOOLS,
+  ...KIT_ASSET_TOOLS,
   ...CANVAS_TOOLS,
   ...KIT_NODE_MCP_TOOLS,
   ...LIBRARY_TOOLS,

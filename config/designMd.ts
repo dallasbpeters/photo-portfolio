@@ -504,6 +504,20 @@ const drawingsSection = (doc: BrandKitDoc): string[] => {
   ];
 };
 
+const screensSection = (doc: BrandKitDoc): string[] => {
+  const screens = doc.screens ?? [];
+  if (screens.length === 0) {
+    return [];
+  }
+  return [
+    "## Product screens",
+    "",
+    "Pictures of the product, each in a light and a dark version. The guide shows and downloads them.",
+    "",
+    ...screens.map((s) => `- **${s.name}**${s.note ? `: ${s.note}` : ""}`),
+  ];
+};
+
 /** The kit as DESIGN.md text. */
 export const designMd = (kit: DesignMdKit): string => {
   const { colorNames, lines } = frontMatter(kit);
@@ -519,6 +533,7 @@ export const designMd = (kit: DesignMdKit): string => {
     logos(kit.doc),
     iconsSection(kit.doc),
     drawingsSection(kit.doc),
+    screensSection(kit.doc),
     imagery(kit.doc),
     dosAndDonts(kit.doc),
     references(kit.doc),

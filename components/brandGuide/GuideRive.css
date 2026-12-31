@@ -1,0 +1,54 @@
+/* A Rive animation on the guide: the artboard at its own shape, then what
+   can be done with it. */
+.guide-rive {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+.guide-rive__stage {
+  position: relative;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  background: var(--guide-surface);
+  border: 1px solid var(--guide-rule);
+}
+
+.guide-rive__stage--phone {
+  aspect-ratio: 15 / 16;
+}
+
+.guide-rive__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.guide-rive__problem {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--spacing) * 4);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--guide-muted);
+  text-align: center;
+  background: var(--guide-surface);
+}
+
+.guide-rive__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.guide-rive__actions a {
+  text-decoration: none;
+}
+
+@media print {
+  .guide-rive__actions {
+    display: none;
+  }
+}
