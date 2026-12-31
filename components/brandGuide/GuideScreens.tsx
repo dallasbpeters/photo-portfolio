@@ -49,7 +49,7 @@ const save = (screen: KitScreen, theme: Theme) => {
   );
 };
 
-export function ScreensSection({ screens }: { screens: KitScreen[] }) {
+export function ScreensSection({ screens = [] }: { screens?: KitScreen[] }) {
   const [theme, setTheme] = useState<Theme>("light");
   if (screens.length === 0) {
     return null;

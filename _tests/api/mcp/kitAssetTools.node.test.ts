@@ -26,8 +26,9 @@ vi.mock("../../../api/_lib/brandKitStore.js", () => ({
   },
 }));
 
-const { KIT_ASSET_TOOLS } =
-  await import("../../../api/_lib/mcpKitAssetTools.js");
+const { KIT_ASSET_TOOLS } = await import(
+  "../../../api/_lib/mcpKitAssetTools.js"
+);
 const { SITE_TOOLS } = await import("../../../api/_lib/mcpTools.js");
 
 const run = (name: string, args: Record<string, unknown>) => {

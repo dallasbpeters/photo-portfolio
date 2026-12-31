@@ -13,8 +13,8 @@
 
 .guide-motion__item {
   display: grid;
-  align-content: start;
   gap: calc(var(--spacing) * 2);
+  align-content: start;
   min-width: 0;
   margin: 0;
 }

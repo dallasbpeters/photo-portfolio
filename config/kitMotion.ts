@@ -61,6 +61,9 @@ export const isMotionUrl = (value: string): boolean => {
 export const isRiveUrl = (value: string): boolean =>
   isMotionUrl(value) && RIVE_FILE.test(new URL(value).pathname);
 
+const hex = (value: unknown) =>
+  typeof value === "string" && HEX.test(value) ? value.toLowerCase() : null;
+
 /** The Rive part of an entry, or null when there is no artboard to play. */
 const cleanRive = (value: unknown): KitRive | null => {
   const e = (value ?? {}) as Record<string, unknown>;
@@ -71,8 +74,6 @@ const cleanRive = (value: unknown): KitRive | null => {
   const phone = text(e.phone, MAX_BOARD_NAME);
   const stateMachine = text(e.stateMachine, MAX_BOARD_NAME);
   const file = text(e.file, 2000);
-  const hex = (color: unknown) =>
-    typeof color === "string" && HEX.test(color) ? color.toLowerCase() : null;
   const background = hex(e.background);
   const color = hex(e.color);
   return {

@@ -59,6 +59,7 @@ import posthog from "../../lib/posthog";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { useGuideKit } from "./useGuideKit";
 import "../../components/brandGuide/BrandGuide.css";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { logoFor } from "../../config/logoSet";
 
 /**
@@ -164,6 +165,8 @@ function GuideProblem({
   );
 }
 
+const kitHasScreens = (doc: BrandKitDoc) => (doc.screens ?? []).length > 0;
+
 /** Who the guide is drawn for. */
 const guideForOf = (authed: boolean, client: boolean): GuideFor => {
   if (authed) {
@@ -268,7 +271,7 @@ export function BrandGuidePage() {
   const parts = guideParts(
     Boolean(doc.icons),
     (doc.drawings ?? []).length > 0,
-    (doc.screens ?? []).length > 0,
+    kitHasScreens(doc),
     doc.shaders.length > 0,
     hasPages,
     doc.motion.length > 0,
@@ -355,7 +358,7 @@ export function BrandGuidePage() {
             owner={authed}
           />
           <ImageryHub doc={doc} />
-          <ScreensSection screens={doc.screens ?? []} />
+          <ScreensSection screens={doc.screens} />
           {doc.shaders.length > 0 ? (
             <section className="guide-sec" id="shaders">
               <GuideSectionHead title="Effects" />
