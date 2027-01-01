@@ -65,15 +65,54 @@ const nanoCall = ({ pictures, prompt, size }: Drawing): CoverCall => ({
   endpoint: `google/nano-banana-3${pictures.length > 0 ? "/edit" : ""}`,
 });
 
+/** fal refuses a longer list of colors, though its pages don't say so. */
+const RECRAFT_COLORS = 10;
+
+/** How far apart two colors are, as points in RGB. */
+const apart = (a: string, b: string): number => {
+  const [x, y] = [rgb(a), rgb(b)];
+  return Math.hypot(x.r - y.r, x.g - y.g, x.b - y.b);
+};
+
+/**
+ * The colors to send when a brand has more than the model takes: the ones a
+ * cover is built from, then always the one least like those already in, so
+ * what is left out is the third near-white and not the brand's only purple.
+ * The prompt still names every one.
+ */
+export const spreadOfColors = (
+  first: readonly string[],
+  palette: readonly string[],
+  limit: number
+): string[] => {
+  const picked = [...new Set(first.map((hex) => hex.toLowerCase()))];
+  const rest = new Set(palette.map((hex) => hex.toLowerCase()));
+  const nearest = (hex: string) =>
+    Math.min(...picked.map((other) => apart(hex, other)));
+  while (picked.length < limit) {
+    const [next] = [...rest]
+      .filter((hex) => !picked.includes(hex))
+      .sort((a, b) => nearest(b) - nearest(a));
+    if (!next) {
+      break;
+    }
+    picked.push(next);
+  }
+  return picked.slice(0, limit);
+};
+
 /** Recraft takes the brand's colors as values, and the ground on its own. */
 const recraftCall = (drawing: Drawing): CoverCall => {
   const { colors, model, palette, pictures, prompt, size } = drawing;
-  const wanted = [colors.main, colors.second, colors.accent, ...palette].map(
-    (hex) => hex.toLowerCase()
+  const ground = colors.ground.toLowerCase();
+  const wanted = spreadOfColors(
+    [colors.main, colors.second, colors.accent],
+    palette.filter((hex) => hex.toLowerCase() !== ground),
+    RECRAFT_COLORS
   );
   const body = {
     background_color: rgb(colors.ground),
-    colors: [...new Set(wanted)].map(rgb),
+    colors: wanted.map(rgb),
     image_size: shapeOf(size).recraft,
     prompt,
   };

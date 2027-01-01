@@ -1,11 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { coverCall, fitSvg } from "../../../api/_lib/coverDraw";
-import { coverModel } from "../../../config/coverModels";
+import { coverCall, fitSvg, spreadOfColors } from "../../../api/_lib/coverDraw";
+import { COVER_MODELS, coverModel } from "../../../config/coverModels";
 import { coverSize } from "../../../config/coverScene";
 
 const PICTURE = "https://store.example.com/a.png";
 
-const callOf = (model: string, pictures: string[] = [], size = "cover") =>
+/** A real brand's colors, all 18 that pictures may use: more than Recraft takes. */
+const WHOLE_BRAND = [
+  "#0b41e0",
+  "#0d23bd",
+  "#006733",
+  "#00ab8c",
+  "#8489ff",
+  "#e3c51f",
+  "#d3f39c",
+  "#080807",
+  "#2c312b",
+  "#636861",
+  "#cccccc",
+  "#f1eee7",
+  "#f7f7f2",
+  "#ffffff",
+  "#0a0e12",
+  "#1a170f",
+  "#efefe6",
+  "#3b3b38",
+];
+
+const callOf = (
+  model: string,
+  pictures: string[] = [],
+  size = "cover",
+  palette = ["#0b41e0", "#f7f7f2"]
+) =>
   coverCall({
     colors: {
       accent: "#e3c51f",
@@ -14,7 +41,7 @@ const callOf = (model: string, pictures: string[] = [], size = "cover") =>
       second: "#00ab8c",
     },
     model: coverModel(model),
-    palette: ["#0b41e0", "#f7f7f2"],
+    palette,
     pictures,
     prompt: "A door.",
     size: coverSize(size),
@@ -45,6 +72,37 @@ describe("coverCall", () => {
     expect(body.image_urls).toEqual([PICTURE]);
     expect(body.colors).toHaveLength(4);
     expect(callOf("recraft-pro").endpoint).toContain("/pro/");
+  });
+
+  it("keeps every model's lists within what fal takes, for a whole brand", () => {
+    for (const { id } of COVER_MODELS) {
+      for (const pictures of [[], [PICTURE, PICTURE, PICTURE, PICTURE]]) {
+        const { body } = callOf(id, pictures, "cover", WHOLE_BRAND);
+        for (const list of Object.values(body).filter(Array.isArray)) {
+          expect(list.length, id).toBeLessThanOrEqual(10);
+        }
+      }
+    }
+  });
+});
+
+describe("spreadOfColors", () => {
+  it("keeps the cover's own, then the ones least like each other", () => {
+    const first = ["#0b41e0", "#00ab8c", "#e3c51f"];
+    const sent = spreadOfColors(first, WHOLE_BRAND, 10);
+    expect(sent.slice(0, 3)).toEqual(first);
+    expect(sent).toHaveLength(10);
+    expect(sent).toContain("#8489ff");
+    expect(sent).toContain("#d3f39c");
+    const whites = ["#f1eee7", "#f7f7f2", "#ffffff", "#efefe6"];
+    expect(sent.filter((hex) => whites.includes(hex))).toHaveLength(1);
+  });
+
+  it("sends them all when they fit", () => {
+    expect(spreadOfColors(["#0B41E0"], ["#0b41e0", "#ffffff"], 10)).toEqual([
+      "#0b41e0",
+      "#ffffff",
+    ]);
   });
 });
 
