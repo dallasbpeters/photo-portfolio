@@ -45,6 +45,15 @@ export interface AirtableContent {
   records: AirtableRecord[];
 }
 
+/** What a row is called: its primary field. */
+export const rowTitle = (
+  { primaryFieldId }: AirtableContent,
+  { values }: AirtableRecord
+): string => {
+  const primary = values[primaryFieldId];
+  return primary?.kind === "text" ? primary.text : "Untitled row";
+};
+
 /** A layer filled from a cell (config.airtable). */
 export interface AirtableLink {
   fieldId: string;

@@ -1,17 +1,17 @@
 import { GripVertical, Link2Off, RefreshCw, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import useSWR from "swr";
 import { Button } from "../../components/ui/button";
-import { OptionSelect } from "../../components/ui/option-select";
 import {
   type AirtableContent,
   type AirtableLink,
   type AirtableValue,
   airtableLinkOf,
+  rowTitle,
 } from "../../config/airtable";
 import { airtableApi } from "../../services/airtableApi";
 import type { BoardItem } from "../../types";
+import { AirtableTablePick } from "../AirtableTablePick";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { usePanelSize } from "../hooks/usePanelSize";
 import type { AirtableState } from "./useAirtable";
@@ -33,96 +33,6 @@ export type AirtablePlace =
 
 const errorOf = (err: unknown, fallback: string): string =>
   err instanceof Error ? err.message : fallback;
-
-const titleOf = (
-  content: AirtableContent,
-  values: Record<string, AirtableValue>
-): string => {
-  const primary = values[content.primaryFieldId];
-  return primary?.kind === "text" ? primary.text : "Untitled row";
-};
-
-function LinkTable({
-  kitId,
-  onLinked,
-}: {
-  kitId: string;
-  onLinked: () => void;
-}) {
-  const bases = useSWR(["airtable-bases", kitId], () =>
-    airtableApi.bases(kitId)
-  );
-  const [baseId, setBaseId] = useState("");
-  const tables = useSWR(
-    baseId ? ["airtable-tables", kitId, baseId] : null,
-    () => airtableApi.tables(kitId, baseId)
-  );
-  const [tableId, setTableId] = useState("");
-  const [saving, setSaving] = useState(false);
-  if (bases.error) {
-    return (
-      <p className="airtable-panel__hint">
-        {errorOf(bases.error, "Could not load the bases")}
-      </p>
-    );
-  }
-  const save = async () => {
-    setSaving(true);
-    try {
-      await airtableApi.saveLink(kitId, baseId, tableId);
-      onLinked();
-    } catch (err) {
-      toast.error(errorOf(err, "Could not link the table"));
-    } finally {
-      setSaving(false);
-    }
-  };
-  return (
-    <div className="airtable-panel__link">
-      <p className="airtable-panel__hint">
-        Pick the table that holds this brand's content.
-      </p>
-      <OptionSelect
-        aria-label="Airtable base"
-        onValueChange={(next) => {
-          setBaseId(next);
-          setTableId("");
-        }}
-        options={(bases.data ?? []).map((b) => ({
-          label: b.name,
-          value: b.id,
-        }))}
-        placeholder={bases.data ? "Base" : "Loading bases…"}
-        size="sm"
-        tone="board"
-        value={baseId}
-      />
-      {baseId ? (
-        <OptionSelect
-          aria-label="Airtable table"
-          onValueChange={setTableId}
-          options={(tables.data ?? []).map((t) => ({
-            label: t.name,
-            value: t.id,
-          }))}
-          placeholder={tables.data ? "Table" : "Loading tables…"}
-          size="sm"
-          tone="board"
-          value={tableId}
-        />
-      ) : null}
-      <div className="airtable-panel__actions">
-        <Button
-          disabled={!(baseId && tableId) || saving}
-          onClick={() => void save()}
-          size="sm"
-        >
-          {saving ? "Linking…" : "Link table"}
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 function FieldCard({
   busy,
@@ -186,9 +96,7 @@ function TableRows({
   const record = records.find((r) => r.id === recordId) ?? records[0];
   const wanted = query.trim().toLowerCase();
   const shown = wanted
-    ? records.filter((r) =>
-        titleOf(content, r.values).toLowerCase().includes(wanted)
-      )
+    ? records.filter((r) => rowTitle(content, r).toLowerCase().includes(wanted))
     : records;
   const selectedLink = selected ? airtableLinkOf(selected.config) : null;
 
@@ -255,7 +163,7 @@ function TableRows({
                 onClick={() => setRecordId(r.id)}
                 type="button"
               >
-                {titleOf(content, r.values)}
+                {rowTitle(content, r)}
               </button>
             </li>
           ))}
@@ -353,13 +261,18 @@ function AirtableDock({
     }
     if (!linked || changing) {
       return studio ? (
-        <LinkTable
-          kitId={kitId}
-          onLinked={() => {
-            setChanging(false);
-            void link.mutate();
-          }}
-        />
+        <div className="airtable-panel__link">
+          <AirtableTablePick
+            hint="Pick the table that holds this brand's content."
+            kitId={kitId}
+            onPick={async ({ baseId, tableId }) => {
+              await airtableApi.saveLink(kitId, baseId, tableId);
+              setChanging(false);
+              void link.mutate();
+            }}
+            verb="Link table"
+          />
+        </div>
       ) : (
         hint("This brand has no Airtable table yet.")
       );

@@ -46,10 +46,12 @@ vi.mock("../../../../hooks/useBrandKits", () => ({
   }),
 }));
 
-const { ActiveBrandProvider } =
-  await import("../../../../boards/brand/ActiveBrand");
-const { CoverMaker } =
-  await import("../../../../boards/studio/covers/CoverMaker");
+const { ActiveBrandProvider } = await import(
+  "../../../../boards/brand/ActiveBrand"
+);
+const { CoverMaker } = await import(
+  "../../../../boards/studio/covers/CoverMaker"
+);
 
 // Real presses, which move the focus as a person's do, land out of act.
 (
