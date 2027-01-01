@@ -52,12 +52,12 @@ export interface Inks {
   ground: string;
   /** What is drawn on a page: a color that shows on `sheet`. */
   mark: string;
-  /** A page's side: the color of its writing, or a deeper one on that ground. */
-  side: string;
   /** Each color on the ground, and how often it is used. */
   shares: [string, number][];
   /** What a page is made of: the paper, or the main color on paper. */
   sheet: string;
+  /** A page's side: the color of its writing, or a deeper one on that ground. */
+  side: string;
   /** The colors shapes take, the most used first. None is the ground. */
   solid: string[];
 }

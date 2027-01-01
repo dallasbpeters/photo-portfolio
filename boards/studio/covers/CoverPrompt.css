@@ -320,8 +320,8 @@
 
 .cover-looks__one {
   display: grid;
-  align-content: start;
   gap: calc(var(--spacing) * 1.5);
+  align-content: start;
   font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
   text-align: start;
