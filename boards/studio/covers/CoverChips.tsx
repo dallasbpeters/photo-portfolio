@@ -159,6 +159,7 @@ function PatternSize({ studio }: ChipProps) {
       <StudioSizeField
         custom={typed && index < 0 ? patternSize : null}
         index={typed ? index + 1 : 0}
+        label="Any other"
         onCustom={(next) => {
           if (next) {
             set(next);

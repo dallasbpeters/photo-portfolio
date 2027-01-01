@@ -67,6 +67,7 @@ function SideInput({
 export function StudioSizeField({
   custom,
   index,
+  label = "Size",
   onCustom,
   onIndex,
   sizes,
@@ -74,6 +75,8 @@ export function StudioSizeField({
   /** The typed size, when Custom is picked. */
   custom: { h: number; w: number } | null;
   index: number;
+  /** Its name, where it isn't the only size there is to pick. */
+  label?: string;
   onCustom: (next: { h: number; w: number } | null) => void;
   onIndex: (next: number) => void;
   sizes: readonly StudioSize[];
@@ -83,7 +86,7 @@ export function StudioSizeField({
   return (
     <>
       <div className="studio__field studio__field--select">
-        <span>Size</span>
+        <span>{label}</span>
         <Select
           items={[
             ...sizes.map((s, i) => ({ label: s.label, value: String(i) })),
@@ -99,7 +102,7 @@ export function StudioSizeField({
           }}
           value={picked}
         >
-          <SelectTrigger aria-label="Size" size="sm" tone="board">
+          <SelectTrigger aria-label={label} size="sm" tone="board">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
