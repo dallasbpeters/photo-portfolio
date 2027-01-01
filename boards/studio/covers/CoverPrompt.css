@@ -605,6 +605,12 @@
   white-space: nowrap;
 }
 
+.cover-rows__back {
+  display: inline-flex;
+  gap: var(--spacing);
+  align-items: center;
+}
+
 .cover-rows__refresh {
   display: grid;
   flex-shrink: 0;

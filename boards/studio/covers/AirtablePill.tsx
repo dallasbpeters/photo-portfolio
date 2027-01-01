@@ -74,7 +74,11 @@ function Cells({
   };
   return (
     <section className="cover-pop__part">
-      <button className="cover-maker__quiet" onClick={onBack} type="button">
+      <button
+        className="cover-maker__quiet cover-rows__back"
+        onClick={onBack}
+        type="button"
+      >
         <ArrowLeft aria-hidden size={13} /> All rows
       </button>
       <h3>{rowTitle(content, record)}</h3>
