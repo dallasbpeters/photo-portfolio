@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import { CoverMaker } from "../../../../boards/studio/covers/CoverMaker";
 import {
   addCover,
@@ -10,6 +11,7 @@ import { type CoverAsk, coversApi } from "../../../../services/coverService";
 
 const PIXEL =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const CUBE = "https://store.example.com/cube.png";
 const roots: Root[] = [];
 
 const settle = () =>
@@ -56,7 +58,11 @@ const write = (host: HTMLElement, words: string) => {
   });
 };
 
-beforeEach(() => localStorage.clear());
+// The test browser opens at a phone's width, which has a layout of its own.
+beforeEach(async () => {
+  localStorage.clear();
+  await page.viewport(1280, 800);
+});
 
 afterEach(() => {
   for (const root of roots.splice(0)) {
@@ -78,7 +84,7 @@ it("makes the number asked for, each one different, and shows them", async () =>
   );
   const { host } = await render();
   expect(buttonIn(host, "Make 2 covers")?.disabled).toBe(true);
-  expect(host.textContent).toContain("About 12 to 18¢");
+  expect(host.textContent).toContain("2 covers, about 12 to 18¢");
   write(host, "checking a source");
   act(() => buttonIn(host, "Make 2 covers")?.click());
   await settle();
@@ -109,6 +115,24 @@ it("keeps a cover where the page says, once", async () => {
   expect(buttonIn(host, "Saved")?.disabled).toBe(true);
 });
 
+it("has a cover's buttons where it opens, on a phone", async () => {
+  await page.viewport(390, 844);
+  addCover({
+    asked: "trust",
+    height: 1440,
+    prompt: "p",
+    scene: "A ladder",
+    url: PIXEL,
+    width: 2560,
+  });
+  const { host, onKeep } = await render();
+  expect(buttonIn(host, "Save")).toBeUndefined();
+  await press(host, "Open: A ladder");
+  await press(document, "Save");
+  expect(onKeep).toHaveBeenCalledTimes(1);
+  expect(host.querySelector(".cover-card__marks")?.textContent).toBe("Saved");
+});
+
 it("puts a cover's scene in the box to be edited", async () => {
   addCover({
     asked: "trust",
@@ -122,7 +146,7 @@ it("puts a cover's scene in the box to be edited", async () => {
   await press(host, "Open: A ladder against a wall");
   await press(document, "Edit the scene");
   expect(host.querySelector("textarea")?.value).toBe("A ladder against a wall");
-  expect(buttonIn(host, "Start from: Scene")).toBeDefined();
+  expect(buttonIn(host, "Start from: An exact scene")).toBeDefined();
 });
 
 it("changes a vector cover by drawing its scene again with the change", async () => {
@@ -149,7 +173,7 @@ it("changes a vector cover by drawing its scene again with the change", async ()
   expect(asked?.changeUrl).toBeUndefined();
   expect(asked?.idea).toContain("A ladder against a wall");
   expect(asked?.idea).toContain("a shorter ladder");
-  // The bar is back to new covers, with the idea that was in it.
+  // The prompt is back to new covers, with the idea that was in it.
   expect(host.querySelector("textarea")?.value).toBe("an idea for later");
 });
 
@@ -168,7 +192,7 @@ it("offers the PNG of a vector cover too", async () => {
   expect(buttonIn(document, "Download PNG")).toBeDefined();
 });
 
-it("remembers what the bar was set to, references included", async () => {
+it("remembers what the prompt was set to, references included", async () => {
   addCover({
     asked: "trust",
     height: 1440,
@@ -179,21 +203,19 @@ it("remembers what the bar was set to, references included", async () => {
   });
   const first = await render();
   await press(first.host, "Match its style");
-  await press(first.host, "How many: ×2");
-  const four = [...document.querySelectorAll("button")].find((b) =>
-    b.textContent?.startsWith("4 different ones")
-  );
-  act(() => four?.click());
-  await settle();
+  await press(first.host, "Output: GPT Image 2.6, 16:9, 2 at a time");
+  await press(document, "4");
   const again = await render();
-  expect(buttonIn(again.host, "How many: ×4")).toBeDefined();
-  expect(buttonIn(again.host, "Take this reference off")).toBeDefined();
+  expect(
+    buttonIn(again.host, "Output: GPT Image 2.6, 16:9, 4 at a time")
+  ).toBeDefined();
+  expect(buttonIn(again.host, "Look: No brand, 1 reference")).toBeDefined();
 });
 
-it("makes patterns from the same bar, and no file until one is saved", async () => {
+it("makes patterns from the same prompt, and no file until one is saved", async () => {
   const make = vi.spyOn(coversApi, "make");
   const { host, onKeep } = await render(vi.fn(), true);
-  await press(host, "Start from: Idea");
+  await press(host, "Start from: An idea");
   const pattern = [...document.querySelectorAll("button")].find((b) =>
     b.textContent?.startsWith("A pattern")
   );
@@ -207,4 +229,36 @@ it("makes patterns from the same bar, and no file until one is saved", async () 
   expect(one?.pattern?.values.seed).not.toBe(two?.pattern?.values.seed);
   await press(host, "Save");
   expect(onKeep.mock.calls[0]?.[0]).toMatchObject({ url: one?.url });
+});
+
+it("names a picture in the words, and sends it along", async () => {
+  const make = vi.spyOn(coversApi, "make").mockResolvedValue({
+    height: 1440,
+    prompt: "p",
+    scene: "A robot at a desk",
+    url: PIXEL,
+    width: 2560,
+  });
+  localStorage.setItem("studio:made-images", JSON.stringify([CUBE]));
+  const { host } = await render();
+  write(host, "a robot solving @");
+  await settle();
+  const offered = host.querySelectorAll<HTMLButtonElement>("[role=option]");
+  expect(offered).toHaveLength(1);
+  act(() => offered[0]?.click());
+  await settle();
+  expect(host.querySelector("textarea")?.value).toBe(
+    "a robot solving \u2003@Made here 1 "
+  );
+  await press(host, "Make 2 covers");
+  expect(make.mock.calls[0]?.[0]).toMatchObject({
+    idea: "a robot solving Made here 1 (attached picture 1)",
+    references: [{ url: CUBE, use: "subject" }],
+  });
+  // What is shown for the cover is what was typed, not what the model reads.
+  expect(madeCovers()[0]?.asked).toBe("a robot solving Made here 1");
+  // Rubbed out of the words, it is no longer a reference.
+  write(host, "a robot");
+  await settle();
+  expect(buttonIn(host, "Look: No brand")).toBeDefined();
 });

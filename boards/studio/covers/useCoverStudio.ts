@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
-  type CoverReference,
   coverCost,
   coverModel,
   MAX_COVER_REFERENCES,
@@ -26,6 +25,12 @@ import {
   styleIn,
 } from "./coverSettings";
 import { addCover, type MadeCover, useMadeCovers } from "./madeCovers";
+import {
+  isNamedIn,
+  type NamedReference,
+  withoutName,
+  wordsToSend,
+} from "./mentions";
 import { newPattern } from "./patternCovers";
 import { useCoverMaker } from "./useCoverMaker";
 
@@ -49,10 +54,10 @@ export const patternSizeIn = (
 
 /**
  * Everything the maker knows and does: what the bar is set to, what was
- * made, and what each button starts. The bar (CoverBar.tsx) and the covers
+ * made, and what each button starts. The prompt (CoverPrompt.tsx) and the covers
  * (CoverWall.tsx) only show it.
  */
-export const useCoverStudio = (patterns: boolean) => {
+export const useCoverStudio = (patterns: boolean, phone = false) => {
   const kit = useActiveBrand()?.kit ?? null;
   const palette = kit?.resolvedDoc.palette ?? [];
   const patternPalette =
@@ -67,7 +72,7 @@ export const useCoverStudio = (patterns: boolean) => {
   }));
   const [bar, setBar] = useState<BarMemory>(readBar);
   const [text, setText] = useState("");
-  // The cover the bar is changing, with its own words: the idea waits.
+  // The cover the prompt is changing, with its own words: the idea waits.
   const [changing, setChanging] = useState<MadeCover | null>(null);
   const [change, setChange] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
@@ -93,10 +98,30 @@ export const useCoverStudio = (patterns: boolean) => {
     setPattern(next);
     rememberValues(coverPatternTool.id, next);
   };
-  const setReferences = (next: CoverReference[]) =>
+  /** One taken off also leaves the words it was named in. */
+  const setReferences = (next: NamedReference[]) => {
+    const gone = references.filter((r) => !next.some((n) => n.url === r.url));
+    if (gone.length > 0) {
+      setText((now) =>
+        gone.filter((r) => isNamedIn(now, r)).reduce(withoutName, now)
+      );
+    }
     keepBar({ references: next });
-  /** Into the box, once it is there to be typed in. */
-  const focusBox = () => setTimeout(() => box.current?.focus(), 0);
+  };
+  /** Into the box, once it is there to be typed in, and into view. */
+  const focusBox = () =>
+    setTimeout(() => {
+      box.current?.focus({ preventScroll: true });
+      box.current?.scrollIntoView?.({ block: "center" });
+    }, 0);
+
+  /**
+   * What goes with the words, what is to be put in first: those are also
+   * shown to Claude, which then counts them the same way the model does.
+   */
+  const sending = referencesFor(model, references).sort(
+    (a, b) => Number(b.use === "subject") - Number(a.use === "subject")
+  );
 
   const ask = (what: Pick<CoverAsk, "exact" | "idea">): CoverAsk => {
     const brandColors = brandColorsIn(values, palette);
@@ -106,7 +131,7 @@ export const useCoverStudio = (patterns: boolean) => {
       colors: colorsIn(values, brandColors),
       kitId: kit?.id ?? null,
       model: model.id,
-      references: referencesFor(model, references),
+      references: sending.map(({ url, use }) => ({ url, use })),
       size: size.id,
       style: styleIn(values),
     };
@@ -144,7 +169,9 @@ export const useCoverStudio = (patterns: boolean) => {
     }
   };
 
-  const words = (changing ? change : text).trim();
+  const words = changing
+    ? change.trim()
+    : wordsToSend(text, references, sending);
   const onPatterns = kind === "pattern" && !changing;
   const ready = onPatterns || (waiting === 0 && Boolean(words));
 
@@ -163,12 +190,13 @@ export const useCoverStudio = (patterns: boolean) => {
       return;
     }
     const exact = kind === "scene";
+    const asked = wordsToSend(text, references, []);
     void make(
       {
         ...ask({ exact, idea: words }),
-        avoid: exact ? [] : scenesFor(covers, words),
+        avoid: exact ? [] : scenesFor(covers, asked),
       },
-      { count }
+      { asked, count }
     );
   };
 
@@ -186,7 +214,7 @@ export const useCoverStudio = (patterns: boolean) => {
     void make(ask({ exact: true, idea: cover.scene }), { from: cover });
   };
 
-  /** Puts what a cover was made from in the bar, to be edited. */
+  /** Puts what a cover was made from in the prompt, to be edited. */
   const edit = (cover: MadeCover) => {
     setChanging(null);
     if (cover.pattern) {
@@ -239,11 +267,14 @@ export const useCoverStudio = (patterns: boolean) => {
     references,
     setKind: (next: BarMemory["kind"]) => {
       keepBar({ kind: next });
-      focusBox();
+      // Not on a phone, where that brings the keyboard up over the page.
+      if (!phone) {
+        focusBox();
+      }
     },
     setReferences,
     size,
-    /** Points the bar at one cover, or back at new ones. */
+    /** Points the prompt at one cover, or back at new ones. */
     startChange: (cover: MadeCover | null) => {
       setChanging(cover);
       setChange("");

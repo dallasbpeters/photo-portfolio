@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { coverModel } from "../../../config/coverModels";
 import { KeepButton, type Keeping } from "./CoverCard";
 import { CoverWindow } from "./CoverWindow";
@@ -42,11 +43,13 @@ export function CoverDetails({
   cover,
   keeping,
   onClose,
+  saveTo,
   studio,
 }: {
   cover: MadeCover | null;
   keeping: Keeping;
   onClose: () => void;
+  saveTo?: ReactNode;
   studio: CoverStudio;
 }) {
   if (!cover) {
@@ -74,6 +77,7 @@ export function CoverDetails({
           />
         </div>
         <div className="cover-details__side">
+          {saveTo}
           <div className="cover-details__actions">
             <KeepButton cover={cover} keeping={keeping} />
             <button
