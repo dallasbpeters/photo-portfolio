@@ -1,9 +1,7 @@
-import { useContext } from "react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { coverModel } from "../../../config/coverModels";
-import { CoverGround } from "./BarChip";
 import { KeepButton, type Keeping } from "./CoverCard";
 import { downloadCover } from "./coverFiles";
+import { CoverWindow } from "./CoverWindow";
 import { dropCover, isSvgCover, type MadeCover } from "./madeCovers";
 import { coverSrc } from "./patternCovers";
 import type { CoverStudio } from "./useCoverStudio";
@@ -51,7 +49,6 @@ export function CoverDetails({
   onClose: () => void;
   studio: CoverStudio;
 }) {
-  const ground = useContext(CoverGround);
   if (!cover) {
     return null;
   }
@@ -62,107 +59,106 @@ export function CoverDetails({
   };
   const busy = studio.waiting > 0;
   return (
-    <Dialog onOpenChange={(open) => (open ? undefined : onClose())} open>
-      <DialogContent size="full">
-        <DialogTitle>{cover.pattern ? "Pattern" : "Cover"}</DialogTitle>
-        <div className={`cover-window ${ground}`}>
-          <div className="cover-details">
-            <div className="cover-details__picture">
-              <img
-                alt={cover.scene || cover.asked}
-                height={cover.height}
-                src={coverSrc(cover)}
-                width={cover.width}
-              />
-            </div>
-            <div className="cover-details__side">
-              <div className="cover-details__actions">
-                <KeepButton cover={cover} keeping={keeping} />
+    <CoverWindow
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      open
+      title={cover.pattern ? "Pattern" : "Cover"}
+    >
+      <div className="cover-details">
+        <div className="cover-details__picture">
+          <img
+            alt={cover.scene || cover.asked}
+            height={cover.height}
+            src={coverSrc(cover)}
+            width={cover.width}
+          />
+        </div>
+        <div className="cover-details__side">
+          <div className="cover-details__actions">
+            <KeepButton cover={cover} keeping={keeping} />
+            <button
+              className="studio__button"
+              onClick={() => void downloadCover(cover)}
+              type="button"
+            >
+              Download {isSvgCover(cover) ? "SVG" : "PNG"}
+            </button>
+            {isSvgCover(cover) ? (
+              <button
+                className="studio__button"
+                onClick={() => void downloadCover(cover, true)}
+                type="button"
+              >
+                Download PNG
+              </button>
+            ) : null}
+          </div>
+          <Made cover={cover} />
+          <div className="cover-details__actions">
+            {cover.pattern ? null : (
+              <>
                 <button
                   className="studio__button"
-                  onClick={() => void downloadCover(cover)}
+                  onClick={then(() => studio.startChange(cover))}
                   type="button"
                 >
-                  Download {isSvgCover(cover) ? "SVG" : "PNG"}
+                  Change something
                 </button>
-                {isSvgCover(cover) ? (
-                  <button
-                    className="studio__button"
-                    onClick={() => void downloadCover(cover, true)}
-                    type="button"
-                  >
-                    Download PNG
-                  </button>
-                ) : null}
-              </div>
-              <Made cover={cover} />
-              <div className="cover-details__actions">
-                {cover.pattern ? null : (
-                  <>
-                    <button
-                      className="studio__button"
-                      onClick={then(() => studio.startChange(cover))}
-                      type="button"
-                    >
-                      Change something
-                    </button>
-                    <button
-                      aria-pressed={studio.isReference(cover)}
-                      className="studio__button"
-                      onClick={() => studio.toggleReference(cover)}
-                      type="button"
-                    >
-                      {studio.isReference(cover)
-                        ? "Matching its style"
-                        : "Match its style"}
-                    </button>
-                  </>
-                )}
-                {cover.pattern || cover.scene ? (
-                  <>
-                    <button
-                      className="studio__button"
-                      disabled={busy && !cover.pattern}
-                      onClick={then(() => studio.again(cover))}
-                      title="In the size and colors set now"
-                      type="button"
-                    >
-                      {cover.pattern ? "Rearrange" : "Draw this scene again"}
-                    </button>
-                    <button
-                      className="studio__button"
-                      onClick={then(() => studio.edit(cover))}
-                      type="button"
-                    >
-                      {cover.pattern ? "Use its settings" : "Edit the scene"}
-                    </button>
-                  </>
-                ) : null}
-              </div>
-              <div className="cover-details__actions">
-                {cover.pattern ? null : (
-                  <a
-                    className="studio__button"
-                    href={cover.url}
-                    rel="noopener"
-                    target="_blank"
-                  >
-                    Open the file
-                  </a>
-                )}
+                <button
+                  aria-pressed={studio.isReference(cover)}
+                  className="studio__button"
+                  onClick={() => studio.toggleReference(cover)}
+                  type="button"
+                >
+                  {studio.isReference(cover)
+                    ? "Matching its style"
+                    : "Match its style"}
+                </button>
+              </>
+            )}
+            {cover.pattern || cover.scene ? (
+              <>
                 <button
                   className="studio__button"
-                  onClick={then(() => dropCover(cover.url))}
-                  title="A saved copy stays where it was saved"
+                  disabled={busy && !cover.pattern}
+                  onClick={then(() => studio.again(cover))}
+                  title="In the size and colors set now"
                   type="button"
                 >
-                  Take it off this page
+                  {cover.pattern ? "Rearrange" : "Draw this scene again"}
                 </button>
-              </div>
-            </div>
+                <button
+                  className="studio__button"
+                  onClick={then(() => studio.edit(cover))}
+                  type="button"
+                >
+                  {cover.pattern ? "Use its settings" : "Edit the scene"}
+                </button>
+              </>
+            ) : null}
+          </div>
+          <div className="cover-details__actions">
+            {cover.pattern ? null : (
+              <a
+                className="studio__button"
+                href={cover.url}
+                rel="noopener"
+                target="_blank"
+              >
+                Open the file
+              </a>
+            )}
+            <button
+              className="studio__button"
+              onClick={then(() => dropCover(cover.url))}
+              title="A saved copy stays where it was saved"
+              type="button"
+            >
+              Take it off this page
+            </button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </CoverWindow>
   );
 }
