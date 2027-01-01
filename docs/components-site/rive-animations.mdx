@@ -18,7 +18,7 @@ The viaskai scenes that move, made in Rive. Each one is a single `.riv` file. Pl
 
 Scattered evidence lines up, passes through the brackets and becomes a manuscript. It plays once and stops on the finished page.
 
-<RiveScene file={"viaskai-intro"} label={"Tables, charts and papers line up and become one manuscript between two brackets."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-intro-5ebdf4a994.riv"} stateMachine={"State Machine 1"} />
+<RiveScene file="viaskai-intro" label="Tables, charts and papers line up and become one manuscript between two brackets." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-intro-5ebdf4a994.riv" stateMachine="State Machine 1" />
 
 [Download viaskai-intro.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-intro-5ebdf4a994.riv)
 
@@ -26,7 +26,7 @@ Scattered evidence lines up, passes through the brackets and becomes a manuscrip
 
 Three findings come out of the tables, one at a time. It shows the story first, then it’s the visitor’s turn: drag the small tile onto the page to approve a finding, or away from it to reject it.
 
-<RiveScene file={"viaskai-approve-the-findings"} label={"Findings come out of tables one at a time. Approved ones become lines on a page."} ratio={"1600 / 936"} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-approve-the-findings-67ca661ad2.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-approve-the-findings" label="Findings come out of tables one at a time. Approved ones become lines on a page." ratio="1600 / 936" src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-approve-the-findings-67ca661ad2.riv" stateMachine="Main" />
 
 [Download viaskai-approve-the-findings.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-approve-the-findings-67ca661ad2.riv)
 
@@ -34,7 +34,7 @@ Three findings come out of the tables, one at a time. It shows the story first, 
 
 A finished manuscript waits in a case until someone approves it. Press and hold the round seal, or use the buttons.
 
-<RiveScene approve file={"viaskai-nothing-goes-out-unapproved"} label={"A manuscript stays in a closed case. Once it is approved, it comes out as a Word file and a PDF."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-nothing-goes-out-unapproved-971c09d921.riv"} stateMachine={"Main"} />
+<RiveScene approve={true} file="viaskai-nothing-goes-out-unapproved" label="A manuscript stays in a closed case. Once it is approved, it comes out as a Word file and a PDF." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-nothing-goes-out-unapproved-971c09d921.riv" stateMachine="Main" />
 
 [Download viaskai-nothing-goes-out-unapproved.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-nothing-goes-out-unapproved-971c09d921.riv)
 
@@ -44,109 +44,109 @@ One file holds every story. Each story is its own artboard, named after the stor
 
 ### Evidence to manuscript
 
-<RiveScene artboard={"intro/Hero"} file={"viaskai-stories"} label={"Evidence to manuscript: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"State Machine 1"} />
+<RiveScene artboard="intro/Hero" file="viaskai-stories" label="Evidence to manuscript: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="State Machine 1" />
 
 ### Approve the findings
 
-<RiveScene artboard={"approve-the-findings/Hero"} file={"viaskai-stories"} label={"Approve the findings: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="approve-the-findings/Hero" file="viaskai-stories" label="Approve the findings: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 ### Full text
 
-<RiveScene artboard={"full-text/Hero"} file={"viaskai-stories"} label={"Full text: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="full-text/Hero" file="viaskai-stories" label="Full text: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 ### Literature search
 
-<RiveScene artboard={"literature-search/Hero"} file={"viaskai-stories"} label={"Literature search: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="literature-search/Hero" file="viaskai-stories" label="Literature search: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 ### Results and findings
 
-<RiveScene artboard={"results-and-findings/Hero"} file={"viaskai-stories"} label={"Results and findings: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="results-and-findings/Hero" file="viaskai-stories" label="Results and findings: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 ### Roles and approvals
 
-<RiveScene artboard={"roles-and-approvals/Hero"} file={"viaskai-stories"} label={"Roles and approvals: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="roles-and-approvals/Hero" file="viaskai-stories" label="Roles and approvals: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 ### Show them the table
 
-<RiveScene artboard={"show-them-the-table/Hero"} file={"viaskai-stories"} label={"Show them the table: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="show-them-the-table/Hero" file="viaskai-stories" label="Show them the table: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 ### Study files
 
-<RiveScene artboard={"study-files/Hero"} file={"viaskai-stories"} label={"Study files: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="study-files/Hero" file="viaskai-stories" label="Study files: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 ### Team collaboration
 
-<RiveScene artboard={"team-collaboration/Hero"} file={"viaskai-stories"} label={"Team collaboration: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="team-collaboration/Hero" file="viaskai-stories" label="Team collaboration: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 ### Three pages of comments
 
-<RiveScene artboard={"three-pages-of-comments/Hero"} file={"viaskai-stories"} label={"Three pages of comments: an animated viaskai story."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv"} stateMachine={"Main"} />
+<RiveScene artboard="three-pages-of-comments/Hero" file="viaskai-stories" label="Three pages of comments: an animated viaskai story." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv" stateMachine="Main" />
 
 [Download viaskai-stories.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-stories-6bfe6757e3.riv)
 
 ## AI Drafting
 
-<RiveScene file={"viaskai-ai-drafting"} label={"AI Drafting: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-ai-drafting-3a5b5b3594.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-ai-drafting" label="AI Drafting: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-ai-drafting-3a5b5b3594.riv" stateMachine="Main" />
 
 [Download viaskai-ai-drafting.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-ai-drafting-3a5b5b3594.riv)
 
 ## Full Text
 
-<RiveScene file={"viaskai-full-text"} label={"Full Text: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-full-text-d026d7d9ae.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-full-text" label="Full Text: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-full-text-d026d7d9ae.riv" stateMachine="Main" />
 
 [Download viaskai-full-text.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-full-text-d026d7d9ae.riv)
 
 ## Literature Search
 
-<RiveScene file={"viaskai-literature-search"} label={"Literature Search: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-literature-search-88761a13a9.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-literature-search" label="Literature Search: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-literature-search-88761a13a9.riv" stateMachine="Main" />
 
 [Download viaskai-literature-search.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-literature-search-88761a13a9.riv)
 
 ## Projects
 
-<RiveScene file={"viaskai-projects"} label={"Projects: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-projects-f146fe4b43.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-projects" label="Projects: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-projects-f146fe4b43.riv" stateMachine="Main" />
 
 [Download viaskai-projects.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-projects-f146fe4b43.riv)
 
 ## Proposals
 
-<RiveScene file={"viaskai-proposals"} label={"Proposals: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-proposals-9f0e201694.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-proposals" label="Proposals: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-proposals-9f0e201694.riv" stateMachine="Main" />
 
 [Download viaskai-proposals.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-proposals-9f0e201694.riv)
 
 ## Results & Findings
 
-<RiveScene file={"viaskai-results-and-findings"} label={"Results & Findings: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-results-and-findings-0bc2c48783.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-results-and-findings" label="Results & Findings: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-results-and-findings-0bc2c48783.riv" stateMachine="Main" />
 
 [Download viaskai-results-and-findings.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-results-and-findings-0bc2c48783.riv)
 
 ## Roles & Approvals
 
-<RiveScene file={"viaskai-roles-and-approvals"} label={"Roles & Approvals: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-roles-and-approvals-e6a53ba83e.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-roles-and-approvals" label="Roles & Approvals: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-roles-and-approvals-e6a53ba83e.riv" stateMachine="Main" />
 
 [Download viaskai-roles-and-approvals.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-roles-and-approvals-e6a53ba83e.riv)
 
 ## Show them the table
 
-<RiveScene file={"viaskai-show-them-the-table"} label={"Show them the table: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-show-them-the-table-61aedd8566.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-show-them-the-table" label="Show them the table: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-show-them-the-table-61aedd8566.riv" stateMachine="Main" />
 
 [Download viaskai-show-them-the-table.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-show-them-the-table-61aedd8566.riv)
 
 ## Study Files
 
-<RiveScene file={"viaskai-study-files"} label={"Study Files: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-study-files-086ca112c0.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-study-files" label="Study Files: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-study-files-086ca112c0.riv" stateMachine="Main" />
 
 [Download viaskai-study-files.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-study-files-086ca112c0.riv)
 
 ## Team Collaboration
 
-<RiveScene file={"viaskai-team-collaboration"} label={"Team Collaboration: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-team-collaboration-973107ad4b.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-team-collaboration" label="Team Collaboration: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-team-collaboration-973107ad4b.riv" stateMachine="Main" />
 
 [Download viaskai-team-collaboration.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-team-collaboration-973107ad4b.riv)
 
 ## Three pages of comments
 
-<RiveScene file={"viaskai-three-pages-of-comments"} label={"Three pages of comments: an animated viaskai scene."} src={"https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-three-pages-of-comments-396c7186ee.riv"} stateMachine={"Main"} />
+<RiveScene file="viaskai-three-pages-of-comments" label="Three pages of comments: an animated viaskai scene." src="https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-three-pages-of-comments-396c7186ee.riv" stateMachine="Main" />
 
 [Download viaskai-three-pages-of-comments.riv](https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/rive/viaskai/viaskai-three-pages-of-comments-396c7186ee.riv)
 
@@ -380,8 +380,8 @@ export const RiveScene = ({ approve = false, artboard = "Hero", file, label, rat
     "<button id='again' type='button' disabled>Play from the start</button>",
     "<button id='yes' type='button' disabled hidden>Approve</button>",
     "<button id='reset' type='button' disabled hidden>Start again</button></div>",
-    "<script>var C=" + config + ";</script>",
-    "<script src='https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.61.0/rive.js' integrity='sha384-zf1R2eu9vW/7HPtc0oXGe8sjrWN0/O76ybLt4emO+xNimvmTMGiwIc68FYIKYaoo' crossorigin='anonymous' onerror='fail()'></script>",
+    "<script>var C=" + config + ";<\/script>",
+    "<script src='https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.61.0/rive.js' integrity='sha384-zf1R2eu9vW/7HPtc0oXGe8sjrWN0/O76ybLt4emO+xNimvmTMGiwIc68FYIKYaoo' crossorigin='anonymous' onerror='fail()'><\/script>",
     "<script>",
     "var canvas=document.getElementById('c'),play=document.getElementById('play'),again=document.getElementById('again'),yes=document.getElementById('yes'),reset=document.getElementById('reset');",
     "var player=null,state='loading';canvas.setAttribute('aria-label',C.label);",
@@ -400,7 +400,7 @@ export const RiveScene = ({ approve = false, artboard = "Hero", file, label, rat
     "again.onclick=function(){start(true);};yes.onclick=function(){go(1);};reset.onclick=function(){go(2);};",
     "addEventListener('resize',function(){if(player){player.resizeDrawingSurfaceToCanvas();}});",
     "start(!matchMedia('(prefers-reduced-motion: reduce)').matches);",
-    "</script></body></html>",
+    "<\/script></body></html>",
   ].join("");
   return (
     <div className="not-prose" style={{ margin: "20px 0" }}>
