@@ -1,7 +1,7 @@
 import { coverModel } from "../../../config/coverModels";
 import { KeepButton, type Keeping } from "./CoverCard";
-import { downloadCover } from "./coverFiles";
 import { CoverWindow } from "./CoverWindow";
+import { downloadCover } from "./coverFiles";
 import { dropCover, isSvgCover, type MadeCover } from "./madeCovers";
 import { coverSrc } from "./patternCovers";
 import type { CoverStudio } from "./useCoverStudio";

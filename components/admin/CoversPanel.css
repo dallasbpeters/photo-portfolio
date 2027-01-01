@@ -13,9 +13,7 @@
 }
 
 .covers-page .cover-maker-frame {
-  scroll-margin-block-start: calc(
-    var(--admin-bar-height, 0px) + var(--spacing) * 4
-  );
+  scroll-margin-block-start: calc(var(--admin-bar-height, 0px) + 1rem);
 }
 
 .covers-page__save {
