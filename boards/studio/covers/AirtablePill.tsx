@@ -286,7 +286,7 @@ export function AirtablePill({ studio }: { studio: CoverStudio }) {
       trigger={
         <>
           <Table2 aria-hidden size={14} />
-          Airtable
+          <span className="prompt__start-word">Airtable</span>
         </>
       }
     >
