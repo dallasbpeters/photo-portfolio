@@ -150,6 +150,10 @@
   min-width: 0;
 }
 
+.prompt__changing > .prompt__start {
+  margin-inline: 0 calc(var(--spacing) * -2.5);
+}
+
 .prompt__changing > img {
   flex-shrink: 0;
   width: 4rem;
@@ -718,9 +722,9 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
   }
 
   .mention__grid {
+    grid-template-columns: none;
     grid-auto-columns: 5.5rem;
     grid-auto-flow: column;
-    grid-template-columns: none;
     overflow: auto hidden;
     scrollbar-width: none;
   }
