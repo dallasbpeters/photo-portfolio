@@ -7,11 +7,8 @@ import {
   addCover,
   madeCovers,
 } from "../../../../boards/studio/covers/madeCovers";
-<<<<<<< HEAD
 import { COVER_STYLE } from "../../../../config/coverScene";
-=======
 import { COVER_TYPES } from "../../../../boards/studio/generators/coverTypes";
->>>>>>> claude/covers-patterns
 import { type CoverAsk, coversApi } from "../../../../services/coverService";
 
 const PIXEL =
