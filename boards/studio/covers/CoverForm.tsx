@@ -143,7 +143,8 @@ export function CoverForm({
 
       <CoverModelField
         model={model}
-        onPick={(id) => onValues({ ...values, model: id })}
+        onPick={(next) => onValues({ ...values, model: next })}
+        size={size}
       />
 
       <div className="cover-maker__pair">

@@ -5,7 +5,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { COVER_MODELS, type CoverModel } from "../../../config/coverModels";
+import {
+  COVER_MODELS,
+  type CoverModel,
+  coverCost,
+} from "../../../config/coverModels";
+import type { CoverSize } from "../../../config/coverScene";
 
 const OPTIONS = COVER_MODELS.map((m) => ({ label: m.label, value: m.id }));
 
@@ -13,9 +18,12 @@ const OPTIONS = COVER_MODELS.map((m) => ({ label: m.label, value: m.id }));
 export function CoverModelField({
   model,
   onPick,
+  size,
 }: {
   model: CoverModel;
   onPick: (id: string) => void;
+  /** The price of one goes by it. */
+  size: CoverSize;
 }) {
   return (
     <div className="cover-maker__field">
@@ -33,9 +41,10 @@ export function CoverModelField({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {OPTIONS.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
+          {COVER_MODELS.map((one) => (
+            <SelectItem key={one.id} value={one.id}>
+              {one.label}, {coverCost(one, size, 1)}
+              {one.unlisted ? " or more" : ""}
             </SelectItem>
           ))}
         </SelectContent>

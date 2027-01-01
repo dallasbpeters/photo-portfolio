@@ -52,10 +52,12 @@ const fileNameOf = (cover: MadeCover): string =>
     .slice(0, 6)
     .join("-") || "cover";
 
-/** The size a cover was made at, so a change to it comes out the same. */
-const sizeOf = (cover: MadeCover, fallback: CoverSize): CoverSize =>
-  COVER_SIZES.find((s) => s.w === cover.width && s.h === cover.height) ??
-  fallback;
+/** The size nearest a cover's shape, so a change to it comes out the same. */
+const sizeOf = (cover: MadeCover): CoverSize => {
+  const shape = cover.width / cover.height;
+  const off = (s: CoverSize) => Math.abs(s.w / s.h - shape);
+  return COVER_SIZES.reduce((best, s) => (off(s) < off(best) ? s : best));
+};
 
 /** The scenes already drawn for an idea, so another try is a new picture. */
 const scenesFor = (covers: readonly MadeCover[], idea: string): string[] => [
@@ -142,7 +144,8 @@ export function CoverMaker({
       ...ask({ idea: words }),
       model: drewIt.id,
       references: [],
-      size: sizeOf(cover, size).id,
+      size: sizeOf(cover).id,
+      style: styleIn({ ...values, model: drewIt.id }),
     };
     void make(
       drewIt.references === "any"
@@ -232,7 +235,7 @@ export function CoverMaker({
                 busy={waiting > 0}
                 changeCost={coverCost(
                   coverModel(cover.model),
-                  sizeOf(cover, size),
+                  sizeOf(cover),
                   1,
                   1
                 )}
