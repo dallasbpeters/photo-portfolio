@@ -26,8 +26,9 @@ vi.mock("../../../api/_lib/persistGenerated.js", () => ({
   persistSvgText: () => Promise.resolve("https://store.example.com/kept.svg"),
 }));
 
-const { coverImage, readCoverRequest } =
-  await import("../../../api/_lib/coverImage.js");
+const { coverImage, readCoverRequest } = await import(
+  "../../../api/_lib/coverImage.js"
+);
 
 const DRAWN = "https://fal.example.com/drawn.webp";
 const PICTURE = "https://store.example.com/a.png";

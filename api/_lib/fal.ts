@@ -84,10 +84,7 @@ const fieldOf = ({ loc }: FalDetail): string => {
  * reason ("Unsupported image format", "Failed to load the image") was thrown
  * away. That silence is what made these calls so hard to diagnose.
  */
-export const falDetail = (
-  json: Pick<FalResponse, "detail">,
-  status: number
-): string => {
+const falDetail = (json: FalResponse, status: number): string => {
   if (typeof json.detail === "string") {
     return json.detail;
   }
