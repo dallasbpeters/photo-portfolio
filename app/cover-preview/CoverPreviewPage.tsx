@@ -162,7 +162,7 @@ function Phones() {
   const one = (width: number, height: number, also = "") => (
     <iframe
       key={`${width}${also}`}
-      src={`/cover-preview?touch&keep${also}${more}`}
+      src={`/cover-preview?touch&keep${also}`}
       style={{ background: "#000", border: 0, height, width }}
       title={`${width}${also}`}
     />
@@ -170,8 +170,8 @@ function Phones() {
   return (
     <div style={{ background: "#555", display: "flex", gap: 24, padding: 16 }}>
       {one(390, 844)}
-      {one(375, 667)}
-      {one(390, 844, "&keyboard")}
+      {more ? one(390, 844, "&b") : one(375, 667)}
+      {one(390, 844, more ? "&c" : "&keyboard")}
     </div>
   );
 }
