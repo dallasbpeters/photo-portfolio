@@ -5,6 +5,7 @@ import { CoverWindow } from "./CoverWindow";
 import { downloadCover } from "./coverFiles";
 import { dropCover, isSvgCover, type MadeCover } from "./madeCovers";
 import { coverSrc } from "./patternCovers";
+import { useEditing } from "./themes/useEditing";
 import type { CoverStudio } from "./useCoverStudio";
 
 /** What a cover came from: its scene and model, or that it is a pattern. */
@@ -52,6 +53,7 @@ export function CoverDetails({
   saveTo?: ReactNode;
   studio: CoverStudio;
 }) {
+  const { addWords, edit, reuse } = useEditing(cover);
   if (!cover) {
     return null;
   }
@@ -99,7 +101,37 @@ export function CoverDetails({
           </div>
           <Made cover={cover} />
           <div className="cover-details__actions">
-            {cover.pattern ? null : (
+            {edit ? (
+              <button
+                className="studio__button"
+                onClick={then(edit)}
+                title="Every word, shape and picture on it, in the frame editor"
+                type="button"
+              >
+                Edit the cover
+              </button>
+            ) : null}
+            {reuse ? (
+              <button
+                className="studio__button"
+                onClick={then(reuse)}
+                title="Its words and picture go back in the box above"
+                type="button"
+              >
+                New version
+              </button>
+            ) : null}
+            {addWords ? (
+              <button
+                className="studio__button"
+                onClick={then(addWords)}
+                title="Sets it in a theme, with words you can edit"
+                type="button"
+              >
+                Add words
+              </button>
+            ) : null}
+            {cover.pattern || cover.design ? null : (
               <>
                 <button
                   className="studio__button"

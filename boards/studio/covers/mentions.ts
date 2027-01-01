@@ -1,4 +1,5 @@
 import type { CoverReference } from "../../../config/coverModels";
+import { slotNamesIn } from "./themes/slotWords";
 
 /**
  * A reference named in the words: "a robot solving the @Cube on a desk". In
@@ -21,6 +22,8 @@ const named = (references: readonly NamedReference[]) =>
 export interface Piece {
   /** The picture's address, where this piece names one. */
   picture?: string;
+  /** A part of the theme: "@headline". */
+  slot?: true;
   text: string;
 }
 
@@ -39,6 +42,16 @@ export const piecesOf = (
         ...piecesOf(text.slice(end), references),
       ];
     }
+  }
+  const [slot] = slotNamesIn(text);
+  if (slot) {
+    const { at, to } = slot;
+    return [
+      ...(at > 0 ? [{ text: text.slice(0, at) }] : []),
+      { slot: true, text: text.slice(at, to) },
+      // Cut after the name, and a name needs a space or the start before it.
+      ...piecesOf(text.slice(to), references),
+    ];
   }
   return text ? [{ text }] : [];
 };
