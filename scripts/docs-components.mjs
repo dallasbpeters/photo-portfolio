@@ -350,7 +350,7 @@ const handPages = (target) => {
 const OWN_GROUPS = new Set(["Overview", "Brands", "Logos", "Code components"]);
 
 /** Written elsewhere (scripts/docs-content), and first in the menu. */
-const FIRST_GROUPS = new Set(["Start here", "Site content"]);
+const FIRST_GROUPS = new Set(["Intro", "Site content"]);
 
 const firstGroups = (groups) =>
   (groups ?? []).filter((group) => FIRST_GROUPS.has(group.group));
