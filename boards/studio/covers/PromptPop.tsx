@@ -1,60 +1,69 @@
 import { Popover } from "@base-ui/react/popover";
-import { Check, ChevronDown } from "lucide-react";
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { Check } from "lucide-react";
+import { type ReactNode, useContext, useState } from "react";
+import { CoverSheet } from "./CoverSheet";
+import { CoverGround, OnPhone } from "./coverContexts";
 
 /**
- * A setting on the prompt bar: a chip that says what it is set to, and opens
- * to change it. The bar stays one line however many settings there are, and
- * none of them has to be read to make a cover.
+ * A control by the prompt that says what it is set to, and opens to change
+ * it: over the page where there is room, as a sheet on a phone.
  */
-
-/**
- * The class a popup takes to keep the maker's colors, since it is drawn at
- * the end of the page rather than inside it. Set where the maker's ground is
- * not the machine's own (the admin is dark whatever the machine prefers).
- */
-export const CoverGround = createContext("");
-
-export function BarChip({
+export function PromptPop({
   children,
-  icon,
-  name,
-  title = name,
-  value,
+  className,
+  label,
+  title,
+  trigger,
+  wide = false,
 }: {
-  /** What it opens. A list of choices closes it with `close` once picked. */
+  /** What it opens, given a way to close it. */
   children: (close: () => void) => ReactNode;
-  icon?: ReactNode;
-  /** What is being set, for a screen reader and the tooltip. */
-  name: string;
-  /** The popup's own heading. */
-  title?: string;
-  value: string;
+  className: string;
+  /** What it is and what it is set to, for a screen reader. */
+  label: string;
+  /** The heading of what it opens. */
+  title: string;
+  /** What shows on the control. */
+  trigger: ReactNode;
+  /** Two columns, where there is room. */
+  wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ground = useContext(CoverGround);
+  const close = () => setOpen(false);
+  if (useContext(OnPhone)) {
+    return (
+      <>
+        <button
+          aria-haspopup="dialog"
+          aria-label={label}
+          className={className}
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          {trigger}
+        </button>
+        <CoverSheet onOpenChange={setOpen} open={open} title={title}>
+          {children(close)}
+        </CoverSheet>
+      </>
+    );
+  }
   return (
     <Popover.Root onOpenChange={setOpen} open={open}>
-      <Popover.Trigger
-        aria-label={name === value ? name : `${name}: ${value}`}
-        className="cover-chip"
-        title={name}
-      >
-        {icon}
-        <span className="cover-chip__value">{value}</span>
-        <ChevronDown aria-hidden size={12} />
+      <Popover.Trigger aria-label={label} className={className}>
+        {trigger}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner
-          align="start"
           className="cover-pop__positioner"
           collisionPadding={12}
-          side="top"
+          side="bottom"
           sideOffset={8}
         >
-          <Popover.Popup className={`cover-pop ${ground}`}>
+          <Popover.Popup className={`cover-pop ${ground}`} data-wide={wide}>
             <Popover.Title className="cover-pop__title">{title}</Popover.Title>
-            {children(() => setOpen(false))}
+            {children(close)}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

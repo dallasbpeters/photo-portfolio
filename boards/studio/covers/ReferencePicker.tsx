@@ -8,21 +8,15 @@ import {
   MAX_COVER_REFERENCES,
   type ReferenceUse,
 } from "../../../config/coverModels";
-import { useCollectionImages } from "../../../hooks/useCollectionImages";
-import { useCollections } from "../../../hooks/useCollections";
 import { portfolioService } from "../../../services/portfolioService";
-import { useShelf } from "../imageShelf";
-import { useKitShelf } from "../kitShelf";
 import { CoverWindow } from "./CoverWindow";
+import { usePictures } from "./usePictures";
 
 /**
  * Pictures for a new cover to go by, chosen in a window of their own: every
  * library collection down the side, its pictures large, and the ones picked
  * along the foot, each either a way of drawing or something to put in.
  */
-
-const MADE = "made";
-const BRAND = "brand";
 
 const USES: { label: string; title: string; value: ReferenceUse }[] = [
   {
@@ -46,8 +40,6 @@ const storePicture = async (file: File): Promise<string> => {
   );
   return url;
 };
-
-const isHttps = (url: string): boolean => url.startsWith("https://");
 
 interface PickerProps {
   model: CoverModel;
@@ -149,29 +141,8 @@ function Picker({
   onDone,
   references,
 }: PickerProps & { onDone: () => void }) {
-  const { collections } = useCollections();
-  const [picked, setPicked] = useState<string | null>(null);
-  const from = picked ?? collections[0]?.id ?? MADE;
-  const kit = useKitShelf(from === BRAND);
-  const made = useShelf().urls;
-  const { images, isLoading } = useCollectionImages(
-    from === MADE || from === BRAND ? null : from
-  );
-  const shelves: Record<string, string[]> = {
-    [BRAND]: kit.urls,
-    [MADE]: made,
-  };
-  // Only a picture with an address the model can fetch.
-  const shown = (shelves[from] ?? images.map((item) => item.url)).filter(
-    isHttps
-  );
-  const sources = [
-    ...collections.map((c) => ({ count: c.itemCount, id: c.id, name: c.name })),
-    ...(kit.has
-      ? [{ count: undefined, id: BRAND, name: "The brand kit's pictures" }]
-      : []),
-    { count: undefined, id: MADE, name: "Made here" },
-  ];
+  const { from, isLoading, pictures, setFrom, sources } = usePictures();
+  const shown = pictures.map(({ url }) => url);
   const full = references.length >= MAX_COVER_REFERENCES;
   const toggle = (url: string) => {
     if (references.some((r) => r.url === url)) {
@@ -182,13 +153,28 @@ function Picker({
   };
   return (
     <div className="cover-refs">
+      <label className="cover-refs__from">
+        <span>Pictures from</span>
+        <select
+          className="studio__input"
+          onChange={(e) => setFrom(e.target.value)}
+          value={from}
+        >
+          {sources.map((source) => (
+            <option key={source.id} value={source.id}>
+              {source.name}
+              {source.count === undefined ? "" : ` (${source.count})`}
+            </option>
+          ))}
+        </select>
+      </label>
       <nav aria-label="Pictures from" className="cover-refs__sources">
         {sources.map((source) => (
           <button
             aria-pressed={source.id === from}
             className="cover-refs__source"
             key={source.id}
-            onClick={() => setPicked(source.id)}
+            onClick={() => setFrom(source.id)}
             type="button"
           >
             <span>{source.name}</span>
