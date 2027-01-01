@@ -154,25 +154,148 @@
   color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
 }
 
-/* The picture whose style is matched. */
-.cover-match {
-  display: grid;
-  gap: calc(var(--spacing) * 3);
+/* Every color of the brand, on or off for the picture. */
+.cover-colors__brand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
-.cover-match__now {
+.cover-colors__chip {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  font-size: var(--text-xs);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 20%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.cover-colors__chip[aria-pressed="false"] {
+  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
+  text-decoration: line-through;
+}
+
+.cover-colors__chip[aria-pressed="false"] .cover-colors__dot {
+  opacity: 0.35;
+}
+
+.cover-colors__chip:focus-visible,
+.cover-refs__tile:focus-visible {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 2px;
+}
+
+.cover-colors__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 25%, transparent);
+  border-radius: 50%;
+}
+
+/* The pictures a cover goes by: those picked, then where to pick from. */
+.cover-refs {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+}
+
+.cover-refs__picked {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cover-refs__one {
   display: flex;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  margin: 0;
   font-size: var(--text-xs);
 }
 
-.cover-match__now img {
+.cover-refs__one img {
+  flex-shrink: 0;
   width: 4rem;
   height: 2.5rem;
   object-fit: cover;
   border-radius: var(--radius-inner);
+}
+
+.cover-refs__off {
+  margin-inline-start: auto;
+}
+
+.cover-refs__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.cover-refs__upload {
+  position: relative;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.cover-refs__upload:focus-within {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 2px;
+}
+
+.cover-refs__upload .studio__file {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.cover-refs__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: var(--spacing);
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.cover-refs__tile {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-inner);
+}
+
+.cover-refs__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-refs__tile:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.cover-refs__tile[aria-pressed="true"] {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: -2px;
+}
+
+.cover-refs__tile svg {
+  position: absolute;
+  inset-block-start: var(--spacing);
+  inset-inline-end: var(--spacing);
+  padding: 2px;
+  color: var(--color-board-surface);
+  background: var(--color-board-ink);
+  border-radius: 50%;
 }
 
 /* One cover made. */
@@ -244,6 +367,7 @@
   .cover-maker .studio__button,
   .cover-maker .studio__icon,
   .cover-maker .segmented__option,
+  .cover-maker .cover-colors__chip,
   .cover-maker .studio__input {
     min-height: 2.75rem;
   }

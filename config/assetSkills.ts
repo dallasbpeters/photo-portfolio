@@ -115,6 +115,39 @@ export const STARTER_SKILLS: Omit<AssetSkill, "id">[] = [
     name: "Spot problems",
     output: "check",
   },
+  {
+    instruction: `Make story covers with make_cover: one illustration for each story you are told about.
+- Your direction says which stories, which brand, and how many. If it names no story, make nothing and say that you need one.
+- Make one cover for each story unless told otherwise. Every cover is paid for, so never make spares.
+- Name the brand when the direction or your target names one. Its colors are then used by themselves.
+- When you are told to draw like the pictures in a collection, find them with list_collections and library_list, look at a few with look_at_picture, and send up to four as references.
+- Pick the model the direction asks for: an SVG one when it wants vector or SVG, otherwise leave it out.
+- Covers are saved to the collection Story covers unless you are told another.
+- Report each cover's story, the model, what the covers cost together and where they are.`,
+    name: "Make story covers",
+    output: "actions",
+  },
+];
+
+/**
+ * Agents to start from, each with the starter skill it runs. Run by hand until
+ * a schedule is picked: what it makes is paid for.
+ */
+export interface StarterAgent {
+  /** What to write in its direction, shown while that is empty. */
+  ask: string;
+  name: string;
+  schedule: AgentSchedule;
+  skill: string;
+}
+
+export const STARTER_AGENTS: readonly StarterAgent[] = [
+  {
+    ask: "Which stories need a cover, and for which brand? Add a size, a model, or a collection to draw like if you want one.",
+    name: "Cover artist",
+    schedule: "manual",
+    skill: "Make story covers",
+  },
 ];
 
 const text = (value: unknown, max: number): string =>

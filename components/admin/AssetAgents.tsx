@@ -8,6 +8,9 @@ import {
   type AgentSchedule,
   type AssetAgent,
   type AssetSkill,
+  STARTER_AGENTS,
+  STARTER_SKILLS,
+  type StarterAgent,
 } from "../../config/assetSkills";
 import {
   assetSkillsApi,
@@ -32,6 +35,22 @@ const EVERYTHING = "everything";
 
 type Fields = Omit<AssetAgent, "id" | "lastRunAt" | "lastSummary">;
 
+/** A new agent's fields: blank, or a starter's with the skill it runs. */
+const startingFields = (
+  skills: AssetSkill[],
+  starter: StarterAgent | null
+): Fields => ({
+  enabled: true,
+  name: starter?.name ?? "",
+  prompt: "",
+  schedule: starter?.schedule ?? "daily",
+  skillId:
+    (starter ? skills.find((s) => s.name === starter.skill) : skills[0])?.id ??
+    "",
+  target: null,
+  viewId: null,
+});
+
 const when = (iso: string | null) =>
   iso
     ? new Date(iso).toLocaleString(undefined, {
@@ -42,11 +61,22 @@ const when = (iso: string | null) =>
       })
     : "never";
 
+/** What to write for an agent, shown while its direction is empty. */
+const promptHint = (isTask: boolean, starter: StarterAgent | null): string => {
+  if (starter) {
+    return starter.ask;
+  }
+  return isTask
+    ? "What this agent should do with its skill, like: Add a pricing section to the page, in the brand's components."
+    : "What this agent should look for, like: Only tag people and places.";
+};
+
 function AgentForm({
   agent,
   onCancel,
   onSaved,
   skills,
+  starter = null,
   views,
 }: {
   /** The agent to change; none for a new one. */
@@ -54,6 +84,8 @@ function AgentForm({
   onCancel: () => void;
   onSaved: (state: SkillsState) => void;
   skills: AssetSkill[];
+  /** What a new one starts from. */
+  starter?: StarterAgent | null;
   views: SavedView[];
 }) {
   const [value, setValue] = useState<Fields>(
@@ -67,15 +99,7 @@ function AgentForm({
           target: agent.target,
           viewId: agent.viewId,
         }
-      : {
-          enabled: true,
-          name: "",
-          prompt: "",
-          schedule: "daily",
-          skillId: skills[0]?.id ?? "",
-          target: null,
-          viewId: null,
-        }
+      : startingFields(skills, starter)
   );
   const targets = useAgentTargets(views);
   const isTask =
@@ -153,11 +177,7 @@ function AgentForm({
         aria-label="Prompt"
         className="asset-skills__field"
         onChange={(e) => setValue({ ...value, prompt: e.target.value })}
-        placeholder={
-          isTask
-            ? "What this agent should do with its skill, like: Add a pricing section to the page, in the brand's components."
-            : "What this agent should look for, like: Only tag people and places."
-        }
+        placeholder={promptHint(isTask, starter)}
         rows={4}
         value={value.prompt}
       />
@@ -324,6 +344,27 @@ export function AssetAgents({
   views: SavedView[];
 }) {
   const [adding, setAdding] = useState(false);
+  const [starter, setStarter] = useState<StarterAgent | null>(null);
+  const close = () => {
+    setAdding(false);
+    setStarter(null);
+  };
+  /** Opens a starter's form, with its skill added first when it is missing. */
+  const startFrom = async (chosen: StarterAgent) => {
+    const skill = STARTER_SKILLS.find((s) => s.name === chosen.skill);
+    try {
+      if (skill && !skills.some((s) => s.name === chosen.skill)) {
+        onChange(await assetSkillsApi.saveSkill(skill));
+      }
+      setStarter(chosen);
+      setAdding(true);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't add its skill");
+    }
+  };
+  const starters = STARTER_AGENTS.filter(
+    (one) => !agents.some((agent) => agent.name === one.name)
+  );
   return (
     <section className="asset-skills__section">
       <header className="asset-skills__head">
@@ -346,12 +387,14 @@ export function AssetAgents({
       </p>
       {adding ? (
         <AgentForm
-          onCancel={() => setAdding(false)}
+          key={starter?.name ?? "new"}
+          onCancel={close}
           onSaved={(state) => {
             onChange(state);
-            setAdding(false);
+            close();
           }}
           skills={skills}
+          starter={starter}
           views={views}
         />
       ) : null}
@@ -367,6 +410,22 @@ export function AssetAgents({
           />
         ))}
       </ul>
+      {starters.length > 0 && !adding ? (
+        <div className="asset-skills__starters">
+          <span className="asset-skills__meta">Start from:</span>
+          {starters.map((one) => (
+            <Button
+              key={one.name}
+              onClick={() => void startFrom(one)}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              <Plus aria-hidden size={12} /> {one.name}
+            </Button>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

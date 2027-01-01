@@ -108,3 +108,38 @@ it("puts a cover's scene in the box to be edited", async () => {
   act(() => buttonIn(host, "Edit the scene")?.click());
   expect(host.querySelector("textarea")?.value).toBe("A ladder against a wall");
 });
+
+it("changes a vector cover by drawing its scene again with the change", async () => {
+  const make = vi
+    .spyOn(coversApi, "make")
+    .mockRejectedValue(new Error("not now"));
+  addCover({
+    asked: "trust",
+    height: 1440,
+    model: "recraft",
+    prompt: "p",
+    scene: "A ladder against a wall",
+    url: "https://store.example.com/cover.svg",
+    width: 2560,
+  });
+  const { host } = await render();
+  expect(buttonIn(host, "PNG")).toBeDefined();
+  const box = host.querySelector<HTMLInputElement>(
+    'input[aria-label="What to change"]'
+  );
+  const set = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value"
+  )?.set;
+  act(() => {
+    set?.call(box, "a shorter ladder");
+    box?.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  act(() => buttonIn(host, "Change")?.click());
+  await settle();
+  const [asked] = make.mock.calls[0] ?? [];
+  expect(asked).toMatchObject({ exact: true, model: "recraft" });
+  expect(asked?.changeUrl).toBeUndefined();
+  expect(asked?.idea).toContain("A ladder against a wall");
+  expect(asked?.idea).toContain("a shorter ladder");
+});

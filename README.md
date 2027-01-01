@@ -204,7 +204,9 @@ replace area, restyle, remove background, vectorize, describe.
 - **Studio** (`studio/`): generators for backgrounds, patterns, shapes and
   gradients in the active brand's colors, and story covers (`studio/covers/`):
   an idea drawn as one picture by an image model. The covers also have their
-  own admin page, `/admin/covers`, which saves to a library collection.
+  own admin page, `/admin/covers`, which saves to a library collection. Which
+  models draw them, SVG ones included, is in `config/coverModels.ts`; an agent
+  makes them with `make_cover` (`api/_lib/coverTool.ts`).
 - **Creative editor** (`creative/`): opens a frame as a design with text,
   shapes, layers and snapping; exports PNG, print PDF, HTML5 or video.
 - **Drawing and masks** (`drawing/`), **shader effects** (`shaders/`),
