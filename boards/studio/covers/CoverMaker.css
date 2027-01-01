@@ -143,6 +143,16 @@
   box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.35);
 }
 
+/* What scrolls under the bar stays hidden in the gap below it. */
+.cover-bar::after {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  height: calc(var(--spacing) * 3);
+  content: "";
+  background: var(--covers-page-ground, var(--color-board-panel));
+}
+
 .cover-bar:focus-within {
   border-color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
 }
@@ -290,6 +300,11 @@
 /* What a chip opens. */
 .cover-pop__positioner {
   z-index: var(--z-menu);
+}
+
+/* Asked for a name to save under, the open chip steps behind the question. */
+body:has([data-slot="dialog-overlay"]) .cover-pop__positioner {
+  z-index: calc(var(--z-popover) - 1);
 }
 
 .cover-pop {

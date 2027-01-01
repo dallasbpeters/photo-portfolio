@@ -3,6 +3,8 @@
 
 /* Down into the room the page leaves under every screen: the bar has the foot. */
 .covers-page {
+  --covers-page-ground: var(--background);
+
   min-width: 0;
   margin-block-end: -3rem;
 }
