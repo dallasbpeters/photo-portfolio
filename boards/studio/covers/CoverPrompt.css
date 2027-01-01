@@ -307,22 +307,27 @@
   object-fit: cover;
 }
 
-/* A pattern's looks, where the words would be. */
+/* Every type of pattern, where the words would be. */
 .cover-looks {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
   gap: calc(var(--spacing) * 3);
   min-width: 0;
+  /* Three rows and the top of the next, so it shows there are more. */
+  max-height: 19.5rem;
   padding: 3px;
   margin: -3px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow-y: auto;
+  scrollbar-color: color-mix(in oklch, var(--color-board-ink) 35%, transparent)
+    transparent;
+  scrollbar-width: thin;
   border: 0;
 }
 
 .cover-looks__one {
   display: grid;
-  flex: 1 0 8rem;
   gap: calc(var(--spacing) * 1.5);
+  align-content: start;
   font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
   text-align: start;
@@ -721,6 +726,17 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
     grid-template-columns: none;
     grid-auto-columns: 5.5rem;
     grid-auto-flow: column;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  /* Two rows of patterns to swipe through, the next ones showing. */
+  .cover-looks {
+    grid-template-rows: repeat(2, max-content);
+    grid-template-columns: none;
+    grid-auto-columns: 7rem;
+    grid-auto-flow: column;
+    max-height: none;
     overflow: auto hidden;
     scrollbar-width: none;
   }
