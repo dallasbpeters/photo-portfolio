@@ -11,11 +11,11 @@ export const modeOf = ({ changing, kind }: CoverStudio): BarMode =>
   changing ? "change" : kind;
 
 export const PLACEHOLDER: Record<BarMode, string> = {
-  change: "Make the hand smaller",
+  change: "Make the path wider",
   idea: "Checking a source before you trust it",
   pattern: "",
   scene:
-    "A large hand holds a row of glass slides, and a beam of light runs through them",
+    "Two rows of tall paper stacks, and one wide, empty path between them. A single sheet at the far end is the accent",
 };
 
 export const LABEL: Record<BarMode, string> = {

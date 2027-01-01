@@ -21,13 +21,12 @@ const ROOT = path.resolve(import.meta.dirname, "../../..");
 const FOLDER = path.join(ROOT, "docs/components-site/site-content");
 const COMMENT_LINE = /^\s*(\/\/|\/\*)/m;
 
-const content = JSON.parse(
-  readFileSync(
-    path.join(ROOT, "scripts/docs-content/site-content.json"),
-    "utf8"
-  )
-);
-const pages = contentPages(content);
+const read = (name: string) =>
+  JSON.parse(
+    readFileSync(path.join(ROOT, "scripts/docs-content", name), "utf8")
+  );
+const content = read("site-content.json");
+const pages = contentPages(content, read("columns.json"));
 
 const smallContent = {
   pages: [
@@ -65,7 +64,7 @@ describe("the content pages", () => {
       readFileSync(path.join(ROOT, "docs/components-site/docs.json"), "utf8")
     );
     const [start, group] = config.navigation.pages;
-    expect(start).toEqual({ group: "Start here", pages: ["start"] });
+    expect(start).toEqual({ group: "Intro", pages: ["start"] });
     expect(group).toEqual(contentGroup(content));
   });
 
