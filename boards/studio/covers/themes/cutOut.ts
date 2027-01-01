@@ -25,6 +25,17 @@ const edgeOf = ({ height, width }: Pixels): number[] => {
 const middle = (list: number[]): number =>
   [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
 
+/** The places beside one, those that are on the picture. */
+const besides = (i: number, width: number, count: number): number[] => {
+  const x = i % width;
+  return [
+    ...(x > 0 ? [i - 1] : []),
+    ...(x < width - 1 ? [i + 1] : []),
+    i - width,
+    i + width,
+  ].filter((next) => next >= 0 && next < count);
+};
+
 /** Clears the ground in place. False, and nothing changed, without one. */
 export const clearGround = (pixels: Pixels): boolean => {
   const { data, height, width } = pixels;
@@ -46,14 +57,8 @@ export const clearGround = (pixels: Pixels): boolean => {
   while (queue.length > 0) {
     const i = queue.pop() as number;
     data[i * 4 + 3] = 0;
-    const x = i % width;
-    for (const next of [
-      x > 0 ? i - 1 : -1,
-      x < width - 1 ? i + 1 : -1,
-      i - width,
-      i + width,
-    ]) {
-      if (next < 0 || next >= seen.length || seen[next]) {
+    for (const next of besides(i, width, seen.length)) {
+      if (seen[next]) {
         continue;
       }
       const far = off(next);

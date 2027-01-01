@@ -141,9 +141,9 @@ export const useThemes = (studio: CoverStudio) => {
   };
   const plan = planFor(layout);
 
-  const recipe = (own: ThemeLayout, image: string | null, step = 0) => ({
+  const recipe = (own: ThemeLayout, held: string | null, step = 0) => ({
     drawing: choice.drawing + step,
-    image: own.picture === "none" ? null : image,
+    image: own.picture === "none" ? null : held,
     layout: own.id,
     theme: theme?.id ?? "",
     tone: choice.tone + step,
@@ -152,6 +152,7 @@ export const useThemes = (studio: CoverStudio) => {
   const image = plan.from === "hand" ? plan.url : null;
 
   /** Every layout of the theme, as it would come out now. */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: recipe reads only what is listed here
   const layouts = useMemo(
     () =>
       theme && brand && on
@@ -161,17 +162,16 @@ export const useThemes = (studio: CoverStudio) => {
             layout: own,
           }))
         : [],
-    // biome-ignore lint/correctness/useExhaustiveDependencies: recipe reads only what is listed here
     [brand, choice.drawing, choice.tone, image, on, size, theme, written]
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a layout's slots don't turn on its words or its colors
   const slots = useMemo((): WordSlot[] => {
     if (!(theme && brand && layout)) {
       return SLOTS.map(({ id }) => id);
     }
     const has = slotsIn(recipe(layout, null), brand, size);
     return SLOTS.map(({ id }) => id).filter((id) => has.includes(id));
-    // biome-ignore lint/correctness/useExhaustiveDependencies: a layout's slots don't turn on its words or its colors
   }, [brand, layout, size, theme]);
 
   /** What was typed for a part this layout doesn't have. */
@@ -203,7 +203,7 @@ export const useThemes = (studio: CoverStudio) => {
       idea: wordsToSend(written.picture, references, sending),
       kitId: kit?.id ?? null,
       model: model.id,
-      references: sending.map(({ url, use: as }) => ({ url, use: as })),
+      references: sending.map((sent) => ({ url: sent.url, use: sent.use })),
       size: sizeFor(own).id,
       style: `${style} ${PLACE[use]}`,
       take: 1,
@@ -369,6 +369,8 @@ export const useThemes = (studio: CoverStudio) => {
     size,
     slots,
     theme,
+    /** The parts nothing is written for yet. */
+    toWrite: slots.filter((id) => !written.words[id]),
     unused,
     waiting,
     written,

@@ -25,6 +25,8 @@ const ALSO: Record<string, WordSlot> = {
 /** Not one that names a picture: those have an em space before the @. */
 const MARK = /(^|[^\S\u2003])@(headline|title|body|text|label)(?![\w-]):?/gi;
 const SPACES = /\s+/g;
+/** An @ still being typed, which is not yet one of the words. */
+const STARTED = /(^|\s)@([a-z]*)$/i;
 
 const tidy = (words: string): string => words.replace(SPACES, " ").trim();
 
@@ -48,7 +50,16 @@ const marksIn = (text: string): Found[] =>
     slot: ALSO[(m[2] ?? "").toLowerCase()] ?? "headline",
   }));
 
-export const writtenIn = (text: string): Written => {
+const withoutStarted = (text: string): string => {
+  const typed = STARTED.exec(text)?.[2]?.toLowerCase();
+  return typed !== undefined &&
+    Object.keys(ALSO).some((name) => name !== typed && name.startsWith(typed))
+    ? text.replace(STARTED, "")
+    : text;
+};
+
+export const writtenIn = (typed: string): Written => {
+  const text = withoutStarted(typed);
   const marks = marksIn(text);
   const words: CoverWords = { body: "", headline: "", label: "" };
   for (const [i, { from, slot }] of marks.entries()) {
@@ -95,7 +106,7 @@ export const putSlot = (
   slot: WordSlot
 ): { caret: number; text: string } => {
   const mark = `@${slot} `;
-  const after = text.slice(caret).replace(/^ /, "");
+  const after = text.slice(caret).trimStart();
   return {
     caret: from + mark.length,
     text: text.slice(0, from) + mark + after,

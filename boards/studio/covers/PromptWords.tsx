@@ -156,7 +156,7 @@ export function PromptWords({
           className="prompt-words__copy"
           data-empty={text === ""}
         >
-          {text ? null : placeholder}
+          {text === "" ? placeholder : null}
           {piecesOf(text, references).map((piece, i) =>
             piece.picture ? (
               // biome-ignore lint/suspicious/noArrayIndexKey: pieces of one text, known only by place
@@ -203,7 +203,7 @@ export function PromptWords({
           onPick={pick}
           onSlot={pickSlot}
           pictures={canName}
-          slots={themed ? slotsFor(asking.words, themed.slots) : []}
+          slots={themed ? slotsFor(asking.words, themed.toWrite) : []}
           words={asking.words}
         />
       ) : null}

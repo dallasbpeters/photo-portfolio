@@ -43,6 +43,13 @@ it("does not take a picture's name for a part", () => {
   expect(writtenIn("Next to the\u2003@Label maker").words.label).toBe("");
 });
 
+it("does not take an @ still being typed for one of the words", () => {
+  expect(writtenIn("@headline One @").words.headline).toBe("One");
+  expect(writtenIn("@headline One @he").words.headline).toBe("One");
+  expect(writtenIn("@headline Ask @nobody").words.headline).toBe("Ask @nobody");
+  expect(writtenIn("A hand @").picture).toBe("A hand");
+});
+
 it("writes a cover out as it can be typed", () => {
   const text = "A hand\n@headline One\n@body Two";
   expect(writeOut(writtenIn(text))).toBe(text);
