@@ -145,7 +145,7 @@ const airtableAnswer = (posted: Record<string, any>) => {
 /** Boards and the kit's posts, kept while the page lives. */
 const boards: any[] = [];
 const kits: any[] = [KIT, OTHER_KIT];
-const SOCIAL = { connections: [], posts: [], ready: true, shareToken: null, shareUrl: null };
+const SOCIAL = { accounts: [], configured: true, token: null };
 const boardAnswer = (url: string, method: string, posted: any) => {
   const id = url.split("/api/boards/")[1];
   if (!id) {
@@ -185,7 +185,7 @@ window.fetch = async (input, init) => {
     return boardAnswer(url, method, sent);
   }
   if (url.includes("/api/brand-kits/") && posted?.action?.startsWith("social")) {
-    return json(SOCIAL);
+    return json(posted.action === "social" ? SOCIAL : { posts: [] });
   }
   if (url.includes("/api/brand-kits/") && method !== "POST") {
     return kitAnswer(url, method, sent);
