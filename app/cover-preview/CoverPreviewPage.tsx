@@ -92,6 +92,55 @@ const skillsAnswer = (posted: Record<string, any> | null) => {
   return json(structuredClone(state));
 };
 
+const cell = (text: string) => ({ kind: "text", text });
+const PROMPTS = {
+  fields: ["Title", "Brand", "Idea", "Scene", "Main Color", "Second Color", "Accent Color", "Ground Color"].map(
+    (name, i) => ({ id: `f${i}`, name, type: "singleLineText" })
+  ),
+  primaryFieldId: "f0",
+  records: [
+    ["Steps to a door", "Second demo brand", "A staircase that ends at one open door.", "A wide staircase of plain blocks climbs from the lower left. At the top stands one open door, the accent.", "Forest", "Violet", "Orange", "Cream"],
+    ["A row of windows", "Demo brand", "One lit window in a dark wall.", "A tall flat wall of evenly spaced windows. One window near the middle is filled: the accent.", "Mint", "Blue", "Yellow", "Muted ink"],
+    ["Boxes on a belt", "Demo brand", "Plain boxes move along in a line.", "Isometric view of a long belt on one diagonal, carrying equal boxes. The last box is the accent.", "Blue", "Coral", "Yellow", "Chartreuse"],
+  ].map((cells, r) => ({
+    id: `r${r}`,
+    values: Object.fromEntries(cells.map((text, i) => [`f${i}`, cell(text)])),
+  })),
+};
+const PAGES = {
+  fields: [
+    { id: "t", name: "Title", type: "singleLineText" },
+    { id: "b", name: "Body", type: "multilineText" },
+    { id: "p", name: "Picture", type: "multipleAttachments" },
+  ],
+  primaryFieldId: "t",
+  records: Array.from({ length: 12 }, (_, i) => ({
+    id: `p${i}`,
+    values: {
+      b: cell(`Stand-in text for page ${i + 1}. It says in a sentence or two what the page is about, so there is something to read here.`),
+      p: { kind: "picture", pictureId: `a${i}`, preview: `${window.location.origin}/demo-refs/${(i % 9) + 1}.svg` },
+      t: cell(`Demo page ${i + 1}`),
+    },
+  })),
+};
+const airtableAnswer = (posted: Record<string, any>) => {
+  switch (posted.action) {
+    case "portal.airtable":
+      return json({ link: { baseId: "appDemo", label: "Demo base / Pages", tableId: "tblPages" }, ready: true });
+    case "portal.airtableBases":
+      return json([{ id: "appDemo", name: "Demo base" }]);
+    case "portal.airtableTables":
+      return json([
+        { fields: [], id: "tblPages", name: "Pages", primaryFieldId: "t" },
+        { fields: [], id: "tblPrompts", name: "Cover Prompts", primaryFieldId: "f0" },
+      ]);
+    case "portal.airtableRecords":
+      return json(posted.tableId === "tblPrompts" ? PROMPTS : PAGES);
+    default:
+      return json({ url: `${window.location.origin}/demo-refs/${(Number(String(posted.pictureId).slice(1)) % 9) + 1}.svg` });
+  }
+};
+
 const real = window.fetch.bind(window);
 let seed = 10;
 window.fetch = async (input, init) => {
@@ -117,6 +166,9 @@ window.fetch = async (input, init) => {
   }
   if (url.includes("skills=1") || /^(skills|agents)\./.test(posted?.action ?? "")) {
     return skillsAnswer(posted);
+  }
+  if (String(posted?.action).startsWith("portal.airtable")) {
+    return airtableAnswer(posted);
   }
   if (url.endsWith("/api/collections") && posted) {
     return json({ ...COLLECTION, id: "33333333-3333-4333-8333-333333333333", name: posted.name });
