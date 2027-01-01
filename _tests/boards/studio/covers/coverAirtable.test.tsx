@@ -45,7 +45,13 @@ const { airtableApi } = await import("../../../../services/airtableApi");
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = false;
 
-const text = (words: string) => ({ kind: "text" as const, text: words });
+const text = (value: string) => ({ kind: "text" as const, text: value });
+
+/** Buttons that say more after their name. */
+const BODY = /^Body/;
+const DRAFTING = /^Drafting/;
+const PICTURE = /^Picture/;
+const TO_THE_TABLE = /^Back to the table/;
 const PIXEL = "https://example.com/picture.png";
 
 const PROMPTS: AirtableContent = {
@@ -133,7 +139,7 @@ const shown = () =>
 it("fills the scene and its colors from a row, in one press", async () => {
   show(PROMPTS);
   await userEvent.click(button("Fill from Airtable"));
-  await userEvent.click(button(/^Back to the table/));
+  await userEvent.click(button(TO_THE_TABLE));
   await expect.poll(words).toBe("Two sheets, one above the other");
   expect(shown()[0]).toBe("rgb(0, 171, 140)");
   expect(shown()[3]).toBe("rgb(255, 255, 255)");
@@ -148,12 +154,12 @@ it("takes another table a cell at a time", async () => {
     .mockResolvedValue({ url: PIXEL });
   show(PAGES);
   await userEvent.click(button("Fill from Airtable"));
-  await userEvent.click(button(/^Drafting/));
-  await userEvent.click(button(/^Body/));
+  await userEvent.click(button(DRAFTING));
+  await userEvent.click(button(BODY));
   await expect.poll(words).toBe("Checking a draft against its tables");
   await userEvent.click(button("Fill from Airtable"));
-  await userEvent.click(button(/^Drafting/));
-  await userEvent.click(button(/^Picture/));
+  await userEvent.click(button(DRAFTING));
+  await userEvent.click(button(PICTURE));
   await expect.element(button("Look: Acme, 1 reference")).toBeInTheDocument();
   expect(picture).toHaveBeenCalledWith("k1", "r1", "att1", null);
 });

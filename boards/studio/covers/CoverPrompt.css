@@ -313,15 +313,19 @@
   grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
   gap: calc(var(--spacing) * 3);
   min-width: 0;
+  /* Three rows and the top of the next, so it shows there are more. */
+  max-height: 19.5rem;
   padding: 3px;
   margin: -3px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   border: 0;
 }
 
 .cover-looks__one {
   display: grid;
-  align-content: start;
   gap: calc(var(--spacing) * 1.5);
+  align-content: start;
   font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
   text-align: start;
@@ -614,9 +618,9 @@
 
 .cover-rows__text {
   display: -webkit-box;
+  -webkit-box-orient: vertical;
   overflow: hidden;
   -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
 }
 
 .cover-choice > img {
@@ -773,7 +777,8 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
     grid-template-columns: none;
     grid-auto-columns: 7rem;
     grid-auto-flow: column;
-    overflow-x: auto;
+    max-height: none;
+    overflow: auto hidden;
     scrollbar-width: none;
   }
 

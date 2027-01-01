@@ -161,3 +161,8 @@ export const nearMiddle = (
   );
   return inside.length > 0 ? pickOf(inside, random) : places[0];
 };
+
+/** The brand color that goes with the sheet's own: by chance, one of two. */
+export const strongOf = ({ inks, random }: Sheet): string =>
+  pickOf(inks.solid.filter((c) => c !== inks.sheet).slice(0, 2), random) ??
+  inks.sheet;
