@@ -9,11 +9,7 @@ import { inset, noLayout, range } from "./shared";
 const PLANES = 9;
 
 const planes = (s: ThemeSheet, box: Box, tone: Tone = s.tone): void => {
-  const size = {
-    ...box,
-    height: Math.round(box.height),
-    width: Math.round(box.width),
-  };
+  const size = s.bleed(box);
   const { main, paper, second } = s.base;
   // One color to another that share no muddy middle.
   const from = tone.ground === main ? second : main;
@@ -135,4 +131,9 @@ export const planesTheme: CoverTheme = {
   id: "planes",
   layouts: [planesUnder, planesEdge],
   name: "Planes",
+  spread: {
+    art: planes,
+    edge: false,
+    head: (s) => ({ face: s.face("headline", 400, -0.03), leading: 1.06 }),
+  },
 };

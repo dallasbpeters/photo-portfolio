@@ -25,6 +25,7 @@ import {
   lookOf,
   pictureBox,
   pictureOf,
+  shapeOf,
   slotsIn,
   storePicture,
   themeById,
@@ -148,7 +149,7 @@ export const useThemes = (studio: CoverStudio) => {
       : layoutFor(theme, {
           ...brand,
           drawing: 0,
-          frame: { height: size.h, width: size.w },
+          ...shapeOf(size),
           image: null,
           tone: 0,
           words: written.words,

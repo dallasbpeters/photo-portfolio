@@ -15,11 +15,7 @@ const study = (
   turn = 0
 ): void => {
   const pick = STUDIES[(s.ask.drawing + turn) % STUDIES.length];
-  const size = {
-    ...box,
-    height: Math.round(box.height),
-    width: Math.round(box.width),
-  };
+  const size = s.bleed(box);
   s.path(size, pick?.draw(size.width, size.height) ?? "", color);
 };
 
@@ -132,4 +128,9 @@ export const studiesTheme: CoverTheme = {
   id: "studies",
   layouts: [studyPoster, studyEdge, studyFour],
   name: "Studies",
+  spread: {
+    art: (s, box) => study(s, box),
+    edge: true,
+    head: (s) => ({ face: small(s), leading: 1.04 }),
+  },
 };

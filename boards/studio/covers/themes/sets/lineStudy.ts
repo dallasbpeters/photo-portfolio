@@ -120,4 +120,9 @@ export const lineStudyTheme: CoverTheme = {
   id: "line-study",
   layouts: [study, studyBleed, studyQuote],
   name: "Line study",
+  spread: {
+    art: (s, box) => s.draw(box, FINE),
+    edge: false,
+    head: (s) => ({ face: studyFace(s), leading: 1.1 }),
+  },
 };

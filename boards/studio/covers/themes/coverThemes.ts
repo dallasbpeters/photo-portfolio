@@ -22,6 +22,7 @@ import {
   type ThemeAsk,
   ThemeSheet,
 } from "./themeSheet";
+import { spreadOut } from "./themeSpread";
 
 /** Every theme, in the order the page shows them. */
 export const COVER_THEMES: readonly CoverTheme[] = [
@@ -52,9 +53,20 @@ export const buildCover = (
   ask: ThemeAsk
 ): BoardItem[] => {
   const written = ask.words.headline.trim() || ask.words.body.trim();
-  const sheet = new ThemeSheet(written ? ask : { ...ask, words: NO_WORDS });
+  // With no words there is nothing an app could cover that is missed.
+  const sheet = new ThemeSheet(
+    written
+      ? ask
+      : {
+          ...ask,
+          safe: ask.safe?.round ? ask.safe : undefined,
+          words: NO_WORDS,
+        }
+  );
   if (written) {
-    layout.build(sheet);
+    if (!spreadOut(sheet, theme, layout)) {
+      layout.build(sheet);
+    }
   } else if (layout.bare) {
     layout.bare(sheet);
   } else {

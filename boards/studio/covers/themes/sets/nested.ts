@@ -6,7 +6,8 @@ import { inset, noLayout, range, titleAndBody } from "./shared";
 
 // Squares inside squares, each with the same run of color.
 
-const nested = (s: ThemeSheet, box: Box): void => {
+const nested = (s: ThemeSheet, on: Box): void => {
+  const box = s.bleed(on);
   const { accent, main, paper, second } = s.base;
   const { ground } = s.tone;
   const pairs: Record<string, [string, string]> = {
@@ -101,4 +102,9 @@ export const nestedTheme: CoverTheme = {
   id: "nested",
   layouts: [nestedCenter, nestedEdge],
   name: "Nested",
+  spread: {
+    art: nested,
+    edge: false,
+    head: (s) => ({ face: s.face("body", 500, -0.04), leading: 1.03 }),
+  },
 };

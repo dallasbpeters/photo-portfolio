@@ -23,22 +23,42 @@ export const noLayout = (s: ThemeSheet): void => {
 
 /** How much of a box its running text may take, under a title. */
 const SHARE = 0.45;
+
 const SMALLER = 0.95;
+/** As small as running text is ever set, of the cover's short side. */
+const TINY = 0.02;
+
+/** Running text at its own size, or as much smaller as its box needs. */
+export const bodyIn = (
+  s: ThemeSheet,
+  box: Box,
+  look: Look & { size: number }
+): number => {
+  let { size } = look;
+  while (
+    size > s.u * TINY &&
+    s.bodyHeight(box.width, { ...look, size }) > box.height
+  ) {
+    size *= SMALLER;
+  }
+  return s.body(box, { ...look, size });
+};
 
 /**
  * A title with its running text under it, sharing one box. With nothing
  * written for the text, the title has the whole box. A `foot` sets both from
  * the bottom up, and a `middle` sets them around it.
+ * Returns where they end.
  */
 export const titleAndBody = (
   s: ThemeSheet,
   box: Box,
   look: Look & { face: ThemeFace },
   { foot, middle, ...text }: Look & { foot?: number; middle?: number } = {}
-) => {
+): number => {
   const { body, headline } = s.ask.words;
   const most = box.height * (headline.trim() ? SHARE : 1);
-  let size = Math.max(s.u * 0.03, s.smallSize);
+  let size = Math.max(text.size ?? s.u * 0.03, s.smallSize);
   while (
     size > s.smallSize &&
     s.bodyHeight(box.width, { ...text, size }) > most
@@ -52,7 +72,7 @@ export const titleAndBody = (
   const top = middle === undefined ? box.y : middle - all / 2;
   const y = foot === undefined ? top : foot - all;
   const under = s.title({ ...box, ...room, y }, look);
-  s.body(
+  return s.body(
     { width: box.width, x: box.x, y: under + gap },
     {
       ...text,

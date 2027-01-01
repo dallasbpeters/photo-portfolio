@@ -1,4 +1,5 @@
 import type { ThemeSheet } from "./themeSheet";
+import type { Spread } from "./themeSpread";
 
 /**
  * How the pictures in a theme are drawn. Flat in all of them: the themes sit
@@ -40,4 +41,6 @@ export interface CoverTheme {
   /** How a picture is drawn for it, where it has room for one. */
   look?: string;
   name: string;
+  /** Its words and its picture in a banner or a story. */
+  spread: Spread;
 }

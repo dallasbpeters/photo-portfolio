@@ -1,11 +1,21 @@
 import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
 import { grain } from "../flatArt";
 import type { ThemeSheet } from "../themeSheet";
-import { titleAndBody } from "./shared";
+import { inset, titleAndBody } from "./shared";
 
 // Bookish capitals, grain in two colors, turned labels.
 
 const caps = (s: ThemeSheet) => s.face("headline", 500, -0.005);
+
+/** Grain in another of the colors, over the whole ground. */
+const wavy = (s: ThemeSheet, turn: number): void => {
+  const box = s.bleed(s.all);
+  s.path(
+    box,
+    grain(box.width, box.height, s.ask.drawing + turn),
+    s.under().ground
+  );
+};
 
 /** Small type up the right-hand edge. */
 const upright = (s: ThemeSheet, color = s.tone.words): void => {
@@ -36,11 +46,7 @@ const halves = (s: ThemeSheet): [string, string] => {
 const almanacFrame: ThemeLayout = {
   build: (s) => {
     s.fill(s.all, s.tone.ground);
-    s.path(
-      s.all,
-      grain(Math.round(s.w), Math.round(s.h), s.ask.drawing + 1),
-      s.under().ground
-    );
+    wavy(s, 1);
     const [first, last] = halves(s);
     const face = caps(s);
     const look = { face, leading: 1.02, most: 0.1, upper: true };
@@ -82,11 +88,7 @@ const almanacFrame: ThemeLayout = {
 const almanacGrain: ThemeLayout = {
   build: (s) => {
     s.fill(s.all, s.tone.ground);
-    s.path(
-      s.all,
-      grain(Math.round(s.w), Math.round(s.h), s.ask.drawing + 4),
-      s.under().ground
-    );
+    wavy(s, 4);
     const look = {
       align: "center" as const,
       face: caps(s),
@@ -234,11 +236,7 @@ export const almanacTheme: CoverTheme = {
   about: "Bookish capitals, grain in two colors, turned labels",
   bare: (s, layout) => {
     s.fill(s.all, s.tone.ground);
-    s.path(
-      s.all,
-      grain(Math.round(s.w), Math.round(s.h), s.ask.drawing + 1),
-      s.under().ground
-    );
+    wavy(s, 1);
     if (layout.picture === "none") {
       return;
     }
@@ -272,4 +270,15 @@ export const almanacTheme: CoverTheme = {
   ],
   look: FLAT_LOOK,
   name: "Almanac",
+  spread: {
+    art: (s, box) => {
+      s.picture(box, () => {
+        s.fill(box, s.at(1).ground);
+        const on = s.bleed(box);
+        s.flat(inset(on, Math.min(on.height, on.width) * 0.08), s.at(1));
+      });
+    },
+    edge: true,
+    head: (s) => ({ face: s.face("headline", 500, -0.02), leading: 1.08 }),
+  },
 };

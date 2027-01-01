@@ -1,7 +1,7 @@
 import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
 import type { ThemeSheet } from "../themeSheet";
-import { titleAndBody } from "./shared";
+import { inset, titleAndBody } from "./shared";
 
 // Flat color, tight type, and a lot of room.
 
@@ -158,4 +158,15 @@ export const plainTheme: CoverTheme = {
   layouts: [plainArt, plainSmall, plainPhoto, plainWords],
   look: FLAT_LOOK,
   name: "Plain",
+  spread: {
+    art: (s, box) => {
+      s.picture(box, () => {
+        s.fill(box, s.at(1).ground);
+        const on = s.bleed(box);
+        s.flat(inset(on, Math.min(on.height, on.width) * 0.1), s.at(1));
+      });
+    },
+    edge: false,
+    head: (s) => ({ face: tight(s), leading: 1.03 }),
+  },
 };
