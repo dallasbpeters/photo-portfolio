@@ -1,7 +1,7 @@
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
 import type { ThemeSheet } from "../themeSheet";
-import { inset } from "./shared";
+import { inset, titleAndBody } from "./shared";
 
 // A statement, and one fine drawing under it.
 
@@ -25,7 +25,8 @@ const study: ThemeLayout = {
     s.fill(s.all, s.tone.ground);
     if (s.wide) {
       const half = (s.w - s.m * 3) / 2;
-      s.title(
+      titleAndBody(
+        s,
         { height: s.h * 0.66, width: half, x: s.m, y: s.m },
         { face: studyFace(s), leading: 1.14, most: 0.105 }
       );
@@ -38,7 +39,8 @@ const study: ThemeLayout = {
     }
     const inner = s.w - s.m * 2;
     const top = s.h * 0.36;
-    s.title(
+    titleAndBody(
+      s,
       { height: top - s.m, width: inner, x: s.m, y: s.m * 0.9 },
       { face: studyFace(s), leading: 1.14, most: 0.092 }
     );

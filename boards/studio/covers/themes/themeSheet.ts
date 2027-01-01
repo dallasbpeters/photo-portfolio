@@ -384,7 +384,7 @@ export class ThemeSheet {
   /** A few lines of running text, cut to none when there are none. */
   body(at: { width: number; x: number; y: number }, look: Look = {}): number {
     const face = look.face ?? this.face("body", 400);
-    const size = look.size ?? this.textSize;
+    const size = Math.max(look.size ?? this.textSize, this.smallSize);
     return this.lines(
       at,
       this.wrap(this.ask.words.body, at.width, size, face),
@@ -401,7 +401,7 @@ export class ThemeSheet {
   /** How tall the running text comes out, to set it from its foot. */
   bodyHeight(width: number, look: Look = {}): number {
     const face = look.face ?? this.face("body", 400);
-    const size = look.size ?? this.textSize;
+    const size = Math.max(look.size ?? this.textSize, this.smallSize);
     return (
       this.wrap(this.ask.words.body, width, size, face).length *
       size *

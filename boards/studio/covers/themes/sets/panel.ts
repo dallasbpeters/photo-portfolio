@@ -1,5 +1,6 @@
 import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
+import { titleAndBody } from "./shared";
 
 // A photo, and one block of solid color.
 
@@ -43,7 +44,8 @@ const panelTop: ThemeLayout = {
       s.draw(pic, FINE, s.at(3));
     });
     const [width, height] = s.wide ? [cut, s.h] : [s.w, cut];
-    s.title(
+    titleAndBody(
+      s,
       {
         height: height - s.m * 3.4,
         width: width - s.m * 2,
