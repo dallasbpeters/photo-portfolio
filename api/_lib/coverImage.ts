@@ -26,6 +26,7 @@ import {
 import { describeWithClaude } from "./claudeVision.js";
 import { coverCall, fitSvg } from "./coverDraw.js";
 import { pictureForModel } from "./coverPictures.js";
+import { coverRefusal } from "./coverRefusal.js";
 import { type GeneratedImage, runFalImage } from "./fal.js";
 import { parsePublicHttpUrl } from "./httpUrl.js";
 
@@ -65,6 +66,9 @@ export interface CoverRequest {
 }
 
 export class CoverError extends Error {}
+
+/** A model's no, already logged, in words for the person who asked. */
+export class CoverRefused extends Error {}
 
 const textOf = (value: unknown, max: number): string =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -268,6 +272,9 @@ export const coverImage = async (
       ? { tidySvg: (svg: string) => fitSvg(svg, size) }
       : {}),
     timeoutMs,
+  }).catch((e: unknown) => {
+    console.error("[covers]", model.id, endpoint, e);
+    throw new CoverRefused(coverRefusal(model, e, pictures.length > 0));
   });
   // An SVG is fitted to the size asked for; a PNG says what it came out at.
   const fitted = model.format === "svg";

@@ -15,6 +15,7 @@ import {
 import { describePrompt, describeSystemPrompt } from "./describePrompt.js";
 import { applyEndpointQuirks, bodyFor } from "./falBody.js";
 import { endpointFor } from "./falEndpoint.js";
+import { FalError } from "./falError.js";
 import { loadModelDefs } from "./modelStore.js";
 import { persistGenerated, persistSvgText } from "./persistGenerated.js";
 
@@ -156,7 +157,10 @@ export const runFalImage = async (
 
   const json = (await res.json().catch(() => ({}))) as FalResponse;
   if (!res.ok) {
-    throw new Error(`Image generation failed (${falDetail(json, res.status)})`);
+    throw new FalError(
+      `Image generation failed (${falDetail(json, res.status)})`,
+      res.status
+    );
   }
 
   // Two response shapes, because fal has two: models that can produce several

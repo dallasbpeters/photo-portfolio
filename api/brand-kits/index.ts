@@ -20,6 +20,7 @@ import { componentDocs } from "../_lib/componentDocs.js";
 import { handleCors } from "../_lib/cors.js";
 import {
   CoverError,
+  CoverRefused,
   coverImage,
   readCoverRequest,
 } from "../_lib/coverImage.js";
@@ -269,7 +270,9 @@ async function handleCover(
     if (e instanceof CoverError) {
       return res.status(400).json({ error: e.message });
     }
-    console.error("[brand-kits] cover", e);
+    if (!(e instanceof CoverRefused)) {
+      console.error("[brand-kits] cover", e);
+    }
     return res.status(502).json({
       error: e instanceof Error ? e.message : "Couldn't make the cover",
     });
