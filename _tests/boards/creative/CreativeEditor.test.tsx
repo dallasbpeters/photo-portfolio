@@ -497,5 +497,30 @@ describe("CreativeEditor", () => {
           ?.getAttribute("data-layer-id")
       ).toBe("top");
     });
+
+    it("keeps the words' own color while they are typed", () => {
+      render([
+        frame,
+        {
+          ...base,
+          body: "Light words",
+          fontSize: 32,
+          height: 80,
+          id: "t",
+          kind: "text",
+          textStyle: { color: "#f7f7f2" } as BoardItem["textStyle"],
+          width: 400,
+          x: 60,
+          y: 60,
+          z: 1,
+        },
+      ]);
+      const layer = document.querySelector('[data-layer-id="t"]');
+      act(() => {
+        layer?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+      });
+      const field = document.querySelector(".rich-field__content") as Element;
+      expect(getComputedStyle(field).color).toBe("rgb(247, 247, 242)");
+    });
   });
 });

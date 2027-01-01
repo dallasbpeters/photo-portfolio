@@ -7,6 +7,9 @@ import "./themes.css";
 
 /** Where the picture comes from, in a few words. */
 const pictureLine = ({ layout, plan, written }: Themes): string => {
+  if (!Object.values(written.words).some(Boolean)) {
+    return "With no words it looks like this. Type @headline to add some.";
+  }
   if (layout?.picture === "none") {
     return written.picture
       ? "This layout is drawn here, with no picture."
@@ -117,11 +120,11 @@ export function ThemeBar({ studio }: { studio: CoverStudio }) {
         <button
           className="studio__button"
           disabled={!ready}
-          onClick={() => void make(theme?.layouts ?? [])}
+          onClick={() => void make(layouts.map((one) => one.layout))}
           title="One cover in each layout, on a ground of its own"
           type="button"
         >
-          Make all {theme?.layouts.length}
+          Make all {layouts.length}
         </button>
       </div>
     </section>

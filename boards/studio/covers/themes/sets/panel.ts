@@ -63,7 +63,7 @@ const panelTop: ThemeLayout = {
     );
   },
   id: "block",
-  label: "Color on top",
+  label: "Color, then picture",
   picture: "photo",
 };
 

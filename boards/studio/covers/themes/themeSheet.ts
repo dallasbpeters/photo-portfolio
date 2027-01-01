@@ -54,6 +54,8 @@ const SPACE = /\s+/;
 const TEXT_PAD = 4;
 /** Below the last line, for the tails of letters under a tight leading. */
 const TAIL = 0.34;
+/** The contrast words need with what is behind them. */
+const READS = 4.5;
 /** The room around words on a label with a ground of its own, in em. */
 const PILL_PAD = 0.5;
 
@@ -131,8 +133,10 @@ export class ThemeSheet {
       .map((further) => this.at(further))
       .filter((tone) => tone.ground !== ground);
     return (
-      other.find((tone) => contrast(tone.ground, words) >= 2.6) ??
-      other[0] ??
+      other.find((tone) => contrast(tone.ground, words) >= READS) ??
+      other.sort(
+        (a, b) => contrast(b.ground, words) - contrast(a.ground, words)
+      )[0] ??
       this.tone
     );
   }

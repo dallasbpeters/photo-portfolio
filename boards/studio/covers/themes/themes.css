@@ -83,6 +83,8 @@
   padding: 4px;
   margin: -4px;
   overflow-x: auto;
+  scrollbar-color: color-mix(in oklch, currentcolor 35%, transparent)
+    transparent;
   scrollbar-width: thin;
 }
 

@@ -152,3 +152,14 @@ it("sets a cover made before in a theme, to write on", async () => {
   );
   expect(host.querySelector("textarea")?.value).toBe("@headline ");
 });
+
+it("shows each wordless cover once, and every layout once there are words", async () => {
+  withTheme("headliner", "in-front");
+  const host = await render();
+  const shown = () => host.querySelectorAll(".theme-bar__layout").length;
+  await settle(200);
+  const wordless = shown();
+  expect(wordless).toBeGreaterThan(0);
+  await write(host, "@headline Every claim earns its place");
+  expect(shown()).toBeGreaterThan(wordless);
+});

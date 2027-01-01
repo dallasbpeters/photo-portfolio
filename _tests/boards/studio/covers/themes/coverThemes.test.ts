@@ -4,7 +4,10 @@ import {
   buildCover,
   COVER_THEMES,
 } from "../../../../../boards/studio/covers/themes/coverThemes";
-import { lightOf } from "../../../../../boards/studio/covers/themes/themeColors";
+import {
+  colorsOn,
+  lightOf,
+} from "../../../../../boards/studio/covers/themes/themeColors";
 import type {
   CoverWords,
   ThemeAsk,
@@ -173,4 +176,12 @@ it("uses only the brand's colors, and mixes of them", () => {
       }
     }
   }
+});
+
+it("keeps a picture's colors off the ground it stands on", () => {
+  const { colors } = ask();
+  const on = colorsOn(colors, colors.main);
+  expect(on.ground).toBe(colors.main);
+  expect([on.accent, on.main, on.second]).not.toContain(colors.main);
+  expect(colorsOn(colors, "#f7f7f2")).toEqual({ ...colors, ground: "#f7f7f2" });
 });
