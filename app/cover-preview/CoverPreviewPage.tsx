@@ -3,10 +3,8 @@
 import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { NavLink } from "@/lib/nextRouterCompat";
-import { coverPatternTool } from "../../boards/studio/generators/coverPattern";
 import { ActiveBrandProvider } from "../../boards/brand/ActiveBrand";
 import { StudioPanel } from "../../boards/studio/StudioPanel";
-import { defaultsOf } from "../../boards/studio/tools";
 import { AgentsPanel } from "../../components/admin/AgentsPanel";
 import { ConfirmProvider } from "../../components/admin/ConfirmProvider";
 import { CoversPanel } from "../../components/admin/CoversPanel";
@@ -48,19 +46,6 @@ const COLLECTION = {
   updatedAt: "2026-12-31",
 };
 
-const drawn = (seed: number) => {
-  const svg = coverPatternTool.render(
-    { ...defaultsOf(coverPatternTool.params), across: 6, fill: 30, large: 6, seed },
-    {
-      height: 1440,
-      image: null,
-      palette: PALETTE.map((p) => p.value),
-      width: 2560,
-    }
-  );
-  return URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-};
-
 const json = (value: unknown) =>
   new Response(JSON.stringify(value), {
     headers: { "Content-Type": "application/json" },
@@ -71,7 +56,7 @@ const items = Array.from({ length: 9 }, (_, i) => ({
   height: 400,
   id: String(i),
   kind: "image",
-  title: null,
+  title: ["Toy cube", "Paper crane", "Desk lamp"][i] ?? null,
   url: `${window.location.origin}/demo-refs/${i + 1}.svg`,
   width: 640,
 }));
@@ -106,7 +91,7 @@ window.fetch = async (input, init) => {
       model: posted.model,
       prompt: "",
       scene: `Stand-in picture ${seed}: no model is asked on this page.`,
-      url: drawn(seed),
+      url: `${window.location.origin}/demo-refs/${(seed % 9) + 1}.svg`,
       width: 2560,
     });
   }
@@ -160,6 +145,37 @@ const asTouch = () => {
   }
 };
 
+/** ?keyboard: what a phone says is left of the screen with its keyboard up. */
+if (window.location.search.includes("keyboard")) {
+  const seen = new EventTarget();
+  Object.assign(seen, { height: 844 - 336, offsetTop: 0, scale: 1, width: 390 });
+  Object.defineProperty(window, "visualViewport", { value: seen });
+}
+document.head.insertAdjacentHTML(
+  "beforeend",
+  "<style>vercel-live-feedback{display:none!important}</style>"
+);
+
+/** ?phones: the page at a phone's real widths, side by side. */
+function Phones() {
+  const more = new URLSearchParams(window.location.search).get("phones") ?? "";
+  const one = (width: number, height: number, also = "") => (
+    <iframe
+      key={`${width}${also}`}
+      src={`/cover-preview?touch&keep${also}${more}`}
+      style={{ background: "#000", border: 0, height, width }}
+      title={`${width}${also}`}
+    />
+  );
+  return (
+    <div style={{ background: "#555", display: "flex", gap: 24, padding: 16 }}>
+      {one(390, 844)}
+      {one(375, 667)}
+      {one(390, 844, "&keyboard")}
+    </div>
+  );
+}
+
 export function CoverPreviewPage() {
   useEffect(() => {
     document.documentElement.classList.add("admin-rail");
@@ -167,6 +183,9 @@ export function CoverPreviewPage() {
       setTimeout(asTouch, 1500);
     }
   }, []);
+  if (window.location.search.includes("phones")) {
+    return <Phones />;
+  }
   if (window.location.search.includes("studio")) {
     return (
       <ActiveBrandProvider boardId="covers">
