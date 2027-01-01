@@ -1,0 +1,46 @@
+{
+  "home": {
+    "Hero": {
+      "fields": [100, 866]
+    },
+    "Video": {
+      "fields": [100, 870]
+    },
+    "What we do": {
+      "fields": [100, 836]
+    },
+    "Cards": {
+      "items": [148, 132, 579, 388]
+    },
+    "Contact form": {
+      "fields": [133, 746]
+    },
+    "Search and sharing": {
+      "fields": [109, 776]
+    }
+  },
+  "about": {
+    "Introduction": {
+      "fields": [100, 874]
+    },
+    "Why we exist": {
+      "fields": [100, 876]
+    },
+    "Video": {
+      "fields": [100, 868]
+    },
+    "What we believe": {
+      "fields": [100, 875],
+      "items": [181, 313, 492]
+    },
+    "Two cards": {
+      "items": [170, 325, 465]
+    },
+    "Closing banner": {
+      "fields": [100, 852]
+    },
+    "Search and sharing": {
+      "fields": [109, 829]
+    }
+  }
+}
