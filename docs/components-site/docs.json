@@ -187,7 +187,8 @@
           "framer/actions",
           "framer/article",
           "framer/hover-image",
-          "framer/main-article"
+          "framer/main-article",
+          "framer/feature-tab"
         ]
       },
       "llms"
