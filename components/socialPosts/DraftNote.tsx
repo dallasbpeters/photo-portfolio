@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import type { GuidePost } from "../../config/guideSocialPosts";
 import { Button } from "../ui/button";
 
 /**
@@ -7,12 +8,21 @@ import { Button } from "../ui/button";
  * ends it. Posting to an account doesn't: what goes out on a network and what
  * a brand guide shows are two decisions.
  */
-export function DraftNote({ onShow }: { onShow: () => Promise<void> }) {
+export function DraftNote({
+  onChange,
+  post,
+}: {
+  onChange: (next: GuidePost) => Promise<void>;
+  post: GuidePost;
+}) {
   const [busy, setBusy] = useState(false);
+  if (!post.draft) {
+    return null;
+  }
   const show = async () => {
     setBusy(true);
     try {
-      await onShow();
+      await onChange({ ...post, draft: undefined });
       toast.success("It shows on the brand guide and the client's page now");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't change the post");

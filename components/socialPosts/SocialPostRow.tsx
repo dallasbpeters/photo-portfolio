@@ -196,9 +196,7 @@ export function SocialPostRow({
       </div>
       <div className="social-row__edit">
         <h2 className="social-row__title">{title}</h2>
-        {post.draft ? (
-          <DraftNote onShow={() => onChange({ ...post, draft: undefined })} />
-        ) : null}
+        <DraftNote onChange={onChange} post={post} />
         {board && !frame ? (
           <MissingFrame
             boardId={post.boardId}
