@@ -190,7 +190,7 @@ describe("coverImage", () => {
     expect(endpoint).toBe("fal-ai/recraft/v4.1/text-to-vector");
     expect(body.background_color).toEqual({ b: 43, g: 49, r: 44 });
     expect(body.colors).toContainEqual({ b: 224, g: 65, r: 11 });
-    expect(body.prompt).toContain("never a gradient");
+    expect(body.prompt).toContain("no shading, gradient");
     expect(made).toMatchObject({ height: 1008, model: "recraft", width: 1920 });
   });
 
