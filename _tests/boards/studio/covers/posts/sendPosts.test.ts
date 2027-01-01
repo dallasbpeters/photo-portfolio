@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { MadeCover } from "../../../../../boards/studio/covers/madeCovers";
 import {
   coverFrame,
   cutOff,
@@ -7,7 +8,6 @@ import {
   coversBoardTitle,
   sendPosts,
 } from "../../../../../boards/studio/covers/posts/sendPosts";
-import type { MadeCover } from "../../../../../boards/studio/covers/madeCovers";
 import {
   type CoverTemplate,
   coverTemplate,
@@ -71,8 +71,7 @@ beforeEach(() => {
 });
 
 const written = (): BoardItem[] =>
-  (vi.mocked(boardsApi.update).mock.lastCall?.[1] as { items: BoardItem[] })
-    .items;
+  vi.mocked(boardsApi.update).mock.lastCall?.[1].items ?? [];
 
 describe("sendPosts", () => {
   it("makes drafts, each on a frame at its network's own size", async () => {

@@ -60,11 +60,13 @@ export const sendPosts = async (
   await placeFrames(board, posts);
   await saveSocialPosts(kit.id, (all) => [
     ...all,
-    ...posts.map(({ frame, kind }): GuidePost => ({
-      boardId: board.id,
-      draft: true,
-      frameId: frame.id,
-      platform: kind,
-    })),
+    ...posts.map(
+      ({ frame, kind }): GuidePost => ({
+        boardId: board.id,
+        draft: true,
+        frameId: frame.id,
+        platform: kind,
+      })
+    ),
   ]);
 };

@@ -36,6 +36,12 @@ import "./SendWindow.css";
 /** More than this cut from a picture is worth a look before it is sent. */
 const MUCH_CUT = 0.2;
 
+const START = /^(?:Post · )?(.)/;
+
+/** "Portrait", for "Post · portrait": the tile says it is a post. */
+const sizeWord = ({ label }: CoverTemplate): string =>
+  label.replace(START, (_, first: string) => first.toUpperCase());
+
 interface Picked {
   kind: GuidePlatform;
   size: CoverTemplate;
@@ -133,7 +139,7 @@ function PostChoice({
         >
           {sizes.map((one) => (
             <option key={one.id} value={one.id}>
-              {one.label.replace("Post · ", "")}, {one.w}×{one.h}
+              {sizeWord(one)}, {one.w}×{one.h}
             </option>
           ))}
         </select>

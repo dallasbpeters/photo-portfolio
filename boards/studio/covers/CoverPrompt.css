@@ -885,12 +885,15 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
   display: grid;
   gap: calc(var(--spacing) * 3);
   align-content: start;
-  max-height: 24rem;
+  /* One height for every shelf, so the menu doesn't jump between them. */
+  height: 24rem;
   padding-inline: calc(var(--spacing) * 2);
   margin-inline: calc(var(--spacing) * -2);
   overflow: hidden auto;
   overscroll-behavior: contain;
   outline: none;
+  scrollbar-color: color-mix(in oklch, var(--color-board-ink) 35%, transparent)
+    transparent;
   scrollbar-width: thin;
 }
 
@@ -908,7 +911,7 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
 
 /* The sheet scrolls by itself, so the list is as long as it is. */
 .cover-sheet .size-picker__list {
-  max-height: none;
+  height: auto;
   overflow: visible;
 }
 

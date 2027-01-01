@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { DraftNote } from "./DraftNote";
+import { removeWords, savedWords } from "./draftWords";
 import { MissingFrame } from "./MissingFrame";
 import { PlannedDate } from "./PlannedDate";
 import { PostToAccount } from "./PostToAccount";
@@ -133,11 +134,7 @@ export function SocialPostRow({
           sound: isVideo ? sound : undefined,
         });
       }
-      toast.success(
-        post.draft
-          ? "Saved. Still a draft, so only you see it"
-          : "Saved: the guide and the board show it now"
-      );
+      toast.success(savedWords(post));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't save the post");
     } finally {
@@ -180,9 +177,7 @@ export function SocialPostRow({
   const remove = async () => {
     const ok = await confirm({
       confirmLabel: "Remove",
-      description: post.draft
-        ? "It leaves this list. The frame stays on its board."
-        : "It leaves the brand guide and this list. The frame stays on its board.",
+      description: removeWords(post),
       destructive: true,
       title: `Remove ${title}?`,
     });

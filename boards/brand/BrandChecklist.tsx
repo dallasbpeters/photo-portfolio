@@ -7,6 +7,7 @@ import {
   type KitPart,
   kitPartsOf,
 } from "../../config/checklistSources";
+import { shownPosts } from "../../config/guideSocialPosts";
 import {
   type AlignedItem,
   alignChecklist,
@@ -15,7 +16,6 @@ import {
   type ItemStatus,
   toChecklist,
 } from "../../config/proposalChecklist";
-import { shownPosts } from "../../config/guideSocialPosts";
 import { brandDeliverables } from "../../services/brandDeliverables";
 import {
   type ProposalRecord,
@@ -119,10 +119,13 @@ const useBrandProposal = (kitId: string | null, parentId: string | null) => {
       return { deliverables, proposal, state: "ready" };
     };
     load()
-      .catch((error): Loaded => ({
-        message: error instanceof Error ? error.message : "The request failed.",
-        state: "failed",
-      }))
+      .catch(
+        (error): Loaded => ({
+          message:
+            error instanceof Error ? error.message : "The request failed.",
+          state: "failed",
+        })
+      )
       .then((next) => {
         if (live) {
           setLoaded(next);
