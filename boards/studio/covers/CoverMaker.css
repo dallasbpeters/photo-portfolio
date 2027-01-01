@@ -449,6 +449,7 @@
   padding: 3px;
   margin: 0;
   overflow-x: auto;
+  scrollbar-width: none;
   border: 0;
 }
 
