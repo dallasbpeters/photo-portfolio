@@ -268,5 +268,10 @@
   "contextual": {
     "options": ["copy", "assistant", "view", "chatgpt", "claude", "mcp"],
     "display": "header"
+  },
+  "integrations": {
+    "ga4": {
+      "measurementId": "G-L2MXSXPJN0"
+    }
   }
 }
