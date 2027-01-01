@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FalError } from "../../../api/_lib/falError.js";
 import { type BrandKitDoc, EMPTY_KIT } from "../../../config/brandKit.js";
-import { MAX_COVER_IDEA } from "../../../config/coverScene.js";
+import { COVER_MODELS } from "../../../config/coverModels.js";
+import { COVER_STYLE, MAX_COVER_IDEA } from "../../../config/coverScene.js";
 
 const DRAW = "openai/gpt-image-2.6/sunburst/text-to-image";
 const EDIT = "openai/gpt-image-2.6/sunburst/edit";
@@ -38,7 +39,7 @@ const sent = () => {
 beforeEach(() => {
   vi.spyOn(console, "info").mockImplementation(() => undefined);
   describeWithClaude.mockReset();
-  describeWithClaude.mockResolvedValue('"A hand lifts one glass slide."');
+  describeWithClaude.mockResolvedValue('"One page is lifted out of a drawer."');
   runFalImage.mockReset();
   runFalImage.mockResolvedValue({
     description: null,
@@ -121,14 +122,29 @@ describe("coverImage", () => {
       num_images: 1,
       quality: "high",
     });
-    expect(sent().body.prompt).toContain("A hand lifts one glass slide.");
+    expect(sent().body.prompt).toContain("One page is lifted out of a drawer.");
     expect(sent().body).not.toHaveProperty("image_urls");
     expect(made).toMatchObject({
       height: 1440,
-      scene: "A hand lifts one glass slide.",
+      scene: "One page is lifted out of a drawer.",
       url: COVER,
       width: 2560,
     });
+  });
+
+  it("asks for a scene without people or lab equipment", async () => {
+    await coverImage(kit, readCoverRequest({ idea: "a" }));
+    const asked = String(describeWithClaude.mock.calls[0]?.[1]);
+    expect(asked).toContain("No people and no hands");
+    expect(asked).toContain("Never laboratory equipment");
+  });
+
+  it.each(COVER_MODELS)("tells $id to draw in the one look", async ({ id }) => {
+    await coverImage(
+      kit,
+      readCoverRequest({ exact: true, idea: "A door.", model: id })
+    );
+    expect(sent().body.prompt).toContain(COVER_STYLE);
   });
 
   it("draws an exact scene as written, without asking for one", async () => {

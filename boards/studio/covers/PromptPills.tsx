@@ -12,7 +12,11 @@ import {
   coverCost,
   MAX_COVER_REFERENCES,
 } from "../../../config/coverModels";
-import { COVER_SIZES, MAX_COVER_STYLE } from "../../../config/coverScene";
+import {
+  COVER_SIZES,
+  COVER_STYLE,
+  MAX_COVER_STYLE,
+} from "../../../config/coverScene";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { coverPatternTool } from "../generators/coverPattern";
 import { SIZES } from "../ImageToolView";
@@ -29,7 +33,6 @@ import {
   COVER_TOOL_ID,
   colorsIn,
   styleIn,
-  usualStyle,
 } from "./coverSettings";
 import { type Choice, ChoiceList, PromptPop } from "./PromptPop";
 import { ratioOf, shortModel } from "./promptCopy";
@@ -47,18 +50,18 @@ interface PillProps {
 
 const KINDS: readonly (Choice<CoverKind> & { short: string })[] = [
   {
-    glyph: <Lightbulb aria-hidden size={16} />,
-    label: "An idea",
-    note: "Say what the story is about. The picture is found for you.",
-    short: "From an idea",
-    value: "idea",
-  },
-  {
     glyph: <PenLine aria-hidden size={16} />,
     label: "An exact scene",
     note: "Describe the picture. It is drawn as written.",
     short: "Exact scene",
     value: "scene",
+  },
+  {
+    glyph: <Lightbulb aria-hidden size={16} />,
+    label: "An idea",
+    note: "Say what the story is about. The picture is found for you.",
+    short: "From an idea",
+    value: "idea",
   },
   {
     aside: "Free",
@@ -203,7 +206,7 @@ function References({ onOpen, studio }: PillProps & { onOpen: () => void }) {
 }
 
 function Style({ studio }: PillProps) {
-  const { model, onValues, values } = studio;
+  const { onValues, values } = studio;
   const style = styleIn(values);
   return (
     <section className="cover-pop__part">
@@ -216,7 +219,7 @@ function Style({ studio }: PillProps) {
         rows={7}
         value={style}
       />
-      {style === usualStyle(model) ? null : (
+      {style === COVER_STYLE ? null : (
         <button
           className="cover-maker__quiet"
           onClick={() => onValues({ ...values, style: "" })}

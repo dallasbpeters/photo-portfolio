@@ -16,7 +16,7 @@ import { coversApi } from "../../../../services/coverService";
 const color = (name: string, value: string) => ({
   id: name.toLowerCase(),
   name,
-  role: "other",
+  role: "",
   value,
 });
 
@@ -125,7 +125,7 @@ describe.each([
 it("keeps a pattern's dropdown open too", async () => {
   await page.viewport(1280, 800);
   show();
-  await userEvent.click(button("Start from: An idea"));
+  await userEvent.click(button("Start from: An exact scene"));
   await userEvent.click(page.getByRole("button", { name: "A pattern" }));
   await userEvent.click(button("Look: Acme"));
   const wells = () =>
