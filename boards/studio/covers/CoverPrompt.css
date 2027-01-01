@@ -600,6 +600,7 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
   white-space: nowrap;
 }

@@ -7,8 +7,8 @@ import {
   addCover,
   madeCovers,
 } from "../../../../boards/studio/covers/madeCovers";
-import { COVER_STYLE } from "../../../../config/coverScene";
 import { COVER_TYPES } from "../../../../boards/studio/generators/coverTypes";
+import { COVER_STYLE } from "../../../../config/coverScene";
 import { type CoverAsk, coversApi } from "../../../../services/coverService";
 
 const PIXEL =
