@@ -9,11 +9,17 @@ import {
   stageOf,
 } from "../../../../../boards/studio/covers/themes/themeStage";
 import { AD_SIZES, type AdSize } from "../../../../../config/adLayout";
+import { COVER_TEMPLATES } from "../../../../../config/coverTemplates";
 import type { BoardItem } from "../../../../../types";
 
 const WIDE = 0.53;
 const PAD = 4;
 const PRINTED = 27;
+/** The lists' sizes, and the print sizes only Covers has. */
+const EVERY_SIZE: readonly AdSize[] = [
+  ...AD_SIZES,
+  ...COVER_TEMPLATES.filter(({ kind }) => kind === "print"),
+];
 
 const ask = ({ group, h, safe, w }: AdSize): ThemeAsk => ({
   colors: {
@@ -94,7 +100,7 @@ describe("holds its words at every social and print size", () => {
   for (const theme of COVER_THEMES) {
     it(theme.name, () => {
       const wrong: string[] = [];
-      for (const size of AD_SIZES) {
+      for (const size of EVERY_SIZE) {
         for (const layout of theme.layouts) {
           const at = `${layout.id} at ${size.id}`;
           const safe = size.safe?.inset;
