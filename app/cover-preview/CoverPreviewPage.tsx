@@ -9,6 +9,7 @@ import { AgentsPanel } from "../../components/admin/AgentsPanel";
 import { ConfirmProvider } from "../../components/admin/ConfirmProvider";
 import { CoversPanel } from "../../components/admin/CoversPanel";
 import { EMPTY_KIT } from "../../config/brandKit";
+import { coverSize } from "../../config/coverScene";
 import { measureBar, SECTIONS, sectionClass } from "../spa-pages/AdminPage";
 
 const PALETTE = [
@@ -141,6 +142,35 @@ const airtableAnswer = (posted: Record<string, any>) => {
   }
 };
 
+/** Boards and the kit's posts, kept while the page lives. */
+const boards: any[] = [];
+const kits: any[] = [KIT, OTHER_KIT];
+const SOCIAL = { connections: [], posts: [], ready: true, shareToken: null, shareUrl: null };
+const boardAnswer = (url: string, method: string, posted: any) => {
+  const id = url.split("/api/boards/")[1];
+  if (!id) {
+    if (method !== "POST") {
+      return json(boards.map(({ items: _, ...board }) => board));
+    }
+    const made = { createdAt: "2027-01-01", id: crypto.randomUUID(), items: [], sources: [], title: posted.title, updatedAt: new Date().toISOString(), wires: [] };
+    boards.push(made);
+    return json(made);
+  }
+  const board = boards.find((b) => id.startsWith(b.id));
+  if (method === "PATCH") {
+    Object.assign(board, { items: posted.items ?? board.items, updatedAt: new Date().toISOString() });
+  }
+  return json(structuredClone(board));
+};
+const kitAnswer = (url: string, method: string, posted: any) => {
+  const kit = kits.find((k) => url.includes(k.id));
+  if (method === "PATCH") {
+    Object.assign(kit, { doc: posted.doc, resolvedDoc: posted.doc });
+  }
+  return json(structuredClone(kit));
+};
+localStorage.setItem("cyan_admin_token", "demo");
+
 const real = window.fetch.bind(window);
 let seed = 10;
 window.fetch = async (input, init) => {
@@ -148,17 +178,29 @@ window.fetch = async (input, init) => {
   if (!url.includes("/api/")) {
     return real(input, init);
   }
-  const posted = init?.method === "POST" ? JSON.parse(String(init.body)) : null;
+  const method = init?.method ?? "GET";
+  const sent = typeof init?.body === "string" ? JSON.parse(init.body) : null;
+  const posted = method === "POST" ? sent : null;
+  if (url.includes("/api/boards")) {
+    return boardAnswer(url, method, sent);
+  }
+  if (url.includes("/api/brand-kits/") && posted?.action?.startsWith("social")) {
+    return json(SOCIAL);
+  }
+  if (url.includes("/api/brand-kits/") && method !== "POST") {
+    return kitAnswer(url, method, sent);
+  }
   if (url.endsWith("/api/brand-kits") && posted?.action === "cover") {
     await new Promise((done) => setTimeout(done, 4000));
     seed += 1;
+    const size = coverSize(posted.size);
     return json({
-      height: 1440,
+      height: posted.model === "nano" || posted.model === "gpt" ? 1440 : size.h,
       model: posted.model,
       prompt: "",
       scene: `Stand-in picture ${seed}: no model is asked on this page.`,
       url: `${window.location.origin}/demo-refs/${(seed % 9) + 1}.svg`,
-      width: 2560,
+      width: posted.model === "nano" || posted.model === "gpt" ? Math.round((1440 * size.w) / size.h) : size.w,
     });
   }
   if (url.endsWith("/api/brand-kits")) {
