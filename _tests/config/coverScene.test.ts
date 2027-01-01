@@ -62,6 +62,7 @@ describe("the prompt", () => {
       expect(prompt).toContain(value);
       expect(prompt.toLowerCase()).toContain(name.toLowerCase());
     }
+    expect(prompt).toContain("near-black (muted ink, #2c312b)");
     expect(prompt).toContain("never write them in the picture");
   });
 

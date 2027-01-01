@@ -171,6 +171,16 @@ export interface NamedColor {
 const JOB_NAME =
   /^(accent|background|border|dark|error|field|info|ink|light|muted|neutral|primary|secondary|success|surface|text|warning)\b/i;
 
+/** What the brand calls a color. */
+const nameOf = (
+  hex: string,
+  palette: readonly NamedColor[]
+): string | undefined =>
+  palette
+    .find((entry) => entry.value.toLowerCase() === hex.toLowerCase())
+    ?.name.trim()
+    .toLowerCase();
+
 /**
  * A color in words (config/colorWords.ts). The brand's own name for it comes
  * first when that name is a color ("Mint"), as it is truer than a measured one.
@@ -180,23 +190,28 @@ export const colorInWords = (
   palette: readonly NamedColor[] = []
 ): string => {
   const words = describeColor(hex) ?? "neutral";
-  const name = palette
-    .find((entry) => entry.value.toLowerCase() === hex.toLowerCase())
-    ?.name.trim()
-    .toLowerCase();
+  const name = nameOf(hex, palette);
   return name && !JOB_NAME.test(name) && !words.includes(name)
     ? `${name} (${words})`
     : words;
 };
 
-/** "mint (soft green, #00ab8c)": the brand's name for it, and its value. */
+/**
+ * "mint (soft green, #00ab8c)": the brand's name for it, and its value. A name
+ * that says what the color is for goes after the words that say how it looks:
+ * "near-black (muted ink, #2c312b)".
+ */
 const colorWithValue = (
   hex: string,
   palette: readonly NamedColor[]
 ): string => {
   const said = colorInWords(hex, palette);
-  return said.endsWith(")")
-    ? `${said.slice(0, -1)}, ${hex})`
+  if (said.endsWith(")")) {
+    return `${said.slice(0, -1)}, ${hex})`;
+  }
+  const name = nameOf(hex, palette);
+  return name && !said.includes(name)
+    ? `${said} (${name}, ${hex})`
     : `${said} (${hex})`;
 };
 
