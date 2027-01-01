@@ -1,5 +1,11 @@
 import { toast } from "sonner";
-import { COVER_SIZES, type CoverSize } from "../../../config/coverScene";
+import {
+  COVER_SIZES,
+  type CoverSize,
+  coverSize,
+} from "../../../config/coverScene";
+import { nearestShape } from "../../../config/coverShapes";
+import { portfolioService } from "../../../services/portfolioService";
 import { saveBlob, svgToPngBlob } from "../render";
 import { isSvgCover, type MadeCover } from "./madeCovers";
 import { coverSrc } from "./patternCovers";
@@ -9,7 +15,7 @@ import { coverSrc } from "./patternCovers";
 const FILE_NAME = /[^a-z0-9]+/g;
 
 /** "checking-a-source", for the downloaded file. */
-const fileNameOf = (cover: MadeCover): string =>
+export const nameOfCover = (cover: MadeCover): string =>
   cover.asked
     .toLowerCase()
     .replace(FILE_NAME, "-")
@@ -18,12 +24,14 @@ const fileNameOf = (cover: MadeCover): string =>
     .slice(0, 6)
     .join("-") || "cover";
 
-/** The size nearest a cover's shape, so a change to it comes out the same. */
-export const sizeOfCover = (cover: MadeCover): CoverSize => {
-  const shape = cover.width / cover.height;
-  const off = (s: CoverSize) => Math.abs(s.w / s.h - shape);
-  return COVER_SIZES.reduce((best, s) => (off(s) < off(best) ? s : best));
-};
+/**
+ * The size a cover was made for, so a change to it comes out the same. One
+ * from before that was kept has the covers' size nearest its shape.
+ */
+export const sizeOfCover = (cover: MadeCover): CoverSize =>
+  cover.size
+    ? coverSize(cover.size)
+    : nearestShape(COVER_SIZES, { h: cover.height, w: cover.width });
 
 export const coverBlob = async (cover: MadeCover): Promise<Blob> => {
   const res = await fetch(coverSrc(cover), { mode: "cors" });
@@ -37,7 +45,7 @@ export const coverBlob = async (cover: MadeCover): Promise<Blob> => {
 export const downloadCover = async (cover: MadeCover, asPng = false) => {
   try {
     const blob = await coverBlob(cover);
-    const name = fileNameOf(cover);
+    const name = nameOfCover(cover);
     if (asPng) {
       saveBlob(
         await svgToPngBlob(await blob.text(), cover.width, cover.height),
@@ -49,4 +57,20 @@ export const downloadCover = async (cover: MadeCover, asPng = false) => {
   } catch (e) {
     toast.error(e instanceof Error ? e.message : "Couldn't download it");
   }
+};
+
+/** The cover's address. A pattern has none until it is stored. */
+export const addressOf = async (cover: MadeCover): Promise<string> => {
+  if (!cover.pattern) {
+    return cover.url;
+  }
+  const file = new File([await coverBlob(cover)], "cover-pattern.svg", {
+    type: "image/svg+xml",
+  });
+  const { url } = await portfolioService.uploadImageFile(
+    file,
+    undefined,
+    "boards/uploads"
+  );
+  return url;
 };

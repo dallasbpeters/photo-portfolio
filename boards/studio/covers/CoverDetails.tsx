@@ -1,15 +1,28 @@
 import type { ReactNode } from "react";
 import { coverModel } from "../../../config/coverModels";
+import { coverSize } from "../../../config/coverScene";
 import { KeepButton, type Keeping } from "./CoverCard";
 import { CoverWindow } from "./CoverWindow";
 import { downloadCover } from "./coverFiles";
 import { dropCover, isSvgCover, type MadeCover } from "./madeCovers";
 import { coverSrc } from "./patternCovers";
+import { PrintCover } from "./posts/PrintCover";
+import { sizeName } from "./SizePicker";
+import { drawnAt } from "./themes/coverDesign";
+import { useEditing } from "./themes/useEditing";
 import type { CoverStudio } from "./useCoverStudio";
+
+/** "PNG, 2560×1440". A poster's file is drawn smaller than it is printed. */
+const fileLine = (cover: MadeCover): string => {
+  const { h, w } = cover.design
+    ? drawnAt(cover)
+    : { h: cover.height, w: cover.width };
+  return `${isSvgCover(cover) ? "SVG" : "PNG"}, ${w}×${h}`;
+};
 
 /** What a cover came from: its scene and model, or that it is a pattern. */
 function Made({ cover }: { cover: MadeCover }) {
-  const size = `${isSvgCover(cover) ? "SVG" : "PNG"}, ${cover.width}×${cover.height}`;
+  const madeFor = cover.size ? coverSize(cover.size) : null;
   return (
     <dl className="cover-details__facts">
       {cover.scene ? (
@@ -32,8 +45,14 @@ function Made({ cover }: { cover: MadeCover }) {
       ) : null}
       <div>
         <dt>File</dt>
-        <dd>{size}</dd>
+        <dd>{fileLine(cover)}</dd>
       </div>
+      {madeFor ? (
+        <div>
+          <dt>Made for</dt>
+          <dd>{sizeName(madeFor)}</dd>
+        </div>
+      ) : null}
     </dl>
   );
 }
@@ -43,15 +62,19 @@ export function CoverDetails({
   cover,
   keeping,
   onClose,
+  onSend,
   saveTo,
   studio,
 }: {
   cover: MadeCover | null;
   keeping: Keeping;
   onClose: () => void;
+  /** Opens where it is sent to a brand's Social posts. */
+  onSend: (cover: MadeCover) => void;
   saveTo?: ReactNode;
   studio: CoverStudio;
 }) {
+  const { addWords, edit, reuse } = useEditing(cover);
   if (!cover) {
     return null;
   }
@@ -82,6 +105,14 @@ export function CoverDetails({
             <KeepButton cover={cover} keeping={keeping} />
             <button
               className="studio__button"
+              onClick={then(() => onSend(cover))}
+              title="As a draft, at each network's size"
+              type="button"
+            >
+              Send to Social posts
+            </button>
+            <button
+              className="studio__button"
               onClick={() => void downloadCover(cover)}
               type="button"
             >
@@ -97,9 +128,40 @@ export function CoverDetails({
               </button>
             ) : null}
           </div>
+          <PrintCover cover={cover} studio={studio} />
           <Made cover={cover} />
           <div className="cover-details__actions">
-            {cover.pattern ? null : (
+            {edit ? (
+              <button
+                className="studio__button"
+                onClick={then(edit)}
+                title="Every word, shape and picture on it, in the frame editor"
+                type="button"
+              >
+                Edit the cover
+              </button>
+            ) : null}
+            {reuse ? (
+              <button
+                className="studio__button"
+                onClick={then(reuse)}
+                title="Its words and picture go back in the box above"
+                type="button"
+              >
+                New version
+              </button>
+            ) : null}
+            {addWords ? (
+              <button
+                className="studio__button"
+                onClick={then(addWords)}
+                title="Sets it in a theme, with words you can edit"
+                type="button"
+              >
+                Add words
+              </button>
+            ) : null}
+            {cover.pattern || cover.design ? null : (
               <>
                 <button
                   className="studio__button"

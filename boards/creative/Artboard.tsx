@@ -289,14 +289,17 @@ export function Artboard({
     setGuides(step.guides);
   };
 
-  /** The layer drawn on top at a point, other than the selected one. */
+  /**
+   * The layer drawn on top at a point; null when that is the selected one.
+   * Never one below it: a second click there is the start of a double click.
+   */
   const layerUnder = (x: number, y: number): string | null => {
     for (const el of document.elementsFromPoint(x, y)) {
       const id = (el as HTMLElement)
         .closest?.("[data-layer-id]")
         ?.getAttribute("data-layer-id");
-      if (id && id !== selectedId) {
-        return id;
+      if (id) {
+        return id === selectedId ? null : id;
       }
     }
     return null;

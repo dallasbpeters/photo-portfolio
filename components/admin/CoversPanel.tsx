@@ -9,9 +9,8 @@ import {
 } from "@/components/ui/select";
 import { ActiveBrandProvider } from "../../boards/brand/ActiveBrand";
 import { CoverMaker } from "../../boards/studio/covers/CoverMaker";
-import { coverBlob } from "../../boards/studio/covers/coverFiles";
+import { addressOf } from "../../boards/studio/covers/coverFiles";
 import type { MadeCover } from "../../boards/studio/covers/madeCovers";
-import { portfolioService } from "../../services/portfolioService";
 import { AdminListPage } from "./AdminList";
 import { useCoverCollection } from "./useCoverCollection";
 import "../../boards/studio/Studio.css";
@@ -24,22 +23,6 @@ import "./CoversPanel.css";
  */
 
 const TITLE_LENGTH = 120;
-
-/** The cover's address. A pattern has none until it is saved. */
-const addressOf = async (cover: MadeCover): Promise<string> => {
-  if (!cover.pattern) {
-    return cover.url;
-  }
-  const file = new File([await coverBlob(cover)], "cover-pattern.svg", {
-    type: "image/svg+xml",
-  });
-  const { url } = await portfolioService.uploadImageFile(
-    file,
-    undefined,
-    "boards/uploads"
-  );
-  return url;
-};
 
 /** Which collection Save puts a cover in. */
 function SaveTo({

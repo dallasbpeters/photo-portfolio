@@ -18,12 +18,7 @@ export const RANGE_GROUPS: readonly { group: RangeGroup; title: string }[] = [
 
 /** The photograph a product is shown in (components/client/print). */
 export type RangeMockup =
-  | "card"
-  | "cards"
-  | "envelope"
-  | "framed"
-  | "letterhead"
-  | "poster";
+  "card" | "cards" | "envelope" | "framed" | "letterhead" | "poster";
 
 interface RangeItem {
   group: RangeGroup;
@@ -268,6 +263,12 @@ export const PRINT_RANGE: readonly RangeItem[] = [
     one: "roll-ups-standard_pf_roll-up_pt_polyester-fabric_cl_4-0_ver",
   },
 ];
+
+/** What the range prints: each product's name and size, in millimetres. */
+export const rangeSizes = (): {
+  label: string;
+  mm: readonly [number, number];
+}[] => PRINT_RANGE.map(({ label, mm }) => ({ label, mm }));
 
 /** Every Gelato code the range can order, for the check in the tests. */
 export const rangeSkus = (): string[] =>

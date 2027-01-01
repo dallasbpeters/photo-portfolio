@@ -6,6 +6,7 @@ import {
   MAX_COVER_IDEA,
   MAX_COVER_STYLE,
 } from "../../../config/coverScene.js";
+import { COVER_TEMPLATES } from "../../../config/coverTemplates.js";
 import { falRefuses } from "./falContract.js";
 
 /**
@@ -26,9 +27,12 @@ vi.mock("../../../api/_lib/persistGenerated.js", () => ({
   persistSvgText: () => Promise.resolve("https://store.example.com/kept.svg"),
 }));
 
-const { coverImage, readCoverRequest } = await import(
-  "../../../api/_lib/coverImage.js"
-);
+vi.mock("../../../api/_lib/coverCut.js", () => ({
+  cutPicture: () => Promise.resolve(null),
+}));
+
+const { coverImage, readCoverRequest } =
+  await import("../../../api/_lib/coverImage.js");
 
 const DRAWN = "https://fal.example.com/drawn.webp";
 const PICTURE = "https://store.example.com/a.png";
@@ -108,6 +112,18 @@ describe("what fal is sent", () => {
         await ask(model.id, size.id, { changeUrl: PICTURE });
       }
       expect(posted.length).toBeGreaterThanOrEqual(3);
+      expect(refusals()).toEqual([]);
+    }
+  );
+
+  it.each(COVER_MODELS)(
+    "$id is fields fal takes at every social and print size",
+    async (model) => {
+      for (const { id } of COVER_TEMPLATES) {
+        // biome-ignore lint/performance/noAwaitInLoops: one list of what was posted, read in order
+        await ask(model.id, id, { references: picturesOf(1, "style") });
+      }
+      expect(posted.length).toBeGreaterThanOrEqual(COVER_TEMPLATES.length);
       expect(refusals()).toEqual([]);
     }
   );

@@ -16,7 +16,7 @@ export const PATTERN_TITLE = "Cover pattern";
 export const newPattern = (
   values: StudioValues,
   palette: readonly string[],
-  size: Pick<StudioSize, "h" | "w">
+  size: Pick<StudioSize, "h" | "w"> & { id?: string }
 ): MadeCover => {
   const seed = newSeed();
   return {
@@ -25,6 +25,7 @@ export const newPattern = (
     pattern: { palette: [...palette], values: { ...values, seed } },
     prompt: "",
     scene: "",
+    size: size.id,
     url: `pattern:${Date.now()}-${seed}`,
     width: size.w,
   };

@@ -48,6 +48,7 @@ export const useCoverMaker = () => {
           ...cover,
           asked: from?.asked ?? asked,
           scene: cover.scene || (from?.scene ?? ""),
+          size: ask.size,
         });
         // Offered in every picture picker in the Studio from now on.
         rememberMade(cover.url);

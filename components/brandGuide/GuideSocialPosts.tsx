@@ -17,6 +17,7 @@ import {
   GUIDE_PLATFORMS,
   type GuidePost,
   postKey,
+  shownPosts,
 } from "../../config/guideSocialPosts";
 import { pageDesignOf } from "../../config/pageDesign";
 import type { BrandKit } from "../../services/brandKitService";
@@ -182,7 +183,7 @@ export const postWidth = (platform: GuidePost["platform"]) =>
  */
 export const useLiveSocialPosts = (
   kit: BrandKit | null | undefined
-): GuidePost[] => useLivePosts(kit?.resolvedDoc.socialPosts ?? []);
+): GuidePost[] => useLivePosts(shownPosts(kit?.resolvedDoc.socialPosts ?? []));
 
 /**
  * The posts whose frame is still on its board (useLiveSocialPosts), for any

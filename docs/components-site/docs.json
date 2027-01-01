@@ -43,7 +43,7 @@
   "navigation": {
     "pages": [
       {
-        "group": "Start here",
+        "group": "Intro",
         "pages": ["start"]
       },
       {

@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { DraftNote } from "./DraftNote";
 import { MissingFrame } from "./MissingFrame";
 import { PlannedDate } from "./PlannedDate";
 import { PostToAccount } from "./PostToAccount";
@@ -132,7 +133,11 @@ export function SocialPostRow({
           sound: isVideo ? sound : undefined,
         });
       }
-      toast.success("Saved: the guide and the board show it now");
+      toast.success(
+        post.draft
+          ? "Saved. Still a draft, so only you see it"
+          : "Saved: the guide and the board show it now"
+      );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't save the post");
     } finally {
@@ -175,8 +180,9 @@ export function SocialPostRow({
   const remove = async () => {
     const ok = await confirm({
       confirmLabel: "Remove",
-      description:
-        "It leaves the brand guide and this list. The frame stays on its board.",
+      description: post.draft
+        ? "It leaves this list. The frame stays on its board."
+        : "It leaves the brand guide and this list. The frame stays on its board.",
       destructive: true,
       title: `Remove ${title}?`,
     });
@@ -195,6 +201,9 @@ export function SocialPostRow({
       </div>
       <div className="social-row__edit">
         <h2 className="social-row__title">{title}</h2>
+        {post.draft ? (
+          <DraftNote onShow={() => onChange({ ...post, draft: undefined })} />
+        ) : null}
         {board && !frame ? (
           <MissingFrame
             boardId={post.boardId}

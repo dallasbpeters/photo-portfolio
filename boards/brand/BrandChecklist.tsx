@@ -15,6 +15,7 @@ import {
   type ItemStatus,
   toChecklist,
 } from "../../config/proposalChecklist";
+import { shownPosts } from "../../config/guideSocialPosts";
 import { brandDeliverables } from "../../services/brandDeliverables";
 import {
   type ProposalRecord,
@@ -118,13 +119,10 @@ const useBrandProposal = (kitId: string | null, parentId: string | null) => {
       return { deliverables, proposal, state: "ready" };
     };
     load()
-      .catch(
-        (error): Loaded => ({
-          message:
-            error instanceof Error ? error.message : "The request failed.",
-          state: "failed",
-        })
-      )
+      .catch((error): Loaded => ({
+        message: error instanceof Error ? error.message : "The request failed.",
+        state: "failed",
+      }))
       .then((next) => {
         if (live) {
           setLoaded(next);
@@ -212,7 +210,7 @@ function ChecklistBody({ board }: { board?: ChecklistBoard }) {
   const parts = kitPartsOf(kit.resolvedDoc, deliverables);
   const status = checklistStatus(
     alignChecklist(proposal.doc, option),
-    kit.doc.socialPosts.map((post) => post.platform),
+    shownPosts(kit.doc.socialPosts).map((post) => post.platform),
     {
       board: board
         ? { id: board.id, itemIds: new Set(board.frames.map((f) => f.id)) }
