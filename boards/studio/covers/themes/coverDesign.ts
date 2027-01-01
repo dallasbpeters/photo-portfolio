@@ -5,7 +5,7 @@ import { renderCreative } from "../../../creative/exportPng";
 import { withTextGhosts } from "../../../creative/textGhosts";
 import { newItemId } from "../../../io/newItemId";
 import type { CoverTheme, ThemeLayout } from "./coverTheme";
-import { buildCover, COVER_THEMES } from "./coverThemes";
+import { buildCover, COVER_THEMES, slotOf } from "./coverThemes";
 import type { ThemeBrand } from "./themeBrand";
 import type { CoverWords, SlotName } from "./themeSheet";
 
@@ -78,9 +78,6 @@ export const layersFor = (
       })
     : [];
 };
-
-const slotOf = (item: BoardItem): SlotName | undefined =>
-  (item.config as { coverSlot?: SlotName } | null)?.coverSlot;
 
 /** What a layout has room for, found by filling it in. */
 export const slotsIn = (

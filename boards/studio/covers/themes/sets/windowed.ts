@@ -2,7 +2,7 @@ import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { stepGrid } from "../studies";
 import type { ThemeSheet } from "../themeSheet";
-import { inset, noLayout, range } from "./shared";
+import { inset, noLayout, range, titleAndBody } from "./shared";
 
 // A framed panel of words beside a grid that steps.
 
@@ -102,7 +102,8 @@ const windowed = (gridFirst: boolean): ThemeLayout => ({
     const pad = s.m * 0.7;
     const row = s.u * 0.13;
     const foot = words.y + words.height - row;
-    s.title(
+    titleAndBody(
+      s,
       {
         height: words.height - row - pad * 1.8,
         width: words.width - pad * 1.8,

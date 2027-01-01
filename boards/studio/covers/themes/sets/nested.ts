@@ -2,7 +2,7 @@ import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { mix } from "../themeColors";
 import type { ThemeSheet } from "../themeSheet";
-import { inset, noLayout, range } from "./shared";
+import { inset, noLayout, range, titleAndBody } from "./shared";
 
 // Squares inside squares, each with the same run of color.
 
@@ -46,7 +46,8 @@ const nestedCenter: ThemeLayout = {
     }
     nested(s, box);
     const width = s.wide ? box.x - s.m * 2 : s.w - s.m * 2;
-    s.title(
+    titleAndBody(
+      s,
       {
         height: s.wide ? s.h * 0.6 : box.y - s.m * 1.5,
         width,

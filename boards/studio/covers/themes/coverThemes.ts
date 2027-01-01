@@ -16,7 +16,12 @@ import { stepsTheme } from "./sets/steps";
 import { studiesTheme } from "./sets/studies";
 import { windowedTheme } from "./sets/windowed";
 import { wovenTheme } from "./sets/woven";
-import { type CoverWords, type ThemeAsk, ThemeSheet } from "./themeSheet";
+import {
+  type CoverWords,
+  type SlotName,
+  type ThemeAsk,
+  ThemeSheet,
+} from "./themeSheet";
 
 /** Every theme, in the order the page shows them. */
 export const COVER_THEMES: readonly CoverTheme[] = [
@@ -56,4 +61,22 @@ export const buildCover = (
     theme.bare(sheet, layout);
   }
   return sheet.items;
+};
+
+/** The part of a theme a layer was made for. */
+export const slotOf = (item: BoardItem): SlotName | undefined =>
+  (item.config as { coverSlot?: SlotName } | null)?.coverSlot;
+
+/**
+ * The layout a theme starts on: the first with a place for everything that is
+ * written, or for as much of it as any has.
+ */
+export const layoutFor = (theme: CoverTheme, ask: ThemeAsk): ThemeLayout => {
+  const held = theme.layouts.map((layout) => {
+    const parts = buildCover(theme, layout, ask)
+      .filter((item) => item.kind === "text")
+      .flatMap((item) => slotOf(item) ?? []);
+    return new Set(parts).size;
+  });
+  return theme.layouts[held.indexOf(Math.max(...held))] as ThemeLayout;
 };

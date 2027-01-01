@@ -48,11 +48,28 @@ export const madeCovers = (): MadeCover[] => {
   }
 };
 
-const write = (covers: MadeCover[]) => {
+const keep = (covers: MadeCover[]): boolean => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(covers.slice(0, KEEP)));
+    localStorage.setItem(KEY, JSON.stringify(covers));
+    return true;
   } catch {
-    // A full or private store: the file itself is still in the site's store.
+    return false;
+  }
+};
+
+/** The layers of one edited by hand are large; how it was made is not. */
+const withoutEdits = (cover: MadeCover): MadeCover =>
+  cover.design?.edited
+    ? { ...cover, design: { ...cover.design, edited: undefined } }
+    : cover;
+
+const write = (covers: MadeCover[]) => {
+  const kept = covers.slice(0, KEEP);
+  // A full store: the older ones go back to how they were made, and the
+  // newest keep their edits. A private one holds nothing, and each file is
+  // still in the site's store.
+  if (!keep(kept)) {
+    keep(kept.map((cover, i) => (i < 3 ? cover : withoutEdits(cover))));
   }
   window.dispatchEvent(new Event(EVENT));
 };
