@@ -43,7 +43,7 @@ export const COVER_MODELS: readonly CoverModel[] = [
     id: "gpt",
     instead: "nano",
     label: "GPT Image 2.6 Sunburst",
-    note: "The one the style was made for: soft shading and grain.",
+    note: "The one the flat look was tested on.",
     referenceCents: 3,
     references: "any",
   },

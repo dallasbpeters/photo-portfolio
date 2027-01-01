@@ -12,6 +12,11 @@ const LINKS = [
 ];
 const LINK_KEYS = new Set(LINKS.flat());
 
+const SEARCH = "Search and sharing";
+
+/** The menu's first group. */
+export const START_GROUP = { group: "Intro", pages: ["start"] };
+
 /** Text for a table cell. The copy's own **bold** is kept. */
 const cellText = (value) =>
   (Array.isArray(value) ? value.map((point) => `• ${point}`) : [textOf(value)])
@@ -40,10 +45,38 @@ const linkCells = (site, fields) =>
   });
 
 const row = (cells) => `| ${cells.join(" | ")} |`;
-const table = (header, rows) =>
-  [row(header), row(header.map(() => "---")), ...rows.map(row)].join("\n");
 
-const fieldsTable = (site, fields) =>
+const htmlRow = (tag, cells) => [
+  "    <tr>",
+  ...cells.map((text) => `      <${tag}>${text}</${tag}>`),
+  "    </tr>",
+];
+
+/** As Mintlify's editor writes a table once a column has been resized. */
+const sizedTable = (header, rows, widths) =>
+  [
+    "<table>",
+    "  <colgroup>",
+    ...widths.map((width) => `    <col width="${width}" />`),
+    "  </colgroup>",
+    "  <thead>",
+    ...htmlRow("th", header),
+    "  </thead>",
+    "  <tbody>",
+    ...rows.flatMap((cells) => htmlRow("td", cells)),
+    "  </tbody>",
+    "</table>",
+  ]
+    .join("\n")
+    .replaceAll("\\|", "|")
+    .replaceAll("\\$", "$");
+
+const table = (header, rows, widths) =>
+  widths
+    ? sizedTable(header, rows, widths)
+    : [row(header), row(header.map(() => "---")), ...rows.map(row)].join("\n");
+
+const fieldsTable = (site, fields, widths) =>
   table(
     ["Field", "Text"],
     [
@@ -51,10 +84,11 @@ const fieldsTable = (site, fields) =>
         .filter(([key]) => !LINK_KEYS.has(key))
         .map(([key, value]) => [labelOf(key), cell(value)]),
       ...linkCells(site, fields).map((to) => ["Link", to]),
-    ]
+    ],
+    widths
   );
 
-const itemsTable = (site, items) => {
+const itemsTable = (site, items, widths) => {
   const keys = [...new Set(items.flatMap((item) => Object.keys(item)))].filter(
     (key) => !LINK_KEYS.has(key)
   );
@@ -64,15 +98,16 @@ const itemsTable = (site, items) => {
     items.map((item) => [
       ...keys.map((key) => (item[key] ? cell(item[key]) : "")),
       ...(linked ? [linkCells(site, item).join("<br />")] : []),
-    ])
+    ]),
+    widths
   );
 };
 
-const sectionPart = (site, section) =>
+const sectionPart = (site, section, widths) =>
   [
     `## ${section.name}`,
-    section.fields && fieldsTable(site, section.fields),
-    section.items && itemsTable(site, section.items),
+    section.fields && fieldsTable(site, section.fields, widths?.fields),
+    section.items && itemsTable(site, section.items, widths?.items),
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -80,7 +115,7 @@ const sectionPart = (site, section) =>
 const front = (title, description) =>
   `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n---`;
 
-const contentPage = (site, page) => {
+const contentPage = (site, page, widths = {}) => {
   const where = site.replace("https://", "") + page.path;
   const onPage = page.path !== "/404" && page.path !== "/success";
   const about = page.seo
@@ -91,9 +126,11 @@ const contentPage = (site, page) => {
     onPage && page.seo
       ? `See it in place on the demo: [${where}](${site}${page.path}).`
       : "",
-    ...page.sections.map((section) => sectionPart(site, section)),
+    ...page.sections.map((section) =>
+      sectionPart(site, section, widths[section.name])
+    ),
     page.seo &&
-      `## Search and sharing\n\nWhat search engines and link previews show.\n\n${fieldsTable(site, page.seo)}`,
+      `## ${SEARCH}\n\nWhat search engines and link previews show.\n\n${fieldsTable(site, page.seo, widths[SEARCH]?.fields)}`,
   ]
     .filter(Boolean)
     .join("\n\n")}\n`;
@@ -102,7 +139,7 @@ const contentPage = (site, page) => {
 const overviewPage = (content) =>
   `${[
     front(
-      "Site content",
+      "Overview",
       "All the text on the viaskai and Pretext site, to read or download."
     ),
     "All the text on the demo site, page by page and in the order it appears. Read it here, or download the lot in the format that suits you.",
@@ -121,12 +158,15 @@ const overviewPage = (content) =>
     ),
   ].join("\n\n")}\n\n${downloadWidget(content)}`;
 
-/** Each docs page's file name and text. */
-export const contentPages = (content) => [
+/**
+ * Each docs page's file name and text. Columns (columns.json) holds the widths
+ * set by hand in Mintlify's editor, by page, section and table.
+ */
+export const contentPages = (content, columns = {}) => [
   ["overview.mdx", overviewPage(content)],
   ...content.pages.map((page) => [
     `${page.slug}.mdx`,
-    contentPage(content.site, page),
+    contentPage(content.site, page, columns[page.slug]),
   ]),
 ];
 

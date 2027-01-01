@@ -7,8 +7,6 @@ import {
   referencesFor,
 } from "../../config/coverModels.js";
 import {
-  COVER_STYLE,
-  COVER_STYLE_SVG,
   type CoverColors,
   type CoverSize,
   changePrompt,
@@ -34,8 +32,8 @@ import { parsePublicHttpUrl } from "./httpUrl.js";
  * One story cover (config/coverScene.ts has the look, config/coverModels.ts
  * the models).
  *
- * Claude turns the idea into a scene, one object or one person doing one
- * thing, unless the scene is given. Then the model picked draws it in the
+ * Claude turns the idea into a scene, one object or one simple arrangement,
+ * unless the scene is given. Then the model picked draws it in the
  * cover style, in the brand's colors. Pictures can be sent along to draw like,
  * or to put in the scene, and a finished cover can be changed.
  *
@@ -146,9 +144,12 @@ export const readCoverRequest = (
 const SCENE_SYSTEM = `You turn a story's idea into the scene for one editorial cover illustration.
 Reply with the scene only: two to four sentences, under 90 words, no preamble, no quotes.
 - Start with "One idea:" and the idea in a few plain words. Then the picture.
-- One object, or one person doing one thing. A physical metaphor a reader gets in a second, made of real things: hands, tools, glass, paper, stairs, doors, rope, water, plants, light.
+- One object, or one simple thing repeated. A physical metaphor a reader gets in a second, made of real things with plain shapes: pages, stacks of paper, tables of cells, cards, folders, drawers, doors, stairs, bridges, blocks, rope.
+- Say how it is seen: from above at an angle, straight from the side, or down one long perspective.
 - Say how big it is, which side it comes from, and what is left empty.
-- Name the one small thing that carries the idea.
+- Name every object in the picture. Nothing you don't name will be drawn.
+- Name the one small thing that carries the idea, and call it the accent.
+- No people and no hands. Never laboratory equipment or glassware: no microscopes, beakers, vials, test tubes or pipettes.
 - Say nothing about colors, style or medium: those are set elsewhere.
 - Never words, letters, numbers, logos, brackets, screens, app windows, icons, envelopes, charts, robots, brains or light bulbs.
 - If the request already describes a picture, keep that picture and only make it clear.
@@ -192,7 +193,7 @@ const writeScene = async (
   } catch (e) {
     // Claude finds the picture, but the model can still draw from the idea.
     console.warn("[covers] scene fell back to the idea", e);
-    return `One idea: ${req.idea}. Show it as one object or one person doing one thing, with plenty of empty ground around it.`;
+    return `One idea: ${req.idea}. Show it as one object, with plenty of empty ground around it.`;
   }
 };
 
@@ -221,7 +222,6 @@ const promptFor = (
   if (req.changeUrl) {
     return changePrompt(req.idea);
   }
-  const usual = req.model.format === "svg" ? COVER_STYLE_SVG : COVER_STYLE;
   return [
     referenceWords(req.references),
     coverPrompt({
@@ -229,7 +229,7 @@ const promptFor = (
       palette,
       scene,
       size: req.size,
-      style: req.style || usual,
+      style: req.style,
     }),
   ]
     .filter(Boolean)

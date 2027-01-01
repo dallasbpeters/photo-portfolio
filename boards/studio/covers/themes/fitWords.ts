@@ -40,43 +40,89 @@ const SLACK = 0.97;
 
 const wordsOf = (text: string): string[] => text.split(SPACE).filter(Boolean);
 
-/** The words over this many lines, with the widest line as short as it can be. */
-export const breakInto = (
-  text: string,
+/** Below this share of the widest line, a word alone on a line looks lost. */
+const LONE = 0.7;
+/** And so does any line this short, however many words it has. */
+const SHORT = 0.4;
+/** What one such line costs, as a share of the size: smaller words first. */
+const STRAY = 0.72;
+/** How much wider than it has to be a line may get, to spread the words. */
+const WIDER = [1, 1.15, 1.35];
+
+const isStray = (words: number, wide: number, widest: number): boolean =>
+  wide < widest * (words === 1 ? LONE : SHORT);
+
+interface Break {
+  at: number;
+  cost: number;
+}
+
+const NEVER = Number.POSITIVE_INFINITY;
+
+/** The words over exactly this many lines, none wider than `limit`, as even as they go. */
+const spread = (
+  words: number,
   count: number,
-  widthOf: (line: string) => number
-): string[] => {
-  const words = wordsOf(text);
-  const most = Math.min(count, words.length);
-  const line = (from: number, to: number) => words.slice(from, to).join(" ");
+  limit: number,
+  wideOf: (from: number, to: number) => number
+): number[] | null => {
+  const cost = (from: number, to: number): number => {
+    const wide = wideOf(from, to);
+    if (wide > limit * 1.0001) {
+      return NEVER;
+    }
+    const gap = 1 - wide / limit;
+    return gap * gap + (isStray(to - from, wide, limit) ? 1 : 0);
+  };
   // best[l][i]: the first i words on l lines, and where the last one starts.
-  const best: { at: number; wide: number }[][] = [
-    words.map(() => ({ at: 0, wide: Number.POSITIVE_INFINITY })),
+  const best: Break[][] = [
+    Array.from({ length: words + 1 }, (_, i) => ({
+      at: 0,
+      cost: i === 0 ? 0 : NEVER,
+    })),
   ];
-  best[0]?.unshift({ at: 0, wide: 0 });
-  for (let l = 1; l <= most; l += 1) {
-    const row = [{ at: 0, wide: Number.POSITIVE_INFINITY }];
-    for (let i = 1; i <= words.length; i += 1) {
-      let pick = { at: 0, wide: Number.POSITIVE_INFINITY };
+  for (let l = 1; l <= count; l += 1) {
+    const row: Break[] = [{ at: 0, cost: NEVER }];
+    for (let i = 1; i <= words; i += 1) {
+      let pick: Break = { at: 0, cost: NEVER };
       for (let at = l - 1; at < i; at += 1) {
-        const before = best[l - 1]?.[at]?.wide ?? Number.POSITIVE_INFINITY;
-        const wide = Math.max(before, widthOf(line(at, i)));
-        if (wide < pick.wide) {
-          pick = { at, wide };
+        const sum = (best[l - 1]?.[at]?.cost ?? NEVER) + cost(at, i);
+        if (sum < pick.cost) {
+          pick = { at, cost: sum };
         }
       }
       row.push(pick);
     }
     best.push(row);
   }
-  const lines: string[] = [];
-  let end = words.length;
-  for (let l = most; l > 0 && end > 0; l -= 1) {
-    const at = best[l]?.[end]?.at ?? 0;
-    lines.unshift(line(at, end));
-    end = at;
+  if ((best[count]?.[words]?.cost ?? NEVER) === NEVER) {
+    return null;
   }
-  return lines;
+  const ends = [words];
+  for (let l = count; l > 1; l -= 1) {
+    ends.unshift(best[l]?.[ends[0] ?? 0]?.at ?? 0);
+  }
+  return ends;
+};
+
+/** The narrowest the widest of this many lines can be. */
+const narrowest = (
+  words: number,
+  count: number,
+  wideOf: (from: number, to: number) => number
+): number => {
+  let row = Array.from({ length: words + 1 }, (_, i) => (i === 0 ? 0 : NEVER));
+  for (let l = 1; l <= count; l += 1) {
+    const before = row;
+    row = before.map((_, i) => {
+      let least = NEVER;
+      for (let at = l - 1; at < i; at += 1) {
+        least = Math.min(least, Math.max(before[at] ?? NEVER, wideOf(at, i)));
+      }
+      return least;
+    });
+  }
+  return row[words] ?? NEVER;
 };
 
 /** The largest size these lines can be in a space. */
@@ -92,21 +138,46 @@ const sizeFor = (lines: string[], ask: FitAsk): number => {
   );
 };
 
-/** The words broken where they can be set largest in the space. */
+/**
+ * The words broken where they can be set largest in the space, unless that
+ * leaves a short word on a line of its own: then they are spread more evenly
+ * and set a little smaller.
+ */
 export const fitWords = (ask: FitAsk): Fitted => {
-  const widthOf = (line: string) => ask.measure(line, ask.face);
-  let best: Fitted = { lines: [ask.text], size: 0 };
-  for (let n = 1; n <= wordsOf(ask.text).length; n += 1) {
-    const lines = breakInto(ask.text, n, widthOf);
-    const size = sizeFor(lines, ask);
-    // The fewer lines, when one more gains next to nothing.
-    if (size > best.size * 1.02) {
-      best = { lines, size };
+  const words = wordsOf(ask.text);
+  const known = new Map<string, number>();
+  const wideOf = (from: number, to: number): number => {
+    const line = words.slice(from, to).join(" ");
+    const wide = known.get(line) ?? ask.measure(line, ask.face);
+    known.set(line, wide);
+    return wide;
+  };
+  let best = { lines: [ask.text], score: 0, size: 0 };
+  for (let n = 1; n <= words.length; n += 1) {
+    // More lines only get smaller from here on.
+    if (ask.height / (n * ask.leading) < best.score) {
+      break;
+    }
+    const least = narrowest(words.length, n, wideOf);
+    for (const wider of WIDER) {
+      const ends = spread(words.length, n, least * wider, wideOf);
+      if (!ends) {
+        continue;
+      }
+      const starts = [0, ...ends.slice(0, -1)];
+      const lines = ends.map((end, i) => words.slice(starts[i], end).join(" "));
+      const wides = ends.map((end, i) => wideOf(starts[i] ?? 0, end));
+      const widest = Math.max(...wides);
+      const strays = wides.filter((wide, i) =>
+        isStray((ends[i] ?? 0) - (starts[i] ?? 0), wide, widest)
+      ).length;
+      const size = sizeFor(lines, ask);
+      const score = size * STRAY ** strays;
+      // The fewer lines, when one more gains next to nothing.
+      if (score > best.score * 1.02) {
+        best = { lines, score, size };
+      }
     }
   }
-  return { ...best, size: Math.floor(best.size) };
+  return { lines: best.lines, size: Math.floor(best.size) };
 };
-
-/** One size for words already broken into lines. */
-export const fitLines = (lines: string[], ask: Omit<FitAsk, "text">): number =>
-  Math.floor(sizeFor(lines, { ...ask, text: "" }));

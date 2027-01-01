@@ -125,7 +125,7 @@ describe.each([
 it("keeps a pattern's dropdown open too", async () => {
   await page.viewport(1280, 800);
   show();
-  await userEvent.click(button("Start from: An idea"));
+  await userEvent.click(button("Start from: An exact scene"));
   await userEvent.click(page.getByRole("button", { name: "A pattern" }));
   await userEvent.click(button("Look: Acme"));
   const wells = () =>
@@ -153,7 +153,7 @@ it("sends the four colors shown, and not the rest of the brand", async () => {
   await userEvent.keyboard("{Escape}");
   await gone(popup);
   await userEvent.fill(
-    page.getByRole("combobox", { name: "What is the story about?" }),
+    page.getByRole("combobox", { name: "What does the picture show?" }),
     "trust"
   );
   await userEvent.click(button("Make 2 covers"));

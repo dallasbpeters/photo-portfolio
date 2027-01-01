@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUp } from "lucide-react";
 import { type CSSProperties, type RefObject, useEffect, useState } from "react";
 import { coverModel } from "../../../config/coverModels";
+import { AirtablePill } from "./AirtablePill";
 import { brandColorsIn, colorsIn } from "./coverSettings";
 import { PatternLooks } from "./PatternLooks";
 import { LookPill, OutputPill, StartPill } from "./PromptPills";
@@ -122,6 +123,9 @@ export function CoverPrompt({
           )}
           <div className="prompt__foot">
             {mode === "change" ? null : <StartPill studio={studio} />}
+            {mode === "idea" || mode === "scene" ? (
+              <AirtablePill studio={studio} />
+            ) : null}
             <span aria-live="polite" className="prompt__cost">
               {themed ? themedCost(themed) : costLine(studio)}
             </span>
