@@ -171,6 +171,21 @@ const kitAnswer = (url: string, method: string, posted: any) => {
 };
 localStorage.setItem("cyan_admin_token", "demo");
 
+/** A flat stand-in scene, drawn at any shape: a path, steps and one door. */
+const standIn = (w: number, h: number, turn: number): string => {
+  const k = Math.min(w, h);
+  const [ground, main, second, accent] = turn % 2 ? ["#2c312b", "#0b41e0", "#00ab8c", "#e3c51f"] : ["#f1eee7", "#0b41e0", "#7fa0ff", "#e3c51f"];
+  const x = w / 2;
+  const y = h / 2;
+  const u = k / 20;
+  const steps = Array.from({ length: 6 }, (_, i) => {
+    const half = u * (3 + i * 0.9);
+    const top = y + u * (2 + i * 1.1);
+    return `<path d="M${x - half} ${top}h${half * 2}l${u * 0.9} ${u * 1.1}h${-(half * 2 + u * 1.8)}z" fill="${i % 2 ? second : main}"/>`;
+  }).join("");
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${ground}"/><path d="M${x - u * 4} ${y - u * 7}h${u * 8}v${u * 9}h${-u * 8}z" fill="${main}"/><path d="M${x - u * 2.2} ${y - u * 5}h${u * 4.4}v${u * 7}h${-u * 4.4}z" fill="${accent}"/><path d="M${x - u * 2.2} ${y - u * 5}l${-u * 2.4} ${-u * 1}v${u * 9.4}l${u * 2.4} ${-u * 1.4}z" fill="${second}"/>${steps}</svg>`)}`;
+};
+
 const real = window.fetch.bind(window);
 let seed = 10;
 window.fetch = async (input, init) => {
@@ -194,13 +209,15 @@ window.fetch = async (input, init) => {
     await new Promise((done) => setTimeout(done, 4000));
     seed += 1;
     const size = coverSize(posted.size);
+    const big = Math.min(1, 2400 / Math.max(size.w, size.h));
+    const [w, h] = [Math.round(size.w * big), Math.round(size.h * big)];
     return json({
-      height: posted.model === "nano" || posted.model === "gpt" ? 1440 : size.h,
+      height: h,
       model: posted.model,
       prompt: "",
-      scene: `Stand-in picture ${seed}: no model is asked on this page.`,
-      url: `${window.location.origin}/demo-refs/${(seed % 9) + 1}.svg`,
-      width: posted.model === "nano" || posted.model === "gpt" ? Math.round((1440 * size.w) / size.h) : size.w,
+      scene: `A stand-in drawing (${seed}): this page asks no model.`,
+      url: standIn(w, h, seed),
+      width: w,
     });
   }
   if (url.endsWith("/api/brand-kits")) {
