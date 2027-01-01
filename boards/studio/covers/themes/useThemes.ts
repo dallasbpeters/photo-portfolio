@@ -31,7 +31,13 @@ import {
 } from "./coverDesign";
 import { FLAT_LOOK, PLACE, type ThemeLayout } from "./coverTheme";
 import { cutOut } from "./cutOut";
-import { SLOTS, type WordSlot, writeOut, writtenIn } from "./slotWords";
+import {
+  SLOTS,
+  slotNamesIn,
+  type WordSlot,
+  writeOut,
+  writtenIn,
+} from "./slotWords";
 import { useThemeBrand } from "./themeBrand";
 import { colorsOn, tonesOf } from "./themeColors";
 
@@ -49,6 +55,8 @@ interface Choice {
 }
 
 const KEY = "studio:cover-theme";
+/** The one that is used when words are written before a theme is picked. */
+const FIRST_FOR_WORDS = "plain";
 const NO_THEME: Choice = { drawing: 0, layout: "", theme: null, tone: 0 };
 
 const readChoice = (): Choice => {
@@ -84,13 +92,20 @@ const TITLE_LENGTH = 120;
 
 export const useThemes = (studio: CoverStudio) => {
   const kit = useActiveBrand()?.kit ?? null;
-  const [choice, setChoice] = useState<Choice>(readChoice);
+  const [picked, setChoice] = useState<Choice>(readChoice);
   const [atHand, setAtHand] = useState<AtHand | null>(null);
   const [waiting, setWaiting] = useState(0);
   const [editing, setEditing] = useState<MadeCover | null>(null);
   const { changing, kind, model, palette, references, size, text, values } =
     studio;
   const colors = colorsIn(values, brandColorsIn(values, palette));
+  const shown = useDeferredValue(text);
+  const canWrite = !changing && kind !== "pattern";
+  // Words need somewhere to go, and are never sent to be drawn in the picture.
+  const choice =
+    picked.theme === null && canWrite && slotNamesIn(shown).length > 0
+      ? { ...picked, theme: FIRST_FOR_WORDS }
+      : picked;
   // Also while one is edited by hand, which needs its layers.
   const brand = useThemeBrand(
     kit,
@@ -98,7 +113,7 @@ export const useThemes = (studio: CoverStudio) => {
     choice.theme !== null || editing !== null
   );
   const theme = themeById(choice.theme);
-  const on = theme !== null && !changing && kind !== "pattern";
+  const on = theme !== null && canWrite;
   const layout = theme ? layoutIn(theme, choice.layout) : null;
 
   const pick = (next: Partial<Choice>) => {
@@ -111,7 +126,6 @@ export const useThemes = (studio: CoverStudio) => {
     }
   };
 
-  const shown = useDeferredValue(text);
   const written = useMemo(() => {
     const { picture, words } = writtenIn(shown);
     const plain = (own: string) => references.reduce(withoutName, own).trim();
@@ -375,6 +389,7 @@ export const useThemes = (studio: CoverStudio) => {
     addWords,
     atHand,
     brand,
+    canWrite,
     choice,
     cost,
     dropPicture: () => setAtHand(null),

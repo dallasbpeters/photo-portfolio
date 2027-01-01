@@ -163,3 +163,20 @@ it("shows each wordless cover once, and every layout once there are words", asyn
   await write(host, "@headline Every claim earns its place");
   expect(shown()).toBeGreaterThan(wordless);
 });
+
+it("finds a theme for words written without one, and never draws them", async () => {
+  const make = vi.spyOn(coversApi, "make").mockResolvedValue({
+    height: 1440,
+    prompt: "p",
+    scene: "s",
+    url: PICTURE,
+    width: 2560,
+  });
+  const host = await render();
+  await write(host, "Two hands @headline One");
+  expect(button(host, "Theme: Plain")).toBeDefined();
+  await press(host, "Make the cover");
+  await settle(600);
+  expect(make.mock.calls.map(([ask]) => ask.idea)).toEqual(["Two hands"]);
+  expect(madeCovers()[0]?.design?.words.headline).toBe("One");
+});

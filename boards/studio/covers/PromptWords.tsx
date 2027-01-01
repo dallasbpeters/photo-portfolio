@@ -42,6 +42,7 @@ export function PromptWords({
   const mode = modeOf(studio);
   const themes = useThemesHere();
   const themed = themes?.on ? themes : null;
+  const canWrite = Boolean(themes?.canWrite);
   // A theme can hold a picture as it is, whatever the model takes.
   const canName =
     mode !== "change" &&
@@ -54,8 +55,8 @@ export function PromptWords({
 
   const look = useCallback(
     (words: string, caret: number) =>
-      setAsking(canName || themed ? askedAt(words, caret) : null),
-    [canName, themed]
+      setAsking(canName || canWrite ? askedAt(words, caret) : null),
+    [canName, canWrite]
   );
   /** Closes the list once the focus is on neither the words nor the list. */
   const leave = () =>
@@ -203,7 +204,7 @@ export function PromptWords({
           onPick={pick}
           onSlot={pickSlot}
           pictures={canName}
-          slots={themed ? slotsFor(asking.words, themed.toWrite) : []}
+          slots={canWrite ? slotsFor(asking.words, themes?.toWrite ?? []) : []}
           words={asking.words}
         />
       ) : null}
