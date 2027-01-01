@@ -222,11 +222,15 @@ it("makes patterns from the same prompt, and no file until one is saved", async 
   act(() => pattern?.click());
   await settle();
   expect(host.querySelector("textarea")).toBeNull();
+  expect(host.querySelectorAll(".cover-looks__one")).toHaveLength(19);
+  await press(host, "Rings");
+  expect(buttonIn(host, "Rings")?.getAttribute("aria-pressed")).toBe("true");
   await press(host, "Make 2 patterns");
   expect(make).not.toHaveBeenCalled();
   expect(host.querySelectorAll(".cover-card")).toHaveLength(2);
   const [one, two] = madeCovers();
   expect(one?.pattern?.values.seed).not.toBe(two?.pattern?.values.seed);
+  expect(two?.pattern?.values.type).toBe("rings");
   await press(host, "Save");
   expect(onKeep.mock.calls[0]?.[0]).toMatchObject({ url: one?.url });
 });
