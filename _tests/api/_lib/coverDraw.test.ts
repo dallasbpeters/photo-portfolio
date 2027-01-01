@@ -51,9 +51,11 @@ describe("coverCall", () => {
   it("asks GPT Image for the file wanted, and edits when sent pictures", () => {
     expect(callOf("gpt").body.output_format).toBe("png");
     expect(callOf("gpt-svg").body.output_format).toBe("svg");
-    expect(callOf("gpt-svg", [PICTURE]).endpoint).toBe(
-      "openai/gpt-image-2.6/sunburst/edit"
-    );
+    expect(callOf("gpt-svg", [PICTURE])).toMatchObject({
+      body: { output_format: "webp" },
+      endpoint: "openai/gpt-image-2.6/sunburst/edit",
+      trace: true,
+    });
   });
 
   it("asks Nano Banana for a shape by name", () => {

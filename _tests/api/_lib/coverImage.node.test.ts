@@ -36,6 +36,7 @@ const sent = () => {
 };
 
 beforeEach(() => {
+  vi.spyOn(console, "info").mockImplementation(() => undefined);
   describeWithClaude.mockReset();
   describeWithClaude.mockResolvedValue('"A hand lifts one glass slide."');
   runFalImage.mockReset();
@@ -201,7 +202,7 @@ describe("coverImage", () => {
       .mockImplementation(() => undefined);
     await expect(
       coverImage(kit, readCoverRequest({ idea: "a" }))
-    ).rejects.toThrow("didn't accept this request");
+    ).rejects.toThrow("so nothing was drawn");
     expect(quiet).toHaveBeenCalled();
     quiet.mockRestore();
   });

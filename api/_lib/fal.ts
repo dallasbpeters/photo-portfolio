@@ -54,6 +54,8 @@ interface FalImage {
 
 /** One entry of fal's validation-error array. */
 interface FalDetail {
+  /** Where the field is: ["body", "output_format"]. */
+  loc?: unknown;
   msg?: string;
 }
 
@@ -64,6 +66,14 @@ interface FalResponse {
   image?: FalImage;
   images?: FalImage[];
 }
+
+/** "output_format: ", so a log says which field was wrong, not only how. */
+const fieldOf = ({ loc }: FalDetail): string => {
+  const path = (Array.isArray(loc) ? loc : []).filter(
+    (part) => part !== "body"
+  );
+  return path.length > 0 ? `${path.join(".")}: ` : "";
+};
 
 /**
  * The readable part of a fal error.
@@ -79,9 +89,9 @@ const falDetail = (json: FalResponse, status: number): string => {
     return json.detail;
   }
   if (Array.isArray(json.detail)) {
-    const messages = (json.detail as FalDetail[])
-      .map((entry) => entry?.msg)
-      .filter((msg): msg is string => typeof msg === "string");
+    const messages = (json.detail as FalDetail[]).flatMap((entry) =>
+      typeof entry?.msg === "string" ? [`${fieldOf(entry)}${entry.msg}`] : []
+    );
     if (messages.length > 0) {
       return messages.join("; ");
     }
@@ -119,28 +129,20 @@ export const falKey = (): string | null =>
 
 export const isFalConfigured = (): boolean => falKey() !== null;
 
+interface DrawnByFal extends FalImage {
+  description: string | null;
+  url: string;
+}
+
 /**
- * One call to a fal endpoint that draws a picture, and the picture kept.
- *
- * The body is the caller's business: generateImage builds one for any model
- * in the `models` table, and a tool that always uses the same endpoint
- * (coverImage.ts) writes its own.
+ * One call to a fal endpoint that draws a picture. The address is fal's own
+ * and soon gone: enough to hand to another model, not to keep.
  */
-export const runFalImage = async (
+export const falPicture = async (
   endpoint: string,
   body: Record<string, unknown>,
-  {
-    nameFrom,
-    tidySvg,
-    timeoutMs = REQUEST_TIMEOUT_MS,
-  }: {
-    /** What the stored file is named after. */
-    nameFrom: string;
-    /** For a model that draws SVG: the document as it should be kept. */
-    tidySvg?: (svg: string) => string;
-    timeoutMs?: number;
-  }
-): Promise<GeneratedImage> => {
+  timeoutMs = REQUEST_TIMEOUT_MS
+): Promise<DrawnByFal> => {
   const key = falKey();
   if (!key) {
     throw new Error("Image generation is not configured");
@@ -172,12 +174,37 @@ export const runFalImage = async (
   if (!(image && drawn)) {
     throw new Error("The model returned no image");
   }
+  return { ...image, description: json.description ?? null, url: drawn };
+};
 
+/**
+ * A picture drawn by fal, and kept.
+ *
+ * The body is the caller's business: generateImage builds one for any model
+ * in the `models` table, and a tool that always uses the same endpoint
+ * (coverImage.ts) writes its own.
+ */
+export const runFalImage = async (
+  endpoint: string,
+  body: Record<string, unknown>,
+  {
+    nameFrom,
+    tidySvg,
+    timeoutMs,
+  }: {
+    /** What the stored file is named after. */
+    nameFrom: string;
+    /** For a model that draws SVG: the document as it should be kept. */
+    tidySvg?: (svg: string) => string;
+    timeoutMs?: number;
+  }
+): Promise<GeneratedImage> => {
+  const image = await falPicture(endpoint, body, timeoutMs);
   return {
-    description: json.description ?? null,
+    description: image.description,
     // The pro model omits dimensions, so these are genuinely optional.
     height: typeof image.height === "number" ? image.height : null,
-    url: await keepDrawing({ ...image, url: drawn }, nameFrom, tidySvg),
+    url: await keepDrawing(image, nameFrom, tidySvg),
     width: typeof image.width === "number" ? image.width : null,
   };
 };

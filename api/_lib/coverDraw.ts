@@ -10,6 +10,8 @@ import type { CoverColors, CoverSize } from "../../config/coverScene.js";
 export interface CoverCall {
   body: Record<string, unknown>;
   endpoint: string;
+  /** The picture that comes back is still to be traced into an SVG. */
+  trace?: boolean;
 }
 
 interface Drawing {
@@ -41,16 +43,38 @@ const SHAPES: Record<string, { ratio: string; recraft: string }> = {
 const shapeOf = (size: CoverSize) =>
   SHAPES[size.id] ?? { ratio: "16:9", recraft: "landscape_16_9" };
 
-const gptCall = ({ model, pictures, prompt, size }: Drawing): CoverCall => ({
-  body: {
+const GPT = "openai/gpt-image-2.6/sunburst";
+
+/**
+ * GPT Image writes an SVG itself from words alone. Sent pictures it can't:
+ * that endpoint takes every format but "svg", so it draws the cover as a
+ * picture, which is then traced. WebP, as the tracer takes no file over 5 MB.
+ */
+const gptCall = ({ model, pictures, prompt, size }: Drawing): CoverCall => {
+  const body = {
     image_size: { height: size.h, width: size.w },
-    ...(pictures.length > 0 ? { image_urls: pictures } : {}),
     num_images: 1,
     output_format: model.format,
     prompt,
     quality: "high",
-  },
-  endpoint: `openai/gpt-image-2.6/sunburst/${pictures.length > 0 ? "edit" : "text-to-image"}`,
+  };
+  if (pictures.length === 0) {
+    return { body, endpoint: `${GPT}/text-to-image` };
+  }
+  const edit = { ...body, image_urls: pictures };
+  return model.format === "svg"
+    ? {
+        body: { ...edit, output_compression: 95, output_format: "webp" },
+        endpoint: `${GPT}/edit`,
+        trace: true,
+      }
+    : { body: edit, endpoint: `${GPT}/edit` };
+};
+
+/** A finished picture, as vector shapes. */
+export const traceCall = (pictureUrl: string): CoverCall => ({
+  body: { image_url: pictureUrl },
+  endpoint: "fal-ai/recraft/vectorize",
 });
 
 const nanoCall = ({ pictures, prompt, size }: Drawing): CoverCall => ({
