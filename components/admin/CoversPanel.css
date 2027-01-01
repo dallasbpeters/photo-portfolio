@@ -21,7 +21,7 @@
 /* The page's bar is only a blur, which a prompt this light would wash out as
    it goes under: here it has a ground of its own. */
 .admin-page:has(.covers-page) .admin-page__bar {
-  background: color-mix(in oklch, var(--background) 90%, transparent);
+  background: color-mix(in srgb, var(--background) 90%, transparent);
 }
 
 .covers-page__save {
