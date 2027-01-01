@@ -16,7 +16,7 @@ import { coversApi } from "../../../../services/coverService";
 const color = (name: string, value: string) => ({
   id: name.toLowerCase(),
   name,
-  role: "other",
+  role: "",
   value,
 });
 
