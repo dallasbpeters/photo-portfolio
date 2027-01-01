@@ -22,7 +22,7 @@ import { useSiteSettings } from "../../theme/SiteSettingsProvider";
  * bar rather than under it. Measured, not a constant: the bar grows with the
  * notch inset and when its section links wrap.
  */
-const measureBar = (bar: HTMLElement | null) => {
+export const measureBar = (bar: HTMLElement | null) => {
   if (!bar) {
     return;
   }
@@ -46,7 +46,7 @@ const measureBar = (bar: HTMLElement | null) => {
  * the settings form sat permanently open underneath the work. Separate routes
  * mean each section is a place you go deliberately, and a link you can keep.
  */
-const SECTIONS = [
+export const SECTIONS = [
   { end: true, label: "Photos", to: "/admin" },
   { end: false, label: "Library", to: "/admin/library" },
   { end: false, label: "Agents", to: "/admin/agents" },
@@ -68,7 +68,7 @@ const SECTIONS = [
   { end: false, label: "Settings", to: "/admin/settings" },
 ];
 
-const sectionClass = ({ isActive }: { isActive: boolean }) =>
+export const sectionClass = ({ isActive }: { isActive: boolean }) =>
   isActive
     ? "admin-page__section admin-page__section--current"
     : "admin-page__section";
