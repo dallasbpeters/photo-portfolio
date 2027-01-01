@@ -1,9 +1,11 @@
 /**
  * Geometric studies: one rule carried across a square or a whole cover. Pure
- * SVG path data with no imports from the app, so a pattern elsewhere in the
- * Studio can use the same drawings. Absolute M, L and Z only, and a ring is
+ * SVG path data, so a pattern elsewhere in the Studio can use the same
+ * drawings. Absolute M, L and Z only, and a ring is
  * two outlines run opposite ways, so it fills the same under either fill rule.
  */
+
+import { rng } from "../../rng";
 
 type P = readonly [number, number];
 
@@ -219,15 +221,8 @@ export const STUDIES: readonly { draw: Study; id: string; name: string }[] = [
 ];
 
 /** Even chance, the same for the same seed. */
-export const dealer = (seed: number): (() => number) => {
-  let a = (seed + 1) * 0x6d_2b_79_f5;
-  return () => {
-    a = (a + 0x6d_2b_79_f5) % 0x1_00_00_00_00;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-};
+export const dealer = (seed: number): (() => number) =>
+  rng((seed + 1) * 0x6d_2b_79_f5);
 
 /** Bands of cells that step up and down along a grid: one path to a band. */
 export const stepGrid = (
@@ -332,8 +327,8 @@ export const blockField = (
   h: number,
   {
     cell,
-    kinds,
     kind,
+    kinds,
     rise,
   }: {
     cell: number;
@@ -389,8 +384,8 @@ export const blockField = (
   /** Cut to the picture, so a field is exactly as large as its box. */
   const held = (shape: readonly P[]): P[] => {
     const turned = (list: readonly P[]) => list.map(([x, y]): P => [y, x]);
-    const flipped = (list: readonly P[], size: number) =>
-      list.map(([x, y]): P => [x, size - y]);
+    const flipped = (list: readonly P[], tall: number) =>
+      list.map(([x, y]): P => [x, tall - y]);
     const upright = flipped(
       above(
         flipped(

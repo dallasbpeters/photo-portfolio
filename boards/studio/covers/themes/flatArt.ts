@@ -37,14 +37,14 @@ const iso =
   ];
 
 type At = ReturnType<typeof iso>;
-type Solid = {
+interface Solid {
+  d: number;
   h: number;
   w: number;
-  d: number;
   x: number;
   y: number;
   z: number;
-};
+}
 
 /** A box's top, left and right faces. */
 const faces = (

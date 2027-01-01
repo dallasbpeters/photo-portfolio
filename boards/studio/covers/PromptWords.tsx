@@ -156,7 +156,7 @@ export function PromptWords({
           className="prompt-words__copy"
           data-empty={text === ""}
         >
-          {text ? null : placeholder}
+          {text === "" ? placeholder : null}
           {piecesOf(text, references).map((piece, i) =>
             piece.picture ? (
               // biome-ignore lint/suspicious/noArrayIndexKey: pieces of one text, known only by place

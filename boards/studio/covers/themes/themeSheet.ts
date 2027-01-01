@@ -223,8 +223,8 @@ export class ThemeSheet {
     }
     this.shape(box, {
       d,
-      opacity,
       fill: stroke ? "#00000000" : color,
+      opacity,
       stroke: stroke ? color : "#00000000",
       strokeWidth: stroke,
       tool: "vector",

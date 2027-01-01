@@ -95,7 +95,7 @@ export const putSlot = (
   slot: WordSlot
 ): { caret: number; text: string } => {
   const mark = `@${slot} `;
-  const after = text.slice(caret).replace(/^ /, "");
+  const after = text.slice(caret).trimStart();
   return {
     caret: from + mark.length,
     text: text.slice(0, from) + mark + after,

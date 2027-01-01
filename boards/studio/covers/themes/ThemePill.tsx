@@ -1,5 +1,7 @@
 import { ChevronDown, LayoutTemplate } from "lucide-react";
 import { useMemo } from "react";
+import { useActiveBrand } from "../../../brand/ActiveBrand";
+import { brandColorsIn, colorsIn } from "../coverSettings";
 import { PromptPop } from "../PromptPop";
 import type { CoverStudio } from "../useCoverStudio";
 import { frameFor, layersFor } from "./coverDesign";
@@ -8,8 +10,6 @@ import { COVER_THEMES } from "./coverThemes";
 import { ThemePicture } from "./ThemePicture";
 import { useThemeBrand } from "./themeBrand";
 import { type Themes, useThemesHere } from "./useThemes";
-import { brandColorsIn, colorsIn } from "../coverSettings";
-import { useActiveBrand } from "../../../brand/ActiveBrand";
 
 /** A theme's first layout: with what was typed, or else with its own name. */
 function ThemeChoice({

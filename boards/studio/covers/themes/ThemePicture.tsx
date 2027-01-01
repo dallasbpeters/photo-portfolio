@@ -13,6 +13,7 @@ export function ThemePicture({
     <span
       aria-hidden
       className="theme-picture"
+      inert
       style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
     >
       <FrameSlide frame={frame} layers={layers} />

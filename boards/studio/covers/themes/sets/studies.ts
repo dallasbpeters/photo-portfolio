@@ -42,7 +42,7 @@ const studyPoster: ThemeLayout = {
       { face: s.face("body", 400), size: s.u * 0.028 }
     );
     study(s, {
-      height: s.wide ? side : s.w - s.m * 2 > side ? side : s.w - s.m * 2,
+      height: side,
       width: s.wide ? side : s.w - s.m * 2,
       x: s.wide ? s.w - s.m - side : s.m,
       y: s.wide ? s.m : s.h - s.m - side,
