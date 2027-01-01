@@ -7,6 +7,7 @@ import { coverPatternTool } from "../../boards/studio/generators/coverPattern";
 import { ActiveBrandProvider } from "../../boards/brand/ActiveBrand";
 import { StudioPanel } from "../../boards/studio/StudioPanel";
 import { defaultsOf } from "../../boards/studio/tools";
+import { AgentsPanel } from "../../components/admin/AgentsPanel";
 import { CoversPanel } from "../../components/admin/CoversPanel";
 import { EMPTY_KIT } from "../../config/brandKit";
 import { measureBar, SECTIONS, sectionClass } from "../spa-pages/AdminPage";
@@ -17,6 +18,9 @@ const PALETTE = [
   { name: "Yellow", role: "accent", value: "#e3c51f" },
   { name: "Muted ink", role: "text", value: "#2c312b" },
   { name: "Paper", role: "background", value: "#f7f7f2" },
+  { name: "Coral", role: "", value: "#ff7a5c" },
+  { name: "Sky", role: "", value: "#7fa0ff" },
+  { name: "Error", role: "", value: "#a7002a" },
 ];
 const DOC = { ...EMPTY_KIT, palette: PALETTE };
 const KIT = {
@@ -38,6 +42,7 @@ const COLLECTION = {
   createdAt: "2026-12-31",
   description: null,
   id: "22222222-2222-4222-8222-222222222222",
+  itemCount: 9,
   name: "Demo collection",
   updatedAt: "2026-12-31",
 };
@@ -60,6 +65,30 @@ const json = (value: unknown) =>
     headers: { "Content-Type": "application/json" },
   });
 
+const items = Array.from({ length: 9 }, (_, i) => ({
+  alt: null,
+  height: 400,
+  id: String(i),
+  kind: "image",
+  title: null,
+  url: `${window.location.origin}/demo-refs/${i + 1}.svg`,
+  width: 640,
+}));
+const state: { agents: object[]; ready: boolean; skills: object[] } = {
+  agents: [],
+  ready: true,
+  skills: [],
+};
+const skillsAnswer = (posted: Record<string, any> | null) => {
+  if (posted?.action === "skills.save") {
+    state.skills.push({ ...posted.skill, id: "44444444-4444-4444-8444-444444444444" });
+  }
+  if (posted?.action === "agents.save") {
+    state.agents.push({ ...posted.agent, id: "a1", lastRunAt: null, lastSummary: null });
+  }
+  return json(structuredClone(state));
+};
+
 const real = window.fetch.bind(window);
 let seed = 10;
 window.fetch = async (input, init) => {
@@ -73,6 +102,7 @@ window.fetch = async (input, init) => {
     seed += 1;
     return json({
       height: 1440,
+      model: posted.model,
       prompt: "",
       scene: `Stand-in picture ${seed}: no model is asked on this page.`,
       url: drawn(seed),
@@ -82,6 +112,9 @@ window.fetch = async (input, init) => {
   if (url.endsWith("/api/brand-kits")) {
     return json([KIT]);
   }
+  if (url.includes("skills=1") || /^(skills|agents)\./.test(posted?.action ?? "")) {
+    return skillsAnswer(posted);
+  }
   if (url.endsWith("/api/collections") && posted) {
     return json({ ...COLLECTION, id: "33333333-3333-4333-8333-333333333333", name: posted.name });
   }
@@ -89,7 +122,7 @@ window.fetch = async (input, init) => {
     return json([COLLECTION]);
   }
   if (url.includes("/api/collections/")) {
-    return json({ ...COLLECTION, items: [] });
+    return json({ ...COLLECTION, items });
   }
   return json([]);
 };
@@ -125,7 +158,11 @@ export function CoverPreviewPage() {
       <nav aria-label="Admin sections" className="admin-page__rail">
         {SECTIONS.map((s) => (
           <NavLink
-            className={() => sectionClass({ isActive: s.label === "Covers" })}
+            className={() => sectionClass({
+                isActive:
+                  s.label ===
+                  (window.location.search.includes("agents") ? "Agents" : "Covers"),
+              })}
             key={s.to}
             to={s.to}
           >
@@ -134,7 +171,7 @@ export function CoverPreviewPage() {
         ))}
       </nav>
       <main className="admin-page__main">
-        <CoversPanel />
+        {window.location.search.includes("agents") ? <AgentsPanel /> : <CoversPanel />}
       </main>
     </div>
   );
