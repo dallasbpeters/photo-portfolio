@@ -5,7 +5,7 @@ import type { ThemeSheet } from "./themeSheet";
  * on flat color, and a soft or shaded picture looks pasted on.
  */
 export const FLAT_LOOK =
-  "A bold flat illustration in a few large, simple shapes with clean edges and solid colors. No shading, gradient, outline or texture.";
+  "A bold flat illustration in a few large, simple shapes with clean edges and solid colors. No shading, gradient, outline or texture, and no laboratory equipment.";
 
 /** What the picture has to do in its layout, added to how it is drawn. */
 export const PLACE: Record<Exclude<PictureUse, "none">, string> = {

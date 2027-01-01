@@ -22,6 +22,7 @@ import {
   frameFor,
   layersFor,
   layoutIn,
+  lookOf,
   pictureBox,
   pictureOf,
   slotsIn,
@@ -32,6 +33,7 @@ import { FLAT_LOOK, PLACE, type ThemeLayout } from "./coverTheme";
 import { cutOut } from "./cutOut";
 import { SLOTS, type WordSlot, writeOut, writtenIn } from "./slotWords";
 import { useThemeBrand } from "./themeBrand";
+import { colorsOn, tonesOf } from "./themeColors";
 
 /**
  * Covers set in a theme: which one is picked, what is written for it, and
@@ -153,17 +155,36 @@ export const useThemes = (studio: CoverStudio) => {
 
   /** Every layout of the theme, as it would come out now. */
   // biome-ignore lint/correctness/useExhaustiveDependencies: recipe reads only what is listed here
-  const layouts = useMemo(
-    () =>
-      theme && brand && on
-        ? theme.layouts.map((own) => ({
-            frame: frameFor(size),
-            layers: layersFor(recipe(own, image), brand, size),
-            layout: own,
-          }))
-        : [],
-    [brand, choice.drawing, choice.tone, image, on, size, theme, written]
-  );
+  const layouts = useMemo(() => {
+    if (!(theme && brand && on)) {
+      return [];
+    }
+    const all = theme.layouts.map((own) => ({
+      frame: frameFor(size),
+      layers: layersFor(recipe(own, image), brand, size),
+      layout: own,
+    }));
+    // With no words some layouts come out the same: each is shown once, as
+    // the one that is picked where that is among them.
+    const first = all.filter((one) => one.layout === layout);
+    const kept = new Map<string, string>();
+    for (const { layers, layout: own } of [...first, ...all]) {
+      const look = lookOf(layers);
+      kept.set(look, kept.get(look) ?? own.id);
+    }
+    const ids = [...kept.values()];
+    return all.filter((one) => ids.includes(one.layout.id));
+  }, [
+    brand,
+    choice.drawing,
+    choice.tone,
+    image,
+    layout,
+    on,
+    size,
+    theme,
+    written,
+  ]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a layout's slots don't turn on its words or its colors
   const slots = useMemo((): WordSlot[] => {
@@ -196,9 +217,13 @@ export const useThemes = (studio: CoverStudio) => {
     const sending = referencesFor(model, references).sort(
       (a, b) => Number(b.use === "subject") - Number(a.use === "subject")
     );
+    const tones = brand ? tonesOf(brand) : [];
+    const ground = tones[choice.tone % tones.length]?.ground;
+    const using =
+      use === "photo" || !ground ? colors : colorsOn(colors, ground);
     const drawn = await coversApi.make({
-      brandColors: [...new Set(Object.values(colors))],
-      colors,
+      brandColors: [...new Set(Object.values(using))],
+      colors: using,
       exact: kind === "scene",
       idea: wordsToSend(written.picture, references, sending),
       kitId: kit?.id ?? null,

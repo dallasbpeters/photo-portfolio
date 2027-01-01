@@ -70,6 +70,21 @@ export const tonesOf = (ask: ToneAsk): Tone[] => {
   ];
 };
 
+/**
+ * The colors for a picture that stands on one of the grounds: the ground's
+ * own color goes behind it, and never into it, where it would disappear.
+ */
+export const colorsOn = (colors: CoverColors, ground: string): CoverColors => {
+  const unlessGround = (color: string) =>
+    color === ground ? colors.ground : color;
+  return {
+    accent: unlessGround(colors.accent),
+    ground,
+    main: unlessGround(colors.main),
+    second: unlessGround(colors.second),
+  };
+};
+
 /** A color part of the way from one to another. */
 export const mix = (from: string, to: string, t: number): string =>
   `#${CHANNELS.map((at) => {

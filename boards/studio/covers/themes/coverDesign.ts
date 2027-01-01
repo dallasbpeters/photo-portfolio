@@ -133,3 +133,7 @@ export const storePicture = async (
   );
   return url;
 };
+
+/** The same for two covers that look the same, whatever their layers' ids. */
+export const lookOf = (layers: readonly BoardItem[]): string =>
+  JSON.stringify(layers.map(({ id: _, ...layer }) => layer));

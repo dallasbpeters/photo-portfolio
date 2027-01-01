@@ -71,7 +71,7 @@ const inFront: ThemeLayout = {
     );
   },
   id: "in-front",
-  label: "Something in front",
+  label: "With a picture",
   picture: "cutout",
 };
 
