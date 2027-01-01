@@ -254,7 +254,7 @@ Each component below is drawn with the ${mdxText(kit.name)} brand kit's style. C
 
 ${motionSection(kit)}${sections.join("\n\n")}
 
-${kit.components.some(({ source }) => source.previewValue !== undefined) ? 'import { useState } from "react";\n\n' : ""}${widgets.join("\n\n")}
+${widgets.join("\n\n")}
 `;
 };
 
