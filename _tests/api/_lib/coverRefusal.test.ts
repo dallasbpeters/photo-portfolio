@@ -13,8 +13,9 @@ const saidFor = (words: string, status: number, sentPictures = false) =>
 describe("coverRefusal", () => {
   it("never shows fal's words about its own fields", () => {
     const said = saidFor("Sequence should have at most 10 items", 422, true);
-    expect(said).toContain("Recraft 4.1 (SVG) didn't accept this request");
+    expect(said).toContain("asked Recraft 4.1 (SVG) for something it can't do");
     expect(said).not.toContain("Sequence");
+    expect(said).toContain("GPT Image 2.6 (SVG) may still work");
   });
 
   it("says what to do about the kinds of no that have an answer", () => {
@@ -25,14 +26,20 @@ describe("coverRefusal", () => {
       "Change the words"
     );
     expect(saidFor("Failed to load the image", 422, true)).toContain(
-      "one of the references"
+      "one of your pictures"
     );
     expect(saidFor("status 503", 503)).toContain("on its side");
   });
 
   it("doesn't blame a reference when none was sent", () => {
     expect(saidFor("Input should be a valid image size", 422)).not.toContain(
-      "references"
+      "your pictures"
+    );
+  });
+
+  it("doesn't blame a reference for a field with image in its name", () => {
+    expect(saidFor("image_size: Input should be x", 422, true)).toContain(
+      "a fault in the page"
     );
   });
 

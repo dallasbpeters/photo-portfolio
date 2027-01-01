@@ -14,9 +14,8 @@ vi.mock("../../../api/_lib/coverPictures.js", () => ({
   pictureForModel: (url: string) => Promise.resolve(url),
 }));
 
-const { CoverError, coverImage, readCoverRequest, sceneBrief } = await import(
-  "../../../api/_lib/coverImage.js"
-);
+const { CoverError, coverImage, readCoverRequest, sceneBrief } =
+  await import("../../../api/_lib/coverImage.js");
 
 const kit: BrandKitDoc = {
   ...EMPTY_KIT,
@@ -36,6 +35,7 @@ const sent = () => {
 };
 
 beforeEach(() => {
+  vi.spyOn(console, "info").mockImplementation(() => undefined);
   describeWithClaude.mockReset();
   describeWithClaude.mockResolvedValue('"A hand lifts one glass slide."');
   runFalImage.mockReset();
@@ -201,7 +201,7 @@ describe("coverImage", () => {
       .mockImplementation(() => undefined);
     await expect(
       coverImage(kit, readCoverRequest({ idea: "a" }))
-    ).rejects.toThrow("didn't accept this request");
+    ).rejects.toThrow("so nothing was drawn");
     expect(quiet).toHaveBeenCalled();
     quiet.mockRestore();
   });
