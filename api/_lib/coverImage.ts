@@ -242,7 +242,7 @@ export interface DrawnCover extends GeneratedImage {
 export const coverImage = async (
   doc: Pick<BrandKitDoc, "palette">,
   req: CoverRequest,
-  /** Less for an agent, whose run has its own end (api/_lib/mcpCoverTools). */
+  /** Less for an agent, whose run has its own end (api/_lib/coverTool.ts). */
   timeoutMs = DRAW_TIMEOUT_MS
 ): Promise<DrawnCover> => {
   const { changeUrl, model, references, size } = req;
