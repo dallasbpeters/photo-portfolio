@@ -310,7 +310,7 @@
 /* Every type of pattern, where the words would be. */
 .cover-looks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
   gap: calc(var(--spacing) * 3);
   min-width: 0;
   padding: 3px;
