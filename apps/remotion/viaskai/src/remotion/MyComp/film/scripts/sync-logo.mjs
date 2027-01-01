@@ -51,10 +51,20 @@ const get = async (url, as) => {
   return as === "json" ? res.json() : res.text();
 };
 
-const kit = await get(
-  `${SITE}/api/brand-kits?guide=${encodeURIComponent(GUIDE)}`,
-  "json"
-);
+// A guide that is private or down keeps the logo already in src/logoBaked.ts,
+// so a deploy does not fail over it.
+let kit;
+try {
+  kit = await get(
+    `${SITE}/api/brand-kits?guide=${encodeURIComponent(GUIDE)}`,
+    "json"
+  );
+} catch (error) {
+  console.warn(
+    `Logo not synced, the one in src/logoBaked.ts stays: ${error.message}`
+  );
+  process.exit(0);
+}
 // The first light-ground logo with the [via]skai shape: two brackets and
 // seven letters. Other logos (an avatar, an icon) are passed over.
 let logo;
