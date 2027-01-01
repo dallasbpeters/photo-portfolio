@@ -29,7 +29,7 @@ const SHARE: GalleryShare = {
   clientName: "Jane",
   clientNote: "Can we see this one in black and white too?",
   createdAt: "2026-11-28T00:00:00Z",
-  expiresAt: "2026-12-31T23:59:59.999Z",
+  expiresAt: "2099-12-31T23:59:59.999Z",
   hasPassword: true,
   lastViewedAt: "2026-11-30T17:00:00Z",
   message: "",
