@@ -90,12 +90,15 @@ export function CoverCard({
           <>
             <ActionButton
               icon={Edit02Icon}
-              label="Change something"
+              label="Change"
+              named
               onClick={() => studio.startChange(cover)}
               tip="say what in the bar below"
             />
             <ActionButton
-              className={`studio__button${matching ? " cover-card__on" : ""}`}
+              className={
+                matching ? "studio__button cover-card__on" : "studio__button"
+              }
               icon={PaintBrush01Icon}
               label={matching ? "Stop matching its style" : "Match its style"}
               onClick={() => studio.toggleReference(cover)}

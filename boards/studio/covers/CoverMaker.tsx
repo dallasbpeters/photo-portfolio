@@ -76,6 +76,13 @@ export function CoverMaker({
   const [openUrl, setOpenUrl] = useState<string | null>(null);
   const top = useRef<HTMLDivElement>(null);
 
+  /** Back up to where new covers land, for someone further down the page. */
+  const toNewest = () => {
+    if ((top.current?.getBoundingClientRect().top ?? 0) < 0) {
+      top.current?.scrollIntoView({ block: "start" });
+    }
+  };
+
   const keeping: Keeping = {
     keep: async (cover) => {
       try {
@@ -124,10 +131,7 @@ export function CoverMaker({
               </p>
             ) : null}
           </section>
-          <CoverBar
-            onMade={() => top.current?.scrollIntoView({ block: "start" })}
-            studio={studio}
-          />
+          <CoverBar onMade={toNewest} studio={studio} />
         </div>
       </div>
       <CoverDetails

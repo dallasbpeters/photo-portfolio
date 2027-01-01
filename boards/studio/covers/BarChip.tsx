@@ -36,7 +36,7 @@ export function BarChip({
   return (
     <Popover.Root onOpenChange={setOpen} open={open}>
       <Popover.Trigger
-        aria-label={`${name}: ${value}`}
+        aria-label={name === value ? name : `${name}: ${value}`}
         className="cover-chip"
         title={name}
       >

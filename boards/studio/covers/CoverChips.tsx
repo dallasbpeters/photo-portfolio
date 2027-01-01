@@ -46,14 +46,14 @@ const KINDS: readonly (Choice<CoverKind> & { short: string })[] = [
     glyph: <Lightbulb aria-hidden size={16} />,
     label: "An idea",
     note: "Say what the story is about. The picture is found for you.",
-    short: "From an idea",
+    short: "Idea",
     value: "idea",
   },
   {
     glyph: <PenLine aria-hidden size={16} />,
     label: "An exact scene",
     note: "Describe the picture. It is drawn as written.",
-    short: "Exact scene",
+    short: "Scene",
     value: "scene",
   },
   {
@@ -91,6 +91,7 @@ export function KindChip({ studio }: ChipProps) {
 }
 
 const IN_BRACKETS = / \(SVG\)$/;
+const EXTRA = / Sunburst$/;
 
 export function ModelChip({ studio }: ChipProps) {
   const { model, onValues, size, values } = studio;
@@ -98,7 +99,7 @@ export function ModelChip({ studio }: ChipProps) {
     <BarChip
       icon={<Sparkles aria-hidden size={14} />}
       name="Model"
-      value={model.label.replace(IN_BRACKETS, " SVG")}
+      value={model.label.replace(IN_BRACKETS, " SVG").replace(EXTRA, "")}
     >
       {(close) => (
         <ChoiceList
@@ -341,7 +342,7 @@ export function StyleChip({ studio }: ChipProps) {
       icon={<PenLine aria-hidden size={14} />}
       name="Style"
       title="How every cover is drawn"
-      value={usual ? "Usual style" : "Your style"}
+      value={usual ? "Style" : "Your style"}
     >
       {() => (
         <>
@@ -381,7 +382,8 @@ export function ReferencesChip({
 }: ChipProps & { onOpen: () => void }): ReactNode {
   const { model, references } = studio;
   const none = model.references === "none";
-  const label = references.length > 0 ? "References" : "Add references";
+  const picked = references.length > 0 ? "More references" : "References";
+  const words = none ? "No references" : picked;
   return (
     <button
       className="cover-chip"
@@ -395,9 +397,7 @@ export function ReferencesChip({
       type="button"
     >
       <Images aria-hidden size={14} />
-      <span className="cover-chip__value">
-        {none ? "No references" : label}
-      </span>
+      <span className="cover-chip__value">{words}</span>
     </button>
   );
 }
