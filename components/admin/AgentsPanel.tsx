@@ -25,7 +25,8 @@ export function AgentsPanel() {
         A skill is an instruction. One that does tasks uses the app's tools: the
         Library, boards, brand kits, proposals, invoices, reviews, kit
         components and page frames. Give a skill to an agent to run it every day
-        or week. A task run stops at 30 steps or $2.
+        or week. A task run stops at 30 steps or $2. One that asks for covers
+        can draw up to four, and what they cost counts toward the $2.
       </AdminListNote>
       {data && !data.ready ? (
         <p className="asset-skills__hint">

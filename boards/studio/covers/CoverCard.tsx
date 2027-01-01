@@ -2,8 +2,9 @@ import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import RepeatIcon from "@hugeicons-pro/core-stroke-standard/RepeatIcon";
 import { type FormEvent, useState } from "react";
+import { coverModel } from "../../../config/coverModels";
 import { ActionButton } from "../ActionButton";
-import type { MadeCover } from "./madeCovers";
+import { isSvgCover, type MadeCover } from "./madeCovers";
 
 /** Asking for one change to a cover that is nearly right. */
 function ChangeForm({
@@ -58,6 +59,7 @@ export function CoverCard({
   onAgain,
   onChange,
   onDownload,
+  onDownloadPng,
   onDrop,
   onEditScene,
   onKeep,
@@ -69,12 +71,14 @@ export function CoverCard({
   cover: MadeCover;
   kept: boolean;
   keepLabel: string;
-  /** Its style is the one new covers match. */
+  /** It is one of the references new covers are drawn like. */
   matching: boolean;
   /** Draws the same scene once more. */
   onAgain: () => void;
   onChange: (words: string) => void;
   onDownload: () => void;
+  /** An SVG cover as a PNG too, for where SVG won't do. */
+  onDownloadPng?: () => void;
   onDrop: () => void;
   /** Puts its scene in the box, to be edited. */
   onEditScene: () => void;
@@ -121,8 +125,18 @@ export function CoverCard({
           icon={Download01Icon}
           label="Download"
           onClick={onDownload}
-          tip={`PNG, ${cover.width}×${cover.height}`}
+          tip={`${isSvgCover(cover) ? "SVG" : "PNG"}, ${cover.width}×${cover.height}`}
         />
+        {onDownloadPng ? (
+          <button
+            className="studio__button"
+            onClick={onDownloadPng}
+            title={`The same cover as a PNG, ${cover.width}×${cover.height}`}
+            type="button"
+          >
+            PNG
+          </button>
+        ) : null}
         {cover.scene && !busy ? (
           <ActionButton
             icon={RepeatIcon}
@@ -132,7 +146,7 @@ export function CoverCard({
           />
         ) : null}
         <button
-          aria-label="Match this style"
+          aria-label="Draw new covers like this one"
           aria-pressed={matching}
           className="studio__button cover-card__match"
           onClick={onMatch}
@@ -154,6 +168,7 @@ export function CoverCard({
         <details className="cover-card__scene">
           <summary>The scene</summary>
           <p>{cover.scene}</p>
+          {cover.model ? <p>Drawn by {coverModel(cover.model).label}</p> : null}
           <button
             className="studio__button"
             onClick={onEditScene}

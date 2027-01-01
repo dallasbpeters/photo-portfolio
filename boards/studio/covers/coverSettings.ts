@@ -1,9 +1,13 @@
+import { type CoverModel, coverModel } from "../../../config/coverModels";
 import {
   COVER_STYLE,
+  COVER_STYLE_SVG,
   type CoverColors,
   coverColorsFrom,
   coverSize,
   isCoverColor,
+  isPictureColor,
+  type NamedColor,
 } from "../../../config/coverScene";
 import type { StudioValues } from "../types";
 
@@ -18,11 +22,13 @@ export const COVER_TOOL_ID = "story-covers";
 export const COVER_DEFAULTS: StudioValues = {
   accent: "",
   count: 2,
+  flipped: "",
   ground: "",
   main: "",
+  model: "gpt",
   second: "",
   size: "cover",
-  style: COVER_STYLE,
+  style: "",
 };
 
 export const COLOR_PARTS = [
@@ -52,10 +58,53 @@ export const colorsIn = (
 
 export const sizeIn = (values: StudioValues) => coverSize(values.size);
 
-export const styleIn = (values: StudioValues): string =>
-  typeof values.style === "string" && values.style.trim()
-    ? values.style
-    : COVER_STYLE;
+export const modelIn = (values: StudioValues): CoverModel =>
+  coverModel(values.model);
+
+/** How this model is told to draw when nobody has changed the words. */
+export const usualStyle = (model: CoverModel): string =>
+  model.format === "svg" ? COVER_STYLE_SVG : COVER_STYLE;
+
+/** The style's words: the ones written, or the model's usual ones. */
+export const styleIn = (values: StudioValues): string => {
+  const own = typeof values.style === "string" ? values.style.trim() : "";
+  return own && own !== COVER_STYLE && own !== COVER_STYLE_SVG
+    ? own
+    : usualStyle(modelIn(values));
+};
+
+/**
+ * The brand colors turned on or off by hand, as hex. Kept as what differs
+ * from the usual (every color but the ones for errors and warnings), so
+ * another brand starts from its own usual.
+ */
+const flippedIn = (values: StudioValues): string[] =>
+  typeof values.flipped === "string"
+    ? values.flipped.split(",").filter(isCoverColor)
+    : [];
+
+/** Whether the picture may use this brand color. */
+export const isColorOn = (values: StudioValues, color: NamedColor): boolean =>
+  isPictureColor(color) !== flippedIn(values).includes(color.value);
+
+export const flipColor = (values: StudioValues, hex: string): StudioValues => {
+  const flipped = flippedIn(values);
+  return {
+    ...values,
+    flipped: (flipped.includes(hex)
+      ? flipped.filter((other) => other !== hex)
+      : [...flipped, hex]
+    ).join(","),
+  };
+};
+
+/** The brand colors in use, as hex. */
+export const brandColorsIn = (
+  values: StudioValues,
+  palette: readonly NamedColor[]
+): string[] => [
+  ...new Set(palette.filter((c) => isColorOn(values, c)).map((c) => c.value)),
+];
 
 /** How many to make at once. */
 export const COUNTS = [1, 2, 4] as const;

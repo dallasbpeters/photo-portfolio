@@ -1,19 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type BrandKitDoc, EMPTY_KIT } from "../../../config/brandKit.js";
-import {
-  COVER_EDIT_MODEL,
-  COVER_MODEL,
-  MAX_COVER_IDEA,
-} from "../../../config/coverScene.js";
+import { MAX_COVER_IDEA } from "../../../config/coverScene.js";
+
+const DRAW = "openai/gpt-image-2.6/sunburst/text-to-image";
+const EDIT = "openai/gpt-image-2.6/sunburst/edit";
 
 const describeWithClaude = vi.fn();
 const runFalImage = vi.fn();
 vi.mock("../../../api/_lib/claudeVision.js", () => ({ describeWithClaude }));
 vi.mock("../../../api/_lib/fal.js", () => ({ runFalImage }));
+vi.mock("../../../api/_lib/coverPictures.js", () => ({
+  pictureForModel: (url: string) => Promise.resolve(url),
+}));
 
-const { CoverError, coverImage, readCoverRequest, sceneBrief } = await import(
-  "../../../api/_lib/coverImage.js"
-);
+const { CoverError, coverImage, readCoverRequest, sceneBrief } =
+  await import("../../../api/_lib/coverImage.js");
 
 const kit: BrandKitDoc = {
   ...EMPTY_KIT,
@@ -52,15 +53,33 @@ describe("readCoverRequest", () => {
     );
   });
 
-  it("takes only a public https picture", () => {
-    expect(readCoverRequest({ idea: "a", matchUrl: COVER }).matchUrl).toBe(
-      COVER
+  it("takes only public https pictures, and a few", () => {
+    const references = Array.from({ length: 9 }, () => ({ url: COVER }));
+    expect(readCoverRequest({ idea: "a", references }).references).toEqual(
+      Array.from({ length: 4 }, () => ({ url: COVER, use: "style" }))
     );
-    for (const matchUrl of ["blob:abc", "http://a.com/b.png", "file:///etc"]) {
-      expect(() => readCoverRequest({ idea: "a", matchUrl })).toThrow(
-        CoverError
-      );
+    for (const url of ["blob:abc", "http://a.com/b.png", "file:///etc"]) {
+      expect(() =>
+        readCoverRequest({ idea: "a", references: [{ url }] })
+      ).toThrow(CoverError);
     }
+  });
+
+  it("uses references only as the model can", () => {
+    const references = [{ url: COVER, use: "subject" }];
+    const usesOf = (model: string) =>
+      readCoverRequest({ idea: "a", model, references }).references.map(
+        (r) => r.use
+      );
+    expect(usesOf("gpt")).toEqual(["subject"]);
+    expect(usesOf("recraft")).toEqual(["style"]);
+    expect(usesOf("recraft-pro")).toEqual([]);
+  });
+
+  it("won't pay a model to change a picture it can't be sent", () => {
+    expect(() =>
+      readCoverRequest({ changeUrl: COVER, idea: "a", model: "recraft" })
+    ).toThrow(CoverError);
   });
 
   it("uses all four colors sent, or the brand's", () => {
@@ -93,7 +112,7 @@ describe("coverImage", () => {
       kit,
       readCoverRequest({ idea: "checking a source", size: "cover" })
     );
-    expect(sent().endpoint).toBe(COVER_MODEL);
+    expect(sent().endpoint).toBe(DRAW);
     expect(sent().body).toMatchObject({
       image_size: { height: 1440, width: 2560 },
       num_images: 1,
@@ -126,11 +145,43 @@ describe("coverImage", () => {
     quiet.mockRestore();
   });
 
-  it("sends the picture whose style is matched", async () => {
-    await coverImage(kit, readCoverRequest({ idea: "a", matchUrl: COVER }));
-    expect(sent().endpoint).toBe(COVER_EDIT_MODEL);
-    expect(sent().body.image_urls).toEqual([COVER]);
+  it("sends a picture to draw like, and shows Claude one to put in", async () => {
+    await coverImage(
+      kit,
+      readCoverRequest({
+        idea: "a",
+        references: [
+          { url: COVER, use: "style" },
+          { url: `${COVER}?2`, use: "subject" },
+        ],
+      })
+    );
+    expect(describeWithClaude.mock.calls[0]?.[0]).toEqual([`${COVER}?2`]);
+    expect(sent().endpoint).toBe(EDIT);
+    expect(sent().body.image_urls).toEqual([COVER, `${COVER}?2`]);
     expect(sent().body.prompt).toContain("shows only how to draw");
+  });
+
+  it("gives an SVG model the brand's colors as values", async () => {
+    const made = await coverImage(
+      kit,
+      readCoverRequest({ idea: "a", model: "recraft", size: "link" })
+    );
+    const { body, endpoint } = sent();
+    expect(endpoint).toBe("fal-ai/recraft/v4.1/text-to-vector");
+    expect(body.background_color).toEqual({ b: 43, g: 49, r: 44 });
+    expect(body.colors).toContainEqual({ b: 224, g: 65, r: 11 });
+    expect(body.prompt).toContain("never a gradient");
+    expect(made).toMatchObject({ height: 1008, model: "recraft", width: 1920 });
+  });
+
+  it("uses only the brand colors left on", async () => {
+    await coverImage(
+      kit,
+      readCoverRequest({ brandColors: ["#0b41e0"], idea: "a" })
+    );
+    expect(sent().body.prompt).toContain("#0b41e0");
+    expect(sent().body.prompt).not.toContain("#00ab8c");
   });
 
   it("changes a cover without finding a new scene", async () => {
@@ -139,7 +190,7 @@ describe("coverImage", () => {
       readCoverRequest({ changeUrl: COVER, idea: "a smaller hand" })
     );
     expect(describeWithClaude).not.toHaveBeenCalled();
-    expect(sent().endpoint).toBe(COVER_EDIT_MODEL);
+    expect(sent().endpoint).toBe(EDIT);
     expect(sent().body.prompt).toContain(
       "Change this illustration: a smaller hand"
     );

@@ -1,26 +1,36 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import {
-  COVER_SIZES,
-  type CoverSize,
+  type CoverReference,
   coverCost,
-} from "../../../config/coverScene";
+  coverModel,
+  MAX_COVER_REFERENCES,
+  referencesFor,
+} from "../../../config/coverModels";
+import { COVER_SIZES, type CoverSize } from "../../../config/coverScene";
 import type { CoverAsk } from "../../../services/coverService";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { lastValues, rememberValues } from "../presets";
-import { saveBlob } from "../render";
+import { saveBlob, svgToPngBlob } from "../render";
 import type { StudioValues } from "../types";
 import { CoverCard } from "./CoverCard";
 import { type CoverDraft, CoverForm } from "./CoverForm";
 import {
+  brandColorsIn,
   COVER_DEFAULTS,
   COVER_TOOL_ID,
   colorsIn,
   countIn,
+  modelIn,
   sizeIn,
   styleIn,
 } from "./coverSettings";
-import { dropCover, type MadeCover, useMadeCovers } from "./madeCovers";
+import {
+  dropCover,
+  isSvgCover,
+  type MadeCover,
+  useMadeCovers,
+} from "./madeCovers";
 import { useCoverMaker } from "./useCoverMaker";
 import "./CoverMaker.css";
 
@@ -62,9 +72,19 @@ export const coverBlob = async (url: string): Promise<Blob> => {
   return await res.blob();
 };
 
-const download = async (cover: MadeCover) => {
+/** The cover's own file, or an SVG drawn as a PNG for where SVG won't do. */
+const download = async (cover: MadeCover, asPng = false) => {
   try {
-    saveBlob(await coverBlob(cover.url), `${fileNameOf(cover)}.png`);
+    const blob = await coverBlob(cover.url);
+    const name = fileNameOf(cover);
+    if (asPng) {
+      saveBlob(
+        await svgToPngBlob(await blob.text(), cover.width, cover.height),
+        `${name}.png`
+      );
+      return;
+    }
+    saveBlob(blob, `${name}.${isSvgCover(cover) ? "svg" : "png"}`);
   } catch (e) {
     toast.error(e instanceof Error ? e.message : "Couldn't download it");
   }
@@ -80,31 +100,74 @@ export function CoverMaker({
   onKeep: (cover: MadeCover) => Promise<void> | void;
 }) {
   const kit = useActiveBrand()?.kit ?? null;
-  const palette = (kit?.resolvedDoc.palette ?? []).map((p) => p.value);
+  const palette = kit?.resolvedDoc.palette ?? [];
   const [values, setValues] = useState<StudioValues>(() => ({
     ...COVER_DEFAULTS,
     ...lastValues(COVER_TOOL_ID),
   }));
   const [draft, setDraft] = useState<CoverDraft>({ kind: "idea", text: "" });
-  const [matchUrl, setMatchUrl] = useState<string | null>(null);
+  const [references, setReferences] = useState<CoverReference[]>([]);
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   const covers = useMadeCovers();
   const { make, waiting } = useCoverMaker();
   const size = sizeIn(values);
+  const model = modelIn(values);
 
   const onValues = (next: StudioValues) => {
     setValues(next);
     rememberValues(COVER_TOOL_ID, next);
   };
 
-  const ask = (what: Pick<CoverAsk, "exact" | "idea">): CoverAsk => ({
-    ...what,
-    colors: colorsIn(values, palette),
-    kitId: kit?.id ?? null,
-    matchUrl: matchUrl ?? undefined,
-    size: size.id,
-    style: styleIn(values),
-  });
+  const ask = (what: Pick<CoverAsk, "exact" | "idea">): CoverAsk => {
+    const brandColors = brandColorsIn(values, palette);
+    return {
+      ...what,
+      brandColors,
+      colors: colorsIn(values, brandColors),
+      kitId: kit?.id ?? null,
+      model: model.id,
+      references: referencesFor(model, references),
+      size: size.id,
+      style: styleIn(values),
+    };
+  };
+
+  /**
+   * A change to one cover, by the model that drew it. One that can't be sent
+   * a picture draws the scene again with the change in its words.
+   */
+  const change = (cover: MadeCover, words: string) => {
+    const drewIt = coverModel(cover.model);
+    const again = {
+      ...ask({ idea: words }),
+      model: drewIt.id,
+      references: [],
+      size: sizeOf(cover, size).id,
+    };
+    void make(
+      drewIt.references === "any"
+        ? { ...again, changeUrl: cover.url }
+        : {
+            ...again,
+            exact: true,
+            idea: `${cover.scene || cover.asked}\n\nDrawn with this change: ${words}`,
+          },
+      { from: cover }
+    );
+  };
+
+  const isReference = (cover: MadeCover): boolean =>
+    references.some((r) => r.url === cover.url);
+
+  const toggleReference = (cover: MadeCover) => {
+    if (isReference(cover)) {
+      setReferences(references.filter((r) => r.url !== cover.url));
+    } else if (references.length >= MAX_COVER_REFERENCES) {
+      toast.error(`A cover takes up to ${MAX_COVER_REFERENCES} references`);
+    } else {
+      setReferences([...references, { url: cover.url, use: "style" }]);
+    }
+  };
 
   const submit = () => {
     const idea = draft.text.trim();
@@ -135,12 +198,12 @@ export function CoverMaker({
       <div className="cover-maker">
         <CoverForm
           draft={draft}
-          matchUrl={matchUrl}
           onDraft={setDraft}
-          onMatch={setMatchUrl}
+          onReferences={setReferences}
           onSubmit={submit}
           onValues={onValues}
           palette={palette}
+          references={references}
           values={values}
           waiting={waiting}
         />
@@ -167,36 +230,35 @@ export function CoverMaker({
             {covers.map((cover) => (
               <CoverCard
                 busy={waiting > 0}
-                changeCost={coverCost(sizeOf(cover, size), 1, true)}
+                changeCost={coverCost(
+                  coverModel(cover.model),
+                  sizeOf(cover, size),
+                  1,
+                  1
+                )}
                 cover={cover}
                 keepLabel={keepLabel}
                 kept={kept.has(cover.url)}
                 key={cover.url}
-                matching={matchUrl === cover.url}
+                matching={isReference(cover)}
                 onAgain={() =>
                   void make(ask({ exact: true, idea: cover.scene }), {
                     from: cover,
                   })
                 }
-                onChange={(idea) =>
-                  void make(
-                    {
-                      ...ask({ idea }),
-                      changeUrl: cover.url,
-                      size: sizeOf(cover, size).id,
-                    },
-                    { from: cover }
-                  )
-                }
+                onChange={(words) => change(cover, words)}
                 onDownload={() => void download(cover)}
+                onDownloadPng={
+                  isSvgCover(cover)
+                    ? () => void download(cover, true)
+                    : undefined
+                }
                 onDrop={() => dropCover(cover.url)}
                 onEditScene={() =>
                   setDraft({ kind: "scene", text: cover.scene })
                 }
                 onKeep={() => keep(cover)}
-                onMatch={() =>
-                  setMatchUrl((was) => (was === cover.url ? null : cover.url))
-                }
+                onMatch={() => toggleReference(cover)}
               />
             ))}
           </ul>
