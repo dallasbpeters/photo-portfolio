@@ -8,6 +8,7 @@ import { ActiveBrandProvider } from "../../boards/brand/ActiveBrand";
 import { StudioPanel } from "../../boards/studio/StudioPanel";
 import { defaultsOf } from "../../boards/studio/tools";
 import { AgentsPanel } from "../../components/admin/AgentsPanel";
+import { ConfirmProvider } from "../../components/admin/ConfirmProvider";
 import { CoversPanel } from "../../components/admin/CoversPanel";
 import { EMPTY_KIT } from "../../config/brandKit";
 import { measureBar, SECTIONS, sectionClass } from "../spa-pages/AdminPage";
@@ -203,7 +204,7 @@ export function CoverPreviewPage() {
         ))}
       </nav>
       <main className="admin-page__main">
-        {window.location.search.includes("agents") ? <AgentsPanel /> : <CoversPanel />}
+        {window.location.search.includes("agents") ? <AgentsPanel /> : <ConfirmProvider><CoversPanel /></ConfirmProvider>}
       </main>
     </div>
   );
