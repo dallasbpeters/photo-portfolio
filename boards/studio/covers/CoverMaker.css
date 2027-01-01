@@ -52,11 +52,17 @@
   line-height: 1.45;
 }
 
+/* In reach however long the settings above it are. */
 .cover-maker__go {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 3);
   align-items: center;
+  padding-block: calc(var(--spacing) * 3);
+  background: var(--color-board-panel);
 }
 
 .cover-maker__cost,
@@ -228,7 +234,12 @@
   border-radius: var(--radius-inner);
 }
 
+.cover-refs__one .segmented {
+  flex: 1;
+}
+
 .cover-refs__off {
+  flex-shrink: 0;
   margin-inline-start: auto;
 }
 
@@ -239,8 +250,9 @@
   align-items: center;
 }
 
-.cover-refs__upload {
+.cover-refs__bar .cover-refs__upload {
   position: relative;
+  padding-block: var(--spacing);
   font-size: var(--text-xs);
   cursor: pointer;
 }
@@ -267,7 +279,7 @@
 
 .cover-refs__tile {
   position: relative;
-  aspect-ratio: 1;
+  height: 4.5rem;
   overflow: hidden;
   border-radius: var(--radius-inner);
 }
