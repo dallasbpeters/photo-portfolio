@@ -8,11 +8,7 @@ import { inset, noLayout, titleAndBody } from "./shared";
 // A dense field of outlined blocks.
 
 const field = (s: ThemeSheet, box: Box, across: number): void => {
-  const size = {
-    ...box,
-    height: Math.round(box.height),
-    width: Math.round(box.width),
-  };
+  const size = s.bleed(box);
   const cell = size.width / across;
   const random = dealer(s.ask.drawing + 7);
   const [a, b, c] = [random() * 6, random() * 6, random() * 6];
@@ -121,8 +117,8 @@ const blocksHalf: ThemeLayout = {
     s.logo({ foot: top - s.m * 0.8, x: s.m }, { width: 0.17 });
     s.label(
       {
-        width: width * 0.5,
-        x: width * 0.5 - s.m,
+        width: width - s.m * 2.5 - s.u * 0.17,
+        x: s.m * 1.5 + s.u * 0.17,
         y: top - s.m * 0.8 - s.smallSize * 1.2,
       },
       { align: "right" }
@@ -139,4 +135,12 @@ export const blocksTheme: CoverTheme = {
   id: "blocks",
   layouts: [blocksFull, blocksHalf],
   name: "Blocks",
+  spread: {
+    art: (s, box) => {
+      s.fill(box, s.ask.paper);
+      field(s, box, s.band ? 15 : 17);
+    },
+    edge: true,
+    head: (s) => ({ face: s.face("body", 600, -0.04), leading: 1.03 }),
+  },
 };

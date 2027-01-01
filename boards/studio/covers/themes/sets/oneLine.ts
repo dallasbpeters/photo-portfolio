@@ -73,4 +73,9 @@ export const oneLineTheme: CoverTheme = {
     simple(0, "color", "On a color"),
   ],
   name: "One line",
+  spread: {
+    art: (s, box) => s.draw(box, PLAIN),
+    edge: false,
+    head: (s) => ({ face: s.face("body", 600, -0.035), leading: 1 }),
+  },
 };

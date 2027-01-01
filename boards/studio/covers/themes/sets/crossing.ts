@@ -152,4 +152,25 @@ export const crossingTheme: CoverTheme = {
   layouts: [crossing, crossingColumn, crossingFull, crossingFrame],
   look: FLAT_LOOK,
   name: "Crossing",
+  spread: {
+    art: (s, box) => {
+      s.picture(box, () => {
+        s.fill(box, s.at(1).ground);
+        const on = s.bleed(box);
+        s.flat(inset(on, Math.min(on.height, on.width) * 0.08), s.at(1));
+      });
+      const color = s.tone.pop;
+      const across = s.story ? box.y : box.y + box.height * 0.5;
+      const down = s.story ? s.w * 0.74 : box.x + (box.x < 1 ? box.width : 0);
+      s.rule(box.x, across, box.width, color);
+      s.rule(down, box.y, box.height, color, true);
+      const r = s.u * 0.014;
+      s.fill(
+        { height: r * 2, width: r * 2, x: down - r, y: across - r },
+        color
+      );
+    },
+    edge: true,
+    head: (s) => ({ face: s.face("body", 500, -0.03), leading: 1.08 }),
+  },
 };

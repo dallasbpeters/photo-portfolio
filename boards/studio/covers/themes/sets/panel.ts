@@ -57,8 +57,8 @@ const panelTop: ThemeLayout = {
     s.logo({ foot: height - s.m * 0.8, x: s.m }, { width: 0.18 });
     s.label(
       {
-        width: width * 0.5,
-        x: width * 0.5 - s.m,
+        width: width - s.m * 2.5 - s.u * 0.18,
+        x: s.m * 1.5 + s.u * 0.18,
         y: height - s.m * 0.8 - s.smallSize * 1.2,
       },
       { align: "right" }
@@ -129,4 +129,12 @@ export const panelTheme: CoverTheme = {
   layouts: [panelCorner, panelTop, panelLow, panelWords],
   look: FLAT_LOOK,
   name: "Panel",
+  spread: {
+    art: (s, box) => {
+      s.fill(box, s.at(3).ground);
+      s.picture(box, () => s.draw(box, FINE, s.at(3), 1));
+    },
+    edge: true,
+    head: (s) => ({ face: s.face("headline", 400, -0.03), leading: 1.08 }),
+  },
 };

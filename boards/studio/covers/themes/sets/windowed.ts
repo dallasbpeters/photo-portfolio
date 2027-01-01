@@ -15,11 +15,7 @@ const bandsOf = (s: ThemeSheet): string[] =>
 
 const grid = (s: ThemeSheet, box: Box, cell: number, turn = 0): void => {
   const colors = bandsOf(s);
-  const size = {
-    ...box,
-    height: Math.round(box.height),
-    width: Math.round(box.width),
-  };
+  const size = s.bleed(box);
   const made = stepGrid(size.width, size.height, {
     bands: colors.length,
     cell,
@@ -194,4 +190,13 @@ export const windowedTheme: CoverTheme = {
   id: "window",
   layouts: [windowed(false), windowed(true), windowPlain],
   name: "Window",
+  spread: {
+    art: (s, box) => {
+      outline(s, box, s.tone.words);
+      const gap = s.u * 0.018;
+      grid(s, inset(box, gap), Math.min(box.height, box.width) / 9);
+    },
+    edge: false,
+    head: (s) => ({ face: s.face("body", 400, -0.03), leading: 1.06 }),
+  },
 };

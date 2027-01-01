@@ -180,4 +180,9 @@ export const headlinerTheme: CoverTheme = {
   layouts: [inFront, wordsAlone, overPhoto, center],
   look: FLAT_LOOK,
   name: "Headliner",
+  spread: {
+    art: (s, box) => s.picture(box, () => s.flat(box), { fit: "contain" }),
+    edge: false,
+    head: (s) => ({ face: huge(s), leading: 0.94 }),
+  },
 };

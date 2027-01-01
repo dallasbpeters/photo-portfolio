@@ -4,7 +4,7 @@ import { useActiveBrand } from "../../../brand/ActiveBrand";
 import { brandColorsIn, colorsIn } from "../coverSettings";
 import { PromptPop } from "../PromptPop";
 import type { CoverStudio } from "../useCoverStudio";
-import { frameFor, layersFor } from "./coverDesign";
+import { frameFor, layersFor, shapeOf } from "./coverDesign";
 import type { CoverTheme } from "./coverTheme";
 import { COVER_THEMES, layoutFor } from "./coverThemes";
 import { ThemePicture } from "./ThemePicture";
@@ -39,7 +39,7 @@ function ThemeChoice({
     const layout = layoutFor(theme, {
       ...brand,
       drawing: 0,
-      frame: { height: size.h, width: size.w },
+      ...shapeOf(size),
       image: null,
       tone: index,
       words,

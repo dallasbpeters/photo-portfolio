@@ -1,5 +1,6 @@
 import { BLANK_ITEM } from "../../../../components/admin/boardEditor/placement";
 import type { CoverColors } from "../../../../config/coverScene";
+import type { SafeZone } from "../../../../config/socialSizes";
 import type { TextAlign, TextStyle } from "../../../../config/textStyle";
 import type { BoardItem } from "../../../../types";
 import type { Box } from "../../../creative/creativeModel";
@@ -10,6 +11,8 @@ import { fitWords, type Measure, type ThemeFace } from "./fitWords";
 import { type Base, FLAT } from "./flatArt";
 import type { Draw } from "./linework";
 import { contrast, lightOf, type Tone, tonesOf } from "./themeColors";
+import { fadeUrl } from "./themeFills";
+import { bleed, type Stage, stageOf } from "./themeStage";
 
 /**
  * What a theme's layouts are built on: a page of layers of the same kinds the
@@ -37,12 +40,16 @@ export interface ThemeAsk {
   /** A picture's address. */
   image: string | null;
   ink: string;
+  /** The smallest type that can be read on it, where it is printed. */
+  least?: number;
   /** The brand's logo for each ground, and its shape. */
   logo: Record<"dark" | "light", { aspect: number; url: string } | null>;
   measure: Measure;
   /** The brand's name, for a brand with no logo. */
   name: string;
   paper: string;
+  /** What a network crops or covers, at this size. */
+  safe?: SafeZone;
   /** Which ground, by its place in tonesOf. */
   tone: number;
   words: CoverWords;
@@ -54,6 +61,10 @@ const SPACE = /\s+/;
 const TEXT_PAD = 4;
 /** Below the last line, for the tails of letters under a tight leading. */
 const TAIL = 0.34;
+/** A stage this many times as wide as it is tall is a banner. */
+const BAND = 2.2;
+/** A share of the frame this large under an app's buttons makes it a story. */
+const OVER = 0.18;
 /** The contrast words need with what is behind them. */
 const READS = 4.5;
 /** The room around words on a label with a ground of its own, in em. */
@@ -72,26 +83,9 @@ export interface Look {
   upper?: boolean;
 }
 
-/** A run of colors as a picture of the box's own shape, so none is cut off. */
-const fadeUrl = (
-  { height, width }: Box,
-  stops: readonly string[],
-  way: "across" | "down"
-): string => {
-  const end = way === "down" ? 'x2="0" y2="1"' : 'x2="1" y2="0"';
-  const list = stops
-    .map(
-      (color, i) =>
-        `<stop offset="${Math.round((i / Math.max(1, stops.length - 1)) * 1000) / 1000}" stop-color="${color}"/>`
-    )
-    .join("");
-  return `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(width)}" height="${Math.ceil(height)}" preserveAspectRatio="none" viewBox="0 0 1 1"><linearGradient id="f" ${end}>${list}</linearGradient><rect width="1" height="1" fill="url(#f)"/></svg>`
-  )}`;
-};
-
 export class ThemeSheet {
   private z = 1;
+  private readonly stage: Stage;
   readonly ask: ThemeAsk;
   readonly items: BoardItem[] = [];
   readonly tone: Tone;
@@ -106,13 +100,40 @@ export class ThemeSheet {
 
   constructor(ask: ThemeAsk) {
     this.ask = ask;
-    this.w = ask.frame.width;
-    this.h = ask.frame.height;
+    this.stage = stageOf(ask.frame, ask.safe);
+    this.w = this.stage.width;
+    this.h = this.stage.height;
     this.u = Math.min(this.w, this.h);
     this.m = Math.round(this.u * 0.065);
     this.wide = this.w / this.h > 1.25;
     this.tones = tonesOf(ask);
     this.tone = this.at(0);
+  }
+
+  /** Too long and low, or too small, for a page's layouts. */
+  get band(): boolean {
+    return this.w / this.h > BAND || (this.wide && this.card);
+  }
+
+  /** Printed so small that its small type has to be set larger. */
+  private get card(): boolean {
+    return this.small < (this.ask.least ?? 0) * 0.8;
+  }
+
+  private get small(): number {
+    // A wide cover is shown smaller for its height, so its small type is larger.
+    return this.u * (this.wide ? 0.029 : 0.021);
+  }
+
+  /** A story, with the app's own buttons over its foot, or a tall card. */
+  get story(): boolean {
+    const over = this.stage.past.bottom > this.ask.frame.height * OVER;
+    return !this.wide && (over || this.card);
+  }
+
+  /** The foot of the frame, below the stage. */
+  get floor(): number {
+    return this.h + this.stage.past.bottom;
   }
 
   /** Whether nothing at all is written on it. */
@@ -163,13 +184,18 @@ export class ThemeSheet {
       ...BLANK_ITEM,
       height: Math.round(box.height),
       width: Math.round(box.width),
-      x: Math.round(box.x),
-      y: Math.round(box.y),
+      x: Math.round(box.x + this.stage.past.left),
+      y: Math.round(box.y + this.stage.past.top),
       ...item,
       id: newItemId(),
       z: this.z,
     } as BoardItem);
     this.z += 1;
+  }
+
+  /** A box as it is drawn: on past the stage, where it is on its edge. */
+  bleed(box: Box): Box {
+    return bleed(box, this.stage);
   }
 
   shape(box: Box, config: Partial<DrawingConfig>): void {
@@ -182,7 +208,7 @@ export class ThemeSheet {
       tool: "rect",
       ...config,
     };
-    this.push(box, {
+    this.push(this.bleed(box), {
       config: whole as unknown as Record<string, unknown>,
       kind: "drawing",
     });
@@ -216,7 +242,7 @@ export class ThemeSheet {
   fade(box: Box, stops: readonly string[], way: "across" | "down"): void {
     this.shape(box, {
       fill: stops[0] ?? null,
-      fillImage: fadeUrl(box, stops, way),
+      fillImage: fadeUrl(this.bleed(box), stops, way),
     });
   }
 
@@ -243,11 +269,7 @@ export class ThemeSheet {
     if (!pick) {
       return;
     }
-    const size = {
-      ...box,
-      height: Math.round(box.height),
-      width: Math.round(box.width),
-    };
+    const size = this.bleed(box);
     const made = pick(size.width, size.height);
     const line = Math.max(1, this.u * 0.0022) * (made.weight ?? 1);
     this.path(size, made.fill ?? "", tone.line);
@@ -257,11 +279,7 @@ export class ThemeSheet {
 
   /** A flat picture, in the cover's colors. */
   flat(box: Box, tone = this.tone): void {
-    const size = {
-      ...box,
-      height: Math.round(box.height),
-      width: Math.round(box.width),
-    };
+    const size = this.bleed(box);
     const art = FLAT[this.ask.drawing % FLAT.length];
     for (const part of art?.(size.width, size.height, tone, this.base) ?? []) {
       this.path(size, part.d, part.color);
@@ -279,7 +297,7 @@ export class ThemeSheet {
       empty();
       return;
     }
-    this.push(box, {
+    this.push(look.fit ? box : this.bleed(box), {
       config: {
         coverSlot: "image" satisfies SlotName,
         ...(look.filter ? { filter: look.filter } : {}),
@@ -430,18 +448,26 @@ export class ThemeSheet {
   }
 
   get smallSize(): number {
-    // A wide cover is shown smaller for its height, so its small type is larger.
-    return Math.max(8, this.u * (this.wide ? 0.029 : 0.021));
+    return Math.max(
+      8,
+      this.ask.least ?? 0,
+      this.w / this.h > BAND
+        ? Math.max(this.h * 0.064, this.w * 0.014)
+        : this.small
+    );
   }
 
-  /** The label, in small even type. */
+  /** The label, in small even type, on one line. */
   label(at: { width: number; x: number; y: number }, look: Look = {}): number {
-    return this.lines(at, [this.ask.words.label], {
-      face: this.face("mono", 400),
-      size: this.smallSize,
-      slot: "label",
-      ...look,
-    });
+    const { label } = this.ask.words;
+    const face = look.face ?? this.face("mono", 400);
+    const text = look.upper ? label.toUpperCase() : label;
+    const wide = Math.max(0.01, this.ask.measure(text, face));
+    const size = Math.min(
+      look.size ?? this.smallSize,
+      (at.width * 0.98) / wide
+    );
+    return this.lines(at, [label], { slot: "label", ...look, face, size });
   }
 
   /** The label on a ground of its own, at a slant. */
@@ -533,13 +559,15 @@ export class ThemeSheet {
     const height = wide / logo.aspect;
     const box = { height, width: wide, x: at.x - shift, y: at.foot - height };
     if (plate) {
-      const pad = height * 0.55;
+      // Never nearer the edge than its own logo, and never run off it.
+      const pad = Math.min(height * 0.55, box.x - 2, this.h - at.foot - 2);
+      const edge = Math.max(pad, height * 0.2);
       this.fill(
         {
-          height: height + pad * 2,
-          width: wide + pad * 2,
-          x: box.x - pad,
-          y: box.y - pad,
+          height: height + edge * 2,
+          width: wide + edge * 2,
+          x: box.x - edge,
+          y: box.y - edge,
         },
         paper
       );
@@ -552,37 +580,3 @@ export class ThemeSheet {
     });
   }
 }
-
-/**
- * A photo in one color of the brand's: its darks in one, its lights in
- * another. A filter on the layer (boards/filters), so the photo under it is
- * untouched and the filter comes off in the editor.
- */
-export const oneColor = (deep: string, light: string): ItemFilter => ({
-  custom: {
-    blurb: "A photo in two of the brand's colors",
-    controls: [
-      {
-        default: deep,
-        group: "Color",
-        key: "deep",
-        label: "Darks",
-        to: [[0, "colorA"]],
-        type: "color",
-      },
-      {
-        default: light,
-        group: "Color",
-        key: "light",
-        label: "Lights",
-        to: [[0, "colorB"]],
-        type: "color",
-      },
-    ],
-    effects: [{ name: "Duotone" }, { name: "Grayscale" }],
-    id: "cover-one-color",
-    name: "One color",
-  },
-  id: "cover-one-color",
-  values: {},
-});

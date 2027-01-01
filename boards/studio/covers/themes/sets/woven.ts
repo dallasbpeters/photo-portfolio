@@ -92,4 +92,9 @@ export const wovenTheme: CoverTheme = {
   id: "woven",
   layouts: [woven("foot"), woven("top"), wovenSide, wovenPlain],
   name: "Woven",
+  spread: {
+    art: (s, box) => s.draw(box, WOVEN),
+    edge: true,
+    head: (s) => ({ face: s.face("headline", 400, -0.025), leading: 1.06 }),
+  },
 };

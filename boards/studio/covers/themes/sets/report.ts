@@ -1,8 +1,9 @@
 import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
 import { spokes } from "../flatArt";
 import { FINE, PLAIN } from "../linework";
-import { oneColor, type ThemeSheet } from "../themeSheet";
-import { inset } from "./shared";
+import { oneColor } from "../themeFills";
+import type { ThemeSheet } from "../themeSheet";
+import { bodyIn, inset, titleAndBody } from "./shared";
 
 // Ruled like the cover of one.
 
@@ -101,8 +102,14 @@ const ruled: ThemeLayout = {
       { ...s.tone, line: words },
       3
     );
-    s.body(
-      { width: s.w - x - s.m * 1.4, x: x + s.m * 0.6, y: y2 + s.m * 0.6 },
+    bodyIn(
+      s,
+      {
+        height: s.h - y2 - s.m * 1.8 - s.u * 0.042,
+        width: s.w - x - s.m * 1.4,
+        x: x + s.m * 0.6,
+        y: y2 + s.m * 0.6,
+      },
       {
         face: s.face("headline", 400, -0.015),
         leading: 1.22,
@@ -171,7 +178,7 @@ const strip = (photo: boolean): ThemeLayout => ({
     const words = photo ? s.ask.ink : s.tone.words;
     s.fill(s.all, ground);
     const hot = s.at(photo ? 0 : 2);
-    const box = { height: s.h, width: side, x: s.w - side, y: 0 };
+    const box = s.bleed({ height: s.h, width: side, x: s.w - side, y: 0 });
     s.fill(box, hot.ground);
     const lines = spokes(box.width, box.height, s.ask.drawing + 1);
     s.path(box, lines.many, hot.words);
@@ -187,8 +194,10 @@ const strip = (photo: boolean): ThemeLayout => ({
     const width = s.w - side - s.m * 2;
     const y = top + (photo ? s.m * 0.9 : s.h * 0.3);
     const label = s.label({ width, x: s.m, y }, { color: words, upper: true });
-    const foot = s.title(
-      { height: s.h * 0.32, width, x: s.m, y: label + s.smallSize * 0.6 },
+    const from = label + s.smallSize * 0.6;
+    titleAndBody(
+      s,
+      { height: s.h - from - s.m * 1.6 - s.u * 0.06, width, x: s.m, y: from },
       {
         color: words,
         face: s.face("body", 700, -0.035),
@@ -196,12 +205,6 @@ const strip = (photo: boolean): ThemeLayout => ({
         most: 0.105,
       }
     );
-    if (!s.wide) {
-      s.body(
-        { width, x: s.m, y: foot + s.m * 0.6 },
-        { color: words, size: s.u * 0.029 }
-      );
-    }
     s.logo({ foot: s.h - s.m, x: s.m }, { ground, width: 0.2 });
   },
   id: photo ? "strip-photo" : "strip",
@@ -216,7 +219,7 @@ export const reportTheme: CoverTheme = {
     const cut = s.h * 0.62;
     const hot = s.at(2);
     s.fill(s.all, s.tone.ground);
-    const band = { height: s.h, width: side, x: s.w - side, y: 0 };
+    const band = s.bleed({ height: s.h, width: side, x: s.w - side, y: 0 });
     s.fill(band, hot.ground);
     s.path(
       band,
@@ -238,4 +241,18 @@ export const reportTheme: CoverTheme = {
   layouts: [report, ruled, column, strip(true), strip(false)],
   look: FLAT_LOOK,
   name: "Report",
+  spread: {
+    art: (s, on) => {
+      const box = s.bleed(on);
+      const hot = s.at(2);
+      s.fill(box, hot.ground);
+      s.picture(on, () => {
+        const lines = spokes(box.width, box.height, s.ask.drawing + 1);
+        s.path(box, lines.many, hot.words);
+        s.path(box, lines.few, hot.pop);
+      });
+    },
+    edge: true,
+    head: (s) => ({ face: s.face("body", 700, -0.035), leading: 1.02 }),
+  },
 };

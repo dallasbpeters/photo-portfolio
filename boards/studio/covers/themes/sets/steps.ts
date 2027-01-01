@@ -9,12 +9,13 @@ const light = (s: ThemeSheet) => s.face("headline", 300, -0.035);
 
 const stepped = (
   s: ThemeSheet,
-  box: { height: number; width: number; x: number; y: number },
+  on: { height: number; width: number; x: number; y: number },
   rows: number
 ): void => {
+  const box = s.bleed(on);
   const a = s.at(1);
   const b = s.at(4);
-  const made = bars(Math.round(box.width), Math.round(box.height), rows);
+  const made = bars(box.width, box.height, rows);
   const own = [a, b, s.at(2)].filter((t) => t.ground !== s.tone.ground);
   made.forEach((row, i) => {
     s.path(box, row.bar, own[i % 2]?.ground ?? a.ground);
@@ -158,4 +159,9 @@ export const stepsTheme: CoverTheme = {
   layouts: [stepsBars, stepsPhoto, stepsNote],
   look: FLAT_LOOK,
   name: "Steps",
+  spread: {
+    art: (s, box) => s.picture(box, () => stepped(s, box, 5)),
+    edge: true,
+    head: (s) => ({ face: light(s), leading: 1.06 }),
+  },
 };

@@ -1,7 +1,7 @@
 import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import type { ThemeSheet } from "../themeSheet";
-import { inset, noLayout, range } from "./shared";
+import { inset, noLayout, range, titleAndBody } from "./shared";
 
 // A run of color cut into steps.
 
@@ -29,7 +29,8 @@ const PROFILES: readonly Profile[] = [
   }),
 ];
 
-const slices = (s: ThemeSheet, box: Box, count: number): void => {
+const slices = (s: ThemeSheet, on: Box, count: number): void => {
+  const box = s.bleed(on);
   const profile = PROFILES[s.ask.drawing % PROFILES.length] as Profile;
   const run = glow(s);
   const stops = [...run, ...[...run].reverse().slice(1)];
@@ -69,13 +70,11 @@ const slicesUnder: ThemeLayout = {
         };
     slices(s, box, 13);
     const width = s.wide ? box.x - s.m * 2 : s.w - s.m * 2;
-    const foot = s.title(
-      { height: s.h * (s.wide ? 0.58 : 0.29), width, x: s.m, y: s.m * 0.8 },
+    const height = s.wide ? s.h - s.m * 3.4 : box.y - s.m * 1.4;
+    titleAndBody(
+      s,
+      { height, width, x: s.m, y: s.m * 0.8 },
       { face: s.face("body", 500, -0.045), leading: 1, most: 0.118 }
-    );
-    s.body(
-      { width: width * 0.8, x: s.m, y: foot + s.m * 0.45 },
-      { size: s.u * 0.03 }
     );
     if (s.wide) {
       s.logo({ foot: s.h - s.m, x: s.m }, { width: 0.17 });
@@ -114,4 +113,9 @@ export const slicesTheme: CoverTheme = {
   id: "slices",
   layouts: [slicesUnder, slicesEdge],
   name: "Slices",
+  spread: {
+    art: (s, box) => slices(s, box, 14),
+    edge: false,
+    head: (s) => ({ face: s.face("body", 500, -0.045), leading: 1.02 }),
+  },
 };

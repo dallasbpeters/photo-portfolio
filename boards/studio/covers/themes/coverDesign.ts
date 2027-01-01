@@ -1,4 +1,5 @@
 import { BLANK_ITEM } from "../../../../components/admin/boardEditor/placement";
+import type { SafeZone } from "../../../../config/socialSizes";
 import { portfolioService } from "../../../../services/portfolioService";
 import type { BoardItem } from "../../../../types";
 import { renderCreative } from "../../../creative/exportPng";
@@ -29,10 +30,23 @@ export interface CoverDesign {
   words: CoverWords;
 }
 
+/** A cover's size: one of config/adLayout.ts's, or one a model draws at. */
 export interface Size {
+  group?: string;
   h: number;
+  safe?: SafeZone;
   w: number;
 }
+
+/** The smallest type that prints clearly: 6.5 points, at 300 dots an inch. */
+const LEAST_PRINTED = 27;
+
+/** What a theme has to know of a size to lay a cover out for it. */
+export const shapeOf = (size: Size) => ({
+  frame: { height: size.h, width: size.w },
+  least: size.group === "Print" ? LEAST_PRINTED : 0,
+  safe: size.safe,
+});
 
 export const themeById = (id: string | null): CoverTheme | null =>
   COVER_THEMES.find((theme) => theme.id === id) ?? null;
@@ -71,7 +85,7 @@ export const layersFor = (
     ? buildCover(own, layoutIn(own, layout), {
         ...brand,
         drawing,
-        frame: { height: size.h, width: size.w },
+        ...shapeOf(size),
         image,
         tone,
         words,
