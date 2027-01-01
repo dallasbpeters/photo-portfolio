@@ -1,7 +1,6 @@
 import { Check, ImageUp, X } from "lucide-react";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Segmented } from "../../../components/admin/Segmented";
 import {
   type CoverModel,
@@ -14,7 +13,7 @@ import { useCollections } from "../../../hooks/useCollections";
 import { portfolioService } from "../../../services/portfolioService";
 import { useShelf } from "../imageShelf";
 import { useKitShelf } from "../kitShelf";
-import { CoverGround } from "./BarChip";
+import { CoverWindow } from "./CoverWindow";
 
 /**
  * Pictures for a new cover to go by, chosen in a window of their own: every
@@ -257,15 +256,9 @@ export function ReferencePicker({
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
-  const ground = useContext(CoverGround);
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent size="full">
-        <DialogTitle>References</DialogTitle>
-        <div className={`cover-window ${ground}`}>
-          <Picker {...picker} onDone={() => onOpenChange(false)} />
-        </div>
-      </DialogContent>
-    </Dialog>
+    <CoverWindow onOpenChange={onOpenChange} open={open} title="References">
+      <Picker {...picker} onDone={() => onOpenChange(false)} />
+    </CoverWindow>
   );
 }

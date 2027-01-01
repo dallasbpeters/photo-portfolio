@@ -1,14 +1,5 @@
-/* The Covers page (CoversPanel.tsx). The Studio's tools read the board's
-   colors, which are worked out at the root: set again here, and on the popups
-   the page opens, so they follow the admin's dark ground whatever the machine
-   prefers. */
-.covers-ground {
-  --color-board-ink: var(--board-ink);
-  --color-board-panel: var(--board-panel);
-  --color-board-surface: var(--board-surface);
-
-  color: var(--color-board-ink);
-}
+/* The Covers page (CoversPanel.tsx), dark whatever the machine prefers
+   (.covers-ground, CoverMaker.css). */
 
 /* Down into the room the page leaves under every screen: the bar has the foot. */
 .covers-page {
@@ -23,9 +14,7 @@
 
 .covers-page .cover-maker-frame {
   scroll-margin-block-start: calc(
-    var(--admin-bar-height, 0px) +
-    var(--spacing) *
-    4
+    var(--admin-bar-height, 0px) + var(--spacing) * 4
   );
 }
 

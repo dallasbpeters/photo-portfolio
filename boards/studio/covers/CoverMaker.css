@@ -5,6 +5,17 @@
   container-type: inline-size;
 }
 
+/* The board's colors are worked out at the root: set again here, beside
+   .board-fixed, for what is dark whatever the machine prefers. That is the
+   admin's page with the popups it opens, and every window. */
+.covers-ground {
+  --color-board-ink: var(--board-ink);
+  --color-board-panel: var(--board-panel);
+  --color-board-surface: var(--board-surface);
+
+  color: var(--color-board-ink);
+}
+
 .cover-maker {
   display: flex;
   flex-direction: column;
@@ -168,12 +179,9 @@
 
 .cover-bar__chips {
   display: flex;
+  flex-wrap: wrap;
   gap: calc(var(--spacing) * 1.5);
   min-width: 0;
-  padding: 2px;
-  margin: -2px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .cover-bar__go {
@@ -200,11 +208,6 @@
   .cover-bar__foot {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-  }
-
-  .cover-bar__chips {
-    flex-wrap: wrap;
-    overflow: visible;
   }
 }
 
@@ -548,9 +551,46 @@
 }
 
 /* The windows: one cover large, and the references to pick from. */
+.cover-window__behind {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-board-panel) + 3);
+  background: rgb(0 0 0 / 0.6);
+}
+
 .cover-window {
-  min-height: 0;
-  color: var(--color-board-ink);
+  position: fixed;
+  inset: calc(var(--spacing) * 6);
+  z-index: calc(var(--z-board-panel) + 3);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 4);
+  outline: none;
+  background: var(--color-board-panel);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+  border-radius: 0.75rem;
+}
+
+.cover-window__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cover-window__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+@media (width < 568px) {
+  .cover-window {
+    inset: 0;
+    border: 0;
+    border-radius: 0;
+  }
 }
 
 .cover-details {
@@ -846,6 +886,15 @@
 
 /* A finger needs more to hit than a pointer. */
 @media (pointer: coarse) {
+  /* One line that a thumb pushes along, so the covers keep the screen. */
+  .cover-bar__chips {
+    flex-wrap: nowrap;
+    padding: 2px;
+    margin: -2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
   .cover-maker .studio__button,
   .cover-window .studio__button,
   .cover-window .studio__icon,
