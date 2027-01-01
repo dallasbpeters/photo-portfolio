@@ -67,7 +67,7 @@ const KINDS: readonly (Choice<CoverKind> & { short: string })[] = [
     aside: "Free",
     glyph: <LayoutGrid aria-hidden size={16} />,
     label: "A pattern",
-    note: "Flat drawings fitted to a grid, made here at once.",
+    note: "Paper, lines, grids, dots and more, drawn here at once.",
     short: "Pattern",
     value: "pattern",
   },
@@ -134,7 +134,10 @@ export function StartPill({ studio }: PillProps) {
 const ofType = (...types: string[]) =>
   coverPatternTool.params.filter((p) => types.includes(p.type));
 const PATTERN_COLORS = ofType("color");
-const PATTERN_LAYOUT = ofType("range", "select");
+// The type is picked from the pictures in the prompt.
+const PATTERN_LAYOUT = ofType("range", "select").filter(
+  (p) => p.key !== "type"
+);
 
 function PatternControls({
   params,
@@ -269,7 +272,7 @@ function LookSettings({
       {colors}
       {isPattern ? (
         <section className="cover-pop__part">
-          <h3>Drawings and grid</h3>
+          <h3>Ground and size</h3>
           <PatternControls params={PATTERN_LAYOUT} studio={studio} />
           <PresetBar
             defaults={PATTERN_DEFAULTS}

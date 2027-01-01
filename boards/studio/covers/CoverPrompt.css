@@ -307,21 +307,20 @@
   object-fit: cover;
 }
 
-/* A pattern's looks, where the words would be. */
+/* Every type of pattern, where the words would be. */
 .cover-looks {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
   gap: calc(var(--spacing) * 3);
   min-width: 0;
   padding: 3px;
   margin: -3px;
-  overflow-x: auto;
-  scrollbar-width: none;
   border: 0;
 }
 
 .cover-looks__one {
   display: grid;
-  flex: 1 0 8rem;
+  align-content: start;
   gap: calc(var(--spacing) * 1.5);
   font-size: var(--text-xs);
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
@@ -722,6 +721,16 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
     grid-auto-columns: 5.5rem;
     grid-auto-flow: column;
     overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  /* Two rows of patterns to swipe through, the next ones showing. */
+  .cover-looks {
+    grid-template-rows: repeat(2, max-content);
+    grid-template-columns: none;
+    grid-auto-columns: 7rem;
+    grid-auto-flow: column;
+    overflow-x: auto;
     scrollbar-width: none;
   }
 

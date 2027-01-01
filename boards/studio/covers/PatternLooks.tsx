@@ -1,59 +1,51 @@
 import { useMemo } from "react";
-import { coverPatternTool } from "../generators/coverPattern";
-import type { StudioValues } from "../types";
+import { COVER_TYPES, coverType } from "../generators/coverTypes";
 import { patternSvg, svgAddress } from "./patternCovers";
-import { type CoverStudio, PATTERN_DEFAULTS } from "./useCoverStudio";
+import type { CoverStudio } from "./useCoverStudio";
 
 /**
- * A pattern has no words to type: in their place, its looks as they will
- * come out in the brand's colors, and one press picks where to start.
+ * A pattern has no words to type: in their place is every type of pattern,
+ * drawn small in the cover's colors. One press picks one.
  */
 
 const TILE = { h: 180, w: 320 };
 
-/** The settings a look decides; the colors and the size stay as they are. */
-const DECIDES = ["across", "fill", "large", "on"] as const;
-
-const withLook = (pattern: StudioValues, look: StudioValues): StudioValues => ({
-  ...pattern,
-  ...Object.fromEntries(
-    DECIDES.map((key) => [key, look[key] ?? PATTERN_DEFAULTS[key] ?? null])
-  ),
-});
+/** One arrangement for them all, where each type reads well at this size. */
+const SEED = 21;
 
 export function PatternLooks({ studio }: { studio: CoverStudio }) {
   const { onPattern, pattern, patternPalette } = studio;
   const palette = patternPalette.join();
-  const looks = useMemo(
+  // Only what changes how they look: picking a type must not draw them again.
+  const shared = JSON.stringify({ ...pattern, seed: SEED, type: "" });
+  const drawn = useMemo(
     () =>
-      (coverPatternTool.looks ?? []).map((look) => {
-        const values = withLook(pattern, look.values);
-        const svg = patternSvg(
-          { ...values, seed: 7 },
-          palette.split(","),
-          TILE
-        );
-        return {
-          name: look.name,
-          on: DECIDES.every((key) => values[key] === pattern[key]),
-          src: svgAddress(svg),
-          values,
-        };
-      }),
-    [palette, pattern]
+      COVER_TYPES.map(({ id, name }) => ({
+        id,
+        name,
+        src: svgAddress(
+          patternSvg(
+            { ...JSON.parse(shared), type: id },
+            palette.split(","),
+            TILE
+          )
+        ),
+      })),
+    [palette, shared]
   );
+  const now = coverType(pattern).id;
   return (
-    <fieldset aria-label="Look" className="cover-looks">
-      {looks.map((look) => (
+    <fieldset aria-label="Type of pattern" className="cover-looks">
+      {drawn.map(({ id, name, src }) => (
         <button
-          aria-pressed={look.on}
+          aria-pressed={id === now}
           className="cover-looks__one"
-          key={look.name}
-          onClick={() => onPattern(look.values)}
+          key={id}
+          onClick={() => onPattern({ ...pattern, type: id })}
           type="button"
         >
-          <img alt="" height={TILE.h} src={look.src} width={TILE.w} />
-          <span>{look.name}</span>
+          <img alt="" height={TILE.h} src={src} width={TILE.w} />
+          <span>{name}</span>
         </button>
       ))}
     </fieldset>
