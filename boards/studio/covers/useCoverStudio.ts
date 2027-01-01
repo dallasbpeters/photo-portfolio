@@ -1,0 +1,260 @@
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import {
+  type CoverReference,
+  coverCost,
+  coverModel,
+  MAX_COVER_REFERENCES,
+  referencesFor,
+} from "../../../config/coverModels";
+import type { CoverAsk } from "../../../services/coverService";
+import { useActiveBrand } from "../../brand/ActiveBrand";
+import { coverPatternTool } from "../generators/coverPattern";
+import { lastValues, rememberValues } from "../presets";
+import { DEFAULT_PALETTE, defaultsOf } from "../tools";
+import type { StudioValues } from "../types";
+import { type BarMemory, readBar, rememberBar } from "./barMemory";
+import { sizeOfCover } from "./coverFiles";
+import {
+  brandColorsIn,
+  COVER_DEFAULTS,
+  COVER_TOOL_ID,
+  colorsIn,
+  countIn,
+  modelIn,
+  sizeIn,
+  styleIn,
+} from "./coverSettings";
+import { addCover, type MadeCover, useMadeCovers } from "./madeCovers";
+import { newPattern } from "./patternCovers";
+import { useCoverMaker } from "./useCoverMaker";
+
+/** The scenes already drawn for an idea, so another try is a new picture. */
+const scenesFor = (covers: readonly MadeCover[], idea: string): string[] => [
+  ...new Set(
+    covers.filter((c) => c.asked === idea && c.scene).map((c) => c.scene)
+  ),
+];
+
+export const PATTERN_DEFAULTS = defaultsOf(coverPatternTool.params);
+
+/** A pattern's size: one typed or picked for patterns, or the covers' own. */
+export const patternSizeIn = (
+  pattern: StudioValues,
+  values: StudioValues
+): { h: number; w: number } => {
+  const [h, w] = [Number(pattern.h), Number(pattern.w)];
+  return h > 0 && w > 0 ? { h, w } : sizeIn(values);
+};
+
+/**
+ * Everything the maker knows and does: what the bar is set to, what was
+ * made, and what each button starts. The bar (CoverBar.tsx) and the covers
+ * (CoverWall.tsx) only show it.
+ */
+export const useCoverStudio = (patterns: boolean) => {
+  const kit = useActiveBrand()?.kit ?? null;
+  const palette = kit?.resolvedDoc.palette ?? [];
+  const patternPalette =
+    palette.length > 0 ? palette.map((p) => p.value) : DEFAULT_PALETTE;
+  const [values, setValues] = useState<StudioValues>(() => ({
+    ...COVER_DEFAULTS,
+    ...lastValues(COVER_TOOL_ID),
+  }));
+  const [pattern, setPattern] = useState<StudioValues>(() => ({
+    ...PATTERN_DEFAULTS,
+    ...lastValues(coverPatternTool.id),
+  }));
+  const [bar, setBar] = useState<BarMemory>(readBar);
+  const [text, setText] = useState("");
+  // The cover the bar is changing, with its own words: the idea waits.
+  const [changing, setChanging] = useState<MadeCover | null>(null);
+  const [change, setChange] = useState("");
+  const box = useRef<HTMLTextAreaElement>(null);
+  const covers = useMadeCovers();
+  const { make, waiting } = useCoverMaker();
+
+  const kind = bar.kind === "pattern" && !patterns ? "idea" : bar.kind;
+  const { references } = bar;
+  const size = sizeIn(values);
+  const model = modelIn(values);
+  const count = countIn(values);
+
+  const keepBar = (next: Partial<BarMemory>) => {
+    const now = { ...bar, ...next };
+    setBar(now);
+    rememberBar(now);
+  };
+  const onValues = (next: StudioValues) => {
+    setValues(next);
+    rememberValues(COVER_TOOL_ID, next);
+  };
+  const onPattern = (next: StudioValues) => {
+    setPattern(next);
+    rememberValues(coverPatternTool.id, next);
+  };
+  const setReferences = (next: CoverReference[]) =>
+    keepBar({ references: next });
+  /** Into the box, once it is there to be typed in. */
+  const focusBox = () => setTimeout(() => box.current?.focus(), 0);
+
+  const ask = (what: Pick<CoverAsk, "exact" | "idea">): CoverAsk => {
+    const brandColors = brandColorsIn(values, palette);
+    return {
+      ...what,
+      brandColors,
+      colors: colorsIn(values, brandColors),
+      kitId: kit?.id ?? null,
+      model: model.id,
+      references: referencesFor(model, references),
+      size: size.id,
+      style: styleIn(values),
+    };
+  };
+
+  /**
+   * A change to one cover, by the model that drew it. One that can't be sent
+   * a picture draws the scene again with the change in its words.
+   */
+  const sendChange = (cover: MadeCover, words: string) => {
+    const drewIt = coverModel(cover.model);
+    const again = {
+      ...ask({ idea: words }),
+      model: drewIt.id,
+      references: [],
+      size: sizeOfCover(cover).id,
+      style: styleIn({ ...values, model: drewIt.id }),
+    };
+    void make(
+      drewIt.references === "any"
+        ? { ...again, changeUrl: cover.url }
+        : {
+            ...again,
+            exact: true,
+            idea: `${cover.scene || cover.asked}\n\nDrawn with this change: ${words}`,
+          },
+      { from: cover }
+    );
+  };
+
+  const makePatterns = (from: StudioValues, howMany: number) => {
+    const at = patternSizeIn(from, values);
+    for (let i = 0; i < howMany; i += 1) {
+      addCover(newPattern(from, patternPalette, at));
+    }
+  };
+
+  const words = (changing ? change : text).trim();
+  const onPatterns = kind === "pattern" && !changing;
+  const ready = onPatterns || (waiting === 0 && Boolean(words));
+
+  const submit = () => {
+    if (!ready) {
+      return;
+    }
+    if (onPatterns) {
+      makePatterns(pattern, count);
+      return;
+    }
+    if (changing) {
+      sendChange(changing, words);
+      setChanging(null);
+      setChange("");
+      return;
+    }
+    const exact = kind === "scene";
+    void make(
+      {
+        ...ask({ exact, idea: words }),
+        avoid: exact ? [] : scenesFor(covers, words),
+      },
+      { count }
+    );
+  };
+
+  /** Draws it once more: its scene, or its pattern in a new arrangement. */
+  const again = (cover: MadeCover) => {
+    if (cover.pattern) {
+      addCover(
+        newPattern(cover.pattern.values, cover.pattern.palette, {
+          h: cover.height,
+          w: cover.width,
+        })
+      );
+      return;
+    }
+    void make(ask({ exact: true, idea: cover.scene }), { from: cover });
+  };
+
+  /** Puts what a cover was made from in the bar, to be edited. */
+  const edit = (cover: MadeCover) => {
+    setChanging(null);
+    if (cover.pattern) {
+      onPattern(cover.pattern.values);
+      keepBar({ kind: "pattern" });
+      return;
+    }
+    setText(cover.scene);
+    keepBar({ kind: "scene" });
+    focusBox();
+  };
+
+  const isReference = (cover: MadeCover): boolean =>
+    references.some((r) => r.url === cover.url);
+
+  const toggleReference = (cover: MadeCover) => {
+    if (isReference(cover)) {
+      setReferences(references.filter((r) => r.url !== cover.url));
+    } else if (references.length >= MAX_COVER_REFERENCES) {
+      toast.error(`A cover takes up to ${MAX_COVER_REFERENCES} references`);
+    } else {
+      setReferences([...references, { url: cover.url, use: "style" }]);
+    }
+  };
+
+  const cost = changing
+    ? coverCost(coverModel(changing.model), sizeOfCover(changing), 1, 1)
+    : coverCost(model, size, count, referencesFor(model, references).length);
+
+  return {
+    again,
+    box,
+    changing,
+    cost,
+    count,
+    covers,
+    edit,
+    isReference,
+    kind,
+    model,
+    onPattern,
+    onText: changing ? setChange : setText,
+    onValues,
+    palette,
+    pattern,
+    patternPalette,
+    patternSize: patternSizeIn(pattern, values),
+    patterns,
+    ready,
+    references,
+    setKind: (next: BarMemory["kind"]) => {
+      keepBar({ kind: next });
+      focusBox();
+    },
+    setReferences,
+    size,
+    /** Points the bar at one cover, or back at new ones. */
+    startChange: (cover: MadeCover | null) => {
+      setChanging(cover);
+      setChange("");
+      focusBox();
+    },
+    submit,
+    text: changing ? change : text,
+    toggleReference,
+    values,
+    waiting,
+  };
+};
+
+export type CoverStudio = ReturnType<typeof useCoverStudio>;

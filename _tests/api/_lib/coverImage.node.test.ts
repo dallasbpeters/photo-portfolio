@@ -13,8 +13,9 @@ vi.mock("../../../api/_lib/coverPictures.js", () => ({
   pictureForModel: (url: string) => Promise.resolve(url),
 }));
 
-const { CoverError, coverImage, readCoverRequest, sceneBrief } =
-  await import("../../../api/_lib/coverImage.js");
+const { CoverError, coverImage, readCoverRequest, sceneBrief } = await import(
+  "../../../api/_lib/coverImage.js"
+);
 
 const kit: BrandKitDoc = {
   ...EMPTY_KIT,

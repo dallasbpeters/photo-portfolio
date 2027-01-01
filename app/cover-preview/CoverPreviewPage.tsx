@@ -127,7 +127,10 @@ window.fetch = async (input, init) => {
   return json([]);
 };
 localStorage.setItem("board-brand:covers", KIT.id);
-localStorage.removeItem("studio:story-covers");
+if (!window.location.search.includes("keep")) {
+  localStorage.removeItem("studio:story-covers");
+  localStorage.removeItem("studio:cover-bar");
+}
 localStorage.removeItem("covers:collection");
 
 export function CoverPreviewPage() {

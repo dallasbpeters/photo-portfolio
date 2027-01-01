@@ -7,8 +7,9 @@ vi.mock("../../../api/_lib/claudeVision.js", () => ({
   visionReadable: () => true,
 }));
 
-const { coverRun, COVERS_PER_RUN, makeCoverTool, reserve } =
-  await import("../../../api/_lib/coverTool.js");
+const { coverRun, COVERS_PER_RUN, makeCoverTool, reserve } = await import(
+  "../../../api/_lib/coverTool.js"
+);
 const { toolsFor } = await import("../../../api/_lib/agentTask.js");
 
 const LATER = 240_000;
