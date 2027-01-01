@@ -29,10 +29,12 @@ vi.mock("../../../../hooks/useBrandKits", () => ({
   }),
 }));
 
-const { ActiveBrandProvider } =
-  await import("../../../../boards/brand/ActiveBrand");
-const { CoverMaker } =
-  await import("../../../../boards/studio/covers/CoverMaker");
+const { ActiveBrandProvider } = await import(
+  "../../../../boards/brand/ActiveBrand"
+);
+const { CoverMaker } = await import(
+  "../../../../boards/studio/covers/CoverMaker"
+);
 
 // Real presses, which move the focus as a person's do, land out of act.
 (
@@ -48,6 +50,12 @@ const BOARD = {
   updatedAt: "2027-01-01T00:00:00.000Z",
   wires: [],
 } as unknown as Board;
+
+const COVER = /^Open: A door/;
+const OUTPUT = /^Output/;
+const POSTER = /^Output: .*24 × 36 in/;
+const SHARP = /sharp at any size/;
+const SOFT = /will look soft/;
 
 let root: Root | null = null;
 
@@ -81,17 +89,15 @@ afterEach(() => {
 
 it("finds a size by what it is called, and says a poster would print soft", async () => {
   show();
-  await userEvent.click(button(/^Output/));
+  await userEvent.click(button(OUTPUT));
   await userEvent.click(button("Print"));
   await expect.element(page.getByText("Scientific posters")).toBeVisible();
   await userEvent.fill(page.getByLabelText("Find a size"), "24x36");
   await userEvent.click(button("24 × 36 in"));
-  await expect.element(page.getByText(/will look soft/)).toBeVisible();
-  await userEvent.click(button(/sharp at any size/));
-  await expect
-    .element(page.getByText(/will look soft/))
-    .not.toBeInTheDocument();
-  await expect.element(button(/^Output: .*24 × 36 in/)).toBeVisible();
+  await expect.element(page.getByText(SOFT)).toBeVisible();
+  await userEvent.click(button(SHARP));
+  await expect.element(page.getByText(SOFT)).not.toBeInTheDocument();
+  await expect.element(button(POSTER)).toBeVisible();
 });
 
 it("sends a cover as drafts, and posts nothing", async () => {
@@ -112,7 +118,7 @@ it("sends a cover as drafts, and posts nothing", async () => {
   const saved = vi.spyOn(brandKitsApi, "save").mockResolvedValue(KIT);
 
   show();
-  await userEvent.click(button(/^Open: A door/));
+  await userEvent.click(button(COVER));
   await userEvent.click(button("Send to Social posts"));
   // The network it was made for is already picked.
   await expect.element(button("Send 1 draft")).toBeEnabled();

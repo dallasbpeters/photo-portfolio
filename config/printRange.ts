@@ -18,7 +18,12 @@ export const RANGE_GROUPS: readonly { group: RangeGroup; title: string }[] = [
 
 /** The photograph a product is shown in (components/client/print). */
 export type RangeMockup =
-  "card" | "cards" | "envelope" | "framed" | "letterhead" | "poster";
+  | "card"
+  | "cards"
+  | "envelope"
+  | "framed"
+  | "letterhead"
+  | "poster";
 
 interface RangeItem {
   group: RangeGroup;
