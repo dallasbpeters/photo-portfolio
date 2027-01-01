@@ -3,8 +3,8 @@ import { useActiveBrand } from "../../brand/ActiveBrand";
 import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
 import type { StudioRecipe } from "../types";
-import { coverBlob } from "./coverFiles";
 import { CoverMaker } from "./CoverMaker";
+import { coverBlob } from "./coverFiles";
 import { isSvgCover, type MadeCover } from "./madeCovers";
 
 /** Story covers in the Studio: a kept one goes on the board or in the frame. */

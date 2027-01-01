@@ -116,10 +116,10 @@ export const useCoverStudio = (patterns: boolean) => {
    * A change to one cover, by the model that drew it. One that can't be sent
    * a picture draws the scene again with the change in its words.
    */
-  const sendChange = (cover: MadeCover, words: string) => {
+  const sendChange = (cover: MadeCover, wanted: string) => {
     const drewIt = coverModel(cover.model);
     const again = {
-      ...ask({ idea: words }),
+      ...ask({ idea: wanted }),
       model: drewIt.id,
       references: [],
       size: sizeOfCover(cover).id,
@@ -131,7 +131,7 @@ export const useCoverStudio = (patterns: boolean) => {
         : {
             ...again,
             exact: true,
-            idea: `${cover.scene || cover.asked}\n\nDrawn with this change: ${words}`,
+            idea: `${cover.scene || cover.asked}\n\nDrawn with this change: ${wanted}`,
           },
       { from: cover }
     );

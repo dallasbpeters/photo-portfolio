@@ -10,21 +10,22 @@
   color: var(--color-board-ink);
 }
 
+/* Down into the room the page leaves under every screen: the bar has the foot. */
 .covers-page {
   min-width: 0;
-  scroll-margin-block-start: calc(
-    var(--admin-bar-height, 0px) + var(--spacing) * 4
-  );
+  margin-block-end: -3rem;
 }
 
 /* Tall enough that the bar sits at the foot of the window from the start. */
 .covers-page .cover-maker {
-  min-height: calc(100dvh - var(--admin-bar-height, 5rem) - 9rem);
+  min-height: calc(100dvh - var(--admin-bar-height, 5rem) - 8.25rem);
 }
 
 .covers-page .cover-maker-frame {
   scroll-margin-block-start: calc(
-    var(--admin-bar-height, 0px) + var(--spacing) * 4
+    var(--admin-bar-height, 0px) +
+    var(--spacing) *
+    4
   );
 }
 

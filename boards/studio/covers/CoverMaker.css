@@ -122,7 +122,7 @@
   display: grid;
   gap: calc(var(--spacing) * 2);
   width: 100%;
-  max-width: 64rem;
+  max-width: 68rem;
   padding: calc(var(--spacing) * 3);
   margin-inline: auto;
   background: var(--color-board-panel);
@@ -149,6 +149,11 @@
   field-sizing: content;
   background: none;
   border: 0;
+  outline: none;
+}
+
+/* The bar itself lights up, over the site's outline for a focused box. */
+.cover-bar textarea.cover-bar__words:focus-visible {
   outline: none;
 }
 
@@ -294,11 +299,11 @@
   overflow: hidden auto;
   font-size: var(--text-xs);
   color: var(--color-board-ink);
+  outline: none;
   background: var(--color-board-panel);
   border: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 22%, transparent);
   border-radius: var(--radius-surface);
-  outline: none;
   box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.35);
 }
 
@@ -514,8 +519,8 @@
     position: absolute;
     inset-block-end: calc(var(--spacing) * 2);
     inset-inline: calc(var(--spacing) * 2);
-    padding: var(--spacing);
     visibility: hidden;
+    padding: var(--spacing);
     background: var(--color-board-panel);
     border-radius: var(--radius-surface);
     opacity: 0;

@@ -122,7 +122,7 @@ it("puts a cover's scene in the box to be edited", async () => {
   await press(host, "Open: A ladder against a wall");
   await press(document, "Edit the scene");
   expect(host.querySelector("textarea")?.value).toBe("A ladder against a wall");
-  expect(buttonIn(host, "Start from: Exact scene")).toBeDefined();
+  expect(buttonIn(host, "Start from: Scene")).toBeDefined();
 });
 
 it("changes a vector cover by drawing its scene again with the change", async () => {
@@ -140,7 +140,7 @@ it("changes a vector cover by drawing its scene again with the change", async ()
   });
   const { host } = await render();
   write(host, "an idea for later");
-  await press(host, "Change something");
+  await press(host, "Change");
   expect(host.textContent).toContain("Changing this cover with Recraft 4.1");
   write(host, "a shorter ladder");
   await press(host, "Make the change");
@@ -193,7 +193,7 @@ it("remembers what the bar was set to, references included", async () => {
 it("makes patterns from the same bar, and no file until one is saved", async () => {
   const make = vi.spyOn(coversApi, "make");
   const { host, onKeep } = await render(vi.fn(), true);
-  await press(host, "Start from: From an idea");
+  await press(host, "Start from: Idea");
   const pattern = [...document.querySelectorAll("button")].find((b) =>
     b.textContent?.startsWith("A pattern")
   );

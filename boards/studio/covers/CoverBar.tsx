@@ -13,8 +13,8 @@ import {
   SizeChip,
   StyleChip,
 } from "./CoverChips";
-import { coverSrc } from "./patternCovers";
 import { PatternLooks } from "./PatternLooks";
+import { coverSrc } from "./patternCovers";
 import { ReferencePicker } from "./ReferencePicker";
 import type { CoverStudio } from "./useCoverStudio";
 
@@ -55,7 +55,7 @@ const costLine = (studio: CoverStudio): string => {
   if (waiting > 0) {
     return `Drawing ${waiting}. Keep this tab open.`;
   }
-  const unlisted = (changing ? coverModel(changing.model) : model).unlisted;
+  const { unlisted } = changing ? coverModel(changing.model) : model;
   return `${cost.replace("about", "About")}${unlisted ? " or more" : ""}`;
 };
 
