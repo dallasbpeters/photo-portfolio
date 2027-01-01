@@ -18,12 +18,15 @@ export const optionId = (i: number): string => `${MENU_ID}-${i}`;
 export function MentionMenu({
   keys,
   onActive,
+  onLeave,
   onPick,
   words,
 }: {
   keys: RefObject<MenuKeys | null>;
   /** Which one Enter would pick, for the words to say. */
   onActive: (index: number) => void;
+  /** Its own list of places was left. */
+  onLeave: () => void;
   onPick: (picture: Picture, fallback: string) => void;
   words: string;
 }) {
@@ -50,7 +53,7 @@ export function MentionMenu({
         pick(active);
         return true;
       }
-      const step = { ArrowDown: 1, ArrowRight: 1, ArrowLeft: -1, ArrowUp: -1 }[
+      const step = { ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1 }[
         key
       ];
       if (step) {
@@ -69,6 +72,7 @@ export function MentionMenu({
         <span>Pictures from</span>
         <select
           className="studio__input"
+          onBlur={onLeave}
           onChange={(e) => setFrom(e.target.value)}
           value={from}
         >
