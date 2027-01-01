@@ -167,8 +167,9 @@ const ribbon = (
 ): Point[] => {
   const along = Array.from({ length: STEPS + 1 }, (_, i) => at(i / STEPS));
   const side = (by: number) =>
-    along.map(({ thick, x, y }): Point =>
-      level ? [x, y + (by * thick) / 2] : [x + (by * thick) / 2, y]
+    along.map(
+      ({ thick, x, y }): Point =>
+        level ? [x, y + (by * thick) / 2] : [x + (by * thick) / 2, y]
     );
   return [...side(-1), ...side(1).reverse()];
 };
