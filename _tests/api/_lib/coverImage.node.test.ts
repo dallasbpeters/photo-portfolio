@@ -15,8 +15,9 @@ vi.mock("../../../api/_lib/coverPictures.js", () => ({
   pictureForModel: (url: string) => Promise.resolve(url),
 }));
 
-const { CoverError, coverImage, readCoverRequest, sceneBrief } =
-  await import("../../../api/_lib/coverImage.js");
+const { CoverError, coverImage, readCoverRequest, sceneBrief } = await import(
+  "../../../api/_lib/coverImage.js"
+);
 
 const kit: BrandKitDoc = {
   ...EMPTY_KIT,
@@ -138,15 +139,12 @@ describe("coverImage", () => {
     expect(asked).toContain("Never laboratory equipment");
   });
 
-  it("draws every model's covers in the one look", async () => {
-    for (const model of COVER_MODELS) {
-      runFalImage.mockClear();
-      await coverImage(
-        kit,
-        readCoverRequest({ exact: true, idea: "A door.", model: model.id })
-      );
-      expect(sent().body.prompt, model.id).toContain(COVER_STYLE);
-    }
+  it.each(COVER_MODELS)("tells $id to draw in the one look", async ({ id }) => {
+    await coverImage(
+      kit,
+      readCoverRequest({ exact: true, idea: "A door.", model: id })
+    );
+    expect(sent().body.prompt).toContain(COVER_STYLE);
   });
 
   it("draws an exact scene as written, without asking for one", async () => {
