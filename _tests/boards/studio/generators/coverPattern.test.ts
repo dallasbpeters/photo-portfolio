@@ -11,8 +11,8 @@ const WIDE = { height: 1440, image: null, width: 2560 };
 const TALL = { height: 1920, image: null, width: 1080 };
 const HEX = /#[0-9a-f]{6}/gi;
 const SOFT = /gradient|filter|<image|blur|NaN|undefined|Infinity/i;
-const LAB =
-  /flask|beaker|pill|capsule|dish|slide|microscope|molecule|helix|cell/i;
+const LEFT_OUT =
+  /flask|beaker|pill|capsule|dish|slide|microscope|molecule|helix|cell|flower|petal|blob/i;
 
 const TYPES = COVER_TYPES.map((type) => [type.name, type.id] as const);
 
@@ -22,10 +22,10 @@ const draw = (values: StudioValues, palette = PALETTE, size = WIDE) =>
     { ...size, palette }
   );
 
-it("offers a full range of types, and nothing from a lab", () => {
-  expect(new Set(TYPES.map(([, id]) => id)).size).toBe(19);
+it("offers a full range of types, with no lab, flowers or blobs", () => {
+  expect(new Set(TYPES.map(([, id]) => id)).size).toBe(29);
   for (const [name, id] of TYPES) {
-    expect(`${name} ${id}`).not.toMatch(LAB);
+    expect(`${name} ${id}`).not.toMatch(LEFT_OUT);
   }
 });
 
@@ -56,7 +56,7 @@ it.each(TYPES)("%s: takes another brand's colors", (_, type) => {
 
 it("lays the pattern on the ground chosen", () => {
   const first = (values: StudioValues) =>
-    draw({ seed: 1, type: "rays", ...values })
+    draw({ seed: 1, type: "stripes", ...values })
       .match(HEX)?.[0]
       ?.toLowerCase();
   expect(first({})).toBe("#2c312b");

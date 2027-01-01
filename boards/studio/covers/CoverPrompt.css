@@ -313,8 +313,12 @@
   grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
   gap: calc(var(--spacing) * 3);
   min-width: 0;
+  /* Three rows and the top of the next, so it shows there are more. */
+  max-height: 19.5rem;
   padding: 3px;
   margin: -3px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   border: 0;
 }
 
@@ -730,7 +734,8 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
     grid-template-columns: none;
     grid-auto-columns: 7rem;
     grid-auto-flow: column;
-    overflow-x: auto;
+    max-height: none;
+    overflow: auto hidden;
     scrollbar-width: none;
   }
 

@@ -14,9 +14,6 @@ export interface MotifColors {
 
 type Motif = (colors: MotifColors, random: () => number) => string;
 
-const dot = (x: number, y: number, r: number, fill: string) =>
-  `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r}" fill="${fill}"/>`;
-
 const box = (
   [x, y, w, h]: readonly [number, number, number, number],
   fill: string,
@@ -155,27 +152,30 @@ const PAGES: Record<string, Motif> = {
 
 /** Shapes that belong to no trade, for any brand. */
 const PLAIN: Record<string, Motif> = {
-  arch: ({ accent, main }) =>
-    path("M0 100V50a50 50 0 0 1 100 0V100Z", main) +
-    path("M28 100V56a22 22 0 0 1 44 0V100Z", accent),
+  arcs: ({ accent, ground, main }) =>
+    [100, 82, 64, 46, 28]
+      .map((r, i) =>
+        path(
+          `M0 0H${r}A${r} ${r} 0 0 1 0 ${r}Z`,
+          [main, ground, main, ground, accent][i] ?? main
+        )
+      )
+      .join(""),
   bars: ({ accent, ground, main }) =>
     box([0, 0, 100, 100], main) +
     box([14, 52, 16, 34], ground) +
     box([42, 34, 16, 52], ground) +
     box([70, 14, 16, 72], accent),
-  half: ({ accent, main }) =>
-    path("M0 0H50a50 50 0 0 1 0 100H0Z", main) + dot(50, 50, 18, accent),
-  petals: ({ accent, main }) =>
-    path(
-      "M50 50A50 50 0 0 1 0 0A50 50 0 0 1 50 50ZM50 50A50 50 0 0 1 100 0A50 50 0 0 1 50 50ZM50 50A50 50 0 0 1 100 100A50 50 0 0 1 50 50ZM50 50A50 50 0 0 1 0 100A50 50 0 0 1 50 50Z",
-      main
-    ) + dot(50, 50, 12, accent),
-  quarter: ({ accent, main }) =>
-    path("M0 0H100A100 100 0 0 1 0 100Z", main) +
-    path("M0 0H46A46 46 0 0 1 0 46Z", accent),
-  rings: ({ ground, main }) =>
-    [48, 38, 28, 18, 8]
-      .map((r, i) => dot(50, 50, r, i % 2 === 0 ? main : ground))
+  corner: ({ accent, main }) =>
+    path("M0 0H100V100Z", main) + path("M0 100V50L50 100Z", accent),
+  nest: ({ accent, ground, main }) =>
+    box([0, 0, 100, 100], main) +
+    box([14, 14, 72, 72], ground) +
+    box([28, 28, 44, 44], main) +
+    box([42, 42, 16, 16], accent),
+  rules: ({ main }) =>
+    [0, 1, 2, 3, 4]
+      .map((i) => box([0, i * 20 + 2, 100, 4 + i * 3], main))
       .join(""),
   steps: ({ ground, main }) =>
     box([0, 0, 100, 100], main) +
@@ -184,9 +184,9 @@ const PLAIN: Record<string, Motif> = {
 
 /** Drawings that may be turned a quarter at a time and still read. */
 export const TURNS: ReadonlySet<string> = new Set([
-  "arch",
-  "half",
-  "quarter",
+  "arcs",
+  "corner",
+  "rules",
   "steps",
 ]);
 

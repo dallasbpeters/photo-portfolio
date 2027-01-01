@@ -22,7 +22,7 @@ const render: ImageTool["render"] = (v, { height, palette, width }) =>
 
 export const coverPatternTool: ImageTool = {
   blurb:
-    "Flat patterns in the brand's colors, for the top of a how-to or a list: pages, lines, grids, blocks, dots and rays. Shuffle until one looks right. Free, and it goes in as an SVG.",
+    "Flat patterns in the brand's colors, for the top of a how-to or a list: paper, lines, grids, rings and planes. Shuffle until one looks right. Free, and it goes in as an SVG.",
   // Its own group, so a client's area isn't offered it with the picture tools.
   group: "Covers",
   id: "cover-pattern",

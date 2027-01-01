@@ -7,6 +7,7 @@ import {
   addCover,
   madeCovers,
 } from "../../../../boards/studio/covers/madeCovers";
+import { COVER_TYPES } from "../../../../boards/studio/generators/coverTypes";
 import { type CoverAsk, coversApi } from "../../../../services/coverService";
 
 const PIXEL =
@@ -222,7 +223,7 @@ it("makes patterns from the same prompt, and no file until one is saved", async 
   act(() => pattern?.click());
   await settle();
   expect(host.querySelector("textarea")).toBeNull();
-  expect(host.querySelectorAll(".cover-looks__one")).toHaveLength(19);
+  expect(host.querySelectorAll(".cover-looks__one")).toHaveLength(COVER_TYPES.length);
   await press(host, "Rings");
   expect(buttonIn(host, "Rings")?.getAttribute("aria-pressed")).toBe("true");
   await press(host, "Make 2 patterns");
