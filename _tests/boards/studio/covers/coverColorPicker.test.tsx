@@ -153,7 +153,7 @@ it("sends the four colors shown, and not the rest of the brand", async () => {
   await userEvent.keyboard("{Escape}");
   await gone(popup);
   await userEvent.fill(
-    page.getByRole("combobox", { name: "What is the story about?" }),
+    page.getByRole("combobox", { name: "What does the picture show?" }),
     "trust"
   );
   await userEvent.click(button("Make 2 covers"));

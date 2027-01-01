@@ -36,6 +36,23 @@ const KIT = {
   versionCount: 1,
   versionId: null,
 };
+const OTHER_DOC = {
+  ...EMPTY_KIT,
+  palette: [
+    { name: "Forest", role: "primary", value: "#1f6b3a" },
+    { name: "Violet", role: "", value: "#7a3ff2" },
+    { name: "Orange", role: "accent", value: "#f0922b" },
+    { name: "Plum", role: "text", value: "#2a1230" },
+    { name: "Cream", role: "background", value: "#fff6e6" },
+  ],
+};
+const OTHER_KIT = {
+  ...KIT,
+  doc: OTHER_DOC,
+  id: "55555555-5555-4555-8555-555555555555",
+  name: "Second demo brand",
+  resolvedDoc: OTHER_DOC,
+};
 const COLLECTION = {
   coverUrl: null,
   createdAt: "2026-12-31",
@@ -96,7 +113,7 @@ window.fetch = async (input, init) => {
     });
   }
   if (url.endsWith("/api/brand-kits")) {
-    return json([KIT]);
+    return json([KIT, OTHER_KIT]);
   }
   if (url.includes("skills=1") || /^(skills|agents)\./.test(posted?.action ?? "")) {
     return skillsAnswer(posted);

@@ -9,13 +9,13 @@ import {
 import type { CoverAsk } from "../../../services/coverService";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { coverPatternTool } from "../generators/coverPattern";
-import { lastValues, rememberValues } from "../presets";
 import { DEFAULT_PALETTE, defaultsOf } from "../tools";
 import type { StudioValues } from "../types";
 import { type BarMemory, readBar, rememberBar } from "./barMemory";
 import { sizeOfCover } from "./coverFiles";
 import {
   brandColorsIn,
+  COVER_COLORS,
   COVER_DEFAULTS,
   COVER_TOOL_ID,
   colorsIn,
@@ -33,6 +33,7 @@ import {
 } from "./mentions";
 import { newPattern } from "./patternCovers";
 import { startFlat } from "./startFlat";
+import { useBrandValues } from "./useBrandValues";
 import { useCoverMaker } from "./useCoverMaker";
 
 /** The scenes already drawn for an idea, so another try is a new picture. */
@@ -43,6 +44,10 @@ const scenesFor = (covers: readonly MadeCover[], idea: string): string[] => [
 ];
 
 export const PATTERN_DEFAULTS = defaultsOf(coverPatternTool.params);
+
+const PATTERN_COLORS = coverPatternTool.params
+  .filter((param) => param.type === "color")
+  .map((param) => param.key);
 
 /** A pattern's size: one typed or picked for patterns, or the covers' own. */
 export const patternSizeIn = (
@@ -63,14 +68,20 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
   const palette = kit?.resolvedDoc.palette ?? [];
   const patternPalette =
     palette.length > 0 ? palette.map((p) => p.value) : DEFAULT_PALETTE;
-  const [values, setValues] = useState<StudioValues>(() => {
-    startFlat();
-    return { ...COVER_DEFAULTS, ...lastValues(COVER_TOOL_ID) };
+  // Before anything remembered is read, and only as the page opens.
+  useState(startFlat);
+  const [values, onValues] = useBrandValues({
+    brand: kit?.id ?? null,
+    colors: COVER_COLORS,
+    defaults: COVER_DEFAULTS,
+    tool: COVER_TOOL_ID,
   });
-  const [pattern, setPattern] = useState<StudioValues>(() => ({
-    ...PATTERN_DEFAULTS,
-    ...lastValues(coverPatternTool.id),
-  }));
+  const [pattern, onPattern] = useBrandValues({
+    brand: kit?.id ?? null,
+    colors: PATTERN_COLORS,
+    defaults: PATTERN_DEFAULTS,
+    tool: coverPatternTool.id,
+  });
   const [bar, setBar] = useState<BarMemory>(readBar);
   const [text, setText] = useState("");
   // The cover the prompt is changing, with its own words: the idea waits.
@@ -90,14 +101,6 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     const now = { ...bar, ...next };
     setBar(now);
     rememberBar(now);
-  };
-  const onValues = (next: StudioValues) => {
-    setValues(next);
-    rememberValues(COVER_TOOL_ID, next);
-  };
-  const onPattern = (next: StudioValues) => {
-    setPattern(next);
-    rememberValues(coverPatternTool.id, next);
   };
   /** One taken off also leaves the words it was named in. */
   const setReferences = (next: NamedReference[]) => {
