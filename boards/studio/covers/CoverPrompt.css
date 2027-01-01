@@ -777,6 +777,11 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
     scrollbar-width: none;
   }
 
+  /* Its sign is enough: the cost and the button need the room. */
+  .prompt__start-word {
+    display: none;
+  }
+
   /* Both on one row, whatever they say. */
   .prompt__pills {
     flex-wrap: nowrap;
