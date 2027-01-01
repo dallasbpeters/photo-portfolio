@@ -8,9 +8,8 @@ import { describeColor } from "./colorWords.ts";
  * becomes four parts in a picture, and the prompt. Which models draw them is
  * in config/coverModels.ts.
  *
- * The look is its own text rather than the brand kit's artwork rules. A kit's
- * rules are about its interface art, and one that bans gradients and grain
- * would flatten exactly what makes these covers.
+ * The look is its own text rather than the brand kit's artwork rules: a kit's
+ * rules are about its interface art, and a cover is a picture of a scene.
  */
 
 export interface CoverSize {
@@ -45,13 +44,13 @@ export const MAX_COVERS = 4;
 export const MAX_COVER_IDEA = 1200;
 export const MAX_COVER_STYLE = 1200;
 
-/** How every cover is drawn. Editable in the maker, and saved with its settings. */
+/**
+ * How every cover is drawn, by every model. Editable in the maker, and saved
+ * with its settings. Flat shapes suit an SVG as well as a picture, so there is
+ * one look and not one for each.
+ */
 export const COVER_STYLE =
-  "Crisp simplified shapes filled with soft airbrushed shading and fine film grain, like a modern magazine illustration. Not a photo, not glossy 3D. Thin pale edges, and a few hairline guide lines on the ground. Large calm shapes that still read at thumbnail size.";
-
-/** The same look for a vector model: an SVG has shapes, not airbrush or grain. */
-export const COVER_STYLE_SVG =
-  "Crisp simplified flat shapes, like a modern magazine illustration cut from paper. Each shape is built from a few layered tones, never a gradient or a texture. Thin pale edges, and a few hairline guide lines on the ground. Large calm shapes that still read at thumbnail size.";
+  "Flat geometric vector illustration, like a technical drawing printed in three inks. Every shape is one solid flat color with crisp edges: no shading, gradient, grain, texture, glow or soft shadow. Depth comes only from drawing: isometric or one-point perspective, and solid darker side faces. Even hairline outlines, one thin weight everywhere. A regular hairline grid covers part of the ground and follows its perspective. Draw only the objects the scene names, each reduced to a few exact geometric shapes but easy to recognize at a glance. Add no other objects, and never any laboratory equipment or glassware: every empty area stays empty and is filled with the flat ground color. Writing on a page is only ever plain flat bars, and numbers in a table are only ever plain blocks. No people, no hands. Huge forms, strongly symmetrical or on one clear diagonal, cropped by the edges. One strong focal point and one large calm area. Exact and still.";
 
 /** What never belongs in a cover, whatever the style says. */
 const NEVER =
@@ -226,6 +225,23 @@ export const isPictureColor = (color: NamedColor): boolean =>
 /** More than this and the list crowds out the scene. */
 const MAX_LISTED_COLORS = 20;
 
+/** Above this a ground is a white or near it, and is not told to be otherwise. */
+const WHITE_GROUND = 0.9;
+
+/**
+ * The ground, said as where it goes and not only what it is: told just its
+ * color, a model leaves the empty parts white, like the paper of a drawing.
+ */
+const groundWords = (ground: string, said: string): string =>
+  [
+    `The ground is everything behind and around the shapes, out to all four edges: one flat, even ${said}.`,
+    shadeOf(ground).light < WHITE_GROUND
+      ? "Fill every empty area with it. No part of the ground is white or bare paper."
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
 /** What the model is told about color: the four parts, then the whole brand. */
 const colorWords = (
   colors: CoverColors,
@@ -237,7 +253,8 @@ const colorWords = (
     .filter((hex) => isCoverColor(hex) && !parts.has(hex))
     .slice(0, MAX_LISTED_COLORS);
   return [
-    `The shapes are ${say(colors.main)} and ${say(colors.second)}, with their own darker and lighter tones. One small thing carries the idea: it is ${say(colors.accent)}, and nothing else in the picture is. The ground is one flat, even ${say(colors.ground)}.`,
+    `The shapes are ${say(colors.main)} and ${say(colors.second)}, with their own darker and lighter tones. The accent is the one small thing that carries the idea: it is ${say(colors.accent)}, and nothing else in the picture is.`,
+    groundWords(colors.ground, say(colors.ground)),
     others.length > 0
       ? `The brand's other colors, for small supporting details only: ${others.map(say).join("; ")}.`
       : "",
@@ -264,7 +281,7 @@ export const coverPrompt = ({
 }): string => {
   const shape = size.w > size.h ? "wide" : "tall";
   return [
-    `Editorial cover illustration, ${size.w === size.h ? "square" : shape} format. ${style.trim() || COVER_STYLE}`,
+    `Editorial cover illustration, ${size.w === size.h ? "square" : shape} format, on a solid ${colorWithValue(colors.ground, palette)} ground. ${style.trim() || COVER_STYLE}`,
     scene.trim(),
     colorWords(colors, palette),
     NEVER,
@@ -278,11 +295,11 @@ export const referenceWords = (
   references
     .map(({ use }, i) =>
       use === "style"
-        ? `Attached picture ${i + 1} shows only how to draw: take its shading, grain, line and finish. Draw a different scene, not a copy of it.`
+        ? `Attached picture ${i + 1} shows only how to draw: take its line, shapes, perspective and finish. Its objects and its colors stay out: draw the scene below, not a copy of it.`
         : `Attached picture ${i + 1} shows something to put in the scene: keep what it is and its shape, redrawn in this illustration's style and colors.`
     )
     .join("\n");
 
 /** The prompt for changing a cover that is nearly right. */
 export const changePrompt = (words: string): string =>
-  `Change this illustration: ${words.trim()}\n\nKeep everything else as it is: the composition, the colors, the shading and the grain. ${NEVER}`;
+  `Change this illustration: ${words.trim()}\n\nKeep everything else as it is: the composition, the colors, the lines and the way it is drawn. ${NEVER}`;
