@@ -99,8 +99,10 @@ const spread = (
     return null;
   }
   const ends = [words];
+  let end = words;
   for (let l = count; l > 1; l -= 1) {
-    ends.unshift(best[l]?.[ends[0] ?? 0]?.at ?? 0);
+    end = best[l]?.[end]?.at ?? 0;
+    ends.unshift(end);
   }
   return ends;
 };
