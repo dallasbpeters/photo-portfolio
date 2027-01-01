@@ -209,9 +209,13 @@ it("makes patterns from the same prompt, and no file until one is saved", async 
 });
 
 it("names a picture in the words, and sends it along", async () => {
-  const make = vi
-    .spyOn(coversApi, "make")
-    .mockRejectedValue(new Error("not now"));
+  const make = vi.spyOn(coversApi, "make").mockResolvedValue({
+    height: 1440,
+    prompt: "p",
+    scene: "A robot at a desk",
+    url: PIXEL,
+    width: 2560,
+  });
   localStorage.setItem("studio:made-images", JSON.stringify([CUBE]));
   const { host } = await render();
   write(host, "a robot solving @");
@@ -228,6 +232,8 @@ it("names a picture in the words, and sends it along", async () => {
     idea: "a robot solving Made here 1 (attached picture 1)",
     references: [{ url: CUBE, use: "subject" }],
   });
+  // What is shown for the cover is what was typed, not what the model reads.
+  expect(madeCovers()[0]?.asked).toBe("a robot solving Made here 1");
   // Rubbed out of the words, it is no longer a reference.
   write(host, "a robot");
   await settle();

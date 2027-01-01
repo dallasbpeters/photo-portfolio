@@ -29,9 +29,12 @@ export const useCoverMaker = () => {
   const make = async (
     ask: Omit<CoverAsk, "take">,
     {
+      asked = ask.idea,
       count = 1,
       from,
     }: {
+      /** The words to show for it, where a model gets more than was typed. */
+      asked?: string;
       count?: number;
       /** The cover this one is a new version of. */
       from?: MadeCover;
@@ -43,7 +46,7 @@ export const useCoverMaker = () => {
         const cover = await coversApi.make({ ...ask, take: i + 1 });
         addCover({
           ...cover,
-          asked: from?.asked ?? ask.idea,
+          asked: from?.asked ?? asked,
           scene: cover.scene || (from?.scene ?? ""),
         });
         // Offered in every picture picker in the Studio from now on.
