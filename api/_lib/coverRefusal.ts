@@ -9,6 +9,8 @@ import { FalError } from "./falError.js";
 
 const SAFETY = /content[ _]?(?:policy|checker)|safety|nsfw|flagged|moderat/i;
 const NO_MONEY = /balance|billing|credit|locked/i;
+/** The runner's own words before fal's (fal.ts), which have "Image" in them. */
+const PREFIX = /^Image generation failed/;
 const PICTURE = /image|picture|download/i;
 
 const forRefusal = (
@@ -39,8 +41,7 @@ export const coverRefusal = (
   sentPictures: boolean
 ): string => {
   if (e instanceof FalError) {
-    // The runner's own prefix has "Image" in it: only fal's words are read.
-    const said = e.message.replace(/^Image generation failed/, "");
+    const said = e.message.replace(PREFIX, "");
     return forRefusal(model, new FalError(said, e.status), sentPictures);
   }
   if (e instanceof Error && e.name === "TimeoutError") {
