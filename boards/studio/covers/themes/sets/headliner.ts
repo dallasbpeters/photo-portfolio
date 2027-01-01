@@ -2,7 +2,7 @@ import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
 import type { ThemeSheet } from "../themeSheet";
 
-// Huge serif type, with something standing in front of it.
+// Huge serif type, with something standing under it.
 
 /** Whether a line may have letters that hang below it. */
 const TAILS = /[gjpqyQ,;]/;
@@ -161,7 +161,7 @@ const center: ThemeLayout = {
 };
 
 export const headlinerTheme: CoverTheme = {
-  about: "Huge serif words, with a cutout standing in front of them",
+  about: "Huge serif words, with a picture standing under them",
   bare: (s, layout) => {
     s.fill(s.all, s.tone.ground);
     if (layout.picture === "photo" && s.ask.image) {

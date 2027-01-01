@@ -84,7 +84,7 @@ const planesUnder: ThemeLayout = {
     s.label(
       {
         width: width * 0.5,
-        x: s.wide ? s.w * 0.5 : s.w * 0.5,
+        x: s.w - s.m - width * 0.5,
         y: s.h - s.m * 0.8 - s.smallSize * 1.2,
       },
       { align: "right" }
@@ -110,16 +110,16 @@ const planesEdge: ThemeLayout = {
     planes(s, {
       height: s.h * 0.9,
       width: s.w * 0.92,
-      x: s.w * 0.36,
+      x: s.w * (s.wide ? 0.47 : 0.36),
       y: s.h * (s.wide ? 0.2 : 0.36),
     });
-    const width = s.w * (s.wide ? 0.5 : 0.82);
+    const width = s.w * (s.wide ? 0.41 : 0.82);
     const foot = s.title(
       { height: s.h * 0.3, width, x: s.m, y: s.m * 0.8 },
       { face: s.face("headline", 400, -0.03), leading: 1.06, most: 0.108 }
     );
     s.body(
-      { width: width * (s.wide ? 0.52 : 0.8), x: s.m, y: foot + s.m * 0.5 },
+      { width: width * 0.8, x: s.m, y: foot + s.m * 0.5 },
       { size: s.u * 0.029 }
     );
     s.logo({ foot: s.h - s.m * 0.8, x: s.m }, { width: 0.17 });
