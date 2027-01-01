@@ -32,6 +32,7 @@ import {
   wordsToSend,
 } from "./mentions";
 import { newPattern } from "./patternCovers";
+import { startFlat } from "./startFlat";
 import { useCoverMaker } from "./useCoverMaker";
 
 /** The scenes already drawn for an idea, so another try is a new picture. */
@@ -62,10 +63,10 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
   const palette = kit?.resolvedDoc.palette ?? [];
   const patternPalette =
     palette.length > 0 ? palette.map((p) => p.value) : DEFAULT_PALETTE;
-  const [values, setValues] = useState<StudioValues>(() => ({
-    ...COVER_DEFAULTS,
-    ...lastValues(COVER_TOOL_ID),
-  }));
+  const [values, setValues] = useState<StudioValues>(() => {
+    startFlat();
+    return { ...COVER_DEFAULTS, ...lastValues(COVER_TOOL_ID) };
+  });
   const [pattern, setPattern] = useState<StudioValues>(() => ({
     ...PATTERN_DEFAULTS,
     ...lastValues(coverPatternTool.id),

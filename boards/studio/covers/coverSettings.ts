@@ -1,7 +1,6 @@
 import { type CoverModel, coverModel } from "../../../config/coverModels";
 import {
   COVER_STYLE,
-  COVER_STYLE_SVG,
   type CoverColors,
   coverColorsFrom,
   coverSize,
@@ -61,17 +60,9 @@ export const sizeIn = (values: StudioValues) => coverSize(values.size);
 export const modelIn = (values: StudioValues): CoverModel =>
   coverModel(values.model);
 
-/** How this model is told to draw when nobody has changed the words. */
-export const usualStyle = (model: CoverModel): string =>
-  model.format === "svg" ? COVER_STYLE_SVG : COVER_STYLE;
-
-/** The style's words: the ones written, or the model's usual ones. */
-export const styleIn = (values: StudioValues): string => {
-  const own = typeof values.style === "string" ? values.style.trim() : "";
-  return own && own !== COVER_STYLE && own !== COVER_STYLE_SVG
-    ? own
-    : usualStyle(modelIn(values));
-};
+/** The style's words: the ones written, or the usual ones. */
+export const styleIn = (values: StudioValues): string =>
+  (typeof values.style === "string" && values.style.trim()) || COVER_STYLE;
 
 /**
  * Brand colors left out by hand, as hex, from when the page had a switch for

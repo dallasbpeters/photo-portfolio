@@ -33,13 +33,13 @@ export const readBar = (): BarMemory => {
       localStorage.getItem(KEY) ?? "{}"
     ) as Partial<BarMemory>;
     return {
-      kind: KINDS.includes(raw.kind) ? (raw.kind as CoverKind) : "idea",
+      kind: KINDS.includes(raw.kind) ? (raw.kind as CoverKind) : "scene",
       references: Array.isArray(raw.references)
         ? raw.references.filter(isReference).slice(0, MAX_COVER_REFERENCES)
         : [],
     };
   } catch {
-    return { kind: "idea", references: [] };
+    return { kind: "scene", references: [] };
   }
 };
 
