@@ -38,6 +38,9 @@ export const COLOR_PARTS = [
   { key: "ground", label: "Ground" },
 ] as const satisfies readonly { key: keyof CoverColors; label: string }[];
 
+/** The settings that belong to one brand: see useBrandValues.ts. */
+export const COVER_COLORS = [...COLOR_PARTS.map(({ key }) => key), "flipped"];
+
 /** The colors in use: each one picked, or the brand's where none is. */
 export const colorsIn = (
   values: StudioValues,
