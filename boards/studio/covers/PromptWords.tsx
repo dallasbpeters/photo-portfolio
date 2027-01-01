@@ -203,7 +203,7 @@ export function PromptWords({
           onPick={pick}
           onSlot={pickSlot}
           pictures={canName}
-          slots={themed ? slotsFor(asking.words, themed.slots) : []}
+          slots={themed ? slotsFor(asking.words, themed.toWrite) : []}
           words={asking.words}
         />
       ) : null}

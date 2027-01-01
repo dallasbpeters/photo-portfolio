@@ -426,7 +426,8 @@ export class ThemeSheet {
   }
 
   get smallSize(): number {
-    return Math.max(8, this.u * 0.021);
+    // A wide cover is shown smaller for its height, so its small type is larger.
+    return Math.max(8, this.u * (this.wide ? 0.029 : 0.021));
   }
 
   /** The label, in small even type. */

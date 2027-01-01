@@ -481,5 +481,21 @@ describe("CreativeEditor", () => {
       expect(latest.find((i) => i.id === "low")?.x).toBeLessThan(100);
       expect(latest.find((i) => i.id === "top")?.x).toBe(250);
     });
+
+    it("keeps a layer picked when it is clicked twice, whatever is below", () => {
+      render([frame, rect("low", 100, 1), rect("top", 250, 2)]);
+      selectFromList("Rectangle", 0);
+      const box = document.querySelector(".creative__selection") as Element;
+      const board = document.querySelector(".creative__board") as Element;
+      // Inside "top", where "low" is under it.
+      const inside = at(box, 0.1, 0.5);
+      pointer("pointerdown", box, inside);
+      pointer("pointerup", board, inside);
+      expect(
+        document
+          .querySelector(".creative__layer--selected")
+          ?.getAttribute("data-layer-id")
+      ).toBe("top");
+    });
   });
 });

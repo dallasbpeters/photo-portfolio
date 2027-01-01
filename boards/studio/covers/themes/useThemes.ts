@@ -369,6 +369,8 @@ export const useThemes = (studio: CoverStudio) => {
     size,
     slots,
     theme,
+    /** The parts nothing is written for yet. */
+    toWrite: slots.filter((id) => !written.words[id]),
     unused,
     waiting,
     written,
