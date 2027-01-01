@@ -318,6 +318,8 @@
   padding: 3px;
   margin: -3px;
   overflow-y: auto;
+  scrollbar-color: color-mix(in oklch, var(--color-board-ink) 35%, transparent)
+    transparent;
   scrollbar-width: thin;
   border: 0;
 }
