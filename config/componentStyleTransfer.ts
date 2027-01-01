@@ -6,12 +6,9 @@ import {
   SLOT_NAMES,
 } from "./conceptSlots";
 import { type ConceptStyleLook, lookOf } from "./conceptStyle";
+import { ELEMENT_STYLE_KEYS } from "./conceptStyleKeys";
 import { tableOf } from "./conceptTable";
-import {
-  ELEMENT_STYLE_KEYS,
-  type ReviewConceptElement,
-  splitCardText,
-} from "./reviewConcept";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept";
 
 // These properties identify the content or control its behavior.
 const INSTANCE_KEYS = new Set<string>([

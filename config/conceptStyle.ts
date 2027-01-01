@@ -12,6 +12,11 @@ import {
   type SlotStyleProp,
   slotStyleProp,
 } from "./conceptSlots.ts";
+import {
+  CONCEPT_STYLE_KEYS,
+  type ConceptStyleKey,
+  ELEMENT_STYLE_KEYS,
+} from "./conceptStyleKeys.ts";
 import { KIND_COMPONENT_PROPS } from "./conceptStyleProps.ts";
 import {
   type ConceptCellLook,
@@ -28,10 +33,7 @@ import { cleanTooltip } from "./conceptTooltip.ts";
 import { newItemId } from "./proposal.ts";
 import type { ReviewDoc } from "./review.ts";
 import {
-  CONCEPT_STYLE_KEYS,
-  type ConceptStyleKey,
   cleanElement,
-  ELEMENT_STYLE_KEYS,
   joinCardText,
   type ReviewConcept,
   type ReviewConceptElement,
@@ -46,10 +48,8 @@ import {
  * drawn, keeping its own values so a deleted style leaves it as it was.
  */
 
-type ElementStyleKey = (typeof ELEMENT_STYLE_KEYS)[number];
-
 export type ConceptStyleLook = Partial<
-  Pick<ReviewConceptElement, ElementStyleKey>
+  Pick<ReviewConceptElement, (typeof ELEMENT_STYLE_KEYS)[number]>
 > & {
   /**
    * A panel's or card's starting items (header, body, footer, close), set in
