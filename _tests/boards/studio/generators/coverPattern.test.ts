@@ -65,7 +65,7 @@ it("lays the pattern on the ground chosen", () => {
 });
 
 it("still opens patterns made before there were types", () => {
-  const old = { across: 8, fill: 65, large: 4, seed: 5, type: undefined };
+  const old = { across: 8, fill: 65, large: 4, seed: 5, type: null };
   expect(draw({ ...old, drawings: "plain" })).toBe(
     draw({ seed: 5, type: "shapes" })
   );
