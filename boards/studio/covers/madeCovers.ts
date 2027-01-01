@@ -1,0 +1,62 @@
+import { useEffect, useState } from "react";
+import type { CoverAnswer } from "../../../services/coverService";
+
+/**
+ * The covers made in this browser, newest first. Each one was paid for, so
+ * they are written down as they arrive, even when the maker was closed or
+ * left for another page while they were being drawn.
+ */
+
+export interface MadeCover extends CoverAnswer {
+  /** What was asked for: the idea, or the scene. */
+  asked: string;
+}
+
+const KEY = "studio:story-covers";
+const EVENT = "studio:story-covers";
+const KEEP = 24;
+
+const isMade = (value: unknown): value is MadeCover => {
+  const cover = value as Partial<MadeCover> | null;
+  return (
+    typeof cover?.url === "string" &&
+    typeof cover.asked === "string" &&
+    typeof cover.width === "number" &&
+    typeof cover.height === "number"
+  );
+};
+
+export const madeCovers = (): MadeCover[] => {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(raw) ? raw.filter(isMade) : [];
+  } catch {
+    return [];
+  }
+};
+
+const write = (covers: MadeCover[]) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(covers.slice(0, KEEP)));
+  } catch {
+    // A full or private store: the file itself is still in the site's store.
+  }
+  window.dispatchEvent(new Event(EVENT));
+};
+
+export const addCover = (cover: MadeCover): void =>
+  write([cover, ...madeCovers().filter((c) => c.url !== cover.url)]);
+
+/** Takes a cover off the list, in this browser. Its file is not deleted. */
+export const dropCover = (url: string): void =>
+  write(madeCovers().filter((c) => c.url !== url));
+
+export const useMadeCovers = (): MadeCover[] => {
+  const [covers, setCovers] = useState<MadeCover[]>(madeCovers);
+  useEffect(() => {
+    const sync = () => setCovers(madeCovers());
+    window.addEventListener(EVENT, sync);
+    return () => window.removeEventListener(EVENT, sync);
+  }, []);
+  return covers;
+};

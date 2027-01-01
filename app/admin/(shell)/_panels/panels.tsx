@@ -38,6 +38,11 @@ export const Comments = dynamic(
   { loading: PanelLoading, ssr: false }
 );
 
+export const Covers = dynamic(
+  () => import("@/components/admin/CoversPanel").then((m) => m.CoversPanel),
+  { loading: PanelLoading, ssr: false }
+);
+
 export const Frames = dynamic(
   () =>
     import("@/components/admin/FramesInventory").then((m) => m.FramesInventory),

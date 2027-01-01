@@ -290,7 +290,7 @@ export interface ImageTool {
     ) => StudioValues;
   };
   /** Listed under its own heading in the Studio; "Images" without one. */
-  group?: "Layouts";
+  group?: "Covers" | "Layouts";
   id: string;
   kind: "image";
   /**

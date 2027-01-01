@@ -51,6 +51,7 @@ const SECTIONS = [
   { end: false, label: "Library", to: "/admin/library" },
   { end: false, label: "Agents", to: "/admin/agents" },
   { end: false, label: "Canvas", to: "/admin/boards" },
+  { end: false, label: "Covers", to: "/admin/covers" },
   { end: false, label: "Recipes", to: "/admin/recipes" },
   { end: false, label: "Frames", to: "/admin/frames" },
   { end: false, label: "Collections", to: "/admin/collections" },
