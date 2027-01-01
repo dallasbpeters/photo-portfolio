@@ -18,15 +18,17 @@ import { boardNotes } from "./agentBoardNotes.js";
 import type { Sql } from "./assetLibrary.js";
 import { centsOfUsage } from "./canvasAgent.js";
 import { claudeToken } from "./claudeAuth.js";
-import { ToolError } from "./mcp.js";
-import { SITE_TOOLS } from "./mcpTools.js";
+import { type CoverRun, coverRun, makeCoverTool } from "./coverTool.js";
+import { type McpTool, ToolError } from "./mcp.js";
+import { SITE_TOOLS, type ToolCtx } from "./mcpTools.js";
 
 /**
  * A skill that does tasks (config/assetSkills.ts, output "actions"): Claude
  * with the skill's instruction and every tool the app gives the MCP
  * (api/_lib/mcpTools.ts): the Library, brand kits, proposals, invoices,
  * reviews, kit nodes and page frames. One registry, so a tool added for the
- * MCP is an agent's tool too.
+ * MCP is an agent's tool too. One more is an agent's alone: make_cover
+ * (coverTool.ts), which spends money, and only for a task that asks for covers.
  *
  * Nobody answers questions during a run, so it works to the end by itself,
  * stopping at TASK_MAX_STEPS tool rounds, TASK_SPEND_CENTS or the deadline,
@@ -41,10 +43,21 @@ export interface TaskRun {
   steps: number;
 }
 
+const ASKS_FOR_COVERS = /\bcovers?\b/i;
+
+/** The tools this task has: the site's, and covers when it asks for them. */
+export const toolsFor = (
+  instruction: string,
+  covers: CoverRun
+): McpTool<ToolCtx>[] =>
+  ASKS_FOR_COVERS.test(instruction)
+    ? [...SITE_TOOLS, makeCoverTool(covers)]
+    : SITE_TOOLS;
+
 /** The app's tools for the AI SDK, run here on the server. */
-const appTools = (sql: Sql): ToolSet =>
+const appTools = (sql: Sql, tools: McpTool<ToolCtx>[]): ToolSet =>
   Object.fromEntries(
-    SITE_TOOLS.map((t) => [
+    tools.map((t) => [
       t.name,
       tool({
         description: t.description,
@@ -167,6 +180,7 @@ export const runTask = async (
   // A board's notes go into the task itself: the brief, read before any tool.
   const boardId = target?.startsWith("board:") ? target.slice(6) : null;
   const notes = boardId ? await boardNotes(sql, boardId).catch(() => "") : "";
+  const covers = coverRun(deadline);
   const result = await generateText({
     abortSignal: AbortSignal.timeout(Math.max(5000, deadline - Date.now())),
     maxOutputTokens: 4000,
@@ -175,7 +189,7 @@ export const runTask = async (
     // It is told so in a message, so the instructions and tools before it
     // stay the same and are read from the cache.
     prepareStep: ({ messages, stepNumber, steps }) =>
-      isLastStep(stepNumber, spent(steps))
+      isLastStep(stepNumber, spent(steps) + covers.cents)
         ? {
             messages: [
               ...messages,
@@ -198,10 +212,10 @@ export const runTask = async (
     // Money ends a run through its last step (isLastStep), not here.
     stopWhen: stepCountIs(TASK_MAX_STEPS),
     system: SYSTEM,
-    tools: appTools(sql),
+    tools: appTools(sql, toolsFor(skill.instruction, covers)),
   });
   return {
-    cents: spent(result.steps),
+    cents: spent(result.steps) + covers.cents,
     report: reportOf(
       result.text,
       result.steps.flatMap((step) => step.toolCalls)

@@ -16,7 +16,7 @@ import { describePrompt, describeSystemPrompt } from "./describePrompt.js";
 import { applyEndpointQuirks, bodyFor } from "./falBody.js";
 import { endpointFor } from "./falEndpoint.js";
 import { loadModelDefs } from "./modelStore.js";
-import { persistGenerated } from "./persistGenerated.js";
+import { persistGenerated, persistSvgText } from "./persistGenerated.js";
 
 /**
  * Image generation through fal.ai.
@@ -88,6 +88,31 @@ const falDetail = (json: FalResponse, status: number): string => {
   return `status ${status}`;
 };
 
+/** Where the root element of an SVG sits, past any declaration or comment. */
+const SVG_ROOT = /<svg[\s>]/i;
+
+/** The drawing kept in our store: an SVG after `tidySvg`, when there is one. */
+const keepDrawing = async (
+  image: FalImage & { url: string },
+  nameFrom: string,
+  tidySvg?: (svg: string) => string
+): Promise<string> => {
+  if (tidySvg) {
+    const res = await fetch(image.url);
+    const text = res.ok ? await res.text() : "";
+    if (SVG_ROOT.test(text.slice(0, 2000))) {
+      return await persistSvgText(tidySvg(text), "boards/ai");
+    }
+  }
+  return await persistGenerated(
+    image.url,
+    "boards/ai",
+    image.content_type,
+    false,
+    nameFrom
+  );
+};
+
 export const falKey = (): string | null =>
   process.env.FAL_API_KEY?.trim() || null;
 
@@ -105,10 +130,13 @@ export const runFalImage = async (
   body: Record<string, unknown>,
   {
     nameFrom,
+    tidySvg,
     timeoutMs = REQUEST_TIMEOUT_MS,
   }: {
     /** What the stored file is named after. */
     nameFrom: string;
+    /** For a model that draws SVG: the document as it should be kept. */
+    tidySvg?: (svg: string) => string;
     timeoutMs?: number;
   }
 ): Promise<GeneratedImage> => {
@@ -136,7 +164,8 @@ export const runFalImage = async (
   // instance — return `image`. Reading only the list made a perfectly good
   // 200 look like a model that produced nothing.
   const image = json.images?.[0] ?? json.image;
-  if (!image?.url) {
+  const drawn = image?.url;
+  if (!(image && drawn)) {
     throw new Error("The model returned no image");
   }
 
@@ -144,13 +173,7 @@ export const runFalImage = async (
     description: json.description ?? null,
     // The pro model omits dimensions, so these are genuinely optional.
     height: typeof image.height === "number" ? image.height : null,
-    url: await persistGenerated(
-      image.url,
-      "boards/ai",
-      image.content_type,
-      false,
-      nameFrom
-    ),
+    url: await keepDrawing({ ...image, url: drawn }, nameFrom, tidySvg),
     width: typeof image.width === "number" ? image.width : null,
   };
 };

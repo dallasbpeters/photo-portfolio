@@ -8,27 +8,31 @@ import {
 } from "@/components/ui/select";
 import { Segmented } from "../../../components/admin/Segmented";
 import {
-  COVER_MODEL_NAME,
-  COVER_SIZES,
-  COVER_STYLE,
+  type CoverReference,
   coverCost,
+  referencesFor,
+} from "../../../config/coverModels";
+import {
+  COVER_SIZES,
   MAX_COVER_IDEA,
   MAX_COVER_STYLE,
+  type NamedColor,
 } from "../../../config/coverScene";
-import { ColorWell } from "../../ColorWell";
 import { PresetBar } from "../PresetBar";
 import { SectionFold } from "../StudioFields";
 import type { StudioValues } from "../types";
-import { CoverStyleMatch } from "./CoverStyleMatch";
+import { CoverColorsField } from "./CoverColorsField";
+import { CoverModelField } from "./CoverModelField";
+import { CoverReferences } from "./CoverReferences";
 import {
-  COLOR_PARTS,
   COUNTS,
   COVER_DEFAULTS,
   COVER_TOOL_ID,
-  colorsIn,
   countIn,
+  modelIn,
   sizeIn,
   styleIn,
+  usualStyle,
 } from "./coverSettings";
 
 /** What the box holds: an idea to find a picture for, or the picture itself. */
@@ -58,8 +62,6 @@ const PLACEHOLDER: Record<AskKind, string> = {
     "What does the picture show? e.g. a large hand from the left holds a row of glass slides, and a beam of light runs through them",
 };
 
-const HEX8 = /^(#[0-9a-f]{6})[0-9a-f]{2}$/i;
-
 const makeLabel = (waiting: number, count: number): string => {
   if (waiting > 0) {
     return `Drawing ${waiting}…`;
@@ -73,76 +75,25 @@ const COUNT_OPTIONS = COUNTS.map((n) => ({
   value: String(n),
 }));
 
-/** The four colors, each the brand's until another is picked. */
-function CoverColorsField({
-  onValues,
-  palette,
-  values,
-}: {
-  onValues: (values: StudioValues) => void;
-  palette: readonly string[];
-  values: StudioValues;
-}) {
-  const colors = colorsIn(values, palette);
-  const picked = COLOR_PARTS.some(({ key }) => values[key]);
-  return (
-    <div className="cover-colors">
-      <span className="cover-maker__label">Colors</span>
-      <ul className="cover-colors__row">
-        {COLOR_PARTS.map(({ key, label }) => (
-          <li className="cover-colors__part" key={key}>
-            <ColorWell
-              alpha={false}
-              label={`${label} color`}
-              onChange={(next) =>
-                onValues({ ...values, [key]: next.replace(HEX8, "$1") })
-              }
-              value={colors[key]}
-            />
-            <span>{label}</span>
-          </li>
-        ))}
-      </ul>
-      {picked ? (
-        <button
-          className="cover-maker__quiet"
-          onClick={() =>
-            onValues({
-              ...values,
-              accent: "",
-              ground: "",
-              main: "",
-              second: "",
-            })
-          }
-          type="button"
-        >
-          Back to the brand's
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
 /** What to make: the idea or scene, the size, how many, and the look. */
 export function CoverForm({
   draft,
-  matchUrl,
   onDraft,
-  onMatch,
+  onReferences,
   onSubmit,
   onValues,
   palette,
+  references,
   values,
   waiting,
 }: {
   draft: CoverDraft;
-  matchUrl: string | null;
   onDraft: (draft: CoverDraft) => void;
-  onMatch: (url: string | null) => void;
+  onReferences: (references: CoverReference[]) => void;
   onSubmit: () => void;
   onValues: (values: StudioValues) => void;
-  palette: readonly string[];
+  palette: readonly NamedColor[];
+  references: readonly CoverReference[];
   values: StudioValues;
   waiting: number;
 }) {
@@ -150,6 +101,13 @@ export function CoverForm({
   const size = sizeIn(values);
   const count = countIn(values);
   const style = styleIn(values);
+  const model = modelIn(values);
+  const cost = coverCost(
+    model,
+    size,
+    count,
+    referencesFor(model, references).length
+  );
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
@@ -182,6 +140,12 @@ export function CoverForm({
           value={draft.text}
         />
       </div>
+
+      <CoverModelField
+        model={model}
+        onPick={(next) => onValues({ ...values, model: next })}
+        size={size}
+      />
 
       <div className="cover-maker__pair">
         <div className="cover-maker__field">
@@ -220,6 +184,15 @@ export function CoverForm({
 
       <CoverColorsField onValues={onValues} palette={palette} values={values} />
 
+      <div className="cover-maker__field">
+        <span className="cover-maker__label">References</span>
+        <CoverReferences
+          model={model}
+          onChange={onReferences}
+          references={references}
+        />
+      </div>
+
       <div className="cover-maker__go">
         <button
           className="studio__button studio__button--primary"
@@ -231,7 +204,7 @@ export function CoverForm({
         <p className="cover-maker__cost">
           {waiting > 0
             ? "Each takes a minute or two. Keep this tab open."
-            : `Costs ${coverCost(size, count, Boolean(matchUrl))} on fal.`}
+            : `Costs ${cost} on fal.${model.unlisted ? ` Likely more: ${model.unlisted}.` : ""}`}
         </p>
       </div>
 
@@ -240,18 +213,7 @@ export function CoverForm({
           enabled
           onEnable={() => undefined}
           section={{
-            id: "match",
-            open: Boolean(matchUrl),
-            title: "Match a picture",
-          }}
-        >
-          <CoverStyleMatch onPick={onMatch} url={matchUrl} />
-        </SectionFold>
-        <SectionFold
-          enabled
-          onEnable={() => undefined}
-          section={{
-            blurb: `How every cover is drawn, in words for the model (${COVER_MODEL_NAME}). It replaces the brand kit's artwork rules here.`,
+            blurb: `How every cover is drawn, in words for the model (${model.label}). It replaces the brand kit's artwork rules here.`,
             id: "style",
             title: "The style",
           }}
@@ -264,10 +226,10 @@ export function CoverForm({
             rows={7}
             value={style}
           />
-          {style === COVER_STYLE ? null : (
+          {style === usualStyle(model) ? null : (
             <button
               className="cover-maker__quiet"
-              onClick={() => onValues({ ...values, style: COVER_STYLE })}
+              onClick={() => onValues({ ...values, style: "" })}
               type="button"
             >
               Back to the original style

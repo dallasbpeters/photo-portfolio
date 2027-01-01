@@ -5,22 +5,18 @@ import { describeColor } from "./colorWords.ts";
  *
  * What the maker (boards/studio/covers), its page in the admin and the server
  * (api/_lib/coverImage.ts) share: the sizes, the look, how a brand's palette
- * becomes four parts in a picture, and the prompt.
+ * becomes four parts in a picture, and the prompt. Which models draw them is
+ * in config/coverModels.ts.
  *
  * The look is its own text rather than the brand kit's artwork rules. A kit's
  * rules are about its interface art, and one that bans gradients and grain
  * would flatten exactly what makes these covers.
  */
 
-/** The model that draws a cover from words, and the one that takes pictures. */
-export const COVER_MODEL = "openai/gpt-image-2.6/sunburst/text-to-image";
-export const COVER_EDIT_MODEL = "openai/gpt-image-2.6/sunburst/edit";
-export const COVER_MODEL_NAME = "GPT Image 2.6 Sunburst";
-
 export interface CoverSize {
   /**
-   * What one picture costs in US cents, low to high: fal's list price for the
-   * picture at high quality, and room for the thinking it bills on top.
+   * What one picture costs in US cents with GPT Image, low to high: fal's list
+   * price at high quality, and room for the thinking it bills on top.
    */
   cents: readonly [number, number];
   /** In pixels: fal wants both sides to be multiples of 16. */
@@ -43,29 +39,19 @@ const [FIRST_SIZE] = COVER_SIZES;
 export const coverSize = (id: unknown): CoverSize =>
   COVER_SIZES.find((size) => size.id === id) ?? (FIRST_SIZE as CoverSize);
 
-/** Sending a picture along is billed too: about this much more, in cents. */
-const REFERENCE_CENTS = 3;
-
-/** "about 12 to 18¢", for this many pictures. */
-export const coverCost = (
-  size: CoverSize,
-  count: number,
-  withPicture = false
-): string => {
-  const extra = withPicture ? REFERENCE_CENTS : 0;
-  const [low, high] = size.cents;
-  return `about ${low * count} to ${(high + extra) * count}¢`;
-};
-
 /** The most pictures one press may make. */
 export const MAX_COVERS = 4;
 
-export const MAX_COVER_IDEA = 800;
+export const MAX_COVER_IDEA = 1200;
 export const MAX_COVER_STYLE = 1200;
 
 /** How every cover is drawn. Editable in the maker, and saved with its settings. */
 export const COVER_STYLE =
   "Crisp simplified shapes filled with soft airbrushed shading and fine film grain, like a modern magazine illustration. Not a photo, not glossy 3D. Thin pale edges, and a few hairline guide lines on the ground. Large calm shapes that still read at thumbnail size.";
+
+/** The same look for a vector model: an SVG has shapes, not airbrush or grain. */
+export const COVER_STYLE_SVG =
+  "Crisp simplified flat shapes, like a modern magazine illustration cut from paper. Each shape is built from a few layered tones, never a gradient or a texture. Thin pale edges, and a few hairline guide lines on the ground. Large calm shapes that still read at thumbnail size.";
 
 /** What never belongs in a cover, whatever the style says. */
 const NEVER =
@@ -185,23 +171,80 @@ export interface NamedColor {
 const JOB_NAME =
   /^(accent|background|border|dark|error|field|info|ink|light|muted|neutral|primary|secondary|success|surface|text|warning)\b/i;
 
+/** What the brand calls a color. */
+const nameOf = (
+  hex: string,
+  palette: readonly NamedColor[]
+): string | undefined =>
+  palette
+    .find((entry) => entry.value.toLowerCase() === hex.toLowerCase())
+    ?.name.trim()
+    .toLowerCase();
+
 /**
- * A color in words, since a hex code in a prompt gets lettered onto the
- * picture (config/colorWords.ts). The brand's own name for it comes first
- * when that name is a color ("Mint"), as it is truer than a measured one.
+ * A color in words (config/colorWords.ts). The brand's own name for it comes
+ * first when that name is a color ("Mint"), as it is truer than a measured one.
  */
 export const colorInWords = (
   hex: string,
   palette: readonly NamedColor[] = []
 ): string => {
   const words = describeColor(hex) ?? "neutral";
-  const name = palette
-    .find((entry) => entry.value.toLowerCase() === hex.toLowerCase())
-    ?.name.trim()
-    .toLowerCase();
+  const name = nameOf(hex, palette);
   return name && !JOB_NAME.test(name) && !words.includes(name)
     ? `${name} (${words})`
     : words;
+};
+
+/**
+ * "mint (soft green, #00ab8c)": the brand's name for it, and its value. A name
+ * that says what the color is for goes after the words that say how it looks:
+ * "near-black (muted ink, #2c312b)".
+ */
+const colorWithValue = (
+  hex: string,
+  palette: readonly NamedColor[]
+): string => {
+  const said = colorInWords(hex, palette);
+  if (said.endsWith(")")) {
+    return `${said.slice(0, -1)}, ${hex})`;
+  }
+  const name = nameOf(hex, palette);
+  return name && !said.includes(name)
+    ? `${said} (${name}, ${hex})`
+    : `${said} (${hex})`;
+};
+
+/** Colors a brand keeps for messages in an interface, not for pictures. */
+const STATUS_COLOR =
+  /^(alert|danger|destructive|error|failure|info|success|warning)\b/i;
+
+/** Whether a brand color is one pictures use, until someone says otherwise. */
+export const isPictureColor = (color: NamedColor): boolean =>
+  isCoverColor(color.value) && !STATUS_COLOR.test(color.name.trim());
+
+/** More than this and the list crowds out the scene. */
+const MAX_LISTED_COLORS = 20;
+
+/** What the model is told about color: the four parts, then the whole brand. */
+const colorWords = (
+  colors: CoverColors,
+  palette: readonly NamedColor[]
+): string => {
+  const say = (hex: string) => colorWithValue(hex, palette);
+  const parts = new Set(Object.values(colors).map((hex) => hex.toLowerCase()));
+  const others = [...new Set(palette.map((entry) => entry.value.toLowerCase()))]
+    .filter((hex) => isCoverColor(hex) && !parts.has(hex))
+    .slice(0, MAX_LISTED_COLORS);
+  return [
+    `The shapes are ${say(colors.main)} and ${say(colors.second)}, with their own darker and lighter tones. One small thing carries the idea: it is ${say(colors.accent)}, and nothing else in the picture is. The ground is one flat, even ${say(colors.ground)}.`,
+    others.length > 0
+      ? `The brand's other colors, for small supporting details only: ${others.map(say).join("; ")}.`
+      : "",
+    "Use no color that isn't named here. The codes are there to mix the colors exactly: never write them in the picture.",
+  ]
+    .filter(Boolean)
+    .join(" ");
 };
 
 /** The whole prompt for one cover: the scene, the look, the colors, the nevers. */
@@ -213,24 +256,32 @@ export const coverPrompt = ({
   style = COVER_STYLE,
 }: {
   colors: CoverColors;
+  /** The brand's colors by name: every one the picture may use. */
   palette?: readonly NamedColor[];
   scene: string;
   size: CoverSize;
   style?: string;
 }): string => {
-  const say = (hex: string) => colorInWords(hex, palette);
   const shape = size.w > size.h ? "wide" : "tall";
   return [
     `Editorial cover illustration, ${size.w === size.h ? "square" : shape} format. ${style.trim() || COVER_STYLE}`,
     scene.trim(),
-    `The shapes are ${say(colors.main)} and ${say(colors.second)}, with their own darker and lighter tones. One small thing carries the idea: it is ${say(colors.accent)}, and nothing else in the picture is. The ground is one flat, even ${say(colors.ground)}. No other colors.`,
+    colorWords(colors, palette),
     NEVER,
   ].join("\n\n");
 };
 
-/** Put before the prompt when a picture is sent to set the style. */
-export const MATCH_STYLE =
-  "The attached picture shows only how to draw: take its shading, grain, line and finish. Draw a different scene, not a copy of it.";
+/** What each picture sent along is for, in the order they are sent. */
+export const referenceWords = (
+  references: readonly { use: "style" | "subject" }[]
+): string =>
+  references
+    .map(({ use }, i) =>
+      use === "style"
+        ? `Attached picture ${i + 1} shows only how to draw: take its shading, grain, line and finish. Draw a different scene, not a copy of it.`
+        : `Attached picture ${i + 1} shows something to put in the scene: keep what it is and its shape, redrawn in this illustration's style and colors.`
+    )
+    .join("\n");
 
 /** The prompt for changing a cover that is nearly right. */
 export const changePrompt = (words: string): string =>

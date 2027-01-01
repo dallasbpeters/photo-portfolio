@@ -4,7 +4,7 @@ import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
 import type { StudioRecipe } from "../types";
 import { CoverMaker, coverBlob } from "./CoverMaker";
-import type { MadeCover } from "./madeCovers";
+import { isSvgCover, type MadeCover } from "./madeCovers";
 
 /** Story covers in the Studio: a kept one goes on the board or in the frame. */
 export function CoverStudioTool({
@@ -26,9 +26,11 @@ export function CoverStudioTool({
   const where = frame ? "frame" : "board";
   const keep = async (cover: MadeCover) => {
     const blob = await coverBlob(cover.url);
-    const file = new File([blob], "story-cover.png", {
-      type: blob.type || "image/png",
-    });
+    const file = isSvgCover(cover)
+      ? new File([blob], "story-cover.svg", { type: "image/svg+xml" })
+      : new File([blob], "story-cover.png", {
+          type: blob.type || "image/png",
+        });
     if (editing?.fill) {
       editing.onReplace(file, {
         image: cover.url,

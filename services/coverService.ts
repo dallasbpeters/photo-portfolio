@@ -1,3 +1,4 @@
+import type { CoverReference } from "../config/coverModels";
 import type { CoverColors } from "../config/coverScene";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
@@ -9,6 +10,8 @@ import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 export interface CoverAsk {
   /** Scenes already drawn for this idea, to steer away from. */
   avoid?: string[];
+  /** The brand colors the picture may use, as hex. */
+  brandColors: string[];
   /** A cover to change; `idea` then says how. */
   changeUrl?: string;
   colors: CoverColors;
@@ -17,8 +20,10 @@ export interface CoverAsk {
   idea: string;
   /** The brand whose names for colors to use, or null. */
   kitId: string | null;
-  /** A picture whose style to match. */
-  matchUrl?: string;
+  /** One of COVER_MODELS, by id. */
+  model: string;
+  /** Pictures to draw like, or to put in the scene. */
+  references: CoverReference[];
   /** One of COVER_SIZES, by id. */
   size: string;
   style: string;
@@ -28,6 +33,8 @@ export interface CoverAsk {
 
 export interface CoverAnswer {
   height: number;
+  /** The model that drew it; covers from before there was a choice have none. */
+  model?: string;
   prompt: string;
   scene: string;
   url: string;

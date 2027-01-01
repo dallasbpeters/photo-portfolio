@@ -5,12 +5,11 @@ import {
   changePrompt,
   colorInWords,
   coverColorsFrom,
-  coverCost,
   coverPrompt,
   coverSize,
+  isPictureColor,
+  referenceWords,
 } from "../../config/coverScene";
-
-const HEX = /#[0-9a-f]{6}/i;
 
 const PALETTE = [
   { name: "Blue", value: "#0b41e0" },
@@ -58,9 +57,25 @@ describe("the prompt", () => {
     expect(prompt).toContain("No words, letters");
   });
 
-  it("says colors in words: a hex code gets lettered onto the picture", () => {
-    expect(prompt).not.toMatch(HEX);
-    expect(prompt).toContain("mint");
+  it("gives every color of the brand by name and value, never to be written", () => {
+    for (const { name, value } of PALETTE.filter((p) => p.name !== "Error")) {
+      expect(prompt).toContain(value);
+      expect(prompt.toLowerCase()).toContain(name.toLowerCase());
+    }
+    expect(prompt).toContain("near-black (muted ink, #2c312b)");
+    expect(prompt).toContain("never write them in the picture");
+  });
+
+  it("keeps a brand's colors for errors out of pictures", () => {
+    expect(PALETTE.filter((p) => !isPictureColor(p))).toEqual([
+      { name: "Error", value: "#a7002a" },
+    ]);
+  });
+
+  it("says what each reference is for, in the order they are sent", () => {
+    const said = referenceWords([{ use: "style" }, { use: "subject" }]);
+    expect(said).toContain("Attached picture 1 shows only how to draw");
+    expect(said).toContain("Attached picture 2 shows something to put in");
   });
 
   it("leaves out a color's name when it says what the color is for", () => {
@@ -74,7 +89,7 @@ describe("the prompt", () => {
   });
 });
 
-describe("sizes and cost", () => {
+describe("sizes", () => {
   it("offers only sizes the model draws", () => {
     for (const { h, w } of COVER_SIZES) {
       expect(h % 16).toBe(0);
@@ -82,13 +97,6 @@ describe("sizes and cost", () => {
       expect(w * h).toBeGreaterThanOrEqual(655_360);
       expect(w * h).toBeLessThanOrEqual(8_294_400);
     }
-  });
-
-  it("counts every picture, and the one sent along", () => {
-    const cover = coverSize("cover");
-    expect(coverCost(cover, 1)).toBe("about 6 to 9¢");
-    expect(coverCost(cover, 4)).toBe("about 24 to 36¢");
-    expect(coverCost(cover, 1, true)).toBe("about 6 to 12¢");
   });
 
   it("falls back to the story cover", () => {

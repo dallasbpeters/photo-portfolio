@@ -12,6 +12,12 @@ export interface MadeCover extends CoverAnswer {
   asked: string;
 }
 
+const SVG_FILE = /\.svg(\?|$)/i;
+
+/** Whether its file is an SVG, which some places won't take as it is. */
+export const isSvgCover = (cover: Pick<MadeCover, "url">): boolean =>
+  SVG_FILE.test(cover.url);
+
 const KEY = "studio:story-covers";
 const EVENT = "studio:story-covers";
 const KEEP = 24;
