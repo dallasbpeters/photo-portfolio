@@ -1,91 +1,41 @@
 /* The Covers page (CoversPanel.tsx). The Studio's tools read the board's
-   colors, which are worked out at the root: set again here, so they follow
-   the admin's dark ground whatever the machine prefers. */
-.covers-page {
+   colors, which are worked out at the root: set again here, and on the popups
+   the page opens, so they follow the admin's dark ground whatever the machine
+   prefers. */
+.covers-ground {
   --color-board-ink: var(--board-ink);
   --color-board-panel: var(--board-panel);
   --color-board-surface: var(--board-surface);
 
-  display: grid;
-  gap: calc(var(--spacing) * 6);
-  min-width: 0;
-  padding: calc(var(--spacing) * 4);
   color: var(--color-board-ink);
-  background: var(--color-board-panel);
-  border-radius: var(--radius-surface);
 }
 
-.covers-page__bar {
+.covers-page {
+  min-width: 0;
+  scroll-margin-block-start: calc(
+    var(--admin-bar-height, 0px) + var(--spacing) * 4
+  );
+}
+
+/* Tall enough that the bar sits at the foot of the window from the start. */
+.covers-page .cover-maker {
+  min-height: calc(100dvh - var(--admin-bar-height, 5rem) - 9rem);
+}
+
+.covers-page .cover-maker-frame {
+  scroll-margin-block-start: calc(
+    var(--admin-bar-height, 0px) + var(--spacing) * 4
+  );
+}
+
+.covers-page__save {
   display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
-  align-items: center;
-  padding-block-end: calc(var(--spacing) * 4);
-  border-block-end: var(--border-hairline) solid
-    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
-}
-
-.covers-page__kind {
-  flex: 0 1 14rem;
-}
-
-.covers-page__choice {
-  display: flex;
-  flex: 0 1 18rem;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  min-width: 0;
   font-size: var(--text-xs);
-  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
 }
 
-.covers-page__choice > span {
+.covers-page__save > span {
   flex-shrink: 0;
-}
-
-/* The pattern's settings, with the actions always in reach. Spaced by margins
-   rather than a row gap, so the preview can span however many there are. */
-.covers-page__pattern {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: calc(var(--spacing) * 8);
-  align-items: start;
-}
-
-.covers-page__pattern > * {
-  margin-block-end: calc(var(--spacing) * 4);
-}
-
-.covers-page__pattern > .studio__actions {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 1;
-  padding-block: calc(var(--spacing) * 3);
-  margin-block-end: 0;
-  background: var(--color-board-panel);
-}
-
-@media (min-width: 72rem) {
-  .covers-page__pattern {
-    grid-template-columns: 22rem minmax(0, 1fr);
-  }
-
-  .covers-page__pattern > * {
-    grid-column: 1;
-  }
-
-  .covers-page__pattern > .studio__preview {
-    --studio-preview-h: min(70vh, 36rem);
-
-    inset-block-start: calc(var(--admin-bar-height, 0px) + var(--spacing) * 4);
-    grid-row: 1 / span 40;
-    grid-column: 2;
-  }
-}
-
-@media (max-width: 40rem) {
-  .covers-page__kind,
-  .covers-page__choice {
-    flex-basis: 100%;
-  }
+  opacity: 0.7;
 }
