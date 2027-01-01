@@ -7,14 +7,18 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { coverCost, referencesFor } from "../../../../config/coverModels";
-import { COVER_SIZES, coverSize } from "../../../../config/coverScene";
+import {
+  COVER_SIZES,
+  COVER_STYLE,
+  coverSize,
+} from "../../../../config/coverScene";
 import { nearestShape } from "../../../../config/coverShapes";
 import { coversApi } from "../../../../services/coverService";
 import type { BoardItem } from "../../../../types";
 import { useActiveBrand } from "../../../brand/ActiveBrand";
 import { rememberMade } from "../../imageShelf";
 import { coverBlob } from "../coverFiles";
-import { brandColorsIn, colorsIn, styleIn, usualStyle } from "../coverSettings";
+import { brandColorsIn, colorsIn, styleIn } from "../coverSettings";
 import { addCover, type MadeCover, replaceCover } from "../madeCovers";
 import { isNamedIn, withoutName, wordsToSend } from "../mentions";
 import type { CoverStudio } from "../useCoverStudio";
@@ -242,8 +246,7 @@ export const useThemes = (studio: CoverStudio) => {
   const drawPicture = async (own: ThemeLayout): Promise<string> => {
     const use = own.picture === "none" ? "photo" : own.picture;
     const typed = styleIn(values);
-    const style =
-      typed === usualStyle(model) ? (theme?.look ?? FLAT_LOOK) : typed;
+    const style = typed === COVER_STYLE ? (theme?.look ?? FLAT_LOOK) : typed;
     const sending = referencesFor(model, references).sort(
       (a, b) => Number(b.use === "subject") - Number(a.use === "subject")
     );

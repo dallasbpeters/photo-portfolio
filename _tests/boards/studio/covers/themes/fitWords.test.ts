@@ -16,16 +16,18 @@ const ask = (text: string, width: number, height: number): FitAsk => ({
 
 describe("breaking a headline into lines", () => {
   it("leaves no short word on a line of its own", () => {
-    expect(fitWords(ask("Show the work, skip the hype", 1000, 1000)).lines)
-      .toEqual(["Show the", "work, skip", "the hype"]);
+    expect(
+      fitWords(ask("Show the work, skip the hype", 1000, 1000)).lines
+    ).toEqual(["Show the", "work, skip", "the hype"]);
     expect(
       fitWords(ask("Cite only what you have actually read", 1000, 700)).lines
     ).toEqual(["Cite only", "what you have", "actually read"]);
   });
 
   it("keeps a long word on its own line", () => {
-    expect(fitWords(ask("Reproducible from the start", 1000, 700)).lines)
-      .toEqual(["Reproducible", "from the start"]);
+    expect(
+      fitWords(ask("Reproducible from the start", 1000, 700)).lines
+    ).toEqual(["Reproducible", "from the start"]);
   });
 
   it("never sets the words wider or taller than the space", () => {
