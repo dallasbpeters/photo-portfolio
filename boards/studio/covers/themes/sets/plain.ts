@@ -1,6 +1,7 @@
 import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
 import type { ThemeSheet } from "../themeSheet";
+import { titleAndBody } from "./shared";
 
 // Flat color, tight type, and a lot of room.
 
@@ -48,11 +49,22 @@ const plainSmall: ThemeLayout = {
         s.at(1)
       );
     });
-    s.title(
-      { height: s.h * 0.56, width: x - s.m * 1.6, x: s.m, y: s.m * 0.85 },
-      { face: tight(s), leading: 1.06, most: s.wide ? 0.1 : 0.084 }
-    );
-    s.body({ width: pic, x, y: s.m * 1.6 + box.height }, { size: s.u * 0.026 });
+    const words = {
+      height: s.h * (s.wide ? 0.66 : 0.56),
+      width: x - s.m * 1.6,
+      x: s.m,
+      y: s.m * 0.85,
+    };
+    const look = { face: tight(s), leading: 1.06, most: s.wide ? 0.1 : 0.084 };
+    if (s.wide) {
+      titleAndBody(s, words, look);
+    } else {
+      s.title(words, look);
+      s.body(
+        { width: pic, x, y: s.m * 1.6 + box.height },
+        { size: s.u * 0.026 }
+      );
+    }
     s.logo({ foot: s.h - s.m, x: s.m }, { width: s.wide ? 0.34 : 0.46 });
   },
   id: "small-photo",

@@ -1,5 +1,6 @@
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { WOVEN } from "../weaveMarks";
+import { titleAndBody } from "./shared";
 
 // A band where the lines thicken into a sign.
 
@@ -18,7 +19,8 @@ const woven = (at: "foot" | "top"): ThemeLayout => ({
     const from = at === "foot" ? s.m : band + s.m;
     const inner = s.w - s.m * 2;
     const label = s.label({ width: inner, x: s.m, y: from }, { upper: true });
-    s.title(
+    titleAndBody(
+      s,
       {
         height: s.h - band - s.m * 2 - s.smallSize * 4.4,
         width: inner * (s.wide ? 0.72 : 0.94),
