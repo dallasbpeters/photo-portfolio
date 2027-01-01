@@ -18,6 +18,12 @@
   scroll-margin-block-start: calc(var(--admin-bar-height, 0px) + 1rem);
 }
 
+/* The page's bar is only a blur, which a prompt this light would wash out as
+   it goes under: here it has a ground of its own. */
+.admin-page:has(.covers-page) .admin-page__bar {
+  background: color-mix(in oklch, var(--background) 90%, transparent);
+}
+
 .covers-page__save {
   display: flex;
   gap: calc(var(--spacing) * 2);
@@ -28,10 +34,6 @@
 .covers-page__save > span {
   flex-shrink: 0;
   opacity: 0.7;
-}
-
-.covers-page__save [data-slot="select-trigger"] {
-  font-size: var(--text-sm);
 }
 
 /* On a phone the covers start higher: the tab already says where this is, and
