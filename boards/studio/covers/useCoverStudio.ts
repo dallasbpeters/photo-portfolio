@@ -190,12 +190,13 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
       return;
     }
     const exact = kind === "scene";
+    const asked = wordsToSend(text, references, []);
     void make(
       {
         ...ask({ exact, idea: words }),
-        avoid: exact ? [] : scenesFor(covers, words),
+        avoid: exact ? [] : scenesFor(covers, asked),
       },
-      { count }
+      { asked, count }
     );
   };
 

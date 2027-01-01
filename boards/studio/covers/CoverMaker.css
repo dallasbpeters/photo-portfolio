@@ -611,6 +611,10 @@
     min-width: 2.75rem;
   }
 
+  .cover-window [data-slot="select-trigger"] {
+    height: 2.75rem;
+  }
+
   /* Under 16px, a phone zooms the page into the field. */
   .cover-window .studio__input {
     font-size: 1rem;
