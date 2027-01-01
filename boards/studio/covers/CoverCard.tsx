@@ -97,7 +97,6 @@ function Actions({
           <ActionButton
             icon={Edit02Icon}
             label="Change"
-            named
             onClick={() => studio.startChange(cover)}
             tip="say what in the box above"
           />
