@@ -77,15 +77,7 @@
 }
 
 .airtable-panel__link {
-  display: grid;
-  gap: calc(var(--spacing) * 2);
-  max-width: 24rem;
   padding: calc(var(--spacing) * 3);
-}
-
-.airtable-panel__actions {
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* Rows beside fields; stacked when the panel is narrow (below). */

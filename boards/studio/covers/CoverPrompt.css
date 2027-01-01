@@ -582,6 +582,49 @@
   width: 0.875rem;
 }
 
+/* Rows from Airtable. */
+.cover-rows__head {
+  display: flex;
+  gap: calc(var(--spacing) * 2.5);
+  align-items: center;
+}
+
+.cover-rows__head > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+  white-space: nowrap;
+}
+
+.cover-rows__refresh {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+
+.cover-rows__refresh:hover {
+  background: color-mix(in oklch, var(--color-board-ink) 9%, transparent);
+}
+
+.cover-rows__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.cover-choice > img {
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--radius-inner);
+}
+
 /* The references in use, and a place for one more. */
 .look-refs {
   display: grid;

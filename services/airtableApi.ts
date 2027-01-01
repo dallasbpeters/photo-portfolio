@@ -8,6 +8,12 @@ import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
 /** A brand kit's Airtable table (api/_lib/kitAirtable.ts). */
 
+/** Another table to read in place of the kit's own. Studio only. */
+type OtherTable = Pick<KitAirtable, "baseId" | "tableId"> | null;
+
+const tableBody = (table: OtherTable | undefined) =>
+  table ? { baseId: table.baseId, tableId: table.tableId } : {};
+
 const call = async <T>(
   kitId: string,
   action: string,
@@ -34,21 +40,28 @@ export const airtableApi = {
       "airtable",
       "Could not load the brand's Airtable"
     ),
-  picture: (kitId: string, recordId: string, pictureId: string) =>
+  picture: (
+    kitId: string,
+    recordId: string,
+    pictureId: string,
+    table?: OtherTable
+  ) =>
     call<{ url: string }>(
       kitId,
       "airtablePicture",
       "Could not get the picture",
       {
+        ...tableBody(table),
         pictureId,
         recordId,
       }
     ),
-  records: (kitId: string) =>
+  records: (kitId: string, table?: OtherTable) =>
     call<AirtableContent>(
       kitId,
       "airtableRecords",
-      "Could not load the Airtable rows"
+      "Could not load the Airtable rows",
+      tableBody(table)
     ),
   saveLink: (kitId: string, baseId: string, tableId: string) =>
     call<KitAirtable>(kitId, "airtableLinkSave", "Could not link the table", {
