@@ -36,12 +36,20 @@ export function PromptWords({
   const [asking, setAsking] = useState<ReturnType<typeof askedAt>>(null);
   const [active, setActive] = useState(0);
   const keys = useRef<MenuKeys | null>(null);
+  const area = useRef<HTMLDivElement>(null);
 
   const look = useCallback(
     (words: string, caret: number) =>
       setAsking(canName ? askedAt(words, caret) : null),
     [canName]
   );
+  /** Closes the list once the focus is on neither the words nor the list. */
+  const leave = () =>
+    setTimeout(() => {
+      if (!area.current?.contains(document.activeElement)) {
+        setAsking(null);
+      }
+    }, 150);
   /** Puts the caret back, once the new words are in the box. */
   const caretTo = (at: number) =>
     setTimeout(() => {
@@ -116,15 +124,7 @@ export function PromptWords({
   };
 
   return (
-    <div
-      className="prompt-words"
-      onBlur={(e) => {
-        // The list's own menu takes the focus without leaving the words.
-        if (!e.currentTarget.contains(e.relatedTarget)) {
-          setAsking(null);
-        }
-      }}
-    >
+    <div className="prompt-words" ref={area}>
       <div className="prompt-words__scroll">
         <div
           aria-hidden
@@ -154,6 +154,7 @@ export function PromptWords({
           aria-label={LABEL[mode]}
           className="prompt-words__box"
           maxLength={mode === "change" ? 400 : MAX_COVER_IDEA}
+          onBlur={leave}
           onChange={(e) => type(e.target.value, e.target.selectionStart)}
           onKeyDown={onKeyDown}
           onSelect={(e) => look(text, e.currentTarget.selectionStart)}
@@ -168,6 +169,7 @@ export function PromptWords({
         <MentionMenu
           keys={keys}
           onActive={setActive}
+          onLeave={leave}
           onPick={pick}
           words={asking.words}
         />

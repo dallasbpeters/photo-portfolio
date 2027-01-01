@@ -330,6 +330,7 @@
 .cover-refs {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--spacing) * 4);
   height: 100%;
 }
@@ -507,6 +508,10 @@
 
   .cover-refs__done .studio__button {
     justify-content: center;
+  }
+
+  .cover-refs__picked {
+    scrollbar-width: none;
   }
 }
 

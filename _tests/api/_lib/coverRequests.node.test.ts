@@ -123,8 +123,8 @@ describe("what fal is sent", () => {
 
   it("logs which field fal refused, and which models have drawn", async () => {
     await ask("nano", "cover", {});
-    expect(vi.mocked(console.info).mock.calls[0]?.[0]).toContain(
-      "drawn: nano google/nano-banana-3 cover"
+    expect(console.info).toHaveBeenLastCalledWith(
+      expect.stringContaining("drawn: nano google/nano-banana-3 cover")
     );
     vi.stubGlobal("fetch", () =>
       Promise.resolve(
@@ -136,7 +136,7 @@ describe("what fal is sent", () => {
     );
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     await expect(ask("nano", "cover", {})).rejects.toThrow("fault in the page");
-    expect(String(log.mock.calls[0]?.at(-1))).toContain(
+    expect(String(log.mock.lastCall?.at(-1))).toContain(
       "output_format: Not that"
     );
   });
