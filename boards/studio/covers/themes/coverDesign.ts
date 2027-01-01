@@ -1,4 +1,5 @@
 import { BLANK_ITEM } from "../../../../components/admin/boardEditor/placement";
+import type { CoverColors } from "../../../../config/coverScene";
 import type { SafeZone } from "../../../../config/socialSizes";
 import { portfolioService } from "../../../../services/portfolioService";
 import type { BoardItem } from "../../../../types";
@@ -16,6 +17,8 @@ import type { CoverWords, SlotName } from "./themeSheet";
  * anything again.
  */
 export interface CoverDesign {
+  /** The four colors it was made in, for when it is laid out again. */
+  colors?: CoverColors;
   /** Which of the theme's own drawings. */
   drawing: number;
   /** The frame and its layers, once they were changed by hand. */
@@ -123,13 +126,28 @@ export const pictureBox = (
   return box ? { h: box.height, w: box.width } : null;
 };
 
-/** A frame and its layers as one picture, at the frame's own size. */
+/** The most pixels every browser will draw on: an iPhone stops here. */
+const MOST_PIXELS = 4096 * 4096;
+
+/** How large a frame is drawn as one file: its own size, but for a poster's. */
+export const drawnAt = ({
+  height,
+  width,
+}: {
+  height: number;
+  width: number;
+}): Size => {
+  const k = Math.min(1, Math.sqrt(MOST_PIXELS / (height * width)));
+  return { h: Math.floor(height * k), w: Math.floor(width * k) };
+};
+
+/** A frame and its layers as one picture. */
 export const pictureOf = (
   frame: BoardItem,
   layers: BoardItem[]
 ): Promise<Blob> =>
   withTextGhosts(layers, (textElementFor) =>
-    renderCreative(frame, layers, frame.width, textElementFor)
+    renderCreative(frame, layers, drawnAt(frame).w, textElementFor)
   );
 
 /** Stores a picture made here, and says where. */

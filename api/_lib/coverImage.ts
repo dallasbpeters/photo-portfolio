@@ -21,8 +21,16 @@ import {
   type NamedColor,
   referenceWords,
 } from "../../config/coverScene.js";
+import { cutWords } from "../../config/coverShapes.js";
 import { describeWithClaude } from "./claudeVision.js";
-import { type CoverCall, coverCall, fitSvg, traceCall } from "./coverDraw.js";
+import { cutPicture } from "./coverCut.js";
+import {
+  type CoverCall,
+  coverCall,
+  drawnShape,
+  fitSvg,
+  traceCall,
+} from "./coverDraw.js";
 import { pictureForModel } from "./coverPictures.js";
 import { coverRefusal } from "./coverRefusal.js";
 import { falPicture, type GeneratedImage, runFalImage } from "./fal.js";
@@ -219,13 +227,17 @@ const promptFor = (
   colors: CoverColors,
   palette: readonly NamedColor[]
 ): string => {
+  const drawn = drawnShape(req.model, req.size);
   if (req.changeUrl) {
-    return changePrompt(req.idea);
+    return [changePrompt(req.idea), cutWords(drawn, req.size)]
+      .filter(Boolean)
+      .join("\n\n");
   }
   return [
     referenceWords(req.references),
     coverPrompt({
       colors,
+      drawn,
       palette,
       scene,
       size: req.size,
@@ -250,7 +262,7 @@ const draw = async (
     nameFrom: `cover ${idea}`,
     ...(model.format === "svg"
       ? { tidySvg: (svg: string) => fitSvg(svg, size) }
-      : {}),
+      : { cut: (bytes: ArrayBuffer) => cutPicture(bytes, size) }),
     // Never nothing: a picture already paid for gets a moment to be traced.
     timeoutMs: Math.max(until - Date.now(), 15_000),
   });

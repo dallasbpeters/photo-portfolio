@@ -7,7 +7,8 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { coverCost, referencesFor } from "../../../../config/coverModels";
-import { COVER_SIZES } from "../../../../config/coverScene";
+import { COVER_SIZES, coverSize } from "../../../../config/coverScene";
+import { nearestShape } from "../../../../config/coverShapes";
 import { coversApi } from "../../../../services/coverService";
 import type { BoardItem } from "../../../../types";
 import { useActiveBrand } from "../../../brand/ActiveBrand";
@@ -109,9 +110,10 @@ export const useThemes = (studio: CoverStudio) => {
       ? { ...picked, theme: FIRST_FOR_WORDS }
       : picked;
   // Also while one is edited by hand, which needs its layers.
+  // One being edited keeps the colors it was made in.
   const brand = useThemeBrand(
     kit,
-    colors,
+    editing?.design?.colors ?? colors,
     choice.theme !== null || editing !== null
   );
   const theme = themeById(choice.theme);
@@ -233,10 +235,7 @@ export const useThemes = (studio: CoverStudio) => {
 
   const sizeFor = (own: ThemeLayout) => {
     const box = brand && pictureBox(recipe(own, null), brand, size);
-    const shape = box ? box.w / box.h : size.w / size.h;
-    const off = (s: { h: number; w: number }) =>
-      Math.abs(Math.log(s.w / s.h / shape));
-    return COVER_SIZES.reduce((best, s) => (off(s) < off(best) ? s : best));
+    return nearestShape(COVER_SIZES, box ?? size);
   };
 
   /** Draws the picture described, in the shape and look this layout needs. */
@@ -283,7 +282,8 @@ export const useThemes = (studio: CoverStudio) => {
   const save = async (
     design: CoverDesign,
     layers: BoardItem[],
-    frame: BoardItem
+    frame: BoardItem,
+    madeFor: string | undefined
   ) => {
     const { body, headline, label } = design.words;
     const url = await storePicture(await pictureOf(frame, layers), "cover.png");
@@ -298,6 +298,7 @@ export const useThemes = (studio: CoverStudio) => {
       height: frame.height,
       prompt: "",
       scene: "",
+      size: madeFor,
       url,
       width: frame.width,
     } satisfies MadeCover;
@@ -321,7 +322,7 @@ export const useThemes = (studio: CoverStudio) => {
         const frame = frameFor(size);
         const layers = layersFor(made, brand, size);
         // biome-ignore lint/performance/noAwaitInLoops: one at a time, so they land in the theme's order
-        addCover(await save({ ...made, text }, layers, frame));
+        addCover(await save({ ...made, colors, text }, layers, frame, size.id));
         left -= 1;
         setWaiting((n) => n - 1);
       }
@@ -367,11 +368,18 @@ export const useThemes = (studio: CoverStudio) => {
   };
 
   /** What the editor opens: the layers as they were left, or as they're made. */
-  const layersOf = ({ design, height, width }: MadeCover): BoardItem[] => {
+  const layersOf = ({
+    design,
+    height,
+    size: own,
+    width,
+  }: MadeCover): BoardItem[] => {
     if (design?.edited) {
       return design.edited;
     }
-    const at = { h: height, w: width };
+    const at = own
+      ? { ...coverSize(own), h: height, w: width }
+      : { h: height, w: width };
     const frame = frameFor(at);
     return design && brand ? [frame, ...layersFor(design, brand, at)] : [frame];
   };
@@ -387,7 +395,12 @@ export const useThemes = (studio: CoverStudio) => {
       return;
     }
     const layers = items.filter((item) => item.id !== frameId);
-    const next = await save({ ...cover.design, edited: items }, layers, frame);
+    const next = await save(
+      { ...cover.design, edited: items },
+      layers,
+      frame,
+      cover.size
+    );
     replaceCover(cover.url, { ...next, asked: cover.asked });
   };
 

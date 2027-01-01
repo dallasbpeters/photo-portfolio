@@ -4,7 +4,8 @@ import { coverModel } from "../../../config/coverModels";
 import { AirtablePill } from "./AirtablePill";
 import { brandColorsIn, colorsIn } from "./coverSettings";
 import { PatternLooks } from "./PatternLooks";
-import { LookPill, OutputPill, StartPill } from "./PromptPills";
+import { OutputPill } from "./OutputPill";
+import { LookPill, StartPill } from "./PromptPills";
 import { PromptWords } from "./PromptWords";
 import { coverSrc } from "./patternCovers";
 import {

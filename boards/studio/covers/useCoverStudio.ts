@@ -54,7 +54,7 @@ const PATTERN_COLORS = coverPatternTool.params
 export const patternSizeIn = (
   pattern: StudioValues,
   values: StudioValues
-): { h: number; w: number } => {
+): { h: number; id?: string; w: number } => {
   const [h, w] = [Number(pattern.h), Number(pattern.w)];
   return h > 0 && w > 0 ? { h, w } : sizeIn(values);
 };
@@ -212,6 +212,7 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
       addCover(
         newPattern(cover.pattern.values, cover.pattern.palette, {
           h: cover.height,
+          id: cover.size,
           w: cover.width,
         })
       );

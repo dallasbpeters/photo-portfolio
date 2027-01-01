@@ -1,5 +1,6 @@
 import type { BrandKitDoc } from "./brandKit.ts";
 import type { DeckKind, StationeryKind } from "./clientBrand.ts";
+import { shownPosts } from "./guideSocialPosts.ts";
 
 /**
  * What answers a checklist line: a part of the brand kit, a frame on a board,
@@ -152,7 +153,7 @@ export const kitPartsOf = (
     motion: doc.motion.length > 0,
     palette: doc.palette.length > 0,
     slides: kinds.has("slides"),
-    socialPosts: doc.socialPosts.length > 0,
+    socialPosts: shownPosts(doc.socialPosts).length > 0,
     sounds: (doc.sounds?.length ?? 0) > 0,
     stationery: kinds.has("card") || kinds.has("letterhead"),
     typefaces: doc.typefaces.length > 0,

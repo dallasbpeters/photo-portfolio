@@ -1,4 +1,5 @@
 import { coverModel } from "../../../config/coverModels";
+import type { CoverSize } from "../../../config/coverScene";
 import type { CoverKind } from "./barMemory";
 import type { Themes } from "./themes/useThemes";
 import type { CoverStudio } from "./useCoverStudio";
@@ -80,6 +81,10 @@ export const shortModel = (label: string): string =>
 
 const RATIO = /[\d.]+:[\d.]+$/;
 
-/** "16:9", from a size's label. */
-export const ratioOf = ({ label }: { label: string }): string =>
-  RATIO.exec(label)?.[0] ?? "1:1";
+/** "16:9" for a cover's own size, "LinkedIn post" or "24 × 36 in" for others. */
+export const shortSize = ({ group, label }: CoverSize): string => {
+  if (!group) {
+    return RATIO.exec(label)?.[0] ?? "1:1";
+  }
+  return group === "Print" ? label : `${group} ${label.toLowerCase()}`;
+};

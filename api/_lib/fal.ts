@@ -17,7 +17,11 @@ import { applyEndpointQuirks, bodyFor } from "./falBody.js";
 import { endpointFor } from "./falEndpoint.js";
 import { FalError } from "./falError.js";
 import { loadModelDefs } from "./modelStore.js";
-import { persistGenerated, persistSvgText } from "./persistGenerated.js";
+import {
+  persistBytes,
+  persistGenerated,
+  persistSvgText,
+} from "./persistGenerated.js";
 
 /**
  * Image generation through fal.ai.
@@ -177,6 +181,20 @@ export const falPicture = async (
   return { ...image, description: json.description ?? null, url: drawn };
 };
 
+/** The picture cut, or null: a cut that fails never loses a paid picture. */
+const cutDown = async <T>(
+  url: string,
+  cut: (bytes: ArrayBuffer) => Promise<T | null>
+): Promise<T | null> => {
+  try {
+    const res = await fetch(url);
+    return res.ok ? await cut(await res.arrayBuffer()) : null;
+  } catch (e) {
+    console.warn("[fal] kept a picture in the shape it came in", e);
+    return null;
+  }
+};
+
 /**
  * A picture drawn by fal, and kept.
  *
@@ -188,10 +206,15 @@ export const runFalImage = async (
   endpoint: string,
   body: Record<string, unknown>,
   {
+    cut,
     nameFrom,
     tidySvg,
     timeoutMs,
   }: {
+    /** For a picture to be kept in another shape; null keeps it as it came. */
+    cut?: (
+      bytes: ArrayBuffer
+    ) => Promise<{ bytes: Buffer; h: number; w: number } | null>;
     /** What the stored file is named after. */
     nameFrom: string;
     /** For a model that draws SVG: the document as it should be kept. */
@@ -200,6 +223,15 @@ export const runFalImage = async (
   }
 ): Promise<GeneratedImage> => {
   const image = await falPicture(endpoint, body, timeoutMs);
+  const shaped = cut ? await cutDown(image.url, cut) : null;
+  if (shaped) {
+    return {
+      description: image.description,
+      height: shaped.h,
+      url: await persistBytes(shaped.bytes, "boards/ai", "image/png"),
+      width: shaped.w,
+    };
+  }
   return {
     description: image.description,
     // The pro model omits dimensions, so these are genuinely optional.
