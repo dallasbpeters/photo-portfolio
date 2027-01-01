@@ -10,6 +10,8 @@ import type { CoverColors, CoverSize } from "../../config/coverScene.js";
 export interface CoverCall {
   body: Record<string, unknown>;
   endpoint: string;
+  /** The picture that comes back is still to be traced into an SVG. */
+  trace?: boolean;
 }
 
 interface Drawing {
@@ -41,16 +43,38 @@ const SHAPES: Record<string, { ratio: string; recraft: string }> = {
 const shapeOf = (size: CoverSize) =>
   SHAPES[size.id] ?? { ratio: "16:9", recraft: "landscape_16_9" };
 
-const gptCall = ({ model, pictures, prompt, size }: Drawing): CoverCall => ({
-  body: {
+const GPT = "openai/gpt-image-2.6/sunburst";
+
+/**
+ * GPT Image writes an SVG itself from words alone. Sent pictures it can't:
+ * that endpoint takes every format but "svg", so it draws the cover as a
+ * picture, which is then traced. WebP, as the tracer takes no file over 5 MB.
+ */
+const gptCall = ({ model, pictures, prompt, size }: Drawing): CoverCall => {
+  const body = {
     image_size: { height: size.h, width: size.w },
-    ...(pictures.length > 0 ? { image_urls: pictures } : {}),
     num_images: 1,
     output_format: model.format,
     prompt,
     quality: "high",
-  },
-  endpoint: `openai/gpt-image-2.6/sunburst/${pictures.length > 0 ? "edit" : "text-to-image"}`,
+  };
+  if (pictures.length === 0) {
+    return { body, endpoint: `${GPT}/text-to-image` };
+  }
+  const edit = { ...body, image_urls: pictures };
+  return model.format === "svg"
+    ? {
+        body: { ...edit, output_compression: 95, output_format: "webp" },
+        endpoint: `${GPT}/edit`,
+        trace: true,
+      }
+    : { body: edit, endpoint: `${GPT}/edit` };
+};
+
+/** A finished picture, as vector shapes. */
+export const traceCall = (pictureUrl: string): CoverCall => ({
+  body: { image_url: pictureUrl },
+  endpoint: "fal-ai/recraft/vectorize",
 });
 
 const nanoCall = ({ pictures, prompt, size }: Drawing): CoverCall => ({
@@ -65,15 +89,54 @@ const nanoCall = ({ pictures, prompt, size }: Drawing): CoverCall => ({
   endpoint: `google/nano-banana-3${pictures.length > 0 ? "/edit" : ""}`,
 });
 
+/** fal refuses a longer list of colors, though its pages don't say so. */
+const RECRAFT_COLORS = 10;
+
+/** How far apart two colors are, as points in RGB. */
+const apart = (a: string, b: string): number => {
+  const [x, y] = [rgb(a), rgb(b)];
+  return Math.hypot(x.r - y.r, x.g - y.g, x.b - y.b);
+};
+
+/**
+ * The colors to send when a brand has more than the model takes: the ones a
+ * cover is built from, then always the one least like those already in, so
+ * what is left out is the third near-white and not the brand's only purple.
+ * The prompt still names every one.
+ */
+export const spreadOfColors = (
+  first: readonly string[],
+  palette: readonly string[],
+  limit: number
+): string[] => {
+  const picked = [...new Set(first.map((hex) => hex.toLowerCase()))];
+  const rest = new Set(palette.map((hex) => hex.toLowerCase()));
+  const nearest = (hex: string) =>
+    Math.min(...picked.map((other) => apart(hex, other)));
+  while (picked.length < limit) {
+    const [next] = [...rest]
+      .filter((hex) => !picked.includes(hex))
+      .sort((a, b) => nearest(b) - nearest(a));
+    if (!next) {
+      break;
+    }
+    picked.push(next);
+  }
+  return picked.slice(0, limit);
+};
+
 /** Recraft takes the brand's colors as values, and the ground on its own. */
 const recraftCall = (drawing: Drawing): CoverCall => {
   const { colors, model, palette, pictures, prompt, size } = drawing;
-  const wanted = [colors.main, colors.second, colors.accent, ...palette].map(
-    (hex) => hex.toLowerCase()
+  const ground = colors.ground.toLowerCase();
+  const wanted = spreadOfColors(
+    [colors.main, colors.second, colors.accent],
+    palette.filter((hex) => hex.toLowerCase() !== ground),
+    RECRAFT_COLORS
   );
   const body = {
     background_color: rgb(colors.ground),
-    colors: [...new Set(wanted)].map(rgb),
+    colors: wanted.map(rgb),
     image_size: shapeOf(size).recraft,
     prompt,
   };

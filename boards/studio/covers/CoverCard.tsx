@@ -47,17 +47,91 @@ export function KeepButton({
   );
 }
 
+/** What is done with a cover most, on its picture. */
+function Actions({
+  cover,
+  keeping,
+  studio,
+}: {
+  cover: MadeCover;
+  keeping: Keeping;
+  studio: CoverStudio;
+}) {
+  const matching = studio.isReference(cover);
+  return (
+    <div className="cover-card__actions">
+      <KeepButton cover={cover} keeping={keeping} />
+      {cover.pattern ? (
+        <ActionButton
+          icon={RepeatIcon}
+          label="Rearrange"
+          onClick={() => studio.again(cover)}
+          tip="the same drawings in a new order"
+        />
+      ) : (
+        <>
+          <ActionButton
+            icon={Edit02Icon}
+            label="Change"
+            named
+            onClick={() => studio.startChange(cover)}
+            tip="say what in the box above"
+          />
+          <ActionButton
+            className={
+              matching ? "studio__button cover-card__on" : "studio__button"
+            }
+            icon={PaintBrush01Icon}
+            label={matching ? "Stop matching its style" : "Match its style"}
+            onClick={() => studio.toggleReference(cover)}
+            tip="new covers are drawn like this one"
+          />
+        </>
+      )}
+      <ActionButton
+        icon={Download01Icon}
+        label="Download"
+        onClick={() => void downloadCover(cover)}
+        tip={`${isSvgCover(cover) ? "SVG" : "PNG"}, ${cover.width}×${cover.height}`}
+      />
+      <ActionButton
+        className="studio__button cover-card__drop"
+        icon={Delete02Icon}
+        label="Take it off this page"
+        onClick={() => dropCover(cover.url)}
+        tip="a saved copy stays where it was saved"
+      />
+    </div>
+  );
+}
+
+/** What has been done with it, where there is no button to say so. */
+function Marks({ kept, matching }: { kept: boolean; matching: boolean }) {
+  if (!(kept || matching)) {
+    return null;
+  }
+  return (
+    <p className="cover-card__marks">
+      {kept ? <span>Saved</span> : null}
+      {matching ? <span>Matching its style</span> : null}
+    </p>
+  );
+}
+
 /** One cover made: the picture, and on it what is done with it most. */
 export function CoverCard({
   cover,
   keeping,
   onOpen,
+  phone = false,
   studio,
 }: {
   cover: MadeCover;
   keeping: Keeping;
   /** Opens it large, with everything else there is to do. */
   onOpen: () => void;
+  /** The picture alone: a tap opens it, with its buttons. */
+  phone?: boolean;
   studio: CoverStudio;
 }) {
   const matching = studio.isReference(cover);
@@ -77,49 +151,11 @@ export function CoverCard({
           width={cover.width}
         />
       </button>
-      <div className="cover-card__actions">
-        <KeepButton cover={cover} keeping={keeping} />
-        {cover.pattern ? (
-          <ActionButton
-            icon={RepeatIcon}
-            label="Rearrange"
-            onClick={() => studio.again(cover)}
-            tip="the same drawings in a new order"
-          />
-        ) : (
-          <>
-            <ActionButton
-              icon={Edit02Icon}
-              label="Change"
-              named
-              onClick={() => studio.startChange(cover)}
-              tip="say what in the bar below"
-            />
-            <ActionButton
-              className={
-                matching ? "studio__button cover-card__on" : "studio__button"
-              }
-              icon={PaintBrush01Icon}
-              label={matching ? "Stop matching its style" : "Match its style"}
-              onClick={() => studio.toggleReference(cover)}
-              tip="new covers are drawn like this one"
-            />
-          </>
-        )}
-        <ActionButton
-          icon={Download01Icon}
-          label="Download"
-          onClick={() => void downloadCover(cover)}
-          tip={`${isSvgCover(cover) ? "SVG" : "PNG"}, ${cover.width}×${cover.height}`}
-        />
-        <ActionButton
-          className="studio__button cover-card__drop"
-          icon={Delete02Icon}
-          label="Take it off this page"
-          onClick={() => dropCover(cover.url)}
-          tip="a saved copy stays where it was saved"
-        />
-      </div>
+      {phone ? (
+        <Marks kept={keeping.kept.has(cover.url)} matching={matching} />
+      ) : (
+        <Actions cover={cover} keeping={keeping} studio={studio} />
+      )}
     </li>
   );
 }

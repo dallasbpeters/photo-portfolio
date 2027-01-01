@@ -403,23 +403,24 @@ export const RiveScene = ({ approve = false, artboard = "Hero", file, label, rat
         const loading = fetch(src)
           .then((answer) => {
             if (!answer.ok) {
-              throw new Error(`${answer.status}`);
+              throw new Error("The .riv did not load: " + answer.status);
             }
             return answer.arrayBuffer();
           })
-          .then(async (buffer) => {
-            const shared = new rive.RiveFile({ buffer });
-            await shared.init();
-            await new Promise((resolve, reject) => {
-              // A hidden player that is never cleaned up keeps the shared file alive.
-              new rive.Rive({ autoplay: false, canvas: document.createElement("canvas"), onLoad: resolve, onLoadError: reject, riveFile: shared });
-            });
-            return shared;
-          });
+          .then((buffer) => {
+            const shared = new rive.RiveFile({ buffer: buffer });
+            return shared.init().then(() => shared);
+          })
+          .then((shared) => new Promise((resolve, reject) => {
+            /* A hidden player that is never cleaned up keeps the shared file alive. */
+            new rive.Rive({ autoplay: false, canvas: document.createElement("canvas"), onLoad: () => resolve(shared), onLoadError: reject, riveFile: shared });
+          }));
         loading.catch(() => window.viaskaiFiles.delete(src));
         window.viaskaiFiles.set(src, loading);
       }
-      return window.viaskaiFiles.get(src).then((shared) => ({ rive, shared }));
+      return window.viaskaiFiles.get(src).then((shared) => {
+        return { rive: rive, shared: shared };
+      });
     };
     window.viaskaiRive
       .then(open)

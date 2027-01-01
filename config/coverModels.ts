@@ -24,6 +24,8 @@ export interface CoverModel {
   /** What the file is. An SVG stays sharp at any size and can be edited. */
   format: "png" | "svg";
   id: string;
+  /** The one to try when this one won't draw: the nearest in what it makes. */
+  instead: string;
   label: string;
   /** What it is good for, in a line. */
   note: string;
@@ -39,6 +41,7 @@ export const COVER_MODELS: readonly CoverModel[] = [
     cents: (size) => size.cents,
     format: "png",
     id: "gpt",
+    instead: "nano",
     label: "GPT Image 2.6 Sunburst",
     note: "The one the style was made for: soft shading and grain.",
     referenceCents: 3,
@@ -49,6 +52,7 @@ export const COVER_MODELS: readonly CoverModel[] = [
     cents: () => [7, 10],
     format: "png",
     id: "nano",
+    instead: "gpt",
     label: "Nano Banana 3",
     note: "A second opinion on the same scene, and quicker.",
     referenceCents: 1,
@@ -58,6 +62,7 @@ export const COVER_MODELS: readonly CoverModel[] = [
     cents: () => [8, 8],
     format: "svg",
     id: "recraft",
+    instead: "gpt-svg",
     label: "Recraft 4.1 (SVG)",
     note: "Real vector shapes, mixed from the brand's color values.",
     referenceCents: 0,
@@ -67,6 +72,7 @@ export const COVER_MODELS: readonly CoverModel[] = [
     cents: () => [30, 30],
     format: "svg",
     id: "recraft-pro",
+    instead: "recraft",
     label: "Recraft 4.1 Pro (SVG)",
     note: "Vector with more detail, for large prints.",
     referenceCents: 0,
@@ -76,6 +82,7 @@ export const COVER_MODELS: readonly CoverModel[] = [
     cents: (size) => size.cents,
     format: "svg",
     id: "gpt-svg",
+    instead: "recraft",
     label: "GPT Image 2.6 (SVG)",
     note: "Draws the picture, then rebuilds it as vector shapes.",
     referenceCents: 3,
@@ -92,6 +99,9 @@ export const coverModel = (id: unknown): CoverModel =>
 /** Recraft draws from style references on another endpoint, for 5.5¢. */
 const STYLED_RECRAFT: readonly [number, number] = [5.5, 5.5];
 
+/** GPT Image's SVG is traced from a picture once it is sent any (coverDraw.ts). */
+const TRACE_CENTS = 1;
+
 /** What `count` pictures cost in cents, low to high. */
 export const coverCents = (
   model: CoverModel,
@@ -103,9 +113,10 @@ export const coverCents = (
     model.id === "recraft" && references > 0
       ? STYLED_RECRAFT
       : model.cents(size);
+  const trace = model.id === "gpt-svg" && references > 0 ? TRACE_CENTS : 0;
   return [
-    low * count,
-    (high + references * model.referenceCents) * count,
+    (low + trace) * count,
+    (high + trace + references * model.referenceCents) * count,
   ] as const;
 };
 

@@ -1,17 +1,17 @@
 /* The Covers page (CoversPanel.tsx), dark whatever the machine prefers
    (.covers-ground, CoverMaker.css). */
 
-/* Down into the room the page leaves under every screen: the bar has the foot. */
 .covers-page {
-  --covers-page-ground: var(--background);
+  /* The page's side padding (AdminPage.css), which a phone's covers go into. */
+  --covers-bleed: calc(var(--spacing) * 4);
 
   min-width: 0;
-  margin-block-end: -3rem;
 }
 
-/* Tall enough that the bar sits at the foot of the window from the start. */
-.covers-page .cover-maker {
-  min-height: calc(100dvh - var(--admin-bar-height, 5rem) - 8.25rem);
+@media (width >= 568px) {
+  .covers-page {
+    --covers-bleed: calc(var(--spacing) * 6);
+  }
 }
 
 .covers-page .cover-maker-frame {
@@ -28,4 +28,20 @@
 .covers-page__save > span {
   flex-shrink: 0;
   opacity: 0.7;
+}
+
+/* On a phone the covers start higher: the tab already says where this is, and
+   where a cover is saved is picked beside Save. The heading is still read out. */
+[data-slot="admin-frame"]:has(> .covers-page [data-phone="true"]) > header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-slot="admin-frame"]:has(> .covers-page [data-phone="true"])
+  > header
+  .covers-page__save {
+  display: none;
 }

@@ -100,6 +100,7 @@ export function CoversPanel() {
             keepLabel="Save"
             onKeep={keep}
             patterns
+            saveTo={<SaveTo collection={collection} />}
           />
         </div>
       </AdminListPage>

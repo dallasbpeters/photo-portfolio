@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { FalError } from "../../../api/_lib/falError.js";
 import { type BrandKitDoc, EMPTY_KIT } from "../../../config/brandKit.js";
 import { MAX_COVER_IDEA } from "../../../config/coverScene.js";
 
@@ -35,6 +36,7 @@ const sent = () => {
 };
 
 beforeEach(() => {
+  vi.spyOn(console, "info").mockImplementation(() => undefined);
   describeWithClaude.mockReset();
   describeWithClaude.mockResolvedValue('"A hand lifts one glass slide."');
   runFalImage.mockReset();
@@ -174,6 +176,35 @@ describe("coverImage", () => {
     expect(body.colors).toContainEqual({ b: 224, g: 65, r: 11 });
     expect(body.prompt).toContain("never a gradient");
     expect(made).toMatchObject({ height: 1008, model: "recraft", width: 1920 });
+  });
+
+  it("names every color of a big brand, and sends as many as fit", async () => {
+    const many = Array.from({ length: 18 }, (_, i) => ({
+      name: `Tone ${i}`,
+      role: "",
+      value: `#${(i * 14).toString(16).padStart(2, "0")}80c0`,
+    }));
+    await coverImage(
+      { palette: many },
+      readCoverRequest({ idea: "a", model: "recraft" })
+    );
+    const { body } = sent();
+    expect(body.colors).toHaveLength(10);
+    for (const { value } of many) {
+      expect(body.prompt).toContain(value);
+    }
+  });
+
+  it("says in plain words that a model refused", async () => {
+    runFalImage.mockRejectedValue(new FalError("at most 10 items", 422));
+    const quiet = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    await expect(
+      coverImage(kit, readCoverRequest({ idea: "a" }))
+    ).rejects.toThrow("so nothing was drawn");
+    expect(quiet).toHaveBeenCalled();
+    quiet.mockRestore();
   });
 
   it("uses only the brand colors left on", async () => {

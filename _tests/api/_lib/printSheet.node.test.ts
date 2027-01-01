@@ -1,12 +1,73 @@
 import { PDFDocument } from "pdf-lib";
-import { describe, expect, it } from "vitest";
-import {
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * A stand-in for the serverless Chromium, which runs as a single process:
+ * closing a context kills it, though it still says it is connected.
+ */
+const press = vi.hoisted(() => ({
+  contextsClosed: 0,
+  launches: 0,
+  pagesClosed: 0,
+  pdf: new Uint8Array() as Uint8Array,
+  /** Browsers started before this many launches no longer answer. */
+  staleBelow: 0,
+}));
+vi.mock("../../../api/_lib/screenshot.js", () => ({
+  launch: () => {
+    press.launches += 1;
+    const nth = press.launches;
+    let dead = false;
+    const context = {
+      clearCookies: () => Promise.resolve(),
+      close: () => {
+        press.contextsClosed += 1;
+        dead = true;
+        return Promise.resolve();
+      },
+      newPage: () => {
+        if (nth <= press.staleBelow) {
+          return new Promise(() => undefined);
+        }
+        if (dead) {
+          return Promise.reject(
+            new Error("Target page, context or browser has been closed")
+          );
+        }
+        return Promise.resolve({
+          close: () => {
+            press.pagesClosed += 1;
+            return Promise.resolve();
+          },
+          context: () => context,
+          evaluate: () => Promise.resolve(),
+          goto: () => Promise.resolve(),
+          pdf: () => Promise.resolve(press.pdf),
+          route: () => Promise.resolve(),
+          setViewportSize: () => Promise.resolve(),
+          waitForLoadState: () => Promise.resolve(),
+        });
+      },
+    };
+    return Promise.resolve({
+      close: () => {
+        dead = true;
+        return Promise.resolve();
+      },
+      isConnected: () => true,
+      newContext: () => Promise.resolve(context),
+    });
+  },
+}));
+
+const {
   mayLoad,
   oneAtATime,
+  renderSheetPdf,
   setPrintBoxes,
   sheetSize,
   sheetSpecFrom,
-} from "../../../api/_lib/printSheet.js";
+} = await import("../../../api/_lib/printSheet.js");
 
 describe("print sheet", () => {
   it("takes a sane sheet and refuses the rest", () => {
@@ -101,5 +162,42 @@ describe("what a client's print may load", () => {
     ]) {
       expect(mayLoad(url, SITE)).toBe(false);
     }
+  });
+});
+
+describe("the print browser", () => {
+  const spec = { bleedIn: 0.125, heightIn: 2, marksIn: 0.25, widthIn: 3.5 };
+  const print = () => renderSheetPdf("<p>Card</p>", "https://a.test", spec);
+
+  beforeEach(async () => {
+    const size = sheetSize(spec);
+    const doc = await PDFDocument.create();
+    doc.addPage([size.widthIn * 72, size.heightIn * 72]);
+    press.pdf = await doc.save();
+  });
+
+  it("prints sheet after sheet on one browser, closing only pages", async () => {
+    const before = press.launches;
+    // Queued one at a time by the print server itself.
+    const pdfs = await Promise.all([print(), print(), print(), print()]);
+    expect(pdfs.every((pdf) => pdf.byteLength > 0)).toBe(true);
+    expect(press.launches - before).toBeLessThanOrEqual(1);
+    expect(press.contextsClosed).toBe(0);
+    expect(press.pagesClosed).toBeGreaterThanOrEqual(4);
+  });
+
+  it("starts a fresh browser when the warm one no longer answers", async () => {
+    await print();
+    const before = press.launches;
+    press.staleBelow = before;
+    vi.useFakeTimers();
+    try {
+      const printed = print();
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect((await printed).byteLength).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(press.launches).toBe(before + 1);
   });
 });

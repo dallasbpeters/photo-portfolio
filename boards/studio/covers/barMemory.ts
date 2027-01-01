@@ -1,7 +1,5 @@
-import {
-  type CoverReference,
-  MAX_COVER_REFERENCES,
-} from "../../../config/coverModels";
+import { MAX_COVER_REFERENCES } from "../../../config/coverModels";
+import type { NamedReference } from "./mentions";
 
 /**
  * What the prompt bar was last left at, in this browser: where a cover
@@ -14,14 +12,14 @@ export type CoverKind = "idea" | "pattern" | "scene";
 
 export interface BarMemory {
   kind: CoverKind;
-  references: CoverReference[];
+  references: NamedReference[];
 }
 
 const KEY = "studio:cover-bar";
 const KINDS: readonly unknown[] = ["idea", "pattern", "scene"];
 
-const isReference = (value: unknown): value is CoverReference => {
-  const one = value as Partial<CoverReference> | null;
+const isReference = (value: unknown): value is NamedReference => {
+  const one = value as Partial<NamedReference> | null;
   return (
     typeof one?.url === "string" &&
     one.url.startsWith("https://") &&

@@ -24,9 +24,10 @@ import {
   referenceWords,
 } from "../../config/coverScene.js";
 import { describeWithClaude } from "./claudeVision.js";
-import { coverCall, fitSvg } from "./coverDraw.js";
+import { type CoverCall, coverCall, fitSvg, traceCall } from "./coverDraw.js";
 import { pictureForModel } from "./coverPictures.js";
-import { type GeneratedImage, runFalImage } from "./fal.js";
+import { coverRefusal } from "./coverRefusal.js";
+import { falPicture, type GeneratedImage, runFalImage } from "./fal.js";
 import { parsePublicHttpUrl } from "./httpUrl.js";
 
 /**
@@ -65,6 +66,9 @@ export interface CoverRequest {
 }
 
 export class CoverError extends Error {}
+
+/** A model's no, already logged, in words for the person who asked. */
+export class CoverRefused extends Error {}
 
 const textOf = (value: unknown, max: number): string =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -232,6 +236,26 @@ const promptFor = (
     .join("\n\n");
 };
 
+/** Sends the call, and the tracing after it when there is one. */
+const draw = async (
+  call: CoverCall,
+  { idea, model, size }: Pick<CoverRequest, "idea" | "model" | "size">,
+  timeoutMs: number
+): Promise<GeneratedImage> => {
+  const until = Date.now() + timeoutMs;
+  const last = call.trace
+    ? traceCall((await falPicture(call.endpoint, call.body, timeoutMs)).url)
+    : call;
+  return await runFalImage(last.endpoint, last.body, {
+    nameFrom: `cover ${idea}`,
+    ...(model.format === "svg"
+      ? { tidySvg: (svg: string) => fitSvg(svg, size) }
+      : {}),
+    // Never nothing: a picture already paid for gets a moment to be traced.
+    timeoutMs: Math.max(until - Date.now(), 15_000),
+  });
+};
+
 export interface DrawnCover extends GeneratedImage {
   /** The model that drew it, by its id in config/coverModels.ts. */
   model: string;
@@ -254,7 +278,7 @@ export const coverImage = async (
   const values = palette.map((entry) => entry.value);
   const colors = req.colors ?? coverColorsFrom(values);
   const prompt = promptFor(req, scene, colors, palette);
-  const { body, endpoint } = coverCall({
+  const call = coverCall({
     colors,
     model,
     palette: values,
@@ -262,13 +286,15 @@ export const coverImage = async (
     prompt,
     size,
   });
-  const image = await runFalImage(endpoint, body, {
-    nameFrom: `cover ${req.idea}`,
-    ...(model.format === "svg"
-      ? { tidySvg: (svg: string) => fitSvg(svg, size) }
-      : {}),
-    timeoutMs,
+  const started = Date.now();
+  const image = await draw(call, req, timeoutMs).catch((e: unknown) => {
+    console.error("[covers]", model.id, call.endpoint, e);
+    throw new CoverRefused(coverRefusal(model, e, pictures.length > 0));
   });
+  // So the log says which models have drawn, not only which have refused.
+  console.info(
+    `[covers] drawn: ${model.id} ${call.endpoint} ${size.id}, ${pictures.length} pictures sent, ${Math.round((Date.now() - started) / 1000)}s`
+  );
   // An SVG is fitted to the size asked for; a PNG says what it came out at.
   const fitted = model.format === "svg";
   return {
