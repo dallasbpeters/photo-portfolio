@@ -1,6 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import { Check } from "lucide-react";
-import { type ReactNode, useContext, useState } from "react";
+import { type ReactNode, useContext, useRef, useState } from "react";
 import { CoverSheet } from "./CoverSheet";
 import { CoverGround, OnPhone } from "./coverContexts";
 
@@ -30,6 +30,8 @@ export function PromptPop({
 }) {
   const [open, setOpen] = useState(false);
   const ground = useContext(CoverGround);
+  const button = useRef<HTMLButtonElement>(null);
+  const row = () => button.current?.parentElement ?? null;
   const close = () => setOpen(false);
   if (useContext(OnPhone)) {
     return (
@@ -51,11 +53,14 @@ export function PromptPop({
   }
   return (
     <Popover.Root onOpenChange={setOpen} open={open}>
-      <Popover.Trigger aria-label={label} className={className}>
+      <Popover.Trigger aria-label={label} className={className} ref={button}>
         {trigger}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner
+          align={wide ? "center" : "start"}
+          // A wide one is centered on the prompt, whichever pill opened it.
+          anchor={wide ? row : undefined}
           className="cover-pop__positioner"
           collisionPadding={12}
           side="bottom"

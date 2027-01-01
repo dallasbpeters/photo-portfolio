@@ -30,6 +30,10 @@
   opacity: 0.7;
 }
 
+.covers-page__save [data-slot="select-trigger"] {
+  font-size: var(--text-sm);
+}
+
 /* On a phone the covers start higher: the tab already says where this is, and
    where a cover is saved is picked beside Save. The heading is still read out. */
 [data-slot="admin-frame"]:has(> .covers-page [data-phone="true"]) > header {
