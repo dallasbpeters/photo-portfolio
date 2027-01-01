@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import { CoverMaker } from "../../../../boards/studio/covers/CoverMaker";
 import {
   addCover,
@@ -57,7 +58,11 @@ const write = (host: HTMLElement, words: string) => {
   });
 };
 
-beforeEach(() => localStorage.clear());
+// The test browser opens at a phone's width, which has a layout of its own.
+beforeEach(async () => {
+  localStorage.clear();
+  await page.viewport(1280, 800);
+});
 
 afterEach(() => {
   for (const root of roots.splice(0)) {
@@ -108,6 +113,24 @@ it("keeps a cover where the page says, once", async () => {
   expect(onKeep).toHaveBeenCalledTimes(1);
   expect(onKeep.mock.calls[0]?.[0]).toMatchObject({ url: PIXEL });
   expect(buttonIn(host, "Saved")?.disabled).toBe(true);
+});
+
+it("has a cover's buttons where it opens, on a phone", async () => {
+  await page.viewport(390, 844);
+  addCover({
+    asked: "trust",
+    height: 1440,
+    prompt: "p",
+    scene: "A ladder",
+    url: PIXEL,
+    width: 2560,
+  });
+  const { host, onKeep } = await render();
+  expect(buttonIn(host, "Save")).toBeUndefined();
+  await press(host, "Open: A ladder");
+  await press(document, "Save");
+  expect(onKeep).toHaveBeenCalledTimes(1);
+  expect(host.querySelector(".cover-card__marks")?.textContent).toBe("Saved");
 });
 
 it("puts a cover's scene in the box to be edited", async () => {

@@ -1,10 +1,8 @@
 import { CARD_STYLE_KEYS, IMAGE_STYLE_KEYS } from "./conceptKinds.ts";
 import type { ConceptStyleProp } from "./conceptStyle.ts";
+import { PANEL_HEADER_STYLE_KEYS } from "./conceptStyleKeys.ts";
 import { VIDEO_STYLE_KEYS } from "./conceptVideo.ts";
-import {
-  PANEL_HEADER_STYLE_KEYS,
-  type ReviewConceptElementKind,
-} from "./reviewConcept.ts";
+import type { ReviewConceptElementKind } from "./reviewConcept.ts";
 
 /** Only content or behaviour that makes sense to vary per instance. */
 const ICON_PROPS: readonly ConceptStyleProp[] = [

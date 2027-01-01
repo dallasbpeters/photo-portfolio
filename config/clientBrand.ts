@@ -4,6 +4,7 @@
  */
 
 import type { AssetStatus } from "./assetLibrary.ts";
+import type { DeckText } from "./deckTexts.ts";
 
 /** A client a brand is shared with, as the admin sees them. */
 export interface BrandClient {
@@ -71,6 +72,8 @@ export interface DeckCopy {
   deckId: string;
   id: string;
   name: string;
+  /** Its own text elements (config/deckTexts.ts); null: none yet. */
+  texts?: DeckText[] | null;
   updatedAt: string;
   /** By text layer. A layer not listed keeps the design's words. */
   words: Record<string, string>;

@@ -1,4 +1,4 @@
-import { RotateCcw, Type } from "lucide-react";
+import { Minus, Plus, RotateCcw, Trash2, Type } from "lucide-react";
 import {
   type CSSProperties,
   useEffect,
@@ -21,6 +21,7 @@ import {
   type DeckCopy,
   MAX_STATIONERY_NAME,
 } from "../../config/clientBrand";
+import type { DeckText } from "../../config/deckTexts";
 import { TEXT_FIELD, withAllTextOpen } from "../../config/visitorText";
 import { clientBrandsApi } from "../../services/clientBrandsApi";
 import { useConfirm } from "../admin/ConfirmProvider";
@@ -28,8 +29,11 @@ import { Button } from "../ui/button";
 import { ButtonGroup } from "../ui/button-group";
 import { Input } from "../ui/input";
 import { PageLoader } from "../ui/PageLoader";
+import { DeckSpot } from "./DeckSpot";
+import { withTexts } from "./deckTexts";
 import { fieldLabelOf, withWords } from "./deckWords";
 import { useDeckDownload } from "./useDeckDownload";
+import { SIZE_STEP, useDeckTexts } from "./useDeckTexts";
 import "./DeckFill.css";
 
 const KIND_NAMES: Record<ClientDeck["kind"], string> = {
@@ -54,6 +58,22 @@ const sideName = (deck: ClientDeck, index: number, count: number): string => {
 /** A field's name as a client reads it (fieldLabelOf). */
 const labelOf = (field?: { label: string; value: string }): string =>
   field ? fieldLabelOf(field.label, field.value) : "Text";
+
+/** What the Text panel says: how to change words, or that there are none. */
+const hintFor = (fields: number, groups: number): string => {
+  if (fields > 0) {
+    return "Click words on the design, or type here. Drag words to move them.";
+  }
+  return groups === 0
+    ? "No words on this one yet. Add text to put some on it."
+    : "Nothing to fill in on this one. Add text to put some on it.";
+};
+
+/** A text element's name: what its words are (Email, Phone), else Text. */
+const textLabelOf = (text: DeckText): string => {
+  const named = fieldLabelOf(text.body, text.body);
+  return named === text.body ? "Text" : named;
+};
 
 /**
  * A design made on the canvas, with someone's own words in it: each slide or
@@ -125,9 +145,14 @@ export function DeckFill({
     () => [...(data?.components ?? []), ...(pairedData?.components ?? [])],
     [data?.components, pairedData?.components]
   );
+  // The copy's own text elements; none yet: the design's words, a line each.
+  const own = useDeckTexts(design, copy?.texts, copy?.words, () =>
+    setDirty(true)
+  );
+  const { texts } = own;
   const items = useMemo(
-    () => withWords(design, words, components),
-    [components, design, words]
+    () => withTexts(withWords(design, words, components), texts),
+    [components, design, texts, words]
   );
   const slides = useMemo(() => deckSlides(items), [items]);
   const groups = useMemo(
@@ -170,6 +195,7 @@ export function DeckFill({
         deckId: deck.id,
         id,
         name: kept,
+        texts,
         words,
       });
       setId(saved.id);
@@ -205,13 +231,18 @@ export function DeckFill({
       items,
     }));
 
-  // Each field's key, and the layer it is drawn on: a hotspot on the design
-  // for every layer that has words to fill in.
+  // Each component field's key, and the layer it is drawn on: a hotspot on
+  // the design for every layer that has words to fill in. Plain text layers
+  // are the copy's own text elements instead, a line each.
   const keyOf = (field: (typeof fields)[number]) =>
     field.component === "Text" && field.propId === TEXT_FIELD
       ? field.itemId
       : fieldKey(field);
-  const textFields = fields.filter((field) => field.type === "text");
+  const textFields = fields.filter(
+    (field) =>
+      field.type === "text" &&
+      !(field.component === "Text" && field.propId === TEXT_FIELD)
+  );
   const spots = [...new Set(textFields.map((field) => field.itemId))].flatMap(
     (itemId) => {
       const layer = slide.layers.find((one) => one.id === itemId);
@@ -222,6 +253,10 @@ export function DeckFill({
     textFields.some(
       (field) => field.itemId === itemId && words[keyOf(field)] !== undefined
     );
+  const { frame } = slide;
+  const onFrame = texts
+    .filter((text) => text.frameId === frame.id)
+    .sort((a, b) => a.y - b.y || a.x - b.x);
 
   const focusField = (itemId: string) => {
     setSelected(itemId);
@@ -243,15 +278,17 @@ export function DeckFill({
     setDirty(true);
   };
 
-  const { frame } = slide;
-  let hint = "Click words on the design, or type here.";
-  if (textFields.length === 0) {
-    hint =
-      groups.length === 0
-        ? "No words in this design are open to change yet."
-        : "Nothing to fill in on this one.";
-  }
-  const at100 = (n: number, of: number) => `${(n / of) * 100}%`;
+  const removeText = (textId: string) => {
+    own.remove(textId);
+    setSelected(null);
+  };
+  const addText = () => {
+    const made = own.add(frame);
+    setSelected(made.id);
+    requestAnimationFrame(() => focusField(made.id));
+  };
+
+  const hint = hintFor(onFrame.length + textFields.length, groups.length);
 
   return (
     <div className="deck-fill">
@@ -339,80 +376,148 @@ export function DeckFill({
               <FrameSlide frame={frame} layers={slide.layers} />
             </div>
             {spots.map((layer) => {
-              const on = layer.id === selected;
               const fieldLabel = labelOf(
                 textFields.find((field) => field.itemId === layer.id)
               );
-              const top = (layer.y - frame.y) / frame.height;
               return (
-                <div
-                  className={
-                    on
-                      ? "deck-fill__spot deck-fill__spot--on"
-                      : "deck-fill__spot"
-                  }
+                <DeckSpot
+                  frame={frame}
                   key={layer.id}
-                  style={{
-                    height: at100(layer.height, frame.height),
-                    left: at100(layer.x - frame.x, frame.width),
-                    top: at100(layer.y - frame.y, frame.height),
-                    width: at100(layer.width, frame.width),
-                  }}
-                >
-                  <button
-                    aria-label={`Change ${fieldLabel}`}
-                    className="deck-fill__hit"
-                    onClick={() => focusField(layer.id)}
-                    title={fieldLabel}
-                    type="button"
-                  />
-                  {on ? (
+                  label={fieldLabel}
+                  layer={layer}
+                  menu={
                     <>
-                      <span className="deck-fill__handle deck-fill__handle--nw" />
-                      <span className="deck-fill__handle deck-fill__handle--ne" />
-                      <span className="deck-fill__handle deck-fill__handle--se" />
-                      <span className="deck-fill__handle deck-fill__handle--sw" />
-                      <div
-                        aria-label={fieldLabel}
-                        className={
-                          top < 0.18
-                            ? "deck-fill__menu deck-fill__menu--below"
-                            : "deck-fill__menu"
-                        }
-                        role="toolbar"
+                      <Button
+                        onClick={() => focusField(layer.id)}
+                        size="sm"
+                        type="button"
+                        variant="ghost"
                       >
-                        <Button
-                          onClick={() => focusField(layer.id)}
-                          size="sm"
-                          type="button"
-                          variant="ghost"
-                        >
-                          <Type aria-hidden="true" />
-                          Edit text
-                        </Button>
-                        <Button
-                          disabled={!changed(layer.id)}
-                          onClick={() => reset(layer.id)}
-                          size="sm"
-                          type="button"
-                          variant="ghost"
-                        >
-                          <RotateCcw aria-hidden="true" />
-                          Undo changes
-                        </Button>
-                      </div>
+                        <Type aria-hidden="true" />
+                        Edit text
+                      </Button>
+                      <Button
+                        disabled={!changed(layer.id)}
+                        onClick={() => reset(layer.id)}
+                        size="sm"
+                        type="button"
+                        variant="ghost"
+                      >
+                        <RotateCcw aria-hidden="true" />
+                        Undo changes
+                      </Button>
                     </>
-                  ) : null}
-                </div>
+                  }
+                  on={layer.id === selected}
+                  onPick={() => focusField(layer.id)}
+                />
               );
             })}
+            {onFrame.map((text) => (
+              <DeckSpot
+                frame={frame}
+                key={text.id}
+                label={textLabelOf(text)}
+                layer={text}
+                menu={
+                  <>
+                    <Button
+                      onClick={() => focusField(text.id)}
+                      size="sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Type aria-hidden="true" />
+                      Edit text
+                    </Button>
+                    <Button
+                      onClick={() => removeText(text.id)}
+                      size="sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Trash2 aria-hidden="true" />
+                      Delete
+                    </Button>
+                  </>
+                }
+                on={text.id === selected}
+                onMove={(dx, dy, done) => {
+                  setSelected(text.id);
+                  own.move(text, frame, dx, dy, done);
+                }}
+                onPick={() => focusField(text.id)}
+              />
+            ))}
           </div>
         </div>
         <aside aria-label="Words" className="deck-fill__panel" key={frame.id}>
           <div className="deck-fill__section">
             <h3 className="deck-fill__heading">Text</h3>
             <p className="deck-fill__hint">{hint}</p>
+            <Button onClick={addText} size="sm" type="button" variant="outline">
+              <Plus aria-hidden="true" />
+              Add text
+            </Button>
           </div>
+          {onFrame.map((text) => {
+            const textLabel = textLabelOf(text);
+            return (
+              <div
+                className={
+                  text.id === selected
+                    ? "deck-fill__field deck-fill__field--on"
+                    : "deck-fill__field"
+                }
+                key={text.id}
+                onFocusCapture={() => setSelected(text.id)}
+                ref={(el) => {
+                  if (el) {
+                    fieldBoxes.current.set(text.id, el);
+                  }
+                }}
+              >
+                <div className="deck-fill__field-head">
+                  <span className="deck-fill__label">{textLabel}</span>
+                  <ButtonGroup aria-label={`${textLabel} size and delete`}>
+                    <Button
+                      aria-label="Smaller"
+                      onClick={() => own.resize(text.id, frame, 1 / SIZE_STEP)}
+                      size="icon-sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Minus aria-hidden="true" />
+                    </Button>
+                    <Button
+                      aria-label="Bigger"
+                      onClick={() => own.resize(text.id, frame, SIZE_STEP)}
+                      size="icon-sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Plus aria-hidden="true" />
+                    </Button>
+                    <Button
+                      aria-label={`Delete ${textLabel}`}
+                      onClick={() => removeText(text.id)}
+                      size="icon-sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  </ButtonGroup>
+                </div>
+                <RichTextField
+                  className="deck-fill__text"
+                  label={textLabel}
+                  onChange={(next) => own.setBody(text.id, next)}
+                  value={text.body}
+                />
+              </div>
+            );
+          })}
           {textFields.map((field) => {
             const key = keyOf(field);
             const fieldLabel = labelOf(field);

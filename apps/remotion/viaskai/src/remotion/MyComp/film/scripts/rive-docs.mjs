@@ -82,7 +82,11 @@ export function docsPage(from = import.meta.dirname) {
   }
 }
 
-const attr = (v) => `{${JSON.stringify(v)}}`;
+/**
+ * A prop as Mintlify wants it in a page: a plain quoted value. It takes no
+ * `{"..."}` expressions there, and no bare boolean props.
+ */
+const attr = (v) => `"${String(v).replaceAll('"', "&quot;")}"`;
 
 function storyScenes(name, entry, known) {
   return [
@@ -108,7 +112,7 @@ function scene(name, entry) {
   const title = known.title ?? entry.feature ?? name;
   const label = known.label ?? `${title}: an animated viaskai scene.`;
   const props = [
-    known.approve ? "approve" : "",
+    known.approve ? "approve={true}" : "",
     `file=${attr(name)}`,
     `label=${attr(label)}`,
     known.ratio ? `ratio=${attr(known.ratio)}` : "",

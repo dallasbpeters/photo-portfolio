@@ -151,7 +151,9 @@ export const clientBrandsApi = {
     call<ClientPack[]>(brandPath(kitId, "&packs=1"), "Could not load them"),
   saveCopy: (
     kitId: string,
-    copy: Pick<DeckCopy, "deckId" | "name" | "words"> & { id?: string }
+    copy: Pick<DeckCopy, "deckId" | "name" | "texts" | "words"> & {
+      id?: string;
+    }
   ) =>
     call<{ id: string }>("collections", "Could not save it", {
       action: "portal.copySave",

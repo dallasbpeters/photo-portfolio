@@ -553,49 +553,6 @@
   color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
 }
 
-/* Every color of the brand, on or off for the picture. */
-.cover-colors__brand {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.cover-colors__chip {
-  display: inline-flex;
-  gap: calc(var(--spacing) * 1.5);
-  align-items: center;
-  padding: var(--spacing) calc(var(--spacing) * 2);
-  font-size: var(--text-xs);
-  border: var(--border-hairline) solid
-    color-mix(in oklch, var(--color-board-ink) 20%, transparent);
-  border-radius: var(--radius-control);
-}
-
-.cover-colors__chip[aria-pressed="false"] {
-  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
-  text-decoration: line-through;
-}
-
-.cover-colors__chip[aria-pressed="false"] .cover-colors__dot {
-  opacity: 0.35;
-}
-
-.cover-colors__chip:focus-visible {
-  outline: 2px solid var(--color-board-ink);
-  outline-offset: 2px;
-}
-
-.cover-colors__dot {
-  width: 0.75rem;
-  height: 0.75rem;
-  border: var(--border-hairline) solid
-    color-mix(in oklch, var(--color-board-ink) 25%, transparent);
-  border-radius: 50%;
-}
-
 /* Under a finger. */
 @media (pointer: coarse) {
   .cover-maker .studio__button,

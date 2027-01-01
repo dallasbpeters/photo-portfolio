@@ -2,12 +2,12 @@ import { paletteSwatches } from "../../boards/brand/ActiveBrand";
 import { ColorWell } from "../../boards/ColorWell";
 import type { BrandKitDoc } from "../../config/brandKit";
 import { createConceptElement } from "../../config/conceptDefaults";
+import { ELEMENT_STYLE_KEYS } from "../../config/conceptStyleKeys";
 import { newItemId } from "../../config/proposal";
-import {
-  ELEMENT_STYLE_KEYS,
-  type ReviewConcept,
-  type ReviewConceptElement,
-  type ReviewConceptElementKind,
+import type {
+  ReviewConcept,
+  ReviewConceptElement,
+  ReviewConceptElementKind,
 } from "../../config/reviewConcept";
 
 export const conceptFontSelection = (

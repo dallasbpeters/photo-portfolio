@@ -54,6 +54,8 @@ export const brandDeckCopies = pgTable("brand_deck_copies", {
   id: uuid("id").defaultRandom().primaryKey(),
   kitId: uuid("kit_id").notNull(),
   name: text("name").notNull(),
+  /** The copy's own text elements (db/patches/088); null: none yet. */
+  texts: jsonb("texts"),
   updatedAt: stamp("updated_at").defaultNow().notNull(),
   words: jsonb("words").notNull(),
 });

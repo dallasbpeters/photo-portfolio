@@ -4,6 +4,7 @@ import {
   type DeckCopy,
   MAX_STATIONERY_NAME,
 } from "../../config/clientBrand.js";
+import { cleanTexts } from "../../config/deckTexts.js";
 import { containedBy, withinFrame } from "../../config/graph.js";
 import { isVisitorText, withAllTextOpen } from "../../config/visitorText.js";
 import { brandDeckCopies, brandDecks } from "../../db/clientBrandsSchema.js";
@@ -19,7 +20,9 @@ import { sanitizeText } from "./httpUrl.js";
  * a slide deck: db/patches/073). A copy holds words and nothing else, and
  * only for the text layers open to change: every one on a slide deck, and
  * on a card or letterhead those the studio opened ("Let visitors edit
- * these words"). How the piece looks is always the studio's board.
+ * these words"). It may also hold its own text elements (config/
+ * deckTexts.ts): each line of the design's words, moved or changed, and
+ * any the client added. Everything else is always the studio's board.
  *
  * The caller has checked that the brand is open to whoever asks.
  */
@@ -45,18 +48,22 @@ export const copiesOf = async (db: Db, kitId: string): Promise<DeckCopy[]> => {
     deckId: row.deckId,
     id: row.id,
     name: row.name,
+    texts: cleanTexts(row.texts),
     updatedAt: row.updatedAt.toISOString(),
     words: cleanWords(row.words),
   }));
 };
 
-/** The text layers of a design's board that a client may change. */
+/**
+ * The text layers of a design's board that a client may change, and the
+ * frames (sides, pages) a client's own text elements may sit on.
+ */
 const openLayers = async (
   sqlOf: Sql,
   db: Db,
   kitId: string,
   deckId: string
-): Promise<Set<string> | null> => {
+): Promise<{ frames: Set<string>; open: Set<string> } | null> => {
   const [deck] = UUID.test(deckId)
     ? await db
         .select({
@@ -128,6 +135,9 @@ const openLayers = async (
       ])
   );
   const items = opened.filter((item) => shown.has(item.id));
+  const frames = new Set(
+    items.filter((item) => item.kind === "frame").map((item) => item.id)
+  );
   const open = new Set(items.filter(isVisitorText).map((item) => item.id));
   const components = await componentsUsedBy(sqlOf, items);
   const byId = new Map(
@@ -150,7 +160,7 @@ const openLayers = async (
       }
     }
   }
-  return open;
+  return { frames, open };
 };
 
 export const saveCopy = async (
@@ -161,27 +171,28 @@ export const saveCopy = async (
   body: Record<string, unknown>
 ): Promise<Answer> => {
   const deckId = text(body.deckId);
-  const open = await openLayers(sqlOf, db, kitId, deckId);
-  if (!open) {
+  const layers = await openLayers(sqlOf, db, kitId, deckId);
+  if (!layers) {
     return refuse(404, "That design was taken away. Start from another.");
   }
   const name = sanitizeText(text(body.name)).slice(0, MAX_STATIONERY_NAME);
   if (!name) {
     return refuse(400, "Give it a name first");
   }
-  const words = cleanWords(body.words, open);
+  const words = cleanWords(body.words, layers.open);
+  const texts = cleanTexts(body.texts, layers.frames);
   const id = text(body.id);
   if (!id) {
     const [made] = await db
       .insert(brandDeckCopies)
-      .values({ createdBy: userId, deckId, kitId, name, words })
+      .values({ createdBy: userId, deckId, kitId, name, texts, words })
       .returning({ id: brandDeckCopies.id });
     return { body: { id: made?.id }, status: 201 };
   }
   const saved = UUID.test(id)
     ? await db
         .update(brandDeckCopies)
-        .set({ name, updatedAt: sql`now()`, words })
+        .set({ name, texts, updatedAt: sql`now()`, words })
         .where(
           and(
             eq(brandDeckCopies.id, id),

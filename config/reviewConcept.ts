@@ -12,7 +12,6 @@ import { cleanGridPlacement, type GridPlacement } from "./conceptGridItem.ts";
 import { type ConceptHover, cleanHover, takesHover } from "./conceptHover.ts";
 import type { ConceptIconSvg } from "./conceptIcon.ts";
 import {
-  CARD_STYLE_KEYS,
   type CardTypeLook,
   type ConceptImage,
   cleanBox,
@@ -24,7 +23,6 @@ import {
   cleanProgress,
   cleanStateName,
   cleanToast,
-  IMAGE_STYLE_KEYS,
 } from "./conceptKinds.ts";
 import { cleanLayoutItem, type LayoutItem } from "./conceptLayoutItem.ts";
 import { cleanElementLink } from "./conceptLink.ts";
@@ -59,6 +57,11 @@ import {
   cleanSteps,
   type StepEnter,
 } from "./conceptSteps.ts";
+import {
+  CONCEPT_STYLE_KEYS,
+  type ConceptStyleKey,
+  type PANEL_HEADER_STYLE_KEYS,
+} from "./conceptStyleKeys.ts";
 import { type ConceptTable, cleanTable } from "./conceptTable.ts";
 import { type ConceptTabLook, cleanTabLook } from "./conceptTabs.ts";
 import {
@@ -68,7 +71,7 @@ import {
 } from "./conceptTextFields.ts";
 import type { ConceptTooltip } from "./conceptTooltip.ts";
 import { bounded, cleanColor, isHex, str } from "./conceptValues.ts";
-import { type ConceptVideo, VIDEO_STYLE_KEYS } from "./conceptVideo.ts";
+import type { ConceptVideo } from "./conceptVideo.ts";
 import { cleanWords, type WordStyled } from "./conceptWords.ts";
 import { isFontRef } from "./fontRef.ts";
 import type { FramerComponent } from "./framerComponent.ts";
@@ -277,90 +280,6 @@ export interface ReviewConceptElement
   /** An optional tooltip attached to this component. */
   tooltip?: ConceptTooltip;
 }
-
-/**
- * An element's look, as opposed to its content: what a brand kit component
- * style sets. `tableBorders` and `tableHeader` stand for a table's borders and
- * header colors, which live inside `table`.
- */
-export const PANEL_HEADER_STYLE_KEYS = [
-  "headerTypeface",
-  "headerFontSize",
-  "headerFontWeight",
-  "headerLineHeight",
-  "headerColor",
-  "headerBackground",
-] as const;
-
-export const ELEMENT_STYLE_KEYS = [
-  ...PANEL_HEADER_STYLE_KEYS,
-  "background",
-  "color",
-  "fontFamily",
-  "fontId",
-  "fontRef",
-  "fontVar",
-  "fontSize",
-  "fontWeight",
-  "lineHeight",
-  "textAlign",
-  "paddingX",
-  "paddingY",
-  "fullHeight",
-  "contentAlign",
-  "radius",
-  "borderColor",
-  "borderWidth",
-  "borderTopWidth",
-  "borderLeftWidth",
-  "borderRightWidth",
-  "borderBottomWidth",
-  "shadow",
-  ...CARD_STYLE_KEYS,
-  "iconColor",
-  "iconEndName",
-  "iconEndSvg",
-  "iconSize",
-  "iconName", // A style may set an icon too ("Input / Search"); kept whole.
-  "iconSvg",
-  "accentColor",
-  "checkSize",
-  "toastAction",
-  "toastClose",
-  "barHeight",
-  "showValue",
-  "dividers",
-  "selected",
-  "flex",
-  "accordionExpanded",
-  "summaryIconName",
-  "summaryIconSvg",
-  "panelCollapsed",
-  "panelToggleSide",
-  "slideFrom",
-  "tabLook",
-  "menuLook",
-  "hover",
-  "focus",
-  "tooltip",
-  "avatarUrl",
-  "avatarInitials",
-  "logoUrl", // A Logo style sets which of the kit's logos, and its height.
-  "logoHeight",
-  ...IMAGE_STYLE_KEYS,
-  ...VIDEO_STYLE_KEYS,
-  "textStyleId", // Its words' Text component, what it sets over it, and
-  "textOwn", // its words' own type (conceptTextStyle.ts, conceptWords.ts).
-  "wordStyles",
-] as const satisfies readonly (keyof ReviewConceptElement)[];
-
-export const CONCEPT_STYLE_KEYS = [
-  ...ELEMENT_STYLE_KEYS,
-  "tableBorders",
-  "tableHeader",
-] as const;
-
-export type ConceptStyleKey = (typeof CONCEPT_STYLE_KEYS)[number];
 
 export const STYLE_ID = /^[a-z0-9-]{1,64}$/i;
 
