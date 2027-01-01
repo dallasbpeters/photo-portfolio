@@ -1,6 +1,6 @@
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { PLAIN } from "../linework";
-import { inset } from "./shared";
+import { inset, titleAndBody } from "./shared";
 
 // A very simple drawing, its title over the foot of it.
 
@@ -48,12 +48,11 @@ const simple = (further: number, id: string, label: string): ThemeLayout => ({
       x: s.m,
       y: 0,
     };
-    s.title(
-      { ...box, y: s.h - s.m * 0.8 - s.titleHeight(box, fit) },
-      {
-        ...fit,
-        color: tone.words,
-      }
+    titleAndBody(
+      s,
+      box,
+      { ...fit, color: tone.words },
+      { foot: s.h - s.m * 0.8 }
     );
   },
   id,

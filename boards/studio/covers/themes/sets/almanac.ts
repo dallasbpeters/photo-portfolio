@@ -1,6 +1,7 @@
 import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
 import { grain } from "../flatArt";
 import type { ThemeSheet } from "../themeSheet";
+import { titleAndBody } from "./shared";
 
 // Bookish capitals, grain in two colors, turned labels.
 
@@ -140,7 +141,10 @@ const almanacSplit: ThemeLayout = {
       { width: words.width, x: 0, y: s.m * 0.8 },
       { align: "center", upper: true }
     );
-    s.title({ ...box, y: (words.height - s.titleHeight(box, look)) / 2 }, look);
+    titleAndBody(s, { ...box, y: 0 }, look, {
+      align: "center",
+      middle: (words.height - s.m * 0.9) / 2,
+    });
     s.logo(
       { foot: words.height - s.m * 0.7, x: words.width / 2 },
       { align: "center", width: 0.16 }

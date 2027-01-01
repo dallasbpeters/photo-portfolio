@@ -3,6 +3,7 @@ import type { ThemeLayout } from "../../../../../boards/studio/covers/themes/cov
 import {
   buildCover,
   COVER_THEMES,
+  layoutFor,
 } from "../../../../../boards/studio/covers/themes/coverThemes";
 import {
   colorsOn,
@@ -184,4 +185,21 @@ it("keeps a picture's colors off the ground it stands on", () => {
   expect(on.ground).toBe(colors.main);
   expect([on.accent, on.main, on.second]).not.toContain(colors.main);
   expect(colorsOn(colors, "#f7f7f2")).toEqual({ ...colors, ground: "#f7f7f2" });
+});
+
+describe("has room for a headline and a few lines under it", () => {
+  for (const theme of COVER_THEMES) {
+    it(theme.name, () => {
+      for (const { h, w } of COVER_SIZES) {
+        const asked = ask({
+          frame: { height: h, width: w },
+          words: { ...WORDS, label: "" },
+        });
+        const items = buildCover(theme, layoutFor(theme, asked), asked);
+        const found = items.filter((item) => item.kind === "text").map(slotOf);
+        expect(found).toContain("headline");
+        expect(found).toContain("body");
+      }
+    });
+  }
 });

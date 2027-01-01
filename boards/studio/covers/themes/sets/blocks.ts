@@ -3,7 +3,7 @@ import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { blockField, dealer } from "../studies";
 import { mix } from "../themeColors";
 import type { ThemeSheet } from "../themeSheet";
-import { inset, noLayout } from "./shared";
+import { inset, noLayout, titleAndBody } from "./shared";
 
 // A dense field of outlined blocks.
 
@@ -113,7 +113,8 @@ const blocksHalf: ThemeLayout = {
     field(s, box, s.wide ? 17 : 19);
     const width = s.wide ? box.x : s.w;
     const top = s.wide ? s.h : box.y;
-    s.title(
+    titleAndBody(
+      s,
       { height: top - s.m * 3, width: width - s.m * 2, x: s.m, y: s.m * 0.8 },
       { face: s.face("body", 600, -0.04), leading: 1.03, most: 0.108 }
     );

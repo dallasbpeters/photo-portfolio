@@ -6,7 +6,7 @@ import { PromptPop } from "../PromptPop";
 import type { CoverStudio } from "../useCoverStudio";
 import { frameFor, layersFor } from "./coverDesign";
 import type { CoverTheme } from "./coverTheme";
-import { COVER_THEMES } from "./coverThemes";
+import { COVER_THEMES, layoutFor } from "./coverThemes";
 import { ThemePicture } from "./ThemePicture";
 import { useThemeBrand } from "./themeBrand";
 import { type Themes, useThemesHere } from "./useThemes";
@@ -29,23 +29,32 @@ function ThemeChoice({
 }) {
   const { size, written } = themes;
   const shown = useMemo(() => {
-    const [first] = theme.layouts;
-    if (!(first && brand)) {
+    if (!brand) {
       return null;
     }
-    const { words } = written;
-    const typed = words.headline || words.body;
+    const typed = written.words.headline || written.words.body;
+    const words = typed
+      ? written.words
+      : { body: "", headline: theme.name, label: "" };
+    const layout = layoutFor(theme, {
+      ...brand,
+      drawing: 0,
+      frame: { height: size.h, width: size.w },
+      image: null,
+      tone: index,
+      words,
+    });
     return {
       frame: frameFor(size),
       layers: layersFor(
         {
           drawing: 0,
           image: null,
-          layout: first.id,
+          layout: layout.id,
           theme: theme.id,
           // A different ground to each, so sixteen of them can be told apart.
           tone: index,
-          words: typed ? words : { body: "", headline: theme.name, label: "" },
+          words,
         },
         brand,
         size

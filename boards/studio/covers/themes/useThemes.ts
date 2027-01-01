@@ -30,6 +30,7 @@ import {
   themeById,
 } from "./coverDesign";
 import { FLAT_LOOK, PLACE, type ThemeLayout } from "./coverTheme";
+import { layoutFor } from "./coverThemes";
 import { cutOut } from "./cutOut";
 import {
   SLOTS,
@@ -114,7 +115,6 @@ export const useThemes = (studio: CoverStudio) => {
   );
   const theme = themeById(choice.theme);
   const on = theme !== null && canWrite;
-  const layout = theme ? layoutIn(theme, choice.layout) : null;
 
   const pick = (next: Partial<Choice>) => {
     const now = { ...choice, ...next };
@@ -138,6 +138,22 @@ export const useThemes = (studio: CoverStudio) => {
       },
     };
   }, [references, shown]);
+
+  const layout = useMemo(() => {
+    if (!theme) {
+      return null;
+    }
+    return choice.layout || !brand
+      ? layoutIn(theme, choice.layout)
+      : layoutFor(theme, {
+          ...brand,
+          drawing: 0,
+          frame: { height: size.h, width: size.w },
+          image: null,
+          tone: 0,
+          words: written.words,
+        });
+  }, [brand, choice.layout, size, theme, written]);
 
   /** The one picture named, when nothing else is said about it. */
   const named = references.find(

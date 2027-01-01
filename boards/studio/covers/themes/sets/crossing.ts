@@ -1,7 +1,7 @@
 import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
 import type { ThemeSheet } from "../themeSheet";
-import { inset } from "./shared";
+import { inset, titleAndBody } from "./shared";
 
 // A marker where two of them meet.
 
@@ -26,7 +26,8 @@ const crossing: ThemeLayout = {
       );
     });
     cross(s, x, y, s.tone.pop);
-    const foot = s.title(
+    titleAndBody(
+      s,
       {
         height: y - s.m * (s.wide ? 2 : 3.4),
         width: x - s.m * 1.8,
@@ -35,12 +36,6 @@ const crossing: ThemeLayout = {
       },
       { face: s.face("body", 500, -0.03), leading: 1.08, most: 0.084 }
     );
-    if (!s.wide) {
-      s.body(
-        { width: x - s.m * 2, x: s.m, y: foot + s.m * 0.5 },
-        { size: s.u * 0.027 }
-      );
-    }
     s.logo(
       { foot: s.h - s.m * 0.8, x: (s.w + x) / 2 },
       { align: "center", width: 0.17 }
