@@ -10,8 +10,8 @@ import {
 import {
   GUIDE_PLATFORMS,
   type GuidePlatform,
+  shownPosts,
 } from "../../config/guideSocialPosts";
-import { shownPosts } from "../../config/guideSocialPosts";
 import { newItemId, type ProposalDoc } from "../../config/proposal";
 import {
   type AlignedItem,

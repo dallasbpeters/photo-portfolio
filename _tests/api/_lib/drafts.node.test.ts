@@ -98,8 +98,9 @@ vi.mock("../../../api/_lib/socialActions.js", () => ({
     Promise.resolve({ body: { posts: store.sent }, status: 200 }),
 }));
 
-const { clientKitOf, publicGuideBoard, publicGuideKit } =
-  await import("../../../api/_lib/publicGuide");
+const { clientKitOf, publicGuideBoard, publicGuideKit } = await import(
+  "../../../api/_lib/publicGuide"
+);
 const { clientSocial } = await import("../../../api/_lib/socialClient");
 
 /** The board's row, and the kit a client's token opens. */

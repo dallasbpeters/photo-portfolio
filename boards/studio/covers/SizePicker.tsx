@@ -138,7 +138,6 @@ export function SizePicker({
           value={shelf}
         />
       )}
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a list that scrolls has to be reached by the keyboard */}
       <div className="size-picker__list" tabIndex={-1}>
         {groups.map(([under, sizes]) => (
           <section key={under}>
