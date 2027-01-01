@@ -1,183 +1,125 @@
 import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
+import Edit02Icon from "@hugeicons-pro/core-stroke-standard/Edit02Icon";
+import PaintBrush01Icon from "@hugeicons-pro/core-stroke-standard/PaintBrush01Icon";
 import RepeatIcon from "@hugeicons-pro/core-stroke-standard/RepeatIcon";
-import { type FormEvent, useState } from "react";
-import { coverModel } from "../../../config/coverModels";
+import { useState } from "react";
 import { ActionButton } from "../ActionButton";
-import { isSvgCover, type MadeCover } from "./madeCovers";
+import { downloadCover } from "./coverFiles";
+import { dropCover, isSvgCover, type MadeCover } from "./madeCovers";
+import { coverSrc } from "./patternCovers";
+import type { CoverStudio } from "./useCoverStudio";
 
-/** Asking for one change to a cover that is nearly right. */
-function ChangeForm({
-  busy,
-  cost,
-  onChange,
+/** Keeping a cover: where it's kept, and whether it has been. */
+export interface Keeping {
+  keep: (cover: MadeCover) => Promise<void>;
+  kept: ReadonlySet<string>;
+  /** "Save", "Add to board". */
+  label: string;
+}
+
+export function KeepButton({
+  cover,
+  keeping,
 }: {
-  busy: boolean;
-  cost: string;
-  onChange: (words: string) => void;
+  cover: MadeCover;
+  keeping: Keeping;
 }) {
-  const [words, setWords] = useState("");
-  const send = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const asked = words.trim();
-    if (asked) {
-      onChange(asked);
-      setWords("");
+  const [busy, setBusy] = useState(false);
+  const kept = keeping.kept.has(cover.url);
+  const keep = async () => {
+    setBusy(true);
+    try {
+      await keeping.keep(cover);
+    } finally {
+      setBusy(false);
     }
   };
   return (
-    <form className="cover-card__change" onSubmit={send}>
-      <input
-        aria-label="What to change"
-        className="studio__input"
-        maxLength={400}
-        onChange={(e) => setWords(e.target.value)}
-        placeholder="Change something: make the hand smaller"
-        type="text"
-        value={words}
-      />
-      <button
-        className="studio__button"
-        disabled={busy || !words.trim()}
-        title={`Draws a new version, ${cost}. This one stays.`}
-        type="submit"
-      >
-        Change
-      </button>
-    </form>
+    <button
+      className="studio__button studio__button--primary"
+      disabled={kept || busy}
+      onClick={() => void keep()}
+      type="button"
+    >
+      {kept ? "Saved" : keeping.label}
+    </button>
   );
 }
 
-/** One cover that was made: the picture, then what can be done with it. */
+/** One cover made: the picture, and on it what is done with it most. */
 export function CoverCard({
-  busy,
-  changeCost,
   cover,
-  kept,
-  keepLabel,
-  matching,
-  onAgain,
-  onChange,
-  onDownload,
-  onDownloadPng,
-  onDrop,
-  onEditScene,
-  onKeep,
-  onMatch,
+  keeping,
+  onOpen,
+  studio,
 }: {
-  /** Covers are being drawn: nothing else is started meanwhile. */
-  busy: boolean;
-  changeCost: string;
   cover: MadeCover;
-  kept: boolean;
-  keepLabel: string;
-  /** It is one of the references new covers are drawn like. */
-  matching: boolean;
-  /** Draws the same scene once more. */
-  onAgain: () => void;
-  onChange: (words: string) => void;
-  onDownload: () => void;
-  /** An SVG cover as a PNG too, for where SVG won't do. */
-  onDownloadPng?: () => void;
-  onDrop: () => void;
-  /** Puts its scene in the box, to be edited. */
-  onEditScene: () => void;
-  onKeep: () => Promise<void>;
-  onMatch: () => void;
+  keeping: Keeping;
+  /** Opens it large, with everything else there is to do. */
+  onOpen: () => void;
+  studio: CoverStudio;
 }) {
-  const [keeping, setKeeping] = useState(false);
-  const keepWords = kept ? "Saved" : keepLabel;
-  const keep = async () => {
-    setKeeping(true);
-    try {
-      await onKeep();
-    } finally {
-      setKeeping(false);
-    }
-  };
+  const matching = studio.isReference(cover);
   return (
-    <li className="cover-card">
-      <a
+    <li className="cover-card" data-changing={studio.changing === cover}>
+      <button
+        aria-label={`Open: ${cover.scene || cover.asked}`}
         className="cover-card__picture"
-        href={cover.url}
-        rel="noopener"
-        target="_blank"
-        title="Open it full size"
+        onClick={onOpen}
+        type="button"
       >
         <img
-          alt={cover.scene || cover.asked}
+          alt=""
           height={cover.height}
           loading="lazy"
-          src={cover.url}
+          src={coverSrc(cover)}
           width={cover.width}
         />
-      </a>
+      </button>
       <div className="cover-card__actions">
-        <button
-          className="studio__button studio__button--primary"
-          disabled={kept || keeping}
-          onClick={() => void keep()}
-          type="button"
-        >
-          {keepWords}
-        </button>
+        <KeepButton cover={cover} keeping={keeping} />
+        {cover.pattern ? (
+          <ActionButton
+            icon={RepeatIcon}
+            label="Rearrange"
+            onClick={() => studio.again(cover)}
+            tip="the same drawings in a new order"
+          />
+        ) : (
+          <>
+            <ActionButton
+              icon={Edit02Icon}
+              label="Change"
+              named
+              onClick={() => studio.startChange(cover)}
+              tip="say what in the bar below"
+            />
+            <ActionButton
+              className={
+                matching ? "studio__button cover-card__on" : "studio__button"
+              }
+              icon={PaintBrush01Icon}
+              label={matching ? "Stop matching its style" : "Match its style"}
+              onClick={() => studio.toggleReference(cover)}
+              tip="new covers are drawn like this one"
+            />
+          </>
+        )}
         <ActionButton
           icon={Download01Icon}
           label="Download"
-          onClick={onDownload}
+          onClick={() => void downloadCover(cover)}
           tip={`${isSvgCover(cover) ? "SVG" : "PNG"}, ${cover.width}×${cover.height}`}
         />
-        {onDownloadPng ? (
-          <button
-            className="studio__button"
-            onClick={onDownloadPng}
-            title={`The same cover as a PNG, ${cover.width}×${cover.height}`}
-            type="button"
-          >
-            PNG
-          </button>
-        ) : null}
-        {cover.scene && !busy ? (
-          <ActionButton
-            icon={RepeatIcon}
-            label="Draw this scene again"
-            onClick={onAgain}
-            tip="in the size and colors set now"
-          />
-        ) : null}
-        <button
-          aria-label="Draw new covers like this one"
-          aria-pressed={matching}
-          className="studio__button cover-card__match"
-          onClick={onMatch}
-          title="New covers take this one's drawing style"
-          type="button"
-        >
-          {matching ? "Matching style" : "Match style"}
-        </button>
         <ActionButton
           className="studio__button cover-card__drop"
           icon={Delete02Icon}
-          label="Take it off this list"
-          onClick={onDrop}
+          label="Take it off this page"
+          onClick={() => dropCover(cover.url)}
           tip="a saved copy stays where it was saved"
         />
       </div>
-      <ChangeForm busy={busy} cost={changeCost} onChange={onChange} />
-      {cover.scene ? (
-        <details className="cover-card__scene">
-          <summary>The scene</summary>
-          <p>{cover.scene}</p>
-          {cover.model ? <p>Drawn by {coverModel(cover.model).label}</p> : null}
-          <button
-            className="studio__button"
-            onClick={onEditScene}
-            type="button"
-          >
-            Edit the scene
-          </button>
-        </details>
-      ) : null}
     </li>
   );
 }

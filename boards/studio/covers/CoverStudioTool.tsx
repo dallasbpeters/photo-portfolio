@@ -3,7 +3,8 @@ import { useActiveBrand } from "../../brand/ActiveBrand";
 import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
 import type { StudioRecipe } from "../types";
-import { CoverMaker, coverBlob } from "./CoverMaker";
+import { CoverMaker } from "./CoverMaker";
+import { coverBlob } from "./coverFiles";
 import { isSvgCover, type MadeCover } from "./madeCovers";
 
 /** Story covers in the Studio: a kept one goes on the board or in the frame. */
@@ -25,7 +26,7 @@ export function CoverStudioTool({
   }
   const where = frame ? "frame" : "board";
   const keep = async (cover: MadeCover) => {
-    const blob = await coverBlob(cover.url);
+    const blob = await coverBlob(cover);
     const file = isSvgCover(cover)
       ? new File([blob], "story-cover.svg", { type: "image/svg+xml" })
       : new File([blob], "story-cover.png", {

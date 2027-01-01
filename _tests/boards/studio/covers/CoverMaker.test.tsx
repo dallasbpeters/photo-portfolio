@@ -17,18 +17,32 @@ const settle = () =>
     await new Promise((done) => setTimeout(done, 20));
   });
 
-const render = async (onKeep = vi.fn()) => {
+const render = async (onKeep = vi.fn(), patterns = false) => {
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
   roots.push(root);
-  act(() => root.render(<CoverMaker keepLabel="Save" onKeep={onKeep} />));
+  act(() =>
+    root.render(
+      <CoverMaker keepLabel="Save" onKeep={onKeep} patterns={patterns} />
+    )
+  );
   await settle();
   return { host, onKeep };
 };
 
-const buttonIn = (host: HTMLElement, text: string) =>
-  [...host.querySelectorAll("button")].find((b) => b.textContent === text);
+/** By what it says, or its name where it is an icon. Popups are outside it. */
+const buttonIn = (host: ParentNode, text: string) =>
+  [...host.querySelectorAll("button")].find(
+    (b) => b.textContent === text || b.getAttribute("aria-label") === text
+  );
+
+const press = async (host: ParentNode, text: string) => {
+  const button = buttonIn(host, text);
+  expect(button, text).toBeDefined();
+  act(() => button?.click());
+  await settle();
+};
 
 const write = (host: HTMLElement, words: string) => {
   const box = host.querySelector("textarea");
@@ -64,7 +78,7 @@ it("makes the number asked for, each one different, and shows them", async () =>
   );
   const { host } = await render();
   expect(buttonIn(host, "Make 2 covers")?.disabled).toBe(true);
-  expect(host.textContent).toContain("Costs about 12 to 18¢");
+  expect(host.textContent).toContain("About 12 to 18¢");
   write(host, "checking a source");
   act(() => buttonIn(host, "Make 2 covers")?.click());
   await settle();
@@ -105,8 +119,10 @@ it("puts a cover's scene in the box to be edited", async () => {
     width: 2560,
   });
   const { host } = await render();
-  act(() => buttonIn(host, "Edit the scene")?.click());
+  await press(host, "Open: A ladder against a wall");
+  await press(document, "Edit the scene");
   expect(host.querySelector("textarea")?.value).toBe("A ladder against a wall");
+  expect(buttonIn(host, "Start from: Scene")).toBeDefined();
 });
 
 it("changes a vector cover by drawing its scene again with the change", async () => {
@@ -123,23 +139,72 @@ it("changes a vector cover by drawing its scene again with the change", async ()
     width: 2560,
   });
   const { host } = await render();
-  expect(buttonIn(host, "PNG")).toBeDefined();
-  const box = host.querySelector<HTMLInputElement>(
-    'input[aria-label="What to change"]'
-  );
-  const set = Object.getOwnPropertyDescriptor(
-    HTMLInputElement.prototype,
-    "value"
-  )?.set;
-  act(() => {
-    set?.call(box, "a shorter ladder");
-    box?.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  act(() => buttonIn(host, "Change")?.click());
-  await settle();
+  write(host, "an idea for later");
+  await press(host, "Change");
+  expect(host.textContent).toContain("Changing this cover with Recraft 4.1");
+  write(host, "a shorter ladder");
+  await press(host, "Make the change");
   const [asked] = make.mock.calls[0] ?? [];
   expect(asked).toMatchObject({ exact: true, model: "recraft" });
   expect(asked?.changeUrl).toBeUndefined();
   expect(asked?.idea).toContain("A ladder against a wall");
   expect(asked?.idea).toContain("a shorter ladder");
+  // The bar is back to new covers, with the idea that was in it.
+  expect(host.querySelector("textarea")?.value).toBe("an idea for later");
+});
+
+it("offers the PNG of a vector cover too", async () => {
+  addCover({
+    asked: "trust",
+    height: 1440,
+    prompt: "p",
+    scene: "A ladder",
+    url: "https://store.example.com/cover.svg",
+    width: 2560,
+  });
+  const { host } = await render();
+  await press(host, "Open: A ladder");
+  expect(buttonIn(document, "Download SVG")).toBeDefined();
+  expect(buttonIn(document, "Download PNG")).toBeDefined();
+});
+
+it("remembers what the bar was set to, references included", async () => {
+  addCover({
+    asked: "trust",
+    height: 1440,
+    prompt: "p",
+    scene: "A ladder",
+    url: "https://store.example.com/cover.png",
+    width: 2560,
+  });
+  const first = await render();
+  await press(first.host, "Match its style");
+  await press(first.host, "How many: ×2");
+  const four = [...document.querySelectorAll("button")].find((b) =>
+    b.textContent?.startsWith("4 different ones")
+  );
+  act(() => four?.click());
+  await settle();
+  const again = await render();
+  expect(buttonIn(again.host, "How many: ×4")).toBeDefined();
+  expect(buttonIn(again.host, "Take this reference off")).toBeDefined();
+});
+
+it("makes patterns from the same bar, and no file until one is saved", async () => {
+  const make = vi.spyOn(coversApi, "make");
+  const { host, onKeep } = await render(vi.fn(), true);
+  await press(host, "Start from: Idea");
+  const pattern = [...document.querySelectorAll("button")].find((b) =>
+    b.textContent?.startsWith("A pattern")
+  );
+  act(() => pattern?.click());
+  await settle();
+  expect(host.querySelector("textarea")).toBeNull();
+  await press(host, "Make 2 patterns");
+  expect(make).not.toHaveBeenCalled();
+  expect(host.querySelectorAll(".cover-card")).toHaveLength(2);
+  const [one, two] = madeCovers();
+  expect(one?.pattern?.values.seed).not.toBe(two?.pattern?.values.seed);
+  await press(host, "Save");
+  expect(onKeep.mock.calls[0]?.[0]).toMatchObject({ url: one?.url });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CoverAnswer } from "../../../services/coverService";
+import type { StudioValues } from "../types";
 
 /**
  * The covers made in this browser, newest first. Each one was paid for, so
@@ -10,13 +11,16 @@ import type { CoverAnswer } from "../../../services/coverService";
 export interface MadeCover extends CoverAnswer {
   /** What was asked for: the idea, or the scene. */
   asked: string;
+  /** A pattern's settings, in place of a file (patternCovers.ts). */
+  pattern?: { palette: string[]; values: StudioValues };
 }
 
 const SVG_FILE = /\.svg(\?|$)/i;
 
 /** Whether its file is an SVG, which some places won't take as it is. */
-export const isSvgCover = (cover: Pick<MadeCover, "url">): boolean =>
-  SVG_FILE.test(cover.url);
+export const isSvgCover = (
+  cover: Pick<MadeCover, "pattern" | "url">
+): boolean => Boolean(cover.pattern) || SVG_FILE.test(cover.url);
 
 const KEY = "studio:story-covers";
 const EVENT = "studio:story-covers";
