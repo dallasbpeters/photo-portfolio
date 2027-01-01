@@ -12,7 +12,15 @@ import {
   putName,
   withoutName,
 } from "./mentions";
-import { LABEL, modeOf, PLACEHOLDER } from "./promptCopy";
+import {
+  LABEL,
+  modeOf,
+  PLACEHOLDER,
+  THEMED_LABEL,
+  themedPlaceholder,
+} from "./promptCopy";
+import { putSlot, slotsFor, type WordSlot } from "./themes/slotWords";
+import { useThemesHere } from "./themes/useThemes";
 import type { CoverStudio } from "./useCoverStudio";
 import type { Picture } from "./usePictures";
 
@@ -32,7 +40,13 @@ export function PromptWords({
 }) {
   const { box, model, onText, references, setReferences, text } = studio;
   const mode = modeOf(studio);
-  const canName = mode !== "change" && model.references !== "none";
+  const themes = useThemesHere();
+  const themed = themes?.on ? themes : null;
+  // A theme can hold a picture as it is, whatever the model takes.
+  const canName =
+    mode !== "change" &&
+    (model.references !== "none" || Boolean(themed?.pictures));
+  const placeholder = themed ? themedPlaceholder(themed) : PLACEHOLDER[mode];
   const [asking, setAsking] = useState<ReturnType<typeof askedAt>>(null);
   const [active, setActive] = useState(0);
   const keys = useRef<MenuKeys | null>(null);
@@ -40,8 +54,8 @@ export function PromptWords({
 
   const look = useCallback(
     (words: string, caret: number) =>
-      setAsking(canName ? askedAt(words, caret) : null),
-    [canName]
+      setAsking(canName || themed ? askedAt(words, caret) : null),
+    [canName, themed]
   );
   /** Closes the list once the focus is on neither the words nor the list. */
   const leave = () =>
@@ -94,6 +108,17 @@ export function PromptWords({
     caretTo(put.caret);
   };
 
+  const pickSlot = (slot: WordSlot) => {
+    if (!asking) {
+      return;
+    }
+    const caret = box.current?.selectionStart ?? text.length;
+    const put = putSlot(text, asking.from, caret, slot);
+    onText(put.text);
+    setAsking(null);
+    caretTo(put.caret);
+  };
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
@@ -131,7 +156,7 @@ export function PromptWords({
           className="prompt-words__copy"
           data-empty={text === ""}
         >
-          {text ? null : PLACEHOLDER[mode]}
+          {text ? null : placeholder}
           {piecesOf(text, references).map((piece, i) =>
             piece.picture ? (
               // biome-ignore lint/suspicious/noArrayIndexKey: pieces of one text, known only by place
@@ -140,8 +165,13 @@ export function PromptWords({
                 {piece.text}
               </span>
             ) : (
-              // biome-ignore lint/suspicious/noArrayIndexKey: pieces of one text, known only by place
-              <span key={i}>{piece.text}</span>
+              <span
+                className={piece.slot ? "prompt-words__slot" : undefined}
+                // biome-ignore lint/suspicious/noArrayIndexKey: pieces of one text, known only by place
+                key={i}
+              >
+                {piece.text}
+              </span>
             )
           )}
           {"\u200b"}
@@ -151,14 +181,14 @@ export function PromptWords({
           aria-autocomplete="list"
           aria-controls={asking ? MENU_ID : undefined}
           aria-expanded={asking !== null}
-          aria-label={LABEL[mode]}
+          aria-label={themed ? THEMED_LABEL : LABEL[mode]}
           className="prompt-words__box"
           maxLength={mode === "change" ? 400 : MAX_COVER_IDEA}
           onBlur={leave}
           onChange={(e) => type(e.target.value, e.target.selectionStart)}
           onKeyDown={onKeyDown}
           onSelect={(e) => look(text, e.currentTarget.selectionStart)}
-          placeholder={PLACEHOLDER[mode]}
+          placeholder={placeholder}
           ref={box}
           role="combobox"
           rows={1}
@@ -171,6 +201,9 @@ export function PromptWords({
           onActive={setActive}
           onLeave={leave}
           onPick={pick}
+          onSlot={pickSlot}
+          pictures={canName}
+          slots={themed ? slotsFor(asking.words, themed.slots) : []}
           words={asking.words}
         />
       ) : null}

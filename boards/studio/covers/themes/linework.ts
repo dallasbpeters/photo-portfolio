@@ -237,7 +237,12 @@ const drafts: Draw = (w, h) => {
       [x + step * 2 + s * long, y + step * 2 + tall * at],
     ]);
   return {
-    pop: block(x + step * 2 + s * 0.14, y + step * 2 + tall * 0.14, s * 0.2, s * 0.2),
+    pop: block(
+      x + step * 2 + s * 0.14,
+      y + step * 2 + tall * 0.14,
+      s * 0.2,
+      s * 0.2
+    ),
     stroke: [
       // The two behind show only where the one in front leaves them.
       ...[0, 1].map((i) =>

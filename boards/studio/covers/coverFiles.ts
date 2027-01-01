@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { COVER_SIZES, type CoverSize } from "../../../config/coverScene";
+import { portfolioService } from "../../../services/portfolioService";
 import { saveBlob, svgToPngBlob } from "../render";
 import { isSvgCover, type MadeCover } from "./madeCovers";
 import { coverSrc } from "./patternCovers";
@@ -49,4 +50,20 @@ export const downloadCover = async (cover: MadeCover, asPng = false) => {
   } catch (e) {
     toast.error(e instanceof Error ? e.message : "Couldn't download it");
   }
+};
+
+/** The cover's address. A pattern has none until it is stored. */
+export const addressOf = async (cover: MadeCover): Promise<string> => {
+  if (!cover.pattern) {
+    return cover.url;
+  }
+  const file = new File([await coverBlob(cover)], "cover-pattern.svg", {
+    type: "image/svg+xml",
+  });
+  const { url } = await portfolioService.uploadImageFile(
+    file,
+    undefined,
+    "boards/uploads"
+  );
+  return url;
 };

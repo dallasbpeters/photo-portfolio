@@ -12,7 +12,12 @@ export interface FlatPart {
   d: string;
 }
 
-export type FlatArt = (w: number, h: number, tone: Tone, base: Base) => FlatPart[];
+export type FlatArt = (
+  w: number,
+  h: number,
+  tone: Tone,
+  base: Base
+) => FlatPart[];
 
 /** The colors every flat picture can use besides its ground's. */
 export interface Base {
@@ -32,15 +37,34 @@ const iso =
   ];
 
 type At = ReturnType<typeof iso>;
-type Solid = { h: number; w: number; d: number; x: number; y: number; z: number };
+type Solid = {
+  h: number;
+  w: number;
+  d: number;
+  x: number;
+  y: number;
+  z: number;
+};
 
 /** A box's top, left and right faces. */
-const faces = (at: At, b: Solid): { left: string; right: string; top: string } => {
+const faces = (
+  at: At,
+  b: Solid
+): { left: string; right: string; top: string } => {
   const [x1, y1, z1] = [b.x + b.w, b.y + b.d, b.z + b.h];
   return {
-    left: run([at(b.x, y1, z1), at(x1, y1, z1), at(x1, y1, b.z), at(b.x, y1, b.z)], true),
-    right: run([at(x1, b.y, z1), at(x1, y1, z1), at(x1, y1, b.z), at(x1, b.y, b.z)], true),
-    top: run([at(b.x, b.y, z1), at(x1, b.y, z1), at(x1, y1, z1), at(b.x, y1, z1)], true),
+    left: run(
+      [at(b.x, y1, z1), at(x1, y1, z1), at(x1, y1, b.z), at(b.x, y1, b.z)],
+      true
+    ),
+    right: run(
+      [at(x1, b.y, z1), at(x1, y1, z1), at(x1, y1, b.z), at(x1, b.y, b.z)],
+      true
+    ),
+    top: run(
+      [at(b.x, b.y, z1), at(x1, b.y, z1), at(x1, y1, z1), at(b.x, y1, z1)],
+      true
+    ),
   };
 };
 
@@ -85,7 +109,9 @@ const pages: FlatArt = (w, h, tone, base) => {
     {
       color: side,
       d: TEXT_LINES.filter((v) => v !== 0.58)
-        .map((v, i) => strip(at, top, [0.14, v, i === 3 ? 0.56 : 0.86, v + 0.045]))
+        .map((v, i) =>
+          strip(at, top, [0.14, v, i === 3 ? 0.56 : 0.86, v + 0.045])
+        )
         .join(""),
     },
     {
@@ -102,7 +128,9 @@ const results: FlatArt = (w, h, tone, base) => {
   const slab: Solid = { d: 1.5, h: 0.16, w: 1.5, x: -0.75, y: -0.45, z: 0 };
   const f = faces(at, slab);
   const side = tone.ground === base.main ? base.second : base.main;
-  const cells = [0, 1, 2, 3].flatMap((i) => [0, 1, 2, 3].map((j) => [i, j] as const));
+  const cells = [0, 1, 2, 3].flatMap((i) =>
+    [0, 1, 2, 3].map((j) => [i, j] as const)
+  );
   const lifted: Solid = {
     d: 1.5 / 4 - 0.06,
     h: 0.16,
@@ -129,7 +157,12 @@ const results: FlatArt = (w, h, tone, base) => {
       d: cells
         .filter(([i, j]) => j > 0 && !(i === 2 && j === 1))
         .map(([i, j]) =>
-          strip(at, slab, [i / 4 + 0.05, j / 4 + 0.105, i / 4 + 0.2, j / 4 + 0.145])
+          strip(at, slab, [
+            i / 4 + 0.05,
+            j / 4 + 0.105,
+            i / 4 + 0.2,
+            j / 4 + 0.145,
+          ])
         )
         .join(""),
     },
@@ -147,7 +180,14 @@ const steps: FlatArt = (w, h, tone, base) => {
   const side = tone.ground === base.main ? base.second : base.main;
   const pop = tone.ground === base.accent ? base.second : base.accent;
   return [0, 1, 2, 3].flatMap((i) => {
-    const b: Solid = { d: 1, h: 0.28 * (4 - i), w: 0.4, x: -0.8 + i * 0.4, y: -0.5, z: 0 };
+    const b: Solid = {
+      d: 1,
+      h: 0.28 * (4 - i),
+      w: 0.4,
+      x: -0.8 + i * 0.4,
+      y: -0.5,
+      z: 0,
+    };
     const f = faces(at, b);
     return [
       { color: side, d: f.left },

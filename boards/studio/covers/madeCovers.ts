@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CoverAnswer } from "../../../services/coverService";
 import type { StudioValues } from "../types";
+import type { CoverDesign } from "./themes/coverDesign";
 
 /**
  * The covers made in this browser, newest first. Each one was paid for, so
@@ -11,6 +12,8 @@ import type { StudioValues } from "../types";
 export interface MadeCover extends CoverAnswer {
   /** What was asked for: the idea, or the scene. */
   asked: string;
+  /** Its layers, for one set in a theme: words and picture, to be edited. */
+  design?: CoverDesign;
   /** A pattern's settings, in place of a file (patternCovers.ts). */
   pattern?: { palette: string[]; values: StudioValues };
 }
@@ -56,6 +59,16 @@ const write = (covers: MadeCover[]) => {
 
 export const addCover = (cover: MadeCover): void =>
   write([cover, ...madeCovers().filter((c) => c.url !== cover.url)]);
+
+/** Puts a cover where an earlier version of it was. */
+export const replaceCover = (url: string, cover: MadeCover): void => {
+  const covers = madeCovers();
+  write(
+    covers.some((c) => c.url === url)
+      ? covers.map((c) => (c.url === url ? cover : c))
+      : [cover, ...covers]
+  );
+};
 
 /** Takes a cover off the list, in this browser. Its file is not deleted. */
 export const dropCover = (url: string): void =>

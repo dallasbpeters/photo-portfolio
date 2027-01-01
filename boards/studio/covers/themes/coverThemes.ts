@@ -1,15 +1,41 @@
 import type { BoardItem } from "../../../../types";
 import type { CoverTheme, ThemeLayout } from "./coverTheme";
-import { LINE_THEMES } from "./themesOfLines";
-import { SHAPE_THEMES } from "./themesOfShape";
-import { TYPE_THEMES } from "./themesOfType";
+import { almanacTheme } from "./sets/almanac";
+import { blocksTheme } from "./sets/blocks";
+import { crossingTheme } from "./sets/crossing";
+import { headlinerTheme } from "./sets/headliner";
+import { lineStudyTheme } from "./sets/lineStudy";
+import { nestedTheme } from "./sets/nested";
+import { oneLineTheme } from "./sets/oneLine";
+import { panelTheme } from "./sets/panel";
+import { plainTheme } from "./sets/plain";
+import { planesTheme } from "./sets/planes";
+import { reportTheme } from "./sets/report";
+import { slicesTheme } from "./sets/slices";
+import { stepsTheme } from "./sets/steps";
+import { studiesTheme } from "./sets/studies";
+import { windowedTheme } from "./sets/windowed";
+import { wovenTheme } from "./sets/woven";
 import { type CoverWords, type ThemeAsk, ThemeSheet } from "./themeSheet";
 
 /** Every theme, in the order the page shows them. */
 export const COVER_THEMES: readonly CoverTheme[] = [
-  ...TYPE_THEMES,
-  ...LINE_THEMES,
-  ...SHAPE_THEMES,
+  headlinerTheme,
+  almanacTheme,
+  plainTheme,
+  panelTheme,
+  crossingTheme,
+  reportTheme,
+  stepsTheme,
+  lineStudyTheme,
+  wovenTheme,
+  oneLineTheme,
+  studiesTheme,
+  windowedTheme,
+  blocksTheme,
+  slicesTheme,
+  planesTheme,
+  nestedTheme,
 ];
 
 const NO_WORDS: CoverWords = { body: "", headline: "", label: "" };

@@ -38,14 +38,10 @@ const growing: Study = (w, h) => {
   return range(down)
     .flatMap((j) =>
       range(across).map((i) => {
-        const t = (i / (across - 1 || 1) + (down - 1 - j) / (down - 1 || 1)) / 2;
+        const t =
+          (i / (across - 1 || 1) + (down - 1 - j) / (down - 1 || 1)) / 2;
         const s = Math.min(dx, dy) * (0.1 + 0.8 * t);
-        return block(
-          dx * (i + 0.5) - s / 2,
-          dy * (j + 0.5) - s / 2,
-          s,
-          s
-        );
+        return block(dx * (i + 0.5) - s / 2, dy * (j + 0.5) - s / 2, s, s);
       })
     )
     .join("");
@@ -69,7 +65,13 @@ const fan: Study = (w, h) => {
 const ring = (outer: readonly P[], inner: readonly P[]): string =>
   run(outer) + run([...inner].reverse());
 
-const sided = (cx: number, cy: number, r: number, sides: number, turn: number) =>
+const sided = (
+  cx: number,
+  cy: number,
+  r: number,
+  sides: number,
+  turn: number
+) =>
   range(sides).map((i): P => {
     const a = ((i + turn) / sides) * Math.PI * 2;
     return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
@@ -374,7 +376,10 @@ export const blockField = (
       return list;
     });
   const clip = (shape: P[], lines: ((x: number) => number)[]) =>
-    lines.reduce<P[]>((left, line) => (left.length ? above(left, line) : left), shape);
+    lines.reduce<P[]>(
+      (left, line) => (left.length ? above(left, line) : left),
+      shape
+    );
   const seen = (shape: readonly P[]) =>
     shape.length > 2 &&
     shape.some(([x]) => x > 0) &&
@@ -387,11 +392,26 @@ export const blockField = (
     const flipped = (list: readonly P[], size: number) =>
       list.map(([x, y]): P => [x, size - y]);
     const upright = flipped(
-      above(flipped(above(shape, () => h), h), () => h),
+      above(
+        flipped(
+          above(shape, () => h),
+          h
+        ),
+        () => h
+      ),
       h
     );
     return turned(
-      flipped(above(flipped(above(turned(upright), () => w), w), () => w), w)
+      flipped(
+        above(
+          flipped(
+            above(turned(upright), () => w),
+            w
+          ),
+          () => w
+        ),
+        w
+      )
     );
   };
   /** An edge that lies along the picture's own is not one of a block's. */

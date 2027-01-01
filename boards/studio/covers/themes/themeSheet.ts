@@ -34,7 +34,8 @@ export interface ThemeAsk {
   /** Font refs (config/fontRef.ts); null for the board's own face. */
   faces: Record<"body" | "headline" | "mono", string | null>;
   frame: { height: number; width: number };
-  image: { aspect: number; url: string } | null;
+  /** A picture's address. */
+  image: string | null;
   ink: string;
   /** The brand's logo for each ground, and its shape. */
   logo: Record<"dark" | "light", { aspect: number; url: string } | null>;
@@ -201,6 +202,11 @@ export class ThemeSheet {
     );
   }
 
+  /** One flat color, partly see-through. */
+  veil(box: Box, color: string, opacity: number): void {
+    this.shape(box, { fill: color, opacity });
+  }
+
   /** A box that runs from color to color. A Studio picture fill, as the
    *  editor makes, so it can be replaced or turned off there. */
   fade(box: Box, stops: readonly string[], way: "across" | "down"): void {
@@ -233,7 +239,11 @@ export class ThemeSheet {
     if (!pick) {
       return;
     }
-    const size = { ...box, height: Math.round(box.height), width: Math.round(box.width) };
+    const size = {
+      ...box,
+      height: Math.round(box.height),
+      width: Math.round(box.width),
+    };
     const made = pick(size.width, size.height);
     const line = Math.max(1, this.u * 0.0022) * (made.weight ?? 1);
     this.path(size, made.fill ?? "", tone.line);
@@ -243,7 +253,11 @@ export class ThemeSheet {
 
   /** A flat picture, in the cover's colors. */
   flat(box: Box, tone = this.tone): void {
-    const size = { ...box, height: Math.round(box.height), width: Math.round(box.width) };
+    const size = {
+      ...box,
+      height: Math.round(box.height),
+      width: Math.round(box.width),
+    };
     const art = FLAT[this.ask.drawing % FLAT.length];
     for (const part of art?.(size.width, size.height, tone, this.base) ?? []) {
       this.path(size, part.d, part.color);
@@ -268,9 +282,9 @@ export class ThemeSheet {
         ...(look.fit ? { fit: look.fit } : {}),
         ...(look.radius ? { radius: Math.round(look.radius) } : {}),
       },
-      imageUrl: image.url,
+      imageUrl: image,
       kind: "reference",
-      thumbUrl: image.url,
+      thumbUrl: image,
     });
   }
 
@@ -364,19 +378,20 @@ export class ThemeSheet {
   }
 
   /** A few lines of running text, cut to none when there are none. */
-  body(
-    at: { width: number; x: number; y: number },
-    look: Look = {}
-  ): number {
+  body(at: { width: number; x: number; y: number }, look: Look = {}): number {
     const face = look.face ?? this.face("body", 400);
     const size = look.size ?? this.textSize;
-    return this.lines(at, this.wrap(this.ask.words.body, at.width, size, face), {
-      leading: 1.38,
-      slot: "body",
-      ...look,
-      face,
-      size,
-    });
+    return this.lines(
+      at,
+      this.wrap(this.ask.words.body, at.width, size, face),
+      {
+        leading: 1.38,
+        slot: "body",
+        ...look,
+        face,
+        size,
+      }
+    );
   }
 
   /** How tall the running text comes out, to set it from its foot. */
@@ -390,7 +405,12 @@ export class ThemeSheet {
     );
   }
 
-  private wrap(text: string, width: number, size: number, face: ThemeFace): string[] {
+  private wrap(
+    text: string,
+    width: number,
+    size: number,
+    face: ThemeFace
+  ): string[] {
     const out: string[] = [];
     let line = "";
     for (const word of text.split(SPACE).filter(Boolean)) {
@@ -410,10 +430,7 @@ export class ThemeSheet {
   }
 
   /** The label, in small even type. */
-  label(
-    at: { width: number; x: number; y: number },
-    look: Look = {}
-  ): number {
+  label(at: { width: number; x: number; y: number }, look: Look = {}): number {
     return this.lines(at, [this.ask.words.label], {
       face: this.face("mono", 400),
       size: this.smallSize,
@@ -425,7 +442,12 @@ export class ThemeSheet {
   /** The label on a ground of its own, at a slant. */
   pill(
     at: { x: number; y: number },
-    { align = "left", ground, turn = 0, words }: {
+    {
+      align = "left",
+      ground,
+      turn = 0,
+      words,
+    }: {
       align?: "left" | "center" | "right";
       ground: string;
       turn?: number;
@@ -438,7 +460,8 @@ export class ThemeSheet {
     }
     const face = this.face("body", 600, -0.01);
     const size = this.u * 0.032;
-    const width = (this.ask.measure(text, face) * 1.05 + PILL_PAD * 2 + 0.1) * size;
+    const width =
+      (this.ask.measure(text, face) * 1.05 + PILL_PAD * 2 + 0.1) * size;
     const shift = { center: width / 2, left: 0, right: width }[align];
     this.push(
       { height: size * (1.2 + PILL_PAD * 2), width, x: at.x - shift, y: at.y },

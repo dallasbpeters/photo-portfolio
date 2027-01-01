@@ -108,7 +108,5 @@ export const fitWords = (ask: FitAsk): Fitted => {
 };
 
 /** One size for words already broken into lines. */
-export const fitLines = (
-  lines: string[],
-  ask: Omit<FitAsk, "text">
-): number => Math.floor(sizeFor(lines, { ...ask, text: "" }));
+export const fitLines = (lines: string[], ask: Omit<FitAsk, "text">): number =>
+  Math.floor(sizeFor(lines, { ...ask, text: "" }));

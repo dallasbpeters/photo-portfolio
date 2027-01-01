@@ -1,0 +1,207 @@
+/* Themes (ThemePill.tsx, ThemeBar.tsx): covers as they would come out, drawn
+   small. Nothing around them has a fill, so only the covers have color. */
+.theme-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: color-mix(in oklch, var(--color-board-ink) 8%, transparent);
+  border-radius: var(--radius-inner);
+}
+
+.theme-picture > * {
+  position: absolute;
+  inset: 0;
+}
+
+.theme-choice {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  align-content: start;
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+  text-align: start;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+
+.theme-choice:hover,
+.theme-choice[aria-pressed="true"] {
+  color: var(--color-board-ink);
+}
+
+.theme-choice[aria-pressed="true"] > .theme-picture,
+.theme-choice:focus-visible > .theme-picture {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 2px;
+}
+
+.theme-choice:focus-visible {
+  outline: none;
+}
+
+.theme-list {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+}
+
+.theme-list__none {
+  justify-self: start;
+  min-height: 2.25rem;
+  font-size: var(--text-sm);
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+  cursor: pointer;
+}
+
+.theme-list__none:hover,
+.theme-list__none[aria-pressed="true"] {
+  color: var(--color-board-ink);
+}
+
+.theme-list__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+  min-width: 0;
+}
+
+/* Under the prompt, as wide as the covers below it. */
+.theme-bar {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  width: 100%;
+  min-width: 0;
+}
+
+.theme-bar__row {
+  display: flex;
+  gap: calc(var(--spacing) * 4);
+  justify-content: safe center;
+  min-width: 0;
+  padding: 4px;
+  margin: -4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.theme-bar__layout {
+  flex: 0 1 15rem;
+  min-width: 8.5rem;
+}
+
+.theme-bar__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.theme-bar__note {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+}
+
+.theme-bar__hand {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.theme-bar__hand > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-inner);
+}
+
+.theme-bar__hand > button {
+  position: absolute;
+  inset-block-start: -0.5rem;
+  inset-inline-end: -0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-board-surface);
+  cursor: pointer;
+  background: var(--color-board-ink);
+  border-radius: 50%;
+}
+
+.theme-bar__tones {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.theme-bar__tone {
+  width: 1.5rem;
+  height: 1.5rem;
+  cursor: pointer;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 30%, transparent);
+  border-radius: var(--radius-inner);
+}
+
+.theme-bar__tone[aria-pressed="true"],
+.theme-bar__tone:focus-visible {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 2px;
+}
+
+/* A phone: the layouts run off the side, one thumb wide each. */
+@media (width < 48rem) {
+  .theme-bar__row {
+    justify-content: start;
+  }
+
+  .theme-bar__layout {
+    flex-basis: 9.5rem;
+  }
+}
+
+/* The parts of a theme, in the list an @ opens and in the words. */
+.mention__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.mention__slot {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: baseline;
+  min-height: 2.25rem;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  background: color-mix(in oklch, var(--prompt-ink) 7%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.mention__slot > span + span {
+  font-size: var(--text-xs);
+  color: color-mix(in oklch, var(--prompt-ink) 65%, transparent);
+}
+
+.mention__slot[aria-selected="true"] {
+  outline: 2px solid var(--prompt-ink);
+  outline-offset: 1px;
+}
+
+/* Color alone: anything wider would move the letters off the caret. */
+.prompt-words__slot {
+  color: color-mix(in oklch, var(--edge-main) 55%, var(--prompt-ink));
+  background: color-mix(in oklch, var(--edge-main) 16%, transparent);
+  border-radius: 0.3em;
+}

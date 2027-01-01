@@ -1,5 +1,21 @@
 import type { ThemeSheet } from "./themeSheet";
 
+/**
+ * How the pictures in a theme are drawn. Flat in all of them: the themes sit
+ * on flat color, and a soft or shaded picture looks pasted on.
+ */
+export const FLAT_LOOK =
+  "A bold flat illustration in a few large, simple shapes with clean edges and solid colors. No shading, gradient, outline or texture.";
+
+/** What the picture has to do in its layout, added to how it is drawn. */
+export const PLACE: Record<Exclude<PictureUse, "none">, string> = {
+  cutout:
+    "One object alone, whole, in the middle of a plain flat ground. Nothing touches the edges, and there is no floor, shadow or second thing.",
+  flat: "One object alone, whole, in the middle of a plain flat ground. Nothing touches the edges, and there is no floor, shadow or second thing.",
+  photo:
+    "The picture fills the whole frame, edge to edge, with its subject a little off the middle.",
+};
+
 /** How a layout uses its picture, and so what a picture drawn for it is. */
 export type PictureUse = "cutout" | "flat" | "none" | "photo";
 
@@ -21,7 +37,7 @@ export interface CoverTheme {
   bare: (s: ThemeSheet, layout: ThemeLayout) => void;
   id: string;
   layouts: readonly ThemeLayout[];
-  /** How a picture is drawn for it, in place of the usual cover style. */
-  look: string;
+  /** How a picture is drawn for it, where it has room for one. */
+  look?: string;
   name: string;
 }
