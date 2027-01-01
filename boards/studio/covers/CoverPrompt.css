@@ -521,6 +521,15 @@
   line-height: 1.45;
 }
 
+.cover-pop [data-slot="select-trigger"] {
+  font-size: var(--text-xs);
+}
+
+/* Their name over them: beside them it leaves the list no room. */
+.cover-pop__part .studio-presets {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .cover-choices {
   display: grid;
   gap: 2px;
