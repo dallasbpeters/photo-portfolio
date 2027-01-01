@@ -356,165 +356,60 @@ const startAgain = () => {
   </Step>
 </Steps>
 
-export const RiveScene = ({ approve = false, artboard = "Hero", file, label, ratio = "1600 / 960", src: given, stateMachine }) => {
-  const box = useRef(null);
-  const canvas = useRef(null);
-  const player = useRef(null);
-  const [near, setNear] = useState(false);
-  const [state, setState] = useState("loading");
-  const [run, setRun] = useState(0);
-  const src = given ?? `https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/${file}.riv`;
-
-  useEffect(() => {
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          watcher.disconnect();
-        }
-      },
-      { rootMargin: "200px" }
-    );
-    watcher.observe(box.current);
-    return () => watcher.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!near) {
-      return;
-    }
-    let gone = false;
-    let resize = null;
-    const calm = run === 0 && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!window.viaskaiRive) {
-      window.viaskaiRive = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://unpkg.com/@rive-app/canvas@2.61.0/rive.js";
-        script.integrity = "sha384-zf1R2eu9vW/7HPtc0oXGe8sjrWN0/O76ybLt4emO+xNimvmTMGiwIc68FYIKYaoo";
-        script.crossOrigin = "anonymous";
-        script.onload = () => resolve(window.rive);
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-    }
-    window.viaskaiFiles = window.viaskaiFiles ?? new Map();
-    const open = (rive) => {
-      if (!window.viaskaiFiles.has(src)) {
-        const loading = fetch(src)
-          .then((answer) => {
-            if (!answer.ok) {
-              throw new Error("The .riv did not load: " + answer.status);
-            }
-            return answer.arrayBuffer();
-          })
-          .then((buffer) => {
-            const shared = new rive.RiveFile({ buffer: buffer });
-            return shared.init().then(() => shared);
-          })
-          .then((shared) => new Promise((resolve, reject) => {
-            /* A hidden player that is never cleaned up keeps the shared file alive. */
-            new rive.Rive({ autoplay: false, canvas: document.createElement("canvas"), onLoad: () => resolve(shared), onLoadError: reject, riveFile: shared });
-          }));
-        loading.catch(() => window.viaskaiFiles.delete(src));
-        window.viaskaiFiles.set(src, loading);
-      }
-      return window.viaskaiFiles.get(src).then((shared) => {
-        return { rive: rive, shared: shared };
-      });
-    };
-    window.viaskaiRive
-      .then(open)
-      .then(({ rive, shared }) => {
-        if (gone) {
-          return;
-        }
-        const scene = new rive.Rive({
-          artboard,
-          autoBind: true,
-          autoplay: !calm,
-          canvas: canvas.current,
-          layout: new rive.Layout({ alignment: rive.Alignment.Center, fit: rive.Fit.Contain }),
-          onLoad: () => {
-            scene.resizeDrawingSurfaceToCanvas();
-            setState(calm ? "paused" : "playing");
-          },
-          onLoadError: () => setState("failed"),
-          riveFile: shared,
-          stateMachines: stateMachine,
-        });
-        player.current = scene;
-        resize = () => scene.resizeDrawingSurfaceToCanvas();
-        window.addEventListener("resize", resize);
-      })
-      .catch(() => setState("failed"));
-    return () => {
-      gone = true;
-      if (resize) {
-        window.removeEventListener("resize", resize);
-      }
-      player.current?.cleanup();
-      player.current = null;
-    };
-  }, [artboard, near, run, src, stateMachine]);
-
-  const toggle = () => {
-    if (state === "playing") {
-      player.current?.pause();
-      setState("paused");
-    } else {
-      player.current?.play();
-      setState("playing");
-    }
-  };
-  const go = (value) => {
-    const property = player.current?.viewModelInstance?.number("go");
-    if (property) {
-      player.current.play();
-      setState("playing");
-      property.value = value;
-      if (value === 2) {
-        setTimeout(() => {
-          property.value = 0;
-        }, 700);
-      }
-    }
-  };
-  const button = {
-    border: "1px solid rgba(127,127,127,.4)",
-    borderRadius: 8,
-    fontSize: 14,
-    padding: "6px 12px",
-  };
-  const ready = state === "playing" || state === "paused";
+export const RiveScene = ({ approve = false, artboard = "Hero", file, label, ratio = "1600 / 960", src, stateMachine = "Main" }) => {
+  /* The player runs in its own frame: a page widget may not load files itself, a frame may. */
+  const config = JSON.stringify({
+    approve: approve,
+    artboard: artboard,
+    label: label,
+    src: src || "https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/" + file + ".riv",
+    stateMachine: stateMachine,
+  }).replace(/</g, "\\u003c");
+  const page = [
+    "<!doctype html><html><head><meta charset='utf-8'><style>",
+    "html,body{margin:0;height:100%;background:#141414;overflow:hidden;font:14px system-ui,sans-serif}",
+    "canvas{display:block;width:100%;height:100%}",
+    "#bar{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px}",
+    "button{font:inherit;color:#fff;background:rgba(20,20,20,.75);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 11px;cursor:pointer}",
+    "button:disabled{opacity:.45;cursor:default}",
+    "#fail{position:absolute;inset:0;margin:auto;height:fit-content;padding:24px;color:#fff;text-align:center}",
+    "</style></head><body>",
+    "<canvas id='c' role='img'></canvas>",
+    "<p id='fail' hidden>The player couldn't load here. The download link below still works.</p>",
+    "<div id='bar'><button id='play' type='button' disabled>Play</button>",
+    "<button id='again' type='button' disabled>Play from the start</button>",
+    "<button id='yes' type='button' disabled hidden>Approve</button>",
+    "<button id='reset' type='button' disabled hidden>Start again</button></div>",
+    "<script>var C=" + config + ";</script>",
+    "<script src='https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.61.0/rive.js' integrity='sha384-zf1R2eu9vW/7HPtc0oXGe8sjrWN0/O76ybLt4emO+xNimvmTMGiwIc68FYIKYaoo' crossorigin='anonymous' onerror='fail()'></script>",
+    "<script>",
+    "var canvas=document.getElementById('c'),play=document.getElementById('play'),again=document.getElementById('again'),yes=document.getElementById('yes'),reset=document.getElementById('reset');",
+    "var player=null,state='loading';canvas.setAttribute('aria-label',C.label);",
+    "if(C.approve){again.hidden=true;yes.hidden=false;reset.hidden=false;}",
+    "function show(){var ready=state==='playing'||state==='paused';play.textContent=state==='playing'?'Pause':'Play';",
+    "[play,again,yes,reset].forEach(function(b){b.disabled=!ready;});document.getElementById('fail').hidden=state!=='failed';}",
+    "function fail(){state='failed';show();}",
+    "function start(auto){if(!window.rive){fail();return;}if(player){player.cleanup();}",
+    "player=new rive.Rive({artboard:C.artboard,autoBind:true,autoplay:auto,canvas:canvas,",
+    "layout:new rive.Layout({alignment:rive.Alignment.Center,fit:rive.Fit.Contain}),",
+    "onLoad:function(){player.resizeDrawingSurfaceToCanvas();state=auto?'playing':'paused';show();},",
+    "onLoadError:fail,src:C.src,stateMachines:C.stateMachine});}",
+    "function go(v){var p=player&&player.viewModelInstance&&player.viewModelInstance.number('go');if(!p){return;}",
+    "player.play();state='playing';show();p.value=v;if(v===2){setTimeout(function(){p.value=0;},700);}}",
+    "play.onclick=function(){if(state==='playing'){player.pause();state='paused';}else{player.play();state='playing';}show();};",
+    "again.onclick=function(){start(true);};yes.onclick=function(){go(1);};reset.onclick=function(){go(2);};",
+    "addEventListener('resize',function(){if(player){player.resizeDrawingSurfaceToCanvas();}});",
+    "start(!matchMedia('(prefers-reduced-motion: reduce)').matches);",
+    "</script></body></html>",
+  ].join("");
   return (
-    <div className="not-prose" ref={box} style={{ margin: "20px 0" }}>
-      <div style={{ aspectRatio: ratio, background: "#141414", borderRadius: 10, overflow: "hidden", position: "relative" }}>
-        <canvas aria-label={label} key={run} ref={canvas} role="img" style={{ display: "block", height: "100%", width: "100%" }} />
-        {state === "failed" && (
-          <p style={{ color: "#fff", inset: 0, margin: "auto", position: "absolute", height: "fit-content", padding: 24, textAlign: "center" }}>
-            The player couldn’t load here. The download link below still works.
-          </p>
-        )}
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-        <button disabled={!ready} onClick={toggle} style={button} type="button">
-          {state === "playing" ? "Pause" : "Play"}
-        </button>
-        {approve ? (
-          <>
-            <button disabled={!ready} onClick={() => go(1)} style={button} type="button">
-              Approve
-            </button>
-            <button disabled={!ready} onClick={() => go(2)} style={button} type="button">
-              Start again
-            </button>
-          </>
-        ) : (
-          <button disabled={!ready} onClick={() => setRun((now) => now + 1)} style={button} type="button">
-            Play from the start
-          </button>
-        )}
-      </div>
+    <div className="not-prose" style={{ margin: "20px 0" }}>
+      <iframe
+        loading="lazy"
+        srcDoc={page}
+        style={{ aspectRatio: ratio, background: "#141414", border: 0, borderRadius: 10, display: "block", width: "100%" }}
+        title={label}
+      />
     </div>
   );
 };
