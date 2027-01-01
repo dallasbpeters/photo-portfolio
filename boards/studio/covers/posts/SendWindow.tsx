@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { type CSSProperties, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Link } from "@/lib/nextRouterCompat";
+import { Link, useNavigate } from "@/lib/nextRouterCompat";
 import type { CoverTemplate } from "../../../../config/coverTemplates";
 import {
   GUIDE_PLATFORMS,
@@ -169,6 +169,8 @@ function SendForm({
   studio: CoverStudio;
 }) {
   const { palette, values } = studio;
+  const navigate = useNavigate();
+  const page = brandSocialPath(kit.id);
   const brand = useThemeBrand(
     kit,
     cover.design?.colors ?? colorsIn(values, brandColorsIn(values, palette)),
@@ -205,7 +207,8 @@ function SendForm({
       );
       await sendPosts(kit, posts);
       toast.success(
-        `${posts.length === 1 ? "1 draft" : `${posts.length} drafts`} on ${kit.name}'s Social posts page`
+        `${posts.length === 1 ? "1 draft" : `${posts.length} drafts`} on ${kit.name}'s Social posts page`,
+        { action: { label: "Open", onClick: () => navigate(page) } }
       );
       onDone();
     } catch (e) {
@@ -249,7 +252,7 @@ function SendForm({
         ))
       )}
       <footer className="send-cover__foot">
-        <Link className="studio__button" to={brandSocialPath(kit.id)}>
+        <Link className="studio__button" to={page}>
           Open Social posts
         </Link>
         <button
