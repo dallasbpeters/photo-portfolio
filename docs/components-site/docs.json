@@ -43,6 +43,77 @@
   "navigation": {
     "pages": [
       {
+        "group": "Start here",
+        "pages": ["start"]
+      },
+      {
+        "group": "Site content",
+        "pages": [
+          "site-content/overview",
+          "site-content/site-wide",
+          "site-content/home",
+          "site-content/about",
+          "site-content/pretext",
+          {
+            "group": "Features",
+            "pages": [
+              "site-content/features",
+              "site-content/features/chat",
+              "site-content/features/search",
+              "site-content/features/full-text",
+              "site-content/features/evidence-screening",
+              "site-content/features/approve-and-export",
+              "site-content/features/finding",
+              "site-content/features/projects",
+              "site-content/features/full-text-review",
+              "site-content/features/document",
+              "site-content/features/folder",
+              "site-content/features/lock",
+              "site-content/features/table"
+            ]
+          },
+          {
+            "group": "Use cases",
+            "pages": [
+              "site-content/use-cases",
+              "site-content/use-cases/the-reading-list",
+              "site-content/use-cases/peer-review",
+              "site-content/use-cases/client-and-author-review",
+              "site-content/use-cases/background-and-discussion",
+              "site-content/use-cases/journal-responses",
+              "site-content/use-cases/cross-team-review",
+              "site-content/use-cases/approving-the-findings",
+              "site-content/use-cases/before-anything-is-drafted",
+              "site-content/use-cases/data-checks-before-drafting",
+              "site-content/use-cases/final-sign-off",
+              "site-content/use-cases/client-questions",
+              "site-content/use-cases/handover",
+              "site-content/use-cases/a-new-client-study"
+            ]
+          },
+          {
+            "group": "Audiences",
+            "pages": [
+              "site-content/audiences",
+              "site-content/audiences/universities-labs",
+              "site-content/audiences/data-analytics",
+              "site-content/audiences/medcomms",
+              "site-content/audiences/study-sponsors",
+              "site-content/audiences/submission-review",
+              "site-content/audiences/pharma"
+            ]
+          },
+          "site-content/pricing",
+          "site-content/faq",
+          "site-content/contact",
+          {
+            "group": "Messages",
+            "pages": ["site-content/not-found", "site-content/thank-you"]
+          },
+          "site-content/terms"
+        ]
+      },
+      {
         "group": "Overview",
         "pages": ["components/index"]
       },
