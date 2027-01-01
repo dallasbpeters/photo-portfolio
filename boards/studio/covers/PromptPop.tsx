@@ -1,8 +1,9 @@
 import { Popover } from "@base-ui/react/popover";
 import { Check } from "lucide-react";
-import { type ReactNode, useContext, useRef, useState } from "react";
+import { type ReactNode, useContext, useRef } from "react";
 import { CoverSheet } from "./CoverSheet";
 import { CoverGround, OnPhone } from "./coverContexts";
+import { usePopOpen } from "./usePopOpen";
 
 /**
  * A control by the prompt that says what it is set to, and opens to change
@@ -28,7 +29,7 @@ export function PromptPop({
   /** Two columns, where there is room. */
   wide?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const { onOpenChange, open, setOpen } = usePopOpen();
   const ground = useContext(CoverGround);
   const button = useRef<HTMLButtonElement>(null);
   const row = () => button.current?.parentElement ?? null;
@@ -45,14 +46,14 @@ export function PromptPop({
         >
           {trigger}
         </button>
-        <CoverSheet onOpenChange={setOpen} open={open} title={title}>
+        <CoverSheet onOpenChange={onOpenChange} open={open} title={title}>
           {children(close)}
         </CoverSheet>
       </>
     );
   }
   return (
-    <Popover.Root onOpenChange={setOpen} open={open}>
+    <Popover.Root onOpenChange={onOpenChange} open={open}>
       <Popover.Trigger aria-label={label} className={className} ref={button}>
         {trigger}
       </Popover.Trigger>

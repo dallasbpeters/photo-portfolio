@@ -7,6 +7,7 @@ import {
   useRef,
 } from "react";
 import { CoverGround } from "./coverContexts";
+import type { OnOpenChange } from "./usePopOpen";
 
 /**
  * Settings on a phone: a sheet up from the foot of the screen, as tall as
@@ -51,7 +52,7 @@ export function CoverSheet({
   title,
 }: {
   children: ReactNode;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: OnOpenChange;
   open: boolean;
   title: string;
 }) {

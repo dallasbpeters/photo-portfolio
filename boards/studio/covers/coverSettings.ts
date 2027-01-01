@@ -74,37 +74,29 @@ export const styleIn = (values: StudioValues): string => {
 };
 
 /**
- * The brand colors turned on or off by hand, as hex. Kept as what differs
- * from the usual (every color but the ones for errors and warnings), so
- * another brand starts from its own usual.
+ * Brand colors left out by hand, as hex, from when the page had a switch for
+ * each one. Nothing sets this any more, but settings saved with it still give
+ * the four colors they were saved for.
  */
 const flippedIn = (values: StudioValues): string[] =>
   typeof values.flipped === "string"
     ? values.flipped.split(",").filter(isCoverColor)
     : [];
 
-/** Whether the picture may use this brand color. */
-export const isColorOn = (values: StudioValues, color: NamedColor): boolean =>
-  isPictureColor(color) !== flippedIn(values).includes(color.value);
-
-export const flipColor = (values: StudioValues, hex: string): StudioValues => {
-  const flipped = flippedIn(values);
-  return {
-    ...values,
-    flipped: (flipped.includes(hex)
-      ? flipped.filter((other) => other !== hex)
-      : [...flipped, hex]
-    ).join(","),
-  };
-};
-
-/** The brand colors in use, as hex. */
+/** The brand colors the four parts are dealt from, as hex. */
 export const brandColorsIn = (
   values: StudioValues,
   palette: readonly NamedColor[]
-): string[] => [
-  ...new Set(palette.filter((c) => isColorOn(values, c)).map((c) => c.value)),
-];
+): string[] => {
+  const flipped = flippedIn(values);
+  return [
+    ...new Set(
+      palette
+        .filter((c) => isPictureColor(c) !== flipped.includes(c.value))
+        .map((c) => c.value)
+    ),
+  ];
+};
 
 /** How many to make at once. */
 export const COUNTS = [1, 2, 4] as const;

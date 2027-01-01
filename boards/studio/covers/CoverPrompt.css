@@ -754,17 +754,21 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
   .cover-pop .studio__button,
   .cover-pop .studio__input,
   .cover-pop .segmented__option,
-  .cover-pop .cover-colors__chip,
   .cover-sheet .studio__button,
   .cover-sheet .studio__input,
   .cover-sheet .segmented__option,
-  .cover-sheet .cover-colors__chip,
   .cover-choice {
     min-height: 2.75rem;
   }
 
   .cover-pop [data-slot="select-trigger"],
   .cover-sheet [data-slot="select-trigger"] {
+    height: 2.75rem;
+  }
+
+  .cover-pop .color-well__swatch,
+  .cover-sheet .color-well__swatch {
+    width: 2.75rem;
     height: 2.75rem;
   }
 

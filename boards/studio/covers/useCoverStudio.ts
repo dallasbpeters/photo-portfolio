@@ -124,11 +124,12 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
   );
 
   const ask = (what: Pick<CoverAsk, "exact" | "idea">): CoverAsk => {
-    const brandColors = brandColorsIn(values, palette);
+    const colors = colorsIn(values, brandColorsIn(values, palette));
     return {
       ...what,
-      brandColors,
-      colors: colorsIn(values, brandColors),
+      // The four shown, and no more: the rest of a brand crowds a picture.
+      brandColors: [...new Set(Object.values(colors))],
+      colors,
       kitId: kit?.id ?? null,
       model: model.id,
       references: sending.map(({ url, use }) => ({ url, use })),
