@@ -348,3 +348,16 @@
     animation: none;
   }
 }
+
+/* A client's own text element: dragged to move it. */
+.deck-fill__hit--move {
+  touch-action: none;
+  cursor: move;
+}
+
+.deck-fill__field-head {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+}
