@@ -6,6 +6,7 @@ import {
   MAX_COVER_REFERENCES,
   referencesFor,
 } from "../../../config/coverModels";
+import type { CoverColors } from "../../../config/coverScene";
 import type { CoverAsk } from "../../../services/coverService";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { coverPatternTool } from "../generators/coverPattern";
@@ -232,6 +233,21 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     focusBox();
   };
 
+  /** A scene written elsewhere, with the colors it was written for. */
+  const fillScene = (scene: string, colors: Partial<CoverColors>) => {
+    setChanging(null);
+    setText(scene);
+    onValues({
+      ...values,
+      ...Object.fromEntries(COVER_COLORS.map((key) => [key, ""])),
+      ...colors,
+    });
+    keepBar({ kind: "scene" });
+    if (!phone) {
+      focusBox();
+    }
+  };
+
   const isReference = (cover: MadeCover): boolean =>
     references.some((r) => r.url === cover.url);
 
@@ -250,6 +266,9 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     : coverCost(model, size, count, referencesFor(model, references).length);
 
   return {
+    /** After what is written, on a line of its own. */
+    addWords: (more: string) =>
+      setText((now) => (now.trim() ? `${now.trimEnd()}\n\n${more}` : more)),
     again,
     box,
     changing,
@@ -257,6 +276,7 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     count,
     covers,
     edit,
+    fillScene,
     isReference,
     kind,
     model,

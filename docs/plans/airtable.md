@@ -22,6 +22,24 @@ The studio keeps client content in its own Airtable. One token reads it:
 - Clients see their own brand's table in the client area's design screen
   (the same editor). They cannot change which table it is.
 
+## Rows in Covers
+
+- The prompt on the Covers page has an **Airtable** button. It starts on the
+  table the brand is linked to; **Change table** picks another for covers
+  only, kept per brand in the browser. The Canvas's link stays as it is.
+- A row with a field named Scene fills the whole cover in one press: the
+  scene, and the colors from fields named Main Color, Second Color, Accent
+  Color and Ground Color. A color is a name from the brand's palette, or a
+  hex value. A name the brand lacks is looked for in its parent and the
+  brands beside it. Fields named Brand and Idea say what the row is.
+- Any other row opens to its cells: text goes in the words, a picture
+  becomes a reference.
+- The studio's `portal.airtableRecords` and `portal.airtablePicture` take a
+  `baseId` and `tableId` for this. A client's may not.
+- Code: `boards/studio/covers/AirtablePill.tsx`, `airtableRows.ts`,
+  `useCoverTable.ts`; `boards/AirtableTablePick.tsx` picks a table in both
+  places.
+
 ## Sending images to Airtable
 
 - A brand kit's image library has **Send to Airtable** under its pictures

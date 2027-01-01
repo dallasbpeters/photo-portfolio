@@ -203,6 +203,33 @@ describe("a brand's Airtable table", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("reads another table for the studio, and leaves the kit's link alone", async () => {
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(
+        url.includes("/meta/") ? tablesReply() : Response.json({ records: [] })
+      )
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const other = { baseId: "appZZZZZZZZZZZZZZ", tableId: TABLE };
+    const { queries, sql } = fakeSql();
+    const answer = await act(sql, admin, {
+      action: "portal.airtableRecords",
+      ...other,
+    });
+    expect(answer.status).toBe(200);
+    expect(queries).toHaveLength(0);
+    expect(
+      fetchMock.mock.calls.every(([url]) => url.includes(other.baseId))
+    ).toBe(true);
+
+    const theirs = await act(sql, client, {
+      action: "portal.airtableRecords",
+      ...other,
+    });
+    expect(theirs.status).toBe(403);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("says when Airtable is not set up", async () => {
     vi.stubEnv("AIRTABLE_TOKEN", "");
     const { sql } = fakeSql([[linkRow()]]);

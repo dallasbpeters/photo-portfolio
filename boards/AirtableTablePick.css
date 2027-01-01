@@ -1,0 +1,16 @@
+/* Picking an Airtable table: on the Canvas and in Covers. */
+.airtable-pick {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  max-width: 24rem;
+}
+
+.airtable-pick__hint {
+  font-size: var(--text-xs);
+  opacity: 0.6;
+}
+
+.airtable-pick__actions {
+  display: flex;
+  justify-content: flex-end;
+}

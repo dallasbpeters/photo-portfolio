@@ -32,7 +32,9 @@ import {
  *   portal.airtablePicture   a row's picture, copied to Blob once
  *
  * A client sees only their own brand's table: the rows a design of theirs
- * can use. Only the studio picks which table that is.
+ * can use. Only the studio picks which table that is. The studio may also read
+ * another table, by sending its baseId and tableId (Covers does): the kit
+ * keeps the one it is linked to.
  */
 
 const STUDIO_ONLY = new Set([
@@ -93,8 +95,21 @@ const saveLink = async (
   return ok({ baseId, label, tableId } satisfies KitAirtable);
 };
 
-const records = async (sql: Sql, kitId: string): Promise<Answer> => {
-  const link = await linkOf(sql, kitId);
+/** The table the studio asked for by id, or null for the kit's own. */
+const askedTable = (
+  body: Record<string, unknown>
+): Pick<LinkRow, "base_id" | "table_id"> | null => {
+  const baseId = idOf(body.baseId, "app");
+  const tableId = idOf(body.tableId, "tbl");
+  return baseId && tableId ? { base_id: baseId, table_id: tableId } : null;
+};
+
+const records = async (
+  sql: Sql,
+  kitId: string,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const link = askedTable(body) ?? (await linkOf(sql, kitId));
   if (!link) {
     return refuse(404, "This brand has no Airtable table yet");
   }
@@ -104,7 +119,7 @@ const records = async (sql: Sql, kitId: string): Promise<Answer> => {
   ]);
   const table = tables.find((t) => t.id === link.table_id);
   if (!table) {
-    return refuse(404, "The brand's Airtable table is gone");
+    return refuse(404, "That Airtable table is gone");
   }
   return ok({
     fields: table.fields,
@@ -125,17 +140,18 @@ const picture = async (
     return refuse(400, "Pick a picture");
   }
   const link = await linkOf(sql, kitId);
-  if (!link) {
+  const table = askedTable(body) ?? link;
+  if (!table) {
     return refuse(404, "This brand has no Airtable table yet");
   }
-  const kept = link.pictures[pictureId];
+  const kept = link?.pictures[pictureId];
   if (kept) {
     return ok({ url: kept });
   }
-  // Found in the kit's own table, so no other base's picture can be asked for.
+  // Found in the row itself, so no other base's picture can be asked for.
   const address = await pictureAddress(
-    link.base_id,
-    link.table_id,
+    table.base_id,
+    table.table_id,
     recordId,
     pictureId
   );
@@ -173,7 +189,7 @@ const answer = async (
       await sql`DELETE FROM kit_airtable WHERE kit_id = ${kitId}`;
       return ok({ link: null });
     case "portal.airtableRecords":
-      return await records(sql, kitId);
+      return await records(sql, kitId, body);
     case "portal.airtablePicture":
       return await picture(sql, kitId, body);
     default:
@@ -193,6 +209,10 @@ export const airtableAction = async (
   }
   if (STUDIO_ONLY.has(String(body.action)) && user.role !== "admin") {
     return refuse(403, "Only the studio can do that");
+  }
+  const reads = !STUDIO_ONLY.has(String(body.action));
+  if (reads && (body.baseId || body.tableId) && user.role !== "admin") {
+    return refuse(403, "Only the studio can pick a table");
   }
   try {
     return await answer(sql, kitId, body);

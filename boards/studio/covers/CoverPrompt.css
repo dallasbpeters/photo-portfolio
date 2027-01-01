@@ -588,6 +588,56 @@
   width: 0.875rem;
 }
 
+/* Rows from Airtable. */
+.cover-rows__head {
+  display: flex;
+  gap: calc(var(--spacing) * 2.5);
+  align-items: center;
+}
+
+.cover-rows__head > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+  white-space: nowrap;
+}
+
+.cover-rows__back {
+  display: inline-flex;
+  gap: var(--spacing);
+  align-items: center;
+}
+
+.cover-rows__refresh {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+
+.cover-rows__refresh:hover {
+  background: color-mix(in oklch, var(--color-board-ink) 9%, transparent);
+}
+
+.cover-rows__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+}
+
+.cover-choice > img {
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--radius-inner);
+}
+
 /* The references in use, and a place for one more. */
 .look-refs {
   display: grid;
@@ -739,6 +789,11 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
     max-height: none;
     overflow: auto hidden;
     scrollbar-width: none;
+  }
+
+  /* Its sign is enough: the cost and the button need the room. */
+  .prompt__start-word {
+    display: none;
   }
 
   /* Both on one row, whatever they say. */
