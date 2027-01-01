@@ -8,6 +8,7 @@ import {
   madeCovers,
 } from "../../../../boards/studio/covers/madeCovers";
 import { COVER_TYPES } from "../../../../boards/studio/generators/coverTypes";
+import { COVER_STYLE } from "../../../../config/coverScene";
 import { type CoverAsk, coversApi } from "../../../../services/coverService";
 
 const PIXEL =
@@ -86,14 +87,16 @@ it("makes the number asked for, each one different, and shows them", async () =>
   const { host } = await render();
   expect(buttonIn(host, "Make 2 covers")?.disabled).toBe(true);
   expect(host.textContent).toContain("2 covers, about 12 to 18¢");
-  write(host, "checking a source");
+  expect(buttonIn(host, "Start from: An exact scene")).toBeDefined();
+  write(host, "a page lifted out of a drawer");
   act(() => buttonIn(host, "Make 2 covers")?.click());
   await settle();
   expect(make.mock.calls.map(([ask]) => ask.take)).toEqual([1, 2]);
   expect(make.mock.calls[0]?.[0]).toMatchObject({
-    exact: false,
-    idea: "checking a source",
+    exact: true,
+    idea: "a page lifted out of a drawer",
     size: "cover",
+    style: COVER_STYLE,
   });
   expect(host.querySelectorAll(".cover-card")).toHaveLength(2);
   expect(madeCovers()).toHaveLength(2);
@@ -213,10 +216,34 @@ it("remembers what the prompt was set to, references included", async () => {
   expect(buttonIn(again.host, "Look: No brand, 1 reference")).toBeDefined();
 });
 
+it("starts on the flat look once, and keeps the rest of what was set", async () => {
+  const last = "board-studio:last:story-covers";
+  const words = () => JSON.parse(localStorage.getItem(last) ?? "{}").style;
+  localStorage.setItem(
+    last,
+    JSON.stringify({ model: "gpt-svg", size: "square", style: "Soft grain." })
+  );
+  localStorage.setItem(
+    "studio:cover-bar",
+    JSON.stringify({ kind: "idea", references: [{ url: CUBE, use: "style" }] })
+  );
+  const { host } = await render();
+  expect(words()).toBe("");
+  expect(buttonIn(host, "Start from: An exact scene")).toBeDefined();
+  expect(buttonIn(host, "Look: No brand, 1 reference")).toBeDefined();
+  expect(
+    buttonIn(host, "Output: GPT Image 2.6 SVG, 1:1, 2 at a time")
+  ).toBeDefined();
+  // From then on, a style written here stays.
+  localStorage.setItem(last, JSON.stringify({ style: "In one ink." }));
+  await render();
+  expect(words()).toBe("In one ink.");
+});
+
 it("makes patterns from the same prompt, and no file until one is saved", async () => {
   const make = vi.spyOn(coversApi, "make");
   const { host, onKeep } = await render(vi.fn(), true);
-  await press(host, "Start from: An idea");
+  await press(host, "Start from: An exact scene");
   const pattern = [...document.querySelectorAll("button")].find((b) =>
     b.textContent?.startsWith("A pattern")
   );

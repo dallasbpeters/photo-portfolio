@@ -32,6 +32,7 @@ import {
   wordsToSend,
 } from "./mentions";
 import { newPattern } from "./patternCovers";
+import { startFlat } from "./startFlat";
 import { useBrandValues } from "./useBrandValues";
 import { useCoverMaker } from "./useCoverMaker";
 
@@ -67,6 +68,8 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
   const palette = kit?.resolvedDoc.palette ?? [];
   const patternPalette =
     palette.length > 0 ? palette.map((p) => p.value) : DEFAULT_PALETTE;
+  // Before anything remembered is read, and only as the page opens.
+  useState(startFlat);
   const [values, onValues] = useBrandValues({
     brand: kit?.id ?? null,
     colors: COVER_COLORS,

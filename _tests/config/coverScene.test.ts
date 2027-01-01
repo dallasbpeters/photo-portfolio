@@ -8,6 +8,7 @@ import {
   coverPrompt,
   coverSize,
   isPictureColor,
+  MAX_COVER_STYLE,
   referenceWords,
 } from "../../config/coverScene";
 
@@ -47,12 +48,12 @@ describe("the prompt", () => {
   const prompt = coverPrompt({
     colors,
     palette: PALETTE,
-    scene: "A hand holds a row of glass slides.",
+    scene: "A door stands open at the end of a path.",
     size: coverSize("cover"),
   });
 
   it("holds the scene and the style, and asks for no lettering", () => {
-    expect(prompt).toContain("A hand holds a row of glass slides.");
+    expect(prompt).toContain("A door stands open at the end of a path.");
     expect(prompt).toContain(COVER_STYLE);
     expect(prompt).toContain("No words, letters");
   });
@@ -64,6 +65,33 @@ describe("the prompt", () => {
     }
     expect(prompt).toContain("near-black (muted ink, #2c312b)");
     expect(prompt).toContain("never write them in the picture");
+  });
+
+  it("says where the ground goes, and that it isn't white", () => {
+    const [first] = prompt.split(". ");
+    expect(first).toContain(
+      "on a solid near-black (muted ink, #2c312b) ground"
+    );
+    expect(prompt).toContain("out to all four edges");
+    expect(prompt).toContain("No part of the ground is white");
+  });
+
+  it("lets a white ground be white", () => {
+    const onPaper = coverPrompt({
+      colors: { ...colors, ground: "#f7f7f2" },
+      palette: PALETTE,
+      scene: "A door.",
+      size: coverSize("cover"),
+    });
+    expect(onPaper).toContain("#f7f7f2");
+    expect(onPaper).not.toContain("is white");
+  });
+
+  it("is flat, holds only what the scene names, and no lab equipment", () => {
+    expect(COVER_STYLE.length).toBeLessThanOrEqual(MAX_COVER_STYLE);
+    expect(prompt).toContain("no shading, gradient, grain");
+    expect(prompt).toContain("Draw only the objects the scene names");
+    expect(prompt).toContain("never any laboratory equipment");
   });
 
   it("keeps a brand's colors for errors out of pictures", () => {
@@ -83,8 +111,8 @@ describe("the prompt", () => {
   });
 
   it("keeps the rest of the picture when one thing changes", () => {
-    const change = changePrompt("  a smaller hand ");
-    expect(change).toContain("Change this illustration: a smaller hand\n");
+    const change = changePrompt("  a smaller door ");
+    expect(change).toContain("Change this illustration: a smaller door\n");
     expect(change).toContain("Keep everything else");
   });
 });
