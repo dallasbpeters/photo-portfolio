@@ -739,6 +739,12 @@ body:has([data-slot="dialog-overlay"]) .cover-sheet__behind {
   .prompt__pill > svg {
     display: none;
   }
+
+  /* The pictures in use say more than the brand's colors, which its name
+     already stands for, and there is not room for both. */
+  .pill-stack:has(+ .pill-stack--pictures) {
+    display: none;
+  }
 }
 
 /* Under a finger. */
