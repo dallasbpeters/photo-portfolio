@@ -3,10 +3,29 @@ import { contoursTool } from "./contours";
 import type { Art, Sheet } from "./coverArt";
 import { dealt } from "./coverDeal";
 import { bands, blocks, hatching, swell } from "./coverFlat";
+import {
+  city,
+  dashes,
+  frames,
+  links,
+  planes,
+  squares,
+  steps,
+} from "./coverGrids";
+import {
+  corners,
+  disc,
+  echo,
+  fan,
+  folds,
+  hexagons,
+  rings,
+  spikes,
+  stripes,
+  warp,
+} from "./coverLines";
 import { checklists, stacks, tables } from "./coverPaper";
 import { halftoneTool } from "./halftone";
-import { packingTool } from "./packing";
-import { radialTool } from "./radial";
 import { tilesTool } from "./tiles";
 
 /**
@@ -56,8 +75,6 @@ const withAccent = ({ inks }: Sheet, times: number): string =>
     inks.accent,
   ].join();
 
-const plain = ({ inks }: Sheet): string => inks.solid.slice(0, 3).join();
-
 /** How many across: fewer as the scale grows. */
 const many = ({ h, scale, w }: Sheet, usual: number): number =>
   Math.max(2, Math.round((usual * (w / Math.min(w, h))) / 1.78 / scale));
@@ -67,7 +84,7 @@ const corner = (random: () => number) => ({
   cy: random() < 0.5 ? 0 : 100,
 });
 
-/** In the order they are picked from: paper, lines, grids, dots, round. */
+/** In the order they are picked from: paper, lines, grids, then planes. */
 export const COVER_TYPES: readonly CoverType[] = [
   { draw: stacks, id: "stacks", name: "Paper stacks" },
   { draw: tables, id: "tables", name: "Results tables" },
@@ -77,6 +94,12 @@ export const COVER_TYPES: readonly CoverType[] = [
     id: "pages",
     name: "Pages",
   },
+  { draw: stripes, id: "stripes", name: "Stripes" },
+  { draw: spikes, id: "spikes", name: "Spikes" },
+  { draw: fan, id: "fan", name: "Fan" },
+  { draw: corners, id: "corners", name: "Corners" },
+  { draw: warp, id: "warp", name: "Waves" },
+  { draw: folds, id: "folds", name: "Folds" },
   { draw: bands, id: "bands", name: "Bands" },
   {
     draw: from(contoursTool, (sheet) => {
@@ -96,43 +119,17 @@ export const COVER_TYPES: readonly CoverType[] = [
     id: "contours",
     name: "Contours",
   },
-  { draw: hatching, id: "hatching", name: "Hatching" },
-  {
-    draw: from(tilesTool, (sheet) => ({
-      cells: many(sheet, 11),
-      colors: sheet.inks.sheet,
-      mode: "arcs",
-      weight: 34,
-    })),
-    id: "paths",
-    name: "Winding path",
-  },
-  {
-    draw: from(tilesTool, (sheet) => ({
-      cells: many(sheet, 8),
-      colors: withAccent(sheet, 3),
-      mode: "quarters",
-    })),
-    id: "quarters",
-    name: "Quarter circles",
-  },
-  {
-    draw: from(tilesTool, (sheet) => ({
-      cells: many(sheet, 9),
-      colors: withAccent(sheet, 3),
-      mode: "triangles",
-    })),
-    id: "triangles",
-    name: "Triangles",
-  },
-  { draw: swell, id: "swell", name: "Checks" },
-  { draw: blocks, id: "blocks", name: "Blocks" },
+  { draw: echo, id: "echo", name: "Echo" },
+  { draw: rings, id: "rings", name: "Rings" },
+  { draw: hexagons, id: "hexagons", name: "Hexagons" },
+  { draw: disc, id: "disc", name: "Striped disc" },
+  { draw: squares, id: "squares", name: "Squares" },
   {
     draw: from(halftoneTool, (sheet) => {
       const { inks, random } = sheet;
       const at = corner(random);
       return {
-        angle: 45,
+        angle: 0,
         columns: many(sheet, 30),
         contrast: 70,
         fieldX: at.cx,
@@ -144,71 +141,29 @@ export const COVER_TYPES: readonly CoverType[] = [
     id: "halftone",
     name: "Halftone",
   },
+  { draw: dashes, id: "dashes", name: "Dashes" },
+  { draw: links, id: "links", name: "Linked rings" },
+  { draw: hatching, id: "hatching", name: "Hatching" },
   {
-    draw: from(halftoneTool, (sheet) => {
-      const { inks, random } = sheet;
-      return {
-        angle: 45,
-        columns: many(sheet, 36),
-        fieldAngle: Math.floor(random() * 4) * 45,
-        ink: inks.solid[1] ?? inks.accent,
-        source: "waves",
-        waveCount: 2,
-      };
-    }),
-    id: "ripples",
-    name: "Dot waves",
-  },
-  {
-    draw: from(packingTool, (sheet) => ({
+    draw: from(tilesTool, (sheet) => ({
+      cells: many(sheet, 9),
       colors: withAccent(sheet, 3),
-      count: Math.round(420 / sheet.scale ** 2),
-      gap: 1,
-      largest: 32,
-      shape: "discs",
-      smallest: 2 * sheet.scale,
+      mode: "triangles",
     })),
-    id: "circles",
-    name: "Circles",
+    id: "triangles",
+    name: "Triangles",
   },
-  {
-    draw: from(radialTool, (sheet) => ({
-      ...corner(sheet.random),
-      colors: plain(sheet),
-      count: Math.round(36 / sheet.scale),
-      mode: "burst",
-    })),
-    id: "rays",
-    name: "Rays",
-  },
-  {
-    draw: from(radialTool, (sheet) => ({
-      ...corner(sheet.random),
-      colors: withAccent(sheet, 1),
-      mode: "rings",
-      rings: Math.round(11 / sheet.scale),
-      width: 55,
-    })),
-    id: "rings",
-    name: "Rings",
-  },
-  {
-    draw: from(radialTool, (sheet) => ({
-      colors: withAccent(sheet, 1),
-      count: Math.round(14 / sheet.scale),
-      cx: 30 + sheet.random() * 40,
-      cy: 35 + sheet.random() * 30,
-      mode: "petals",
-      rings: 5,
-    })),
-    id: "petals",
-    name: "Petals",
-  },
+  { draw: swell, id: "swell", name: "Checks" },
+  { draw: steps, id: "steps", name: "Stepped grid" },
   {
     draw: dealt("shapes", { across: 6, fill: 0.9, large: [4, 3, 2, 2, 2] }),
     id: "shapes",
     name: "Mixed shapes",
   },
+  { draw: blocks, id: "blocks", name: "Blocks" },
+  { draw: city, id: "city", name: "City" },
+  { draw: planes, id: "planes", name: "Planes" },
+  { draw: frames, id: "frames", name: "Frames" },
 ];
 
 const [FIRST_TYPE] = COVER_TYPES;
