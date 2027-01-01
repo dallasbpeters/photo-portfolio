@@ -21,7 +21,7 @@ export const PLACEHOLDER: Record<BarMode, string> = {
 export const LABEL: Record<BarMode, string> = {
   change: "What should be different?",
   idea: "What is the story about?",
-  pattern: "Pick a look, then make a few",
+  pattern: "Pick a pattern, then make a few",
   scene: "What does the picture show?",
 };
 
