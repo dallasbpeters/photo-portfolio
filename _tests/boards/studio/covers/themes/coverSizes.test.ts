@@ -70,8 +70,7 @@ const inkOf = (item: BoardItem): Ink => {
     Math.max(...lines.map((line) => line.length * (WIDE + tracking))) * size;
   const over = item.width - width;
   const start = { center: over / 2, left: PAD, right: over - PAD };
-  const left =
-    item.x + start[(item.textStyle?.align as keyof typeof start) ?? "left"];
+  const left = item.x + start[item.textStyle?.align ?? "left"];
   return {
     bottom:
       item.y + PAD + lines.length * size * (item.textStyle?.lineHeight ?? 1),
