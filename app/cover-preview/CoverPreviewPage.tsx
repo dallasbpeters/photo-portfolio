@@ -133,9 +133,38 @@ if (!window.location.search.includes("keep")) {
 }
 localStorage.removeItem("covers:collection");
 
+/** ?touch: the styles a finger gets, which a desktop browser won't apply. */
+const asTouch = () => {
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSMediaRule) {
+        const text = rule.media.mediaText;
+        if (text.includes("pointer: coarse")) {
+          rule.media.mediaText = "all";
+        } else if (text.includes("pointer: fine") || text.includes("hover: hover")) {
+          rule.media.mediaText = "not all";
+        }
+      }
+      if ("cssRules" in rule) {
+        visit((rule as CSSGroupingRule).cssRules);
+      }
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      visit(sheet.cssRules);
+    } catch {
+      // Another site's sheet can't be read.
+    }
+  }
+};
+
 export function CoverPreviewPage() {
   useEffect(() => {
     document.documentElement.classList.add("admin-rail");
+    if (window.location.search.includes("touch")) {
+      setTimeout(asTouch, 1500);
+    }
   }, []);
   if (window.location.search.includes("studio")) {
     return (
