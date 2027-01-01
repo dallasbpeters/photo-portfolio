@@ -67,7 +67,7 @@ const KINDS: readonly (Choice<CoverKind> & { short: string })[] = [
     aside: "Free",
     glyph: <LayoutGrid aria-hidden size={16} />,
     label: "A pattern",
-    note: "Paper, lines, grids, dots and more, drawn here at once.",
+    note: "Paper, lines, grids, rings and more, drawn here at once.",
     short: "Pattern",
     value: "pattern",
   },
