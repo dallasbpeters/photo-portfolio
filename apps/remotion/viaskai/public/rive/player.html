@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rive player</title>
+<!--
+  Plays one viaskai .riv file. The Rive animations page in the components docs
+  shows it in an iframe:
+  player.html?src=<.riv address>&artboard=Hero&sm=Main&label=<sentence>&approve=1
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #141414; overflow: hidden; font: 14px system-ui, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #bar { position: absolute; left: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; color: #fff; background: rgba(20, 20, 20, .75); border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; padding: 5px 11px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  #fail { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 24px; color: #fff; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="c" role="img"></canvas>
+<p id="fail" hidden>The player couldn't load here. The download link below still works.</p>
+<div id="bar">
+  <button id="play" type="button" disabled>Play</button>
+  <button id="again" type="button" disabled>Play from the start</button>
+  <button id="yes" type="button" disabled hidden>Approve</button>
+  <button id="reset" type="button" disabled hidden>Start again</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.61.0/rive.js" integrity="sha384-zf1R2eu9vW/7HPtc0oXGe8sjrWN0/O76ybLt4emO+xNimvmTMGiwIc68FYIKYaoo" crossorigin="anonymous"></script>
+<script>
+  var q = new URLSearchParams(location.search);
+  var C = {
+    approve: q.get("approve") === "1",
+    artboard: q.get("artboard") || "Hero",
+    label: q.get("label") || "An animated viaskai scene.",
+    src: q.get("src") || "",
+    stateMachine: q.get("sm") || "Main",
+  };
+  var canvas = document.getElementById("c");
+  var play = document.getElementById("play");
+  var again = document.getElementById("again");
+  var yes = document.getElementById("yes");
+  var reset = document.getElementById("reset");
+  var player = null;
+  var state = "loading";
+  canvas.setAttribute("aria-label", C.label);
+  if (C.approve) {
+    again.hidden = true;
+    yes.hidden = false;
+    reset.hidden = false;
+  }
+  function show() {
+    var ready = state === "playing" || state === "paused";
+    play.textContent = state === "playing" ? "Pause" : "Play";
+    [play, again, yes, reset].forEach(function (b) { b.disabled = !ready; });
+    document.getElementById("fail").hidden = state !== "failed";
+  }
+  function fail() {
+    state = "failed";
+    show();
+  }
+  function start(auto) {
+    // Only .riv files from the viaskai R2 bucket play here.
+    if (!window.rive || C.src.indexOf("https://pub-e86e6a74971149c393c7da92e603392d.r2.dev/") !== 0) {
+      fail();
+      return;
+    }
+    if (player) {
+      player.cleanup();
+    }
+    player = new rive.Rive({
+      artboard: C.artboard,
+      autoBind: true,
+      autoplay: auto,
+      canvas: canvas,
+      layout: new rive.Layout({ alignment: rive.Alignment.Center, fit: rive.Fit.Contain }),
+      onLoad: function () {
+        player.resizeDrawingSurfaceToCanvas();
+        state = auto ? "playing" : "paused";
+        show();
+      },
+      onLoadError: fail,
+      src: C.src,
+      stateMachines: C.stateMachine,
+    });
+  }
+  function go(v) {
+    var p = player && player.viewModelInstance && player.viewModelInstance.number("go");
+    if (!p) {
+      return;
+    }
+    player.play();
+    state = "playing";
+    show();
+    p.value = v;
+    if (v === 2) {
+      setTimeout(function () { p.value = 0; }, 700);
+    }
+  }
+  play.onclick = function () {
+    if (state === "playing") {
+      player.pause();
+      state = "paused";
+    } else {
+      player.play();
+      state = "playing";
+    }
+    show();
+  };
+  again.onclick = function () { start(true); };
+  yes.onclick = function () { go(1); };
+  reset.onclick = function () { go(2); };
+  addEventListener("resize", function () {
+    if (player) {
+      player.resizeDrawingSurfaceToCanvas();
+    }
+  });
+  start(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+</script>
+</body>
+</html>
