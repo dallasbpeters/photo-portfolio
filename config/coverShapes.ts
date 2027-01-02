@@ -56,21 +56,41 @@ export const cutTo = (drawn: Shape, size: Shape): Shape => {
 /** Under this the cut is too thin to be worth telling the model about. */
 const THIN_CUT = 0.97;
 
+/** The side a cut takes from, and how much of it is left, in fives. */
+const cutSide = (drawn: Shape, size: Shape) => {
+  const { h, w } = keptOf(drawn, size);
+  const kept = Math.min(h, w);
+  return {
+    edges: h < w ? "top and the bottom" : "left and the right",
+    kept,
+    most: Math.floor(kept * 20) * 5,
+    side: h < w ? "height" : "width",
+  };
+};
+
 /**
  * What the model is told about the cut, so nothing that matters is in it.
  * Empty where the shape it draws is the shape that is kept.
  */
 export const cutWords = (drawn: Shape, size: Shape): string => {
-  const { h, w } = keptOf(drawn, size);
-  if (Math.min(h, w) > THIN_CUT) {
-    return "";
-  }
-  const [side, edges, kept] =
-    h < w
-      ? ["height", "top and the bottom", h]
-      : ["width", "left and the right", w];
-  const most = Math.floor(kept * 20) * 5;
-  return `The ${edges} will be cut off: only the middle ${most}% of the ${side} is kept. Compose for that middle band alone: every object sits whole inside it, with room around it. Outside it only the flat ground, and lines or grids already in the scene, carry on to the edges.`;
+  const { edges, kept, most, side } = cutSide(drawn, size);
+  return kept > THIN_CUT
+    ? ""
+    : `The ${edges} will be cut off: only the middle ${most}% of the ${side} is kept. Compose for that middle band alone: every object sits whole inside it, with room around it. Outside it only what is behind the subject carries on to the edges.`;
+};
+
+/** A cut that leaves this much can take nothing that matters. */
+const DEEP_CUT = 0.8;
+
+/**
+ * The same for a picture in a theme, which has a way of its own of framing
+ * its subject: only where what matters goes, and only for a deep cut.
+ */
+export const bandWords = (drawn: Shape, size: Shape): string => {
+  const { edges, kept, most, side } = cutSide(drawn, size);
+  return kept > DEEP_CUT
+    ? ""
+    : `The ${edges} will be cut off: heads and anything else that matters sit in the middle ${most}% of the ${side}.`;
 };
 
 /** Dots an inch a picture prints at, this size. */

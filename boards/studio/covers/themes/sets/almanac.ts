@@ -1,5 +1,6 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { grain } from "../flatArt";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, titleAndBody } from "./shared";
 
@@ -233,6 +234,7 @@ const almanacText: ThemeLayout = {
 };
 
 export const almanacTheme: CoverTheme = {
+  ...THEME_LOOKS.almanac,
   about: "Bookish capitals, grain in two colors, turned labels",
   bare: (s, layout) => {
     s.fill(s.all, s.tone.ground);
@@ -260,6 +262,7 @@ export const almanacTheme: CoverTheme = {
       );
     });
   },
+  first: 1,
   id: "almanac",
   layouts: [
     almanacFrame,
@@ -268,7 +271,6 @@ export const almanacTheme: CoverTheme = {
     almanacPlate,
     almanacText,
   ],
-  look: FLAT_LOOK,
   name: "Almanac",
   spread: {
     art: (s, box) => {

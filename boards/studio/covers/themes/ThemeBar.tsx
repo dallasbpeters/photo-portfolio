@@ -6,7 +6,8 @@ import { type Themes, useThemesHere } from "./useThemes";
 import "./themes.css";
 
 /** Where the picture comes from, in a few words. */
-const pictureLine = ({ layout, plan, written }: Themes): string => {
+const pictureLine = (themes: Themes): string => {
+  const { choice, layout, ownStyle, plan, theme, written } = themes;
   if (!Object.values(written.words).some(Boolean)) {
     return "With no words it looks like this. Type @headline to add some.";
   }
@@ -16,7 +17,9 @@ const pictureLine = ({ layout, plan, written }: Themes): string => {
       : "Drawn here, free.";
   }
   if (plan.from === "model") {
-    return "A new picture, drawn from your words.";
+    const how =
+      choice.own && ownStyle ? "your own style" : theme?.draws.toLowerCase();
+    return `Draws what you described: ${how}.`;
   }
   return plan.from === "hand"
     ? "Uses this picture, so words and layouts are free to change."
@@ -56,8 +59,18 @@ export function ThemeBar({ studio }: { studio: CoverStudio }) {
   if (!themes?.on) {
     return null;
   }
-  const { choice, layout, layouts, make, pick, plan, ready, theme, unused } =
-    themes;
+  const {
+    choice,
+    layout,
+    layouts,
+    make,
+    ownStyle,
+    pick,
+    plan,
+    ready,
+    theme,
+    unused,
+  } = themes;
   return (
     <section aria-label={`${theme?.name} theme`} className="theme-bar">
       <div className="theme-bar__row">
@@ -107,6 +120,17 @@ export function ThemeBar({ studio }: { studio: CoverStudio }) {
             ? `This layout has no ${unused.map((id) => `@${id}`).join(" or ")}. The words are kept for one that does.`
             : pictureLine(themes)}
         </p>
+        {ownStyle && layout?.picture !== "none" ? (
+          <button
+            aria-pressed={choice.own}
+            className="studio__button"
+            onClick={() => pick({ own: !choice.own })}
+            title="Draw the picture in the style written under Look, and not the theme’s own way"
+            type="button"
+          >
+            Draw in my style
+          </button>
+        ) : null}
         <Tones themes={themes} />
         <button
           className="studio__button"

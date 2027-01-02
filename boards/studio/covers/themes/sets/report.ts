@@ -1,7 +1,9 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { Box } from "../../../../creative/creativeModel";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { spokes } from "../flatArt";
 import { FINE, PLAIN } from "../linework";
 import { oneColor } from "../themeFills";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { bodyIn, inset, titleAndBody } from "./shared";
 
@@ -20,6 +22,15 @@ const name = (
     leading: 1,
     size: s.u * 0.058,
   });
+
+/** A lone picture on its own ground, or the theme's drawing in its place. */
+const lone = (s: ThemeSheet, box: Box, drawing: () => void): void => {
+  if (s.ask.image) {
+    s.fill(box, s.tone.ground);
+  }
+  const gap = Math.min(box.height, box.width) * 0.08;
+  s.picture(s.ask.image ? inset(box, gap) : box, drawing, { fit: "contain" });
+};
 
 const report: ThemeLayout = {
   build: (s) => {
@@ -45,7 +56,7 @@ const report: ThemeLayout = {
       { ...paper, ground: s.ask.paper, line: s.ask.ink, words: s.ask.ink }
     );
     const box = { height: s.h - head - foot, width: s.w, x: 0, y: head };
-    s.picture(box, () => {
+    lone(s, box, () => {
       s.fill(box, s.at(1).ground);
       s.flat(
         {
@@ -160,7 +171,7 @@ const column: ThemeLayout = {
       x: side,
       y: top.height,
     };
-    s.picture(box, () => {
+    lone(s, box, () => {
       const tone = s.at(2);
       s.fill(box, tone.ground);
       s.draw(box, FINE, tone, 3);
@@ -213,6 +224,7 @@ const strip = (photo: boolean): ThemeLayout => ({
 });
 
 export const reportTheme: CoverTheme = {
+  ...THEME_LOOKS.report,
   about: "Ruled like a report, with one picture and a strip of lines",
   bare: (s) => {
     const side = s.w * (s.wide ? 0.2 : 0.24);
@@ -237,9 +249,9 @@ export const reportTheme: CoverTheme = {
     s.draw(inset({ ...low, x: cell }, s.m), PLAIN, s.tone, 2);
     s.rule(cell, cut, s.h - cut, s.tone.words, true);
   },
+  first: 4,
   id: "report",
   layouts: [report, ruled, column, strip(true), strip(false)],
-  look: FLAT_LOOK,
   name: "Report",
   spread: {
     art: (s, on) => {

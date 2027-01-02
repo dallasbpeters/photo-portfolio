@@ -15,47 +15,26 @@ const inBox = (
   [l, t, r, b]: readonly [number, number, number, number]
 ): boolean => x >= l && x <= r && y >= t && y <= b;
 
-/** How far a point is from the line between two others. */
-const offLine = (
-  x: number,
-  y: number,
-  [ax, ay, bx, by]: readonly [number, number, number, number]
-): number => {
-  const [dx, dy] = [bx - ax, by - ay];
-  const t = Math.max(
-    0,
-    Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))
-  );
-  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+/** Two peaks, the near one with snow on it. */
+const peaks: Sign = (x, y) => {
+  const under = (at: number, top: number, slope: number) =>
+    y >= top + Math.abs(x - at) * slope && y <= 0.78;
+  const snow = Math.abs(y + 0.28 - Math.abs(x + 0.22) * 0.5) < 0.07;
+  return (under(-0.22, -0.9, 2.1) && !snow) || under(0.5, -0.3, 2.1);
 };
 
-/** A page with a turned corner and lines of text. */
-const page: Sign = (x, y) =>
-  inBox(x, y, [-0.68, -0.95, 0.68, 0.95]) &&
-  !(x > 0.24 && y < -0.51 && x - 0.24 > y + 0.95) &&
-  ![-0.25, 0.1, 0.45].some((at) => inBox(x, y, [-0.42, at, 0.42, at + 0.15]));
+/** A boat under two sails. */
+const boat: Sign = (x, y) =>
+  (x > 0.05 && y > -0.95 && y < 0.3 && x < 0.05 + (y + 0.95) * 0.68) ||
+  (x < -0.05 && y > -0.6 && y < 0.3 && x > -0.05 - (y + 0.6) * 0.72) ||
+  (y > 0.42 && y < 0.86 && Math.abs(x) < 1.16 - y * 0.62);
 
-/** A tick in a square. */
-const check: Sign = (x, y) =>
-  inBox(x, y, [-0.86, -0.86, 0.86, 0.86]) &&
-  Math.min(
-    offLine(x, y, [-0.44, 0.04, -0.12, 0.36]),
-    offLine(x, y, [-0.12, 0.36, 0.46, -0.32])
-  ) > 0.13;
+/** Steps up. */
+const stairs: Sign = (x, y) =>
+  inBox(x, y, [-0.9, -0.9, 0.9, 0.9]) &&
+  y > 0.9 - 0.45 * Math.ceil(((x + 0.9) / 1.8) * 4);
 
-/** A table: a head and three rows. */
-const rows: Sign = (x, y) =>
-  inBox(x, y, [-0.98, -0.82, 0.98, 0.82]) &&
-  ![-0.38, 0.02, 0.42].some((at) => Math.abs(y - at) < 0.055) &&
-  !(y > -0.38 && [-0.34, 0.32].some((at) => Math.abs(x - at) < 0.05));
-
-/** A comment. */
-const comment: Sign = (x, y) =>
-  (inBox(x, y, [-0.95, -0.8, 0.95, 0.42]) ||
-    (y >= 0.42 && y < 0.9 && x > -0.6 && x < -0.6 + (0.9 - y) * 1.1)) &&
-  ![-0.42, -0.1].some((at) => inBox(x, y, [-0.6, at, 0.6, at + 0.14]));
-
-/** An arrow: on to the next person. */
+/** An arrow. */
 const onward: Sign = (x, y) =>
   inBox(x, y, [-0.95, -0.2, 0.2, 0.2]) ||
   (x >= 0.12 && x <= 0.95 && Math.abs(y) <= (0.95 - x) * 0.94);
@@ -105,9 +84,8 @@ const woven =
   };
 
 export const WOVEN: readonly Draw[] = [
-  woven(page, true),
-  woven(check, false),
-  woven(comment, true),
-  woven(rows, true),
+  woven(peaks, true),
+  woven(boat, false),
+  woven(stairs, true),
   woven(onward, false),
 ];
