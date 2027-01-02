@@ -1,0 +1,137 @@
+/* Styles of one's own: the row of them under Look (StyleShelf.tsx), and the
+   window one is made in from a picture (StyleWindow.tsx). */
+.style-shelf__one > svg,
+.style-shelf__none {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.style-shelf__one > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.style-shelf__one[aria-pressed="true"] > :first-child {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 2px;
+}
+
+.style-shelf .look-refs__add {
+  text-align: center;
+}
+
+.style-window {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The picture, then its words, and the window scrolls as one. */
+.style-words {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.style-words__picture {
+  display: grid;
+  place-items: center;
+  margin-block-end: calc(var(--spacing) * 4);
+}
+
+.style-words__picture img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 40dvh;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+}
+
+.style-words__side {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  align-content: start;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.style-words__side > p {
+  margin: 0;
+}
+
+.style-words__field {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.style-words__field > span {
+  font-size: var(--text-xs);
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+}
+
+.style-words__field .studio__input--lines {
+  width: 100%;
+  height: auto;
+  padding: calc(var(--spacing) * 2);
+  line-height: 1.5;
+}
+
+.style-words__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+/* As wide as its words: left to itself it cuts them short. */
+.style-words__colors .segmented {
+  width: 10rem;
+}
+
+.style-words__swatches {
+  display: flex;
+  gap: var(--spacing);
+}
+
+.style-words__swatches > span {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 25%, transparent);
+  border-radius: 50%;
+}
+
+/* With room for both, side by side. */
+@media (width >= 1024px) {
+  .style-words {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    gap: calc(var(--spacing) * 5);
+    overflow: visible;
+  }
+
+  .style-words__picture {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    margin-block-end: 0;
+  }
+
+  .style-words__picture img {
+    max-height: 100%;
+  }
+
+  .style-words__side {
+    overflow-y: auto;
+  }
+}
+
+@media (width < 40rem) {
+  .style-words__side .studio__input {
+    font-size: 1rem;
+  }
+}

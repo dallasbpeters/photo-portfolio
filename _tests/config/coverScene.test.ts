@@ -94,6 +94,39 @@ describe("the prompt", () => {
     expect(prompt).toContain("never any laboratory equipment");
   });
 
+  it("says the same of the objects in a style of one's own", () => {
+    const own = coverPrompt({
+      colors,
+      palette: PALETTE,
+      scene: "A door.",
+      size: coverSize("cover"),
+      style: "Fine even hatching.",
+    });
+    expect(own).toContain("ground. Fine even hatching.");
+    expect(own).not.toContain("Flat geometric");
+    expect(own).toContain("Draw only the objects the scene names");
+    expect(own).toContain("Never any laboratory equipment");
+    expect(own).toContain("No words, letters, numbers, logos, brackets");
+  });
+
+  it("keeps the subject inside the cut in a style of one's own", () => {
+    const banner = coverPrompt({
+      colors,
+      drawn: { h: 1024, w: 3072 },
+      palette: PALETTE,
+      scene: "A door.",
+      size: coverSize("li-company-cover"),
+      style: "Fine even hatching.",
+    });
+    expect(banner).toContain("ground. Fine even hatching.");
+    expect(banner).toContain("Draw only the objects the scene names");
+    expect(banner).toContain("will be cut off: only the middle");
+  });
+
+  it("says it once in the usual one", () => {
+    expect(prompt.split("Draw only the objects")).toHaveLength(2);
+  });
+
   it("keeps a brand's colors for errors out of pictures", () => {
     expect(PALETTE.filter((p) => !isPictureColor(p))).toEqual([
       { name: "Error", value: "#a7002a" },

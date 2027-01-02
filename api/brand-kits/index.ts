@@ -24,6 +24,7 @@ import {
   coverImage,
   readCoverRequest,
 } from "../_lib/coverImage.js";
+import { readCoverStyle } from "../_lib/coverStyle.js";
 import { readCopyRequest, writeCopy } from "../_lib/creativeCopy.js";
 import { brandImage, readImageRequest } from "../_lib/creativeImage.js";
 import { getSql } from "../_lib/db.js";
@@ -279,6 +280,24 @@ async function handleCover(
   }
 }
 
+/** A picture's way of drawing, read into words (_lib/coverStyle.ts). */
+async function handleCoverStyle(
+  body: Record<string, unknown>,
+  res: VercelResponse
+) {
+  try {
+    return res.status(200).json(await readCoverStyle(body.url));
+  } catch (e) {
+    if (e instanceof CoverError) {
+      return res.status(400).json({ error: e.message });
+    }
+    console.error("[brand-kits] cover style", e);
+    return res
+      .status(502)
+      .json({ error: "Couldn't read that picture just now. Try it again." });
+  }
+}
+
 async function handleCopy(
   sql: Sql,
   body: Record<string, unknown>,
@@ -376,6 +395,11 @@ async function handleKitAction(
   // A story cover, for the Covers page and the Studio (_lib/coverImage.ts).
   if (body.action === "cover") {
     await handleCover(sql, body, res);
+    return true;
+  }
+  // How a picture is drawn, in words a cover can be drawn by.
+  if (body.action === "coverStyle") {
+    await handleCoverStyle(body, res);
     return true;
   }
   // A logo updated in place: its new file wherever the old one was used.

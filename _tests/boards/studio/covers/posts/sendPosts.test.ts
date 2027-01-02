@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { printSpecFor } from "../../../../../boards/creative/exportPrint";
 import type { MadeCover } from "../../../../../boards/studio/covers/madeCovers";
 import {
   coverFrame,
@@ -9,6 +10,7 @@ import {
   sendPosts,
 } from "../../../../../boards/studio/covers/posts/sendPosts";
 import {
+  COVER_TEMPLATES,
   type CoverTemplate,
   coverTemplate,
 } from "../../../../../config/coverTemplates";
@@ -123,5 +125,17 @@ describe("cutOff", () => {
     expect(cutOff(COVER, { h: 1, w: 1 })).toBeCloseTo(0.4375);
     const pattern = { ...COVER, pattern: {} } as unknown as MadeCover;
     expect(cutOff(pattern, { h: 1, w: 1 })).toBe(0);
+  });
+});
+
+describe("coverFrame", () => {
+  it("is cut by the print PDF to the inches its size says", () => {
+    for (const size of COVER_TEMPLATES) {
+      if (size.inches) {
+        const { heightIn, widthIn } = printSpecFor(made(size.id).frame);
+        expect(heightIn, size.label).toBeCloseTo(size.inches.h, 1);
+        expect(widthIn, size.label).toBeCloseTo(size.inches.w, 1);
+      }
+    }
   });
 });

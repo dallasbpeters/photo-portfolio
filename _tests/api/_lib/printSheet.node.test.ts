@@ -1,5 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { COVER_TEMPLATES } from "../../../config/coverTemplates";
 
 /**
  * A stand-in for the serverless Chromium, which runs as a single process:
@@ -82,6 +83,14 @@ describe("print sheet", () => {
     expect(sheetSpecFrom({ heightIn: 11, widthIn: 8.5 })?.bleedIn).toBe(0);
     expect(sheetSpecFrom({ heightIn: 11, widthIn: 900 })).toBeNull();
     expect(sheetSpecFrom({ heightIn: "11", widthIn: 8.5 })).toBeNull();
+  });
+
+  it("takes every print size a cover is made at, banners included", () => {
+    const refused = COVER_TEMPLATES.filter(
+      ({ inches }) =>
+        inches && !sheetSpecFrom({ heightIn: inches.h, widthIn: inches.w })
+    ).map((size) => size.label);
+    expect(refused).toEqual([]);
   });
 
   it("marks the trim and bleed on the printed page", async () => {

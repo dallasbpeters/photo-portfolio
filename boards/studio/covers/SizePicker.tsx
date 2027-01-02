@@ -130,7 +130,7 @@ export function SizePicker({
           aria-label="Find a size"
           className="studio__input"
           onChange={(e) => setAsked(e.target.value)}
-          placeholder="Instagram, postcard, 24x36…"
+          placeholder={`Search ${LISTED.length} sizes: Instagram, 24x36…`}
           type="search"
           value={asked}
         />
