@@ -202,6 +202,22 @@ const asData = async (url: string): Promise<string> => {
     reader.readAsDataURL(blob);
   });
 };
+/** As the models that draw pictures answer, so a cut-out can be made of it. */
+const asPng = async (svg: string, w: number, h: number, model: string): Promise<string> => {
+  if (!["gpt", "nano"].includes(model)) {
+    return svg;
+  }
+  const img = new Image();
+  await new Promise((done) => {
+    img.onload = done;
+    img.src = svg;
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext("2d")?.drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL("image/png");
+};
 /** A stand-in for a change: the cover, with the pictures it went by put on it. */
 const changedIn = async (posted: any, w: number, h: number): Promise<string> => {
   const base = await asData(posted.changeUrl);
@@ -259,7 +275,7 @@ window.fetch = async (input, init) => {
       model: posted.model,
       prompt: "",
       scene: `A stand-in drawing (${seed}): this page asks no model.`,
-      url: posted.changeUrl ? await changedIn(posted, w, h) : standIn(w, h, seed),
+      url: await asPng(posted.changeUrl ? await changedIn(posted, w, h) : standIn(w, h, seed), w, h, posted.model),
       width: w,
     });
   }
