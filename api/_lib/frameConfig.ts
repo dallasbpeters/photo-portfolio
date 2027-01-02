@@ -33,6 +33,7 @@ export const parseFrameConfig = (
     fill?: unknown;
     pageDesign?: unknown;
     guides?: unknown;
+    ownerOnly?: unknown;
     renderKey?: unknown;
     renderUrl?: unknown;
     socialPreview?: unknown;
@@ -50,6 +51,10 @@ export const parseFrameConfig = (
   // A business card's side, marked on the canvas (FrameCardSide.tsx).
   if (source.cardSide === "front" || source.cardSide === "back") {
     config.cardSide = source.cardSide;
+  }
+  // A draft from Covers, kept from a client's link (_lib/ownerFrames.ts).
+  if (source.ownerOnly === true) {
+    config.ownerOnly = true;
   }
   // Its own background colour (config/frameFill.ts).
   const fill = cleanFrameFill(source.fill);

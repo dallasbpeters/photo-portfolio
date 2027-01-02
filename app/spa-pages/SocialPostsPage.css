@@ -153,6 +153,22 @@
   font-weight: 600;
 }
 
+.social-row__draft {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  font-size: var(--text-sm);
+  background: color-mix(in oklch, currentColor 7%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.social-row__draft > p {
+  margin: 0;
+}
+
 .social-row__missing {
   display: grid;
   gap: 0.5rem;

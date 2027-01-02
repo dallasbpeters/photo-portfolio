@@ -8,6 +8,7 @@ import {
   MAX_CAPTION,
   postKey,
   reconnectRefusal,
+  shownPosts,
   withPost,
 } from "../../config/guideSocialPosts.js";
 import { clientSocialPath } from "../../config/kitSlug.js";
@@ -17,8 +18,14 @@ import { usesKitPaints, withKitPaints } from "./boardKitPaints.js";
 import type { BoardRow } from "./boards.js";
 import { recordVersion } from "./boardVersions.js";
 import { componentsUsedBy } from "./brandComponents.js";
-import { loadKit, loadKits, writeKitVersion } from "./brandKitStore.js";
+import {
+  type BrandKitDto,
+  loadKit,
+  loadKits,
+  writeKitVersion,
+} from "./brandKitStore.js";
 import type { getSql } from "./db.js";
+import { withoutOwnerFrames } from "./ownerFrames.js";
 import { kitSlugOf, socialAction } from "./socialActions.js";
 
 /**
@@ -91,13 +98,36 @@ const kitByToken = async (sql: Sql, token: unknown) => {
   return rows[0]?.kit_id ?? null;
 };
 
-/** A post as the client names it, if it is one of the kit's. */
+/** A post as the client names it, if it is one of the kit's they can see. */
 const ownPost = (posts: GuidePost[], raw: unknown): GuidePost | null => {
   if (!raw || typeof raw !== "object") {
     return null;
   }
   const key = postKey(raw as GuidePost);
-  return posts.find((p) => postKey(p) === key) ?? null;
+  return shownPosts(posts).find((p) => postKey(p) === key) ?? null;
+};
+
+/** The kit without the owner's drafts, which stay in the admin. */
+const forClient = <K extends BrandKitDto | null>(kit: K): K =>
+  kit && {
+    ...kit,
+    doc: { ...kit.doc, socialPosts: shownPosts(kit.doc.socialPosts) },
+    resolvedDoc: {
+      ...kit.resolvedDoc,
+      socialPosts: shownPosts(kit.resolvedDoc.socialPosts),
+    },
+  };
+
+/** A post's board as a client reads it: none of the owner's drafts on it. */
+const clientBoard = async (
+  sql: Sql,
+  boardId: string,
+  posts: readonly GuidePost[]
+) => {
+  const board = await readBoard(sql, boardId);
+  return (
+    board && { ...board, items: withoutOwnerFrames(board.items ?? [], posts) }
+  );
 };
 
 export const readBoard = async (sql: Sql, boardId: string) => {
@@ -134,8 +164,10 @@ const framePick = async (
   if (typeof asked !== "string" || asked === was.frameId) {
     return { frameId: was.frameId, refused: null };
   }
-  const frameIds = (await loadItems(sql, was.boardId))
-    .map((row) => rowToItemDto(row, {}))
+  const items = (await loadItems(sql, was.boardId)).map((row) =>
+    rowToItemDto(row, {})
+  );
+  const frameIds = withoutOwnerFrames(items, posts)
     .filter((i) => i.kind === "frame")
     .map((i) => i.id);
   return {
@@ -198,7 +230,7 @@ const savePost = async (sql: Sql, kitId: string, input: Json) => {
     kitId,
     sanitizeKitDoc({ ...kit.doc, socialPosts })
   );
-  return { body: await loadKit(sql, kitId), status: 200 };
+  return { body: forClient(await loadKit(sql, kitId)), status: 200 };
 };
 
 /** New words for the text layers inside the post's frame, and nothing else. */
@@ -243,7 +275,26 @@ const saveWords = async (sql: Sql, kitId: string, input: Json) => {
     note: "Words changed on the Social posts page",
     source: "visitor",
   }).catch((e: unknown) => console.error("[board version]", e));
-  return { body: await readBoard(sql, post.boardId), status: 200 };
+  return {
+    body: await clientBoard(sql, post.boardId, kit?.doc.socialPosts ?? []),
+    status: 200,
+  };
+};
+
+/** What was sent, without what the owner sent or planned from a draft. */
+const withoutDraftsSent = (body: unknown, kit: BrandKitDto | null): unknown => {
+  const { posts } = (body ?? {}) as { posts?: { frameId: string | null }[] };
+  const all = kit?.doc.socialPosts ?? [];
+  const shown = new Set(shownPosts(all).map((post) => post.frameId));
+  const drafts = new Set(
+    all.map((post) => post.frameId).filter((frameId) => !shown.has(frameId))
+  );
+  return Array.isArray(posts)
+    ? {
+        ...(body as object),
+        posts: posts.filter((p) => !drafts.has(p.frameId ?? "")),
+      }
+    : body;
 };
 
 export const clientSocial = async (
@@ -263,13 +314,19 @@ export const clientSocial = async (
   if (action === "kit") {
     const kit = await loadKit(sql, kitId);
     return kit
-      ? { body: { ...kit, slug: await kitSlugOf(sql, kitId) }, status: 200 }
+      ? {
+          body: { ...forClient(kit), slug: await kitSlugOf(sql, kitId) },
+          status: 200,
+        }
       : fail(404, "Brand kit not found");
   }
   if (action === "board") {
     const kit = await loadKit(sql, kitId);
-    const ok = kit?.doc.socialPosts.some((p) => p.boardId === input.boardId);
-    const board = ok ? await readBoard(sql, input.boardId as string) : null;
+    const posts = kit?.doc.socialPosts ?? [];
+    const ok = shownPosts(posts).some((p) => p.boardId === input.boardId);
+    const board = ok
+      ? await clientBoard(sql, input.boardId as string, posts)
+      : null;
     return board ? { body: board, status: 200 } : fail(404, "Board not found");
   }
   if (action === "savePost") {
@@ -280,7 +337,10 @@ export const clientSocial = async (
   }
   if (typeof action === "string" && SOCIAL_ACTIONS.has(action)) {
     const back = `${origin}${clientSocialPath(await kitSlugOf(sql, kitId), token as string)}`;
-    return await socialAction(kitId, input, back);
+    const out = await socialAction(kitId, input, back);
+    return action === "socialPosts"
+      ? { ...out, body: withoutDraftsSent(out.body, await loadKit(sql, kitId)) }
+      : out;
   }
   return fail(400, "Unknown action");
 };

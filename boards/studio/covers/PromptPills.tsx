@@ -7,36 +7,23 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-import { Segmented } from "../../../components/admin/Segmented";
-import {
-  COVER_MODELS,
-  coverCost,
-  MAX_COVER_REFERENCES,
-} from "../../../config/coverModels";
-import {
-  COVER_SIZES,
-  COVER_STYLE,
-  MAX_COVER_STYLE,
-} from "../../../config/coverScene";
+import { MAX_COVER_REFERENCES } from "../../../config/coverModels";
+import { COVER_STYLE, MAX_COVER_STYLE } from "../../../config/coverScene";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { coverPatternTool } from "../generators/coverPattern";
-import { SIZES } from "../ImageToolView";
 import { PresetBar } from "../PresetBar";
 import { StudioBrandPick } from "../StudioBrandPick";
 import { StudioControls } from "../StudioControls";
-import { StudioSizeField } from "../StudioSizeField";
 import type { CoverKind } from "./barMemory";
 import { CoverColorsField } from "./CoverColorsField";
 import {
   brandColorsIn,
-  COUNTS,
   COVER_DEFAULTS,
   COVER_TOOL_ID,
   colorsIn,
   styleWrittenIn,
 } from "./coverSettings";
 import { type Choice, ChoiceList, PromptPop } from "./PromptPop";
-import { ratioOf, shortModel } from "./promptCopy";
 import { StyleShelf } from "./styles/StyleShelf";
 import { type CoverStudio, PATTERN_DEFAULTS } from "./useCoverStudio";
 
@@ -375,137 +362,6 @@ export function LookPill({
           studio={studio}
         />
       )}
-    </PromptPop>
-  );
-}
-
-/** A size as its shape, drawn small. */
-function Shape({ h, w }: { h: number; w: number }) {
-  const most = Math.max(w, h);
-  return (
-    <span aria-hidden className="cover-shape">
-      <span
-        style={{
-          height: `${(h / most) * 100}%`,
-          width: `${(w / most) * 100}%`,
-        }}
-      />
-    </span>
-  );
-}
-
-/** A pattern may be any size: the Studio's others, or one typed in. */
-function PatternSize({ studio }: PillProps) {
-  const { onPattern, pattern, patternSize } = studio;
-  const typed = Number(pattern.w) > 0;
-  const index = SIZES.findIndex(
-    (s) => s.w === patternSize.w && s.h === patternSize.h
-  );
-  const sizes = [
-    { h: studio.size.h, label: "As picked above", w: studio.size.w },
-    ...SIZES,
-  ];
-  const set = (size: { h: number; w: number } | null) =>
-    onPattern({ ...pattern, h: size?.h ?? 0, w: size?.w ?? 0 });
-  return (
-    <StudioSizeField
-      custom={typed && index < 0 ? patternSize : null}
-      index={typed ? index + 1 : 0}
-      label="Any other"
-      onCustom={(next) => {
-        if (next) {
-          set(next);
-        }
-      }}
-      onIndex={(next) => set(next > 0 ? (sizes[next] ?? null) : null)}
-      sizes={sizes}
-    />
-  );
-}
-
-function OutputSettings({ studio }: PillProps) {
-  const { count, kind, model, onPattern, onValues, pattern, size, values } =
-    studio;
-  const isPattern = kind === "pattern";
-  const other = isPattern && Number(pattern.w) > 0;
-  return (
-    <div className={isPattern ? "cover-pop__stack" : "cover-pop__columns"}>
-      {isPattern ? null : (
-        <section className="cover-pop__part">
-          <h3>Model</h3>
-          <ChoiceList
-            choices={COVER_MODELS.map((one) => ({
-              aside: `${coverCost(one, size, 1).replace("about ", "")}${one.unlisted ? "+" : ""}`,
-              label: one.label,
-              note: one.note,
-              value: one.id,
-            }))}
-            label="Model"
-            onPick={(id) => onValues({ ...values, model: id })}
-            value={model.id}
-          />
-        </section>
-      )}
-      <div className="cover-pop__stack">
-        <section className="cover-pop__part">
-          <h3>Size</h3>
-          <ChoiceList
-            choices={COVER_SIZES.map((s) => ({
-              aside: `${s.w}×${s.h}`,
-              glyph: <Shape h={s.h} w={s.w} />,
-              label: s.label,
-              value: s.id,
-            }))}
-            label="Size"
-            onPick={(id) => {
-              onValues({ ...values, size: id });
-              if (isPattern) {
-                onPattern({ ...pattern, h: 0, w: 0 });
-              }
-            }}
-            value={other ? "" : size.id}
-          />
-          {isPattern ? <PatternSize studio={studio} /> : null}
-        </section>
-        <section className="cover-pop__part">
-          <h3>How many</h3>
-          <Segmented
-            label="How many"
-            onChange={(n) => onValues({ ...values, count: Number(n) })}
-            options={COUNTS.map((n) => ({
-              label: String(n),
-              title: n === 1 ? "One" : `${n} different ones`,
-              value: String(n),
-            }))}
-            value={String(count)}
-          />
-        </section>
-      </div>
-    </div>
-  );
-}
-
-export function OutputPill({ studio }: PillProps) {
-  const { count, kind, model, pattern, patternSize, size } = studio;
-  const isPattern = kind === "pattern";
-  const other = isPattern && Number(pattern.w) > 0;
-  const shape = other ? `${patternSize.w}×${patternSize.h}` : ratioOf(size);
-  const words = isPattern ? shape : `${shortModel(model.label)}, ${shape}`;
-  return (
-    <PromptPop
-      className="prompt__pill"
-      label={`Output: ${words}, ${count} at a time`}
-      title="Output"
-      trigger={
-        <>
-          <Shape {...(other ? patternSize : size)} />
-          <span className="prompt__pill-words">{words}</span>
-          <ChevronDown aria-hidden size={14} />
-        </>
-      }
-      wide={!isPattern}
-    >
-      {() => <OutputSettings studio={studio} />}
     </PromptPop>
   );
 }

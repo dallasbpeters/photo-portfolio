@@ -12,7 +12,14 @@ import { type Base, FLAT } from "./flatArt";
 import type { Draw } from "./linework";
 import { contrast, lightOf, type Tone, tonesOf } from "./themeColors";
 import { fadeUrl } from "./themeFills";
-import { bleed, type Stage, stageOf } from "./themeStage";
+import {
+  bleed,
+  LEAST,
+  LEAST_TEXT,
+  leastOf,
+  type Stage,
+  stageOf,
+} from "./themeStage";
 
 /**
  * What a theme's layouts are built on: a page of layers of the same kinds the
@@ -72,8 +79,6 @@ const BAND = 2.2;
 const OVER = 0.18;
 /** The contrast words need with what is behind them. */
 const READS = 4.5;
-/** The smallest type there is on a cover. */
-const LEAST = 8;
 /** The room around words on a label with a ground of its own, in em. */
 const PILL_PAD = 0.5;
 
@@ -360,7 +365,10 @@ export class ThemeSheet {
       {
         body: lines.join("\n"),
         config: look.slot ? { coverSlot: look.slot } : null,
-        fontSize: Math.max(LEAST, Math.round(look.size)),
+        fontSize: Math.max(
+          Math.floor(leastOf(LEAST, this.u)),
+          look.size < LEAST.size ? Math.floor(look.size) : Math.round(look.size)
+        ),
         kind: "text",
         textStyle,
         ...(look.turn ? { rotation: look.turn } : {}),
@@ -415,7 +423,7 @@ export class ThemeSheet {
 
   /** A size for running text, by how large the cover is. */
   get textSize(): number {
-    return Math.max(10, this.u * 0.033);
+    return Math.max(leastOf(LEAST_TEXT, this.u), this.u * 0.033);
   }
 
   /** A few lines of running text, cut to none when there are none. */
@@ -468,7 +476,7 @@ export class ThemeSheet {
 
   get smallSize(): number {
     return Math.max(
-      8,
+      leastOf(LEAST, this.u),
       this.ask.least ?? 0,
       this.w / this.h > BAND
         ? Math.max(this.h * 0.064, this.w * 0.014)
@@ -566,7 +574,7 @@ export class ThemeSheet {
       const long = Math.max(0.01, this.ask.measure(this.ask.name, face));
       // One line, however long the name: a second would be cut off.
       const size = Math.max(
-        LEAST,
+        leastOf(LEAST, this.u),
         Math.min(wide * 0.2, this.u * tall, (wide * 0.96) / long)
       );
       const room = Math.max(wide, size * long * 1.04);

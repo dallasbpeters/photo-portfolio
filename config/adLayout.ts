@@ -20,7 +20,11 @@
  * Pure geometry, shared by the canvas and the tests.
  */
 
-import { type SafeZone, SOCIAL_SIZES } from "./socialSizes.ts";
+import {
+  MORE_SOCIAL_SIZES,
+  type SafeZone,
+  SOCIAL_SIZES,
+} from "./socialSizes.ts";
 
 export type { SafeCover, SafeZone } from "./socialSizes.ts";
 
@@ -37,6 +41,7 @@ export interface AdSize {
 /** Common sizes, in pixels: every social size, then the rest. */
 export const AD_SIZES: AdSize[] = [
   ...SOCIAL_SIZES,
+  ...MORE_SOCIAL_SIZES,
   {
     group: "Landing",
     h: 900,

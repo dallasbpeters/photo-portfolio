@@ -9,13 +9,22 @@ import {
   stageOf,
 } from "../../../../../boards/studio/covers/themes/themeStage";
 import { AD_SIZES, type AdSize } from "../../../../../config/adLayout";
+import { COVER_TEMPLATES } from "../../../../../config/coverTemplates";
 import type { BoardItem } from "../../../../../types";
 
 const WIDE = 0.53;
 const PAD = 4;
 const PRINTED = 27;
+/** The lists' sizes, and the print sizes only Covers has. */
+const EVERY_SIZE: readonly AdSize[] = [
+  ...AD_SIZES,
+  ...COVER_TEMPLATES.filter(({ kind }) => kind === "print"),
+];
 
-const ask = ({ group, h, safe, w }: AdSize): ThemeAsk => ({
+const ask = (
+  { group, h, safe, w }: AdSize,
+  image: string | null
+): ThemeAsk => ({
   colors: {
     accent: "#e3c51f",
     ground: "#2c312b",
@@ -25,7 +34,7 @@ const ask = ({ group, h, safe, w }: AdSize): ThemeAsk => ({
   drawing: 0,
   faces: { body: "g:Geist", headline: "g:Literata", mono: "g:Space Mono" },
   frame: { height: h, width: w },
-  image: null,
+  image,
   ink: "#080807",
   least: group === "Print" ? PRINTED : 0,
   logo: {
@@ -90,15 +99,21 @@ const over = (a: Ink, b: Ink) =>
   Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >
     Math.min(a.size, b.size) * 0.2;
 
+const PICTURE = "https://x.test/picture.png";
+const CASES = COVER_THEMES.flatMap((theme) => [
+  { image: null, name: theme.name, theme },
+  { image: PICTURE, name: `${theme.name}, with a picture`, theme },
+]);
+
 describe("holds its words at every social and print size", () => {
-  for (const theme of COVER_THEMES) {
-    it(theme.name, () => {
+  for (const { image, name, theme } of CASES) {
+    it(name, () => {
       const wrong: string[] = [];
-      for (const size of AD_SIZES) {
+      for (const size of EVERY_SIZE) {
         for (const layout of theme.layouts) {
           const at = `${layout.id} at ${size.id}`;
           const safe = size.safe?.inset;
-          const inks = buildCover(theme, layout, ask(size))
+          const inks = buildCover(theme, layout, ask(size, image))
             .filter((item) => isWords(item) || isLogo(item))
             .map(inkOf);
           for (const [i, ink] of inks.entries()) {

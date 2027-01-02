@@ -117,6 +117,7 @@
 
 .cover-card__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing);
   padding-block-start: calc(var(--spacing) * 2);
 }

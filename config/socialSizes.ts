@@ -372,3 +372,111 @@ export const SOCIAL_SIZES: SocialSize[] = [
     w: 1080,
   },
 ];
+
+/**
+ * Sizes checked in January 2027 and added for Covers. They are a list of
+ * their own because every size above is drawn for every social pack
+ * (boards/io/socialPack.ts), and these are only made when asked for.
+ */
+export const MORE_SOCIAL_SIZES: SocialSize[] = [
+  {
+    group: "LinkedIn",
+    h: 376,
+    id: "li-life",
+    label: "Career page picture",
+    w: 1128,
+  },
+  {
+    group: "X",
+    h: 1350,
+    id: "x-portrait",
+    label: "Post · portrait",
+    w: 1080,
+  },
+  {
+    group: "Threads",
+    h: 1080,
+    id: "threads-square",
+    label: "Post · square",
+    w: 1080,
+  },
+  profile("Threads", "threads-profile", 320),
+  {
+    group: "Bluesky",
+    h: 1350,
+    id: "bsky-portrait",
+    label: "Post · portrait",
+    w: 1080,
+  },
+  {
+    group: "Bluesky",
+    h: 1080,
+    id: "bsky-square",
+    label: "Post · square",
+    w: 1080,
+  },
+  profile("Bluesky", "bsky-profile", 400),
+  {
+    group: "TikTok",
+    h: 1350,
+    id: "tiktok-portrait",
+    label: "Photo post · 4:5",
+    w: 1080,
+  },
+  profile("Pinterest", "pin-profile", 280),
+  profile("Snapchat", "snap-profile", 320),
+
+  // Reddit
+  {
+    group: "Reddit",
+    h: 1350,
+    id: "reddit-portrait",
+    label: "Post · portrait",
+    w: 1080,
+  },
+  {
+    group: "Reddit",
+    h: 1080,
+    id: "reddit-square",
+    label: "Post · square",
+    w: 1080,
+  },
+  {
+    group: "Reddit",
+    h: 1080,
+    id: "reddit-wide",
+    label: "Post · wide",
+    w: 1920,
+  },
+  {
+    group: "Reddit",
+    h: 384,
+    id: "reddit-community",
+    label: "Community banner",
+    w: 1920,
+  },
+  {
+    group: "Reddit",
+    h: 400,
+    id: "reddit-banner",
+    label: "Profile banner",
+    w: 1200,
+  },
+  profile("Reddit", "reddit-profile", 256),
+
+  // Substack
+  {
+    group: "Substack",
+    h: 1048,
+    id: "substack-cover",
+    label: "Post cover / preview",
+    w: 1456,
+  },
+  {
+    group: "Substack",
+    h: 220,
+    id: "substack-email",
+    label: "Email banner",
+    w: 1100,
+  },
+];

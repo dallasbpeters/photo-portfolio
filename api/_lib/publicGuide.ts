@@ -1,4 +1,5 @@
 import { markedLinesOf } from "../../config/brandMarks.js";
+import { shownPosts } from "../../config/guideSocialPosts.js";
 import { kitForSlug } from "../../config/kitSlug.js";
 import { type BrandKitDto, loadKits } from "./brandKitStore.js";
 import { type CollectionItemRow, rowToItemDto } from "./collections.js";
@@ -28,7 +29,13 @@ export const publicGuideKit = async (
   }
   // Licensed music is for the kit's clients, not the public: its files
   // are paid for per brand.
-  const shown = { ...kit.resolvedDoc, references: [], scans: [], sounds: [] };
+  const shown = {
+    ...kit.resolvedDoc,
+    references: [],
+    scans: [],
+    socialPosts: shownPosts(kit.resolvedDoc.socialPosts),
+    sounds: [],
+  };
   return {
     ...kit,
     doc: shown,
@@ -55,6 +62,7 @@ export const clientKitOf = (kit: BrandKitDto): BrandKitDto => {
       ? [{ body: marks, date: "", id: "marks", source: "", title: "" }]
       : [],
     scans: [],
+    socialPosts: shownPosts(kit.resolvedDoc.socialPosts),
   };
   return {
     ...kit,
@@ -66,6 +74,7 @@ export const clientKitOf = (kit: BrandKitDto): BrandKitDto => {
 };
 
 interface Box {
+  config?: { frame?: string } | null;
   height: number;
   id: string;
   width: number;
@@ -73,8 +82,11 @@ interface Box {
   y: number;
 }
 
-/** Whether an item's middle lies inside a frame: it is drawn on that frame. */
+/** Whether an item is drawn on a frame: held by it, or its middle inside it. */
 const inside = (item: Box, frame: Box) => {
+  if (item.config?.frame === frame.id) {
+    return true;
+  }
   const cx = item.x + item.width / 2;
   const cy = item.y + item.height / 2;
   return (

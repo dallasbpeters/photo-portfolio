@@ -10,6 +10,7 @@ import {
 import {
   GUIDE_PLATFORMS,
   type GuidePlatform,
+  shownPosts,
 } from "../../config/guideSocialPosts";
 import { newItemId, type ProposalDoc } from "../../config/proposal";
 import {
@@ -103,7 +104,7 @@ export function ProposalChecklist({
   const parts = kit ? kitPartsOf(kit.resolvedDoc, deliverables) : undefined;
   const status = checklistStatus(
     items,
-    (kit?.doc.socialPosts ?? []).map((post) => post.platform),
+    shownPosts(kit?.doc.socialPosts ?? []).map((post) => post.platform),
     { deliverables: kit?.resolvedDoc.deliverables, parts }
   );
 
