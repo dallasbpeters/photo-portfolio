@@ -70,7 +70,7 @@ const edgeOf = ({ palette, values }: CoverStudio): CSSProperties => {
   } as CSSProperties;
 };
 
-/** What the button does, and whether it can: a cover, one in a theme, a change. */
+/** What the button does, for how much, and whether it can: a cover, one in a theme, a change. */
 const useSend = (studio: CoverStudio, onMade: () => void) => {
   const themes = useThemesHere();
   const themed = themes?.on ? themes : null;
@@ -93,7 +93,8 @@ const useSend = (studio: CoverStudio, onMade: () => void) => {
     }
   };
   const label = themed ? "Make the cover" : makeLabel(studio);
-  return { label, ready, send, themed };
+  const cost = themed ? themedCost(themed) : costLine(studio, inside?.size);
+  return { cost, label, ready, send, themed };
 };
 
 export function CoverPrompt({
@@ -111,7 +112,7 @@ export function CoverPrompt({
 }) {
   const [choosing, setChoosing] = useState(false);
   const mode = modeOf(studio);
-  const { label, ready, send, themed } = useSend(studio, onMade);
+  const { cost, label, ready, send, themed } = useSend(studio, onMade);
   return (
     <section
       aria-label="Make a cover"
@@ -149,7 +150,7 @@ export function CoverPrompt({
               <AirtablePill studio={studio} />
             ) : null}
             <span aria-live="polite" className="prompt__cost">
-              {themed ? themedCost(themed) : costLine(studio)}
+              {cost}
             </span>
             <button
               aria-label={label}

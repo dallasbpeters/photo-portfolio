@@ -7,8 +7,11 @@ import {
   addCover,
   madeCovers,
 } from "../../../../boards/studio/covers/madeCovers";
+import { costLine } from "../../../../boards/studio/covers/promptCopy";
 import { changeToSend } from "../../../../boards/studio/covers/useCoverChange";
+import type { CoverStudio } from "../../../../boards/studio/covers/useCoverStudio";
 import { coverModel } from "../../../../config/coverModels";
+import { coverSize } from "../../../../config/coverScene";
 import { coversApi } from "../../../../services/coverService";
 
 const COVER = "https://store.example.com/cover.png";
@@ -187,4 +190,20 @@ it("draws the scene again, like the picture, where a model can't see the cover",
     idea: "A ladder\n\nDrawn with this change: shorter",
     references: [{ url: CUBE, use: "style" }],
   });
+});
+
+it("prices a picture inside a cover at the size it is drawn", () => {
+  const studio = {
+    changeCost: ({ id }: { id: string }) => `the ${id} price`,
+    changing: ladder,
+    cost: "the cover's price",
+    count: 2,
+    kind: "scene",
+    model: coverModel("gpt"),
+    waiting: 0,
+  } as unknown as CoverStudio;
+  expect(costLine(studio)).toBe("1 cover, the cover's price");
+  expect(costLine(studio, coverSize("square"))).toBe(
+    "1 cover, the square price"
+  );
 });
