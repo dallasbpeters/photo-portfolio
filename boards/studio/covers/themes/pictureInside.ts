@@ -126,7 +126,17 @@ export const pictureInside = (
     note: alone
       ? `Keep the ground behind it one flat ${ground}, with nothing else on it.`
       : "",
-    picture: () => (alone ? onGround(url, ground) : Promise.resolve(url)),
+    picture: async () => {
+      if (!alone) {
+        return url;
+      }
+      try {
+        return await onGround(url, ground);
+      } catch {
+        // A vector drawing kept its own ground, and can't be drawn on here.
+        return url;
+      }
+    },
     size: nearestShape(COVER_SIZES, { h: held.height, w: held.width }),
   };
 };

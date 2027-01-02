@@ -31,8 +31,9 @@ vi.mock("../../../api/_lib/coverCut.js", () => ({
   cutPicture: () => Promise.resolve(null),
 }));
 
-const { coverImage, readCoverRequest } =
-  await import("../../../api/_lib/coverImage.js");
+const { coverImage, readCoverRequest } = await import(
+  "../../../api/_lib/coverImage.js"
+);
 
 const DRAWN = "https://fal.example.com/drawn.webp";
 const PICTURE = "https://store.example.com/a.png";

@@ -115,7 +115,7 @@ const windowed = (gridFirst: boolean): ThemeLayout => ({
       },
       {
         color: ink,
-        face: s.face("body", 400, -0.03),
+        face: s.face("headline", 400, -0.025),
         leading: 1.06,
         most: 0.094,
       }
@@ -168,7 +168,7 @@ const windowPlain: ThemeLayout = {
       },
       {
         color: s.ask.ink,
-        face: s.face("body", 400, -0.03),
+        face: s.face("headline", 400, -0.025),
         leading: 1.06,
         most: 0.084,
       }
@@ -206,6 +206,6 @@ export const windowedTheme: CoverTheme = {
       grid(s, inset(box, gap), Math.min(box.height, box.width) / 9);
     },
     edge: false,
-    head: (s) => ({ face: s.face("body", 400, -0.03), leading: 1.06 }),
+    head: (s) => ({ face: s.face("headline", 400, -0.025), leading: 1.06 }),
   },
 };

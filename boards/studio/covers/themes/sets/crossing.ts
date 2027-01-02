@@ -35,7 +35,7 @@ const crossing: ThemeLayout = {
         x: s.m,
         y: s.m,
       },
-      { face: s.face("body", 500, -0.03), leading: 1.08, most: 0.084 }
+      { face: s.face("headline", 500, -0.025), leading: 1.08, most: 0.084 }
     );
     s.logo(
       { foot: s.h - s.m * 0.8, x: (s.w + x) / 2 },
@@ -65,7 +65,7 @@ const crossingColumn: ThemeLayout = {
         x: x + s.m * 0.7,
         y: y + s.m * 0.6,
       },
-      { face: s.face("body", 500, -0.03), leading: 1.08, most: 0.078 }
+      { face: s.face("headline", 500, -0.025), leading: 1.08, most: 0.078 }
     );
     s.logo(
       { foot: s.m * 0.8 + s.u * 0.04, x: x / 2 },
@@ -92,7 +92,7 @@ const crossingFull: ThemeLayout = {
         x: s.m,
         y: label + s.smallSize * 0.5,
       },
-      { face: s.face("body", 500, -0.03), leading: 1.08, most: 0.075 }
+      { face: s.face("headline", 500, -0.025), leading: 1.08, most: 0.075 }
     );
   },
   clear: "lower third",
@@ -117,7 +117,7 @@ const crossingFrame: ThemeLayout = {
         x: x1 + s.m * 0.5,
         y: s.m * 0.7,
       },
-      { face: s.face("body", 500, -0.03), leading: 1.08, most: 0.062 }
+      { face: s.face("headline", 500, -0.025), leading: 1.08, most: 0.062 }
     );
     const gap = s.u * 0.035;
     const box = {
@@ -174,6 +174,6 @@ export const crossingTheme: CoverTheme = {
       );
     },
     edge: true,
-    head: (s) => ({ face: s.face("body", 500, -0.03), leading: 1.08 }),
+    head: (s) => ({ face: s.face("headline", 500, -0.025), leading: 1.08 }),
   },
 };

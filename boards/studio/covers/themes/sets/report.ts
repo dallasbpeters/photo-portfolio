@@ -9,19 +9,12 @@ import { bodyIn, inset, titleAndBody } from "./shared";
 
 // Ruled like the cover of one.
 
-const name = (
-  s: ThemeSheet,
-  x: number,
-  y: number,
-  width: number,
-  color: string
-) =>
-  s.lines({ width, x, y }, [s.ask.name], {
-    color,
-    face: s.face("body", 700, -0.035),
-    leading: 1,
-    size: s.u * 0.058,
-  });
+/** The brand's logo, at the head of a column. */
+const name = (s: ThemeSheet, x: number, y: number): void =>
+  s.logo(
+    { foot: y + s.u * 0.052, x },
+    { ground: s.ask.paper, tall: 0.055, width: 0.2 }
+  );
 
 /** A lone picture on its own ground, or the theme's drawing in its place. */
 const lone = (s: ThemeSheet, box: Box, drawing: () => void): void => {
@@ -39,7 +32,7 @@ const report: ThemeLayout = {
     const foot = s.h * (s.wide ? 0.3 : 0.28);
     const cut = s.w * 0.68;
     s.fill(s.all, s.ask.paper);
-    name(s, s.m, s.m * 0.8, cut - s.m * 2, s.ask.ink);
+    name(s, s.m, s.m * 0.8);
     s.label(
       { width: cut - s.m * 2, x: s.m, y: s.m * 0.8 + s.u * 0.075 },
       { color: s.ask.ink }
@@ -102,7 +95,7 @@ const ruled: ThemeLayout = {
         x: s.m,
         y: y1 + s.m * 0.6,
       },
-      { face: s.face("body", 700, -0.04), leading: 1, most: 0.13 }
+      { face: s.face("headline", 700, -0.03), leading: 1, most: 0.13 }
     );
     const cell = (s.h - y2) / 2;
     const size = { height: cell * 0.72, width: x * 0.6, x: x * 0.2 };
@@ -122,7 +115,7 @@ const ruled: ThemeLayout = {
         y: y2 + s.m * 0.6,
       },
       {
-        face: s.face("headline", 400, -0.015),
+        face: s.face("body", 400, -0.01),
         leading: 1.22,
         size: s.u * (s.wide ? 0.038 : 0.042),
       }
@@ -142,7 +135,7 @@ const column: ThemeLayout = {
     const side = s.w * (s.wide ? 0.28 : 0.38);
     const { ink, paper } = s.ask;
     s.fill(s.all, paper);
-    name(s, s.m * 0.7, s.m * 0.8, side - s.m, ink);
+    name(s, s.m * 0.7, s.m * 0.8);
     s.rule(0, s.h * 0.14, side, ink);
     s.label(
       { width: side - s.m, x: s.m * 0.7, y: s.h * 0.14 + s.m * 0.4 },
@@ -211,7 +204,7 @@ const strip = (photo: boolean): ThemeLayout => ({
       { height: s.h - from - s.m * 1.6 - s.u * 0.06, width, x: s.m, y: from },
       {
         color: words,
-        face: s.face("body", 700, -0.035),
+        face: s.face("headline", 700, -0.03),
         leading: 1.02,
         most: 0.105,
       }
@@ -265,6 +258,6 @@ export const reportTheme: CoverTheme = {
       });
     },
     edge: true,
-    head: (s) => ({ face: s.face("body", 700, -0.035), leading: 1.02 }),
+    head: (s) => ({ face: s.face("headline", 700, -0.03), leading: 1.02 }),
   },
 };

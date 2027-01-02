@@ -261,6 +261,8 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
   const toggleReference = (cover: MadeCover) => {
     if (isReference(cover)) {
       setReferences(references.filter((r) => r.url !== cover.url));
+    } else if (changing?.url === cover.url) {
+      toast.info("That's the cover being changed");
     } else if (changing && model.references === "none") {
       toast.error(`${model.label} can't go by a picture`);
     } else if (references.length >= MAX_COVER_REFERENCES) {

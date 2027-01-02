@@ -61,7 +61,7 @@ const nestedCenter: ThemeLayout = {
         x: s.m,
         y: s.m * 0.8,
       },
-      { face: s.face("body", 500, -0.04), leading: 1.03, most: 0.1 }
+      { face: s.face("headline", 500, -0.03), leading: 1.03, most: 0.1 }
     );
     if (s.wide) {
       s.logo({ foot: s.h - s.m, x: s.m }, { width: 0.17 });
@@ -93,7 +93,7 @@ const nestedEdge: ThemeLayout = {
         x: pad,
         y: box.y + pad * 0.8,
       },
-      { face: s.face("body", 500, -0.04), leading: 1.05, most: 0.066 }
+      { face: s.face("headline", 500, -0.03), leading: 1.05, most: 0.066 }
     );
     s.logo({ foot: s.h - pad, x: pad }, { width: 0.15 });
   },
@@ -113,6 +113,6 @@ export const nestedTheme: CoverTheme = {
   spread: {
     art: nested,
     edge: false,
-    head: (s) => ({ face: s.face("body", 500, -0.04), leading: 1.03 }),
+    head: (s) => ({ face: s.face("headline", 500, -0.03), leading: 1.03 }),
   },
 };

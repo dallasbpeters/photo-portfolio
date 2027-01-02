@@ -80,7 +80,7 @@ const answering = () =>
 /** Opens the pictures, and uses the one kept in this browser. */
 const addCube = async (host: HTMLElement) => {
   await press(host, "Add a picture");
-  await press(document, `Use this picture`);
+  await press(document, "Use this picture");
   await press(document, "Done");
 };
 
