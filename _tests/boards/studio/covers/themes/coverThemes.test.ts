@@ -137,6 +137,23 @@ describe("sets its words in the brand's own faces", () => {
   });
 });
 
+describe("keeps the name of a brand with no logo on one line", () => {
+  const name = "A publisher with quite a long name";
+  every((_layout, build) => {
+    for (const { h, w } of COVER_SIZES) {
+      const typed = build({
+        frame: { height: h, width: w },
+        logo: { dark: null, light: null },
+        name,
+      });
+      for (const item of typed.filter(({ body }) => body === name)) {
+        const long = name.length * (WIDE - 0.02) * (item.fontSize ?? 0);
+        expect(long).toBeLessThanOrEqual(item.width + 2);
+      }
+    }
+  });
+});
+
 describe("is finished with no words", () => {
   every((_layout, build) => {
     const items = build({ words: NONE });

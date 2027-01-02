@@ -72,6 +72,8 @@ const BAND = 2.2;
 const OVER = 0.18;
 /** The contrast words need with what is behind them. */
 const READS = 4.5;
+/** The smallest type there is on a cover. */
+const LEAST = 8;
 /** The room around words on a label with a ground of its own, in em. */
 const PILL_PAD = 0.5;
 
@@ -358,7 +360,7 @@ export class ThemeSheet {
       {
         body: lines.join("\n"),
         config: look.slot ? { coverSlot: look.slot } : null,
-        fontSize: Math.max(8, Math.round(look.size)),
+        fontSize: Math.max(LEAST, Math.round(look.size)),
         kind: "text",
         textStyle,
         ...(look.turn ? { rotation: look.turn } : {}),
@@ -558,23 +560,31 @@ export class ThemeSheet {
     const plate = look.plate || under === colors.second;
     const light = lightOf(plate ? paper : under) > 0.3;
     const logo = this.ask.logo[light ? "light" : "dark"];
-    const wide = this.u * Math.min(width, tall * (logo?.aspect ?? 5));
-    const shift = { center: wide / 2, left: 0, right: wide }[align];
+    const wide = this.u * (logo ? Math.min(width, tall * logo.aspect) : width);
     if (!logo) {
-      const size = wide * 0.2;
+      const face = this.face("body", 700, -0.02);
+      const long = Math.max(0.01, this.ask.measure(this.ask.name, face));
+      // One line, however long the name: a second would be cut off.
+      const size = Math.max(
+        LEAST,
+        Math.min(wide * 0.2, this.u * tall, (wide * 0.96) / long)
+      );
+      const room = Math.max(wide, size * long * 1.04);
+      const back = { center: room / 2, left: 0, right: room }[align];
       this.lines(
-        { width: wide, x: at.x - shift, y: at.foot - size * 1.2 },
+        { width: room, x: at.x - back, y: at.foot - size * 1.2 },
         [this.ask.name],
         {
           align,
           color: lightOf(under) > 0.3 ? ink : paper,
-          face: this.face("body", 700, -0.02),
+          face,
           leading: 1.2,
           size,
         }
       );
       return;
     }
+    const shift = { center: wide / 2, left: 0, right: wide }[align];
     const height = wide / logo.aspect;
     const box = { height, width: wide, x: at.x - shift, y: at.foot - height };
     if (plate) {
