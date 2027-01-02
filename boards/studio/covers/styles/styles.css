@@ -30,24 +30,23 @@
   min-height: 0;
 }
 
+/* The picture, then its words, and the window scrolls as one. */
 .style-words {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: calc(var(--spacing) * 5);
   height: 100%;
+  overflow-y: auto;
 }
 
 .style-words__picture {
   display: grid;
   place-items: center;
-  min-height: 0;
+  margin-block-end: calc(var(--spacing) * 4);
 }
 
 .style-words__picture img {
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: 100%;
+  max-height: 40dvh;
   object-fit: contain;
   border-radius: var(--radius-control);
 }
@@ -106,10 +105,24 @@
   border-radius: 50%;
 }
 
+/* With room for both, side by side. */
 @media (width >= 1024px) {
   .style-words {
+    display: grid;
     grid-template-rows: minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) 24rem;
+    gap: calc(var(--spacing) * 5);
+    overflow: visible;
+  }
+
+  .style-words__picture {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    margin-block-end: 0;
+  }
+
+  .style-words__picture img {
+    max-height: 100%;
   }
 
   .style-words__side {
@@ -117,21 +130,7 @@
   }
 }
 
-/* On a phone the picture is as tall as it is, and the window scrolls as one. */
 @media (width < 40rem) {
-  .style-words {
-    display: block;
-    overflow-y: auto;
-  }
-
-  .style-words__picture {
-    margin-block-end: calc(var(--spacing) * 4);
-  }
-
-  .style-words__picture img {
-    max-height: 40dvh;
-  }
-
   .style-words__side .studio__input {
     font-size: 1rem;
   }
