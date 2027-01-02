@@ -120,6 +120,8 @@ function ThemeList({
               pick({
                 layout: theme.id === choice.theme ? choice.layout : "",
                 theme: theme.id,
+                // On the ground it was picked on.
+                tone: theme.id === choice.theme ? choice.tone : i,
               });
               close();
             }}

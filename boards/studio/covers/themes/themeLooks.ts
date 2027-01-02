@@ -9,13 +9,16 @@
 export interface ThemeLook {
   /** In a word or two, under the theme's name. */
   draws: string;
+  /** How many colors it is drawn in, for one that takes only so many. */
+  inks?: 1 | 2;
   look: string;
 }
 
 export const THEME_LOOKS = {
   almanac: {
     draws: "Engraving",
-    look: "A nineteenth-century wood engraving. Light and dark are made only of fine parallel cut lines and cross-hatching in one ink, swelling and thinning around each form, on one flat color. No flat fills, no gray, no outline drawn round anything. Seen straight on, still and formal.",
+    inks: 1,
+    look: "A wood engraving, as in an old encyclopedia. Light and dark are made only of fine parallel cut lines and cross-hatching in one ink, swelling and thinning around each form, on one flat color. No flat fills, no gray, no outline drawn round anything. Seen straight on, still and formal. People are of today, in plain modern clothes.",
   },
   blocks: {
     draws: "Little cubes",
@@ -23,6 +26,7 @@ export const THEME_LOOKS = {
   },
   crossing: {
     draws: "Poster print",
+    inks: 2,
     look: "A two-color silkscreen poster. The subject is a huge, cropped, hard-edged shape: solid areas of light and of shadow and nothing between them, like a stencil cut from a photo in harsh side light. The two inks sit slightly out of line with each other. Very close, running off at least two edges.",
   },
   headliner: {
@@ -31,6 +35,7 @@ export const THEME_LOOKS = {
   },
   "line-study": {
     draws: "Fine line",
+    inks: 1,
     look: "A fine pen drawing in one even hairline, one color on a plain flat ground. Only contours: no fill, no shading, no hatching. Precise and delicate, with a lot of open space, a few parts drawn in full detail and the rest left to single lines.",
   },
   nested: {
@@ -39,6 +44,7 @@ export const THEME_LOOKS = {
   },
   "one-line": {
     draws: "One brush line",
+    inks: 1,
     look: "Drawn with a single thick brush line that never lifts: one continuous, confident stroke of even width that loops and turns to make the whole subject in as few moves as it can. One color on a plain flat ground. No second line, fill, shading or detail. Loose, warm and quick.",
   },
   panel: {
@@ -55,7 +61,7 @@ export const THEME_LOOKS = {
   },
   report: {
     draws: "Technical drawing",
-    look: "An exact technical drawing seen from high above at one fixed angle with no perspective: thin even dark lines, pale flat tints, and one part in a strong color. The subject is shown small and complete in its surroundings, as if the roof were lifted off, with plenty of empty ground around it. Calm and precise.",
+    look: "An exact technical drawing seen from high above at one fixed angle with no perspective: thin even dark lines, pale flat tints, and one part in a strong color. The subject is shown whole, like a small scale model, with plenty of empty ground around it. Calm and precise.",
   },
   slices: {
     draws: "Ribbed glass",
@@ -67,6 +73,7 @@ export const THEME_LOOKS = {
   },
   studies: {
     draws: "Stencil",
+    inks: 1,
     look: "A cut stencil in one solid color on a plain ground. The subject is a single bold silhouette, and everything inside it is told by narrow, sharp gaps where the ground shows through. One color only, with no second tone, outline or texture. Strong enough to read from across a street.",
   },
   window: {
@@ -75,6 +82,7 @@ export const THEME_LOOKS = {
   },
   woven: {
     draws: "Swelling lines",
+    inks: 1,
     look: "Made only of even, level lines from edge to edge in one color on a flat ground. The lines never break or cross: they swell where the subject is dark and thin to a hair where it is light, so it seems to rise out of them. No outline or fill. Very close, filling the whole frame.",
   },
 } as const satisfies Record<string, ThemeLook>;

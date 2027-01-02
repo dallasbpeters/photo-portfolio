@@ -158,6 +158,24 @@ describe("the prompt", () => {
     expect(drawn).toContain("It is still drawn exactly as said above");
   });
 
+  it("holds a picture to as few colors as it is given", () => {
+    const one = coverPrompt({
+      colors: { ...colors, accent: colors.main, second: colors.main },
+      scene: "A bridge.",
+      size: "portrait",
+      style: "",
+    });
+    expect(one).toContain("in one color only");
+    expect(one).not.toContain("The accent is");
+    const two = coverPrompt({
+      colors: { ...colors, accent: colors.second },
+      scene: "A bridge.",
+      size: "portrait",
+      style: "",
+    });
+    expect(two).toContain("in two colors only");
+  });
+
   it("keeps a brand's colors for errors out of pictures", () => {
     expect(PALETTE.filter((p) => !isPictureColor(p))).toEqual([
       { name: "Error", value: "#a7002a" },

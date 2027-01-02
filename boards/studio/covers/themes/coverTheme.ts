@@ -36,6 +36,8 @@ export interface CoverTheme {
   /** Which of the shared drawings it opens on, so no two open on the same. */
   first?: number;
   id: string;
+  /** How many colors a picture in it is drawn in; left out, all of them. */
+  inks?: 1 | 2;
   layouts: readonly ThemeLayout[];
   /** How it draws a picture, for the model: see themeLooks.ts. */
   look: string;

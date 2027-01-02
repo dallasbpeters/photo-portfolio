@@ -41,7 +41,7 @@ import {
   writtenIn,
 } from "./slotWords";
 import { useThemeBrand } from "./themeBrand";
-import { colorsOn, tonesOf } from "./themeColors";
+import { pictureColors } from "./themeColors";
 
 /**
  * Covers set in a theme: which one is picked, what is written for it, and
@@ -110,7 +110,7 @@ const TITLE_LENGTH = 120;
 export const useThemes = (studio: CoverStudio) => {
   const kit = useActiveBrand()?.kit ?? null;
   const [picked, setChoice] = useState<Choice>(readChoice);
-  const [kept, setKept] = useState<AtHand[]>([]);
+  const [before, setBefore] = useState<AtHand[]>([]);
   const [waiting, setWaiting] = useState(0);
   const [editing, setEditing] = useState<MadeCover | null>(null);
   const { changing, kind, model, palette, references, size, text, values } =
@@ -136,7 +136,7 @@ export const useThemes = (studio: CoverStudio) => {
   const wayOf = (one: CoverTheme | null): string =>
     (choice.own ? ownStyle : null) ?? one?.look ?? typed;
   const keep = (one: AtHand) =>
-    setKept((all) => [one, ...all.filter((k) => k !== one)].slice(0, KEEP));
+    setBefore((all) => [one, ...all.filter((k) => k !== one)].slice(0, KEEP));
   const on = theme !== null && canWrite;
 
   const pick = (next: Partial<Choice>) => {
@@ -165,7 +165,7 @@ export const useThemes = (studio: CoverStudio) => {
   const way = wayOf(theme);
   const fits = (one: AtHand): boolean =>
     one.asked === written.picture && (one.way === null || one.way === way);
-  const atHand = kept.find(fits) ?? null;
+  const atHand = before.find(fits) ?? null;
   /** The one picture named, when nothing else is said about it. */
   const named = references.find(
     (r) => isNamedIn(shown, r) && withoutName(written.picture, r).trim() === ""
@@ -273,12 +273,22 @@ export const useThemes = (studio: CoverStudio) => {
     const sending = referencesFor(model, references).sort(
       (a, b) => Number(b.use === "subject") - Number(a.use === "subject")
     );
-    const tones = brand ? tonesOf(brand) : [];
-    const ground = tones[choice.tone % tones.length]?.ground;
-    const using =
-      use === "photo" || !ground ? colors : colorsOn(colors, ground);
+    const using = brand
+      ? pictureColors(brand, choice.tone, {
+          alone: use !== "photo",
+          inks: way === theme?.look ? theme.inks : undefined,
+        })
+      : colors;
     const drawn = await coversApi.make({
-      brandColors: [...new Set(Object.values(using))],
+      // The brand's paper as well, for the lights in a picture of many colors.
+      brandColors: [
+        ...new Set([
+          ...Object.values(using),
+          ...(brand && new Set(Object.values(using)).size > 3
+            ? [brand.paper]
+            : []),
+        ]),
+      ],
       colors: using,
       exact: kind === "scene",
       idea: wordsToSend(written.picture, references, sending),
@@ -450,7 +460,7 @@ export const useThemes = (studio: CoverStudio) => {
     canWrite,
     choice,
     cost,
-    dropPicture: () => setKept((all) => all.filter((one) => !fits(one))),
+    dropPicture: () => setBefore((all) => all.filter((one) => !fits(one))),
     editing,
     keepEdit,
     layersOf,

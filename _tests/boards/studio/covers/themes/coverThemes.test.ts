@@ -12,6 +12,7 @@ import { FLAT } from "../../../../../boards/studio/covers/themes/flatArt";
 import {
   colorsOn,
   lightOf,
+  pictureColors,
 } from "../../../../../boards/studio/covers/themes/themeColors";
 import type {
   CoverWords,
@@ -168,6 +169,21 @@ describe("draws a picture in a way of its own", () => {
       );
       expect(picked.picture).not.toBe("none");
     });
+  }
+});
+
+it("puts a picture that fills its frame on a ground of its own", () => {
+  for (let tone = 0; tone < 5; tone++) {
+    const alone = pictureColors(ask(), tone, { alone: true });
+    const filled = pictureColors(ask(), tone, { alone: false });
+    expect(filled.ground).not.toBe(alone.ground);
+    const one = pictureColors(ask(), tone, { alone: true, inks: 1 });
+    expect(new Set([one.main, one.second, one.accent]).size).toBe(1);
+    expect(one.main).not.toBe(one.ground);
+    const two = pictureColors(ask(), tone, { alone: true, inks: 2 });
+    expect(new Set([two.main, two.second, two.accent, two.ground]).size).toBe(
+      3
+    );
   }
 });
 

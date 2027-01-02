@@ -309,6 +309,18 @@ const colorWords = (
       "The codes are there to match the colors exactly: never write them in the picture.",
     ].join(" ");
   }
+  const inks = [...new Set([colors.main, colors.second, colors.accent])];
+  if (inks.length < 3) {
+    const only =
+      inks.length === 1
+        ? `It is drawn in one color only: ${say(colors.main)}. No second color, and no lighter or darker tone of it.`
+        : `It is drawn in two colors only: ${inks.map(say).join(" and ")}. No other tone of either.`;
+    return [
+      only,
+      groundWords(colors.ground, say(colors.ground)),
+      "The codes are there to mix the colors exactly: never write them in the picture.",
+    ].join(" ");
+  }
   return [
     `The shapes are ${say(colors.main)} and ${say(colors.second)}, with their own darker and lighter tones. The accent is ${say(colors.accent)}: it goes on one small part of what is already there. Never add a thing to carry it.`,
     groundWords(colors.ground, say(colors.ground)),
