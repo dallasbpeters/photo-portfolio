@@ -1,4 +1,4 @@
-import type { CoverWords } from "./themeSheet";
+import type { CoverWords } from "./themeAsk";
 
 /**
  * A cover written in one box: what the picture shows, then @headline, @body

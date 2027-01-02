@@ -1,15 +1,19 @@
 import { BLANK_ITEM } from "../../../../components/admin/boardEditor/placement";
-import type { CoverColors } from "../../../../config/coverScene";
-import type { SafeZone } from "../../../../config/socialSizes";
 import type { TextAlign, TextStyle } from "../../../../config/textStyle";
 import type { BoardItem } from "../../../../types";
 import type { Box } from "../../../creative/creativeModel";
 import type { DrawingConfig } from "../../../drawing/drawing";
 import type { ItemFilter } from "../../../filters/filterModel";
 import { newItemId } from "../../../io/newItemId";
-import { fitWords, type Measure, type ThemeFace } from "./fitWords";
+import { fitWords, type ThemeFace } from "./fitWords";
 import { type Base, FLAT } from "./flatArt";
 import type { Draw } from "./linework";
+import {
+  type FacePart,
+  nearest,
+  type SlotName,
+  type ThemeAsk,
+} from "./themeAsk";
 import { contrast, lightOf, type Tone, tonesOf } from "./themeColors";
 import { fadeUrl } from "./themeFills";
 import {
@@ -26,41 +30,6 @@ import {
  * frame editor places, so every word, shape and picture a layout puts down
  * can be picked up and changed there.
  */
-
-/** What is typed for a cover. Named as an Airtable row would fill them. */
-export interface CoverWords {
-  body: string;
-  headline: string;
-  /** A topic, in small type. */
-  label: string;
-}
-
-export type SlotName = "image" | keyof CoverWords;
-
-export interface ThemeAsk {
-  colors: CoverColors;
-  /** Which of a theme's drawings, where there is no picture. */
-  drawing: number;
-  /** Font refs (config/fontRef.ts); null for the board's own face. */
-  faces: Record<"body" | "headline" | "mono", string | null>;
-  frame: { height: number; width: number };
-  /** A picture's address. */
-  image: string | null;
-  ink: string;
-  /** The smallest type that can be read on it, where it is printed. */
-  least?: number;
-  /** The brand's logo for each ground, and its shape. */
-  logo: Record<"dark" | "light", { aspect: number; url: string } | null>;
-  measure: Measure;
-  /** The brand's name, for a brand with no logo. */
-  name: string;
-  paper: string;
-  /** What a network crops or covers, at this size. */
-  safe?: SafeZone;
-  /** Which ground, by its place in tonesOf. */
-  tone: number;
-  words: CoverWords;
-}
 
 const SPACE = /\s+/;
 
@@ -178,12 +147,16 @@ export class ThemeSheet {
     return { height: this.h, width: this.w, x: 0, y: 0 };
   }
 
-  face(
-    which: keyof ThemeAsk["faces"],
-    weight: number,
-    tracking = 0
-  ): ThemeFace {
-    return { ref: this.ask.faces[which], tracking, weight };
+  /**
+   * One of the brand's faces. Titles are set in its headline face, running
+   * text in its body face, and labels in its mono face.
+   */
+  face(which: FacePart, weight: number, tracking = 0): ThemeFace {
+    return {
+      ref: this.ask.faces[which],
+      tracking,
+      weight: nearest(this.ask.cuts?.[which] ?? [], weight),
+    };
   }
 
   private push(box: Box, item: Partial<BoardItem>): void {
@@ -540,26 +513,30 @@ export class ThemeSheet {
       align?: "center" | "left" | "right";
       ground?: string;
       plate?: boolean;
+      /** The most it is in height, for a logo as tall as it is wide. */
+      tall?: number;
       width?: number;
     } = {}
   ): void {
-    const { align = "left", width = 0.2 } = look;
+    const { align = "left", tall = 1, width = 0.2 } = look;
     const { colors, ink, paper } = this.ask;
     const under = look.ground ?? this.tone.ground;
     const plate = look.plate || under === colors.second;
     const light = lightOf(plate ? paper : under) > 0.3;
     const logo = this.ask.logo[light ? "light" : "dark"];
-    const wide = this.u * width;
-    const shift = { center: wide / 2, left: 0, right: wide }[align];
+    const wide = this.u * (logo ? Math.min(width, tall * logo.aspect) : width);
     if (!logo) {
       const face = this.face("body", 700, -0.02);
-      // On one line, however long the name is.
-      const size = Math.min(
-        wide * 0.2,
-        (wide * 0.97) / Math.max(0.01, this.ask.measure(this.ask.name, face))
+      const long = Math.max(0.01, this.ask.measure(this.ask.name, face));
+      // One line, however long the name: a second would be cut off.
+      const size = Math.max(
+        leastOf(LEAST, this.u),
+        Math.min(wide * 0.2, this.u * tall, (wide * 0.96) / long)
       );
+      const room = Math.max(wide, size * long * 1.04);
+      const back = { center: room / 2, left: 0, right: room }[align];
       this.lines(
-        { width: wide, x: at.x - shift, y: at.foot - size * 1.2 },
+        { width: room, x: at.x - back, y: at.foot - size * 1.2 },
         [this.ask.name],
         {
           align,
@@ -571,6 +548,7 @@ export class ThemeSheet {
       );
       return;
     }
+    const shift = { center: wide / 2, left: 0, right: wide }[align];
     const height = wide / logo.aspect;
     const box = { height, width: wide, x: at.x - shift, y: at.foot - height };
     if (plate) {

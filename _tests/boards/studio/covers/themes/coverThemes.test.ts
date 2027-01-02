@@ -9,15 +9,15 @@ import {
   layoutFor,
 } from "../../../../../boards/studio/covers/themes/coverThemes";
 import { FLAT } from "../../../../../boards/studio/covers/themes/flatArt";
+import type {
+  CoverWords,
+  ThemeAsk,
+} from "../../../../../boards/studio/covers/themes/themeAsk";
 import {
   colorsOn,
   lightOf,
   pictureColors,
 } from "../../../../../boards/studio/covers/themes/themeColors";
-import type {
-  CoverWords,
-  ThemeAsk,
-} from "../../../../../boards/studio/covers/themes/themeSheet";
 import { COVER_SIZES, MAX_COVER_STYLE } from "../../../../../config/coverScene";
 import type { BoardItem } from "../../../../../types";
 
@@ -104,6 +104,51 @@ describe("fits its words at every size", () => {
         expect(item.x).toBeGreaterThanOrEqual(-4);
         expect(item.x + item.width).toBeLessThanOrEqual(w + 4);
         expect(item.y).toBeGreaterThanOrEqual(-4);
+      }
+    }
+  });
+});
+
+describe("sets its words in the brand's own faces", () => {
+  const faces = { body: "g:Own Body", headline: "g:Own Title", mono: "g:Own" };
+  const cuts = { body: [400], headline: [400, 700], mono: [500] };
+  every((_layout, build) => {
+    for (const { h, w } of [...COVER_SIZES, { h: 400, w: 1600 }]) {
+      const items = build({ cuts, faces, frame: { height: h, width: w } });
+      for (const { config, kind, textStyle } of items) {
+        if (kind !== "text") {
+          continue;
+        }
+        const { family, weight } = textStyle ?? {};
+        expect(Object.values(faces)).toContain(family);
+        if (config?.coverSlot === "headline") {
+          expect(family).toBe(faces.headline);
+          expect(cuts.headline).toContain(weight);
+        }
+        if (config?.coverSlot === "body") {
+          expect(family).toBe(faces.body);
+          expect(cuts.body).toContain(weight);
+        }
+        if (config?.coverSlot === "label") {
+          expect(family).not.toBe(faces.headline);
+        }
+      }
+    }
+  });
+});
+
+describe("keeps the name of a brand with no logo on one line", () => {
+  const name = "A publisher with quite a long name";
+  every((_layout, build) => {
+    for (const { h, w } of COVER_SIZES) {
+      const typed = build({
+        frame: { height: h, width: w },
+        logo: { dark: null, light: null },
+        name,
+      });
+      for (const item of typed.filter(({ body }) => body === name)) {
+        const long = name.length * (WIDE - 0.02) * (item.fontSize ?? 0);
+        expect(long).toBeLessThanOrEqual(item.width + 2);
       }
     }
   });

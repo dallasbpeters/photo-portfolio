@@ -7,7 +7,7 @@ import { inset } from "./shared";
 
 // A small bold title over one geometric study.
 
-const small = (s: ThemeSheet) => s.face("body", 700, -0.025);
+const small = (s: ThemeSheet) => s.face("headline", 700, -0.02);
 
 const study = (
   s: ThemeSheet,

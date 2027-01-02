@@ -103,7 +103,7 @@ const slicesUnder: ThemeLayout = {
     titleAndBody(
       s,
       { height, width, x: s.m, y: s.m * 0.8 },
-      { face: s.face("body", 500, -0.045), leading: 1, most: 0.118 }
+      { face: s.face("headline", 500, -0.035), leading: 1, most: 0.118 }
     );
     if (s.wide) {
       s.logo({ foot: s.h - s.m, x: s.m }, { width: 0.17 });
@@ -118,7 +118,11 @@ const slicesEdge: ThemeLayout = {
   bare: slicesOn((s) => s.all, 9),
   build: (s) => {
     slicesOn((t) => ({ ...t.all, height: t.h * 0.7 }), 9)(s);
-    const look = { face: s.face("body", 500, -0.045), leading: 1, most: 0.1 };
+    const look = {
+      face: s.face("headline", 500, -0.035),
+      leading: 1,
+      most: 0.1,
+    };
     const box = {
       height: s.h * 0.24 - s.m,
       width: (s.w - s.m * 2) * (s.wide ? 0.7 : 0.94),
@@ -146,6 +150,6 @@ export const slicesTheme: CoverTheme = {
   spread: {
     art: (s, box) => slices(s, box, 14),
     edge: false,
-    head: (s) => ({ face: s.face("body", 500, -0.045), leading: 1.02 }),
+    head: (s) => ({ face: s.face("headline", 500, -0.035), leading: 1.02 }),
   },
 };

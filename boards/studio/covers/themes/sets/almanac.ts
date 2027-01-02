@@ -204,7 +204,7 @@ const almanacText: ThemeLayout = {
     const width = s.w - s.m * 3.4;
     const look = {
       align: "center" as const,
-      face: s.face("headline", 400, -0.005),
+      face: s.face("body", 400, -0.005),
       leading: 1.42,
       size: s.u * 0.047,
     };
@@ -216,7 +216,12 @@ const almanacText: ThemeLayout = {
       const box = { height: s.h * 0.6, width, x: (s.w - width) / 2, y: 0 };
       s.title(
         { ...box, y: (s.h - s.titleHeight(box, look)) / 2 },
-        { ...look, leading: 1.1, most: 0.1 }
+        {
+          ...look,
+          face: s.face("headline", 400, -0.005),
+          leading: 1.1,
+          most: 0.1,
+        }
       );
     }
     s.body(

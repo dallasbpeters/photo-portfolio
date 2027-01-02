@@ -103,7 +103,7 @@ const blocksFull: ThemeLayout = {
         x: s.m,
         y: s.m * 0.8,
       },
-      { face: s.face("body", 600, -0.04), leading: 1.03, most: 0.088 }
+      { face: s.face("headline", 600, -0.03), leading: 1.03, most: 0.088 }
     );
     s.logo({ foot: box.height - s.m * 0.8, x: s.m }, { width: 0.17 });
   },
@@ -129,7 +129,7 @@ const blocksHalf: ThemeLayout = {
     titleAndBody(
       s,
       { height: top - s.m * 3, width: width - s.m * 2, x: s.m, y: s.m * 0.8 },
-      { face: s.face("body", 600, -0.04), leading: 1.03, most: 0.108 }
+      { face: s.face("headline", 600, -0.03), leading: 1.03, most: 0.108 }
     );
     s.logo({ foot: top - s.m * 0.8, x: s.m }, { width: 0.17 });
     s.label(
@@ -156,6 +156,6 @@ export const blocksTheme: CoverTheme = {
   spread: {
     art: (s, box) => scene(s, box, s.band ? 15 : 17),
     edge: true,
-    head: (s) => ({ face: s.face("body", 600, -0.04), leading: 1.03 }),
+    head: (s) => ({ face: s.face("headline", 600, -0.03), leading: 1.03 }),
   },
 };
