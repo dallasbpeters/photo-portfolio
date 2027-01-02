@@ -5,7 +5,7 @@ import {
   MAX_COVER_REFERENCES,
   referencesFor,
 } from "../../../config/coverModels";
-import type { CoverColors } from "../../../config/coverScene";
+import type { CoverColors, CoverSize } from "../../../config/coverScene";
 import type { CoverAsk } from "../../../services/coverService";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { coverPatternTool } from "../generators/coverPattern";
@@ -272,8 +272,11 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     }
   };
 
+  /** What a change costs, drawn at a size. */
+  const changeCost = (at: CoverSize) =>
+    coverCost(model, at, 1, change.pictures);
   const cost = changing
-    ? coverCost(model, change.size ?? size, 1, change.pictures)
+    ? changeCost(change.size ?? size)
     : coverCost(model, size, count, referencesFor(model, references).length);
 
   return {
@@ -282,6 +285,7 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
       setText((now) => (now.trim() ? `${now.trimEnd()}\n\n${more}` : more)),
     again,
     box,
+    changeCost,
     /** The model to change it with, where its own can't take a picture. */
     changeWith: changing ? change.other : null,
     changing,

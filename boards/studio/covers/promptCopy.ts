@@ -56,9 +56,13 @@ export const themedCost = ({
   return cost ? `1 cover, ${cost} for the picture` : "1 cover, free";
 };
 
-/** Beside the button: what a press makes, and for how much. */
-export const costLine = (studio: CoverStudio): string => {
-  const { changing, cost, count, kind, model, waiting } = studio;
+/**
+ * Beside the button: what a press makes, and for how much. A picture inside a
+ * cover is drawn at a size of its own, which has a price of its own.
+ */
+export const costLine = (studio: CoverStudio, inside?: CoverSize): string => {
+  const { changing, count, kind, model, waiting } = studio;
+  const cost = inside ? studio.changeCost(inside) : studio.cost;
   if (kind === "pattern" && !changing) {
     return `${count} ${count === 1 ? "pattern" : "patterns"}, free`;
   }
