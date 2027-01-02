@@ -14,8 +14,7 @@ export const PLACEHOLDER: Record<BarMode, string> = {
   change: "Make the path wider",
   idea: "Checking a source before you trust it",
   pattern: "",
-  scene:
-    "Two rows of tall paper stacks, and one wide, empty path between them. A single sheet at the far end is the accent",
+  scene: "A climber near the top of a steep ridge, small against an empty sky",
 };
 
 export const LABEL: Record<BarMode, string> = {

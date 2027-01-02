@@ -85,6 +85,33 @@ export const colorsOn = (colors: CoverColors, ground: string): CoverColors => {
   };
 };
 
+/**
+ * The colors for a picture that fills its frame: another of the grounds
+ * behind it, so it stands apart from the cover and not every one is dark.
+ */
+export const pictureColors = (
+  ask: ToneAsk,
+  tone: number,
+  { alone, inks }: { alone: boolean; inks?: 1 | 2 }
+): CoverColors => {
+  const tones = tonesOf(ask);
+  const at = tones[(tone + (alone ? 0 : 2)) % tones.length];
+  if (!at) {
+    return ask.colors;
+  }
+  const colors = colorsOn(ask.colors, at.ground);
+  if (!inks) {
+    return colors;
+  }
+  const second = at.pop === at.line ? at.words : at.pop;
+  return {
+    accent: inks === 1 ? at.line : second,
+    ground: at.ground,
+    main: at.line,
+    second: inks === 1 ? at.line : second,
+  };
+};
+
 /** A color part of the way from one to another. */
 export const mix = (from: string, to: string, t: number): string =>
   `#${CHANNELS.map((at) => {

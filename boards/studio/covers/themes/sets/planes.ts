@@ -1,14 +1,26 @@
 import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { lightOf, mix, type Tone } from "../themeColors";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, noLayout, range } from "./shared";
 
 // See-through sheets, each a step on from the last.
 
 const PLANES = 9;
+/** Their share of a picture's width. */
+const BESIDE = 0.28;
 
-const planes = (s: ThemeSheet, box: Box, tone: Tone = s.tone): void => {
+const planes = (s: ThemeSheet, on: Box, tone: Tone = s.tone): void => {
+  s.picture(on, () => undefined);
+  // With a picture, a few sheets down one side of it.
+  const box = s.ask.image
+    ? {
+        ...on,
+        width: on.width * BESIDE,
+        x: s.ask.drawing % 2 ? on.x : on.x + on.width * (1 - BESIDE),
+      }
+    : on;
   const size = s.bleed(box);
   const { main, paper, second } = s.base;
   // One color to another that share no muddy middle.
@@ -22,8 +34,9 @@ const planes = (s: ThemeSheet, box: Box, tone: Tone = s.tone): void => {
   const lean = s.ask.drawing % 2 ? -1 : 1;
   const wide = size.width * 0.46;
   const rise = Math.min(size.height * 0.24, wide * 0.55);
-  for (const i of range(PLANES)) {
-    const t = i / (PLANES - 1);
+  const sheets = s.ask.image ? 3 : PLANES;
+  for (const i of range(sheets)) {
+    const t = i / (sheets - 1);
     const x = (size.width - wide) * t;
     const shrink = size.height * 0.1 * t;
     const [top, foot] = [shrink, size.height - shrink];
@@ -80,7 +93,7 @@ const planesUnder: ThemeLayout = {
     s.label(
       {
         width: width * 0.5,
-        x: s.w - s.m - width * 0.5,
+        x: s.m + width * 0.5,
         y: s.h - s.m * 0.8 - s.smallSize * 1.2,
       },
       { align: "right" }
@@ -88,7 +101,7 @@ const planesUnder: ThemeLayout = {
   },
   id: "over-words",
   label: "Planes over words",
-  picture: "none",
+  picture: "photo",
 };
 
 const planesEdge: ThemeLayout = {
@@ -122,11 +135,12 @@ const planesEdge: ThemeLayout = {
   },
   id: "off-the-edge",
   label: "Planes off the edge",
-  picture: "none",
+  picture: "photo",
 };
 
 export const planesTheme: CoverTheme = {
-  about: "See-through sheets, each a step on from the last",
+  ...THEME_LOOKS.planes,
+  about: "See-through sheets of color, one over another",
   bare: noLayout,
   id: "planes",
   layouts: [planesUnder, planesEdge],

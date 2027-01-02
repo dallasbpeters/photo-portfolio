@@ -26,6 +26,13 @@
   border-radius: var(--radius-control);
 }
 
+/* How a theme draws, close under its name. */
+.theme-choice > small {
+  margin-block-start: calc(var(--spacing) * -1);
+  font-size: inherit;
+  color: color-mix(in oklch, var(--color-board-ink) 62%, transparent);
+}
+
 .theme-choice:hover,
 .theme-choice[aria-pressed="true"] {
   color: var(--color-board-ink);

@@ -1,5 +1,6 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, titleAndBody } from "./shared";
 
@@ -94,6 +95,7 @@ const crossingFull: ThemeLayout = {
       { face: s.face("body", 500, -0.03), leading: 1.08, most: 0.075 }
     );
   },
+  clear: "lower third",
   id: "full-photo",
   label: "Photo to the edge",
   picture: "photo",
@@ -136,6 +138,7 @@ const crossingFrame: ThemeLayout = {
 };
 
 export const crossingTheme: CoverTheme = {
+  ...THEME_LOOKS.crossing,
   about: "Thin lines that cross, a marker where they meet, photos in the cells",
   bare: (s) => {
     const [x, y] = [s.w * 0.74, s.h * 0.24];
@@ -148,9 +151,9 @@ export const crossingTheme: CoverTheme = {
     s.fill({ height: y, width: s.w - x, x, y: 0 }, s.at(2).ground);
     cross(s, x, y, s.tone.words);
   },
+  first: 3,
   id: "crossing",
   layouts: [crossing, crossingColumn, crossingFull, crossingFrame],
-  look: FLAT_LOOK,
   name: "Crossing",
   spread: {
     art: (s, box) => {

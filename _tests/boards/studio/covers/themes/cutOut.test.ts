@@ -45,6 +45,16 @@ it("clears the ground around an object, and not what it encloses", () => {
   expect(boundsOf(picture)).toEqual({ h: 3, w: 5, x: 1, y: 1 });
 });
 
+it("clears what shows between the lines of a drawing in one color", () => {
+  const rows = [".......", ".#####.", ".#...#.", ".#####.", "......."];
+  const outside = pictureOf(rows);
+  clearGround(outside);
+  expect(alphaOf(outside)[2]).toBe(".#####.");
+  const inside = pictureOf(rows);
+  expect(clearGround(inside, true)).toBe(true);
+  expect(alphaOf(inside)).toEqual(rows);
+});
+
 it("leaves a picture with no plain ground as it is", () => {
   const picture = pictureOf(["#.#.#", ".....", "#.#.#", ".#.#.", "#.#.#"]);
   expect(clearGround(picture)).toBe(false);

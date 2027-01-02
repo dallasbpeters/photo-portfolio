@@ -54,11 +54,12 @@ export const buildCover = (
 ): BoardItem[] => {
   const written = ask.words.headline.trim() || ask.words.body.trim();
   // With no words there is nothing an app could cover that is missed.
+  const own = { ...ask, drawing: ask.drawing + (theme.first ?? 0) };
   const sheet = new ThemeSheet(
     written
-      ? ask
+      ? own
       : {
-          ...ask,
+          ...own,
           safe: ask.safe?.round ? ask.safe : undefined,
           words: NO_WORDS,
         }
@@ -80,14 +81,14 @@ export const slotOf = (item: BoardItem): SlotName | undefined =>
   (item.config as { coverSlot?: SlotName } | null)?.coverSlot;
 
 /**
- * The layout a theme starts on: the first with a place for everything that is
- * written, or for as much of it as any has.
+ * The layout a theme starts on: the first with a place for everything there
+ * is, words and picture, or for as much of it as any has.
  */
 export const layoutFor = (theme: CoverTheme, ask: ThemeAsk): ThemeLayout => {
   const held = theme.layouts.map((layout) => {
-    const parts = buildCover(theme, layout, ask)
-      .filter((item) => item.kind === "text")
-      .flatMap((item) => slotOf(item) ?? []);
+    const parts = buildCover(theme, layout, ask).flatMap(
+      (item) => slotOf(item) ?? []
+    );
     return new Set(parts).size;
   });
   return theme.layouts[held.indexOf(Math.max(...held))] as ThemeLayout;

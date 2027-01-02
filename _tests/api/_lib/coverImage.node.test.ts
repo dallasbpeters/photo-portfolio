@@ -101,7 +101,7 @@ describe("readCoverRequest", () => {
 });
 
 describe("sceneBrief", () => {
-  it("asks each of several for a different metaphor", () => {
+  it("asks each of several for a different picture", () => {
     const first = sceneBrief({ avoid: [], idea: "trust", take: 1 });
     const third = sceneBrief({ avoid: ["A ladder"], idea: "trust", take: 3 });
     expect(first).toBe("Idea: trust");
@@ -132,10 +132,12 @@ describe("coverImage", () => {
     });
   });
 
-  it("asks for a scene without people or lab equipment", async () => {
+  it("keeps what was asked for as the subject, and lab equipment out", async () => {
     await coverImage(kit, readCoverRequest({ idea: "a" }));
     const asked = String(describeWithClaude.mock.calls[0]?.[1]);
-    expect(asked).toContain("No people and no hands");
+    expect(asked).toContain("keep it as the subject");
+    expect(asked).toContain("Use them only when the request names them");
+    expect(asked).not.toContain("No people");
     expect(asked).toContain("Never laboratory equipment");
   });
 

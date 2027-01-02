@@ -1,6 +1,7 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { bars } from "../flatArt";
 import { FINE } from "../linework";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 
 // Light serif type, and bars that start further along each row.
@@ -142,6 +143,7 @@ const stepsNote: ThemeLayout = {
 };
 
 export const stepsTheme: CoverTheme = {
+  ...THEME_LOOKS.steps,
   about: "Light serif words, and bars that step along the foot",
   bare: (s, layout) => {
     s.fill(s.all, s.tone.ground);
@@ -157,7 +159,6 @@ export const stepsTheme: CoverTheme = {
   },
   id: "steps",
   layouts: [stepsBars, stepsPhoto, stepsNote],
-  look: FLAT_LOOK,
   name: "Steps",
   spread: {
     art: (s, box) => s.picture(box, () => stepped(s, box, 5)),

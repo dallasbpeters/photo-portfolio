@@ -71,7 +71,7 @@ const frames: Draw = (w, h) => {
   };
 };
 
-/** Pages folded back and forth. */
+/** Lines folded back and forth. */
 const folds: Draw = (w, h) => {
   const lines = 26;
   const panels = 6;
@@ -137,7 +137,7 @@ const stairs: Draw = (w, h) => {
   };
 };
 
-/** Lines that change direction along a diagonal: a page being turned. */
+/** Lines that change direction along a diagonal. */
 const turn: Draw = (w, h) => {
   const gap = h / 24;
   const down = range(Math.ceil(w / gap));
@@ -201,95 +201,62 @@ const weave: Draw = (w, h) => {
   return { stroke: [...bundle(1), ...bundle(-1)].join("") };
 };
 
-/** Books on a shelf, the last one leaning. */
-const shelf: Draw = (w, h) => {
-  const gap = w / 11;
-  const [top, foot] = [h * 0.14, h * 0.86];
-  return {
-    stroke: [
-      ...range(8).map((i) =>
-        run([
-          [gap * (i + 1), top + (i % 3) * h * 0.06],
-          [gap * (i + 1), foot],
-        ])
-      ),
-      run([
-        [gap * 8.15, foot - (foot - top) * 0.96],
-        [gap * 9.9, foot],
-      ]),
-      run([
-        [0, foot],
-        [w, foot],
-      ]),
-    ].join(""),
-    weight: 2.4,
+/** One line, drawn in a square and set in the middle of any box. */
+const oneLine =
+  (points: readonly Point[]): Draw =>
+  (w, h) => {
+    const s = Math.min(w, h) * 0.9;
+    const [x, y] = [(w - s) / 2, (h - s) / 2];
+    return {
+      stroke: run(points.map(([px, py]) => [x + px * s, y + py * s])),
+      weight: 3,
+    };
   };
-};
 
-/** Three drafts, each a little further on than the last. */
-const drafts: Draw = (w, h) => {
-  const s = Math.min(w * 0.62, h * 0.64);
-  const [tall, step] = [s * 1.1, s * 0.17];
-  const [x, y] = [(w - s - step * 2) / 2, (h - tall - step * 2) / 2];
-  const line = (at: number, long: number) =>
-    run([
-      [x + step * 2 + s * 0.14, y + step * 2 + tall * at],
-      [x + step * 2 + s * long, y + step * 2 + tall * at],
-    ]);
-  return {
-    pop: block(
-      x + step * 2 + s * 0.14,
-      y + step * 2 + tall * 0.14,
-      s * 0.2,
-      s * 0.2
-    ),
-    stroke: [
-      // The two behind show only where the one in front leaves them.
-      ...[0, 1].map((i) =>
-        run([
-          [x + step * i, y + step * i + tall],
-          [x + step * i, y + step * i],
-          [x + step * i + s, y + step * i],
-          [x + step * i + s, y + step * (i + 1)],
-        ])
-      ),
-      ...[0, 1].map((i) =>
-        run([
-          [x + step * i, y + step * i + tall],
-          [x + step * (i + 1), y + step * i + tall],
-        ])
-      ),
-      block(x + step * 2, y + step * 2, s, tall),
-      line(0.5, 0.86),
-      line(0.64, 0.86),
-      line(0.78, 0.56),
-    ].join(""),
-    weight: 2.4,
-  };
-};
+/** A boat, without lifting the pen. */
+const sail = oneLine([
+  [0, 0.84],
+  [0.16, 0.84],
+  [0.04, 0.66],
+  [0.48, 0.66],
+  [0.48, 0.06],
+  [0.9, 0.58],
+  [0.48, 0.58],
+  [0.48, 0.66],
+  [0.96, 0.66],
+  [0.82, 0.84],
+  [1, 0.84],
+]);
 
-/** A table with the one cell that matters. */
-const table: Draw = (w, h) => {
-  const s = Math.min(w, h) * 0.8;
-  const [x, y] = [(w - s) / 2, (h - s) / 2];
-  const cell = s / 5;
-  return {
-    pop: block(x + cell * 3, y + cell * 2, cell, cell),
-    stroke: range(6)
-      .flatMap((i) => [
-        run([
-          [x + cell * i, y],
-          [x + cell * i, y + s],
-        ]),
-        run([
-          [x, y + cell * i],
-          [x + s, y + cell * i],
-        ]),
-      ])
-      .join(""),
-    weight: 2.4,
-  };
-};
+/** A kite and its tail, without lifting the pen. */
+const kite = oneLine([
+  [0.5, 0.7],
+  [0.16, 0.32],
+  [0.5, 0],
+  [0.84, 0.32],
+  [0.5, 0.7],
+  [0.5, 0],
+  [0.5, 0.7],
+  [0.66, 0.78],
+  [0.42, 0.86],
+  [0.62, 0.94],
+  [0.5, 1],
+]);
+
+/** A bird taking off, without lifting the pen. */
+const wing = oneLine([
+  [0, 0.5],
+  [0.12, 0.4],
+  [0.34, 0.62],
+  [0.46, 0.06],
+  [0.6, 0.56],
+  [0.94, 0.14],
+  [0.72, 0.66],
+  [1, 0.72],
+  [0.5, 0.86],
+  [0.34, 0.62],
+  [0.6, 0.56],
+]);
 
 /** One line that finds its way down and out: signing off. */
 const route: Draw = (w, h) => {
@@ -381,11 +348,11 @@ export const FINE: readonly Draw[] = [
 
 /** A few lines, for a drawing that is read at a glance. */
 export const PLAIN: readonly Draw[] = [
-  shelf,
-  drafts,
+  sail,
+  kite,
+  wing,
   choice,
   route,
   lanes,
-  table,
   corner,
 ];
