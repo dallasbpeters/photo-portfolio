@@ -556,14 +556,19 @@ export class ThemeSheet {
     const wide = this.u * width;
     const shift = { center: wide / 2, left: 0, right: wide }[align];
     if (!logo) {
-      const size = wide * 0.2;
+      const face = this.face("body", 700, -0.02);
+      // On one line, however long the name is.
+      const size = Math.min(
+        wide * 0.2,
+        (wide * 0.97) / Math.max(0.01, this.ask.measure(this.ask.name, face))
+      );
       this.lines(
         { width: wide, x: at.x - shift, y: at.foot - size * 1.2 },
         [this.ask.name],
         {
           align,
           color: lightOf(under) > 0.3 ? ink : paper,
-          face: this.face("body", 700, -0.02),
+          face,
           leading: 1.2,
           size,
         }
