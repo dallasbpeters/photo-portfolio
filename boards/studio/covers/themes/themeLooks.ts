@@ -45,7 +45,7 @@ export const THEME_LOOKS = {
   "one-line": {
     draws: "One brush line",
     inks: 1,
-    look: "Drawn with a single thick brush line that never lifts: one continuous, confident stroke of even width that loops and turns to make the whole subject in as few moves as it can. One color on a plain flat ground. No second line, fill, shading or detail. Loose, warm and quick.",
+    look: "One thick brush line that never lifts: a single stroke of even width that starts at one side, loops and crosses itself to make the subject, and runs off at the other. Nothing is closed off or drawn twice, and much is left out. One color on a plain flat ground, with no second line, fill, shading or detail. Loose, warm and quick.",
   },
   panel: {
     draws: "Studio photo",
@@ -61,7 +61,7 @@ export const THEME_LOOKS = {
   },
   report: {
     draws: "Technical drawing",
-    look: "An exact technical drawing seen from high above at one fixed angle with no perspective: thin even dark lines, pale flat tints, and one part in a strong color. The subject is shown whole, like a small scale model, with plenty of empty ground around it. Calm and precise.",
+    look: "An exact architect's drawing seen from high above at one fixed angle with no perspective. Thin even dark lines, pale flat tints, and one part in a strong color. The subject is small and whole, with every part drawn to scale, and people are shown from head to foot, standing. Plenty of empty ground around it. Calm and precise.",
   },
   slices: {
     draws: "Ribbed glass",

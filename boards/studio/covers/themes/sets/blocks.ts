@@ -9,7 +9,7 @@ import { inset, noLayout, titleAndBody } from "./shared";
 // A dense field of outlined blocks.
 
 /** The blocks' share of a cover with a picture. */
-const LOW = 0.2;
+const LOW = 0.14;
 
 const field = (s: ThemeSheet, box: Box, across: number): void => {
   const size = s.bleed(box);
@@ -70,7 +70,8 @@ const field = (s: ThemeSheet, box: Box, across: number): void => {
 
 /** The picture, with a low wall of blocks along its foot, or blocks alone. */
 const scene = (s: ThemeSheet, box: Box, across: number): void => {
-  s.picture(box, () => undefined);
+  // The wall stands in front of the picture's foot, and not of a face.
+  s.picture({ ...box, height: box.height * (1 - LOW / 2) }, () => undefined);
   const wall = s.ask.image
     ? {
         ...box,

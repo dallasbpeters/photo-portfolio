@@ -143,6 +143,10 @@ describe("puts the picture in, where it has room for one", () => {
     expect(pictures).toHaveLength(layout.picture === "none" ? 0 : 1);
     for (const picture of pictures) {
       expect(picture.imageUrl).toBe(url);
+      if (layout.picture !== "photo") {
+        // It stands alone with its ground taken out, so none of it is cropped.
+        expect(picture.config).toMatchObject({ fit: "contain" });
+      }
     }
   });
 });

@@ -64,7 +64,7 @@ export const PHOTO_STYLE =
  * say, and nobody else.
  */
 const SUBJECT =
-  "What the scene below names is the whole picture. Draw it, large and clear, and add nothing to it: no extra objects, props, furniture or floor pattern. Never any laboratory equipment or glassware.";
+  "What the scene below names is the whole picture. Draw it, large and clear, and add nothing to it: no extra objects, props, furniture or floor pattern. Never any laboratory equipment, glassware or safety goggles.";
 
 /** Things models put in by themselves, each left out until a scene asks. */
 const UNASKED: readonly { says: string; unless: RegExp }[] = [

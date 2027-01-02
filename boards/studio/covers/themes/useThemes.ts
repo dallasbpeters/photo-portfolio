@@ -273,10 +273,11 @@ export const useThemes = (studio: CoverStudio) => {
     const sending = referencesFor(model, references).sort(
       (a, b) => Number(b.use === "subject") - Number(a.use === "subject")
     );
+    const inks = way === theme?.look ? theme.inks : undefined;
     const using = brand
       ? pictureColors(brand, choice.tone, {
           alone: use !== "photo",
-          inks: way === theme?.look ? theme.inks : undefined,
+          inks,
         })
       : colors;
     const drawn = await coversApi.make({
@@ -312,7 +313,10 @@ export const useThemes = (studio: CoverStudio) => {
       // Without its ground it stands on the cover's own. Where that can't be
       // done the picture is paid for all the same, and used as it came.
       try {
-        const alone = await cutOut(await coverBlob({ ...drawn, asked: "" }));
+        const alone = await cutOut(
+          await coverBlob({ ...drawn, asked: "" }),
+          inks === 1
+        );
         url = alone ? await storePicture(alone, "cover-cutout.png") : url;
       } catch (e) {
         console.warn("[covers] kept the picture's ground", e);

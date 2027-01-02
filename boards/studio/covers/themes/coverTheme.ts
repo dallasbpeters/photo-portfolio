@@ -5,7 +5,7 @@ import type { Spread } from "./themeSpread";
 export const PLACE: Record<Exclude<PictureUse, "none">, string> = {
   cutout:
     "The subject stands alone in the middle of a plain flat ground, clear of all four edges, with nothing behind or under it. People end in one clean cut at the waist.",
-  flat: "The subject stands alone in the middle of a plain flat ground, clear of all four edges, with nothing behind or under it. People end in one clean cut at the waist.",
+  flat: "The subject stands alone in the middle of a plain flat ground, clear of all four edges, with nothing behind or under it. People who aren't shown whole end in one clean cut at the waist.",
   photo:
     "The picture fills the whole frame, edge to edge, with heads and anything that matters well inside it.",
 };
