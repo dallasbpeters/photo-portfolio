@@ -188,18 +188,16 @@ export function CoverDetails({
               onPress={then(() => studio.startChange(cover))}
             />
             {cover.pattern || cover.design ? null : (
-              <>
-                <button
-                  aria-pressed={studio.isReference(cover)}
-                  className="studio__button"
-                  onClick={() => studio.toggleReference(cover)}
-                  type="button"
-                >
-                  {studio.isReference(cover)
-                    ? "Matching its style"
-                    : "Match its style"}
-                </button>
-              </>
+              <button
+                aria-pressed={studio.isReference(cover)}
+                className="studio__button"
+                onClick={() => studio.toggleReference(cover)}
+                type="button"
+              >
+                {studio.isReference(cover)
+                  ? "Matching its style"
+                  : "Match its style"}
+              </button>
             )}
             {cover.pattern || cover.scene ? (
               <>
