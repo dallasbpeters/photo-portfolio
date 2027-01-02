@@ -17,6 +17,11 @@ export interface GuidePost {
    * Absent until typed: the post shows the headline in its graphic.
    */
   caption?: string;
+  /**
+   * Still the owner's alone: on their Social posts page, and never sent to
+   * anyone else (`shownPosts`). Covers send their posts here as drafts.
+   */
+  draft?: true;
   frameId: string;
   /**
    * When it's meant to go out (ISO), as set on the Social posts page or by
@@ -66,6 +71,17 @@ export const cleanPlanned = (value: unknown): string | undefined => {
 /** Instagram's caption limit, the longest of the platforms shown. */
 export const MAX_CAPTION = 2200;
 
+/**
+ * The posts anyone but the owner may see. Every way a kit leaves the admin
+ * (its guide, a client's pages, their links) goes through this on the server,
+ * so a draft's words and picture never reach them.
+ */
+export const shownPosts = (posts: readonly GuidePost[]): GuidePost[] =>
+  posts.filter((post) => post.draft !== true);
+
+const draftPart = (value: unknown): Pick<GuidePost, "draft"> =>
+  value === true ? { draft: true } : {};
+
 const ID = /^[\w-]{1,100}$/;
 export const postKey = (post: GuidePost) =>
   [post.boardId, post.frameId, post.platform].join(":");
@@ -98,8 +114,16 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
     if (!item || typeof item !== "object") {
       continue;
     }
-    const { boardId, caption, frameId, plannedFor, platform, shots, sound } =
-      item;
+    const {
+      boardId,
+      caption,
+      draft,
+      frameId,
+      plannedFor,
+      platform,
+      shots,
+      sound,
+    } = item;
     if (
       typeof boardId !== "string" ||
       !ID.test(boardId) ||
@@ -117,6 +141,7 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
       frameId,
       platform: platform as GuidePlatform,
       ...(words ? { caption: words } : {}),
+      ...draftPart(draft),
       ...plannedPart(plannedFor),
       ...videoParts(platform as GuidePlatform, sound, shots),
     };
@@ -168,6 +193,7 @@ export const withPost = (
     ...(next.caption?.trim()
       ? { caption: next.caption.trim().slice(0, MAX_CAPTION) }
       : {}),
+    ...draftPart(next.draft),
     ...plannedPart(next.plannedFor),
     ...videoParts(next.platform, next.sound, next.shots),
   };

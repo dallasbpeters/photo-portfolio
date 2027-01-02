@@ -105,7 +105,10 @@ function OwnerSocialPosts() {
     );
   }
 
-  const posts = live;
+  // Drafts first: they are what is waiting on the owner.
+  const posts = [...live].sort(
+    (a, b) => Number(b.draft === true) - Number(a.draft === true)
+  );
   const change = async (update: (all: GuidePost[]) => GuidePost[]) => {
     const saved = await saveSocialPosts(kit.id, update);
     await mutate(saved, { revalidate: false });

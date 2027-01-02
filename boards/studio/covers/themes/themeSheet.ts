@@ -12,7 +12,14 @@ import { type Base, FLAT } from "./flatArt";
 import type { Draw } from "./linework";
 import { contrast, lightOf, type Tone, tonesOf } from "./themeColors";
 import { fadeUrl } from "./themeFills";
-import { bleed, type Stage, stageOf } from "./themeStage";
+import {
+  bleed,
+  LEAST,
+  LEAST_TEXT,
+  leastOf,
+  type Stage,
+  stageOf,
+} from "./themeStage";
 
 /**
  * What a theme's layouts are built on: a page of layers of the same kinds the
@@ -341,7 +348,10 @@ export class ThemeSheet {
       {
         body: lines.join("\n"),
         config: look.slot ? { coverSlot: look.slot } : null,
-        fontSize: Math.max(8, Math.round(look.size)),
+        fontSize: Math.max(
+          Math.floor(leastOf(LEAST, this.u)),
+          look.size < LEAST.size ? Math.floor(look.size) : Math.round(look.size)
+        ),
         kind: "text",
         textStyle,
         ...(look.turn ? { rotation: look.turn } : {}),
@@ -396,7 +406,7 @@ export class ThemeSheet {
 
   /** A size for running text, by how large the cover is. */
   get textSize(): number {
-    return Math.max(10, this.u * 0.033);
+    return Math.max(leastOf(LEAST_TEXT, this.u), this.u * 0.033);
   }
 
   /** A few lines of running text, cut to none when there are none. */
@@ -449,7 +459,7 @@ export class ThemeSheet {
 
   get smallSize(): number {
     return Math.max(
-      8,
+      leastOf(LEAST, this.u),
       this.ask.least ?? 0,
       this.w / this.h > BAND
         ? Math.max(this.h * 0.064, this.w * 0.014)
@@ -542,14 +552,19 @@ export class ThemeSheet {
     const wide = this.u * width;
     const shift = { center: wide / 2, left: 0, right: wide }[align];
     if (!logo) {
-      const size = wide * 0.2;
+      const face = this.face("body", 700, -0.02);
+      // On one line, however long the name is.
+      const size = Math.min(
+        wide * 0.2,
+        (wide * 0.97) / Math.max(0.01, this.ask.measure(this.ask.name, face))
+      );
       this.lines(
         { width: wide, x: at.x - shift, y: at.foot - size * 1.2 },
         [this.ask.name],
         {
           align,
           color: lightOf(under) > 0.3 ? ink : paper,
-          face: this.face("body", 700, -0.02),
+          face,
           leading: 1.2,
           size,
         }

@@ -112,6 +112,20 @@ describe("the prompt", () => {
     expect(own).toContain("No words, letters, numbers, logos or brackets");
   });
 
+  it("keeps the subject inside the cut in a style of one's own", () => {
+    const banner = coverPrompt({
+      colors,
+      drawn: { h: 1024, w: 3072 },
+      palette: PALETTE,
+      scene: "A door.",
+      size: coverSize("li-company-cover"),
+      style: "Fine even hatching.",
+    });
+    expect(banner).toContain("ground. Fine even hatching.");
+    expect(banner).toContain("add nothing to it");
+    expect(banner).toContain("will be cut off: only the middle");
+  });
+
   it("never brings up paper, screens or charts but to keep them out", () => {
     const asked = (scene: string) =>
       coverPrompt({

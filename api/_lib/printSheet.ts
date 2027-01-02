@@ -25,8 +25,8 @@ export interface SheetSpec {
 const PT = 72;
 const NAV_TIMEOUT_MS = 20_000;
 const LOAD_GRACE_MS = 15_000;
-/** The largest sheet printed: A0 and 36×48 posters fit. */
-const MAX_SIDE_IN = 60;
+/** The longest side printed: a retractable banner is 80 inches tall. */
+const MAX_SIDE_IN = 84;
 
 const finite = (n: unknown, min: number, max: number): number | null =>
   typeof n === "number" && Number.isFinite(n) && n >= min && n <= max

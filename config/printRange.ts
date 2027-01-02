@@ -269,6 +269,12 @@ export const PRINT_RANGE: readonly RangeItem[] = [
   },
 ];
 
+/** What the range prints: each product's name and size, in millimetres. */
+export const rangeSizes = (): {
+  label: string;
+  mm: readonly [number, number];
+}[] => PRINT_RANGE.map(({ label, mm }) => ({ label, mm }));
+
 /** Every Gelato code the range can order, for the check in the tests. */
 export const rangeSkus = (): string[] =>
   PRINT_RANGE.flatMap((item) =>

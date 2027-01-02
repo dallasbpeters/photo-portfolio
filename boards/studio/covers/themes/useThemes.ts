@@ -7,7 +7,12 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { coverCost, referencesFor } from "../../../../config/coverModels";
-import { COVER_SIZES, COVER_STYLE } from "../../../../config/coverScene";
+import {
+  COVER_SIZES,
+  COVER_STYLE,
+  coverSize,
+} from "../../../../config/coverScene";
+import { bandWords, nearestShape } from "../../../../config/coverShapes";
 import { coversApi } from "../../../../services/coverService";
 import type { BoardItem } from "../../../../types";
 import { useActiveBrand } from "../../../brand/ActiveBrand";
@@ -107,6 +112,21 @@ export type PicturePlan =
 
 const TITLE_LENGTH = 120;
 
+/** How a layout's picture is drawn: the look, and what its place asks of it. */
+const styleFor = (way: string, own: ThemeLayout, band: string): string => {
+  const use = own.picture === "none" ? "photo" : own.picture;
+  return [
+    way,
+    PLACE[use],
+    own.clear
+      ? `Keep the ${own.clear} plain and empty: it will be covered.`
+      : "",
+    use === "photo" ? band : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+
 export const useThemes = (studio: CoverStudio) => {
   const kit = useActiveBrand()?.kit ?? null;
   const [picked, setChoice] = useState<Choice>(readChoice);
@@ -124,9 +144,10 @@ export const useThemes = (studio: CoverStudio) => {
       ? { ...picked, theme: FIRST_FOR_WORDS }
       : picked;
   // Also while one is edited by hand, which needs its layers.
+  // One being edited keeps the colors it was made in.
   const brand = useThemeBrand(
     kit,
-    colors,
+    editing?.design?.colors ?? colors,
     choice.theme !== null || editing !== null
   );
   const theme = themeById(choice.theme);
@@ -259,13 +280,9 @@ export const useThemes = (studio: CoverStudio) => {
     (id) => written.words[id] && !slots.includes(id)
   );
 
-  const sizeFor = (own: ThemeLayout) => {
-    const box = brand && pictureBox(recipe(own, null), brand, size);
-    const shape = box ? box.w / box.h : size.w / size.h;
-    const off = (s: { h: number; w: number }) =>
-      Math.abs(Math.log(s.w / s.h / shape));
-    return COVER_SIZES.reduce((best, s) => (off(s) < off(best) ? s : best));
-  };
+  const boxFor = (own: ThemeLayout) =>
+    (brand && pictureBox(recipe(own, null), brand, size)) ?? size;
+  const sizeFor = (own: ThemeLayout) => nearestShape(COVER_SIZES, boxFor(own));
 
   /** Draws the picture described, in the shape and look this layout needs. */
   const drawPicture = async (own: ThemeLayout): Promise<string> => {
@@ -297,15 +314,12 @@ export const useThemes = (studio: CoverStudio) => {
       model: model.id,
       references: sending.map((sent) => ({ url: sent.url, use: sent.use })),
       size: sizeFor(own).id,
-      style: [
+      style: styleFor(
         way,
-        PLACE[use],
-        own.clear
-          ? `Keep the ${own.clear} plain and empty: it will be covered.`
-          : "",
-      ]
-        .filter(Boolean)
-        .join(" "),
+        own,
+        // The covers' own sizes lose little. A banner can lose most of it.
+        COVER_SIZES.includes(size) ? "" : bandWords(sizeFor(own), boxFor(own))
+      ),
       take: 1,
     });
     let { url } = drawn;
@@ -330,7 +344,8 @@ export const useThemes = (studio: CoverStudio) => {
   const save = async (
     design: CoverDesign,
     layers: BoardItem[],
-    frame: BoardItem
+    frame: BoardItem,
+    madeFor: string | undefined
   ) => {
     const { body, headline, label } = design.words;
     const url = await storePicture(await pictureOf(frame, layers), "cover.png");
@@ -345,6 +360,7 @@ export const useThemes = (studio: CoverStudio) => {
       height: frame.height,
       prompt: "",
       scene: "",
+      size: madeFor,
       url,
       width: frame.width,
     } satisfies MadeCover;
@@ -368,7 +384,7 @@ export const useThemes = (studio: CoverStudio) => {
         const frame = frameFor(size);
         const layers = layersFor(made, brand, size);
         // biome-ignore lint/performance/noAwaitInLoops: one at a time, so they land in the theme's order
-        addCover(await save({ ...made, text }, layers, frame));
+        addCover(await save({ ...made, colors, text }, layers, frame, size.id));
         left -= 1;
         setWaiting((n) => n - 1);
       }
@@ -422,11 +438,18 @@ export const useThemes = (studio: CoverStudio) => {
   };
 
   /** What the editor opens: the layers as they were left, or as they're made. */
-  const layersOf = ({ design, height, width }: MadeCover): BoardItem[] => {
+  const layersOf = ({
+    design,
+    height,
+    size: own,
+    width,
+  }: MadeCover): BoardItem[] => {
     if (design?.edited) {
       return design.edited;
     }
-    const at = { h: height, w: width };
+    const at = own
+      ? { ...coverSize(own), h: height, w: width }
+      : { h: height, w: width };
     const frame = frameFor(at);
     return design && brand ? [frame, ...layersFor(design, brand, at)] : [frame];
   };
@@ -442,7 +465,12 @@ export const useThemes = (studio: CoverStudio) => {
       return;
     }
     const layers = items.filter((item) => item.id !== frameId);
-    const next = await save({ ...cover.design, edited: items }, layers, frame);
+    const next = await save(
+      { ...cover.design, edited: items },
+      layers,
+      frame,
+      cover.size
+    );
     replaceCover(cover.url, { ...next, asked: cover.asked });
   };
 

@@ -16,6 +16,8 @@ export interface MadeCover extends CoverAnswer {
   design?: CoverDesign;
   /** A pattern's settings, in place of a file (patternCovers.ts). */
   pattern?: { palette: string[]; values: StudioValues };
+  /** The size it was made for, by id (config/coverTemplates.ts). */
+  size?: string;
 }
 
 const SVG_FILE = /\.svg(\?|$)/i;

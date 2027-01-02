@@ -6,6 +6,7 @@ import { CoverDetails } from "./CoverDetails";
 import { BackToPrompt, CoverPrompt } from "./CoverPrompt";
 import { CoverGround, OnPhone } from "./coverContexts";
 import type { MadeCover } from "./madeCovers";
+import { SendWindow } from "./posts/SendWindow";
 import { StyleWindow } from "./styles/StyleWindow";
 import { StylesContext, useCoverStyles } from "./styles/useCoverStyles";
 import { ThemeBar } from "./themes/ThemeBar";
@@ -47,6 +48,7 @@ export function CoverMaker({
   const waiting = studio.waiting + themes.waiting;
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   const [openUrl, setOpenUrl] = useState<string | null>(null);
+  const [sending, setSending] = useState<MadeCover | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLElement>(null);
   const none = covers.length === 0 && waiting === 0;
@@ -105,6 +107,7 @@ export function CoverMaker({
                         keeping={keeping}
                         key={cover.url}
                         onOpen={() => setOpenUrl(cover.url)}
+                        onSend={() => setSending(cover)}
                         phone={phone}
                         studio={studio}
                       />
@@ -128,7 +131,13 @@ export function CoverMaker({
               cover={covers.find((cover) => cover.url === openUrl) ?? null}
               keeping={keeping}
               onClose={() => setOpenUrl(null)}
+              onSend={setSending}
               saveTo={phone ? saveTo : null}
+              studio={studio}
+            />
+            <SendWindow
+              cover={sending}
+              onClose={() => setSending(null)}
               studio={studio}
             />
             <ThemeEditor />

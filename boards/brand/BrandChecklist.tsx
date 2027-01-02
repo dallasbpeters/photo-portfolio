@@ -7,6 +7,7 @@ import {
   type KitPart,
   kitPartsOf,
 } from "../../config/checklistSources";
+import { shownPosts } from "../../config/guideSocialPosts";
 import {
   type AlignedItem,
   alignChecklist,
@@ -212,7 +213,7 @@ function ChecklistBody({ board }: { board?: ChecklistBoard }) {
   const parts = kitPartsOf(kit.resolvedDoc, deliverables);
   const status = checklistStatus(
     alignChecklist(proposal.doc, option),
-    kit.doc.socialPosts.map((post) => post.platform),
+    shownPosts(kit.doc.socialPosts).map((post) => post.platform),
     {
       board: board
         ? { id: board.id, itemIds: new Set(board.frames.map((f) => f.id)) }

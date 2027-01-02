@@ -1,5 +1,10 @@
 import type { CoverModel } from "../../config/coverModels.js";
 import type { CoverColors, CoverSize } from "../../config/coverScene.js";
+import {
+  GPT_SHAPES,
+  nearestShape,
+  type Shape,
+} from "../../config/coverShapes.js";
 
 /**
  * What each cover model is sent (config/coverModels.ts): the endpoint, and a
@@ -31,17 +36,44 @@ const rgb = (hex: string) => ({
   r: Number.parseInt(hex.slice(1, 3), 16),
 });
 
-/** The shapes Nano Banana and Recraft name, nearest first for ours. */
-const SHAPES: Record<string, { ratio: string; recraft: string }> = {
-  cover: { ratio: "16:9", recraft: "landscape_16_9" },
-  link: { ratio: "16:9", recraft: "landscape_16_9" },
-  portrait: { ratio: "4:5", recraft: "portrait_4_3" },
-  square: { ratio: "1:1", recraft: "square_hd" },
-  story: { ratio: "9:16", recraft: "portrait_16_9" },
-};
+/** The shapes Nano Banana takes by name. */
+const NANO_SHAPES: readonly (Shape & { ratio: string })[] = [
+  { h: 1, ratio: "8:1", w: 8 },
+  { h: 1, ratio: "4:1", w: 4 },
+  { h: 9, ratio: "21:9", w: 21 },
+  { h: 9, ratio: "16:9", w: 16 },
+  { h: 2, ratio: "3:2", w: 3 },
+  { h: 3, ratio: "4:3", w: 4 },
+  { h: 4, ratio: "5:4", w: 5 },
+  { h: 1, ratio: "1:1", w: 1 },
+  { h: 5, ratio: "4:5", w: 4 },
+  { h: 4, ratio: "3:4", w: 3 },
+  { h: 3, ratio: "2:3", w: 2 },
+  { h: 16, ratio: "9:16", w: 9 },
+  { h: 4, ratio: "1:4", w: 1 },
+];
 
-const shapeOf = (size: CoverSize) =>
-  SHAPES[size.id] ?? { ratio: "16:9", recraft: "landscape_16_9" };
+/** And the ones Recraft does. */
+const RECRAFT_SHAPES: readonly (Shape & { name: string })[] = [
+  { h: 9, name: "landscape_16_9", w: 16 },
+  { h: 3, name: "landscape_4_3", w: 4 },
+  { h: 1, name: "square_hd", w: 1 },
+  { h: 4, name: "portrait_4_3", w: 3 },
+  { h: 16, name: "portrait_16_9", w: 9 },
+];
+
+/** The shape a model draws for a size: the nearest it knows. */
+export const drawnShape = (model: CoverModel, size: CoverSize): Shape => {
+  switch (model.id) {
+    case "nano":
+      return nearestShape(NANO_SHAPES, size);
+    case "recraft":
+    case "recraft-pro":
+      return nearestShape(RECRAFT_SHAPES, size);
+    default:
+      return nearestShape(GPT_SHAPES, size);
+  }
+};
 
 const GPT = "openai/gpt-image-2.6/sunburst";
 
@@ -51,8 +83,9 @@ const GPT = "openai/gpt-image-2.6/sunburst";
  * picture, which is then traced. WebP, as the tracer takes no file over 5 MB.
  */
 const gptCall = ({ model, pictures, prompt, size }: Drawing): CoverCall => {
+  const { h, w } = nearestShape(GPT_SHAPES, size);
   const body = {
-    image_size: { height: size.h, width: size.w },
+    image_size: { height: h, width: w },
     num_images: 1,
     output_format: model.format,
     prompt,
@@ -79,7 +112,7 @@ export const traceCall = (pictureUrl: string): CoverCall => ({
 
 const nanoCall = ({ pictures, prompt, size }: Drawing): CoverCall => ({
   body: {
-    aspect_ratio: shapeOf(size).ratio,
+    aspect_ratio: nearestShape(NANO_SHAPES, size).ratio,
     ...(pictures.length > 0 ? { image_urls: pictures } : {}),
     num_images: 1,
     output_format: "png",
@@ -137,7 +170,7 @@ const recraftCall = (drawing: Drawing): CoverCall => {
   const body = {
     background_color: rgb(colors.ground),
     colors: wanted.map(rgb),
-    image_size: shapeOf(size).recraft,
+    image_size: nearestShape(RECRAFT_SHAPES, size).name,
     prompt,
   };
   if (model.id === "recraft-pro") {

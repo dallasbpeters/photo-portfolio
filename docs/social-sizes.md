@@ -21,6 +21,28 @@ launch, and test safe zones on a real phone.
 | Google Business | Cover 2048×1152; post 1200×900; logo 720×720 (Google publishes only minimums) | SocialPilot, PostEverywhere |
 | ChatGPT | Business profile cover 1200×400 (the Business Hub's recommendation); ad image square (256×256 minimum) | PostHog marketing issue #460, Tru Commerce |
 
+Added January 2027 (`MORE_SOCIAL_SIZES`, not drawn in a social pack):
+
+| Platform | Sizes | Source |
+|---|---|---|
+| LinkedIn | Career page picture 1128×376 | Sprout Social (Dec 3, 2026) |
+| X | Post 1080×1350 | Buffer |
+| Threads | Post 1080×1080; profile 320×320 | Sprout Social |
+| Bluesky | Posts 1080×1350, 1080×1080; profile 400×400 | Sprout Social |
+| TikTok | Photo post 1080×1350 | Buffer (4:5 also works) |
+| Pinterest | Profile 280×280 | Sprout Social |
+| Snapchat | Profile 320×320 | Sprout Social |
+| Reddit | Posts 1080×1350, 1080×1080, 1920×1080; community banner 1920×384; profile banner 1200×400; profile 256×256 | Online Optimism (Dec 29, 2026) |
+| Substack | Post cover 1456×1048; email banner 1100×220 | Substack Image Size FAQ |
+
+## Print sizes
+
+Covers takes its print sizes (`config/coverTemplates.ts`) from the products the
+site already orders (`config/printRange.ts`), then the photo and paper sizes in
+`config/printSize.ts`. The few it adds (postcard 6×11, rack card 4×9, door
+hanger 4.25×11, bookmark 2×6, retractable banner 33×80) are from UPrinting's
+sizing tips. Scientific posters are A0 (ISO 216) and 48×36 inches.
+
 ## Safe zones
 
 | Size | Zone | Source |
@@ -53,3 +75,7 @@ photo or logo sits over the header, and Snapchat's current overlay.
 - https://posteverywhere.ai/blog/google-business-profile-image-sizes
 - https://github.com/PostHog/marketing/issues/460
 - https://trucommerce.ai/insights/chatgpt-ads-image-size-specs
+- https://sproutsocial.com/insights/social-media-image-sizes-guide/
+- https://onlineoptimism.com/resource/comprehensive-graphic-size-guide-for-reddit/
+- https://frequentlyaskedquestions.substack.com/p/substack-image-size-faq-the-definitive
+- https://www.uprinting.com/blog/print-sizing-tips/

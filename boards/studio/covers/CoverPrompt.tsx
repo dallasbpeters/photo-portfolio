@@ -3,8 +3,9 @@ import { type CSSProperties, type RefObject, useEffect, useState } from "react";
 import { coverModel } from "../../../config/coverModels";
 import { AirtablePill } from "./AirtablePill";
 import { brandColorsIn, colorsIn } from "./coverSettings";
+import { OutputPill } from "./OutputPill";
 import { PatternLooks } from "./PatternLooks";
-import { LookPill, OutputPill, StartPill } from "./PromptPills";
+import { LookPill, StartPill } from "./PromptPills";
 import { PromptWords } from "./PromptWords";
 import { coverSrc } from "./patternCovers";
 import {

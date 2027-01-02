@@ -1,4 +1,7 @@
 import { describeColor } from "./colorWords.ts";
+import { cutWords, type Shape } from "./coverShapes.ts";
+import { coverTemplate } from "./coverTemplates.ts";
+import type { SafeZone } from "./socialSizes.ts";
 
 /**
  * Story covers: one idea drawn as one picture, for the top of a story.
@@ -18,13 +21,20 @@ export interface CoverSize {
    * price at high quality, and room for the thinking it bills on top.
    */
   cents: readonly [number, number];
-  /** In pixels: fal wants both sides to be multiples of 16. */
+  /** Who it is for: a network, or "Print" (config/coverTemplates.ts). */
+  group?: string;
+  /** In pixels. */
   h: number;
   id: string;
+  /** A print's size as it is cut. */
+  inches?: { h: number; w: number };
   label: string;
+  /** Where the network crops it or covers it. */
+  safe?: SafeZone;
   w: number;
 }
 
+/** The covers' own sizes, each one a shape GPT Image draws as it is. */
 export const COVER_SIZES: readonly CoverSize[] = [
   { cents: [6, 9], h: 1440, id: "cover", label: "Story cover 16:9", w: 2560 },
   { cents: [4, 8], h: 1008, id: "link", label: "Link preview 1.91:1", w: 1920 },
@@ -36,7 +46,9 @@ export const COVER_SIZES: readonly CoverSize[] = [
 const [FIRST_SIZE] = COVER_SIZES;
 
 export const coverSize = (id: unknown): CoverSize =>
-  COVER_SIZES.find((size) => size.id === id) ?? (FIRST_SIZE as CoverSize);
+  COVER_SIZES.find((size) => size.id === id) ??
+  coverTemplate(id) ??
+  (FIRST_SIZE as CoverSize);
 
 /** The most pictures one press may make. */
 export const MAX_COVERS = 4;
@@ -336,31 +348,36 @@ const colorWords = (
 /** The whole prompt for one cover: the scene, the look, the colors, the nevers. */
 export const coverPrompt = ({
   colors,
+  drawn,
   palette = [],
   scene,
   size,
   style = COVER_STYLE,
 }: {
   colors: CoverColors;
+  /** The shape the model draws, where that isn't the size's own. */
+  drawn?: Shape;
   /** The brand's colors by name: every one the picture may use. */
   palette?: readonly NamedColor[];
   scene: string;
   size: CoverSize;
   style?: string;
 }): string => {
-  const shape = size.w > size.h ? "wide" : "tall";
+  const made = drawn ?? size;
+  const shape = made.w > made.h ? "wide" : "tall";
   const usual = style.trim() || COVER_STYLE;
   const wanted = ASKS_FOR_PHOTO.test(scene);
   const look = wanted && usual === COVER_STYLE ? PHOTO_STYLE : usual;
   const photo = IS_PHOTO.test(look);
   return [
-    `Editorial cover ${photo ? "photograph" : "illustration"}, ${size.w === size.h ? "square" : shape} format${photo ? "" : `, on a solid ${colorWithValue(colors.ground, palette)} ground`}. ${look}`,
+    `Editorial cover ${photo ? "photograph" : "illustration"}, ${made.w === made.h ? "square" : shape} format${photo ? "" : `, on a solid ${colorWithValue(colors.ground, palette)} ground`}. ${look}`,
     SUBJECT,
     scene.trim(),
     wanted && !photo
       ? "The scene may call it a photo. It is still drawn exactly as said above."
       : "",
     unasked(scene),
+    drawn ? cutWords(drawn, size) : "",
     colorWords(colors, palette, photo),
     NEVER,
   ]
