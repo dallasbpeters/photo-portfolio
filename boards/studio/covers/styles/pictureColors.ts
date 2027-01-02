@@ -2,8 +2,7 @@ import type { CoverColors } from "../../../../config/coverScene";
 
 /**
  * A picture's own colors, dealt into a cover's four parts: the ground is what
- * runs along its edges, the main two cover the most of the rest, and the
- * accent is the strongest of what is left. Measured here, at no cost.
+ * runs  Measured here, at no cost.
  */
 
 type Rgb = readonly [number, number, number];
@@ -13,7 +12,7 @@ interface Patch {
   count: number;
 }
 
-const SIDE = 64;
+const SIDE = 96;
 /** Colors nearer than this are one color, as a print's grain or an edge. */
 const SAME = 56;
 /** Less of the picture than this is an edge or a speck, not a color of it. */
@@ -79,10 +78,10 @@ export const partsFrom = (
   if (!main) {
     return null;
   }
-  const [second = main] = others;
-  const accent =
-    others.slice(1).sort((a, b) => strength(b.color) - strength(a.color))[0] ??
-    second;
+  const [accent = main] = [...others].sort(
+    (a, b) => strength(b.color) - strength(a.color)
+  );
+  const second = others.find((p) => p !== accent) ?? accent;
   return {
     accent: hexOf(accent.color),
     ground: hexOf(ground.color),
@@ -120,6 +119,8 @@ export const colorsOfPicture = async (
     }
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, SIDE, SIDE);
+    // Each dot as it is: smoothed, fine lines and their paper become one grey.
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(image, 0, 0, SIDE, SIDE);
     const { data } = ctx.getImageData(0, 0, SIDE, SIDE);
     const pixels = Array.from(
