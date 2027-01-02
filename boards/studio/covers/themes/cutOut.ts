@@ -36,8 +36,11 @@ const besides = (i: number, width: number, count: number): number[] => {
   ].filter((next) => next >= 0 && next < count);
 };
 
-/** Clears the ground in place. False, and nothing changed, without one. */
-export const clearGround = (pixels: Pixels): boolean => {
+/**
+ * Clears the ground in place. False, and nothing changed, without one. In a
+ * drawing of one color, what shows between its lines is ground too, `inside`.
+ */
+export const clearGround = (pixels: Pixels, inside = false): boolean => {
   const { data, height, width } = pixels;
   const edge = edgeOf(pixels);
   const ground = [0, 1, 2].map((c) =>
@@ -50,7 +53,9 @@ export const clearGround = (pixels: Pixels): boolean => {
     return false;
   }
   const seen = new Uint8Array(width * height);
-  const queue = [...new Set(started)];
+  const queue = inside
+    ? Array.from(seen.keys()).filter((i) => off(i) < NEAR)
+    : [...new Set(started)];
   for (const i of queue) {
     seen[i] = 1;
   }
@@ -100,7 +105,10 @@ export const boundsOf = ({
 };
 
 /** A drawn object on its own, or null where it has no plain ground. */
-export const cutOut = async (blob: Blob): Promise<Blob | null> => {
+export const cutOut = async (
+  blob: Blob,
+  inside = false
+): Promise<Blob | null> => {
   const picture = await createImageBitmap(blob);
   const canvas = document.createElement("canvas");
   canvas.width = picture.width;
@@ -111,7 +119,7 @@ export const cutOut = async (blob: Blob): Promise<Blob | null> => {
   }
   ctx.drawImage(picture, 0, 0);
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  if (!clearGround(pixels)) {
+  if (!clearGround(pixels, inside)) {
     return null;
   }
   const box = boundsOf(pixels);

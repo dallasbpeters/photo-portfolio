@@ -71,6 +71,7 @@ function ThemeChoice({
     >
       {shown ? <ThemePicture {...shown} /> : <span className="theme-picture" />}
       <span>{theme.name}</span>
+      <small>{theme.draws}</small>
     </button>
   );
 }
@@ -119,6 +120,8 @@ function ThemeList({
               pick({
                 layout: theme.id === choice.theme ? choice.layout : "",
                 theme: theme.id,
+                // On the ground it was picked on.
+                tone: theme.id === choice.theme ? choice.tone : i,
               });
               close();
             }}
@@ -147,7 +150,9 @@ export function ThemePill({ studio }: { studio: CoverStudio }) {
       trigger={
         <>
           <LayoutTemplate aria-hidden size={16} />
-          <span className="prompt__pill-words">{name ?? "Add a theme"}</span>
+          <span className="prompt__pill-words">
+            {name ?? `Pick from ${COVER_THEMES.length} themes`}
+          </span>
           <ChevronDown aria-hidden size={14} />
         </>
       }

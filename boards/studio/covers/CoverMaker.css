@@ -177,6 +177,7 @@
 }
 
 .cover-card .cover-card__on,
+.theme-bar .studio__button[aria-pressed="true"],
 .cover-details .studio__button[aria-pressed="true"] {
   color: var(--color-board-panel);
   background: var(--color-board-ink);

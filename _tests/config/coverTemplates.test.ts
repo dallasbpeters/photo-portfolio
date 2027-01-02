@@ -3,7 +3,7 @@ import { AD_SIZES } from "../../config/adLayout";
 import { COVER_MODELS, coverModel } from "../../config/coverModels";
 import { printCheck, printForecast } from "../../config/coverPrint";
 import { COVER_SIZES, coverSize } from "../../config/coverScene";
-import { cutTo, cutWords, keptOf } from "../../config/coverShapes";
+import { bandWords, cutTo, cutWords, keptOf } from "../../config/coverShapes";
 import { COVER_TEMPLATES, coverTemplate } from "../../config/coverTemplates";
 import { GUIDE_PLATFORMS } from "../../config/guideSocialPosts";
 import {
@@ -63,6 +63,15 @@ describe("the cut", () => {
       "middle 75% of the height"
     );
     expect(cutWords({ h: 9, w: 16 }, { h: 1440, w: 2560 })).toBe("");
+  });
+
+  it("tells a theme's picture where to keep what matters, in a deep cut", () => {
+    const wide = { h: 1008, w: 1920 };
+    expect(bandWords(wide, { h: 396, w: 1584 })).toContain(
+      "sit in the middle 45% of the height"
+    );
+    expect(bandWords(wide, { h: 627, w: 1200 })).toBe("");
+    expect(bandWords(wide, { h: 900, w: 1600 })).toBe("");
   });
 });
 

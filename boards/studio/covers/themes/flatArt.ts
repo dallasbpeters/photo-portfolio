@@ -1,5 +1,5 @@
 import { block, type Point as P, run } from "./linework";
-import type { Tone } from "./themeColors";
+import { lightOf, type Tone } from "./themeColors";
 
 /**
  * Flat pictures made of a few shapes, for the themes that put a picture where
@@ -18,6 +18,9 @@ export type FlatArt = (
   tone: Tone,
   base: Base
 ) => FlatPart[];
+
+/** Below this a ground is too dark for ink to show on it. */
+const DARK = 0.05;
 
 /** The colors every flat picture can use besides its ground's. */
 export interface Base {
@@ -68,117 +71,117 @@ const faces = (
   };
 };
 
-/** A strip lying on a top face, from one corner fraction to another. */
-const strip = (
-  at: At,
-  b: Solid,
-  [u0, v0, u1, v1]: readonly [number, number, number, number]
-): string => {
-  const z = b.z + b.h;
-  const p = (u: number, v: number) => at(b.x + b.w * u, b.y + b.d * v, z);
-  return run([p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)], true);
-};
-
-const TEXT_LINES = [0.34, 0.46, 0.58, 0.7, 0.82];
-
-/** A stack of pages, the top one with a marked line. */
-const pages: FlatArt = (w, h, tone, base) => {
-  const s = Math.min(w / 2.3, h / 2.05);
-  const at = iso(w / 2, h * 0.5 - s * 0.28, s);
-  const sheet = (i: number): Solid => ({
-    d: 1.25,
-    h: 0.07,
-    w: 1,
-    x: -0.5 + (i % 2) * 0.05,
-    y: -0.6 + (i % 3) * 0.04,
-    z: i * 0.1,
-  });
-  const side = tone.ground === base.main ? base.second : base.main;
-  const stack = [0, 1, 2, 3, 4, 5].flatMap((i) => {
-    const f = faces(at, sheet(i));
-    return [
-      { color: side, d: f.left },
-      { color: base.ink, d: f.right },
-      { color: base.paper, d: f.top },
-    ];
-  });
-  const top = sheet(5);
-  return [
-    ...stack,
-    { color: base.ink, d: strip(at, top, [0.14, 0.12, 0.62, 0.22]) },
-    {
-      color: side,
-      d: TEXT_LINES.filter((v) => v !== 0.58)
-        .map((v, i) =>
-          strip(at, top, [0.14, v, i === 3 ? 0.56 : 0.86, v + 0.045])
-        )
-        .join(""),
-    },
-    {
-      color: tone.ground === base.accent ? base.second : base.accent,
-      d: strip(at, top, [0.1, 0.55, 0.9, 0.66]),
-    },
-  ];
-};
-
-/** A table of results, one cell lifted out of it. */
-const results: FlatArt = (w, h, tone, base) => {
-  const s = Math.min(w / 2.7, h / 2.0);
-  const at = iso(w / 2, h * 0.5 - s * 0.45, s);
-  const slab: Solid = { d: 1.5, h: 0.16, w: 1.5, x: -0.75, y: -0.45, z: 0 };
-  const f = faces(at, slab);
-  const side = tone.ground === base.main ? base.second : base.main;
-  const cells = [0, 1, 2, 3].flatMap((i) =>
-    [0, 1, 2, 3].map((j) => [i, j] as const)
-  );
-  const lifted: Solid = {
-    d: 1.5 / 4 - 0.06,
-    h: 0.16,
-    w: 1.5 / 4 - 0.06,
-    x: -0.75 + (1.5 / 4) * 2 + 0.03,
-    y: -0.45 + (1.5 / 4) * 1 + 0.03,
-    z: 0.52,
+/** What a picture can be drawn in and still be seen on a ground. */
+const on = ({ ground }: Tone, base: Base) => {
+  const unless = (color: string, other: string) =>
+    ground === color ? other : color;
+  return {
+    dark: lightOf(ground) < DARK ? base.second : base.ink,
+    light: unless(base.paper, base.second),
+    pop: unless(base.accent, base.second),
+    side: unless(base.main, base.second),
   };
-  const up = faces(at, lifted);
-  const pop = tone.ground === base.accent ? base.second : base.accent;
+};
+
+const shape = (...points: P[]): string => run(points, true);
+
+/** A folded bird, its wings up. */
+const bird: FlatArt = (_w, _h, tone, base) => {
+  const { dark, light, pop, side } = on(tone, base);
   return [
-    { color: side, d: f.left },
-    { color: base.ink, d: f.right },
-    { color: tone.ground === base.paper ? base.second : base.paper, d: f.top },
-    {
-      color: side,
-      d: cells
-        .filter(([, j]) => j === 0)
-        .map(([i]) => strip(at, slab, [i / 4 + 0.03, 0.03, i / 4 + 0.22, 0.22]))
-        .join(""),
-    },
-    {
-      color: base.ink,
-      d: cells
-        .filter(([i, j]) => j > 0 && !(i === 2 && j === 1))
-        .map(([i, j]) =>
-          strip(at, slab, [
-            i / 4 + 0.05,
-            j / 4 + 0.105,
-            i / 4 + 0.2,
-            j / 4 + 0.145,
-          ])
-        )
-        .join(""),
-    },
-    { color: side, d: strip(at, slab, [0.52, 0.27, 0.73, 0.48]) },
-    { color: pop, d: up.top },
-    { color: side, d: up.left },
-    { color: base.ink, d: up.right },
+    { color: dark, d: shape([440, 560], [250, 60], [620, 500]) },
+    { color: side, d: shape([250, 590], [610, 480], [960, 560], [520, 740]) },
+    { color: light, d: shape([420, 570], [800, 40], [700, 610]) },
+    { color: pop, d: shape([250, 590], [420, 690], [90, 360]) },
+    { color: dark, d: shape([90, 360], [150, 440], [10, 430]) },
   ];
+};
+
+/** Three peaks, lit from one side. */
+const peaks: FlatArt = (_w, _h, tone, base) => {
+  const { dark, light, pop, side } = on(tone, base);
+  return [
+    { color: dark, d: shape([330, 820], [610, 150], [1000, 820]) },
+    { color: side, d: shape([330, 820], [610, 150], [560, 820]) },
+    { color: light, d: shape([526, 350], [610, 150], [726, 350], [640, 300]) },
+    { color: side, d: shape([0, 820], [270, 380], [520, 820]) },
+    { color: pop, d: shape([0, 820], [270, 380], [210, 820]) },
+    { color: light, d: shape([680, 820], [850, 560], [1000, 820]) },
+  ];
+};
+
+/** A boat under two sails. */
+const boat: FlatArt = (_w, _h, tone, base) => {
+  const { dark, light, pop, side } = on(tone, base);
+  return [
+    { color: light, d: shape([520, 40], [520, 600], [880, 600]) },
+    { color: pop, d: shape([480, 160], [480, 600], [210, 600]) },
+    { color: side, d: shape([90, 650], [930, 650], [790, 830], [250, 830]) },
+    {
+      color: dark,
+      d: block(0, 870, 1000, 26) + block(180, 930, 640, 26),
+    },
+  ];
+};
+
+/** A bridge hung from two towers. */
+const bridge: FlatArt = (_w, _h, tone, base) => {
+  const { dark, light, pop, side } = on(tone, base);
+  const cables = [290, 710].flatMap((x) =>
+    [-1, 1].flatMap((way) =>
+      [70, 140, 210].map((far, i) => {
+        const top = 200 + i * -30;
+        const end = x + way * far;
+        return shape(
+          [x, top],
+          [x, top + 16],
+          [end, 600],
+          [end + way * 10, 600]
+        );
+      })
+    )
+  );
+  return [
+    { color: light, d: cables.join("") },
+    { color: side, d: block(268, 100, 44, 740) + block(688, 100, 44, 740) },
+    { color: dark, d: block(0, 600, 1000, 46) },
+    { color: pop, d: block(430, 536, 140, 64) },
+  ];
+};
+
+/** A few buildings from above, one of them picked out. */
+const towers: FlatArt = (_w, _h, tone, base) => {
+  const { dark, light, pop, side } = on(tone, base);
+  const at = iso(500, 600, 300);
+  const heights = [
+    [0.5, 1.15, 0.4],
+    [0.9, 0.35, 0.75],
+    [0.3, 0.7, 0.2],
+  ];
+  return heights.flatMap((row, j) =>
+    row.flatMap((h, i) => {
+      const f = faces(at, {
+        d: 0.4,
+        h,
+        w: 0.4,
+        x: i * 0.52 - 0.75,
+        y: j * 0.52 - 0.75,
+        z: 0,
+      });
+      return [
+        { color: side, d: f.left },
+        { color: dark, d: f.right },
+        { color: i === 1 && j === 0 ? pop : light, d: f.top },
+      ];
+    })
+  );
 };
 
 /** Steps up to one block: a stage at a time. */
 const steps: FlatArt = (w, h, tone, base) => {
   const s = Math.min(w / 2.6, h / 2.3);
   const at = iso(w / 2, h * 0.5 + s * 0.1, s);
-  const side = tone.ground === base.main ? base.second : base.main;
-  const pop = tone.ground === base.accent ? base.second : base.accent;
+  const { dark, light, pop, side } = on(tone, base);
   return [0, 1, 2, 3].flatMap((i) => {
     const b: Solid = {
       d: 1,
@@ -191,8 +194,8 @@ const steps: FlatArt = (w, h, tone, base) => {
     const f = faces(at, b);
     return [
       { color: side, d: f.left },
-      { color: base.ink, d: f.right },
-      { color: i === 0 ? pop : base.paper, d: f.top },
+      { color: dark, d: f.right },
+      { color: i === 0 ? pop : light, d: f.top },
     ];
   });
 };
@@ -223,7 +226,18 @@ const fitted =
     }));
   };
 
-export const FLAT: readonly FlatArt[] = [pages, results, steps].map(fitted);
+/**
+ * Each theme starts on one of its own (CoverTheme.first). None is a page, a
+ * table or a screen: five themes once opened on the same stack of paper.
+ */
+export const FLAT: readonly FlatArt[] = [
+  bird,
+  peaks,
+  boat,
+  bridge,
+  towers,
+  steps,
+].map(fitted);
 
 /** Bands that widen and narrow like grain, for a ground in two colors. */
 export const grain = (w: number, h: number, seed: number): string => {
