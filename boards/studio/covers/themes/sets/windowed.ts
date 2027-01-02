@@ -1,6 +1,7 @@
 import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { stepGrid } from "../studies";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, noLayout, range, titleAndBody } from "./shared";
 
@@ -21,6 +22,12 @@ const grid = (s: ThemeSheet, box: Box, cell: number, turn = 0): void => {
     cell,
     seed: s.ask.drawing + turn,
   });
+  if (s.ask.image) {
+    s.picture(box, () => undefined);
+    // Only the lowest steps, so what is in the picture stays in sight.
+    s.path(size, made.bands.at(-1) ?? "", colors[0] ?? s.ask.ink);
+    return;
+  }
   for (const [i, d] of made.bands.entries()) {
     s.path(size, d, colors[i] ?? s.ask.ink);
   }
@@ -108,7 +115,7 @@ const windowed = (gridFirst: boolean): ThemeLayout => ({
       },
       {
         color: ink,
-        face: s.face("body", 400, -0.03),
+        face: s.face("headline", 400, -0.025),
         leading: 1.06,
         most: 0.094,
       }
@@ -130,8 +137,8 @@ const windowed = (gridFirst: boolean): ThemeLayout => ({
     );
   },
   id: gridFirst ? "grid-first" : "words-first",
-  label: gridFirst ? "Grid, then words" : "Words, then grid",
-  picture: "none",
+  label: gridFirst ? "Picture, then words" : "Words, then picture",
+  picture: "photo",
 });
 
 const windowPlain: ThemeLayout = {
@@ -161,7 +168,7 @@ const windowPlain: ThemeLayout = {
       },
       {
         color: s.ask.ink,
-        face: s.face("body", 400, -0.03),
+        face: s.face("headline", 400, -0.025),
         leading: 1.06,
         most: 0.084,
       }
@@ -179,13 +186,15 @@ const windowPlain: ThemeLayout = {
       { align: "right", color: s.ask.ink, upper: true }
     );
   },
+  clear: "lower left",
   id: "full-grid",
-  label: "Words on the grid",
-  picture: "none",
+  label: "Words on the picture",
+  picture: "photo",
 };
 
 export const windowedTheme: CoverTheme = {
-  about: "A framed window: words on one side, a grid that steps on the other",
+  ...THEME_LOOKS.window,
+  about: "A framed window: words on one side, a stepped picture on the other",
   bare: noLayout,
   id: "window",
   layouts: [windowed(false), windowed(true), windowPlain],
@@ -197,6 +206,6 @@ export const windowedTheme: CoverTheme = {
       grid(s, inset(box, gap), Math.min(box.height, box.width) / 9);
     },
     edge: false,
-    head: (s) => ({ face: s.face("body", 400, -0.03), leading: 1.06 }),
+    head: (s) => ({ face: s.face("headline", 400, -0.025), leading: 1.06 }),
   },
 };

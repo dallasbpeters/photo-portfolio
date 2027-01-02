@@ -1,5 +1,6 @@
 import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, noLayout, range, titleAndBody } from "./shared";
 
@@ -29,9 +30,37 @@ const PROFILES: readonly Profile[] = [
   }),
 ];
 
+/** As tall as the slices are at least, where a picture shows in them. */
+const SHOWS = 0.62;
+
+/** The picture, cut to the slices' own steps by the ground around them. */
+const cut = (s: ThemeSheet, box: Box, count: number, profile: Profile) => {
+  const wide = box.width / count;
+  for (const i of range(count)) {
+    const { at, tall } = profile(count > 1 ? i / (count - 1) : 1);
+    const spare = box.height * (1 - SHOWS) * (1 - tall);
+    const over = spare * Math.min(1, Math.max(0, at));
+    const strip = { width: wide + 1, x: box.x + wide * i };
+    s.fill({ ...strip, height: over, y: box.y }, s.tone.ground);
+    s.fill(
+      {
+        ...strip,
+        height: spare - over,
+        y: box.y + box.height - (spare - over),
+      },
+      s.tone.ground
+    );
+  }
+};
+
 const slices = (s: ThemeSheet, on: Box, count: number): void => {
   const box = s.bleed(on);
   const profile = PROFILES[s.ask.drawing % PROFILES.length] as Profile;
+  s.picture(on, () => undefined);
+  if (s.ask.image) {
+    cut(s, box, count, profile);
+    return;
+  }
   const run = glow(s);
   const stops = [...run, ...[...run].reverse().slice(1)];
   const wide = box.width / count;
@@ -74,7 +103,7 @@ const slicesUnder: ThemeLayout = {
     titleAndBody(
       s,
       { height, width, x: s.m, y: s.m * 0.8 },
-      { face: s.face("body", 500, -0.045), leading: 1, most: 0.118 }
+      { face: s.face("headline", 500, -0.035), leading: 1, most: 0.118 }
     );
     if (s.wide) {
       s.logo({ foot: s.h - s.m, x: s.m }, { width: 0.17 });
@@ -82,14 +111,18 @@ const slicesUnder: ThemeLayout = {
   },
   id: "under",
   label: "Words over slices",
-  picture: "none",
+  picture: "photo",
 };
 
 const slicesEdge: ThemeLayout = {
   bare: slicesOn((s) => s.all, 9),
   build: (s) => {
     slicesOn((t) => ({ ...t.all, height: t.h * 0.7 }), 9)(s);
-    const look = { face: s.face("body", 500, -0.045), leading: 1, most: 0.1 };
+    const look = {
+      face: s.face("headline", 500, -0.035),
+      leading: 1,
+      most: 0.1,
+    };
     const box = {
       height: s.h * 0.24 - s.m,
       width: (s.w - s.m * 2) * (s.wide ? 0.7 : 0.94),
@@ -104,11 +137,12 @@ const slicesEdge: ThemeLayout = {
   },
   id: "edge",
   label: "Slices to the edge",
-  picture: "none",
+  picture: "photo",
 };
 
 export const slicesTheme: CoverTheme = {
-  about: "A run of color, cut into steps",
+  ...THEME_LOOKS.slices,
+  about: "A run of color or a picture, cut into steps",
   bare: noLayout,
   id: "slices",
   layouts: [slicesUnder, slicesEdge],
@@ -116,6 +150,6 @@ export const slicesTheme: CoverTheme = {
   spread: {
     art: (s, box) => slices(s, box, 14),
     edge: false,
-    head: (s) => ({ face: s.face("body", 500, -0.045), leading: 1.02 }),
+    head: (s) => ({ face: s.face("headline", 500, -0.035), leading: 1.02 }),
   },
 };

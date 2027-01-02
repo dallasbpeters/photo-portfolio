@@ -1,3 +1,4 @@
+import "../../../../../index.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -114,6 +115,21 @@ describe("a style from a picture", () => {
       .toHaveAttribute("aria-pressed", "true");
     await userEvent.click(button("Flat"));
     await expect.element(page.getByLabelText(STYLE)).toHaveValue(COVER_STYLE);
+  });
+
+  it("keeps the picture clear of the words on a tablet", async () => {
+    await page.viewport(800, 600);
+    vi.spyOn(coversApi, "readStyle").mockResolvedValue(READ);
+    show();
+    await readOne();
+    await expect.element(page.getByLabelText(WORDS)).toBeVisible();
+    const picture = document.querySelector(".style-words__picture img");
+    const name = page.getByLabelText("Name", { exact: true }).element();
+    expect(picture?.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      name.getBoundingClientRect().top
+    );
+    await userEvent.click(button("Use without saving"));
+    await expect.element(look()).toBeVisible();
   });
 
   it("says why when a picture can't be read, and can try it again", async () => {

@@ -1,6 +1,7 @@
 import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { mix } from "../themeColors";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, noLayout, range, titleAndBody } from "./shared";
 
@@ -16,7 +17,9 @@ const nested = (s: ThemeSheet, on: Box): void => {
     [second]: [paper, main],
   };
   const [light, deep] = pairs[ground] ?? [accent, second];
-  const steps = 11;
+  const pictured = Boolean(s.ask.image);
+  const steps = pictured ? 3 : 11;
+  const next = pictured ? 0.88 : 0.8;
   let { height, width, y } = box;
   for (const _ of range(steps)) {
     s.fade(
@@ -24,11 +27,14 @@ const nested = (s: ThemeSheet, on: Box): void => {
       [light, mix(light, deep, 0.5), deep],
       "down"
     );
-    const next = 0.8;
     y += height * (1 - next);
     height *= next;
     width *= next;
   }
+  s.picture(
+    { height, width, x: box.x + (box.width - width) / 2, y },
+    () => undefined
+  );
 };
 
 const nestedCenter: ThemeLayout = {
@@ -55,7 +61,7 @@ const nestedCenter: ThemeLayout = {
         x: s.m,
         y: s.m * 0.8,
       },
-      { face: s.face("body", 500, -0.04), leading: 1.03, most: 0.1 }
+      { face: s.face("headline", 500, -0.03), leading: 1.03, most: 0.1 }
     );
     if (s.wide) {
       s.logo({ foot: s.h - s.m, x: s.m }, { width: 0.17 });
@@ -63,7 +69,7 @@ const nestedCenter: ThemeLayout = {
   },
   id: "under",
   label: "Words over squares",
-  picture: "none",
+  picture: "photo",
 };
 
 const nestedEdge: ThemeLayout = {
@@ -87,17 +93,19 @@ const nestedEdge: ThemeLayout = {
         x: pad,
         y: box.y + pad * 0.8,
       },
-      { face: s.face("body", 500, -0.04), leading: 1.05, most: 0.066 }
+      { face: s.face("headline", 500, -0.03), leading: 1.05, most: 0.066 }
     );
     s.logo({ foot: s.h - pad, x: pad }, { width: 0.15 });
   },
+  clear: "lower left corner",
   id: "edge",
   label: "Squares to the edge",
-  picture: "none",
+  picture: "photo",
 };
 
 export const nestedTheme: CoverTheme = {
-  about: "Squares inside squares, each with the same run of color",
+  ...THEME_LOOKS.nested,
+  about: "Squares inside squares, a picture in the last of them",
   bare: noLayout,
   id: "nested",
   layouts: [nestedCenter, nestedEdge],
@@ -105,6 +113,6 @@ export const nestedTheme: CoverTheme = {
   spread: {
     art: nested,
     edge: false,
-    head: (s) => ({ face: s.face("body", 500, -0.04), leading: 1.03 }),
+    head: (s) => ({ face: s.face("headline", 500, -0.03), leading: 1.03 }),
   },
 };

@@ -2,10 +2,14 @@ import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { blockField, dealer } from "../studies";
 import { mix } from "../themeColors";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, noLayout, titleAndBody } from "./shared";
 
 // A dense field of outlined blocks.
+
+/** The blocks' share of a cover with a picture. */
+const LOW = 0.14;
 
 const field = (s: ThemeSheet, box: Box, across: number): void => {
   const size = s.bleed(box);
@@ -64,14 +68,27 @@ const field = (s: ThemeSheet, box: Box, across: number): void => {
   s.path(size, made.edges, base.ink, Math.max(1, s.u * 0.0016));
 };
 
+/** The picture, with a low wall of blocks along its foot, or blocks alone. */
+const scene = (s: ThemeSheet, box: Box, across: number): void => {
+  // The wall stands in front of the picture's foot, and not of a face.
+  s.picture({ ...box, height: box.height * (1 - LOW / 2) }, () => undefined);
+  const wall = s.ask.image
+    ? {
+        ...box,
+        height: box.height * LOW,
+        y: box.y + box.height * (1 - LOW),
+      }
+    : box;
+  s.fill(wall, s.ask.paper);
+  field(s, wall, across);
+};
+
 const blocksFull: ThemeLayout = {
   bare: (s) => {
-    s.fill(s.all, s.ask.paper);
-    field(s, s.all, s.wide ? 30 : 19);
+    scene(s, s.all, s.wide ? 30 : 19);
   },
   build: (s) => {
-    s.fill(s.all, s.ask.paper);
-    field(s, s.all, s.wide ? 30 : 19);
+    scene(s, s.all, s.wide ? 30 : 19);
     const box = {
       height: s.h * (s.wide ? 0.6 : 0.36),
       width: s.w * (s.wide ? 0.44 : 0.72),
@@ -86,33 +103,33 @@ const blocksFull: ThemeLayout = {
         x: s.m,
         y: s.m * 0.8,
       },
-      { face: s.face("body", 600, -0.04), leading: 1.03, most: 0.088 }
+      { face: s.face("headline", 600, -0.03), leading: 1.03, most: 0.088 }
     );
     s.logo({ foot: box.height - s.m * 0.8, x: s.m }, { width: 0.17 });
   },
+  clear: "top left",
   id: "field",
   label: "A field of blocks",
-  picture: "none",
+  picture: "photo",
 };
 
 const blocksHalf: ThemeLayout = {
   bare: (s) => {
     s.fill(s.all, s.tone.ground);
-    field(s, inset(s.all, s.m), s.wide ? 26 : 16);
+    scene(s, inset(s.all, s.m), s.wide ? 26 : 16);
   },
   build: (s) => {
     s.fill(s.all, s.tone.ground);
     const box = s.wide
       ? { height: s.h, width: s.w * 0.56, x: s.w * 0.44, y: 0 }
       : { height: s.h * 0.6, width: s.w, x: 0, y: s.h * 0.4 };
-    s.fill(box, s.ask.paper);
-    field(s, box, s.wide ? 17 : 19);
+    scene(s, box, s.wide ? 17 : 19);
     const width = s.wide ? box.x : s.w;
     const top = s.wide ? s.h : box.y;
     titleAndBody(
       s,
       { height: top - s.m * 3, width: width - s.m * 2, x: s.m, y: s.m * 0.8 },
-      { face: s.face("body", 600, -0.04), leading: 1.03, most: 0.108 }
+      { face: s.face("headline", 600, -0.03), leading: 1.03, most: 0.108 }
     );
     s.logo({ foot: top - s.m * 0.8, x: s.m }, { width: 0.17 });
     s.label(
@@ -126,21 +143,19 @@ const blocksHalf: ThemeLayout = {
   },
   id: "half",
   label: "Words over the field",
-  picture: "none",
+  picture: "photo",
 };
 
 export const blocksTheme: CoverTheme = {
+  ...THEME_LOOKS.blocks,
   about: "A dense field of outlined blocks",
   bare: noLayout,
   id: "blocks",
   layouts: [blocksFull, blocksHalf],
   name: "Blocks",
   spread: {
-    art: (s, box) => {
-      s.fill(box, s.ask.paper);
-      field(s, box, s.band ? 15 : 17);
-    },
+    art: (s, box) => scene(s, box, s.band ? 15 : 17),
     edge: true,
-    head: (s) => ({ face: s.face("body", 600, -0.04), leading: 1.03 }),
+    head: (s) => ({ face: s.face("headline", 600, -0.03), leading: 1.03 }),
   },
 };

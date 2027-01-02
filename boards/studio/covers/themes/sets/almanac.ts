@@ -1,5 +1,6 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { grain } from "../flatArt";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, titleAndBody } from "./shared";
 
@@ -203,7 +204,7 @@ const almanacText: ThemeLayout = {
     const width = s.w - s.m * 3.4;
     const look = {
       align: "center" as const,
-      face: s.face("headline", 400, -0.005),
+      face: s.face("body", 400, -0.005),
       leading: 1.42,
       size: s.u * 0.047,
     };
@@ -215,7 +216,12 @@ const almanacText: ThemeLayout = {
       const box = { height: s.h * 0.6, width, x: (s.w - width) / 2, y: 0 };
       s.title(
         { ...box, y: (s.h - s.titleHeight(box, look)) / 2 },
-        { ...look, leading: 1.1, most: 0.1 }
+        {
+          ...look,
+          face: s.face("headline", 400, -0.005),
+          leading: 1.1,
+          most: 0.1,
+        }
       );
     }
     s.body(
@@ -233,6 +239,7 @@ const almanacText: ThemeLayout = {
 };
 
 export const almanacTheme: CoverTheme = {
+  ...THEME_LOOKS.almanac,
   about: "Bookish capitals, grain in two colors, turned labels",
   bare: (s, layout) => {
     s.fill(s.all, s.tone.ground);
@@ -260,6 +267,7 @@ export const almanacTheme: CoverTheme = {
       );
     });
   },
+  first: 1,
   id: "almanac",
   layouts: [
     almanacFrame,
@@ -268,7 +276,6 @@ export const almanacTheme: CoverTheme = {
     almanacPlate,
     almanacText,
   ],
-  look: FLAT_LOOK,
   name: "Almanac",
   spread: {
     art: (s, box) => {

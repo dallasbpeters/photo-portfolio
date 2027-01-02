@@ -1,5 +1,6 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 
 // Huge serif type, with something standing under it.
@@ -9,16 +10,12 @@ const TAILS = /[gjpqyQ,;]/;
 
 const huge = (s: ThemeSheet) => s.face("headline", 800, -0.045);
 
-/** The label and the name, small, along the top. */
-const topLine = (s: ThemeSheet, color = s.tone.words): void => {
-  const width = s.w - s.m * 2;
-  s.lines({ width, x: s.m, y: s.m * 0.62 }, [s.ask.name], {
-    align: "right",
-    color,
-    face: s.face("body", 500),
-    size: s.smallSize * 1.1,
-  });
-};
+/** The brand's logo, small, along the top. */
+const topLine = (s: ThemeSheet, ground = s.tone.ground): void =>
+  s.logo(
+    { foot: s.m * 0.55 + s.u * 0.036, x: s.w - s.m },
+    { align: "right", ground, tall: 0.036, width: 0.13 }
+  );
 
 const inFront: ThemeLayout = {
   build: (s) => {
@@ -106,7 +103,7 @@ const overPhoto: ThemeLayout = {
     s.picture(s.all, () => s.draw(s.all, FINE, tone, 2));
     // A flat veil, so the words can be read over the lightest photo.
     s.veil(s.all, s.ask.ink, 0.55);
-    topLine(s, s.ask.paper);
+    topLine(s, s.ask.ink);
     const look = {
       align: "center" as const,
       face: huge(s),
@@ -161,6 +158,7 @@ const center: ThemeLayout = {
 };
 
 export const headlinerTheme: CoverTheme = {
+  ...THEME_LOOKS.headliner,
   about: "Huge serif words, with a picture standing under them",
   bare: (s, layout) => {
     s.fill(s.all, s.tone.ground);
@@ -178,7 +176,6 @@ export const headlinerTheme: CoverTheme = {
   },
   id: "headliner",
   layouts: [inFront, wordsAlone, overPhoto, center],
-  look: FLAT_LOOK,
   name: "Headliner",
   spread: {
     art: (s, box) => s.picture(box, () => s.flat(box), { fit: "contain" }),

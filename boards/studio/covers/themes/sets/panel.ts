@@ -1,5 +1,6 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
+import { THEME_LOOKS } from "../themeLooks";
 import { titleAndBody } from "./shared";
 
 // A photo, and one block of solid color.
@@ -23,10 +24,11 @@ const panelCorner: ThemeLayout = {
         x: s.m,
         y: label + s.m * 0.9,
       },
-      { face: s.face("body", 600, -0.025), leading: 1.12, most: 0.08 }
+      { face: s.face("headline", 600, -0.02), leading: 1.12, most: 0.08 }
     );
     s.logo({ foot: box.height - s.m * 0.8, x: s.m }, { width: 0.18 });
   },
+  clear: "top left half",
   id: "corner",
   label: "Color over one corner",
   picture: "photo",
@@ -92,6 +94,7 @@ const panelLow: ThemeLayout = {
     );
     s.logo({ foot: s.h - s.m * 0.8, x: box.x + s.m }, { width: 0.18 });
   },
+  clear: "lower right",
   id: "low",
   label: "Color at the foot",
   picture: "photo",
@@ -117,6 +120,7 @@ const panelWords: ThemeLayout = {
 };
 
 export const panelTheme: CoverTheme = {
+  ...THEME_LOOKS.panel,
   about: "A photo, and one block of solid color over it",
   bare: (s) => {
     s.fill(s.all, s.at(3).ground);
@@ -127,7 +131,6 @@ export const panelTheme: CoverTheme = {
   },
   id: "panel",
   layouts: [panelCorner, panelTop, panelLow, panelWords],
-  look: FLAT_LOOK,
   name: "Panel",
   spread: {
     art: (s, box) => {

@@ -1,11 +1,12 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset, titleAndBody } from "./shared";
 
 // Flat color, tight type, and a lot of room.
 
-const tight = (s: ThemeSheet) => s.face("body", 600, -0.045);
+const tight = (s: ThemeSheet) => s.face("headline", 600, -0.035);
 
 const plainArt: ThemeLayout = {
   build: (s) => {
@@ -138,6 +139,7 @@ const plainWords: ThemeLayout = {
 };
 
 export const plainTheme: CoverTheme = {
+  ...THEME_LOOKS.plain,
   about: "Flat color, tight type, one picture, and a lot of room",
   bare: (s, layout) => {
     s.fill(s.all, s.tone.ground);
@@ -154,9 +156,9 @@ export const plainTheme: CoverTheme = {
     }
     s.picture(box, () => s.flat(box), { fit: "contain" });
   },
+  first: 2,
   id: "plain",
   layouts: [plainArt, plainSmall, plainPhoto, plainWords],
-  look: FLAT_LOOK,
   name: "Plain",
   spread: {
     art: (s, box) => {

@@ -30,7 +30,7 @@ import {
   storePicture,
   themeById,
 } from "./coverDesign";
-import { FLAT_LOOK, PLACE, type ThemeLayout } from "./coverTheme";
+import { type CoverTheme, PLACE, type ThemeLayout } from "./coverTheme";
 import { layoutFor } from "./coverThemes";
 import { cutOut } from "./cutOut";
 import {
@@ -41,17 +41,20 @@ import {
   writtenIn,
 } from "./slotWords";
 import { useThemeBrand } from "./themeBrand";
-import { colorsOn, tonesOf } from "./themeColors";
+import { pictureColors } from "./themeColors";
 
 /**
  * Covers set in a theme: which one is picked, what is written for it, and
- * the picture in it. A picture is drawn once. While its description stays the
- * same it is used again, so words and layouts can be tried for nothing.
+ * the picture in it. Each theme draws in a way of its own, and a picture is
+ * drawn once for each. While its description stays the same it is used again,
+ * so words and layouts can be tried for nothing, and so can going back.
  */
 
 interface Choice {
   drawing: number;
   layout: string;
+  /** Pictures in the style written under Look, and not in the theme's own. */
+  own: boolean;
   theme: string | null;
   tone: number;
 }
@@ -59,7 +62,13 @@ interface Choice {
 const KEY = "studio:cover-theme";
 /** The one that is used when words are written before a theme is picked. */
 const FIRST_FOR_WORDS = "plain";
-const NO_THEME: Choice = { drawing: 0, layout: "", theme: null, tone: 0 };
+const NO_THEME: Choice = {
+  drawing: 0,
+  layout: "",
+  own: false,
+  theme: null,
+  tone: 0,
+};
 
 const readChoice = (): Choice => {
   try {
@@ -70,6 +79,7 @@ const readChoice = (): Choice => {
       ? {
           drawing: Number(raw.drawing) || 0,
           layout: String(raw.layout ?? ""),
+          own: raw.own === true,
           theme: raw.theme ?? null,
           tone: Number(raw.tone) || 0,
         }
@@ -79,11 +89,16 @@ const readChoice = (): Choice => {
   }
 };
 
-/** The picture at hand, and the description it was drawn from. */
+/** A picture at hand, and what it was drawn from. */
 interface AtHand {
   asked: string;
   url: string;
+  /** The style it was drawn in; null for one that goes in any theme. */
+  way: string | null;
 }
+
+/** How many are kept to go back to. */
+const KEEP = 32;
 
 /** Where a cover's picture will come from. */
 export type PicturePlan =
@@ -95,7 +110,7 @@ const TITLE_LENGTH = 120;
 export const useThemes = (studio: CoverStudio) => {
   const kit = useActiveBrand()?.kit ?? null;
   const [picked, setChoice] = useState<Choice>(readChoice);
-  const [atHand, setAtHand] = useState<AtHand | null>(null);
+  const [before, setBefore] = useState<AtHand[]>([]);
   const [waiting, setWaiting] = useState(0);
   const [editing, setEditing] = useState<MadeCover | null>(null);
   const { changing, kind, model, palette, references, size, text, values } =
@@ -115,6 +130,13 @@ export const useThemes = (studio: CoverStudio) => {
     choice.theme !== null || editing !== null
   );
   const theme = themeById(choice.theme);
+  const typed = styleIn(values);
+  /** The style written under Look, where there is one to choose. */
+  const ownStyle = typed === COVER_STYLE ? null : typed;
+  const wayOf = (one: CoverTheme | null): string =>
+    (choice.own ? ownStyle : null) ?? one?.look ?? typed;
+  const keep = (one: AtHand) =>
+    setBefore((all) => [one, ...all.filter((k) => k !== one)].slice(0, KEEP));
   const on = theme !== null && canWrite;
 
   const pick = (next: Partial<Choice>) => {
@@ -140,6 +162,16 @@ export const useThemes = (studio: CoverStudio) => {
     };
   }, [references, shown]);
 
+  const way = wayOf(theme);
+  const fits = (one: AtHand): boolean =>
+    one.asked === written.picture && (one.way === null || one.way === way);
+  const atHand = before.find(fits) ?? null;
+  /** The one picture named, when nothing else is said about it. */
+  const named = references.find(
+    (r) => isNamedIn(shown, r) && withoutName(written.picture, r).trim() === ""
+  );
+  const pictured = Boolean(named || atHand || written.picture);
+
   const layout = useMemo(() => {
     if (!theme) {
       return null;
@@ -150,16 +182,12 @@ export const useThemes = (studio: CoverStudio) => {
           ...brand,
           drawing: 0,
           ...shapeOf(size),
-          image: null,
+          image: pictured ? "probe" : null,
           tone: 0,
           words: written.words,
         });
-  }, [brand, choice.layout, size, theme, written]);
+  }, [brand, choice.layout, pictured, size, theme, written]);
 
-  /** The one picture named, when nothing else is said about it. */
-  const named = references.find(
-    (r) => isNamedIn(shown, r) && withoutName(written.picture, r).trim() === ""
-  );
   const planFor = (own: ThemeLayout | null): PicturePlan => {
     if (!own || own.picture === "none") {
       return { from: "theme" };
@@ -167,7 +195,7 @@ export const useThemes = (studio: CoverStudio) => {
     if (named) {
       return { from: "hand", url: named.url };
     }
-    if (atHand && atHand.asked === written.picture) {
+    if (atHand) {
       return { from: "hand", url: atHand.url };
     }
     return { from: written.picture ? "model" : "theme" };
@@ -242,17 +270,26 @@ export const useThemes = (studio: CoverStudio) => {
   /** Draws the picture described, in the shape and look this layout needs. */
   const drawPicture = async (own: ThemeLayout): Promise<string> => {
     const use = own.picture === "none" ? "photo" : own.picture;
-    const typed = styleIn(values);
-    const style = typed === COVER_STYLE ? (theme?.look ?? FLAT_LOOK) : typed;
     const sending = referencesFor(model, references).sort(
       (a, b) => Number(b.use === "subject") - Number(a.use === "subject")
     );
-    const tones = brand ? tonesOf(brand) : [];
-    const ground = tones[choice.tone % tones.length]?.ground;
-    const using =
-      use === "photo" || !ground ? colors : colorsOn(colors, ground);
+    const inks = way === theme?.look ? theme.inks : undefined;
+    const using = brand
+      ? pictureColors(brand, choice.tone, {
+          alone: use !== "photo",
+          inks,
+        })
+      : colors;
     const drawn = await coversApi.make({
-      brandColors: [...new Set(Object.values(using))],
+      // The brand's paper as well, for the lights in a picture of many colors.
+      brandColors: [
+        ...new Set([
+          ...Object.values(using),
+          ...(brand && new Set(Object.values(using)).size > 3
+            ? [brand.paper]
+            : []),
+        ]),
+      ],
       colors: using,
       exact: kind === "scene",
       idea: wordsToSend(written.picture, references, sending),
@@ -260,7 +297,15 @@ export const useThemes = (studio: CoverStudio) => {
       model: model.id,
       references: sending.map((sent) => ({ url: sent.url, use: sent.use })),
       size: sizeFor(own).id,
-      style: `${style} ${PLACE[use]}`,
+      style: [
+        way,
+        PLACE[use],
+        own.clear
+          ? `Keep the ${own.clear} plain and empty: it will be covered.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
       take: 1,
     });
     let { url } = drawn;
@@ -268,13 +313,16 @@ export const useThemes = (studio: CoverStudio) => {
       // Without its ground it stands on the cover's own. Where that can't be
       // done the picture is paid for all the same, and used as it came.
       try {
-        const alone = await cutOut(await coverBlob({ ...drawn, asked: "" }));
+        const alone = await cutOut(
+          await coverBlob({ ...drawn, asked: "" }),
+          inks === 1
+        );
         url = alone ? await storePicture(alone, "cover-cutout.png") : url;
       } catch (e) {
         console.warn("[covers] kept the picture's ground", e);
       }
     }
-    setAtHand({ asked: written.picture, url });
+    keep({ asked: written.picture, url, way });
     rememberMade(url);
     return url;
   };
@@ -337,7 +385,7 @@ export const useThemes = (studio: CoverStudio) => {
     if (kind === "pattern") {
       studio.setKind("idea");
     }
-    setAtHand({ asked: "", url });
+    keep({ asked: "", url, way: null });
     const own = theme ?? themeById("panel");
     const takes = own?.layouts.find((one) => one.picture !== "none");
     pick({
@@ -355,14 +403,22 @@ export const useThemes = (studio: CoverStudio) => {
     if (!design) {
       return;
     }
-    const { drawing, image: had, layout: own, text: typed, tone } = design;
+    const { drawing, image: had, layout: own, text: words, tone } = design;
     studio.startChange(null);
     if (kind === "pattern") {
       studio.setKind("idea");
     }
     pick({ drawing, layout: own, theme: design.theme, tone });
-    setAtHand(had ? { asked: writtenIn(typed).picture, url: had } : null);
-    studio.onText(typed);
+    if (had) {
+      const { picture: asked } = writtenIn(words);
+      // One put in by hand, and not drawn from words, goes in any theme.
+      keep({
+        asked,
+        url: had,
+        way: asked ? wayOf(themeById(design.theme)) : null,
+      });
+    }
+    studio.onText(words);
   };
 
   /** What the editor opens: the layers as they were left, or as they're made. */
@@ -408,7 +464,7 @@ export const useThemes = (studio: CoverStudio) => {
     canWrite,
     choice,
     cost,
-    dropPicture: () => setAtHand(null),
+    dropPicture: () => setBefore((all) => all.filter((one) => !fits(one))),
     editing,
     keepEdit,
     layersOf,
@@ -416,6 +472,7 @@ export const useThemes = (studio: CoverStudio) => {
     layouts,
     make,
     on,
+    ownStyle,
     pick,
     pictures,
     plan,

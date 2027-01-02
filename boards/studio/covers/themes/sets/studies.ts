@@ -1,12 +1,13 @@
 import type { Box } from "../../../../creative/creativeModel";
 import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { STUDIES } from "../studies";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { inset } from "./shared";
 
 // A small bold title over one geometric study.
 
-const small = (s: ThemeSheet) => s.face("body", 700, -0.025);
+const small = (s: ThemeSheet) => s.face("headline", 700, -0.02);
 
 const study = (
   s: ThemeSheet,
@@ -37,12 +38,13 @@ const studyPoster: ThemeLayout = {
       { width, x: s.m, y: foot + s.m * 0.45 },
       { face: s.face("body", 400), size: s.u * 0.028 }
     );
-    study(s, {
+    const box = {
       height: side,
       width: s.wide ? side : s.w - s.m * 2,
       x: s.wide ? s.w - s.m - side : s.m,
       y: s.wide ? s.m : s.h - s.m - side,
-    });
+    };
+    s.picture(box, () => study(s, box), { fit: "contain" });
     s.logo(
       s.wide
         ? { foot: s.h - s.m, x: s.m }
@@ -51,14 +53,14 @@ const studyPoster: ThemeLayout = {
     );
   },
   id: "poster",
-  label: "A study under a title",
-  picture: "none",
+  label: "A picture under a title",
+  picture: "flat",
 };
 
 const studyEdge: ThemeLayout = {
   build: (s) => {
     s.fill(s.all, s.tone.ground);
-    study(s, s.all, s.tone.line);
+    s.picture(s.all, () => study(s, s.all, s.tone.line));
     const box = {
       height: s.wide ? s.h * 0.5 : Math.max(s.h * 0.36, s.u * 0.45),
       width: s.w * (s.wide ? 0.42 : 0.66),
@@ -80,9 +82,10 @@ const studyEdge: ThemeLayout = {
       { size: s.u * 0.027 }
     );
   },
+  clear: "top left",
   id: "edge",
-  label: "A study to the edge",
-  picture: "none",
+  label: "A picture to the edge",
+  picture: "photo",
 };
 
 const studyFour: ThemeLayout = {
@@ -101,6 +104,8 @@ const studyFour: ThemeLayout = {
         study(s, inset({ height: h, width: w, x, y }, gap), tone.words, i);
       }
     }
+    // Over the lower two: one square is too small for a picture.
+    s.picture({ height: h, width: s.w, x: 0, y: h }, () => undefined);
     const foot = s.title(
       { height: h * 0.6, width: w - gap * 1.6, x: gap, y: gap * 0.9 },
       { face: small(s), leading: 1.05, most: 0.07 }
@@ -111,25 +116,31 @@ const studyFour: ThemeLayout = {
     );
   },
   id: "four",
-  label: "Four squares",
-  picture: "none",
+  label: "Squares and a picture",
+  picture: "photo",
 };
 
 export const studiesTheme: CoverTheme = {
-  about: "A small bold headline over one geometric study",
+  ...THEME_LOOKS.studies,
+  about: "A small bold headline over one strong shape",
   bare: (s, layout) => {
     if (layout.id === "four") {
       layout.build(s);
       return;
     }
     s.fill(s.all, s.tone.ground);
-    study(s, layout.id === "edge" ? s.all : inset(s.all, s.m * 1.4));
+    if (layout.id === "edge") {
+      s.picture(s.all, () => study(s, s.all));
+      return;
+    }
+    const box = inset(s.all, s.m * 1.4);
+    s.picture(box, () => study(s, box), { fit: "contain" });
   },
   id: "studies",
   layouts: [studyPoster, studyEdge, studyFour],
   name: "Studies",
   spread: {
-    art: (s, box) => study(s, box),
+    art: (s, box) => s.picture(box, () => study(s, box)),
     edge: true,
     head: (s) => ({ face: small(s), leading: 1.04 }),
   },

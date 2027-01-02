@@ -83,6 +83,12 @@ const KIT = {
 };
 const OTHER_DOC = {
   ...EMPTY_KIT,
+  typefaces: [
+    { name: "Bebas Neue", ref: "g:Bebas Neue", role: "headline", weights: [400] },
+    window.location.search.includes("lost")
+      ? { name: "Lost Font", ref: "g:Lost Font", role: "body", weights: [400] }
+      : { name: "Public Sans", ref: "g:Public Sans", role: "body", weights: [400, 500, 700] },
+  ],
   palette: [
     { name: "Forest", role: "primary", value: "#1f6b3a" },
     { name: "Violet", role: "", value: "#7a3ff2" },
@@ -90,7 +96,7 @@ const OTHER_DOC = {
     { name: "Plum", role: "text", value: "#2a1230" },
     { name: "Cream", role: "background", value: "#fff6e6" },
   ],
-};
+} as unknown as typeof EMPTY_KIT;
 const OTHER_KIT = {
   ...KIT,
   doc: OTHER_DOC,

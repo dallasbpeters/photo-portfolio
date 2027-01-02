@@ -43,6 +43,9 @@ describe("coverColorsFrom", () => {
   });
 });
 
+const THINGS = /\b(page|paper|laptop|screen|bars?|table)\b/i;
+const NOBODY = /no people|no hands/i;
+
 describe("the prompt", () => {
   const colors = coverColorsFrom(VALUES);
   const prompt = coverPrompt({
@@ -90,8 +93,87 @@ describe("the prompt", () => {
   it("is flat, holds only what the scene names, and no lab equipment", () => {
     expect(COVER_STYLE.length).toBeLessThanOrEqual(MAX_COVER_STYLE);
     expect(prompt).toContain("no shading, gradient, grain");
-    expect(prompt).toContain("Draw only the objects the scene names");
-    expect(prompt).toContain("never any laboratory equipment");
+    expect(prompt).toContain("add nothing to it");
+    expect(prompt).toContain("Never any laboratory equipment");
+  });
+
+  it("says the same of the objects in a style of one's own", () => {
+    const own = coverPrompt({
+      colors,
+      palette: PALETTE,
+      scene: "A door.",
+      size: coverSize("cover"),
+      style: "Fine even hatching.",
+    });
+    expect(own).toContain("ground. Fine even hatching.");
+    expect(own).not.toContain("Flat geometric");
+    expect(own).toContain("add nothing to it");
+    expect(own).toContain("Never any laboratory equipment");
+    expect(own).toContain("No words, letters, numbers, logos or brackets");
+  });
+
+  it("never brings up paper, screens or charts but to keep them out", () => {
+    const asked = (scene: string) =>
+      coverPrompt({
+        colors,
+        palette: PALETTE,
+        scene,
+        size: coverSize("cover"),
+      });
+    const [before = "", after = ""] = asked("Portrait of a scientist.").split(
+      "so there are none:"
+    );
+    expect(THINGS.test(before)).toBe(false);
+    expect(after).toContain("paper, notebooks or documents");
+    expect(after).toContain("laptops, tablets, phones or screens");
+    // What was asked for is never told to stay out.
+    const typing = asked("A doctor typing on his laptop.");
+    expect(typing).not.toContain("laptops, tablets, phones or screens");
+    expect(typing).toContain("paper, notebooks or documents");
+    const all = asked("A chart on a page, a phone and an envelope.");
+    expect(all).not.toContain("so there are none");
+  });
+
+  it("never forbids people", () => {
+    expect(NOBODY.test(prompt)).toBe(false);
+  });
+
+  it("takes a photo when a photo is asked for", () => {
+    const of = (scene: string, style?: string) =>
+      coverPrompt({
+        colors,
+        palette: PALETTE,
+        scene,
+        size: coverSize("cover"),
+        style,
+      });
+    const photo = of("A photo of a scientist");
+    expect(photo).toContain("Editorial cover photograph");
+    expect(photo).not.toContain(COVER_STYLE);
+    expect(photo).toContain("Skin, hair and natural materials keep their real");
+    expect(of("A photo album on a chair")).toContain(COVER_STYLE);
+    // A style picked by hand, or a theme's, still decides.
+    const drawn = of("A photo of a scientist", "Fine even hatching.");
+    expect(drawn).toContain("Editorial cover illustration");
+    expect(drawn).toContain("It is still drawn exactly as said above");
+  });
+
+  it("holds a picture to as few colors as it is given", () => {
+    const one = coverPrompt({
+      colors: { ...colors, accent: colors.main, second: colors.main },
+      scene: "A bridge.",
+      size: "portrait",
+      style: "",
+    });
+    expect(one).toContain("in one color only");
+    expect(one).not.toContain("The accent is");
+    const two = coverPrompt({
+      colors: { ...colors, accent: colors.second },
+      scene: "A bridge.",
+      size: "portrait",
+      style: "",
+    });
+    expect(two).toContain("in two colors only");
   });
 
   it("says the same of the objects in a style of one's own", () => {
