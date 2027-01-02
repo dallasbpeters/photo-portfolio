@@ -204,6 +204,22 @@ window.fetch = async (input, init) => {
   const method = init?.method ?? "GET";
   const sent = typeof init?.body === "string" ? JSON.parse(init.body) : null;
   const posted = method === "POST" ? sent : null;
+  if (url.includes("/api/boards/print-pdf")) {
+    // No print server here: the sheet it would get, shown instead.
+    const { heightIn, widthIn, bleedIn, marksIn, html } = sent;
+    const w = widthIn + 2 * (bleedIn + marksIn);
+    const h = heightIn + 2 * (bleedIn + marksIn);
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#888;overflow:hidden";
+    const fits = Math.min(window.innerWidth / (w * 96), (window.innerHeight - 30) / (h * 96));
+    box.innerHTML = `<p style="margin:4px;color:#000">Sheet: ${widthIn} x ${heightIn} in, bleed ${bleedIn}, marks ${marksIn}</p>`;
+    const page = document.createElement("iframe");
+    page.srcdoc = html;
+    page.style.cssText = `border:0;background:#fff;width:${w * 96}px;height:${h * 96}px;transform:scale(${fits});transform-origin:0 0`;
+    box.append(page);
+    document.body.append(box);
+    return new Response("{}", { status: 503 });
+  }
   if (url.includes("/api/boards")) {
     return boardAnswer(url, method, sent);
   }
