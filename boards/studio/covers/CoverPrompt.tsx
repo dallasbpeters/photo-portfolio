@@ -7,8 +7,17 @@ import { PatternLooks } from "./PatternLooks";
 import { LookPill, OutputPill, StartPill } from "./PromptPills";
 import { PromptWords } from "./PromptWords";
 import { coverSrc } from "./patternCovers";
-import { costLine, LABEL, makeLabel, modeOf } from "./promptCopy";
+import {
+  costLine,
+  LABEL,
+  makeLabel,
+  modeOf,
+  THEMED_LABEL,
+  themedCost,
+} from "./promptCopy";
 import { ReferencePicker } from "./ReferencePicker";
+import { ThemePill } from "./themes/ThemePill";
+import { useThemesHere } from "./themes/useThemes";
 import type { CoverStudio } from "./useCoverStudio";
 import "./CoverPrompt.css";
 
@@ -70,13 +79,23 @@ export function CoverPrompt({
 }) {
   const [choosing, setChoosing] = useState(false);
   const mode = modeOf(studio);
+  const themes = useThemesHere();
+  const themed = themes?.on ? themes : null;
+  const ready = themed ? themed.ready : studio.ready;
   const send = () => {
+    if (themed) {
+      if (themed.ready && themed.layout) {
+        void themed.make([themed.layout]);
+        onMade();
+      }
+      return;
+    }
     if (studio.ready) {
       studio.submit();
       onMade();
     }
   };
-  const label = makeLabel(studio);
+  const label = themed ? "Make the cover" : makeLabel(studio);
   return (
     <section
       aria-label="Make a cover"
@@ -84,7 +103,9 @@ export function CoverPrompt({
       data-first={first}
       ref={place}
     >
-      {first ? <p className="prompt__title">{LABEL[mode]}</p> : null}
+      {first ? (
+        <p className="prompt__title">{themed ? THEMED_LABEL : LABEL[mode]}</p>
+      ) : null}
       <form
         className="prompt__edge"
         onSubmit={(event) => {
@@ -106,12 +127,12 @@ export function CoverPrompt({
               <AirtablePill studio={studio} />
             ) : null}
             <span aria-live="polite" className="prompt__cost">
-              {costLine(studio)}
+              {themed ? themedCost(themed) : costLine(studio)}
             </span>
             <button
               aria-label={label}
               className="prompt__make"
-              disabled={!studio.ready}
+              disabled={!ready}
               title={label}
               type="submit"
             >
@@ -122,6 +143,7 @@ export function CoverPrompt({
       </form>
       <div className="prompt__pills">
         <LookPill onReferences={() => setChoosing(true)} studio={studio} />
+        {mode === "change" ? null : <ThemePill studio={studio} />}
         {mode === "change" ? null : <OutputPill studio={studio} />}
       </div>
       <ReferencePicker
