@@ -95,8 +95,8 @@ function Words({
                 setStyle({ ...style, usesColors: from === "picture" })
               }
               options={[
-                { label: "The brand's", value: "brand" },
-                { label: "The picture's", value: "picture" },
+                { label: "Brand", value: "brand" },
+                { label: "Picture", value: "picture" },
               ]}
               value={style.usesColors ? "picture" : "brand"}
             />
