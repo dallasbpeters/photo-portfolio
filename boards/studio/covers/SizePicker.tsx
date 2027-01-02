@@ -117,6 +117,11 @@ export function SizePicker({
     ? matching(asked)
     : LISTED.filter((one) => one.shelf === shelf);
   const groups = grouped(rows);
+  /** Its own shelf is the one that is open once the search is cleared. */
+  const pick = (id: string) => {
+    setShelf(LISTED.find(({ size }) => size.id === id)?.shelf ?? shelf);
+    onPick(id);
+  };
   return (
     <div className="size-picker">
       <label className="size-picker__search">
@@ -145,7 +150,7 @@ export function SizePicker({
             <ChoiceList
               choices={sizes.map(choiceOf)}
               label={under}
-              onPick={onPick}
+              onPick={pick}
               value={value}
             />
           </section>
