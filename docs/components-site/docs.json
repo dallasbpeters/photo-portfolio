@@ -259,7 +259,12 @@
           "framer/article",
           "framer/hover-image",
           "framer/main-article",
-          "framer/feature-tab"
+          "framer/feature-tab",
+          "framer/progress-bar",
+          "framer/cta-banner-2-2",
+          "framer/cta-banner-3",
+          "framer/current-page",
+          "framer/progress"
         ]
       },
       "llms"
