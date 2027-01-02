@@ -397,6 +397,34 @@ export const referenceWords = (
     )
     .join("\n");
 
+/** The same for a change. The illustration to change is the first picture. */
+const changeWords = (
+  references: readonly { use: "style" | "subject" }[]
+): string =>
+  [
+    "Attached picture 1 is the illustration to change.",
+    ...references.map(({ use }, i) =>
+      use === "style"
+        ? `Attached picture ${i + 2} shows only how to draw: redraw the illustration with its line, shapes and finish. Its objects and its colors stay out.`
+        : `Attached picture ${i + 2} is a reference for the change: take from it what the change asks for, redrawn in the illustration's own style and colors, and nothing else.`
+    ),
+  ].join("\n");
+
 /** The prompt for changing a cover that is nearly right. */
-export const changePrompt = (words: string): string =>
-  `Change this illustration: ${words.trim()}\n\nKeep everything else as it is: the composition, the colors, the lines and the way it is drawn. ${NEVER}`;
+export const changePrompt = (
+  words: string,
+  references: readonly { use: "style" | "subject" }[] = []
+): string => {
+  const redrawn = references.some(({ use }) => use === "style");
+  return [
+    references.length > 0 ? changeWords(references) : "",
+    `Change this illustration: ${words.trim()}`,
+    `Keep everything else as it is: ${
+      redrawn
+        ? "what it shows, the composition and the colors."
+        : "the composition, the colors, the lines and the way it is drawn."
+    } ${NEVER}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+};

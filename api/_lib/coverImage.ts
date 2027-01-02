@@ -43,7 +43,8 @@ import { parsePublicHttpUrl } from "./httpUrl.js";
  * Claude turns the idea into a scene, with what was asked for as its subject,
  * unless the scene is given. Then the model picked draws it in the
  * cover style, in the brand's colors. Pictures can be sent along to draw like,
- * or to put in the scene, and a finished cover can be changed.
+ * or to put in the scene. A finished cover can be changed, by words and by
+ * pictures too.
  *
  * The models are named in config rather than read from the `models` table: the
  * look was settled on these, and a different default for the board's nodes
@@ -63,7 +64,7 @@ export interface CoverRequest {
   /** The story's idea, the scene when `exact`, or the change to make. */
   idea: string;
   model: CoverModel;
-  /** Pictures to draw like, or to put in the scene. */
+  /** Pictures to draw like, to put in the scene, or for a change to go by. */
   references: CoverReference[];
   size: CoverSize;
   style: string;
@@ -228,7 +229,7 @@ const promptFor = (
 ): string => {
   const drawn = drawnShape(req.model, req.size);
   if (req.changeUrl) {
-    return [changePrompt(req.idea), cutWords(drawn, req.size)]
+    return [changePrompt(req.idea, req.references), cutWords(drawn, req.size)]
       .filter(Boolean)
       .join("\n\n");
   }
@@ -281,10 +282,18 @@ export const coverImage = async (
   timeoutMs = DRAW_TIMEOUT_MS
 ): Promise<DrawnCover> => {
   const { changeUrl, model, references, size } = req;
-  const sent = changeUrl ? [changeUrl] : references.map(({ url }) => url);
+  // A cover to change goes first: the words call it attached picture 1.
+  const sent = [
+    ...(changeUrl ? [changeUrl] : []),
+    ...references.map(({ url }) => url),
+  ];
   const pictures = await Promise.all(sent.map(pictureForModel));
-  const subjects = pictures.filter((_, i) => references[i]?.use === "subject");
-  const scene = changeUrl ? "" : await writeScene(req, subjects);
+  const scene = changeUrl
+    ? ""
+    : await writeScene(
+        req,
+        pictures.filter((_, i) => references[i]?.use === "subject")
+      );
   const palette = allowedColors(doc.palette, req.brandColors);
   const values = palette.map((entry) => entry.value);
   const colors = req.colors ?? coverColorsFrom(values);

@@ -1,4 +1,3 @@
-import { coverModel } from "../../../config/coverModels";
 import type { CoverSize } from "../../../config/coverScene";
 import type { CoverKind } from "./barMemory";
 import type { Themes } from "./themes/useThemes";
@@ -66,9 +65,8 @@ export const costLine = (studio: CoverStudio): string => {
   if (waiting > 0) {
     return `Drawing ${waiting}. Keep this tab open.`;
   }
-  const { unlisted } = changing ? coverModel(changing.model) : model;
   const what = count === 1 || changing ? "1 cover" : `${count} covers`;
-  return `${what}, ${cost}${unlisted ? " or more" : ""}`;
+  return `${what}, ${cost}${model.unlisted ? " or more" : ""}`;
 };
 
 const IN_BRACKETS = / \(SVG\)$/;

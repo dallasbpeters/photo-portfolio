@@ -245,4 +245,22 @@ describe("coverImage", () => {
       "Change this illustration: a smaller hand"
     );
   });
+
+  it("sends a change's references after the cover, in the order it says", async () => {
+    const cube = "https://store.example.com/cube.png";
+    await coverImage(
+      kit,
+      readCoverRequest({
+        changeUrl: COVER,
+        idea: "hold Cube (attached picture 2)",
+        references: [{ url: cube, use: "subject" }],
+      })
+    );
+    expect(describeWithClaude).not.toHaveBeenCalled();
+    expect(sent().endpoint).toBe(EDIT);
+    expect(sent().body.image_urls).toEqual([COVER, cube]);
+    expect(sent().body.prompt).toContain(
+      "Attached picture 2 is a reference for the change"
+    );
+  });
 });

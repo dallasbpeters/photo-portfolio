@@ -9,6 +9,7 @@ import { coverSrc } from "./patternCovers";
 import { PrintCover } from "./posts/PrintCover";
 import { sizeName } from "./SizePicker";
 import { drawnAt } from "./themes/coverDesign";
+import { hasPictureInside } from "./themes/pictureInside";
 import { useEditing } from "./themes/useEditing";
 import type { CoverStudio } from "./useCoverStudio";
 
@@ -161,11 +162,22 @@ export function CoverDetails({
                 Add words
               </button>
             ) : null}
+            {hasPictureInside(cover) ? (
+              <button
+                className="studio__button"
+                onClick={then(() => studio.startChange(cover))}
+                title="In words, or by a picture to go by"
+                type="button"
+              >
+                Change the picture
+              </button>
+            ) : null}
             {cover.pattern || cover.design ? null : (
               <>
                 <button
                   className="studio__button"
                   onClick={then(() => studio.startChange(cover))}
+                  title="In words, or by a picture to go by"
                   type="button"
                 >
                   Change something

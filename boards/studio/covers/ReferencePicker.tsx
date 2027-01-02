@@ -4,43 +4,39 @@ import {
   type CoverModel,
   type CoverReference,
   MAX_COVER_REFERENCES,
-  type ReferenceUse,
 } from "../../../config/coverModels";
 import { CoverWindow } from "./CoverWindow";
 import { PictureShelves, UploadButton } from "./PictureShelves";
+import { usesFor } from "./referenceUses";
 
 /**
- * Pictures for a new cover to go by, chosen in a window of their own: every
+ * Pictures for a cover or a change to go by, chosen in a window of their own: every
  * library collection down the side, its pictures large, and the ones picked
  * along the foot, each either a way of drawing or something to put in.
  */
 
-const USES: { label: string; title: string; value: ReferenceUse }[] = [
-  {
-    label: "Draw like it",
-    title: "Takes its shading, line and finish, not what it shows",
-    value: "style",
-  },
-  {
-    label: "Put it in",
-    title: "What it shows goes in the picture, redrawn in the cover's style",
-    value: "subject",
-  },
-];
-
 interface PickerProps {
+  /** For a change to a cover, and not a new one. */
+  changing?: boolean;
   model: CoverModel;
   onChange: (references: CoverReference[]) => void;
   references: readonly CoverReference[];
 }
 
 /** The references picked, each with how it is used. */
-function Picked({ model, onChange, references }: PickerProps) {
+function Picked({
+  changing = false,
+  model,
+  onChange,
+  references,
+}: PickerProps) {
   if (references.length === 0) {
     return (
       <p className="cover-refs__hint">
-        Pick up to {MAX_COVER_REFERENCES}. A cover can be drawn like a picture,
-        or have what it shows put in.
+        Pick up to {MAX_COVER_REFERENCES}.{" "}
+        {changing
+          ? "Then say what to take from them, or have the cover drawn like one."
+          : "A cover can be drawn like a picture, or have what it shows put in."}
       </p>
     );
   }
@@ -59,7 +55,7 @@ function Picked({ model, onChange, references }: PickerProps) {
                   )
                 )
               }
-              options={USES}
+              options={usesFor(changing)}
               value={reference.use}
             />
           ) : (
@@ -84,6 +80,7 @@ function Picked({ model, onChange, references }: PickerProps) {
 
 /** The window's insides, loaded only once it opens. */
 function Picker({
+  changing = false,
   model,
   onChange,
   onDone,
@@ -94,7 +91,8 @@ function Picker({
     if (references.some((r) => r.url === url)) {
       onChange(references.filter((r) => r.url !== url));
     } else if (!full) {
-      onChange([...references, { url, use: "style" }]);
+      const use = changing && model.references === "any" ? "subject" : "style";
+      onChange([...references, { url, use }]);
     }
   };
   return (
@@ -105,7 +103,12 @@ function Picker({
         onPick={toggle}
       />
       <div className="cover-refs__foot">
-        <Picked model={model} onChange={onChange} references={references} />
+        <Picked
+          changing={changing}
+          model={model}
+          onChange={onChange}
+          references={references}
+        />
         <div className="cover-refs__done">
           <UploadButton disabled={full} onStored={toggle} />
           <button
@@ -130,7 +133,11 @@ export function ReferencePicker({
   open: boolean;
 }) {
   return (
-    <CoverWindow onOpenChange={onOpenChange} open={open} title="References">
+    <CoverWindow
+      onOpenChange={onOpenChange}
+      open={open}
+      title={picker.changing ? "Pictures for the change" : "References"}
+    >
       <Picker {...picker} onDone={() => onOpenChange(false)} />
     </CoverWindow>
   );
