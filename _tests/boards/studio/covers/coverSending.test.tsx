@@ -11,6 +11,7 @@ import {
 } from "../../../../services/brandKitService";
 import { boardsApi } from "../../../../services/portfolioService";
 import type { Board } from "../../../../types";
+import { MemoryRouter } from "../../../support/nextRouter";
 
 /** From a cover to drafts on a brand's Social posts page, by hand. */
 
@@ -66,9 +67,11 @@ const show = () => {
   root = made;
   act(() =>
     made.render(
-      <ActiveBrandProvider boardId="covers">
-        <CoverMaker keepLabel="Save" onKeep={vi.fn()} patterns />
-      </ActiveBrandProvider>
+      <MemoryRouter>
+        <ActiveBrandProvider boardId="covers">
+          <CoverMaker keepLabel="Save" onKeep={vi.fn()} patterns />
+        </ActiveBrandProvider>
+      </MemoryRouter>
     )
   );
 };
@@ -90,7 +93,10 @@ afterEach(() => {
 it("finds a size by what it is called, and says a poster would print soft", async () => {
   show();
   await userEvent.click(button(OUTPUT));
-  await userEvent.click(button("Print"));
+  // "Print" alone: a model's note speaks of prints too.
+  await userEvent.click(
+    page.getByRole("button", { exact: true, name: "Print" })
+  );
   await expect.element(page.getByText("Scientific posters")).toBeVisible();
   await userEvent.fill(page.getByLabelText("Find a size"), "24x36");
   await userEvent.click(button("24 × 36 in"));

@@ -139,15 +139,14 @@ function PostChoice({
         >
           {sizes.map((one) => (
             <option key={one.id} value={one.id}>
-              {sizeWord(one)}, {one.w}×{one.h}
+              {sizeWord(one)}
             </option>
           ))}
         </select>
-      ) : (
-        <span className="send-post__note">
-          {size.w}×{size.h}
-        </span>
-      )}
+      ) : null}
+      <span className="send-post__note">
+        {size.w}×{size.h}
+      </span>
       {cut > MUCH_CUT ? (
         <span className="send-post__note">
           Cuts {Math.round(cut * 100)}% of the picture
