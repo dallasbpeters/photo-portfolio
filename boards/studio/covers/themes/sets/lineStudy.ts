@@ -7,11 +7,14 @@ import { inset, titleAndBody } from "./shared";
 
 /** A name and a topic along the foot, as on the back of a book. */
 const footer = (s: ThemeSheet, x = s.m, width = s.w - s.m * 2): void => {
-  s.logo({ foot: s.h - s.m, x }, { width: 0.17 });
+  const logo = 0.17;
+  // In a narrow column the label makes way for the logo.
+  const room = Math.min(width * 0.6, width - s.u * logo - s.m * 0.5);
+  s.logo({ foot: s.h - s.m, x }, { width: logo });
   s.label(
     {
-      width: width * 0.6,
-      x: x + width * 0.4,
+      width: room,
+      x: x + width - room,
       y: s.h - s.m - s.smallSize * 1.2,
     },
     { align: "right" }

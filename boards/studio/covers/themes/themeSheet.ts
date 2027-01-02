@@ -67,6 +67,13 @@ const BAND = 2.2;
 const OVER = 0.18;
 /** The contrast words need with what is behind them. */
 const READS = 4.5;
+/**
+ * The smallest type on a screen, and running text's, in pixels. On a tiny
+ * picture it is a share of the cover instead, or a profile photo's words
+ * would run into each other.
+ */
+const LEAST = { share: 0.033, size: 8 };
+const LEAST_TEXT = { share: 0.0413, size: 10 };
 /** The room around words on a label with a ground of its own, in em. */
 const PILL_PAD = 0.5;
 
@@ -341,7 +348,10 @@ export class ThemeSheet {
       {
         body: lines.join("\n"),
         config: look.slot ? { coverSlot: look.slot } : null,
-        fontSize: Math.max(8, Math.round(look.size)),
+        fontSize: Math.max(
+          Math.floor(this.atLeast(LEAST)),
+          look.size < LEAST.size ? Math.floor(look.size) : Math.round(look.size)
+        ),
         kind: "text",
         textStyle,
         ...(look.turn ? { rotation: look.turn } : {}),
@@ -394,9 +404,13 @@ export class ThemeSheet {
     return fitted.lines.length * fitted.size * leading;
   }
 
+  private atLeast({ share, size }: typeof LEAST): number {
+    return Math.min(size, this.u * share);
+  }
+
   /** A size for running text, by how large the cover is. */
   get textSize(): number {
-    return Math.max(10, this.u * 0.033);
+    return Math.max(this.atLeast(LEAST_TEXT), this.u * 0.033);
   }
 
   /** A few lines of running text, cut to none when there are none. */
@@ -449,7 +463,7 @@ export class ThemeSheet {
 
   get smallSize(): number {
     return Math.max(
-      8,
+      this.atLeast(LEAST),
       this.ask.least ?? 0,
       this.w / this.h > BAND
         ? Math.max(this.h * 0.064, this.w * 0.014)
