@@ -1,4 +1,4 @@
-import { type DragEvent, useEffect } from "react";
+import { useEffect } from "react";
 import { Segmented } from "../../../../components/admin/Segmented";
 import {
   type CoverColors,
@@ -185,36 +185,40 @@ export function StyleWindow({ studio }: { studio: CoverStudio }) {
   const styles = useStylesHere();
   const step = styles?.step ?? null;
   const readFile = styles?.readFile;
-  const picking = step?.at === "pick";
+  const open = step !== null;
+  // Anywhere on the page: a picture let go beside the window would otherwise
+  // open in its place.
   useEffect(() => {
-    if (!(picking && readFile)) {
+    if (!(open && readFile)) {
       return;
     }
-    const paste = (e: ClipboardEvent) => {
-      const file = pictureIn(e.clipboardData?.files);
+    const take = (e: Event, files: FileList | undefined) => {
+      const file = pictureIn(files);
       if (file) {
         e.preventDefault();
         void readFile(file);
       }
     };
+    const paste = (e: ClipboardEvent) => take(e, e.clipboardData?.files);
+    const drop = (e: DragEvent) => take(e, e.dataTransfer?.files);
+    const over = (e: DragEvent) => e.preventDefault();
     document.addEventListener("paste", paste);
-    return () => document.removeEventListener("paste", paste);
-  }, [picking, readFile]);
+    document.addEventListener("drop", drop);
+    document.addEventListener("dragover", over);
+    return () => {
+      document.removeEventListener("paste", paste);
+      document.removeEventListener("drop", drop);
+      document.removeEventListener("dragover", over);
+    };
+  }, [open, readFile]);
   if (!(styles && step)) {
     return null;
   }
-  const drop = (e: DragEvent) => {
-    e.preventDefault();
-    const file = pictureIn(e.dataTransfer.files);
-    if (file) {
-      void styles.readFile(file);
-    }
-  };
   const picture = step.at === "words" ? step.style.picture : "";
   const shown = step.at === "read" ? step.picture : picture;
   return (
     <CoverWindow
-      onOpenChange={(open) => (open ? undefined : styles.close())}
+      onOpenChange={(next) => (next ? undefined : styles.close())}
       open
       title={
         step.at === "words" && step.style.id
@@ -222,19 +226,19 @@ export function StyleWindow({ studio }: { studio: CoverStudio }) {
           : "Style from a picture"
       }
     >
-      <section
-        aria-label="Drop a picture"
-        className="style-window"
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={drop}
-      >
+      <div className="style-window">
         {step.at === "pick" ? (
           <PickPicture styles={styles} />
         ) : (
           <div className="style-words">
             <div className="style-words__picture">
               {shown ? (
-                <img alt="The one the style is from" src={shown} />
+                <img
+                  alt="The one the style is from"
+                  height={960}
+                  src={shown}
+                  width={1280}
+                />
               ) : null}
             </div>
             {step.at === "read" ? (
@@ -253,7 +257,7 @@ export function StyleWindow({ studio }: { studio: CoverStudio }) {
             )}
           </div>
         )}
-      </section>
+      </div>
     </CoverWindow>
   );
 }
