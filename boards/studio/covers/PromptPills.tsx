@@ -6,6 +6,7 @@ import {
   Plus,
   X,
 } from "lucide-react";
+import { useState } from "react";
 import { Segmented } from "../../../components/admin/Segmented";
 import {
   COVER_MODELS,
@@ -32,7 +33,7 @@ import {
   COVER_DEFAULTS,
   COVER_TOOL_ID,
   colorsIn,
-  styleIn,
+  styleWrittenIn,
 } from "./coverSettings";
 import { type Choice, ChoiceList, PromptPop } from "./PromptPop";
 import { ratioOf, shortModel } from "./promptCopy";
@@ -210,7 +211,11 @@ function References({ onOpen, studio }: PillProps & { onOpen: () => void }) {
 
 function Style({ studio }: PillProps) {
   const { onValues, values } = studio;
-  const style = styleIn(values);
+  // No words kept means the usual ones, which an emptied box must not show:
+  // it would fill up again under the person who is about to type.
+  const [emptied, setEmptied] = useState(false);
+  const written = styleWrittenIn(values);
+  const style = written || (emptied ? "" : COVER_STYLE);
   return (
     <section className="cover-pop__part">
       <h3>Style</h3>
@@ -218,14 +223,21 @@ function Style({ studio }: PillProps) {
         aria-label="The style, in words for the model"
         className="studio__input studio__input--lines cover-pop__style"
         maxLength={MAX_COVER_STYLE}
-        onChange={(e) => onValues({ ...values, style: e.target.value })}
+        onChange={(e) => {
+          setEmptied(e.target.value === "");
+          onValues({ ...values, style: e.target.value });
+        }}
+        placeholder="Left empty, covers are drawn in the usual style"
         rows={7}
         value={style}
       />
       {style === COVER_STYLE ? null : (
         <button
           className="cover-maker__quiet"
-          onClick={() => onValues({ ...values, style: "" })}
+          onClick={() => {
+            setEmptied(false);
+            onValues({ ...values, style: "" });
+          }}
           type="button"
         >
           Back to the usual style
