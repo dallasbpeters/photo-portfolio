@@ -74,7 +74,7 @@ const textOf = (value: unknown, max: number): string =>
 const HTTPS = /^https:\/\//i;
 
 /** A picture's address, handed to fal to fetch: a public https one or refused. */
-const pictureOf = (value: unknown): string | null => {
+export const pictureOf = (value: unknown): string | null => {
   const raw = textOf(value, 2000);
   if (!raw) {
     return null;

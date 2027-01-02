@@ -1,0 +1,127 @@
+/* Styles of one's own: the row of them under Look (StyleShelf.tsx), and the
+   window one is made in from a picture (StyleWindow.tsx). */
+.style-shelf__one > svg,
+.style-shelf__none {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.style-shelf__one > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.style-shelf__one[aria-pressed="true"] > :first-child {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 2px;
+}
+
+.style-window {
+  min-width: 0;
+  min-height: 0;
+}
+
+.style-words {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 5);
+  height: 100%;
+}
+
+.style-words__picture {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.style-words__picture img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+}
+
+.style-words__side {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  align-content: start;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.style-words__side > p {
+  margin: 0;
+}
+
+.style-words__field {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.style-words__field > span {
+  font-size: var(--text-xs);
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+}
+
+.style-words__field .studio__input--lines {
+  width: 100%;
+  height: auto;
+  padding: calc(var(--spacing) * 2);
+  line-height: 1.5;
+}
+
+.style-words__colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+.style-words__swatches {
+  display: flex;
+  gap: var(--spacing);
+}
+
+.style-words__swatches > span {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 25%, transparent);
+  border-radius: 50%;
+}
+
+@media (width >= 1024px) {
+  .style-words {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+
+  .style-words__side {
+    overflow-y: auto;
+  }
+}
+
+/* On a phone the picture is as tall as it is, and the window scrolls as one. */
+@media (width < 40rem) {
+  .style-words {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .style-words__picture {
+    margin-block-end: calc(var(--spacing) * 4);
+  }
+
+  .style-words__picture img {
+    max-height: 40dvh;
+  }
+
+  .style-words__side .studio__input {
+    font-size: 1rem;
+  }
+}
