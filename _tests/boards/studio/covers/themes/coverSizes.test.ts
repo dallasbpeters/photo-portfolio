@@ -3,7 +3,7 @@ import {
   buildCover,
   COVER_THEMES,
 } from "../../../../../boards/studio/covers/themes/coverThemes";
-import type { ThemeAsk } from "../../../../../boards/studio/covers/themes/themeSheet";
+import type { ThemeAsk } from "../../../../../boards/studio/covers/themes/themeAsk";
 import {
   bleed,
   stageOf,

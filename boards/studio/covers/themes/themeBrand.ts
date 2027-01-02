@@ -7,8 +7,8 @@ import { fontRefStack, parseFontRef } from "../../../../config/fontRef";
 import { logoUrlFor } from "../../../../config/logoSet";
 import { loadFontRefReady } from "../../../../theme/remoteFonts";
 import type { Measure } from "./fitWords";
+import type { ThemeAsk } from "./themeAsk";
 import { lightOf } from "./themeColors";
-import type { ThemeAsk } from "./themeSheet";
 
 /**
  * What a theme takes from the brand: its type, its colors, its logos, and how

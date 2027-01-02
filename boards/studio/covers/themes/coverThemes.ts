@@ -16,12 +16,8 @@ import { stepsTheme } from "./sets/steps";
 import { studiesTheme } from "./sets/studies";
 import { windowedTheme } from "./sets/windowed";
 import { wovenTheme } from "./sets/woven";
-import {
-  type CoverWords,
-  type SlotName,
-  type ThemeAsk,
-  ThemeSheet,
-} from "./themeSheet";
+import type { CoverWords, SlotName, ThemeAsk } from "./themeAsk";
+import { ThemeSheet } from "./themeSheet";
 import { spreadOut } from "./themeSpread";
 
 /** Every theme, in the order the page shows them. */

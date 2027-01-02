@@ -9,15 +9,15 @@ import {
   layoutFor,
 } from "../../../../../boards/studio/covers/themes/coverThemes";
 import { FLAT } from "../../../../../boards/studio/covers/themes/flatArt";
+import type {
+  CoverWords,
+  ThemeAsk,
+} from "../../../../../boards/studio/covers/themes/themeAsk";
 import {
   colorsOn,
   lightOf,
   pictureColors,
 } from "../../../../../boards/studio/covers/themes/themeColors";
-import type {
-  CoverWords,
-  ThemeAsk,
-} from "../../../../../boards/studio/covers/themes/themeSheet";
 import { COVER_SIZES, MAX_COVER_STYLE } from "../../../../../config/coverScene";
 import type { BoardItem } from "../../../../../types";
 
