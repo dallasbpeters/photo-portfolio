@@ -113,6 +113,7 @@
   position: absolute;
   inset: 0;
   display: block;
+  color: var(--color-board-ink);
 }
 
 .rich-field--inline .rich-field__toolbar {
@@ -137,10 +138,12 @@
   transform-origin: bottom left;
 }
 
+/* The layer's own color, which its text classes would set back to ink. */
 .rich-field--inline .rich-field__content {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  color: inherit;
 }
 
 .rich-field__link input {

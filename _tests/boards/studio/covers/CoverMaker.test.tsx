@@ -277,7 +277,10 @@ it("names a picture in the words, and sends it along", async () => {
   const { host } = await render();
   write(host, "a robot solving @");
   await settle();
-  const offered = host.querySelectorAll<HTMLButtonElement>("[role=option]");
+  // The parts of a cover's words are offered above it, in a list of their own.
+  const offered = host.querySelectorAll<HTMLButtonElement>(
+    '[aria-label="Pictures to use"] [role=option]'
+  );
   expect(offered).toHaveLength(1);
   act(() => offered[0]?.click());
   await settle();

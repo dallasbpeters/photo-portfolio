@@ -3,11 +3,13 @@ import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-standard/Edit02Icon";
 import PaintBrush01Icon from "@hugeicons-pro/core-stroke-standard/PaintBrush01Icon";
 import RepeatIcon from "@hugeicons-pro/core-stroke-standard/RepeatIcon";
+import TextIcon from "@hugeicons-pro/core-stroke-standard/TextIcon";
 import { useState } from "react";
 import { ActionButton } from "../ActionButton";
 import { downloadCover } from "./coverFiles";
 import { dropCover, isSvgCover, type MadeCover } from "./madeCovers";
 import { coverSrc } from "./patternCovers";
+import { useEditing } from "./themes/useEditing";
 import type { CoverStudio } from "./useCoverStudio";
 
 /** Keeping a cover: where it's kept, and whether it has been. */
@@ -58,9 +60,27 @@ function Actions({
   studio: CoverStudio;
 }) {
   const matching = studio.isReference(cover);
+  const { addWords, edit } = useEditing(cover);
   return (
     <div className="cover-card__actions">
       <KeepButton cover={cover} keeping={keeping} />
+      {edit ? (
+        <ActionButton
+          icon={TextIcon}
+          label="Edit"
+          named
+          onClick={edit}
+          tip="its words, picture and shapes"
+        />
+      ) : null}
+      {addWords ? (
+        <ActionButton
+          icon={TextIcon}
+          label="Add words"
+          onClick={addWords}
+          tip="sets it in a theme, with words you can edit"
+        />
+      ) : null}
       {cover.pattern ? (
         <ActionButton
           icon={RepeatIcon}
@@ -68,7 +88,8 @@ function Actions({
           onClick={() => studio.again(cover)}
           tip="the same drawings in a new order"
         />
-      ) : (
+      ) : null}
+      {cover.pattern || cover.design ? null : (
         <>
           <ActionButton
             icon={Edit02Icon}
