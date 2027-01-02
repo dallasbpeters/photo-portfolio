@@ -42,5 +42,16 @@
     "Search and sharing": {
       "fields": [109, 829]
     }
+  },
+  "terms": {
+    "Introduction": {
+      "fields": [100, 727]
+    },
+    "Clauses": {
+      "items": [187, 792]
+    },
+    "Search and sharing": {
+      "fields": [109, 812]
+    }
   }
 }
