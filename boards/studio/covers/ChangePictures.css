@@ -1,0 +1,84 @@
+/* Pictures for a change to go by (ChangePictures.tsx), in the prompt's box. */
+.change-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.change-refs__one {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  background: color-mix(in oklch, var(--prompt-ink) 9%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.change-refs__open {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+
+.change-refs__open > img {
+  width: 3.375rem;
+  height: 2.5rem;
+  object-fit: cover;
+}
+
+.change-refs__off {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.5rem;
+  cursor: pointer;
+}
+
+.change-refs__open:hover,
+.change-refs__off:hover {
+  background: color-mix(in oklch, var(--prompt-ink) 10%, transparent);
+}
+
+.change-refs__open:focus-visible,
+.change-refs__off:focus-visible,
+.change-limit__switch:focus-visible {
+  outline: 2px solid var(--prompt-ink);
+  outline-offset: -2px;
+}
+
+/* What the model can't do, with the way out beside it. */
+.change-limit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing) calc(var(--spacing) * 2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: color-mix(in oklch, var(--prompt-ink) 72%, transparent);
+}
+
+.change-limit__switch {
+  min-height: 2rem;
+  color: var(--prompt-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* A finger's width to each, as everywhere else on a phone. */
+.cover-maker-frame[data-phone="true"] .change-refs__open,
+.cover-maker-frame[data-phone="true"] .change-refs__off,
+.cover-maker-frame[data-phone="true"] .change-limit__switch {
+  min-height: 2.75rem;
+}
+
+.cover-maker-frame[data-phone="true"] .change-refs__off {
+  width: 2.75rem;
+}

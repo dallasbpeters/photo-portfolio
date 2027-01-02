@@ -31,9 +31,8 @@ vi.mock("../../../api/_lib/coverCut.js", () => ({
   cutPicture: () => Promise.resolve(null),
 }));
 
-const { coverImage, readCoverRequest } = await import(
-  "../../../api/_lib/coverImage.js"
-);
+const { coverImage, readCoverRequest } =
+  await import("../../../api/_lib/coverImage.js");
 
 const DRAWN = "https://fal.example.com/drawn.webp";
 const PICTURE = "https://store.example.com/a.png";
@@ -111,6 +110,10 @@ describe("what fal is sent", () => {
       }
       if (model.references === "any") {
         await ask(model.id, size.id, { changeUrl: PICTURE });
+        await ask(model.id, size.id, {
+          changeUrl: PICTURE,
+          references: picturesOf(4, "subject"),
+        });
       }
       expect(posted.length).toBeGreaterThanOrEqual(3);
       expect(refusals()).toEqual([]);

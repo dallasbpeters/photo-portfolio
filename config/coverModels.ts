@@ -96,6 +96,17 @@ const [FIRST_MODEL] = COVER_MODELS;
 export const coverModel = (id: unknown): CoverModel =>
   COVER_MODELS.find((model) => model.id === id) ?? (FIRST_MODEL as CoverModel);
 
+/**
+ * The model that can change a finished picture where this one can't: it has
+ * to be sent the picture, and give back the same kind of file.
+ */
+export const changerFor = (model: CoverModel): CoverModel =>
+  model.references === "any"
+    ? model
+    : (COVER_MODELS.find(
+        (other) => other.references === "any" && other.format === model.format
+      ) ?? (FIRST_MODEL as CoverModel));
+
 /** Recraft draws from style references on another endpoint, for 5.5¢. */
 const STYLED_RECRAFT: readonly [number, number] = [5.5, 5.5];
 
