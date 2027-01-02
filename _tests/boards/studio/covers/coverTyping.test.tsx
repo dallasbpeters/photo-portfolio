@@ -1,12 +1,23 @@
-import { act } from "react";
+import { act, type ReactNode, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { LayerText } from "../../../../boards/creative/LayerText";
 import { CoverMaker } from "../../../../boards/studio/covers/CoverMaker";
 import { addCover } from "../../../../boards/studio/covers/madeCovers";
-import { LABEL } from "../../../../boards/studio/covers/promptCopy";
+import {
+  LABEL,
+  THEMED_LABEL,
+} from "../../../../boards/studio/covers/promptCopy";
 import { COVER_STYLE } from "../../../../config/coverScene";
 import { type CoverAsk, coversApi } from "../../../../services/coverService";
+import type { BoardItem } from "../../../../types";
+
+// The brand's type comes from Google; what is tested here is not its shape.
+vi.mock("../../../../theme/remoteFonts", async (original) => ({
+  ...(await original<typeof import("../../../../theme/remoteFonts")>()),
+  loadFontRefReady: () => Promise.resolve(true),
+}));
 
 /**
  * Every box of words in Covers, typed in one key at a time, as a person does:
@@ -30,15 +41,55 @@ const MAKE = /^Make \d cover/;
 
 let root: Root | null = null;
 
-const show = () => {
+const render = (what: ReactNode) => {
   const host = document.createElement("div");
   document.body.append(host);
   const made = createRoot(host);
   root = made;
-  act(() =>
-    made.render(<CoverMaker keepLabel="Save" onKeep={vi.fn()} patterns />)
-  );
+  act(() => made.render(what));
 };
+
+const show = () =>
+  render(<CoverMaker keepLabel="Save" onKeep={vi.fn()} patterns />);
+
+/** A cover's words as the cover editor has them: a layer being typed in. */
+function Layer({ onType }: { onType: (body: string) => void }) {
+  const [body, setBody] = useState("");
+  const item: BoardItem = {
+    body,
+    config: { autosize: "fixed" },
+    creditName: null,
+    creditUrl: null,
+    fontSize: 40,
+    height: 400,
+    id: "words",
+    imageUrl: null,
+    kind: "text",
+    nodeType: null,
+    photoId: null,
+    result: null,
+    runError: null,
+    runState: null,
+    textStyle: null,
+    thumbUrl: null,
+    width: 600,
+    x: 0,
+    y: 0,
+    z: 1,
+  };
+  return (
+    <LayerText
+      editing
+      item={item}
+      onChange={(next) => {
+        setBody(next);
+        onType(next);
+      }}
+      onDone={vi.fn()}
+      textRef={vi.fn()}
+    />
+  );
+}
 
 const button = (name: RegExp | string) => page.getByRole("button", { name });
 const styleBox = () => page.getByLabelText(STYLE);
@@ -87,6 +138,29 @@ describe.each([
     await userEvent.click(page.getByLabelText(LABEL.scene));
     await userEvent.keyboard(TYPED);
     expect(promptBox()?.value).toBe(HELD);
+  });
+
+  it("the words for a theme keep every space and line", async () => {
+    localStorage.setItem(
+      "studio:cover-theme",
+      JSON.stringify({ drawing: 0, layout: "corner", theme: "panel", tone: 0 })
+    );
+    show();
+    await userEvent.click(page.getByLabelText(THEMED_LABEL));
+    await userEvent.keyboard(`A door @headline ${TYPED}@body in one ink `);
+    expect(promptBox()?.value).toBe(
+      `A door @headline ${HELD}@body in one ink `
+    );
+  });
+
+  it("a cover's words keep every space while it is edited", async () => {
+    const typed = vi.fn<(body: string) => void>();
+    render(<Layer onType={typed} />);
+    await userEvent.click(page.getByRole("textbox", { name: "Text" }));
+    await userEvent.keyboard("two soft inks{Enter}on rough paper ");
+    expect(typed.mock.lastCall?.[0].replaceAll("\u00a0", " ")).toBe(
+      "two soft inks\non rough paper "
+    );
   });
 
   it("a change to a cover keeps every space and line", async () => {
