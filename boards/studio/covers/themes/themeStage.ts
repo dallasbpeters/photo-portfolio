@@ -14,6 +14,20 @@ export interface Stage {
   width: number;
 }
 
+/**
+ * The smallest type on a screen, and running text's, in pixels. On a tiny
+ * picture it is a share of the cover instead, or a profile photo's words
+ * would run into each other.
+ */
+export const LEAST = { share: 0.033, size: 8 };
+export const LEAST_TEXT = { share: 0.0413, size: 10 };
+
+/** The smallest type on a cover, by its short side. */
+export const leastOf = (
+  { share, size }: typeof LEAST,
+  short: number
+): number => Math.min(size, short * share);
+
 /** What is left of a square outside the circle it is shown in, at a side. */
 const ROUND = (1 - Math.SQRT1_2) / 2;
 /** A layout's own margin, which counts toward the safe area. */

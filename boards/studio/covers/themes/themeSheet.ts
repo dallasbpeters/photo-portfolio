@@ -12,7 +12,14 @@ import { type Base, FLAT } from "./flatArt";
 import type { Draw } from "./linework";
 import { contrast, lightOf, type Tone, tonesOf } from "./themeColors";
 import { fadeUrl } from "./themeFills";
-import { bleed, type Stage, stageOf } from "./themeStage";
+import {
+  bleed,
+  LEAST,
+  LEAST_TEXT,
+  leastOf,
+  type Stage,
+  stageOf,
+} from "./themeStage";
 
 /**
  * What a theme's layouts are built on: a page of layers of the same kinds the
@@ -67,13 +74,6 @@ const BAND = 2.2;
 const OVER = 0.18;
 /** The contrast words need with what is behind them. */
 const READS = 4.5;
-/**
- * The smallest type on a screen, and running text's, in pixels. On a tiny
- * picture it is a share of the cover instead, or a profile photo's words
- * would run into each other.
- */
-const LEAST = { share: 0.033, size: 8 };
-const LEAST_TEXT = { share: 0.0413, size: 10 };
 /** The room around words on a label with a ground of its own, in em. */
 const PILL_PAD = 0.5;
 
@@ -349,7 +349,7 @@ export class ThemeSheet {
         body: lines.join("\n"),
         config: look.slot ? { coverSlot: look.slot } : null,
         fontSize: Math.max(
-          Math.floor(this.atLeast(LEAST)),
+          Math.floor(leastOf(LEAST, this.u)),
           look.size < LEAST.size ? Math.floor(look.size) : Math.round(look.size)
         ),
         kind: "text",
@@ -404,13 +404,9 @@ export class ThemeSheet {
     return fitted.lines.length * fitted.size * leading;
   }
 
-  private atLeast({ share, size }: typeof LEAST): number {
-    return Math.min(size, this.u * share);
-  }
-
   /** A size for running text, by how large the cover is. */
   get textSize(): number {
-    return Math.max(this.atLeast(LEAST_TEXT), this.u * 0.033);
+    return Math.max(leastOf(LEAST_TEXT, this.u), this.u * 0.033);
   }
 
   /** A few lines of running text, cut to none when there are none. */
@@ -463,7 +459,7 @@ export class ThemeSheet {
 
   get smallSize(): number {
     return Math.max(
-      this.atLeast(LEAST),
+      leastOf(LEAST, this.u),
       this.ask.least ?? 0,
       this.w / this.h > BAND
         ? Math.max(this.h * 0.064, this.w * 0.014)
