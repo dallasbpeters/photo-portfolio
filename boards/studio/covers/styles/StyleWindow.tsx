@@ -81,7 +81,7 @@ function Words({
           className="studio__input studio__input--lines"
           maxLength={MAX_COVER_STYLE}
           onChange={(e) => setStyle({ ...style, style: e.target.value })}
-          rows={11}
+          rows={13}
           value={style.style}
         />
       </label>
