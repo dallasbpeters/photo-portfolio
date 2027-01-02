@@ -118,7 +118,7 @@ const items = Array.from({ length: 9 }, (_, i) => ({
   height: 400,
   id: String(i),
   kind: "image",
-  title: ["Toy cube", "Paper crane", "Desk lamp"][i] ?? null,
+  title: ["Steps, hatched", "Paper crane", "Desk lamp"][i] ?? null,
   url: `${window.location.origin}/demo-refs/${i + 1}.svg`,
   width: 640,
 }));
@@ -186,6 +186,7 @@ const airtableAnswer = (posted: Record<string, any>) => {
   }
 };
 
+const PRESETS: object[] = [];
 const real = window.fetch.bind(window);
 let seed = 10;
 window.fetch = async (input, init) => {
@@ -205,6 +206,22 @@ window.fetch = async (input, init) => {
       url: await drawn(posted),
       width: 2560,
     });
+  }
+  if (posted?.action === "coverStyle") {
+    await new Promise((done) => setTimeout(done, 1800));
+    return json({
+      name: "Hatched ink",
+      style:
+        "Pen and ink drawing over a few flat tints, neat but made by hand. Large plain blocks with straight edges, reduced to their faces. No outlines: an edge shows only where one patch of hatching meets another. All shading is fine parallel lines at one steep angle, set closer together on darker faces and wider on lighter ones. Lines are thin, of one weight, and a little uneven at their ends. Tints are flat, with no gradient, blur or soft shadow. Seen straight on with a slight view of the tops, so depth is shallow. The weight builds from one side to the other on a clear diagonal, over a ground of long level lines. The upper third stays empty. Three tints and one dark line color in all, one tint kept for a single part.",
+    });
+  }
+  if (posted?.action === "savePreset") {
+    const preset = { id: posted.id ?? `s${PRESETS.length}`, name: posted.name, tool: posted.tool, updatedAt: "", values: posted.values };
+    PRESETS.push(preset);
+    return json(preset);
+  }
+  if (url.includes("presets=1")) {
+    return json(PRESETS);
   }
   if (url.endsWith("/api/brand-kits")) {
     return json([KIT, OTHER_KIT]);
