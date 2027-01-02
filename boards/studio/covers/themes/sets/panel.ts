@@ -24,7 +24,7 @@ const panelCorner: ThemeLayout = {
         x: s.m,
         y: label + s.m * 0.9,
       },
-      { face: s.face("body", 600, -0.025), leading: 1.12, most: 0.08 }
+      { face: s.face("headline", 600, -0.02), leading: 1.12, most: 0.08 }
     );
     s.logo({ foot: box.height - s.m * 0.8, x: s.m }, { width: 0.18 });
   },

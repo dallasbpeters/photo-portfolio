@@ -9,7 +9,7 @@ const simple = (further: number, id: string, label: string): ThemeLayout => ({
   build: (s) => {
     const tone = s.at(further);
     s.fill(s.all, tone.ground);
-    const face = s.face("body", 600, -0.035);
+    const face = s.face("headline", 600, -0.03);
     const width = s.w - s.m * 2;
     const tall = s.h * (s.wide ? 0.34 : 0.3);
     const art = s.wide
@@ -76,6 +76,6 @@ export const oneLineTheme: CoverTheme = {
     art: (s, box) =>
       s.picture(box, () => s.draw(box, PLAIN), { fit: "contain" }),
     edge: false,
-    head: (s) => ({ face: s.face("body", 600, -0.035), leading: 1 }),
+    head: (s) => ({ face: s.face("headline", 600, -0.03), leading: 1 }),
   },
 };

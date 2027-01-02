@@ -109,6 +109,34 @@ describe("fits its words at every size", () => {
   });
 });
 
+describe("sets its words in the brand's own faces", () => {
+  const faces = { body: "g:Own Body", headline: "g:Own Title", mono: "g:Own" };
+  const cuts = { body: [400], headline: [400, 700], mono: [500] };
+  every((_layout, build) => {
+    for (const { h, w } of [...COVER_SIZES, { h: 400, w: 1600 }]) {
+      const items = build({ cuts, faces, frame: { height: h, width: w } });
+      for (const { config, kind, textStyle } of items) {
+        if (kind !== "text") {
+          continue;
+        }
+        const { family, weight } = textStyle ?? {};
+        expect(Object.values(faces)).toContain(family);
+        if (config?.coverSlot === "headline") {
+          expect(family).toBe(faces.headline);
+          expect(cuts.headline).toContain(weight);
+        }
+        if (config?.coverSlot === "body") {
+          expect(family).toBe(faces.body);
+          expect(cuts.body).toContain(weight);
+        }
+        if (config?.coverSlot === "label") {
+          expect(family).not.toBe(faces.headline);
+        }
+      }
+    }
+  });
+});
+
 describe("is finished with no words", () => {
   every((_layout, build) => {
     const items = build({ words: NONE });

@@ -30,12 +30,17 @@ export interface CoverWords {
 
 export type SlotName = "image" | keyof CoverWords;
 
+/** What a face is for: running text, titles, and labels. */
+export type FacePart = "body" | "headline" | "mono";
+
 export interface ThemeAsk {
   colors: CoverColors;
+  /** The weights the brand has of each face, where it says. */
+  cuts?: Partial<Record<FacePart, readonly number[]>>;
   /** Which of a theme's drawings, where there is no picture. */
   drawing: number;
   /** Font refs (config/fontRef.ts); null for the board's own face. */
-  faces: Record<"body" | "headline" | "mono", string | null>;
+  faces: Record<FacePart, string | null>;
   frame: { height: number; width: number };
   /** A picture's address. */
   image: string | null;
@@ -69,6 +74,14 @@ const OVER = 0.18;
 const READS = 4.5;
 /** The room around words on a label with a ground of its own, in em. */
 const PILL_PAD = 0.5;
+
+/** The weight a face has that is closest: a browser fakes one it hasn't. */
+const nearest = (cuts: readonly number[], weight: number): number =>
+  cuts.reduce(
+    (best, cut) =>
+      Math.abs(cut - weight) < Math.abs(best - weight) ? cut : best,
+    cuts[0] ?? weight
+  );
 
 export interface Look {
   align?: TextAlign;
@@ -171,12 +184,16 @@ export class ThemeSheet {
     return { height: this.h, width: this.w, x: 0, y: 0 };
   }
 
-  face(
-    which: keyof ThemeAsk["faces"],
-    weight: number,
-    tracking = 0
-  ): ThemeFace {
-    return { ref: this.ask.faces[which], tracking, weight };
+  /**
+   * One of the brand's faces. Titles are set in its headline face, running
+   * text in its body face, and labels in its mono face.
+   */
+  face(which: FacePart, weight: number, tracking = 0): ThemeFace {
+    return {
+      ref: this.ask.faces[which],
+      tracking,
+      weight: nearest(this.ask.cuts?.[which] ?? [], weight),
+    };
   }
 
   private push(box: Box, item: Partial<BoardItem>): void {
@@ -530,16 +547,18 @@ export class ThemeSheet {
       align?: "center" | "left" | "right";
       ground?: string;
       plate?: boolean;
+      /** The most it is in height, for a logo as tall as it is wide. */
+      tall?: number;
       width?: number;
     } = {}
   ): void {
-    const { align = "left", width = 0.2 } = look;
+    const { align = "left", tall = 1, width = 0.2 } = look;
     const { colors, ink, paper } = this.ask;
     const under = look.ground ?? this.tone.ground;
     const plate = look.plate || under === colors.second;
     const light = lightOf(plate ? paper : under) > 0.3;
     const logo = this.ask.logo[light ? "light" : "dark"];
-    const wide = this.u * width;
+    const wide = this.u * Math.min(width, tall * (logo?.aspect ?? 5));
     const shift = { center: wide / 2, left: 0, right: wide }[align];
     if (!logo) {
       const size = wide * 0.2;
