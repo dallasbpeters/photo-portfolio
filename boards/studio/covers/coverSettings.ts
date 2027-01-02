@@ -63,9 +63,13 @@ export const sizeIn = (values: StudioValues) => coverSize(values.size);
 export const modelIn = (values: StudioValues): CoverModel =>
   coverModel(values.model);
 
-/** The style's words: the ones written, or the usual ones. */
+/** The style's words as they were typed, every space and line kept. */
+export const styleWrittenIn = (values: StudioValues): string =>
+  typeof values.style === "string" ? values.style : "";
+
+/** The style's words to send: the ones written, or the usual ones. */
 export const styleIn = (values: StudioValues): string =>
-  (typeof values.style === "string" && values.style.trim()) || COVER_STYLE;
+  styleWrittenIn(values).trim() || COVER_STYLE;
 
 /**
  * Brand colors left out by hand, as hex, from when the page had a switch for
