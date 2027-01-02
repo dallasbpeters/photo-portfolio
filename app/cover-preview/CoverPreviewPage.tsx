@@ -194,6 +194,23 @@ const standIn = (w: number, h: number, turn: number): string => {
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${ground}"/><path d="M${x - u * 4} ${y - u * 7}h${u * 8}v${u * 9}h${-u * 8}z" fill="${main}"/><path d="M${x - u * 2.2} ${y - u * 5}h${u * 4.4}v${u * 7}h${-u * 4.4}z" fill="${accent}"/><path d="M${x - u * 2.2} ${y - u * 5}l${-u * 2.4} ${-u * 1}v${u * 9.4}l${u * 2.4} ${-u * 1.4}z" fill="${second}"/>${steps}</svg>`)}`;
 };
 
+const asData = async (url: string): Promise<string> => {
+  const blob = await (await fetch(url)).blob();
+  return await new Promise((done) => {
+    const reader = new FileReader();
+    reader.onload = () => done(String(reader.result));
+    reader.readAsDataURL(blob);
+  });
+};
+/** A stand-in for a change: the cover, with the pictures it went by put on it. */
+const changedIn = async (posted: any, w: number, h: number): Promise<string> => {
+  const base = await asData(posted.changeUrl);
+  const refs = await Promise.all(posted.references.map((r: any) => asData(r.url)));
+  const s = Math.min(w, h) * 0.3;
+  const on = refs.map((r, i) => `<image href="${r}" x="${w * 0.06 + i * s * 1.1}" y="${h - s * 1.15}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid slice"/>`).join("");
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image href="${base}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>${on}</svg>`)}`;
+};
+
 const real = window.fetch.bind(window);
 let seed = 10;
 window.fetch = async (input, init) => {
@@ -232,6 +249,8 @@ window.fetch = async (input, init) => {
   if (url.endsWith("/api/brand-kits") && posted?.action === "cover") {
     await new Promise((done) => setTimeout(done, 4000));
     seed += 1;
+    console.info("COVER ASK", JSON.stringify({ ...posted, changeUrl: posted.changeUrl?.slice(0, 40), references: posted.references.map((r: any) => ({ ...r, url: r.url.slice(0, 60) })) }));
+    (window as any).lastAsk = posted;
     const size = coverSize(posted.size);
     const big = Math.min(1, 2400 / Math.max(size.w, size.h));
     const [w, h] = [Math.round(size.w * big), Math.round(size.h * big)];
@@ -240,7 +259,7 @@ window.fetch = async (input, init) => {
       model: posted.model,
       prompt: "",
       scene: `A stand-in drawing (${seed}): this page asks no model.`,
-      url: standIn(w, h, seed),
+      url: posted.changeUrl ? await changedIn(posted, w, h) : standIn(w, h, seed),
       width: w,
     });
   }
