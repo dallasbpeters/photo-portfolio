@@ -177,7 +177,7 @@ describe("draws a picture in a way of its own", () => {
 });
 
 it("puts a picture that fills its frame on a ground of its own", () => {
-  for (let tone = 0; tone < 5; tone++) {
+  for (let tone = 0; tone < 5; tone += 1) {
     const alone = pictureColors(ask(), tone, { alone: true });
     const filled = pictureColors(ask(), tone, { alone: false });
     expect(filled.ground).not.toBe(alone.ground);
