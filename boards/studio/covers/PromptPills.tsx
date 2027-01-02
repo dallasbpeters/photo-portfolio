@@ -7,22 +7,8 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-<<<<<<< HEAD
 import { MAX_COVER_REFERENCES } from "../../../config/coverModels";
 import { COVER_STYLE, MAX_COVER_STYLE } from "../../../config/coverScene";
-=======
-import { Segmented } from "../../../components/admin/Segmented";
-import {
-  COVER_MODELS,
-  coverCost,
-  MAX_COVER_REFERENCES,
-} from "../../../config/coverModels";
-import {
-  COVER_SIZES,
-  COVER_STYLE,
-  MAX_COVER_STYLE,
-} from "../../../config/coverScene";
->>>>>>> origin/main
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { coverPatternTool } from "../generators/coverPattern";
 import { PresetBar } from "../PresetBar";
