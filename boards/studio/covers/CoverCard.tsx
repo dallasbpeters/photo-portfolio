@@ -10,6 +10,7 @@ import { ActionButton } from "../ActionButton";
 import { downloadCover } from "./coverFiles";
 import { dropCover, isSvgCover, type MadeCover } from "./madeCovers";
 import { coverSrc } from "./patternCovers";
+import { hasPictureInside } from "./themes/pictureInside";
 import { useEditing } from "./themes/useEditing";
 import type { CoverStudio } from "./useCoverStudio";
 
@@ -92,13 +93,21 @@ function Actions({
           tip="the same drawings in a new order"
         />
       ) : null}
+      {hasPictureInside(cover) ? (
+        <ActionButton
+          icon={Edit02Icon}
+          label="Change the picture"
+          onClick={() => studio.startChange(cover)}
+          tip="say what in the box above, or add a picture to go by"
+        />
+      ) : null}
       {cover.pattern || cover.design ? null : (
         <>
           <ActionButton
             icon={Edit02Icon}
             label="Change"
             onClick={() => studio.startChange(cover)}
-            tip="say what in the box above"
+            tip="say what in the box above, or add a picture to go by"
           />
           <ActionButton
             className={

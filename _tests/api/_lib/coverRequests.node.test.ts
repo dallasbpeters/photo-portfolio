@@ -111,6 +111,10 @@ describe("what fal is sent", () => {
       }
       if (model.references === "any") {
         await ask(model.id, size.id, { changeUrl: PICTURE });
+        await ask(model.id, size.id, {
+          changeUrl: PICTURE,
+          references: picturesOf(4, "subject"),
+        });
       }
       expect(posted.length).toBeGreaterThanOrEqual(3);
       expect(refusals()).toEqual([]);

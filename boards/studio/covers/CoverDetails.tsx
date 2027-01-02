@@ -9,6 +9,7 @@ import { coverSrc } from "./patternCovers";
 import { PrintCover } from "./posts/PrintCover";
 import { sizeName } from "./SizePicker";
 import { drawnAt } from "./themes/coverDesign";
+import { hasPictureInside } from "./themes/pictureInside";
 import { useEditing } from "./themes/useEditing";
 import type { CoverStudio } from "./useCoverStudio";
 
@@ -54,6 +55,27 @@ function Made({ cover }: { cover: MadeCover }) {
         </div>
       ) : null}
     </dl>
+  );
+}
+
+/** Starts a change to a cover, or to the picture in one with words. */
+function ChangeButton({
+  cover,
+  onPress,
+}: {
+  cover: MadeCover;
+  onPress: () => void;
+}) {
+  const inside = hasPictureInside(cover);
+  return cover.pattern || (cover.design && !inside) ? null : (
+    <button
+      className="studio__button"
+      onClick={onPress}
+      title="In words, or with a picture to go by"
+      type="button"
+    >
+      {inside ? "Change the picture" : "Change something"}
+    </button>
   );
 }
 
@@ -161,26 +183,21 @@ export function CoverDetails({
                 Add words
               </button>
             ) : null}
+            <ChangeButton
+              cover={cover}
+              onPress={then(() => studio.startChange(cover))}
+            />
             {cover.pattern || cover.design ? null : (
-              <>
-                <button
-                  className="studio__button"
-                  onClick={then(() => studio.startChange(cover))}
-                  type="button"
-                >
-                  Change something
-                </button>
-                <button
-                  aria-pressed={studio.isReference(cover)}
-                  className="studio__button"
-                  onClick={() => studio.toggleReference(cover)}
-                  type="button"
-                >
-                  {studio.isReference(cover)
-                    ? "Matching its style"
-                    : "Match its style"}
-                </button>
-              </>
+              <button
+                aria-pressed={studio.isReference(cover)}
+                className="studio__button"
+                onClick={() => studio.toggleReference(cover)}
+                type="button"
+              >
+                {studio.isReference(cover)
+                  ? "Matching its style"
+                  : "Match its style"}
+              </button>
             )}
             {cover.pattern || cover.scene ? (
               <>

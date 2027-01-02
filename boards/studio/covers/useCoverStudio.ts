@@ -2,18 +2,16 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   coverCost,
-  coverModel,
   MAX_COVER_REFERENCES,
   referencesFor,
 } from "../../../config/coverModels";
-import type { CoverColors } from "../../../config/coverScene";
+import type { CoverColors, CoverSize } from "../../../config/coverScene";
 import type { CoverAsk } from "../../../services/coverService";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { coverPatternTool } from "../generators/coverPattern";
 import { DEFAULT_PALETTE, defaultsOf } from "../tools";
 import type { StudioValues } from "../types";
 import { type BarMemory, readBar, rememberBar } from "./barMemory";
-import { sizeOfCover } from "./coverFiles";
 import {
   brandColorsIn,
   COVER_COLORS,
@@ -35,6 +33,11 @@ import {
 import { newPattern } from "./patternCovers";
 import { startFlat } from "./startFlat";
 import { useBrandValues } from "./useBrandValues";
+import {
+  changeToSend,
+  type PictureInside,
+  useCoverChange,
+} from "./useCoverChange";
 import { useCoverMaker } from "./useCoverMaker";
 
 /** The scenes already drawn for an idea, so another try is a new picture. */
@@ -85,17 +88,16 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
   });
   const [bar, setBar] = useState<BarMemory>(readBar);
   const [text, setText] = useState("");
-  // The cover the prompt is changing, with its own words: the idea waits.
-  const [changing, setChanging] = useState<MadeCover | null>(null);
-  const [change, setChange] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
   const covers = useMadeCovers();
   const { make, waiting } = useCoverMaker();
 
   const kind = bar.kind === "pattern" && !patterns ? "idea" : bar.kind;
-  const { references } = bar;
   const size = sizeIn(values);
-  const model = modelIn(values);
+  const barModel = modelIn(values);
+  const change = useCoverChange(barModel);
+  const { cover: changing } = change;
+  const model = changing ? change.model : barModel;
   const count = countIn(values);
 
   const keepBar = (next: Partial<BarMemory>) => {
@@ -103,15 +105,20 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     setBar(now);
     rememberBar(now);
   };
+  const { references } = changing ? change : bar;
   /** One taken off also leaves the words it was named in. */
   const setReferences = (next: NamedReference[]) => {
     const gone = references.filter((r) => !next.some((n) => n.url === r.url));
     if (gone.length > 0) {
-      setText((now) =>
+      (changing ? change.setText : setText)((now) =>
         gone.filter((r) => isNamedIn(now, r)).reduce(withoutName, now)
       );
     }
-    keepBar({ references: next });
+    if (changing) {
+      change.setReferences(next);
+    } else {
+      keepBar({ references: next });
+    }
   };
   /** Into the box, once it is there to be typed in, and into view. */
   const focusBox = () =>
@@ -143,28 +150,26 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     };
   };
 
-  /**
-   * A change to one cover, by the model that drew it. One that can't be sent
-   * a picture draws the scene again with the change in its words.
-   */
-  const sendChange = (cover: MadeCover, wanted: string) => {
-    const drewIt = coverModel(cover.model);
-    const again = {
-      ...ask({ idea: wanted }),
-      model: drewIt.id,
-      references: [],
-      size: sizeOfCover(cover).id,
-      style: styleIn({ ...values, model: drewIt.id }),
-    };
+  /** A change to one cover, or to the picture inside one with words. */
+  const sendChange = (cover: MadeCover, inside: PictureInside | null) => {
+    const sent = changeToSend(cover, model, change.text, references);
+    const seesCover = model.references === "any";
     void make(
-      drewIt.references === "any"
-        ? { ...again, changeUrl: cover.url }
-        : {
-            ...again,
-            exact: true,
-            idea: `${cover.scene || cover.asked}\n\nDrawn with this change: ${wanted}`,
-          },
-      { from: cover }
+      {
+        ...ask(sent),
+        ...sent,
+        ...(seesCover ? { changeUrl: cover.url } : {}),
+        idea: inside ? `${sent.idea}\n\n${inside.note}`.trim() : sent.idea,
+        size: (inside?.size ?? change.size ?? size).id,
+        style: styleIn({ ...values, model: model.id }),
+      },
+      {
+        finish: inside?.finish,
+        from: cover,
+        prepare: inside
+          ? async () => ({ changeUrl: await inside.picture() })
+          : undefined,
+      }
     );
   };
 
@@ -176,12 +181,14 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
   };
 
   const words = changing
-    ? change.trim()
+    ? change.text.trim()
     : wordsToSend(text, references, sending);
   const onPatterns = kind === "pattern" && !changing;
-  const ready = onPatterns || (waiting === 0 && Boolean(words));
+  // A picture to go by is enough to ask for a change with.
+  const wanted = Boolean(words) || (changing !== null && sending.length > 0);
+  const ready = onPatterns || (waiting === 0 && wanted);
 
-  const submit = () => {
+  const submit = (inside: PictureInside | null = null) => {
     if (!ready) {
       return;
     }
@@ -190,9 +197,8 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
       return;
     }
     if (changing) {
-      sendChange(changing, words);
-      setChanging(null);
-      setChange("");
+      sendChange(changing, inside);
+      change.start(null);
       return;
     }
     const exact = kind === "scene";
@@ -223,7 +229,7 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
 
   /** Puts what a cover was made from in the prompt, to be edited. */
   const edit = (cover: MadeCover) => {
-    setChanging(null);
+    change.start(null);
     if (cover.pattern) {
       onPattern(cover.pattern.values);
       keepBar({ kind: "pattern" });
@@ -236,7 +242,7 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
 
   /** A scene written elsewhere, with the colors it was written for. */
   const fillScene = (scene: string, colors: Partial<CoverColors>) => {
-    setChanging(null);
+    change.start(null);
     setText(scene);
     onValues({
       ...values,
@@ -255,6 +261,10 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
   const toggleReference = (cover: MadeCover) => {
     if (isReference(cover)) {
       setReferences(references.filter((r) => r.url !== cover.url));
+    } else if (changing?.url === cover.url) {
+      toast.info("That's the cover being changed");
+    } else if (changing && model.references === "none") {
+      toast.error(`${model.label} can't go by a picture`);
     } else if (references.length >= MAX_COVER_REFERENCES) {
       toast.error(`A cover takes up to ${MAX_COVER_REFERENCES} references`);
     } else {
@@ -262,8 +272,11 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     }
   };
 
+  /** What a change costs, drawn at a size. */
+  const changeCost = (at: CoverSize) =>
+    coverCost(model, at, 1, change.pictures);
   const cost = changing
-    ? coverCost(coverModel(changing.model), sizeOfCover(changing), 1, 1)
+    ? changeCost(change.size ?? size)
     : coverCost(model, size, count, referencesFor(model, references).length);
 
   return {
@@ -272,6 +285,9 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
       setText((now) => (now.trim() ? `${now.trimEnd()}\n\n${more}` : more)),
     again,
     box,
+    changeCost,
+    /** The model to change it with, where its own can't take a picture. */
+    changeWith: changing ? change.other : null,
     changing,
     cost,
     count,
@@ -282,7 +298,7 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     kind,
     model,
     onPattern,
-    onText: changing ? setChange : setText,
+    onText: changing ? change.setText : setText,
     onValues,
     palette,
     pattern,
@@ -302,12 +318,12 @@ export const useCoverStudio = (patterns: boolean, phone = false) => {
     size,
     /** Points the prompt at one cover, or back at new ones. */
     startChange: (cover: MadeCover | null) => {
-      setChanging(cover);
-      setChange("");
+      change.start(cover);
       focusBox();
     },
     submit,
-    text: changing ? change : text,
+    switchModel: change.switchModel,
+    text: changing ? change.text : text,
     toggleReference,
     values,
     waiting,

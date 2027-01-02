@@ -17,7 +17,6 @@ import { coversApi } from "../../../../services/coverService";
 import type { BoardItem } from "../../../../types";
 import { useActiveBrand } from "../../../brand/ActiveBrand";
 import { rememberMade } from "../../imageShelf";
-import { coverBlob } from "../coverFiles";
 import { brandColorsIn, colorsIn, styleIn } from "../coverSettings";
 import { addCover, type MadeCover, replaceCover } from "../madeCovers";
 import { isNamedIn, withoutName, wordsToSend } from "../mentions";
@@ -37,7 +36,7 @@ import {
 } from "./coverDesign";
 import { type CoverTheme, PLACE, type ThemeLayout } from "./coverTheme";
 import { layoutFor } from "./coverThemes";
-import { cutOut } from "./cutOut";
+import { pictureInside, withoutGround } from "./pictureInside";
 import {
   SLOTS,
   slotNamesIn,
@@ -143,12 +142,13 @@ export const useThemes = (studio: CoverStudio) => {
     picked.theme === null && canWrite && slotNamesIn(shown).length > 0
       ? { ...picked, theme: FIRST_FOR_WORDS }
       : picked;
-  // Also while one is edited by hand, which needs its layers.
-  // One being edited keeps the colors it was made in.
+  // Also while one is edited by hand or its picture is changed, which needs
+  // its layers. It keeps the colors it was made in.
+  const inHand = editing ?? (changing?.design ? changing : null);
   const brand = useThemeBrand(
     kit,
-    editing?.design?.colors ?? colors,
-    choice.theme !== null || editing !== null
+    inHand?.design?.colors ?? colors,
+    choice.theme !== null || inHand !== null
   );
   const theme = themeById(choice.theme);
   const typed = styleIn(values);
@@ -322,20 +322,8 @@ export const useThemes = (studio: CoverStudio) => {
       ),
       take: 1,
     });
-    let { url } = drawn;
-    if (use !== "photo") {
-      // Without its ground it stands on the cover's own. Where that can't be
-      // done the picture is paid for all the same, and used as it came.
-      try {
-        const alone = await cutOut(
-          await coverBlob({ ...drawn, asked: "" }),
-          inks === 1
-        );
-        url = alone ? await storePicture(alone, "cover-cutout.png") : url;
-      } catch (e) {
-        console.warn("[covers] kept the picture's ground", e);
-      }
-    }
+    const url =
+      use === "photo" ? drawn.url : await withoutGround(drawn, inks === 1);
     keep({ asked: written.picture, url, way });
     rememberMade(url);
     return url;
@@ -474,6 +462,11 @@ export const useThemes = (studio: CoverStudio) => {
     replaceCover(cover.url, { ...next, asked: cover.asked });
   };
 
+  /** The picture in the cover being changed, once its brand is loaded. */
+  const inside = changing?.design
+    ? pictureInside(changing, { brand, layers: layersOf(changing), save })
+    : null;
+
   const pictures = theme?.layouts.some((own) => own.picture !== "none");
   const cost =
     plan.from === "model" && layout
@@ -494,6 +487,7 @@ export const useThemes = (studio: CoverStudio) => {
     cost,
     dropPicture: () => setBefore((all) => all.filter((one) => !fits(one))),
     editing,
+    inside,
     keepEdit,
     layersOf,
     layout,

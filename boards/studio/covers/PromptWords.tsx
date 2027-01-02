@@ -44,9 +44,7 @@ export function PromptWords({
   const themed = themes?.on ? themes : null;
   const canWrite = Boolean(themes?.canWrite);
   // A theme can hold a picture as it is, whatever the model takes.
-  const canName =
-    mode !== "change" &&
-    (model.references !== "none" || Boolean(themed?.pictures));
+  const canName = model.references !== "none" || Boolean(themed?.pictures);
   const placeholder = themed ? themedPlaceholder(themed) : PLACEHOLDER[mode];
   const [asking, setAsking] = useState<ReturnType<typeof askedAt>>(null);
   const [active, setActive] = useState(0);

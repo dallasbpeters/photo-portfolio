@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUp } from "lucide-react";
 import { type CSSProperties, type RefObject, useEffect, useState } from "react";
-import { coverModel } from "../../../config/coverModels";
 import { AirtablePill } from "./AirtablePill";
+import { AddPicture, ChangeLimit, ChangePictures } from "./ChangePictures";
 import { brandColorsIn, colorsIn } from "./coverSettings";
 import { OutputPill } from "./OutputPill";
 import { PatternLooks } from "./PatternLooks";
@@ -30,16 +30,21 @@ import "./CoverPrompt.css";
 
 /** Which cover the words will change, and the way back to a new one. */
 function Changing({ studio }: { studio: CoverStudio }) {
-  const { changing, startChange } = studio;
+  const { changing, model, startChange } = studio;
   if (!changing) {
     return null;
   }
   return (
     <div className="prompt__changing">
-      <img alt="" height={36} src={coverSrc(changing)} width={64} />
+      <img
+        alt=""
+        height={36}
+        src={changing.design?.image ?? coverSrc(changing)}
+        width={64}
+      />
       <span>
-        Changing this cover with {coverModel(changing.model).label}. It stays,
-        and a new one is made.
+        Changing {changing.design ? "this cover's picture" : "this cover"} with{" "}
+        {model.label}. It stays, and a new one is made.
       </span>
       <button
         className="prompt__start"
@@ -65,6 +70,33 @@ const edgeOf = ({ palette, values }: CoverStudio): CSSProperties => {
   } as CSSProperties;
 };
 
+/** What the button does, for how much, and whether it can: a cover, one in a theme, a change. */
+const useSend = (studio: CoverStudio, onMade: () => void) => {
+  const themes = useThemesHere();
+  const themed = themes?.on ? themes : null;
+  const { changing } = studio;
+  /** A cover with words: only the picture in it changes. */
+  const inside = changing?.design ? (themes?.inside ?? null) : null;
+  const studioReady = studio.ready && Boolean(inside || !changing?.design);
+  const ready = themed ? themed.ready : studioReady;
+  const send = () => {
+    if (themed) {
+      if (themed.ready && themed.layout) {
+        void themed.make([themed.layout]);
+        onMade();
+      }
+      return;
+    }
+    if (studioReady) {
+      studio.submit(inside);
+      onMade();
+    }
+  };
+  const label = themed ? "Make the cover" : makeLabel(studio);
+  const cost = themed ? themedCost(themed) : costLine(studio, inside?.size);
+  return { cost, label, ready, send, themed };
+};
+
 export function CoverPrompt({
   first,
   onMade,
@@ -80,23 +112,7 @@ export function CoverPrompt({
 }) {
   const [choosing, setChoosing] = useState(false);
   const mode = modeOf(studio);
-  const themes = useThemesHere();
-  const themed = themes?.on ? themes : null;
-  const ready = themed ? themed.ready : studio.ready;
-  const send = () => {
-    if (themed) {
-      if (themed.ready && themed.layout) {
-        void themed.make([themed.layout]);
-        onMade();
-      }
-      return;
-    }
-    if (studio.ready) {
-      studio.submit();
-      onMade();
-    }
-  };
-  const label = themed ? "Make the cover" : makeLabel(studio);
+  const { cost, label, ready, send, themed } = useSend(studio, onMade);
   return (
     <section
       aria-label="Make a cover"
@@ -122,13 +138,19 @@ export function CoverPrompt({
           ) : (
             <PromptWords onSend={send} studio={studio} />
           )}
+          <ChangePictures onOpen={() => setChoosing(true)} studio={studio} />
+          <ChangeLimit studio={studio} />
           <div className="prompt__foot">
-            {mode === "change" ? null : <StartPill studio={studio} />}
+            {mode === "change" ? (
+              <AddPicture onOpen={() => setChoosing(true)} studio={studio} />
+            ) : (
+              <StartPill studio={studio} />
+            )}
             {mode === "idea" || mode === "scene" ? (
               <AirtablePill studio={studio} />
             ) : null}
             <span aria-live="polite" className="prompt__cost">
-              {themed ? themedCost(themed) : costLine(studio)}
+              {cost}
             </span>
             <button
               aria-label={label}
@@ -148,6 +170,7 @@ export function CoverPrompt({
         {mode === "change" ? null : <OutputPill studio={studio} />}
       </div>
       <ReferencePicker
+        changing={mode === "change"}
         model={studio.model}
         onChange={studio.setReferences}
         onOpenChange={setChoosing}

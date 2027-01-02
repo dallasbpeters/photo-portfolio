@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { COVER_MODELS, coverCost, coverModel } from "../../config/coverModels";
+import {
+  COVER_MODELS,
+  changerFor,
+  coverCost,
+  coverModel,
+} from "../../config/coverModels";
 import { coverSize } from "../../config/coverScene";
 
 const cover = coverSize("cover");
@@ -27,6 +32,15 @@ it("names another model to try for each", () => {
   for (const { id, instead } of COVER_MODELS) {
     expect(coverModel(instead).id).toBe(instead);
     expect(instead).not.toBe(id);
+  }
+});
+
+it("has a model that can change what each one draws, in the same format", () => {
+  for (const model of COVER_MODELS) {
+    const changer = changerFor(model);
+    expect(changer.references).toBe("any");
+    expect(changer.format).toBe(model.format);
+    expect(changer === model).toBe(model.references === "any");
   }
 });
 

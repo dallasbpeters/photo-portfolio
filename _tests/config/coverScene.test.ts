@@ -210,6 +210,21 @@ describe("the prompt", () => {
     const change = changePrompt("  a smaller door ");
     expect(change).toContain("Change this illustration: a smaller door\n");
     expect(change).toContain("Keep everything else");
+    expect(change).not.toContain("Attached picture");
+  });
+
+  it("counts a change's references on from the cover itself", () => {
+    const change = changePrompt("hold this cube", [{ use: "subject" }]);
+    expect(change).toContain("picture 1 is the illustration to change");
+    expect(change).toContain("picture 2 is a reference for the change");
+    expect(change).toContain("the way it is drawn");
+  });
+
+  it("lets go of how a cover is drawn when it is to be drawn like another", () => {
+    const change = changePrompt("bolder lines", [{ use: "style" }]);
+    expect(change).toContain("picture 2 shows only how to draw");
+    expect(change).toContain("what it shows, the composition and the colors");
+    expect(change).not.toContain("the way it is drawn");
   });
 });
 
