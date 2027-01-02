@@ -10,6 +10,7 @@ import { ConfirmProvider } from "../../components/admin/ConfirmProvider";
 import { CoversPanel } from "../../components/admin/CoversPanel";
 import { EMPTY_KIT } from "../../config/brandKit";
 import { coverSize } from "../../config/coverScene";
+import { portfolioService } from "../../services/portfolioService";
 import { measureBar, SECTIONS, sectionClass } from "../spa-pages/AdminPage";
 
 const PALETTE = [
@@ -170,6 +171,13 @@ const kitAnswer = (url: string, method: string, posted: any) => {
   return json(structuredClone(kit));
 };
 localStorage.setItem("cyan_admin_token", "demo");
+// Nothing is uploaded from here: a finished cover stays in the page.
+(portfolioService as any).uploadImageFile = (file: File) =>
+  new Promise((done) => {
+    const reader = new FileReader();
+    reader.onload = () => done({ url: String(reader.result) });
+    reader.readAsDataURL(file);
+  });
 
 /** A flat stand-in scene, drawn at any shape: a path, steps and one door. */
 const standIn = (w: number, h: number, turn: number): string => {
