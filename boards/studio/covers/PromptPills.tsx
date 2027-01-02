@@ -37,6 +37,7 @@ import {
 } from "./coverSettings";
 import { type Choice, ChoiceList, PromptPop } from "./PromptPop";
 import { ratioOf, shortModel } from "./promptCopy";
+import { StyleShelf } from "./styles/StyleShelf";
 import { type CoverStudio, PATTERN_DEFAULTS } from "./useCoverStudio";
 
 /**
@@ -209,7 +210,7 @@ function References({ onOpen, studio }: PillProps & { onOpen: () => void }) {
   );
 }
 
-function Style({ studio }: PillProps) {
+function Style({ onWindow, studio }: PillProps & { onWindow: () => void }) {
   const { onValues, values } = studio;
   // No words kept means the usual ones, which an emptied box must not show:
   // it would fill up again under the person who is about to type.
@@ -219,6 +220,7 @@ function Style({ studio }: PillProps) {
   return (
     <section className="cover-pop__part">
       <h3>Style</h3>
+      <StyleShelf onWindow={onWindow} studio={studio} />
       <textarea
         aria-label="The style, in words for the model"
         className="studio__input studio__input--lines cover-pop__style"
@@ -256,8 +258,9 @@ function Style({ studio }: PillProps) {
 /** Everything about how it looks, for what is being made. */
 function LookSettings({
   onReferences,
+  onWindow,
   studio,
-}: PillProps & { onReferences: () => void }) {
+}: PillProps & { onReferences: () => void; onWindow: () => void }) {
   const { changing, kind, onPattern, onValues, palette, pattern, values } =
     studio;
   const isPattern = kind === "pattern" && !changing;
@@ -299,7 +302,7 @@ function LookSettings({
             <h3>Reference pictures</h3>
             <References onOpen={onReferences} studio={studio} />
           </section>
-          <Style studio={studio} />
+          <Style onWindow={onWindow} studio={studio} />
         </div>
       )}
     </div>
@@ -368,6 +371,7 @@ export function LookPill({
             close();
             onReferences();
           }}
+          onWindow={close}
           studio={studio}
         />
       )}

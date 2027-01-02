@@ -40,6 +40,8 @@ const LONG_SETTINGS: Record<string, number> = {
   // A layout's "More photos": up to eight addresses, comma-joined.
   photos: 8000,
   stack: 20_000,
+  // A cover's style in words (config/coverScene.ts, MAX_COVER_STYLE).
+  style: 1200,
 };
 // A 24×36 poster at print size is 7200×10800.
 const MAX_SIDE = 16_000;
