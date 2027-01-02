@@ -40,6 +40,8 @@ const LONG_SETTINGS: Record<string, number> = {
   // A layout's "More photos": up to eight addresses, comma-joined.
   photos: 8000,
   stack: 20_000,
+  // A cover's style in words (config/coverScene.ts, MAX_COVER_STYLE).
+  style: 1200,
 };
 // A 24×36 poster at print size is 7200×10800.
 const MAX_SIDE = 16_000;
@@ -110,17 +112,15 @@ export const layerPaint = (v: unknown) =>
  */
 export const parseComponentLink = (raw: unknown): Bag | null => {
   const o = bagOf(raw);
-  if (
-    !(
-      o &&
-      typeof o.c === "string" &&
-      COMPONENT_ID.test(o.c) &&
-      typeof o.i === "string" &&
-      SHORT_ID.test(o.i) &&
-      typeof o.l === "string" &&
-      SHORT_ID.test(o.l)
-    )
-  ) {
+  if (!(
+    o &&
+    typeof o.c === "string" &&
+    COMPONENT_ID.test(o.c) &&
+    typeof o.i === "string" &&
+    SHORT_ID.test(o.i) &&
+    typeof o.l === "string" &&
+    SHORT_ID.test(o.l)
+  )) {
     return null;
   }
   const b = bagOf(o.base) ?? {};
@@ -159,9 +159,11 @@ const MAX_PROPS = 40;
  */
 export const parseInstanceConfig = (raw: unknown): Bag | null => {
   const o = bagOf(raw);
-  if (
-    !(o && typeof o.component === "string" && COMPONENT_ID.test(o.component))
-  ) {
+  if (!(
+    o &&
+    typeof o.component === "string" &&
+    COMPONENT_ID.test(o.component)
+  )) {
     return null;
   }
   const props: Bag = {};

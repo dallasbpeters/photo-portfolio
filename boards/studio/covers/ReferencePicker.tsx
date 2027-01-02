@@ -1,6 +1,4 @@
-import { Check, ImageUp, X } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import { X } from "lucide-react";
 import { Segmented } from "../../../components/admin/Segmented";
 import {
   type CoverModel,
@@ -8,9 +6,8 @@ import {
   MAX_COVER_REFERENCES,
   type ReferenceUse,
 } from "../../../config/coverModels";
-import { portfolioService } from "../../../services/portfolioService";
 import { CoverWindow } from "./CoverWindow";
-import { usePictures } from "./usePictures";
+import { PictureShelves, UploadButton } from "./PictureShelves";
 
 /**
  * Pictures for a new cover to go by, chosen in a window of their own: every
@@ -30,16 +27,6 @@ const USES: { label: string; title: string; value: ReferenceUse }[] = [
     value: "subject",
   },
 ];
-
-/** A picture from this computer, stored so the model can be sent its address. */
-const storePicture = async (file: File): Promise<string> => {
-  const { url } = await portfolioService.uploadImageFile(
-    file,
-    undefined,
-    "boards/uploads"
-  );
-  return url;
-};
 
 interface PickerProps {
   model: CoverModel;
@@ -95,45 +82,6 @@ function Picked({ model, onChange, references }: PickerProps) {
   );
 }
 
-function UploadButton({
-  disabled,
-  onStored,
-}: {
-  disabled: boolean;
-  onStored: (url: string) => void;
-}) {
-  const [storing, setStoring] = useState(false);
-  const upload = async (file: File | undefined) => {
-    if (!file) {
-      return;
-    }
-    setStoring(true);
-    try {
-      onStored(await storePicture(file));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't upload it");
-    } finally {
-      setStoring(false);
-    }
-  };
-  return (
-    <label className="studio__button cover-refs__upload">
-      <ImageUp aria-hidden size={14} />
-      {storing ? "Uploading…" : "Upload one"}
-      <input
-        accept="image/png,image/jpeg,image/webp,image/svg+xml"
-        className="studio__file"
-        disabled={storing || disabled}
-        onChange={(e) => {
-          void upload(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-        type="file"
-      />
-    </label>
-  );
-}
-
 /** The window's insides, loaded only once it opens. */
 function Picker({
   model,
@@ -141,8 +89,6 @@ function Picker({
   onDone,
   references,
 }: PickerProps & { onDone: () => void }) {
-  const { from, isLoading, pictures, setFrom, sources } = usePictures();
-  const shown = pictures.map(({ url }) => url);
   const full = references.length >= MAX_COVER_REFERENCES;
   const toggle = (url: string) => {
     if (references.some((r) => r.url === url)) {
@@ -153,70 +99,11 @@ function Picker({
   };
   return (
     <div className="cover-refs">
-      <label className="cover-refs__from">
-        <span>Pictures from</span>
-        <select
-          className="studio__input"
-          onChange={(e) => setFrom(e.target.value)}
-          value={from}
-        >
-          {sources.map((source) => (
-            <option key={source.id} value={source.id}>
-              {source.name}
-              {source.count === undefined ? "" : ` (${source.count})`}
-            </option>
-          ))}
-        </select>
-      </label>
-      <nav aria-label="Pictures from" className="cover-refs__sources">
-        {sources.map((source) => (
-          <button
-            aria-pressed={source.id === from}
-            className="cover-refs__source"
-            key={source.id}
-            onClick={() => setFrom(source.id)}
-            type="button"
-          >
-            <span>{source.name}</span>
-            {source.count === undefined ? null : <span>{source.count}</span>}
-          </button>
-        ))}
-      </nav>
-      <div className="cover-refs__pictures">
-        {shown.length > 0 ? (
-          <div className="cover-refs__grid">
-            {shown.map((url) => {
-              const on = references.some((r) => r.url === url);
-              return (
-                <button
-                  aria-label={
-                    on ? "Stop using this picture" : "Use this picture"
-                  }
-                  aria-pressed={on}
-                  className="cover-refs__tile"
-                  disabled={full && !on}
-                  key={url}
-                  onClick={() => toggle(url)}
-                  type="button"
-                >
-                  <img
-                    alt=""
-                    height={200}
-                    loading="lazy"
-                    src={url}
-                    width={200}
-                  />
-                  {on ? <Check aria-hidden size={18} /> : null}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="cover-refs__hint">
-            {isLoading ? "Loading…" : "No pictures here yet."}
-          </p>
-        )}
-      </div>
+      <PictureShelves
+        isFull={full}
+        isOn={(url) => references.some((r) => r.url === url)}
+        onPick={toggle}
+      />
       <div className="cover-refs__foot">
         <Picked model={model} onChange={onChange} references={references} />
         <div className="cover-refs__done">
