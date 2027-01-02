@@ -109,11 +109,14 @@ export const colorsOfPicture = async (
     ctx.fillRect(0, 0, SIDE, SIDE);
     ctx.drawImage(image, 0, 0, SIDE, SIDE);
     const { data } = ctx.getImageData(0, 0, SIDE, SIDE);
-    const pixels = Array.from({ length: SIDE * SIDE }, (_, i): Rgb => [
-      data[i * 4] ?? 0,
-      data[i * 4 + 1] ?? 0,
-      data[i * 4 + 2] ?? 0,
-    ]);
+    const pixels = Array.from(
+      { length: SIDE * SIDE },
+      (_, i): Rgb => [
+        data[i * 4] ?? 0,
+        data[i * 4 + 1] ?? 0,
+        data[i * 4 + 2] ?? 0,
+      ]
+    );
     return partsFrom(pixels, SIDE);
   } catch {
     return null;

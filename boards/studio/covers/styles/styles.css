@@ -40,7 +40,9 @@
 }
 
 .style-words__picture img {
+  width: auto;
   max-width: 100%;
+  height: auto;
   max-height: 100%;
   object-fit: contain;
   border-radius: var(--radius-control);

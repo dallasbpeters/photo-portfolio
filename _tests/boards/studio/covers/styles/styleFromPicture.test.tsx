@@ -88,7 +88,10 @@ describe("a style from a picture", () => {
     await expect.element(page.getByLabelText(WORDS)).toHaveValue(READ.style);
     expect(read).toHaveBeenCalledExactlyOnceWith(PICTURE);
 
-    await userEvent.type(page.getByLabelText(WORDS), " One thin weight.");
+    await userEvent.fill(
+      page.getByLabelText(WORDS),
+      `${READ.style} One thin weight.`
+    );
     await userEvent.click(button("Save and use"));
     await vi.waitFor(() =>
       expect(save.mock.calls[0]?.[0]).toMatchObject({

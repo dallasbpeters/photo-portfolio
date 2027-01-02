@@ -15,8 +15,9 @@ vi.mock("../../../api/_lib/coverPictures.js", () => ({
   pictureForModel: (url: string) => Promise.resolve(`${url}?small`),
 }));
 
-const { MAX_READ_STYLE, readCoverStyle, styleFrom } =
-  await import("../../../api/_lib/coverStyle.js");
+const { MAX_READ_STYLE, readCoverStyle, styleFrom } = await import(
+  "../../../api/_lib/coverStyle.js"
+);
 const { CoverError } = await import("../../../api/_lib/coverImage.js");
 
 const PICTURE = "https://store.example.com/a.png";

@@ -37,11 +37,9 @@ describe("a picture's own colors", () => {
   });
 
   it("takes near colors as one", () => {
-    const grain = picture([[BLUE, 2, 12]]).map(([r, g, b], i): Rgb => [
-      r + (i % 3) * 5,
-      g,
-      b,
-    ]);
+    const grain = picture([[BLUE, 2, 12]]).map(
+      ([r, g, b], i): Rgb => [r + (i % 3) * 5, g, b]
+    );
     const parts = partsFrom(grain, SIDE);
     expect(parts?.second).toBe(parts?.main);
   });
