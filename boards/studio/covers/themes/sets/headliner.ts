@@ -1,5 +1,6 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { FINE } from "../linework";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 
 // Huge serif type, with something standing under it.
@@ -161,6 +162,7 @@ const center: ThemeLayout = {
 };
 
 export const headlinerTheme: CoverTheme = {
+  ...THEME_LOOKS.headliner,
   about: "Huge serif words, with a picture standing under them",
   bare: (s, layout) => {
     s.fill(s.all, s.tone.ground);
@@ -178,7 +180,6 @@ export const headlinerTheme: CoverTheme = {
   },
   id: "headliner",
   layouts: [inFront, wordsAlone, overPhoto, center],
-  look: FLAT_LOOK,
   name: "Headliner",
   spread: {
     art: (s, box) => s.picture(box, () => s.flat(box), { fit: "contain" }),

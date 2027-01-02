@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { ThemeLayout } from "../../../../../boards/studio/covers/themes/coverTheme";
+import {
+  PLACE,
+  type ThemeLayout,
+} from "../../../../../boards/studio/covers/themes/coverTheme";
 import {
   buildCover,
   COVER_THEMES,
   layoutFor,
 } from "../../../../../boards/studio/covers/themes/coverThemes";
+import { FLAT } from "../../../../../boards/studio/covers/themes/flatArt";
 import {
   colorsOn,
   lightOf,
@@ -13,7 +17,7 @@ import type {
   CoverWords,
   ThemeAsk,
 } from "../../../../../boards/studio/covers/themes/themeSheet";
-import { COVER_SIZES } from "../../../../../config/coverScene";
+import { COVER_SIZES, MAX_COVER_STYLE } from "../../../../../config/coverScene";
 import type { BoardItem } from "../../../../../types";
 
 const WIDE = 0.56;
@@ -23,6 +27,11 @@ const WORDS: CoverWords = {
   label: "Pace",
 };
 const NONE: CoverWords = { body: "", headline: "", label: "" };
+/** What is named in a way of drawing turns up in every picture. */
+const OBJECT =
+  /\b(page|paper|notebook|book|laptop|screen|chart|desk|table|flower|circle|microscope|beaker)s?\b/i;
+const SOFT = ["nested", "slices"];
+const SOFT_COLOR = /gradient|run smoothly|smooth run/i;
 
 const ask = (more: Partial<ThemeAsk> = {}): ThemeAsk => ({
   colors: {
@@ -117,6 +126,13 @@ describe("leaves no gap for a part that isn't written", () => {
   });
 });
 
+it("opens no two themes on the same stand-in drawing", () => {
+  const firsts = COVER_THEMES.flatMap(({ first }) => first ?? []);
+  expect(firsts).toEqual([...new Set(firsts)]);
+  expect(firsts).not.toContain(0);
+  expect(Math.max(...firsts)).toBeLessThanOrEqual(FLAT.length - 1);
+});
+
 describe("puts the picture in, where it has room for one", () => {
   every((layout, build) => {
     const url = "https://x.test/picture.png";
@@ -128,6 +144,31 @@ describe("puts the picture in, where it has room for one", () => {
       expect(picture.imageUrl).toBe(url);
     }
   });
+});
+
+describe("draws a picture in a way of its own", () => {
+  it("no two alike, and each short enough to send whole", () => {
+    expect(new Set(COVER_THEMES.map(({ look }) => look)).size).toBe(16);
+    expect(new Set(COVER_THEMES.map(({ draws }) => draws)).size).toBe(16);
+    for (const { look } of COVER_THEMES) {
+      for (const place of Object.values(PLACE)) {
+        expect(`${look} ${place}`.length).toBeLessThanOrEqual(MAX_COVER_STYLE);
+      }
+    }
+  });
+  for (const theme of COVER_THEMES) {
+    it(`${theme.name} names no object that isn't asked for`, () => {
+      expect(OBJECT.test(theme.look)).toBe(false);
+      expect(SOFT_COLOR.test(theme.look)).toBe(SOFT.includes(theme.id));
+    });
+    it(`${theme.name} opens on a layout with room for it`, () => {
+      const picked = layoutFor(
+        theme,
+        ask({ image: "probe", words: { ...NONE, headline: "Every claim" } })
+      );
+      expect(picked.picture).not.toBe("none");
+    });
+  }
 });
 
 it("keeps a cutout clear of the headline, whatever it says", () => {

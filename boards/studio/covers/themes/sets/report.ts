@@ -1,7 +1,8 @@
-import { type CoverTheme, FLAT_LOOK, type ThemeLayout } from "../coverTheme";
+import type { CoverTheme, ThemeLayout } from "../coverTheme";
 import { spokes } from "../flatArt";
 import { FINE, PLAIN } from "../linework";
 import { oneColor } from "../themeFills";
+import { THEME_LOOKS } from "../themeLooks";
 import type { ThemeSheet } from "../themeSheet";
 import { bodyIn, inset, titleAndBody } from "./shared";
 
@@ -213,6 +214,7 @@ const strip = (photo: boolean): ThemeLayout => ({
 });
 
 export const reportTheme: CoverTheme = {
+  ...THEME_LOOKS.report,
   about: "Ruled like a report, with one picture and a strip of lines",
   bare: (s) => {
     const side = s.w * (s.wide ? 0.2 : 0.24);
@@ -237,9 +239,9 @@ export const reportTheme: CoverTheme = {
     s.draw(inset({ ...low, x: cell }, s.m), PLAIN, s.tone, 2);
     s.rule(cell, cut, s.h - cut, s.tone.words, true);
   },
+  first: 4,
   id: "report",
   layouts: [report, ruled, column, strip(true), strip(false)],
-  look: FLAT_LOOK,
   name: "Report",
   spread: {
     art: (s, on) => {

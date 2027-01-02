@@ -128,6 +128,51 @@ it("draws the picture once, and uses it again when only words change", async () 
   expect(madeCovers().every((c) => c.design?.image === PICTURE)).toBe(true);
 });
 
+it("draws the same words again in another theme's way, and not on the way back", async () => {
+  withTheme("panel", "corner");
+  let n = 0;
+  const make = vi.spyOn(coversApi, "make").mockImplementation(() => {
+    n += 1;
+    return Promise.resolve({
+      height: 1440,
+      prompt: "p",
+      scene: "s",
+      url: `https://store.example.com/drawn-${n}.png`,
+      width: 2560,
+    });
+  });
+  const host = await render();
+  const turnTo = async (name: string) => {
+    act(() =>
+      host
+        .querySelector<HTMLButtonElement>('button[aria-label^="Theme:"]')
+        ?.click()
+    );
+    await settle(200);
+    const found = [
+      ...document.querySelectorAll<HTMLButtonElement>(".theme-list button"),
+    ].find((b) =>
+      [...b.querySelectorAll("span")].some((s) => s.textContent === name)
+    );
+    expect(found, name).toBeDefined();
+    act(() => found?.click());
+    await settle();
+  };
+  await write(host, "Portrait of a scientist @headline One");
+  await press(host, "Make the cover");
+  await settle(600);
+  await turnTo("Woven");
+  expect(host.textContent).not.toContain("1 cover, free");
+  await press(host, "Make the cover");
+  await settle(600);
+  const sent = make.mock.calls.map(([ask]) => ask.style);
+  expect(sent).toHaveLength(2);
+  expect(sent[0]).toContain("studio photograph");
+  expect(sent[1]).toContain("even, level lines");
+  await turnTo("Panel");
+  expect(host.textContent).toContain("1 cover, free");
+});
+
 it("offers the theme's parts when an @ is typed, and puts one in", async () => {
   withTheme("panel", "corner");
   const host = await render();

@@ -1,20 +1,13 @@
 import type { ThemeSheet } from "./themeSheet";
 import type { Spread } from "./themeSpread";
 
-/**
- * How the pictures in a theme are drawn. Flat in all of them: the themes sit
- * on flat color, and a soft or shaded picture looks pasted on.
- */
-export const FLAT_LOOK =
-  "A bold flat illustration in a few large, simple shapes with clean edges and solid colors. No shading, gradient, outline or texture, and no laboratory equipment.";
-
 /** What the picture has to do in its layout, added to how it is drawn. */
 export const PLACE: Record<Exclude<PictureUse, "none">, string> = {
   cutout:
-    "One object alone, whole, in the middle of a plain flat ground. Nothing touches the edges, and there is no floor, shadow or second thing.",
-  flat: "One object alone, whole, in the middle of a plain flat ground. Nothing touches the edges, and there is no floor, shadow or second thing.",
+    "The subject stands alone in the middle of a plain flat ground, clear of all four edges, with nothing behind or under it. People end in one clean cut at the waist.",
+  flat: "The subject stands alone in the middle of a plain flat ground, clear of all four edges, with nothing behind or under it. People end in one clean cut at the waist.",
   photo:
-    "The picture fills the whole frame, edge to edge, with its subject a little off the middle.",
+    "The picture fills the whole frame, edge to edge, with heads and anything that matters well inside it.",
 };
 
 /** How a layout uses its picture, and so what a picture drawn for it is. */
@@ -28,6 +21,8 @@ export interface ThemeLayout {
    */
   bare?: (s: ThemeSheet) => void;
   build: (s: ThemeSheet) => void;
+  /** Where the words stand over the picture, for it to leave empty. */
+  clear?: string;
   id: string;
   label: string;
   picture: PictureUse;
@@ -36,10 +31,14 @@ export interface ThemeLayout {
 export interface CoverTheme {
   about: string;
   bare: (s: ThemeSheet, layout: ThemeLayout) => void;
+  /** How it draws a picture, in a word or two. */
+  draws: string;
+  /** Which of the shared drawings it opens on, so no two open on the same. */
+  first?: number;
   id: string;
   layouts: readonly ThemeLayout[];
-  /** How a picture is drawn for it, where it has room for one. */
-  look?: string;
+  /** How it draws a picture, for the model: see themeLooks.ts. */
+  look: string;
   name: string;
   /** Its words and its picture in a banner or a story. */
   spread: Spread;

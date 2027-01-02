@@ -71,6 +71,7 @@ function ThemeChoice({
     >
       {shown ? <ThemePicture {...shown} /> : <span className="theme-picture" />}
       <span>{theme.name}</span>
+      <small>{theme.draws}</small>
     </button>
   );
 }
@@ -147,7 +148,9 @@ export function ThemePill({ studio }: { studio: CoverStudio }) {
       trigger={
         <>
           <LayoutTemplate aria-hidden size={16} />
-          <span className="prompt__pill-words">{name ?? "Add a theme"}</span>
+          <span className="prompt__pill-words">
+            {name ?? `Pick from ${COVER_THEMES.length} themes`}
+          </span>
           <ChevronDown aria-hidden size={14} />
         </>
       }

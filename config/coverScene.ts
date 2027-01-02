@@ -48,20 +48,63 @@ export const MAX_COVER_STYLE = 1200;
  * How every cover is drawn, by every model. Editable in the maker, and saved
  * with its settings. Flat shapes suit an SVG as well as a picture, so there is
  * one look and not one for each.
+ *
+ * It says nothing about what things are in the picture. It used to say how the
+ * writing on a page looks, and a page turned up in every cover.
  */
 export const COVER_STYLE =
-  "Flat geometric vector illustration, like a technical drawing printed in three inks. Every shape is one solid flat color with crisp edges: no shading, gradient, grain, texture, glow or soft shadow. Depth comes only from drawing: isometric or one-point perspective, and solid darker side faces. Even hairline outlines, one thin weight everywhere. A regular hairline grid covers part of the ground and follows its perspective. Draw only the objects the scene names, each reduced to a few exact geometric shapes but easy to recognize at a glance. Add no other objects, and never any laboratory equipment or glassware: every empty area stays empty and is filled with the flat ground color. Writing on a page is only ever plain flat bars, and numbers in a table are only ever plain blocks. No people, no hands. Huge forms, strongly symmetrical or on one clear diagonal, cropped by the edges. One strong focal point and one large calm area. Exact and still.";
+  "Flat geometric vector illustration, like a technical drawing printed in three inks. Every shape is one solid flat color with crisp edges: no shading, gradient, grain, texture, glow or soft shadow. Depth comes only from drawing: isometric or one-point perspective, and solid darker side faces. Even hairline outlines, one thin weight everywhere. Everything is reduced to a few exact geometric shapes but easy to recognize at a glance. Every empty area stays empty and is filled with the flat ground color. Huge forms, strongly symmetrical or on one clear diagonal, cropped by the edges. One strong focal point and one large calm area. Exact and still.";
+
+/** The usual look when what is asked for is a photo: a photo. */
+export const PHOTO_STYLE =
+  "A real editorial photograph, not an illustration: natural light from one side, true skin and materials, sharp on the subject and calm behind it. Honest and unposed, never a stock photo.";
 
 /**
- * What the usual style says about the objects themselves. A style of one's own
- * is only how to draw, so these go along with it.
+ * What goes along with every style: what is in the picture is for the scene to
+ * say, and nobody else.
  */
-const ANY_STYLE =
-  "Draw only the objects the scene names, and add no others. Never any laboratory equipment or glassware. Writing on a page is only ever plain bars.";
+const SUBJECT =
+  "What the scene below names is the whole picture. Draw it, large and clear, and add nothing to it: no extra objects, props, furniture or floor pattern. Never any laboratory equipment or glassware.";
+
+/** Things models put in by themselves, each left out until a scene asks. */
+const UNASKED: readonly { says: string; unless: RegExp }[] = [
+  {
+    says: "paper, notebooks or documents",
+    unless:
+      /\b(books?|cards?|documents?|files?|folders?|forms?|letters?|notebooks?|notes?|pages?|papers?|reports?|sheets?|writing)\b/i,
+  },
+  {
+    says: "laptops, tablets, phones or screens",
+    unless:
+      /\b(computers?|desktops?|devices?|laptops?|monitors?|phones?|screens?|tablets?|typing)\b/i,
+  },
+  {
+    says: "charts, bars or tables of cells",
+    unless: /\b(bars?|cells?|charts?|graphs?|grids?|rows?|tables?)\b/i,
+  },
+  {
+    says: "app windows, icons or envelopes",
+    unless: /\b(envelopes?|icons?|windows?)\b/i,
+  },
+];
+
+const unasked = (scene: string): string => {
+  const out = UNASKED.filter(({ unless }) => !unless.test(scene));
+  return out.length > 0
+    ? `The scene doesn't ask for these, so there are none: ${out.map(({ says }) => says).join("; ")}.`
+    : "";
+};
 
 /** What never belongs in a cover, whatever the style says. */
 const NEVER =
-  "No words, letters, numbers, logos, brackets, screens, app windows, icons or envelopes. No gradient, glow or vignette in the corners.";
+  "No words, letters, numbers, logos or brackets. No gradient, glow or vignette in the corners.";
+
+/** Whether what was asked for is a photo, and not a thing with one in it. */
+const ASKS_FOR_PHOTO =
+  /\bphoto(?:s|graphs?|graphic|graphy)?\b(?!\s+(?:albums?|books?|frames?))/i;
+
+/** Whether a style is a photograph: it says so in its first sentence. */
+const IS_PHOTO = /^[^.:]*\bphotograph\b/i;
 
 /** The four parts a cover's colors play. */
 export interface CoverColors {
@@ -252,15 +295,22 @@ const groundWords = (ground: string, said: string): string =>
 /** What the model is told about color: the four parts, then the whole brand. */
 const colorWords = (
   colors: CoverColors,
-  palette: readonly NamedColor[]
+  palette: readonly NamedColor[],
+  photo: boolean
 ): string => {
   const say = (hex: string) => colorWithValue(hex, palette);
   const parts = new Set(Object.values(colors).map((hex) => hex.toLowerCase()));
   const others = [...new Set(palette.map((entry) => entry.value.toLowerCase()))]
     .filter((hex) => isCoverColor(hex) && !parts.has(hex))
     .slice(0, MAX_LISTED_COLORS);
+  if (photo) {
+    return [
+      `Skin, hair and natural materials keep their real colors. Clothes, furniture and the background are styled in the brand's: ${say(colors.main)}, ${say(colors.second)} and ${say(colors.ground)}, with a little ${say(colors.accent)}.`,
+      "The codes are there to match the colors exactly: never write them in the picture.",
+    ].join(" ");
+  }
   return [
-    `The shapes are ${say(colors.main)} and ${say(colors.second)}, with their own darker and lighter tones. The accent is the one small thing that carries the idea: it is ${say(colors.accent)}, and nothing else in the picture is.`,
+    `The shapes are ${say(colors.main)} and ${say(colors.second)}, with their own darker and lighter tones. The accent is ${say(colors.accent)}: it goes on one small part of what is already there. Never add a thing to carry it.`,
     groundWords(colors.ground, say(colors.ground)),
     others.length > 0
       ? `The brand's other colors, for small supporting details only: ${others.map(say).join("; ")}.`
@@ -287,12 +337,19 @@ export const coverPrompt = ({
   style?: string;
 }): string => {
   const shape = size.w > size.h ? "wide" : "tall";
-  const look = style.trim() || COVER_STYLE;
+  const usual = style.trim() || COVER_STYLE;
+  const wanted = ASKS_FOR_PHOTO.test(scene);
+  const look = wanted && usual === COVER_STYLE ? PHOTO_STYLE : usual;
+  const photo = IS_PHOTO.test(look);
   return [
-    `Editorial cover illustration, ${size.w === size.h ? "square" : shape} format, on a solid ${colorWithValue(colors.ground, palette)} ground. ${look}`,
-    look.startsWith(COVER_STYLE) ? "" : ANY_STYLE,
+    `Editorial cover ${photo ? "photograph" : "illustration"}, ${size.w === size.h ? "square" : shape} format${photo ? "" : `, on a solid ${colorWithValue(colors.ground, palette)} ground`}. ${look}`,
+    SUBJECT,
     scene.trim(),
-    colorWords(colors, palette),
+    wanted && !photo
+      ? "The scene may call it a photo. It is still drawn exactly as said above."
+      : "",
+    unasked(scene),
+    colorWords(colors, palette, photo),
     NEVER,
   ]
     .filter(Boolean)
