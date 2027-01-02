@@ -91,13 +91,26 @@ export const partsFrom = (
   };
 };
 
+/** A file as a picture to draw, an SVG among them. */
+const pictureOf = async (file: Blob): Promise<HTMLImageElement> => {
+  const src = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return image;
+  } finally {
+    URL.revokeObjectURL(src);
+  }
+};
+
 /** Null where the picture can't be measured: it is then only read. */
 export const colorsOfPicture = async (
   url: string
 ): Promise<CoverColors | null> => {
   try {
     const res = await fetch(url, { mode: "cors" });
-    const image = await createImageBitmap(await res.blob());
+    const image = await pictureOf(await res.blob());
     const canvas = document.createElement("canvas");
     canvas.width = SIDE;
     canvas.height = SIDE;
