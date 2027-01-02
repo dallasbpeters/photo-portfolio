@@ -112,6 +112,21 @@ export type PicturePlan =
 
 const TITLE_LENGTH = 120;
 
+/** How a layout's picture is drawn: the look, and what its place asks of it. */
+const styleFor = (way: string, own: ThemeLayout, band: string): string => {
+  const use = own.picture === "none" ? "photo" : own.picture;
+  return [
+    way,
+    PLACE[use],
+    own.clear
+      ? `Keep the ${own.clear} plain and empty: it will be covered.`
+      : "",
+    use === "photo" ? band : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+
 export const useThemes = (studio: CoverStudio) => {
   const kit = useActiveBrand()?.kit ?? null;
   const [picked, setChoice] = useState<Choice>(readChoice);
@@ -299,19 +314,12 @@ export const useThemes = (studio: CoverStudio) => {
       model: model.id,
       references: sending.map((sent) => ({ url: sent.url, use: sent.use })),
       size: sizeFor(own).id,
-      style: [
+      style: styleFor(
         way,
-        PLACE[use],
-        own.clear
-          ? `Keep the ${own.clear} plain and empty: it will be covered.`
-          : "",
+        own,
         // The covers' own sizes lose little. A banner can lose most of it.
-        use === "photo" && !COVER_SIZES.includes(size)
-          ? bandWords(sizeFor(own), boxFor(own))
-          : "",
-      ]
-        .filter(Boolean)
-        .join(" "),
+        COVER_SIZES.includes(size) ? "" : bandWords(sizeFor(own), boxFor(own))
+      ),
       take: 1,
     });
     let { url } = drawn;
