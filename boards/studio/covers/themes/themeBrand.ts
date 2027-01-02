@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import type { BrandKitDoc } from "../../../../config/brandKit";
 import type { CoverColors } from "../../../../config/coverScene";
 import { facesOf } from "../../../../config/designMd";
@@ -6,8 +7,8 @@ import { fontRefStack, parseFontRef } from "../../../../config/fontRef";
 import { logoUrlFor } from "../../../../config/logoSet";
 import { loadFontRefReady } from "../../../../theme/remoteFonts";
 import type { Measure } from "./fitWords";
+import type { ThemeAsk } from "./themeAsk";
 import { lightOf } from "./themeColors";
-import type { ThemeAsk } from "./themeSheet";
 
 /**
  * What a theme takes from the brand: its type, its colors, its logos, and how
@@ -16,12 +17,12 @@ import type { ThemeAsk } from "./themeSheet";
 
 export type ThemeBrand = Pick<
   ThemeAsk,
-  "colors" | "faces" | "ink" | "logo" | "measure" | "name" | "paper"
+  "colors" | "cuts" | "faces" | "ink" | "logo" | "measure" | "name" | "paper"
 >;
 
 const MONO = /mono|code|typewriter/i;
 const HEX = /^#[0-9a-f]{6}$/i;
-/** For a brand with no face of its own for a part. */
+/** Where no brand is picked, or it holds no face that can be loaded. */
 const USUAL: ThemeAsk["faces"] = {
   body: "g:Geist",
   headline: "g:Literata",
@@ -30,14 +31,31 @@ const USUAL: ThemeAsk["faces"] = {
 /** Every weight the themes set words in. */
 const WEIGHTS = [300, 400, 500, 600, 700, 800];
 
-const facesIn = (doc: BrandKitDoc | null): ThemeAsk["faces"] => {
+/** The brand's faces, and the weights it has of each. */
+export const facesIn = (
+  doc: Pick<BrandKitDoc, "typefaces"> | null
+): Required<Pick<ThemeAsk, "cuts" | "faces">> => {
   const all = (doc?.typefaces ?? []).filter((face) => face.ref);
-  const mono = all.find((f) => MONO.test(f.role) || MONO.test(f.name));
-  const { body, headline } = facesOf(all.filter((f) => f !== mono));
+  if (all.length === 0) {
+    return { cuts: {}, faces: USUAL };
+  }
+  const own = all.find((f) => MONO.test(f.role) || MONO.test(f.name));
+  const rest = all.filter((f) => f !== own);
+  const { body, headline } = facesOf(rest.length > 0 ? rest : all);
+  // A brand with no mono face has its labels in its own body face, and never
+  // in one it doesn't use.
+  const mono = own ?? body;
   return {
-    body: body?.ref ?? USUAL.body,
-    headline: headline?.ref ?? USUAL.headline,
-    mono: mono?.ref ?? USUAL.mono,
+    cuts: {
+      body: body?.weights,
+      headline: headline?.weights,
+      mono: mono?.weights,
+    },
+    faces: {
+      body: body?.ref ?? null,
+      headline: headline?.ref ?? null,
+      mono: mono?.ref ?? null,
+    },
   };
 };
 
@@ -79,6 +97,29 @@ const measurer = (): Measure => {
   };
 };
 
+/** Loads a face in every weight, and says whether any of it came. */
+const loadFace = async (ref: string): Promise<boolean> => {
+  await loadFontRefReady(ref);
+  if (!document.fonts) {
+    return true;
+  }
+  const came = await Promise.all(
+    WEIGHTS.map((weight) =>
+      document.fonts.load(`${weight} 32px ${cssFamily(ref)}`).catch(() => [])
+    )
+  );
+  return came.some((faces) => faces.length > 0);
+};
+
+/** Another font in its place looks like the cover ignored the brand. */
+const sayMissing = (refs: string[]): void => {
+  const names = refs.map((ref) => parseFontRef(ref)?.family ?? ref);
+  toast.error(
+    `${names.join(" and ")} didn't load, so words show in another font. Reload the page to try again.`,
+    { id: "cover-fonts" }
+  );
+};
+
 /** True once every face is here to be measured and drawn with. */
 const useFacesReady = (faces: ThemeAsk["faces"], wanted: boolean): boolean => {
   const key = Object.values(faces).join("|");
@@ -88,18 +129,16 @@ const useFacesReady = (faces: ThemeAsk["faces"], wanted: boolean): boolean => {
       return;
     }
     let live = true;
-    const load = async (ref: string) => {
-      await loadFontRefReady(ref);
-      await Promise.all(
-        WEIGHTS.map((weight) =>
-          document.fonts?.load(`${weight} 32px ${cssFamily(ref)}`)
-        )
-      );
-    };
-    void Promise.allSettled(key.split("|").map(load)).then(() => {
-      if (live) {
-        setReady(key);
+    const refs = [...new Set(key.split("|").filter(Boolean))];
+    void Promise.all(refs.map(loadFace)).then((came) => {
+      if (!live) {
+        return;
       }
+      const missing = refs.filter((_, i) => !came[i]);
+      if (missing.length > 0) {
+        sayMissing(missing);
+      }
+      setReady(key);
     });
     return () => {
       live = false;
@@ -158,7 +197,7 @@ export const useThemeBrand = (
 ): ThemeBrand | null => {
   const doc = kit?.resolvedDoc ?? null;
   const name = kit?.name ?? "";
-  const faces = useMemo(() => facesIn(doc), [doc]);
+  const { cuts, faces } = useMemo(() => facesIn(doc), [doc]);
   const ready = useFacesReady(faces, wanted);
   const logo = useLogos(doc, wanted);
   // Measured again once the faces are in: a fallback's widths are wrong.
@@ -169,6 +208,7 @@ export const useThemeBrand = (
       measure
         ? {
             colors: { accent, ground, main, second },
+            cuts,
             faces,
             logo,
             measure,
@@ -176,6 +216,6 @@ export const useThemeBrand = (
             ...groundsIn(doc),
           }
         : null,
-    [accent, doc, faces, ground, logo, main, measure, name, second]
+    [accent, cuts, doc, faces, ground, logo, main, measure, name, second]
   );
 };

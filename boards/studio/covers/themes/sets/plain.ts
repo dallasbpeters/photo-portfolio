@@ -6,7 +6,7 @@ import { inset, titleAndBody } from "./shared";
 
 // Flat color, tight type, and a lot of room.
 
-const tight = (s: ThemeSheet) => s.face("body", 600, -0.045);
+const tight = (s: ThemeSheet) => s.face("headline", 600, -0.035);
 
 const plainArt: ThemeLayout = {
   build: (s) => {

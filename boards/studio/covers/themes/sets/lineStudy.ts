@@ -103,7 +103,7 @@ const studyQuote: ThemeLayout = {
       { face: studyFace(s), leading: 1.14, most: 0.068 }
     );
     const size = s.u * 0.05;
-    const look = { face: s.face("headline", 400, -0.01), leading: 1.34, size };
+    const look = { face: s.face("body", 400, -0.01), leading: 1.34, size };
     const width = s.wide ? inner * 0.72 : inner;
     s.body(
       { width, x: s.m, y: s.h - s.m * 2.6 - s.bodyHeight(width, look) },

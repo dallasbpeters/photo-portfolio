@@ -8,8 +8,8 @@ import { withTextGhosts } from "../../../creative/textGhosts";
 import { newItemId } from "../../../io/newItemId";
 import type { CoverTheme, ThemeLayout } from "./coverTheme";
 import { buildCover, COVER_THEMES, slotOf } from "./coverThemes";
+import type { CoverWords, SlotName } from "./themeAsk";
 import type { ThemeBrand } from "./themeBrand";
-import type { CoverWords, SlotName } from "./themeSheet";
 
 /**
  * A cover made of layers: its theme, its words and its picture. Kept with the
