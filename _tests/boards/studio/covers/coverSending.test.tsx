@@ -1,3 +1,5 @@
+// The page's own styles: the window scrolls to the networks below its edge.
+import "../../../../index.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

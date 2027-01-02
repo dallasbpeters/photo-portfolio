@@ -64,6 +64,13 @@ export const MAX_COVER_STYLE = 1200;
 export const COVER_STYLE =
   "Flat geometric vector illustration, like a technical drawing printed in three inks. Every shape is one solid flat color with crisp edges: no shading, gradient, grain, texture, glow or soft shadow. Depth comes only from drawing: isometric or one-point perspective, and solid darker side faces. Even hairline outlines, one thin weight everywhere. A regular hairline grid covers part of the ground and follows its perspective. Draw only the objects the scene names, each reduced to a few exact geometric shapes but easy to recognize at a glance. Add no other objects, and never any laboratory equipment or glassware: every empty area stays empty and is filled with the flat ground color. Writing on a page is only ever plain flat bars, and numbers in a table are only ever plain blocks. No people, no hands. Huge forms, strongly symmetrical or on one clear diagonal, cropped by the edges. One strong focal point and one large calm area. Exact and still.";
 
+/**
+ * What the usual style says about the objects themselves. A style of one's own
+ * is only how to draw, so these go along with it.
+ */
+const ANY_STYLE =
+  "Draw only the objects the scene names, and add no others. Never any laboratory equipment or glassware. Writing on a page is only ever plain bars.";
+
 /** What never belongs in a cover, whatever the style says. */
 const NEVER =
   "No words, letters, numbers, logos, brackets, screens, app windows, icons or envelopes. No gradient, glow or vignette in the corners.";
@@ -296,8 +303,10 @@ export const coverPrompt = ({
 }): string => {
   const made = drawn ?? size;
   const shape = made.w > made.h ? "wide" : "tall";
+  const look = style.trim() || COVER_STYLE;
   return [
-    `Editorial cover illustration, ${made.w === made.h ? "square" : shape} format, on a solid ${colorWithValue(colors.ground, palette)} ground. ${style.trim() || COVER_STYLE}`,
+    `Editorial cover illustration, ${made.w === made.h ? "square" : shape} format, on a solid ${colorWithValue(colors.ground, palette)} ground. ${look}`,
+    look.startsWith(COVER_STYLE) ? "" : ANY_STYLE,
     scene.trim(),
     drawn ? cutWords(drawn, size) : "",
     colorWords(colors, palette),

@@ -41,6 +41,13 @@ export interface CoverAnswer {
   width: number;
 }
 
+/** How a picture is drawn, in words another can be drawn by. */
+export interface StyleReading {
+  /** A short name for it, to be changed. */
+  name: string;
+  style: string;
+}
+
 export const coversApi = {
   make: async (ask: CoverAsk): Promise<CoverAnswer> => {
     const res = await fetch(`${apiBase()}/api/brand-kits`, {
@@ -52,5 +59,17 @@ export const coversApi = {
       throw new Error(await readPageError(res, "Couldn't make the cover"));
     }
     return (await res.json()) as CoverAnswer;
+  },
+  /** Claude looks at the picture once. Billed, at well under a cent. */
+  readStyle: async (url: string): Promise<StyleReading> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits`, {
+      body: JSON.stringify({ action: "coverStyle", url }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Couldn't read that picture"));
+    }
+    return (await res.json()) as StyleReading;
   },
 };
